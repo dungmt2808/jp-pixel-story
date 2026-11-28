@@ -462,3 +462,19 @@ async def generate_standalone_pack(
         "paragraph_count": len(manifest["paragraphs"]),
         **cache.summary(),
     }
+
+
+if __name__ == "__main__":
+    # On a computer running VOICEVOX:  uv run python voicevox_client.py <story.json> [--force]
+    # (the same as the MCP tool voicevox_generate_story_audio; audio goes next to the story file)
+    import argparse
+    import asyncio
+
+    ap = argparse.ArgumentParser(description="Generate VOICEVOX audio for every voiced line of a story.json.")
+    ap.add_argument("story_json")
+    ap.add_argument("--force", action="store_true", help="re-synthesize every line, not only new or edited ones")
+    ap.add_argument("--format", default="mp3", choices=["mp3", "wav"])
+    ap.add_argument("--url", default=DEFAULT_VOICEVOX_URL, help="VOICEVOX engine (default %(default)s)")
+    cli = ap.parse_args()
+    report = asyncio.run(generate_story_audio(cli.story_json, force=cli.force, audio_format=cli.format, base_url=cli.url))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
