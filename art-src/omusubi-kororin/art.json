@@ -7,6 +7,10 @@
     { "key": "mountain_slope", "raw": "raw_bg_mountain_slope.png", "dither": 0 },
     { "key": "mouse_house", "raw": "raw_bg_mouse_house.png", "dither": 0 }
   ],
+  "objects": [
+    { "key": "usu", "from": "mouse_house", "clean": "mouse_house_empty", "use": ["mouse_house"], "rect": [640, 655, 300, 250],
+      "polygon": [[672, 662], [898, 662], [898, 838], [932, 848], [932, 897], [648, 897], [648, 848], [672, 838]] }
+  ],
   "characters": [
     { "key": "ojiisan", "raw": "raw_sheet_ojiisan.png", "kind": "bust", "frame": [96, 96], "grid": "none", "max_colors": 32,
       "expression_region": [44, 18, 78, 58], "frame_regions": { "1": [48, 44, 76, 58], "2": [44, 18, 78, 42], "3": [48, 44, 76, 58] } },

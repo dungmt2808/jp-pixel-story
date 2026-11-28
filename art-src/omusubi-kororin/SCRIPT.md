@@ -105,7 +105,7 @@ Diễn xuất (cue): khi `o14` bắt đầu: cảnh rộng · `ojiisan_peer` hi�
 
 ### 5. `mouse_house` — ねずみの家 · おもてなし
 `bg:mouse_house`· light `warm`· bgm `happy`· busts: left, right· đổi vai: right = nezumi  
-Người trong cảnh: `mice_pound` (mochi_pound · tư thế `pound` · chỉ lúc tương tác)  
+Người trong cảnh: `mice_pound` (mochi_pound · tư thế `pound`)  
 
 | id | Ai | Tiếng Nhật | Tiếng Việt |
 | :-- | :-- | :-- | :-- |

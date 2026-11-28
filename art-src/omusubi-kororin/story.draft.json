@@ -302,7 +302,7 @@
         "ojiisan_lunch": {
           "kind": "sprite:ojiisan_poses",
           "x": 72,
-          "y": 152,
+          "y": 148,
           "face": "right",
           "pose": "lunch"
         }
@@ -716,8 +716,7 @@
           "x": 164,
           "y": 188,
           "face": "right",
-          "pose": "pound",
-          "onlyWhileInteract": true
+          "pose": "pound"
         }
       },
       "lines": [
@@ -753,7 +752,7 @@
         "actors": [],
         "pump": {
           "x": 164,
-          "y": 112,
+          "y": 118,
           "r": 16,
           "count": 6,
           "label": "ぺったん",
@@ -1185,8 +1184,8 @@
           },
           {
             "id": "empty_box",
-            "x": 255,
-            "y": 148,
+            "x": 252,
+            "y": 136,
             "r": 14,
             "label": "{小判|こばん}の{箱|はこ}",
             "labelVi": "hòm tiền vàng",
