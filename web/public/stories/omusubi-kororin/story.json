@@ -1,22 +1,4 @@
 {
-  "_draft": "Bản nháp: chưa có tranh, âm thanh, tương tác pump. Toạ độ tạm — đo lại trên lưới 320x200 khi có ảnh nền.",
-  "_catalogEntry": {
-    "id": "omusubi-kororin",
-    "category": "story",
-    "kind": "engine",
-    "thumbStyle": "image",
-    "thumbImage": "stories/omusubi-kororin/assets/bg_mountain_slope.png",
-    "artBadge": "🍙 CỔ TÍCH · 11 CẢNH",
-    "titleJa": "おむすびころりん",
-    "titleVi": "Nắm Cơm Lăn Lông Lốc (Stack-chan giải thích N4)",
-    "level": "JLPT N4",
-    "description": "Cổ tích Nhật Bản 11 cảnh & 7 tương tác (nắm cơm, mở gói cơm, áp tai nghe hang, thả cơm xuống hang, giã bánh mochi theo nhịp cùng bầy chuột, mở hộp quà, tìm lối ra trong bóng tối) cùng Stack-chan giải thích 6 mẫu ngữ pháp N4 + bài đọc 4 chương & Daily Dictation.",
-    "sceneCount": 11,
-    "vocabCount": 12,
-    "grammarCount": 6,
-    "quizCount": 6,
-    "theme": "omusubi_kororin"
-  },
   "id": "omusubi-kororin",
   "engine": "cinema",
   "series": "jp-pixel-story · 日本の昔話 (Cổ tích tương tác · JLPT N4)",
@@ -31,6 +13,15 @@
     "minOutlineCompliance": 0.94,
     "maxOrphanRatio": 0.1
   },
+  "artExceptions": {
+    "/stories/omusubi-kororin/assets/items/onigiri.png": {
+      "noise": "a 12x10 rice ball (a third of ojiisan's head): the nori edge and rice shading are 1-2 px features at this size (12.5%, reviewed at 8x)"
+    },
+    "/stories/omusubi-kororin/assets/items/usu.png": {
+      "outline": "the mortar cut out of the painted mouse_house background (art.json objects) to clean the pump scene; painted art has no outline and the item is never shown",
+      "noise": "same cut-out of the hand-painted background: brush texture, never shown on stage"
+    }
+  },
   "bgm": "calm",
   "mascot": {
     "kind": "stackchan",
@@ -43,7 +34,8 @@
     "backgrounds": {
       "hut_kitchen": "/stories/omusubi-kororin/assets/bg_hut_kitchen.png",
       "mountain_slope": "/stories/omusubi-kororin/assets/bg_mountain_slope.png",
-      "mouse_house": "/stories/omusubi-kororin/assets/bg_mouse_house.png"
+      "mouse_house": "/stories/omusubi-kororin/assets/bg_mouse_house.png",
+      "mouse_house_empty": "/stories/omusubi-kororin/assets/bg_mouse_house_empty.png"
     },
     "portraits": {},
     "sprites": {
@@ -66,7 +58,7 @@
     },
     "items": {
       "onigiri": "/stories/omusubi-kororin/assets/items/onigiri.png",
-      "koban_pile": "/stories/omusubi-kororin/assets/items/koban_pile.png"
+      "usu": "/stories/omusubi-kororin/assets/items/usu.png"
     },
     "cardPortrait": "/stories/omusubi-kororin/assets/sprites/ojiisan/frame_03.png"
   },
@@ -167,7 +159,10 @@
           "speakerLabel": "ナレーター",
           "jaPlain": "むかしむかし、ある山のふもとに、働き者のおじいさんとおばあさんが住んでいました。",
           "jaRuby": "むかしむかし、ある{山|やま}のふもとに、{働|はたら}き{者|もの}のおじいさんとおばあさんが{住|す}んでいました。",
-          "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi nọ, có hai ông bà lão rất chăm chỉ sinh sống."
+          "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi nọ, có hai ông bà lão rất chăm chỉ sinh sống.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o01.mp3",
+          "durationSec": 9.6,
+          "ttsHash": "c14d98ac5c8b"
         }
       ],
       "tips": [
@@ -227,7 +222,10 @@
           "speakerLabel": "おばあさん",
           "jaPlain": "おじいさん、お昼ごはんに、おむすびを作りますね。",
           "jaRuby": "おじいさん、お{昼|ひる}ごはんに、おむすびを{作|つく}りますね。",
-          "vi": "Ông ơi, để tôi nắm cơm cho ông mang lên núi ăn trưa nhé."
+          "vi": "Ông ơi, để tôi nắm cơm cho ông mang lên núi ăn trưa nhé.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o02.mp3",
+          "durationSec": 4.747,
+          "ttsHash": "2ef97bd45e01"
         }
       ],
       "interaction": {
@@ -260,7 +258,10 @@
               "text": "おむすび{三|みっ}つ！",
               "sub": "Ba nắm cơm!",
               "color": "gold"
-            }
+            },
+            "audioUrl": "/stories/omusubi-kororin/audio/o03.mp3",
+            "durationSec": 3.627,
+            "ttsHash": "29f363d409b7"
           },
           {
             "id": "o04",
@@ -271,7 +272,10 @@
             "vi": "Cảm ơn bà. Cơm nắm của bà là ngon nhất Nhật Bản đấy. Thôi, tôi đi đây!",
             "ttsText": "ありがとう。おばあさんのおむすびは、にっぽんいちだ。では、いってきます！",
             "emote": "heart",
-            "emoteWho": "ojiisan_wave"
+            "emoteWho": "ojiisan_wave",
+            "audioUrl": "/stories/omusubi-kororin/audio/o04.mp3",
+            "durationSec": 7.765,
+            "ttsHash": "6d6368386cac"
           }
         ]
       },
@@ -337,12 +341,13 @@
               172
             ]
           ],
-          "durationSec": 3.0,
+          "durationSec": 4.0,
           "ease": "in",
           "show": "moving",
           "startOn": {
             "doneLine": 0
-          }
+          },
+          "delaySec": 2.0
         }
       ],
       "lines": [
@@ -352,7 +357,10 @@
           "speakerLabel": "ナレーター",
           "jaPlain": "おじいさんは山で一生けんめい木を切りました。やがて、お昼になりました。",
           "jaRuby": "おじいさんは{山|やま}で{一生|いっしょう}けんめい{木|き}を{切|き}りました。やがて、お{昼|ひる}になりました。",
-          "vi": "Ông lão hăng say đốn củi trên núi. Chẳng mấy chốc đã đến giờ trưa."
+          "vi": "Ông lão hăng say đốn củi trên núi. Chẳng mấy chốc đã đến giờ trưa.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o05.mp3",
+          "durationSec": 8.608,
+          "ttsHash": "120b47c3be63"
         },
         {
           "id": "o06",
@@ -361,7 +369,10 @@
           "jaPlain": "ああ、おなかがすいた。どれ、おばあさんのおむすびをいただこう。",
           "jaRuby": "ああ、おなかがすいた。どれ、おばあさんのおむすびをいただこう。",
           "vi": "Chà, đói bụng quá. Nào, ăn cơm nắm của bà thôi.",
-          "emoteWho": "ojiisan_lunch"
+          "emoteWho": "ojiisan_lunch",
+          "audioUrl": "/stories/omusubi-kororin/audio/o06.mp3",
+          "durationSec": 6.752,
+          "ttsHash": "43d8a66ec08c"
         }
       ],
       "interaction": {
@@ -390,7 +401,11 @@
             "jaPlain": "ところが、おむすびが一つ手からすべって、ころころ転がってしまいました。",
             "jaRuby": "ところが、おむすびが{一|ひと}つ{手|て}からすべって、ころころ{転|ころ}がってしまいました。",
             "vi": "Nào ngờ, một nắm cơm tuột khỏi tay ông, lăn lông lốc mất rồi.",
-            "sfx": "whoosh"
+            "sfx": "whoosh",
+            "ttsText": "ところが、おむすびが一つてからすべって、ころころ転がってしまいました。",
+            "audioUrl": "/stories/omusubi-kororin/audio/o07.mp3",
+            "durationSec": 8.181,
+            "ttsHash": "ce0da02078cb"
           },
           {
             "id": "o08",
@@ -401,7 +416,10 @@
             "vi": "Ấy, khoan đã, nắm cơm ơi!",
             "emote": "shock",
             "emoteWho": "ojiisan_lunch",
-            "camera": "punch"
+            "camera": "punch",
+            "audioUrl": "/stories/omusubi-kororin/audio/o08.mp3",
+            "durationSec": 3.04,
+            "ttsHash": "84c468d17f98"
           }
         ]
       },
@@ -458,7 +476,10 @@
           "jaPlain": "おや？穴の中から、何か聞こえるぞ。",
           "jaRuby": "おや？{穴|あな}の{中|なか}から、{何|なに}か{聞|き}こえるぞ。",
           "vi": "Ơ kìa? Hình như có tiếng gì vọng ra từ trong hang.",
-          "emote": "question"
+          "emote": "question",
+          "audioUrl": "/stories/omusubi-kororin/audio/o09.mp3",
+          "durationSec": 4.821,
+          "ttsHash": "4054bc096518"
         }
       ],
       "tips": [
@@ -499,7 +520,10 @@
                     "frame": 0
                   }
                 ]
-              }
+              },
+              "audioUrl": "/stories/omusubi-kororin/audio/o10.mp3",
+              "durationSec": 5.12,
+              "ttsHash": "f99f34b9b500"
             }
           }
         ],
@@ -515,7 +539,11 @@
           "jaPlain": "おじいさんが穴に耳をあてたら、中からかわいい歌が聞こえてきました。",
           "jaRuby": "おじいさんが{穴|あな}に{耳|みみ}をあてたら、{中|なか}からかわいい{歌|うた}が{聞|き}こえてきました。",
           "vi": "Khi ông lão áp tai vào miệng hang, từ bên trong vọng ra một bài hát thật dễ thương.",
-          "sfx": "sparkle"
+          "sfx": "sparkle",
+          "ttsText": "おじいさんが穴に耳をあてたら、なかからかわいい歌が聞こえてきました。",
+          "audioUrl": "/stories/omusubi-kororin/audio/o11.mp3",
+          "durationSec": 7.467,
+          "ttsHash": "6202629243f6"
         }
       },
       "actionLabel": "NGHE TIẾP →"
@@ -556,7 +584,10 @@
           "jaPlain": "なんと楽しい歌だろう。もう一つ落としてみよう。",
           "jaRuby": "なんと{楽|たの}しい{歌|うた}だろう。もう{一|ひと}つ{落|お}としてみよう。",
           "vi": "Bài hát mới vui làm sao! Thử thả thêm một nắm nữa xem nào.",
-          "emote": "sparkle"
+          "emote": "sparkle",
+          "audioUrl": "/stories/omusubi-kororin/audio/o12.mp3",
+          "durationSec": 5.195,
+          "ttsHash": "819a72cab666"
         }
       ],
       "tips": [
@@ -624,7 +655,10 @@
               "text": "すっとんとん！",
               "sub": "Rơi tõm tòm tom!",
               "color": "gold"
-            }
+            },
+            "audioUrl": "/stories/omusubi-kororin/audio/o13.mp3",
+            "durationSec": 2.507,
+            "ttsHash": "97c66227b9fc"
           },
           {
             "id": "o14",
@@ -633,7 +667,10 @@
             "jaPlain": "いい歌だなあ。もっと近くで聞いてみよう。",
             "jaRuby": "いい{歌|うた}だなあ。もっと{近|ちか}くで{聞|き}いてみよう。",
             "vi": "Bài hát hay quá. Lại gần nghe thử xem nào.",
-            "emoteWho": "ojiisan_peer"
+            "emoteWho": "ojiisan_peer",
+            "audioUrl": "/stories/omusubi-kororin/audio/o14.mp3",
+            "durationSec": 4.331,
+            "ttsHash": "92cc726783c5"
           },
           {
             "id": "o15",
@@ -648,7 +685,10 @@
               "text": "すってんころりん！",
               "sub": "Trượt chân, lăn tõm!",
               "color": "shu"
-            }
+            },
+            "audioUrl": "/stories/omusubi-kororin/audio/o15.mp3",
+            "durationSec": 9.685,
+            "ttsHash": "41c3643b5697"
           }
         ]
       },
@@ -666,7 +706,7 @@
         },
         {
           "doneLine": 2,
-          "delay": 1.4,
+          "delay": 3.2,
           "people": [
             {
               "who": "ojiisan_peer",
@@ -681,7 +721,7 @@
     {
       "id": "mouse_house",
       "type": "cinema_explore",
-      "backdrop": "bg:mouse_house",
+      "backdrop": "bg:mouse_house_empty",
       "light": "warm",
       "bgm": "happy",
       "stamp": "ねずみの家 · おもてなし",
@@ -727,7 +767,10 @@
           "jaPlain": "ようこそ、ねずみの家へ！おむすびを三つもありがとうございました。",
           "jaRuby": "ようこそ、ねずみの{家|いえ}へ！おむすびを{三|みっ}つもありがとうございました。",
           "vi": "Chào mừng ông đến nhà chuột! Cảm ơn ông đã cho chúng cháu tận ba nắm cơm ạ.",
-          "emote": "sparkle"
+          "emote": "sparkle",
+          "audioUrl": "/stories/omusubi-kororin/audio/o16.mp3",
+          "durationSec": 5.472,
+          "ttsHash": "9c0acb7a8e72"
         },
         {
           "id": "o17",
@@ -735,7 +778,10 @@
           "speakerLabel": "ナレーター",
           "jaPlain": "ねずみたちはお礼に、歌いながらお餅をつき始めました。",
           "jaRuby": "ねずみたちはお{礼|れい}に、{歌|うた}いながらお{餅|もち}をつき{始|はじ}めました。",
-          "vi": "Để đáp lễ, bầy chuột vừa hát vừa bắt đầu giã bánh mochi."
+          "vi": "Để đáp lễ, bầy chuột vừa hát vừa bắt đầu giã bánh mochi.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o17.mp3",
+          "durationSec": 6.443,
+          "ttsHash": "d87eb5c4f97b"
         }
       ],
       "tips": [
@@ -752,7 +798,7 @@
         "actors": [],
         "pump": {
           "x": 164,
-          "y": 118,
+          "y": 112,
           "r": 16,
           "count": 6,
           "label": "ぺったん",
@@ -777,7 +823,10 @@
             "jaPlain": "やわらかくて、おいしいお餅だ！こんなごちそうは初めてだよ。",
             "jaRuby": "やわらかくて、おいしいお{餅|もち}だ！こんなごちそうは{初|はじ}めてだよ。",
             "vi": "Bánh mochi vừa mềm vừa ngon! Lần đầu tiên tôi được ăn món ngon thế này đấy.",
-            "emote": "heart"
+            "emote": "heart",
+            "audioUrl": "/stories/omusubi-kororin/audio/o18.mp3",
+            "durationSec": 6.528,
+            "ttsHash": "c903e115c2fb"
           },
           {
             "id": "o19",
@@ -785,7 +834,10 @@
             "speakerLabel": "ねずみ",
             "jaPlain": "これはおみやげです。家に帰ってから開けてくださいね。",
             "jaRuby": "これはおみやげです。{家|いえ}に{帰|かえ}ってから{開|あ}けてくださいね。",
-            "vi": "Đây là quà mang về ạ. Về đến nhà rồi ông hãy mở ra nhé."
+            "vi": "Đây là quà mang về ạ. Về đến nhà rồi ông hãy mở ra nhé.",
+            "audioUrl": "/stories/omusubi-kororin/audio/o19.mp3",
+            "durationSec": 3.808,
+            "ttsHash": "3e086bd8681a"
           }
         ]
       },
@@ -808,7 +860,8 @@
           "x": 164,
           "y": 184,
           "pose": "open",
-          "onlyWhileInteract": true
+          "onlyWhileInteract": true,
+          "prop": true
         },
         "ojiisan_bow": {
           "kind": "sprite:ojiisan_poses",
@@ -835,7 +888,10 @@
           "jaPlain": "ただいま。ねずみさんたちにお餅をついてもらって、おみやげまでもらったんだよ。",
           "jaRuby": "ただいま。ねずみさんたちにお{餅|もち}をついてもらって、おみやげまでもらったんだよ。",
           "vi": "Tôi về rồi đây. Bầy chuột giã bánh mochi đãi tôi, lại còn tặng cả quà mang về nữa đấy.",
-          "emote": "note"
+          "emote": "note",
+          "audioUrl": "/stories/omusubi-kororin/audio/o20.mp3",
+          "durationSec": 8.149,
+          "ttsHash": "0fae9fd62148"
         }
       ],
       "tips": [
@@ -881,7 +937,10 @@
               "text": "{小判|こばん}ざくざく！",
               "sub": "Tiền vàng đầy ắp!",
               "color": "gold"
-            }
+            },
+            "audioUrl": "/stories/omusubi-kororin/audio/o21.mp3",
+            "durationSec": 3.275,
+            "ttsHash": "31d457854cd5"
           },
           {
             "id": "o22",
@@ -891,7 +950,10 @@
             "jaRuby": "ねずみさんたちが、おむすびのお{礼|れい}にくれたんだね。ありがたいことだ。",
             "vi": "Ra là bầy chuột tặng để cảm ơn mấy nắm cơm. Thật đáng quý biết bao.",
             "emote": "heart",
-            "emoteWho": "ojiisan_bow"
+            "emoteWho": "ojiisan_bow",
+            "audioUrl": "/stories/omusubi-kororin/audio/o22.mp3",
+            "durationSec": 7.147,
+            "ttsHash": "9985a33139c7"
           }
         ]
       },
@@ -952,7 +1014,10 @@
           "speakerLabel": "ナレーター",
           "jaPlain": "この話を聞いて、となりの欲ばりなおじいさんがやってきました。",
           "jaRuby": "この{話|はなし}を{聞|き}いて、となりの{欲|よく}ばりなおじいさんがやってきました。",
-          "vi": "Nghe được chuyện này, ông lão hàng xóm tham lam liền tìm sang."
+          "vi": "Nghe được chuyện này, ông lão hàng xóm tham lam liền tìm sang.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o23.mp3",
+          "durationSec": 6.88,
+          "ttsHash": "549426e5d7b3"
         },
         {
           "id": "o24",
@@ -966,11 +1031,14 @@
             "side": "right",
             "images": [
               {
-                "item": "koban_pile",
-                "scale": 2
+                "sprite": "gift_box",
+                "frame": 2
               }
             ]
-          }
+          },
+          "audioUrl": "/stories/omusubi-kororin/audio/o24.mp3",
+          "durationSec": 4.181,
+          "ttsHash": "3cdc9070d5af"
         },
         {
           "id": "o25",
@@ -978,7 +1046,10 @@
           "speakerLabel": "ナレーター",
           "jaPlain": "となりのおじいさんは小判をほしがって、すぐに山へ行きました。",
           "jaRuby": "となりのおじいさんは{小判|こばん}をほしがって、すぐに{山|やま}へ{行|い}きました。",
-          "vi": "Ông hàng xóm thèm tiền vàng, liền lên núi ngay."
+          "vi": "Ông hàng xóm thèm tiền vàng, liền lên núi ngay.",
+          "audioUrl": "/stories/omusubi-kororin/audio/o25.mp3",
+          "durationSec": 6.667,
+          "ttsHash": "43cd4a4adff2"
         },
         {
           "id": "o26",
@@ -989,7 +1060,10 @@
           "vi": "Này, cơm nắm đây! Hát mau lên! Ta cũng vào trong đây!",
           "emote": "anger",
           "emoteWho": "tonari_shove",
-          "camera": "shake"
+          "camera": "shake",
+          "audioUrl": "/stories/omusubi-kororin/audio/o26.mp3",
+          "durationSec": 4.341,
+          "ttsHash": "8c942b59b91f"
         }
       ],
       "tips": [
@@ -1070,7 +1144,10 @@
           "jaRuby": "ねこのまねをしたら、ねずみたちはにげるだろう。そうしたら、{小判|こばん}はみんなわしのものだ。",
           "vi": "Nếu ta giả tiếng mèo, lũ chuột sẽ chạy mất. Thế là tiền vàng sẽ là của ta hết.",
           "emote": "dots",
-          "emoteWho": "tonari_meow"
+          "emoteWho": "tonari_meow",
+          "audioUrl": "/stories/omusubi-kororin/audio/o27.mp3",
+          "durationSec": 6.08,
+          "ttsHash": "97ef83489434"
         },
         {
           "id": "o28",
@@ -1086,7 +1163,10 @@
             "text": "ニャーオ！",
             "sub": "Meo meo!",
             "color": "shu"
-          }
+          },
+          "audioUrl": "/stories/omusubi-kororin/audio/o28.mp3",
+          "durationSec": 1.739,
+          "ttsHash": "3fadbb9ba00e"
         },
         {
           "id": "o29",
@@ -1095,7 +1175,10 @@
           "jaPlain": "ねずみたちはにげ出し、あかりが消えて、まっくらになってしまいました。",
           "jaRuby": "ねずみたちはにげ{出|だ}し、あかりが{消|き}えて、まっくらになってしまいました。",
           "vi": "Bầy chuột bỏ chạy, đèn tắt phụt, mọi thứ tối om như mực.",
-          "sfx": "gloom"
+          "sfx": "gloom",
+          "audioUrl": "/stories/omusubi-kororin/audio/o29.mp3",
+          "durationSec": 8.0,
+          "ttsHash": "fa1376393fd2"
         }
       ],
       "tips": [
@@ -1156,7 +1239,10 @@
           "jaRuby": "うわあ、{何|なに}も{見|み}えない！{出口|でぐち}はどこだ？",
           "vi": "Ối, chẳng thấy gì cả! Lối ra ở đâu thế này?",
           "emote": "sweat",
-          "emoteWho": "tonari_crawl"
+          "emoteWho": "tonari_crawl",
+          "audioUrl": "/stories/omusubi-kororin/audio/o30.mp3",
+          "durationSec": 3.445,
+          "ttsHash": "9f50f2c32c90"
         }
       ],
       "interaction": {
@@ -1179,7 +1265,10 @@
               "vi": "Ui da! Chỗ này là vách đất.",
               "emote": "sweat",
               "emoteWho": "tonari_crawl",
-              "sfx": "thud"
+              "sfx": "thud",
+              "audioUrl": "/stories/omusubi-kororin/audio/o31.mp3",
+              "durationSec": 1.845,
+              "ttsHash": "3bce8bf9ddde"
             }
           },
           {
@@ -1197,7 +1286,10 @@
               "jaRuby": "{小判|こばん}の{箱|はこ}は…からっぽだ！",
               "vi": "Hòm tiền vàng… trống trơn rồi!",
               "emote": "gloom",
-              "emoteWho": "tonari_crawl"
+              "emoteWho": "tonari_crawl",
+              "audioUrl": "/stories/omusubi-kororin/audio/o32.mp3",
+              "durationSec": 2.24,
+              "ttsHash": "c168ee978fee"
             }
           },
           {
@@ -1215,7 +1307,10 @@
               "jaRuby": "あっ、{光|ひかり}だ！やっと{出|で}られる…。",
               "vi": "A, có ánh sáng! Cuối cùng cũng ra được rồi…",
               "emote": "sparkle",
-              "emoteWho": "tonari_crawl"
+              "emoteWho": "tonari_crawl",
+              "audioUrl": "/stories/omusubi-kororin/audio/o33.mp3",
+              "durationSec": 2.805,
+              "ttsHash": "706c196502c9"
             }
           }
         ],
@@ -1232,7 +1327,10 @@
           "jaPlain": "欲ばりなおじいさんは土だらけになって、小判を一つも持たずに帰りました。",
           "jaRuby": "{欲|よく}ばりなおじいさんは{土|つち}だらけになって、{小判|こばん}を{一|ひと}つも{持|も}たずに{帰|かえ}りました。",
           "vi": "Ông lão tham lam người lấm lem đất cát, trở về mà chẳng mang theo được lấy một đồng vàng.",
-          "sfx": "gloom"
+          "sfx": "gloom",
+          "audioUrl": "/stories/omusubi-kororin/audio/o34.mp3",
+          "durationSec": 8.053,
+          "ttsHash": "7aec2c718ac5"
         }
       },
       "actionLabel": "KẾT THÚC →"
@@ -1266,7 +1364,11 @@
           "jaPlain": "やっぱり、やさしい心がいちばんの宝物ですね。",
           "jaRuby": "やっぱり、やさしい{心|こころ}がいちばんの{宝物|たからもの}ですね。",
           "vi": "Đúng là tấm lòng tốt bụng mới là báu vật quý nhất ông nhỉ.",
-          "emote": "heart"
+          "emote": "heart",
+          "ttsText": "やっぱり、やさしい心がいちばんのたからものですね。",
+          "audioUrl": "/stories/omusubi-kororin/audio/o35.mp3",
+          "durationSec": 4.469,
+          "ttsHash": "57d617acd94a"
         },
         {
           "id": "o36",
@@ -1276,7 +1378,10 @@
           "jaRuby": "そうだね。{明日|あした}もおむすびを{持|も}って、ねずみさんたちに{会|あ}いに{行|い}こう。",
           "vi": "Đúng thế. Ngày mai mình lại mang cơm nắm đi thăm bầy chuột nào.",
           "emote": "note",
-          "action": "hop"
+          "action": "hop",
+          "audioUrl": "/stories/omusubi-kororin/audio/o36.mp3",
+          "durationSec": 6.752,
+          "ttsHash": "d3fb0916d293"
         }
       ],
       "tips": [
@@ -1363,7 +1468,10 @@
         "jaPlain": "むかしむかし、ある山のふもとに、やさしいおじいさんとおばあさんが住んでいました。",
         "jaRuby": "むかしむかし、ある{山|やま}のふもとに、やさしいおじいさんとおばあさんが{住|す}んでいました。",
         "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi có hai ông bà lão hiền lành sinh sống.",
-        "highlightVocabIds": []
+        "highlightVocabIds": [],
+        "audioUrl": "/stories/omusubi-kororin/audio/r01.mp3",
+        "durationSec": 9.152,
+        "ttsHash": "652fcb96baa3"
       },
       {
         "id": "r02",
@@ -1373,7 +1481,10 @@
         "vi": "Một hôm, bà nắm ba nắm cơm thật to cho ông ăn trưa.",
         "highlightVocabIds": [
           "omusubi"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r02.mp3",
+        "durationSec": 9.333,
+        "ttsHash": "766c15260ef3"
       },
       {
         "id": "r03",
@@ -1383,7 +1494,10 @@
         "vi": "Trên núi, lúc ông ăn trưa thì một nắm cơm lăn lông lốc xuống dốc mất.",
         "highlightVocabIds": [
           "korogaru"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r03.mp3",
+        "durationSec": 9.824,
+        "ttsHash": "b7a8a257339e"
       },
       {
         "id": "r04",
@@ -1394,7 +1508,10 @@
         "highlightVocabIds": [
           "ana",
           "ochiru"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r04.mp3",
+        "durationSec": 6.123,
+        "ttsHash": "7e0a54843f85"
       },
       {
         "id": "r05",
@@ -1404,7 +1521,10 @@
         "vi": "Khi ông áp tai vào miệng hang, có tiếng hát dễ thương vọng lên: “Cơm nắm lăn lăn, rơi tõm tòm tom”.",
         "highlightVocabIds": [
           "kikoeru"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r05.mp3",
+        "durationSec": 12.107,
+        "ttsHash": "4f027b112d61"
       },
       {
         "id": "r06",
@@ -1414,7 +1534,10 @@
         "vi": "Ông vui quá, thử thả nốt mấy nắm cơm còn lại xuống hang.",
         "highlightVocabIds": [
           "otosu"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r06.mp3",
+        "durationSec": 7.115,
+        "ttsHash": "663f0bf86e0b"
       },
       {
         "id": "r07",
@@ -1424,7 +1547,10 @@
         "vi": "Rồi khi ông cúi nhìn vào hang, ông trượt chân và cũng rơi tuột xuống hang luôn.",
         "highlightVocabIds": [
           "ochiru"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r07.mp3",
+        "durationSec": 10.549,
+        "ttsHash": "07d77839b48c"
       },
       {
         "id": "r08",
@@ -1434,7 +1560,10 @@
         "vi": "Dưới hang là nhà của bầy chuột. Bầy chuột cảm ơn ông vì mấy nắm cơm.",
         "highlightVocabIds": [
           "orei"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r08.mp3",
+        "durationSec": 9.739,
+        "ttsHash": "695510672f13"
       },
       {
         "id": "r09",
@@ -1444,7 +1573,10 @@
         "vi": "Rồi chúng vừa hát vừa giã bánh mochi, đãi ông một bữa thịnh soạn.",
         "highlightVocabIds": [
           "omochi"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r09.mp3",
+        "durationSec": 8.288,
+        "ttsHash": "88b907d262c6"
       },
       {
         "id": "r10",
@@ -1454,7 +1586,10 @@
         "vi": "Lúc ra về, ông được bầy chuột tặng một chiếc hộp quà nhỏ.",
         "highlightVocabIds": [
           "omiyage"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r10.mp3",
+        "durationSec": 7.68,
+        "ttsHash": "3fc7f0e81200"
       },
       {
         "id": "r11",
@@ -1464,7 +1599,10 @@
         "vi": "Về nhà mở hộp ra xem, bên trong có rất nhiều tiền vàng.",
         "highlightVocabIds": [
           "koban"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r11.mp3",
+        "durationSec": 6.923,
+        "ttsHash": "2a390dc5157b"
       },
       {
         "id": "r12",
@@ -1475,7 +1613,10 @@
         "highlightVocabIds": [
           "yokubari",
           "koban"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r12.mp3",
+        "durationSec": 8.597,
+        "ttsHash": "07dc47cb8eed"
       },
       {
         "id": "r13",
@@ -1485,7 +1626,10 @@
         "vi": "Ông hàng xóm xuống hang, giả tiếng mèo để dọa bầy chuột.",
         "highlightVocabIds": [
           "ana"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r13.mp3",
+        "durationSec": 9.003,
+        "ttsHash": "96f587a0e9c0"
       },
       {
         "id": "r14",
@@ -1495,7 +1639,10 @@
         "vi": "Thế là bầy chuột bỏ chạy, đèn tắt phụt, tối om như mực.",
         "highlightVocabIds": [
           "makkura"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r14.mp3",
+        "durationSec": 9.109,
+        "ttsHash": "d78891a66b47"
       },
       {
         "id": "r15",
@@ -1506,7 +1653,10 @@
         "highlightVocabIds": [
           "yokubari",
           "koban"
-        ]
+        ],
+        "audioUrl": "/stories/omusubi-kororin/audio/r15.mp3",
+        "durationSec": 8.053,
+        "ttsHash": "7aec2c718ac5"
       }
     ],
     "vocab": [

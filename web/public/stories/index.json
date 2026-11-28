@@ -146,6 +146,23 @@
       "theme": "jp_story_master"
     },
     {
+      "id": "omusubi-kororin",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/omusubi-kororin/assets/bg_mountain_slope.png",
+      "artBadge": "🍙 CỔ TÍCH · 11 CẢNH",
+      "titleJa": "おむすびころりん",
+      "titleVi": "Nắm Cơm Lăn Lông Lốc (Stack-chan giải thích N4)",
+      "level": "JLPT N4",
+      "description": "Cổ tích Nhật Bản 11 cảnh & 7 tương tác (nắm cơm, mở gói cơm, áp tai nghe hang, thả cơm xuống hang, giã bánh mochi theo nhịp cùng bầy chuột, mở hộp quà, tìm lối ra trong bóng tối) cùng Stack-chan giải thích 6 mẫu ngữ pháp N4 + bài đọc 4 chương & Daily Dictation.",
+      "sceneCount": 11,
+      "vocabCount": 12,
+      "grammarCount": 6,
+      "quizCount": 6,
+      "theme": "omusubi_kororin"
+    },
+    {
       "id": "kotoba-mura-ep1",
       "category": "story",
       "kind": "engine",

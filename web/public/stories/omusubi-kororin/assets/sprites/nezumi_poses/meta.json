@@ -1,0 +1,88 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 44,
+  "frameHeight": 47,
+  "frameCount": 4,
+  "palette": "omusubi_kororin",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png"
+  ],
+  "pivot": {
+    "x": 22,
+    "y": 46
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "dance": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "dance_loop": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "dance_b": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "bow": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "flee": {
+      "frames": [
+        3
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "dance": [
+      0,
+      1
+    ],
+    "bow": [
+      2
+    ],
+    "flee": [
+      3
+    ]
+  },
+  "poseRegions": {
+    "dance": {
+      "1": [
+        6,
+        12,
+        38,
+        47
+      ]
+    }
+  },
+  "scale": 0.035714,
+  "registration": "poses",
+  "facing": "right"
+}

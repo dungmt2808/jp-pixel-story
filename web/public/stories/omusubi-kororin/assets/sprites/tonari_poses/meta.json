@@ -1,0 +1,124 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 100,
+  "frameHeight": 86,
+  "frameCount": 6,
+  "palette": "omusubi_kororin",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png",
+    "frame_04.png",
+    "frame_05.png"
+  ],
+  "pivot": {
+    "x": 50,
+    "y": 85
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "shove": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "shove_loop": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "shove_b": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "scheme": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "meow": {
+      "frames": [
+        3
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "crawl": {
+      "frames": [
+        4
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "crawl_loop": {
+      "frames": [
+        4,
+        5
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "crawl_b": {
+      "frames": [
+        5
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "shove": [
+      0,
+      1
+    ],
+    "scheme": [
+      2
+    ],
+    "meow": [
+      3
+    ],
+    "crawl": [
+      4,
+      5
+    ]
+  },
+  "poseRegions": {
+    "shove": {
+      "1": [
+        40,
+        32,
+        80,
+        86
+      ]
+    },
+    "crawl": {
+      "5": [
+        52,
+        53,
+        100,
+        86
+      ]
+    }
+  },
+  "scale": 0.066667,
+  "registration": "poses",
+  "facing": "right"
+}

@@ -5,7 +5,8 @@
  * and a phone-sized viewport (touch enabled), and checks each interaction completes (its done line shows).
  *
  *   - hachiko every_evening: turn the station clock's minute hand from 4:48 to 5:30 (interaction `turn`);
- *   - tsuru-ongaeshi slide_fusuma: slide the fusuma open (interaction `slide`).
+ *   - tsuru-ongaeshi slide_fusuma: slide the fusuma open (interaction `slide`);
+ *   - omusubi-kororin mouse_house: pound the mochi, 6 clicks on the rhythm button (interaction `pump`).
  *
  * Usage: node tests/input.e2e.mjs --url http://127.0.0.1:4173 [--shots out/input]
  */
@@ -51,10 +52,19 @@ const slideDoor = async (page) => {
   await page.mouse.up();
 };
 
+const pumpMochi = async (page) => {
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = await stagePoint(page, 164 + (i % 2 ? 5 : -5), 112);
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(450);
+  }
+};
+
 // done-line text to wait for: kana only (ruby puts the reading inside the text of a kanji)
 const CASES = [
   ["hachiko-turn", "?story=hachiko&scene=3", turnClock, "おかえりなさい"],
   ["tsuru-slide", "?story=tsuru-ongaeshi&scene=4", slideDoor, "なんと"],
+  ["omusubi-pump", "?story=omusubi-kororin&scene=5", pumpMochi, "やわらかくて"],
 ];
 const VIEWPORTS = [
   ["desktop", { viewport: { width: 1100, height: 900 } }],

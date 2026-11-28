@@ -1,0 +1,82 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 44,
+  "frameHeight": 35,
+  "frameCount": 3,
+  "palette": "omusubi_kororin",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png"
+  ],
+  "pivot": {
+    "x": 22,
+    "y": 34
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "open": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "open_loop": {
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "open_b": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "open_c": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "open": [
+      0,
+      1,
+      2
+    ]
+  },
+  "poseRegions": {
+    "open": {
+      "1": [
+        7,
+        0,
+        43,
+        19
+      ],
+      "2": [
+        7,
+        0,
+        43,
+        34
+      ]
+    }
+  },
+  "scale": 0.032258,
+  "registration": "poses",
+  "facing": "right"
+}

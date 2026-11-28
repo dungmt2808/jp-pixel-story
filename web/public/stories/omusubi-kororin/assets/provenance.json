@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "assets": {
+    "bg_hut_kitchen.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "omusubi_kororin",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_bg_hut_kitchen.png",
+            "sha": "a6f16509364a83d2"
+          },
+          "at": "2026-11-28T16:40:59+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "hut_kitchen"
+          }
+        }
+      ],
+      "output": {
+        "sha": "e47fb26f18785608"
+      }
+    },
+    "bg_mountain_slope.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "omusubi_kororin",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_bg_mountain_slope.png",
+            "sha": "8864f1e62a9d7429"
+          },
+          "at": "2026-11-28T16:40:59+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "mountain_slope"
+          }
+        }
+      ],
+      "output": {
+        "sha": "d178c58b9f75b1e5"
+      }
+    },
+    "bg_mouse_house.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "omusubi_kororin",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_bg_mouse_house.png",
+            "sha": "909357738cf9d3e4"
+          },
+          "at": "2026-11-28T16:41:00+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "mouse_house"
+          }
+        }
+      ],
+      "output": {
+        "sha": "c304ba7d56a6cc1c"
+      }
+    },
+    "bg_mouse_house_empty.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "omusubi_kororin",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_bg_mouse_house_empty.png",
+            "sha": "36932aee0487b057"
+          },
+          "at": "2026-11-28T16:41:01+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "cleaned": "usu"
+          }
+        }
+      ],
+      "output": {
+        "sha": "2bb8bb02ee076876"
+      }
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 88,
+  "frameHeight": 106,
+  "frameCount": 10,
+  "palette": "omusubi_kororin",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png",
+    "frame_04.png",
+    "frame_05.png",
+    "frame_06.png",
+    "frame_07.png",
+    "frame_08.png",
+    "frame_09.png"
+  ],
+  "pivot": {
+    "x": 44,
+    "y": 105
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "wave": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "wave_loop": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "wave_b": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "lunch": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "lunch_loop": {
+      "frames": [
+        2,
+        3,
+        4
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "lunch_b": {
+      "frames": [
+        3
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "lunch_c": {
+      "frames": [
+        4
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "listen": {
+      "frames": [
+        5
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "listen_loop": {
+      "frames": [
+        5,
+        6
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "listen_b": {
+      "frames": [
+        6
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "toss": {
+      "frames": [
+        7
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "toss_loop": {
+      "frames": [
+        7,
+        8
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "toss_b": {
+      "frames": [
+        8
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "bow": {
+      "frames": [
+        9
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "wave": [
+      0,
+      1
+    ],
+    "lunch": [
+      2,
+      3,
+      4
+    ],
+    "listen": [
+      5,
+      6
+    ],
+    "toss": [
+      7,
+      8
+    ],
+    "bow": [
+      9
+    ]
+  },
+  "poseRegions": {
+    "wave": {
+      "1": [
+        64,
+        15,
+        81,
+        49
+      ]
+    },
+    "lunch": {
+      "3": [
+        16,
+        50,
+        69,
+        83
+      ],
+      "4": [
+        16,
+        27,
+        69,
+        83
+      ]
+    },
+    "listen": {
+      "6": [
+        65,
+        42,
+        82,
+        66
+      ]
+    },
+    "toss": {
+      "8": [
+        68,
+        85,
+        85,
+        100
+      ]
+    }
+  },
+  "scale": 0.08547,
+  "registration": "poses",
+  "facing": "right"
+}

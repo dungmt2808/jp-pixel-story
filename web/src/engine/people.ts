@@ -34,6 +34,8 @@ export interface PersonDef {
   hideWhileInteract?: boolean;
   /** Shown ONLY while the scene's interaction runs (a key pose acting the action, see interaction.drive). */
   onlyWhileInteract?: boolean;
+  /** An object with states (a gift box, a lever) shown as a sprite: no face, so interactions may touch it. */
+  prop?: boolean;
   /** kind "stackchan": wardrobe ({ head: "nonla", neck: "scarf", shell: "sakura" }) and pixel scale (default 2). */
   wear?: MascotWear;
   scale?: number;

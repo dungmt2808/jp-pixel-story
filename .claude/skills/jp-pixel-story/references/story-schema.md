@@ -160,7 +160,8 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
     shrinks onto the button every `beatSec` (default 0.8) as a metronome, but off-beat presses count too (no
     failing). Drive the workers with `drive.by: "step"` (omusubi-kororin `mouse_house`: the mice pound mochi).
   - A prop with STATES (a candle off / lit, a lever down / up) is a `kind: "poses"` sheet like a character (base
-    painting + "change only the X" edits), shown as a `people` entry and driven with `interaction.drive`.
+    painting + "change only the X" edits), shown as a `people` entry (`"prop": true`: no face, so the face
+    test lets interactions touch it — the gift box whose lid you slide) and driven with `interaction.drive`.
 - Lines: `thought` `{ images: [{ item } | { sprite, frame, crop? }], who?, side?, at?, bg? }` shows a thought bubble
   (a framed picture + 3 growing dots from the thinker's head) while the line plays: what someone wishes or
   imagines (〜たい, 〜たかった; kasa-jizo market: ojiisan pictures obaasan smiling beside mochi). Thinker: `who`

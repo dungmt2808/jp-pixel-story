@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "assets": {
+    "ojiisan": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              44,
+              18,
+              78,
+              58
+            ],
+            "frame_regions": {
+              "1": [
+                48,
+                44,
+                76,
+                58
+              ],
+              "2": [
+                44,
+                18,
+                78,
+                42
+              ],
+              "3": [
+                48,
+                44,
+                76,
+                58
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_sheet_ojiisan.png",
+            "sha": "8753f0d672fa1a67"
+          },
+          "at": "2026-11-28T16:41:03+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "ojiisan"
+          }
+        }
+      ],
+      "output": {
+        "sha": "500dfbee27c53568"
+      }
+    },
+    "obaasan": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              22,
+              28,
+              50,
+              58
+            ],
+            "frame_regions": {
+              "1": [
+                26,
+                45,
+                50,
+                58
+              ],
+              "2": [
+                22,
+                28,
+                50,
+                44
+              ],
+              "3": [
+                26,
+                45,
+                50,
+                58
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_sheet_obaasan.png",
+            "sha": "f30acb4341a272fa"
+          },
+          "at": "2026-11-28T16:41:04+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "obaasan"
+          }
+        }
+      ],
+      "output": {
+        "sha": "a87f52188446110e"
+      }
+    },
+    "tonari": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              20,
+              28,
+              54,
+              58
+            ],
+            "frame_regions": {
+              "1": [
+                20,
+                44,
+                54,
+                58
+              ],
+              "2": [
+                22,
+                28,
+                48,
+                41
+              ],
+              "3": [
+                20,
+                44,
+                54,
+                58
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_sheet_tonari.png",
+            "sha": "78f25c8b13c86ccc"
+          },
+          "at": "2026-11-28T16:41:05+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "tonari"
+          }
+        }
+      ],
+      "output": {
+        "sha": "f8b34012a3593fb5"
+      }
+    },
+    "nezumi": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              18,
+              30,
+              50,
+              60
+            ],
+            "frame_regions": {
+              "1": [
+                18,
+                46,
+                50,
+                60
+              ],
+              "2": [
+                20,
+                30,
+                48,
+                46
+              ],
+              "3": [
+                18,
+                46,
+                50,
+                60
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_sheet_nezumi.png",
+            "sha": "f5b6e7cfd2595bfc"
+          },
+          "at": "2026-11-28T16:41:07+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "nezumi"
+          }
+        }
+      ],
+      "output": {
+        "sha": "ad1c6a29441375ea"
+      }
+    },
+    "ojiisan_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "wave": [
+                "art-src/omusubi-kororin/raw_pose_ojiisan_wave.png",
+                "art-src/omusubi-kororin/raw_pose_ojiisan_wave_b.png"
+              ],
+              "lunch": [
+                "art-src/omusubi-kororin/raw_pose_ojiisan_lunch.png",
+                "art-src/omusubi-kororin/raw_pose_ojiisan_lunch_b.png",
+                "art-src/omusubi-kororin/raw_pose_ojiisan_lunch_c.png"
+              ],
+              "listen": [
+                "art-src/omusubi-kororin/raw_pose_ojiisan_listen.png",
+                "art-src/omusubi-kororin/raw_pose_ojiisan_listen_b.png"
+              ],
+              "toss": [
+                "art-src/omusubi-kororin/raw_pose_ojiisan_toss.png",
+                "art-src/omusubi-kororin/raw_pose_ojiisan_toss_b.png"
+              ],
+              "bow": [
+                "art-src/omusubi-kororin/raw_pose_ojiisan_bow.png"
+              ]
+            },
+            "pixel_pitch": 11.7,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {
+              "bow": 0.91,
+              "lunch": 0.94,
+              "toss": 0.82,
+              "listen": 0.78
+            }
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_ojiisan_wave.png",
+            "sha": "9a2a0418ac88ecf2"
+          },
+          "at": "2026-11-28T16:41:26+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "ojiisan_poses"
+          }
+        }
+      ],
+      "output": {
+        "sha": "f89e47b6de93ee76"
+      }
+    },
+    "obaasan_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "nigiru": [
+                "art-src/omusubi-kororin/raw_pose_obaasan_nigiru.png",
+                "art-src/omusubi-kororin/raw_pose_obaasan_nigiru_b.png"
+              ],
+              "bow": [
+                "art-src/omusubi-kororin/raw_pose_obaasan_bow.png"
+              ]
+            },
+            "pixel_pitch": 11.7,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {
+              "bow": 0.95
+            }
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_obaasan_nigiru.png",
+            "sha": "fea5bbe2a6b99ec0"
+          },
+          "at": "2026-11-28T16:41:32+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "obaasan_poses"
+          }
+        }
+      ],
+      "output": {
+        "sha": "4b18f990e263c56c"
+      }
+    },
+    "tonari_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "shove": [
+                "art-src/omusubi-kororin/raw_pose_tonari_shove.png",
+                "art-src/omusubi-kororin/raw_pose_tonari_shove_b.png"
+              ],
+              "scheme": [
+                "art-src/omusubi-kororin/raw_pose_tonari_scheme.png"
+              ],
+              "meow": [
+                "art-src/omusubi-kororin/raw_pose_tonari_meow.png"
+              ],
+              "crawl": [
+                "art-src/omusubi-kororin/raw_pose_tonari_crawl.png",
+                "art-src/omusubi-kororin/raw_pose_tonari_crawl_b.png"
+              ]
+            },
+            "pixel_pitch": 15.0,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_tonari_shove.png",
+            "sha": "747b45b62fb5ca9e"
+          },
+          "at": "2026-11-28T16:41:43+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "tonari_poses"
+          }
+        }
+      ],
+      "output": {
+        "sha": "c3b29c1317baaf36"
+      }
+    },
+    "nezumi_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "dance": [
+                "art-src/omusubi-kororin/raw_pose_nezumi_dance.png",
+                "art-src/omusubi-kororin/raw_pose_nezumi_dance_b.png"
+              ],
+              "bow": [
+                "art-src/omusubi-kororin/raw_pose_nezumi_bow.png"
+              ],
+              "flee": [
+                "art-src/omusubi-kororin/raw_pose_nezumi_flee.png"
+              ]
+            },
+            "pixel_pitch": 28.0,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_nezumi_dance.png",
+            "sha": "01274b7285f56e75"
+          },
+          "at": "2026-11-28T16:41:50+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "nezumi_poses"
+          }
+        }
+      ],
+      "output": {
+        "sha": "dc440b9405e8bcfb"
+      }
+    },
+    "mochi_pound": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "pound": [
+                "art-src/omusubi-kororin/raw_pose_mochi_pound.png",
+                "art-src/omusubi-kororin/raw_pose_mochi_pound_b.png",
+                "art-src/omusubi-kororin/raw_pose_mochi_pound_c.png"
+              ]
+            },
+            "pixel_pitch": 22.0,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_mochi_pound.png",
+            "sha": "cc8907820769e783"
+          },
+          "at": "2026-11-28T16:41:57+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "mochi_pound"
+          }
+        }
+      ],
+      "output": {
+        "sha": "1595c49e2fa5e040"
+      }
+    },
+    "gift_box": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "open": [
+                "art-src/omusubi-kororin/raw_pose_gift_box.png",
+                "art-src/omusubi-kororin/raw_pose_gift_box_b.png",
+                "art-src/omusubi-kororin/raw_pose_gift_box_c.png"
+              ]
+            },
+            "pixel_pitch": 31.0,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_pose_gift_box.png",
+            "sha": "aaf02a84132069f2"
+          },
+          "at": "2026-11-28T16:42:04+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "gift_box"
+          }
+        }
+      ],
+      "output": {
+        "sha": "7f9ae70e78f89b0b"
+      }
+    }
+  }
+}

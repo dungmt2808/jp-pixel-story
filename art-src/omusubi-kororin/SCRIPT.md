@@ -1,16 +1,16 @@
 # おむすびころりん — kịch bản (bản nháp v1)
 
-> **Truyện mới đầu tiên theo style v2** (`art-src/STYLE-v2.md`). Dữ liệu chạy được nằm ở
-> [`story.draft.json`](./story.draft.json) (schema cinema, đầy đủ lời thoại, tương tác, mẹo StackChan, bài đọc,
-> từ vựng, ngữ pháp, quiz). File này là bản đọc để duyệt; **sửa nội dung thì sửa JSON**.
-> Chưa đặt vào `web/public/stories/` vì chưa có tranh và âm thanh (thư mục đăng ký mà thiếu file thì CI fail).
+> **Truyện đầu tiên theo style v2** (`art-src/STYLE-v2.md`). Dữ liệu thật:
+> [`web/public/stories/omusubi-kororin/story.json`](../../web/public/stories/omusubi-kororin/story.json)
+> (tranh qua `art.json`, giọng VOICEVOX). File này là bản đọc để duyệt, sinh từ story.json;
+> **sửa nội dung thì sửa story.json** (rồi `voicevox_client.py` tạo lại đúng những câu đã đổi).
 
 ## Tổng quan
 
 | | |
 | :--- | :--- |
 | Thể loại | Cổ tích Nhật (dân gian, không bản quyền) · JLPT N4 · engine `cinema` |
-| Độ dài | **11 cảnh · 36 câu thoại · 7 tương tác** — ước tính **~5 phút** (đo theo tốc độ đọc thật của 笠地蔵; đo lại khi có âm thanh) |
+| Độ dài | **11 cảnh · 36 câu thoại · 7 tương tác** — giọng 200 giây; cả truyện chạy tự động ~5 phút |
 | Ngữ pháp N4 (6) | 〜てしまう · 〜たら · 〜てみる · 〜ながら · 〜てくれる / 〜てもらう · 〜たがる — **không trùng** 5 mẫu của 笠地蔵 (〜てくる, 〜のに, 〜てあげる, 〜かわりに, 〜ようになる); 〜てくれる/〜てもらう nối tiếp 〜てあげる của 笠地蔵 thành bộ cho–nhận |
 | Từ vựng (12) | おむすび · 転がる · 穴 · 落ちる / 落とす (cặp tự–tha động từ) · 聞こえる · お餅 · お礼 · おみやげ · 小判 · 欲ばり · まっくら |
 | Bài đọc | 4 chương · 15 câu · 6 câu quiz · Daily Dictation tự sinh từ lời thoại |
@@ -68,7 +68,7 @@ Người trong cảnh: `ojiisan_lunch` (ojiisan_poses · tư thế `lunch`)
 | `o05` | ナレーター | おじいさんは山（やま）で一生（いっしょう）けんめい木（き）を切（き）りました。やがて、お昼（ひる）になりました。 | Ông lão hăng say đốn củi trên núi. Chẳng mấy chốc đã đến giờ trưa. |
 | `o06` | おじいさん | ああ、おなかがすいた。どれ、おばあさんのおむすびをいただこう。 | Chà, đói bụng quá. Nào, ăn cơm nắm của bà thôi. |
 | 🎮 | **CHẠM** | Chạm vào gói khăn trên đùi ông lão để mở cơm trưa |  · điều khiển tư thế `ojiisan_lunch` `lunch` (progress) |
-| ✓ `o07` | ナレーター | ところが、おむすびが一（ひと）つ手（て）からすべって、ころころ転（ころ）がってしまいました。 <br>`sfx whoosh` | Nào ngờ, một nắm cơm tuột khỏi tay ông, lăn lông lốc mất rồi. |
+| ✓ `o07` | ナレーター | ところが、おむすびが一（ひと）つ手（て）からすべって、ころころ転（ころ）がってしまいました。 <br>`sfx whoosh · ttsText` | Nào ngờ, một nắm cơm tuột khỏi tay ông, lăn lông lốc mất rồi. |
 | ✓ `o08` | おじいさん | あっ、待（ま）て待（ま）て、おむすび！ <br>`emote shock · camera punch` | Ấy, khoan đã, nắm cơm ơi! |
 
 Diễn xuất (cue): khi `o08` bắt đầu · `ojiisan_lunch` tư thế `lunch_c`
@@ -85,7 +85,7 @@ Người trong cảnh: `ojiisan_listen` (ojiisan_poses · tư thế `listen` · 
 | `o09` | おじいさん | おや？穴（あな）の中（なか）から、何（なに）か聞（き）こえるぞ。 <br>`emote question` | Ơ kìa? Hình như có tiếng gì vọng ra từ trong hang. |
 | 🎮 | **CHẠM** | Chạm vào miệng hang để ông lão áp tai lắng nghe |  · điều khiển tư thế `ojiisan_listen` `listen` (progress) |
 | ↳ hole `o10` | ねずみ | おむすびころりん、すっとんとん。ころころころりん、すっとんとん。 <br>`emote note · 💭 ô tưởng tượng` | Cơm nắm lăn lăn, rơi tõm tòm tom. Lăn lăn lông lốc, rơi tõm tòm tom. |
-| ✓ `o11` | ナレーター | おじいさんが穴（あな）に耳（みみ）をあてたら、中（なか）からかわいい歌（うた）が聞（き）こえてきました。 <br>`sfx sparkle` | Khi ông lão áp tai vào miệng hang, từ bên trong vọng ra một bài hát thật dễ thương. |
+| ✓ `o11` | ナレーター | おじいさんが穴（あな）に耳（みみ）をあてたら、中（なか）からかわいい歌（うた）が聞（き）こえてきました。 <br>`sfx sparkle · ttsText` | Khi ông lão áp tai vào miệng hang, từ bên trong vọng ra một bài hát thật dễ thương. |
 
 ### 4. `more_omusubi` — もう一つ · すっとんとん
 `bg:mountain_slope`· light `day`· bgm `happy`· busts: left  
@@ -101,10 +101,10 @@ Người trong cảnh: `ojiisan_toss` (ojiisan_poses · tư thế `toss` · ch�
 | ✓ `o14` | おじいさん | いい歌（うた）だなあ。もっと近（ちか）くで聞（き）いてみよう。 | Bài hát hay quá. Lại gần nghe thử xem nào. |
 | ✓ `o15` | ナレーター | すると、足（あし）がすべって…すってんころりん！おじいさんも穴（あな）に落（お）ちてしまいました。 <br>`camera shake · sfx boing · telop 「すってんころりん！」` | Bỗng ông trượt chân… lăn đùng! Thế là ông cũng rơi tuột xuống hang luôn. |
 
-Diễn xuất (cue): khi `o14` bắt đầu: cảnh rộng · `ojiisan_peer` hiện; khi `o15` bắt đầu +1.4s · `ojiisan_peer` nhảy, mờ dần
+Diễn xuất (cue): khi `o14` bắt đầu: cảnh rộng · `ojiisan_peer` hiện; khi `o15` bắt đầu +3.2s · `ojiisan_peer` nhảy, mờ dần
 
 ### 5. `mouse_house` — ねずみの家 · おもてなし
-`bg:mouse_house`· light `warm`· bgm `happy`· busts: left, right· đổi vai: right = nezumi  
+`bg:mouse_house_empty`· light `warm`· bgm `happy`· busts: left, right· đổi vai: right = nezumi  
 Người trong cảnh: `mice_pound` (mochi_pound · tư thế `pound`)  
 
 | id | Ai | Tiếng Nhật | Tiếng Việt |
@@ -177,7 +177,7 @@ Người trong cảnh: `bot` (stackchan)
 | id | Ai | Tiếng Nhật | Tiếng Việt |
 | :-- | :-- | :-- | :-- |
 | 🤖 | StackChan | 何（なに）も持（も）たずに帰（かえ）りました。 | *Bonus: 「Vずに」=「Vないで」. 持（も）たずに帰（かえ）る = về tay không. する → せずに.* |
-| `o35` | おばあさん | やっぱり、やさしい心（こころ）がいちばんの宝物（たからもの）ですね。 <br>`emote heart` | Đúng là tấm lòng tốt bụng mới là báu vật quý nhất ông nhỉ. |
+| `o35` | おばあさん | やっぱり、やさしい心（こころ）がいちばんの宝物（たからもの）ですね。 <br>`emote heart · ttsText` | Đúng là tấm lòng tốt bụng mới là báu vật quý nhất ông nhỉ. |
 | `o36` | おじいさん | そうだね。明日（あした）もおむすびを持（も）って、ねずみさんたちに会（あ）いに行（い）こう。 <br>`emote note` | Đúng thế. Ngày mai mình lại mang cơm nắm đi thăm bầy chuột nào. |
 | 🤖 | StackChan | おむすびころりん、すっとんとん！ | *Xong rồi! Vào Phòng đọc ôn 6 mẫu ngữ pháp N4, rồi hát lại すっとんとん cùng StackChan nhé!* |
 
@@ -316,11 +316,8 @@ Kiểm tra trước khi tạo: `voicevox_health` + `voicevox_list_speakers` (ID 
 | Đồ vật có trạng thái | `gift_box` | hộp quà: `open` (+`_b` hé nắp, +`_c` mở, vàng lấp lánh) | |
 | Đồ vật | `onigiri`, `koban_pile` | nắm cơm (kéo + lăn), đống tiền vàng (ô tưởng tượng) | |
 
-## Việc tiếp theo
+## Trạng thái
 
-1. **Bạn duyệt kịch bản** (lời thoại, tình tiết, độ khó N4, giọng điệu tiếng Việt).
-2. Prompt tranh style v2 + `art.json` (bảng màu riêng `omusubi_kororin` qua `palette_build`).
-3. Làm tương tác `pump`.
-4. Có tranh → đo lại toạ độ trên lưới, chạy test chạm mặt; có VOICEVOX → tạo âm thanh, chỉnh `delay` của cue theo độ dài câu.
-5. Chuyển `story.draft.json` → `web/public/stories/omusubi-kororin/story.json` + đăng ký `index.json` (mục `_catalogEntry`), chạy toàn bộ cổng kiểm tra.
+Đã xong: kịch bản, 40 ảnh style v2 (nền vẽ tay bản 2), tương tác `pump`, giọng VOICEVOX (51 câu), đăng ký
+danh mục. Giọng tạo trong container: VOICEVOX Engine 0.26.2 (Linux CPU) tải từ bản phát hành chính thức.
 

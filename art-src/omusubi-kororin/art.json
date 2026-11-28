@@ -49,7 +49,6 @@
       "poses": { "open": ["raw_pose_gift_box.png", "raw_pose_gift_box_b.png", "raw_pose_gift_box_c.png"] } }
   ],
   "items": [
-    { "key": "onigiri", "raw": "raw_item_onigiri.png", "size": [12, 10] },
-    { "key": "koban_pile", "raw": "raw_item_koban_pile.png", "size": [24, 16] }
+    { "key": "onigiri", "raw": "raw_item_onigiri.png", "size": [12, 10], "max_colors": 5 }
   ]
 }

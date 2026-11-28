@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "assets": {
+    "usu.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 58,
+            "target_height": 48,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "none",
+            "tolerance": 48,
+            "align_bottom": false,
+            "fit_mode": "bbox",
+            "grid": "none",
+            "cleanup": false,
+            "outline_color": "#241712"
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_item_usu.png",
+            "sha": "f52b105dadaa49ba"
+          },
+          "at": "2026-11-28T16:41:00+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "object": "usu"
+          }
+        }
+      ],
+      "output": {
+        "sha": "aad558aa8b9f57c4"
+      }
+    },
+    "onigiri.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 12,
+            "target_height": 10,
+            "palette_name": "omusubi_kororin",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 5
+          },
+          "input": {
+            "path": "art-src/omusubi-kororin/raw_item_onigiri.png",
+            "sha": "e32a7207ddd4e983"
+          },
+          "at": "2026-11-28T16:44:49+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "onigiri"
+          }
+        }
+      ],
+      "output": {
+        "sha": "7400a862ef325a6d"
+      }
+    }
+  }
+}

@@ -693,7 +693,7 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
       // full-body sprite people on stage while the player acts: their head (top of the figure)
       const dragged = new Set((inter.items ?? []).map((it) => it.person).filter(Boolean));
       for (const [pid, def] of Object.entries(scene.people ?? {})) {
-        if (!String(def.kind).startsWith("sprite:") || dragged.has(pid) || def.hideWhileInteract) continue;
+        if (!String(def.kind).startsWith("sprite:") || dragged.has(pid) || def.hideWhileInteract || def.prop) continue;
         if (def.hidden && !def.onlyWhileInteract) continue; // appears later, by a cue
         const metaUrl = story.assets?.sprites?.[def.kind.slice(7)];
         if (!metaUrl) continue;

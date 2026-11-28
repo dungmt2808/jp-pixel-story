@@ -8,7 +8,7 @@
   so the painted background puts the stump, the slope, the mouse hole, the mortar... where the story's
   interactions expect them (AGENTS.md rule 5).
 - grid_<bg>.png: the same sketch with a 20 px grid of the 320x200 frame and every person / tap spot / drag
-  target / label of story.draft.json that uses this background, to check the painting against.
+  target / label of the story that uses this background, to check the painting against.
 Standard library + Pillow only.
 """
 
@@ -209,7 +209,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--small", help="also write 320x200 copies (bg_<key>.png) into this folder")
     args = ap.parse_args()
-    story = json.loads((HERE / "story.draft.json").read_text(encoding="utf-8"))
+    story = json.loads((HERE.parents[1] / "web" / "public" / "stories" / "omusubi-kororin" / "story.json").read_text(encoding="utf-8"))
     for key, draw in BACKGROUNDS.items():
         img = draw()
         img.save(HERE / f"layout_{key}.png")

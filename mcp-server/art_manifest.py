@@ -50,7 +50,8 @@ Hand-made pixel items (`items`):
   { "key": "straw_hat", "raw": "raw_item_straw_hat.png", "size": [26, 16] }
 A raw that is already pixel art (no bigger than twice `size`) is only re-locked to the palette at its
 own size, keeping every hand-placed pixel; a bigger raw (an AI image) is fitted to `size` with the
-sprite pipeline (background removal, cleanup). Registered as `assets.items[key]`.
+sprite pipeline (background removal, cleanup; `"max_colors": 6` merges the shades a tiny item cannot
+show, which would only be noise). Registered as `assets.items[key]`.
 
 Story / series palette (`palette_build`):
   "palette": "kasa_jizo", "palette_build": { "n_colors": 64, "chroma_boost": 4.0 }
@@ -339,6 +340,7 @@ def _apply_items(
                 process_pixel_sprite(raw, out, target_width=int(size[0]), target_height=int(size[1]),
                                      palette_name=palette, bg_mode=it.get("bg_mode", "auto"),
                                      grid=it.get("grid", "auto"), cleanup=bool(it.get("cleanup", True)),
+                                     max_colors=int(it.get("max_colors", 0)),
                                      source={"kind": "art-manifest", "manifest": manifest_path.name, "item": key})
         story.setdefault("assets", {}).setdefault("items", {})[key] = url
         done.append({"key": key, "item": url})

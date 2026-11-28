@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "assets": {
+    "rig": {
+      "steps": [
+        {
+          "op": "build_rig",
+          "params": {
+            "neck_row": null,
+            "neck_extension": 3
+          },
+          "input": {
+            "path": "web/public/stories/omusubi-kororin/assets/sprites/tonari",
+            "sha": "f8b34012a3593fb5"
+          },
+          "at": "2026-11-28T16:41:05+00:00"
+        }
+      ],
+      "output": {
+        "sha": "3ba649d4a2fb3bb7"
+      }
+    }
+  }
+}
