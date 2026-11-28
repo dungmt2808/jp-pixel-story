@@ -1,0 +1,1835 @@
+{
+  "_draft": "Bản nháp: chưa có tranh, âm thanh, tương tác pump. Toạ độ tạm — đo lại trên lưới 320x200 khi có ảnh nền.",
+  "_catalogEntry": {
+    "id": "omusubi-kororin",
+    "category": "story",
+    "kind": "engine",
+    "thumbStyle": "image",
+    "thumbImage": "stories/omusubi-kororin/assets/bg_mountain_slope.png",
+    "artBadge": "🍙 CỔ TÍCH · 11 CẢNH",
+    "titleJa": "おむすびころりん",
+    "titleVi": "Nắm Cơm Lăn Lông Lốc (Stack-chan giải thích N4)",
+    "level": "JLPT N4",
+    "description": "Cổ tích Nhật Bản 11 cảnh & 7 tương tác (nắm cơm, mở gói cơm, áp tai nghe hang, thả cơm xuống hang, giã bánh mochi theo nhịp cùng bầy chuột, mở hộp quà, tìm lối ra trong bóng tối) cùng Stack-chan giải thích 6 mẫu ngữ pháp N4 + bài đọc 4 chương & Daily Dictation.",
+    "sceneCount": 11,
+    "vocabCount": 12,
+    "grammarCount": 6,
+    "quizCount": 6,
+    "theme": "omusubi_kororin"
+  },
+  "id": "omusubi-kororin",
+  "engine": "cinema",
+  "series": "jp-pixel-story · 日本の昔話 (Cổ tích tương tác · JLPT N4)",
+  "titleJa": "おむすびころりん",
+  "titleVi": "Nắm Cơm Lăn Lông Lốc",
+  "level": "JLPT N4",
+  "author": "jp-pixel-studio",
+  "brand": "jp-pixel-story · 昔話",
+  "palette": "omusubi_kororin",
+  "artQuality": {
+    "outlineColor": "#241712",
+    "minOutlineCompliance": 0.94,
+    "maxOrphanRatio": 0.1
+  },
+  "bgm": "calm",
+  "mascot": {
+    "kind": "stackchan",
+    "name": "StackChan",
+    "wear": {
+      "head": "straw"
+    }
+  },
+  "assets": {
+    "backgrounds": {
+      "hut_kitchen": "/stories/omusubi-kororin/assets/bg_hut_kitchen.png",
+      "mountain_slope": "/stories/omusubi-kororin/assets/bg_mountain_slope.png",
+      "mouse_house": "/stories/omusubi-kororin/assets/bg_mouse_house.png"
+    },
+    "portraits": {},
+    "sprites": {
+      "ojiisan": "/stories/omusubi-kororin/assets/sprites/ojiisan/meta.json",
+      "obaasan": "/stories/omusubi-kororin/assets/sprites/obaasan/meta.json",
+      "tonari": "/stories/omusubi-kororin/assets/sprites/tonari/meta.json",
+      "nezumi": "/stories/omusubi-kororin/assets/sprites/nezumi/meta.json",
+      "ojiisan_poses": "/stories/omusubi-kororin/assets/sprites/ojiisan_poses/meta.json",
+      "obaasan_poses": "/stories/omusubi-kororin/assets/sprites/obaasan_poses/meta.json",
+      "tonari_poses": "/stories/omusubi-kororin/assets/sprites/tonari_poses/meta.json",
+      "nezumi_poses": "/stories/omusubi-kororin/assets/sprites/nezumi_poses/meta.json",
+      "mochi_pound": "/stories/omusubi-kororin/assets/sprites/mochi_pound/meta.json",
+      "gift_box": "/stories/omusubi-kororin/assets/sprites/gift_box/meta.json"
+    },
+    "rigs": {
+      "ojiisan": "/stories/omusubi-kororin/assets/sprites/ojiisan/rig/rig.json",
+      "obaasan": "/stories/omusubi-kororin/assets/sprites/obaasan/rig/rig.json",
+      "tonari": "/stories/omusubi-kororin/assets/sprites/tonari/rig/rig.json",
+      "nezumi": "/stories/omusubi-kororin/assets/sprites/nezumi/rig/rig.json"
+    },
+    "items": {
+      "onigiri": "/stories/omusubi-kororin/assets/items/onigiri.png",
+      "koban_pile": "/stories/omusubi-kororin/assets/items/koban_pile.png"
+    },
+    "cardPortrait": "/stories/omusubi-kororin/assets/sprites/ojiisan/frame_03.png"
+  },
+  "cast": {
+    "left": {
+      "voice": "ojiisan",
+      "sprite": "ojiisan",
+      "rig": "ojiisan",
+      "idleClip": "idle",
+      "talkClip": "talk"
+    },
+    "right": {
+      "voice": "obaasan",
+      "sprite": "obaasan",
+      "rig": "obaasan",
+      "idleClip": "idle",
+      "talkClip": "talk"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "label": "ナレーター",
+      "speakerId": 31,
+      "speedScale": 0.9,
+      "intonationScale": 1.08,
+      "pauseLengthScale": 1.12
+    },
+    "ojiisan": {
+      "label": "おじいさん",
+      "speakerId": 42,
+      "speedScale": 0.9,
+      "intonationScale": 1.08,
+      "pauseLengthScale": 1.1
+    },
+    "obaasan": {
+      "label": "おばあさん",
+      "speakerId": 20,
+      "speedScale": 0.88,
+      "intonationScale": 1.06,
+      "pauseLengthScale": 1.12
+    },
+    "tonari": {
+      "label": "となりのおじいさん",
+      "speakerId": 53,
+      "speedScale": 0.95,
+      "intonationScale": 1.18,
+      "pauseLengthScale": 1.0
+    },
+    "nezumi": {
+      "label": "ねずみ",
+      "speakerId": 8,
+      "speedScale": 0.98,
+      "pitchScale": 0.04,
+      "intonationScale": 1.25,
+      "pauseLengthScale": 1.0
+    }
+  },
+  "characterCard": {
+    "nameJa": "おむすびのおじいさん",
+    "subtitle": "{山|やま}のふもとの{木|き}こり · おむすびころりん",
+    "facts": [
+      {
+        "label": "CÔNG VIỆC",
+        "value": "{毎日|まいにち}{山|やま}で{木|き}を{切|き}っています (Ngày ngày lên núi đốn củi)"
+      },
+      {
+        "label": "MÓN YÊU THÍCH",
+        "value": "おばあさんの{大|おお}きなおむすび (Cơm nắm to tròn của bà)"
+      },
+      {
+        "label": "NGỮ PHÁP N4",
+        "value": "〜てしまう · 〜たら · 〜てみる · 〜ながら · 〜てくれる / 〜てもらう · 〜たがる"
+      },
+      {
+        "label": "BÍ MẬT",
+        "value": "Ông lão cố ý thả cả hai nắm cơm còn lại xuống hang — nhịn đói cả buổi trưa chỉ để nghe bầy chuột hát thêm lần nữa!",
+        "locked": true
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "cinema_intro",
+      "backdrop": "bg:hut_kitchen",
+      "light": "morning",
+      "bgm": "calm",
+      "titleCard": {
+        "title": "おむすびころりん",
+        "subtitle": "Cổ tích Nhật Bản · JLPT N4 · Nắm cơm lăn lông lốc",
+        "credit": "jp-pixel-story · StackChan đồng hành"
+      },
+      "actionLabel": "BẮT ĐẦU",
+      "lines": [
+        {
+          "id": "o01",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "むかしむかし、ある山のふもとに、働き者のおじいさんとおばあさんが住んでいました。",
+          "jaRuby": "むかしむかし、ある{山|やま}のふもとに、{働|はたら}き{者|もの}のおじいさんとおばあさんが{住|す}んでいました。",
+          "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi nọ, có hai ông bà lão rất chăm chỉ sinh sống."
+        }
+      ],
+      "tips": [
+        {
+          "after": 0,
+          "mood": "happy",
+          "text": "Chào cả nhà! Hôm nay StackChan đội nón rơm nghe truyện おむすびころりん — nắm cơm lăn lông lốc. Xem nắm cơm rơi xuống đâu nhé!",
+          "ja": "おむすびが{転|ころ}がるお{話|はなし}だよ！"
+        }
+      ]
+    },
+    {
+      "id": "make_omusubi",
+      "type": "cinema_explore",
+      "backdrop": "bg:hut_kitchen",
+      "light": "morning",
+      "bgm": "calm",
+      "stamp": "山のふもとの家 · 朝",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "labels": [
+        {
+          "text": "お{釜|かま}",
+          "sub": "nồi cơm",
+          "x": 44,
+          "y": 70,
+          "to": [
+            58,
+            112
+          ]
+        }
+      ],
+      "people": {
+        "obaasan_nigiri": {
+          "kind": "sprite:obaasan_poses",
+          "x": 196,
+          "y": 182,
+          "face": "left",
+          "pose": "nigiru",
+          "onlyWhileInteract": true
+        },
+        "ojiisan_wave": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 272,
+          "y": 182,
+          "face": "left",
+          "pose": "wave",
+          "hidden": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o02",
+          "voice": "obaasan",
+          "speakerLabel": "おばあさん",
+          "jaPlain": "おじいさん、お昼ごはんに、おむすびを作りますね。",
+          "jaRuby": "おじいさん、お{昼|ひる}ごはんに、おむすびを{作|つく}りますね。",
+          "vi": "Ông ơi, để tôi nắm cơm cho ông mang lên núi ăn trưa nhé."
+        }
+      ],
+      "interaction": {
+        "type": "hold",
+        "hint": "Giữ tay để bà nắm ba nắm cơm thật tròn",
+        "actors": [],
+        "hold": {
+          "label": "おむすびを{作|つく}る",
+          "x": 196,
+          "y": 50,
+          "durationSec": 2.0
+        },
+        "drive": {
+          "who": "obaasan_nigiri",
+          "pose": "nigiru",
+          "by": "holding",
+          "fps": 4
+        },
+        "doneLines": [
+          {
+            "id": "o03",
+            "voice": "obaasan",
+            "speakerLabel": "おばあさん",
+            "jaPlain": "はい、大きなおむすびが三つできましたよ。",
+            "jaRuby": "はい、{大|おお}きなおむすびが{三|みっ}つできましたよ。",
+            "vi": "Xong rồi đây, ba nắm cơm thật to nhé.",
+            "emote": "note",
+            "sfx": "sparkle",
+            "telop": {
+              "text": "おむすび{三|みっ}つ！",
+              "sub": "Ba nắm cơm!",
+              "color": "gold"
+            }
+          },
+          {
+            "id": "o04",
+            "voice": "ojiisan",
+            "speakerLabel": "おじいさん",
+            "jaPlain": "ありがとう。おばあさんのおむすびは日本一だ。では、いってきます！",
+            "jaRuby": "ありがとう。おばあさんのおむすびは{日本一|にっぽんいち}だ。では、いってきます！",
+            "vi": "Cảm ơn bà. Cơm nắm của bà là ngon nhất Nhật Bản đấy. Thôi, tôi đi đây!",
+            "ttsText": "ありがとう。おばあさんのおむすびは、にっぽんいちだ。では、いってきます！",
+            "emote": "heart",
+            "emoteWho": "ojiisan_wave"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "doneLine": 1,
+          "actors": [],
+          "people": [
+            {
+              "who": "ojiisan_wave",
+              "show": true,
+              "fadeIn": 0.25
+            }
+          ]
+        }
+      ],
+      "actionLabel": "LÊN NÚI →"
+    },
+    {
+      "id": "lunch_roll",
+      "type": "cinema_explore",
+      "backdrop": "bg:mountain_slope",
+      "light": "day",
+      "bgm": "calm",
+      "stamp": "山の中 · お昼",
+      "actors": [],
+      "people": {
+        "ojiisan_lunch": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 72,
+          "y": 178,
+          "face": "right",
+          "pose": "lunch"
+        }
+      },
+      "motion": [
+        {
+          "type": "mover",
+          "item": "onigiri",
+          "path": [
+            [
+              92,
+              140
+            ],
+            [
+              132,
+              148
+            ],
+            [
+              176,
+              156
+            ],
+            [
+              220,
+              162
+            ],
+            [
+              256,
+              168
+            ]
+          ],
+          "durationSec": 3.0,
+          "ease": "in",
+          "show": "moving",
+          "startOn": {
+            "doneLine": 0
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "o05",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "おじいさんは山で一生けんめい木を切りました。やがて、お昼になりました。",
+          "jaRuby": "おじいさんは{山|やま}で{一生|いっしょう}けんめい{木|き}を{切|き}りました。やがて、お{昼|ひる}になりました。",
+          "vi": "Ông lão hăng say đốn củi trên núi. Chẳng mấy chốc đã đến giờ trưa."
+        },
+        {
+          "id": "o06",
+          "voice": "ojiisan",
+          "speakerLabel": "おじいさん",
+          "jaPlain": "ああ、おなかがすいた。どれ、おばあさんのおむすびをいただこう。",
+          "jaRuby": "ああ、おなかがすいた。どれ、おばあさんのおむすびをいただこう。",
+          "vi": "Chà, đói bụng quá. Nào, ăn cơm nắm của bà thôi.",
+          "emoteWho": "ojiisan_lunch"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào gói khăn trên đùi ông lão để mở cơm trưa",
+        "spots": [
+          {
+            "id": "furoshiki",
+            "x": 88,
+            "y": 146,
+            "r": 14,
+            "label": "{風呂敷|ふろしき}",
+            "labelVi": "gói khăn cơm trưa"
+          }
+        ],
+        "drive": {
+          "who": "ojiisan_lunch",
+          "pose": "lunch",
+          "by": "progress"
+        },
+        "doneLines": [
+          {
+            "id": "o07",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "ところが、おむすびが一つ手からすべって、ころころ転がってしまいました。",
+            "jaRuby": "ところが、おむすびが{一|ひと}つ{手|て}からすべって、ころころ{転|ころ}がってしまいました。",
+            "vi": "Nào ngờ, một nắm cơm tuột khỏi tay ông, lăn lông lốc mất rồi.",
+            "sfx": "whoosh"
+          },
+          {
+            "id": "o08",
+            "voice": "ojiisan",
+            "speakerLabel": "おじいさん",
+            "jaPlain": "あっ、待て待て、おむすび！",
+            "jaRuby": "あっ、{待|ま}て{待|ま}て、おむすび！",
+            "vi": "Ấy, khoan đã, nắm cơm ơi!",
+            "emote": "shock",
+            "emoteWho": "ojiisan_lunch",
+            "camera": "punch"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "doneLine": 1,
+          "people": [
+            {
+              "who": "ojiisan_lunch",
+              "pose": "lunch_c"
+            }
+          ]
+        }
+      ],
+      "actionLabel": "ĐUỔI THEO →"
+    },
+    {
+      "id": "song_from_hole",
+      "type": "cinema_explore",
+      "backdrop": "bg:mountain_slope",
+      "light": "day",
+      "bgm": "calm",
+      "stamp": "ふしぎな穴 · 歌ごえ",
+      "actors": [
+        "left"
+      ],
+      "labels": [
+        {
+          "text": "{穴|あな}",
+          "sub": "cái hang nhỏ",
+          "x": 286,
+          "y": 128,
+          "to": [
+            266,
+            160
+          ],
+          "afterLine": 0
+        }
+      ],
+      "people": {
+        "ojiisan_listen": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 226,
+          "y": 182,
+          "face": "right",
+          "pose": "listen",
+          "onlyWhileInteract": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o09",
+          "voice": "ojiisan",
+          "speakerLabel": "おじいさん",
+          "jaPlain": "おや？穴の中から、何か聞こえるぞ。",
+          "jaRuby": "おや？{穴|あな}の{中|なか}から、{何|なに}か{聞|き}こえるぞ。",
+          "vi": "Ơ kìa? Hình như có tiếng gì vọng ra từ trong hang.",
+          "emote": "question"
+        }
+      ],
+      "tips": [
+        {
+          "after": -1,
+          "mood": "think",
+          "text": "「Vて + しまう」: việc đã lỡ xảy ra, kèm cảm giác tiếc nuối — nắm cơm lăn mất rồi!",
+          "ja": "おむすびが{落|お}ちてしまいました。"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào miệng hang để ông lão áp tai lắng nghe",
+        "actors": [],
+        "spots": [
+          {
+            "id": "hole",
+            "x": 264,
+            "y": 166,
+            "r": 14,
+            "label": "{耳|みみ}をあてる",
+            "labelVi": "áp tai nghe",
+            "line": {
+              "id": "o10",
+              "voice": "nezumi",
+              "speakerLabel": "ねずみ",
+              "jaPlain": "おむすびころりん、すっとんとん。ころころころりん、すっとんとん。",
+              "jaRuby": "おむすびころりん、すっとんとん。ころころころりん、すっとんとん。",
+              "vi": "Cơm nắm lăn lăn, rơi tõm tòm tom. Lăn lăn lông lốc, rơi tõm tòm tom.",
+              "emote": "note",
+              "emoteWho": "ojiisan_listen",
+              "speedScale": 1.0,
+              "thought": {
+                "who": "ojiisan_listen",
+                "images": [
+                  {
+                    "sprite": "nezumi_poses",
+                    "frame": 0
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "drive": {
+          "who": "ojiisan_listen",
+          "pose": "listen",
+          "by": "progress"
+        },
+        "doneLine": {
+          "id": "o11",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "おじいさんが穴に耳をあてたら、中からかわいい歌が聞こえてきました。",
+          "jaRuby": "おじいさんが{穴|あな}に{耳|みみ}をあてたら、{中|なか}からかわいい{歌|うた}が{聞|き}こえてきました。",
+          "vi": "Khi ông lão áp tai vào miệng hang, từ bên trong vọng ra một bài hát thật dễ thương.",
+          "sfx": "sparkle"
+        }
+      },
+      "actionLabel": "NGHE TIẾP →"
+    },
+    {
+      "id": "more_omusubi",
+      "type": "cinema_explore",
+      "backdrop": "bg:mountain_slope",
+      "light": "day",
+      "bgm": "happy",
+      "stamp": "もう一つ · すっとんとん",
+      "actors": [
+        "left"
+      ],
+      "people": {
+        "ojiisan_toss": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 222,
+          "y": 182,
+          "face": "right",
+          "pose": "toss",
+          "onlyWhileInteract": true
+        },
+        "ojiisan_peer": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 226,
+          "y": 182,
+          "face": "right",
+          "pose": "listen",
+          "hidden": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o12",
+          "voice": "ojiisan",
+          "speakerLabel": "おじいさん",
+          "jaPlain": "なんと楽しい歌だろう。もう一つ落としてみよう。",
+          "jaRuby": "なんと{楽|たの}しい{歌|うた}だろう。もう{一|ひと}つ{落|お}としてみよう。",
+          "vi": "Bài hát mới vui làm sao! Thử thả thêm một nắm nữa xem nào.",
+          "emote": "sparkle"
+        }
+      ],
+      "tips": [
+        {
+          "after": -1,
+          "mood": "think",
+          "text": "「Vたら、…た」: làm A thì bất ngờ thấy B (vế sau ở quá khứ).",
+          "ja": "{耳|みみ}をあてたら、{歌|うた}が{聞|き}こえました。"
+        },
+        {
+          "after": 0,
+          "mood": "wink",
+          "text": "「Vて + みる」: thử làm xem sao. 〜てみよう = mình thử… xem nào!",
+          "ja": "もう{一|ひと}つ{落|お}としてみよう。"
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo hai nắm cơm còn lại thả xuống hang",
+        "actors": [],
+        "items": [
+          {
+            "id": "rice2",
+            "item": "onigiri",
+            "from": [
+              116,
+              176
+            ],
+            "to": [
+              264,
+              166
+            ],
+            "label": "おむすび ②"
+          },
+          {
+            "id": "rice3",
+            "item": "onigiri",
+            "from": [
+              150,
+              178
+            ],
+            "to": [
+              264,
+              166
+            ],
+            "label": "おむすび ③"
+          }
+        ],
+        "drive": {
+          "who": "ojiisan_toss",
+          "pose": "toss",
+          "by": "step",
+          "stepSec": 0.6
+        },
+        "doneLines": [
+          {
+            "id": "o13",
+            "voice": "nezumi",
+            "speakerLabel": "ねずみ",
+            "jaPlain": "おむすびころりん、すっとんとん！",
+            "jaRuby": "おむすびころりん、すっとんとん！",
+            "vi": "Cơm nắm lăn lăn, rơi tõm tòm tom!",
+            "speedScale": 1.0,
+            "telop": {
+              "text": "すっとんとん！",
+              "sub": "Rơi tõm tòm tom!",
+              "color": "gold"
+            }
+          },
+          {
+            "id": "o14",
+            "voice": "ojiisan",
+            "speakerLabel": "おじいさん",
+            "jaPlain": "いい歌だなあ。もっと近くで聞いてみよう。",
+            "jaRuby": "いい{歌|うた}だなあ。もっと{近|ちか}くで{聞|き}いてみよう。",
+            "vi": "Bài hát hay quá. Lại gần nghe thử xem nào.",
+            "emoteWho": "ojiisan_peer"
+          },
+          {
+            "id": "o15",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "すると、足がすべって…すってんころりん！おじいさんも穴に落ちてしまいました。",
+            "jaRuby": "すると、{足|あし}がすべって…すってんころりん！おじいさんも{穴|あな}に{落|お}ちてしまいました。",
+            "vi": "Bỗng ông trượt chân… lăn đùng! Thế là ông cũng rơi tuột xuống hang luôn.",
+            "camera": "shake",
+            "sfx": "boing",
+            "telop": {
+              "text": "すってんころりん！",
+              "sub": "Trượt chân, lăn tõm!",
+              "color": "shu"
+            }
+          }
+        ]
+      },
+      "cues": [
+        {
+          "doneLine": 1,
+          "actors": [],
+          "people": [
+            {
+              "who": "ojiisan_peer",
+              "show": true,
+              "fadeIn": 0.2
+            }
+          ]
+        },
+        {
+          "doneLine": 2,
+          "delay": 1.4,
+          "people": [
+            {
+              "who": "ojiisan_peer",
+              "hop": 0.6,
+              "fadeOut": 0.4
+            }
+          ]
+        }
+      ],
+      "actionLabel": "XUỐNG HANG →"
+    },
+    {
+      "id": "mouse_house",
+      "type": "cinema_explore",
+      "backdrop": "bg:mouse_house",
+      "light": "warm",
+      "bgm": "happy",
+      "stamp": "ねずみの家 · おもてなし",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "cast": {
+        "right": {
+          "voice": "nezumi",
+          "sprite": "nezumi",
+          "rig": "nezumi",
+          "idleClip": "idle",
+          "talkClip": "talk"
+        }
+      },
+      "labels": [
+        {
+          "text": "{臼|うす}と{杵|きね}",
+          "sub": "cối và chày giã bánh",
+          "x": 160,
+          "y": 84,
+          "to": [
+            164,
+            140
+          ]
+        }
+      ],
+      "people": {
+        "mice_pound": {
+          "kind": "sprite:mochi_pound",
+          "x": 164,
+          "y": 184,
+          "face": "right",
+          "pose": "pound",
+          "onlyWhileInteract": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o16",
+          "voice": "nezumi",
+          "speakerLabel": "ねずみ",
+          "jaPlain": "ようこそ、ねずみの家へ！おむすびを三つもありがとうございました。",
+          "jaRuby": "ようこそ、ねずみの{家|いえ}へ！おむすびを{三|みっ}つもありがとうございました。",
+          "vi": "Chào mừng ông đến nhà chuột! Cảm ơn ông đã cho chúng cháu tận ba nắm cơm ạ.",
+          "emote": "sparkle"
+        },
+        {
+          "id": "o17",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ねずみたちはお礼に、歌いながらお餅をつき始めました。",
+          "jaRuby": "ねずみたちはお{礼|れい}に、{歌|うた}いながらお{餅|もち}をつき{始|はじ}めました。",
+          "vi": "Để đáp lễ, bầy chuột vừa hát vừa bắt đầu giã bánh mochi."
+        }
+      ],
+      "tips": [
+        {
+          "after": 1,
+          "mood": "happy",
+          "text": "「Vます + ながら」: vừa… vừa…. Hành động chính đứng sau (giã bánh).",
+          "ja": "{歌|うた}いながら、お{餅|もち}をつきます。"
+        }
+      ],
+      "interaction": {
+        "type": "pump",
+        "hint": "Bấm theo nhịp để cùng bầy chuột giã bánh mochi: ぺったん! (6 nhịp)",
+        "actors": [],
+        "pump": {
+          "x": 164,
+          "y": 112,
+          "r": 16,
+          "count": 6,
+          "label": "ぺったん",
+          "sfx": "thud",
+          "beatSec": 0.8
+        },
+        "drive": {
+          "who": "mice_pound",
+          "pose": "pound",
+          "by": "step",
+          "stepSec": 0.3,
+          "flash": [
+            164,
+            150
+          ]
+        },
+        "doneLines": [
+          {
+            "id": "o18",
+            "voice": "ojiisan",
+            "speakerLabel": "おじいさん",
+            "jaPlain": "やわらかくて、おいしいお餅だ！こんなごちそうは初めてだよ。",
+            "jaRuby": "やわらかくて、おいしいお{餅|もち}だ！こんなごちそうは{初|はじ}めてだよ。",
+            "vi": "Bánh mochi vừa mềm vừa ngon! Lần đầu tiên tôi được ăn món ngon thế này đấy.",
+            "emote": "heart"
+          },
+          {
+            "id": "o19",
+            "voice": "nezumi",
+            "speakerLabel": "ねずみ",
+            "jaPlain": "これはおみやげです。家に帰ってから開けてくださいね。",
+            "jaRuby": "これはおみやげです。{家|いえ}に{帰|かえ}ってから{開|あ}けてくださいね。",
+            "vi": "Đây là quà mang về ạ. Về đến nhà rồi ông hãy mở ra nhé."
+          }
+        ]
+      },
+      "actionLabel": "VỀ NHÀ →"
+    },
+    {
+      "id": "open_box",
+      "type": "cinema_explore",
+      "backdrop": "bg:hut_kitchen",
+      "light": "dusk",
+      "bgm": "tender",
+      "stamp": "家に帰って · おみやげの箱",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "people": {
+        "gift_box": {
+          "kind": "sprite:gift_box",
+          "x": 164,
+          "y": 176,
+          "pose": "open",
+          "onlyWhileInteract": true
+        },
+        "ojiisan_bow": {
+          "kind": "sprite:ojiisan_poses",
+          "x": 110,
+          "y": 182,
+          "face": "left",
+          "pose": "bow",
+          "hidden": true
+        },
+        "obaasan_bow": {
+          "kind": "sprite:obaasan_poses",
+          "x": 160,
+          "y": 182,
+          "face": "left",
+          "pose": "bow",
+          "hidden": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o20",
+          "voice": "ojiisan",
+          "speakerLabel": "おじいさん",
+          "jaPlain": "ただいま。ねずみさんたちにお餅をついてもらって、おみやげまでもらったんだよ。",
+          "jaRuby": "ただいま。ねずみさんたちにお{餅|もち}をついてもらって、おみやげまでもらったんだよ。",
+          "vi": "Tôi về rồi đây. Bầy chuột giã bánh mochi đãi tôi, lại còn tặng cả quà mang về nữa đấy.",
+          "emote": "note"
+        }
+      ],
+      "tips": [
+        {
+          "after": 0,
+          "mood": "think",
+          "text": "ねずみがくれました = ねずみにもらいました: một món quà, hai cách nói. Được làm giúp: 〜てくれる / 〜てもらう.",
+          "ja": "ねずみたちにお{餅|もち}をついてもらいました。"
+        }
+      ],
+      "interaction": {
+        "type": "slide",
+        "hint": "Kéo nắp hộp sang phải để mở quà của bầy chuột",
+        "actors": [],
+        "slide": {
+          "from": [
+            150,
+            146
+          ],
+          "to": [
+            196,
+            146
+          ],
+          "label": "ふたを{開|あ}ける"
+        },
+        "drive": {
+          "who": "gift_box",
+          "pose": "open",
+          "by": "progress"
+        },
+        "doneLines": [
+          {
+            "id": "o21",
+            "voice": "obaasan",
+            "speakerLabel": "おばあさん",
+            "jaPlain": "まあ！小判がこんなにたくさん！",
+            "jaRuby": "まあ！{小判|こばん}がこんなにたくさん！",
+            "vi": "Trời ơi! Bao nhiêu là tiền vàng!",
+            "emote": "shock",
+            "sfx": "sparkle",
+            "camera": "push",
+            "telop": {
+              "text": "{小判|こばん}ざくざく！",
+              "sub": "Tiền vàng đầy ắp!",
+              "color": "gold"
+            }
+          },
+          {
+            "id": "o22",
+            "voice": "ojiisan",
+            "speakerLabel": "おじいさん",
+            "jaPlain": "ねずみさんたちが、おむすびのお礼にくれたんだね。ありがたいことだ。",
+            "jaRuby": "ねずみさんたちが、おむすびのお{礼|れい}にくれたんだね。ありがたいことだ。",
+            "vi": "Ra là bầy chuột tặng để cảm ơn mấy nắm cơm. Thật đáng quý biết bao.",
+            "emote": "heart",
+            "emoteWho": "ojiisan_bow"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "doneLine": 1,
+          "actors": [],
+          "people": [
+            {
+              "who": "ojiisan_bow",
+              "show": true,
+              "fadeIn": 0.3
+            },
+            {
+              "who": "obaasan_bow",
+              "show": true,
+              "fadeIn": 0.3
+            }
+          ]
+        }
+      ],
+      "actionLabel": "TIẾP TỤC →"
+    },
+    {
+      "id": "greedy_neighbor",
+      "type": "cinema_dialogue",
+      "backdrop": "bg:hut_kitchen",
+      "light": "dusk",
+      "bgm": "calm",
+      "stamp": "となりのおじいさん",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "cast": {
+        "right": {
+          "voice": "tonari",
+          "sprite": "tonari",
+          "rig": "tonari",
+          "idleClip": "idle",
+          "talkClip": "talk"
+        }
+      },
+      "people": {
+        "tonari_shove": {
+          "kind": "sprite:tonari_poses",
+          "x": 220,
+          "y": 182,
+          "face": "right",
+          "pose": "shove",
+          "hidden": true
+        }
+      },
+      "lines": [
+        {
+          "id": "o23",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "この話を聞いて、となりの欲ばりなおじいさんがやってきました。",
+          "jaRuby": "この{話|はなし}を{聞|き}いて、となりの{欲|よく}ばりなおじいさんがやってきました。",
+          "vi": "Nghe được chuyện này, ông lão hàng xóm tham lam liền tìm sang."
+        },
+        {
+          "id": "o24",
+          "voice": "tonari",
+          "speakerLabel": "となりのおじいさん",
+          "jaPlain": "なに、ねずみが小判をくれた？わしも小判がほしい！",
+          "jaRuby": "なに、ねずみが{小判|こばん}をくれた？わしも{小判|こばん}がほしい！",
+          "vi": "Cái gì, chuột cho tiền vàng á? Ta cũng muốn có tiền vàng!",
+          "emote": "sparkle",
+          "thought": {
+            "side": "right",
+            "images": [
+              {
+                "item": "koban_pile",
+                "scale": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "o25",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "となりのおじいさんは小判をほしがって、すぐに山へ行きました。",
+          "jaRuby": "となりのおじいさんは{小判|こばん}をほしがって、すぐに{山|やま}へ{行|い}きました。",
+          "vi": "Ông hàng xóm thèm tiền vàng, liền lên núi ngay."
+        },
+        {
+          "id": "o26",
+          "voice": "tonari",
+          "speakerLabel": "となりのおじいさん",
+          "jaPlain": "ほら、おむすびだ！早く歌え！わしも中に入るぞ！",
+          "jaRuby": "ほら、おむすびだ！{早|はや}く{歌|うた}え！わしも{中|なか}に{入|はい}るぞ！",
+          "vi": "Này, cơm nắm đây! Hát mau lên! Ta cũng vào trong đây!",
+          "emote": "anger",
+          "emoteWho": "tonari_shove",
+          "camera": "shake"
+        }
+      ],
+      "tips": [
+        {
+          "after": 2,
+          "mood": "pout",
+          "text": "「〜たい / ほしい」 chỉ nói về mình. Nói về người khác → 「〜たがる / ほしがる」.",
+          "ja": "となりのおじいさんは{小判|こばん}をほしがっています。"
+        }
+      ],
+      "cues": [
+        {
+          "line": 3,
+          "backdrop": "bg:mountain_slope",
+          "actors": [],
+          "people": [
+            {
+              "who": "tonari_shove",
+              "show": true,
+              "fadeIn": 0.3
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "delay": 1.0,
+          "people": [
+            {
+              "who": "tonari_shove",
+              "pose": "shove_b"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "delay": 3.2,
+          "people": [
+            {
+              "who": "tonari_shove",
+              "hop": 0.6,
+              "fadeOut": 0.4
+            }
+          ]
+        }
+      ],
+      "actionLabel": "TIẾP TỤC →"
+    },
+    {
+      "id": "cat_cry",
+      "type": "cinema_dialogue",
+      "backdrop": "bg:mouse_house",
+      "light": "warm",
+      "bgm": "calm",
+      "stamp": "ねずみの家 · ニャーオ！",
+      "actors": [],
+      "people": {
+        "tonari_meow": {
+          "kind": "sprite:tonari_poses",
+          "x": 92,
+          "y": 184,
+          "face": "right",
+          "pose": "scheme"
+        },
+        "mice_flee": {
+          "kind": "sprite:nezumi_poses",
+          "x": 228,
+          "y": 184,
+          "face": "left",
+          "pose": "bow"
+        }
+      },
+      "lines": [
+        {
+          "id": "o27",
+          "voice": "tonari",
+          "speakerLabel": "となりのおじいさん",
+          "jaPlain": "ねこのまねをしたら、ねずみたちはにげるだろう。そうしたら、小判はみんなわしのものだ。",
+          "jaRuby": "ねこのまねをしたら、ねずみたちはにげるだろう。そうしたら、{小判|こばん}はみんなわしのものだ。",
+          "vi": "Nếu ta giả tiếng mèo, lũ chuột sẽ chạy mất. Thế là tiền vàng sẽ là của ta hết.",
+          "emote": "dots",
+          "emoteWho": "tonari_meow"
+        },
+        {
+          "id": "o28",
+          "voice": "tonari",
+          "speakerLabel": "となりのおじいさん",
+          "jaPlain": "ニャーオ！ニャーオ！",
+          "jaRuby": "ニャーオ！ニャーオ！",
+          "vi": "Meo meo! Meo meo!",
+          "emoteWho": "tonari_meow",
+          "camera": "shake",
+          "sfx": "shock",
+          "telop": {
+            "text": "ニャーオ！",
+            "sub": "Meo meo!",
+            "color": "shu"
+          }
+        },
+        {
+          "id": "o29",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ねずみたちはにげ出し、あかりが消えて、まっくらになってしまいました。",
+          "jaRuby": "ねずみたちはにげ{出|だ}し、あかりが{消|き}えて、まっくらになってしまいました。",
+          "vi": "Bầy chuột bỏ chạy, đèn tắt phụt, mọi thứ tối om như mực.",
+          "sfx": "gloom"
+        }
+      ],
+      "tips": [
+        {
+          "after": 0,
+          "mood": "surprise",
+          "text": "Lại là 「〜たら」 nhưng lần này nghĩa là 'nếu': vế sau là dự đoán (〜だろう), chưa xảy ra.",
+          "ja": "ねこのまねをしたら、にげるだろう。"
+        }
+      ],
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tonari_meow",
+              "pose": "meow"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "delay": 0.6,
+          "people": [
+            {
+              "who": "mice_flee",
+              "pose": "flee",
+              "fadeOut": 0.5
+            }
+          ]
+        }
+      ],
+      "actionLabel": "TIẾP TỤC →"
+    },
+    {
+      "id": "in_the_dark",
+      "type": "cinema_explore",
+      "backdrop": "bg:mouse_house",
+      "light": "night",
+      "bgm": "night",
+      "stamp": "まっくらな穴の中",
+      "actors": [],
+      "people": {
+        "tonari_crawl": {
+          "kind": "sprite:tonari_poses",
+          "x": 84,
+          "y": 186,
+          "face": "right",
+          "pose": "crawl"
+        }
+      },
+      "lines": [
+        {
+          "id": "o30",
+          "voice": "tonari",
+          "speakerLabel": "となりのおじいさん",
+          "jaPlain": "うわあ、何も見えない！出口はどこだ？",
+          "jaRuby": "うわあ、{何|なに}も{見|み}えない！{出口|でぐち}はどこだ？",
+          "vi": "Ối, chẳng thấy gì cả! Lối ra ở đâu thế này?",
+          "emote": "sweat",
+          "emoteWho": "tonari_crawl"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào 3 chỗ trong bóng tối để giúp ông hàng xóm tìm lối ra",
+        "spots": [
+          {
+            "id": "wall",
+            "x": 150,
+            "y": 110,
+            "r": 16,
+            "label": "かべ",
+            "labelVi": "vách đất",
+            "line": {
+              "id": "o31",
+              "voice": "tonari",
+              "speakerLabel": "となりのおじいさん",
+              "jaPlain": "いたた！ここはかべだ。",
+              "jaRuby": "いたた！ここはかべだ。",
+              "vi": "Ui da! Chỗ này là vách đất.",
+              "emote": "sweat",
+              "emoteWho": "tonari_crawl",
+              "sfx": "thud"
+            }
+          },
+          {
+            "id": "empty_box",
+            "x": 254,
+            "y": 144,
+            "r": 16,
+            "label": "{小判|こばん}の{箱|はこ}",
+            "labelVi": "hòm tiền vàng",
+            "line": {
+              "id": "o32",
+              "voice": "tonari",
+              "speakerLabel": "となりのおじいさん",
+              "jaPlain": "小判の箱は…からっぽだ！",
+              "jaRuby": "{小判|こばん}の{箱|はこ}は…からっぽだ！",
+              "vi": "Hòm tiền vàng… trống trơn rồi!",
+              "emote": "gloom",
+              "emoteWho": "tonari_crawl"
+            }
+          },
+          {
+            "id": "exit",
+            "x": 40,
+            "y": 50,
+            "r": 16,
+            "label": "{出口|でぐち}",
+            "labelVi": "lối ra",
+            "line": {
+              "id": "o33",
+              "voice": "tonari",
+              "speakerLabel": "となりのおじいさん",
+              "jaPlain": "あっ、光だ！やっと出られる…。",
+              "jaRuby": "あっ、{光|ひかり}だ！やっと{出|で}られる…。",
+              "vi": "A, có ánh sáng! Cuối cùng cũng ra được rồi…",
+              "emote": "sparkle",
+              "emoteWho": "tonari_crawl"
+            }
+          }
+        ],
+        "drive": {
+          "who": "tonari_crawl",
+          "pose": "crawl",
+          "by": "step",
+          "stepSec": 0.5
+        },
+        "doneLine": {
+          "id": "o34",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "欲ばりなおじいさんは土だらけになって、小判を一つも持たずに帰りました。",
+          "jaRuby": "{欲|よく}ばりなおじいさんは{土|つち}だらけになって、{小判|こばん}を{一|ひと}つも{持|も}たずに{帰|かえ}りました。",
+          "vi": "Ông lão tham lam người lấm lem đất cát, trở về mà chẳng mang theo được lấy một đồng vàng.",
+          "sfx": "gloom"
+        }
+      },
+      "actionLabel": "KẾT THÚC →"
+    },
+    {
+      "id": "outro",
+      "type": "cinema_outro",
+      "backdrop": "bg:hut_kitchen",
+      "light": "golden",
+      "bgm": "happy",
+      "stamp": "おむすびころりん · おしまい",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "people": {
+        "bot": {
+          "kind": "stackchan",
+          "x": 160,
+          "y": 172,
+          "wear": {
+            "head": "straw"
+          }
+        }
+      },
+      "lines": [
+        {
+          "id": "o35",
+          "voice": "obaasan",
+          "speakerLabel": "おばあさん",
+          "jaPlain": "やっぱり、やさしい心がいちばんの宝物ですね。",
+          "jaRuby": "やっぱり、やさしい{心|こころ}がいちばんの{宝物|たからもの}ですね。",
+          "vi": "Đúng là tấm lòng tốt bụng mới là báu vật quý nhất ông nhỉ.",
+          "emote": "heart"
+        },
+        {
+          "id": "o36",
+          "voice": "ojiisan",
+          "speakerLabel": "おじいさん",
+          "jaPlain": "そうだね。明日もおむすびを持って、ねずみさんたちに会いに行こう。",
+          "jaRuby": "そうだね。{明日|あした}もおむすびを{持|も}って、ねずみさんたちに{会|あ}いに{行|い}こう。",
+          "vi": "Đúng thế. Ngày mai mình lại mang cơm nắm đi thăm bầy chuột nào.",
+          "emote": "note",
+          "action": "hop"
+        }
+      ],
+      "tips": [
+        {
+          "after": -1,
+          "mood": "cool",
+          "text": "Bonus: 「Vずに」=「Vないで」. {持|も}たずに{帰|かえ}る = về tay không. する → せずに.",
+          "ja": "{何|なに}も{持|も}たずに{帰|かえ}りました。",
+          "who": "bot"
+        },
+        {
+          "after": 1,
+          "mood": "kira",
+          "text": "Xong rồi! Vào Phòng đọc ôn 6 mẫu ngữ pháp N4, rồi hát lại すっとんとん cùng StackChan nhé!",
+          "ja": "おむすびころりん、すっとんとん！",
+          "who": "bot"
+        }
+      ],
+      "summary": "Hoàn thành 11 cảnh · 6 mẫu ngữ pháp N4 · 12 từ vựng cổ tích!",
+      "outroLabels": {
+        "reading": "ĐỌC BÀI 4 CHƯƠNG",
+        "dictation": "NGHE CHÉP",
+        "card": "THẺ NHÂN VẬT",
+        "replay": "XEM LẠI"
+      }
+    }
+  ],
+  "reading": {
+    "sectionTitle": "おむすびころりん",
+    "subtitle": "Đọc lại truyện · 4 chương",
+    "chapters": [
+      {
+        "id": "ch1",
+        "title": "おばあさんのおむすび",
+        "titleVi": "Nắm cơm của bà",
+        "sentenceIds": [
+          "r01",
+          "r02",
+          "r03",
+          "r04"
+        ],
+        "scene": "make_omusubi"
+      },
+      {
+        "id": "ch2",
+        "title": "{穴|あな}の{中|なか}の{歌|うた}",
+        "titleVi": "Bài hát dưới hang",
+        "sentenceIds": [
+          "r05",
+          "r06",
+          "r07"
+        ],
+        "scene": "song_from_hole"
+      },
+      {
+        "id": "ch3",
+        "title": "ねずみのお{礼|れい}",
+        "titleVi": "Món quà cảm ơn của bầy chuột",
+        "sentenceIds": [
+          "r08",
+          "r09",
+          "r10",
+          "r11"
+        ],
+        "scene": "mouse_house"
+      },
+      {
+        "id": "ch4",
+        "title": "{欲|よく}ばりなおじいさん",
+        "titleVi": "Ông hàng xóm tham lam",
+        "sentenceIds": [
+          "r12",
+          "r13",
+          "r14",
+          "r15"
+        ],
+        "scene": "cat_cry"
+      }
+    ],
+    "sentences": [
+      {
+        "id": "r01",
+        "voice": "narrator",
+        "jaPlain": "むかしむかし、ある山のふもとに、やさしいおじいさんとおばあさんが住んでいました。",
+        "jaRuby": "むかしむかし、ある{山|やま}のふもとに、やさしいおじいさんとおばあさんが{住|す}んでいました。",
+        "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi có hai ông bà lão hiền lành sinh sống.",
+        "highlightVocabIds": []
+      },
+      {
+        "id": "r02",
+        "voice": "narrator",
+        "jaPlain": "ある日、おばあさんはおじいさんのお昼ごはんに、大きなおむすびを三つ作りました。",
+        "jaRuby": "ある{日|ひ}、おばあさんはおじいさんのお{昼|ひる}ごはんに、{大|おお}きなおむすびを{三|みっ}つ{作|つく}りました。",
+        "vi": "Một hôm, bà nắm ba nắm cơm thật to cho ông ăn trưa.",
+        "highlightVocabIds": [
+          "omusubi"
+        ]
+      },
+      {
+        "id": "r03",
+        "voice": "narrator",
+        "jaPlain": "山でお昼ごはんを食べるとき、おむすびが一つ、ころころと坂を転がってしまいました。",
+        "jaRuby": "{山|やま}でお{昼|ひる}ごはんを{食|た}べるとき、おむすびが{一|ひと}つ、ころころと{坂|さか}を{転|ころ}がってしまいました。",
+        "vi": "Trên núi, lúc ông ăn trưa thì một nắm cơm lăn lông lốc xuống dốc mất.",
+        "highlightVocabIds": [
+          "korogaru"
+        ]
+      },
+      {
+        "id": "r04",
+        "voice": "narrator",
+        "jaPlain": "おむすびは、坂の下の小さな穴に落ちてしまいました。",
+        "jaRuby": "おむすびは、{坂|さか}の{下|した}の{小|ちい}さな{穴|あな}に{落|お}ちてしまいました。",
+        "vi": "Nắm cơm rơi xuống một cái hang nhỏ dưới chân dốc mất rồi.",
+        "highlightVocabIds": [
+          "ana",
+          "ochiru"
+        ]
+      },
+      {
+        "id": "r05",
+        "voice": "narrator",
+        "jaPlain": "おじいさんが穴に耳をあてたら、「おむすびころりん、すっとんとん」と、かわいい歌が聞こえてきました。",
+        "jaRuby": "おじいさんが{穴|あな}に{耳|みみ}をあてたら、「おむすびころりん、すっとんとん」と、かわいい{歌|うた}が{聞|き}こえてきました。",
+        "vi": "Khi ông áp tai vào miệng hang, có tiếng hát dễ thương vọng lên: “Cơm nắm lăn lăn, rơi tõm tòm tom”.",
+        "highlightVocabIds": [
+          "kikoeru"
+        ]
+      },
+      {
+        "id": "r06",
+        "voice": "narrator",
+        "jaPlain": "おじいさんはうれしくなって、残りのおむすびも穴に落としてみました。",
+        "jaRuby": "おじいさんはうれしくなって、{残|のこ}りのおむすびも{穴|あな}に{落|お}としてみました。",
+        "vi": "Ông vui quá, thử thả nốt mấy nắm cơm còn lại xuống hang.",
+        "highlightVocabIds": [
+          "otosu"
+        ]
+      },
+      {
+        "id": "r07",
+        "voice": "narrator",
+        "jaPlain": "そして、穴をのぞいたとき、足がすべって、おじいさんも穴の中へ落ちてしまいました。",
+        "jaRuby": "そして、{穴|あな}をのぞいたとき、{足|あし}がすべって、おじいさんも{穴|あな}の{中|なか}へ{落|お}ちてしまいました。",
+        "vi": "Rồi khi ông cúi nhìn vào hang, ông trượt chân và cũng rơi tuột xuống hang luôn.",
+        "highlightVocabIds": [
+          "ochiru"
+        ]
+      },
+      {
+        "id": "r08",
+        "voice": "narrator",
+        "jaPlain": "穴の中は、ねずみたちの家でした。ねずみたちは、おむすびのお礼を言いました。",
+        "jaRuby": "{穴|あな}の{中|なか}は、ねずみたちの{家|いえ}でした。ねずみたちは、おむすびのお{礼|れい}を{言|い}いました。",
+        "vi": "Dưới hang là nhà của bầy chuột. Bầy chuột cảm ơn ông vì mấy nắm cơm.",
+        "highlightVocabIds": [
+          "orei"
+        ]
+      },
+      {
+        "id": "r09",
+        "voice": "narrator",
+        "jaPlain": "そして、歌いながらお餅をついて、おじいさんにごちそうしてくれました。",
+        "jaRuby": "そして、{歌|うた}いながらお{餅|もち}をついて、おじいさんにごちそうしてくれました。",
+        "vi": "Rồi chúng vừa hát vừa giã bánh mochi, đãi ông một bữa thịnh soạn.",
+        "highlightVocabIds": [
+          "omochi"
+        ]
+      },
+      {
+        "id": "r10",
+        "voice": "narrator",
+        "jaPlain": "帰るとき、おじいさんはねずみたちに小さなおみやげの箱をもらいました。",
+        "jaRuby": "{帰|かえ}るとき、おじいさんはねずみたちに{小|ちい}さなおみやげの{箱|はこ}をもらいました。",
+        "vi": "Lúc ra về, ông được bầy chuột tặng một chiếc hộp quà nhỏ.",
+        "highlightVocabIds": [
+          "omiyage"
+        ]
+      },
+      {
+        "id": "r11",
+        "voice": "narrator",
+        "jaPlain": "家で箱を開けてみると、中には小判がたくさん入っていました。",
+        "jaRuby": "{家|いえ}で{箱|はこ}を{開|あ}けてみると、{中|なか}には{小判|こばん}がたくさん{入|はい}っていました。",
+        "vi": "Về nhà mở hộp ra xem, bên trong có rất nhiều tiền vàng.",
+        "highlightVocabIds": [
+          "koban"
+        ]
+      },
+      {
+        "id": "r12",
+        "voice": "narrator",
+        "jaPlain": "となりの欲ばりなおじいさんは、その話を聞いて、小判をほしがりました。",
+        "jaRuby": "となりの{欲|よく}ばりなおじいさんは、その{話|はなし}を{聞|き}いて、{小判|こばん}をほしがりました。",
+        "vi": "Ông lão hàng xóm tham lam nghe chuyện liền thèm muốn tiền vàng.",
+        "highlightVocabIds": [
+          "yokubari",
+          "koban"
+        ]
+      },
+      {
+        "id": "r13",
+        "voice": "narrator",
+        "jaPlain": "となりのおじいさんは、穴の中でねこのまねをして、ねずみたちをおどかしました。",
+        "jaRuby": "となりのおじいさんは、{穴|あな}の{中|なか}でねこのまねをして、ねずみたちをおどかしました。",
+        "vi": "Ông hàng xóm xuống hang, giả tiếng mèo để dọa bầy chuột.",
+        "highlightVocabIds": [
+          "ana"
+        ]
+      },
+      {
+        "id": "r14",
+        "voice": "narrator",
+        "jaPlain": "すると、ねずみたちはにげて、あかりが消え、まっくらになってしまいました。",
+        "jaRuby": "すると、ねずみたちはにげて、あかりが{消|き}え、まっくらになってしまいました。",
+        "vi": "Thế là bầy chuột bỏ chạy, đèn tắt phụt, tối om như mực.",
+        "highlightVocabIds": [
+          "makkura"
+        ]
+      },
+      {
+        "id": "r15",
+        "voice": "narrator",
+        "jaPlain": "欲ばりなおじいさんは土だらけになって、小判を一つも持たずに帰りました。",
+        "jaRuby": "{欲|よく}ばりなおじいさんは{土|つち}だらけになって、{小判|こばん}を{一|ひと}つも{持|も}たずに{帰|かえ}りました。",
+        "vi": "Ông lão tham lam người lấm lem đất cát, trở về tay trắng không một đồng vàng.",
+        "highlightVocabIds": [
+          "yokubari",
+          "koban"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "id": "omusubi",
+        "word": "おむすび",
+        "reading": "おむすび",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Cơm nắm",
+        "note": "Cách gọi mềm mại của おにぎり, hay gặp trong cổ tích. Chữ Hán ít dùng: お結び (KẾT)."
+      },
+      {
+        "id": "korogaru",
+        "word": "転がる",
+        "reading": "ころがる",
+        "hanViet": "CHUYỂN",
+        "forms": [
+          "転がって",
+          "転がり"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Động từ (tự)",
+        "meaningVi": "Lăn",
+        "note": "ころころ転がる: lăn lông lốc. Tha động từ: 転がす (làm lăn)."
+      },
+      {
+        "id": "ana",
+        "word": "穴",
+        "reading": "あな",
+        "hanViet": "HUYỆT",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Cái hang, cái lỗ",
+        "note": "ねずみの穴: hang chuột. 穴をのぞく: nhòm vào lỗ."
+      },
+      {
+        "id": "ochiru",
+        "word": "落ちる",
+        "reading": "おちる",
+        "hanViet": "LẠC",
+        "forms": [
+          "落ちて"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Động từ (tự)",
+        "meaningVi": "Rơi, rớt",
+        "note": "Cặp tự / tha động từ: 落ちる (tự rơi) ↔ 落とす (làm rơi, thả xuống)."
+      },
+      {
+        "id": "otosu",
+        "word": "落とす",
+        "reading": "おとす",
+        "hanViet": "LẠC",
+        "forms": [
+          "落として",
+          "落とし"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Động từ (tha)",
+        "meaningVi": "Làm rơi, thả xuống",
+        "note": "財布を落とした: đánh rơi ví. Có tân ngữ đi với を."
+      },
+      {
+        "id": "kikoeru",
+        "word": "聞こえる",
+        "reading": "きこえる",
+        "hanViet": "VĂN",
+        "forms": [
+          "聞こえて",
+          "聞こえ"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Động từ",
+        "meaningVi": "Nghe thấy (âm thanh tự lọt vào tai)",
+        "note": "聞く: chủ động lắng nghe; 聞こえる: tự nhiên nghe thấy. Chủ ngữ là âm thanh: 歌が聞こえる."
+      },
+      {
+        "id": "omochi",
+        "word": "お餅",
+        "reading": "おもち",
+        "hanViet": "BÍNH",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Bánh dày mochi",
+        "note": "Giã gạo nếp trong 臼 (cối) bằng 杵 (chày): お餅をつく. Tiếng giã: ぺったん."
+      },
+      {
+        "id": "orei",
+        "word": "お礼",
+        "reading": "おれい",
+        "hanViet": "LỄ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Sự cảm ơn; quà đáp lễ",
+        "note": "お礼に〜: để đáp lễ thì…; お礼を言う: nói lời cảm ơn."
+      },
+      {
+        "id": "omiyage",
+        "word": "おみやげ",
+        "reading": "おみやげ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Quà (mang về, mang biếu)",
+        "note": "Chữ Hán: お土産 (THỔ SẢN) — quà đặc sản mang về từ nơi mình đã đến."
+      },
+      {
+        "id": "koban",
+        "word": "小判",
+        "reading": "こばん",
+        "hanViet": "TIỂU PHÁN",
+        "level": "N3",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Đồng tiền vàng hình bầu dục thời xưa",
+        "note": "Tiền vàng thời Edo. Thành ngữ 猫に小判: cho mèo tiền vàng — như 'đàn gảy tai trâu'."
+      },
+      {
+        "id": "yokubari",
+        "word": "欲ばり",
+        "reading": "よくばり",
+        "hanViet": "DỤC",
+        "level": "N3",
+        "partOfSpeech": "Tính từ な / Danh từ",
+        "meaningVi": "Tham lam; người tham lam",
+        "note": "Viết đầy đủ: 欲張り. 欲ばりなおじいさん: ông lão tham lam."
+      },
+      {
+        "id": "makkura",
+        "word": "まっくら",
+        "reading": "まっくら",
+        "level": "N4",
+        "partOfSpeech": "Tính từ な",
+        "meaningVi": "Tối om, tối như mực",
+        "note": "Chữ Hán: 真っ暗 (CHÂN ÁM). まっ〜 nhấn mạnh: まっ白 (trắng toát), まっ赤 (đỏ rực)."
+      }
+    ],
+    "grammar": [
+      {
+        "id": "g_teshimau",
+        "pattern": "Vて + しまう",
+        "level": "JLPT N4",
+        "meaningVi": "(Lỡ) … mất rồi",
+        "explanation": "Việc đã xảy ra ngoài ý muốn, kèm cảm giác tiếc nuối (nắm cơm lăn mất); cũng dùng khi làm xong hẳn một việc.",
+        "exampleJa": "おむすびが穴に落ちてしまいました。",
+        "exampleRuby": "おむすびが{穴|あな}に{落|お}ちてしまいました。",
+        "exampleVi": "Nắm cơm rơi xuống hang mất rồi."
+      },
+      {
+        "id": "g_tara",
+        "pattern": "Vた + ら",
+        "level": "JLPT N4",
+        "meaningVi": "Khi … thì (bất ngờ) / Nếu … thì",
+        "explanation": "Vế sau ở quá khứ: làm A rồi phát hiện ra B (耳をあてたら、歌が聞こえた). Vế sau chưa xảy ra: điều kiện 'nếu' (まねをしたら、にげるだろう).",
+        "exampleJa": "穴に耳をあてたら、歌が聞こえてきました。",
+        "exampleRuby": "{穴|あな}に{耳|みみ}をあてたら、{歌|うた}が{聞|き}こえてきました。",
+        "exampleVi": "Khi áp tai vào hang thì nghe thấy tiếng hát vọng ra."
+      },
+      {
+        "id": "g_temiru",
+        "pattern": "Vて + みる",
+        "level": "JLPT N4",
+        "meaningVi": "Thử làm (xem sao)",
+        "explanation": "Làm thử để biết kết quả. 〜てみよう: mình thử… xem nào; 〜てみると: thử làm thì…",
+        "exampleJa": "もう一つ落としてみよう。",
+        "exampleRuby": "もう{一|ひと}つ{落|お}としてみよう。",
+        "exampleVi": "Thử thả thêm một nắm nữa xem nào."
+      },
+      {
+        "id": "g_nagara",
+        "pattern": "Vます + ながら",
+        "level": "JLPT N4",
+        "meaningVi": "Vừa … vừa …",
+        "explanation": "Hai hành động cùng lúc của cùng một người. Hành động chính đứng sau: giã bánh là chính, hát là phụ.",
+        "exampleJa": "ねずみたちは歌いながらお餅をつきました。",
+        "exampleRuby": "ねずみたちは{歌|うた}いながらお{餅|もち}をつきました。",
+        "exampleVi": "Bầy chuột vừa hát vừa giã bánh mochi."
+      },
+      {
+        "id": "g_tekureru",
+        "pattern": "Vて + くれる / Vて + もらう",
+        "level": "JLPT N4",
+        "meaningVi": "(Ai đó) làm cho mình / Mình được (ai đó) làm cho",
+        "explanation": "Nhận một việc tốt. 〜てくれる: người làm là chủ ngữ (ねずみが…てくれた). 〜てもらう: mình là chủ ngữ, người làm đi với に (ねずみに…てもらった).",
+        "exampleJa": "ねずみたちがお餅をついてくれました。",
+        "exampleRuby": "ねずみたちがお{餅|もち}をついてくれました。",
+        "exampleVi": "Bầy chuột đã giã bánh mochi cho (ông)."
+      },
+      {
+        "id": "g_tagaru",
+        "pattern": "Vます + たがる / ほしがる",
+        "level": "JLPT N4",
+        "meaningVi": "(Người khác) muốn …",
+        "explanation": "〜たい / ほしい chỉ nói về mong muốn của mình. Nói về người thứ ba thì đổi thành 〜たがる / ほしがる (thường ở dạng 〜たがっている).",
+        "exampleJa": "となりのおじいさんは小判をほしがりました。",
+        "exampleRuby": "となりのおじいさんは{小判|こばん}をほしがりました。",
+        "exampleVi": "Ông lão hàng xóm thèm muốn tiền vàng."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "questionJa": "おむすびはどこに{落|お}ちましたか。",
+        "questionVi": "Nắm cơm rơi xuống đâu?",
+        "options": [
+          {
+            "ja": "{川|かわ}の{中|なか}"
+          },
+          {
+            "ja": "{坂|さか}の{下|した}の{小|ちい}さな{穴|あな}"
+          },
+          {
+            "ja": "おばあさんの{家|いえ}"
+          },
+          {
+            "ja": "{高|たか}い{木|き}の{上|うえ}"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "おむすびは坂の下の小さな穴に落ちてしまいました — nắm cơm lăn xuống hang chuột dưới chân dốc."
+      },
+      {
+        "id": "q2",
+        "questionJa": "{穴|あな}の{中|なか}から、どんな{歌|うた}が{聞|き}こえましたか。",
+        "questionVi": "Từ trong hang vọng ra bài hát nào?",
+        "options": [
+          {
+            "ja": "ぺったん、ぺったん"
+          },
+          {
+            "ja": "ニャーオ、ニャーオ"
+          },
+          {
+            "ja": "いってきます"
+          },
+          {
+            "ja": "おむすびころりん、すっとんとん"
+          }
+        ],
+        "correctIndex": 3,
+        "explanationVi": "Bầy chuột hát mừng mỗi khi có nắm cơm lăn xuống: おむすびころりん、すっとんとん."
+      },
+      {
+        "id": "q3",
+        "questionJa": "「ためしに、もう{一|ひと}つ{落|お}として＿＿。」",
+        "questionVi": "Chọn từ đúng: “Thử thả thêm một nắm nữa xem nào.”",
+        "options": [
+          {
+            "ja": "みよう"
+          },
+          {
+            "ja": "しまう"
+          },
+          {
+            "ja": "くれる"
+          },
+          {
+            "ja": "ながら"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "〜てみよう = thử làm xem sao. 〜てしまう là 'lỡ mất', 〜てくれる là 'ai đó làm cho mình'."
+      },
+      {
+        "id": "q4",
+        "questionJa": "ねずみたちは、おじいさんに{何|なに}をしてくれましたか。",
+        "questionVi": "Bầy chuột đã làm gì cho ông lão?",
+        "options": [
+          {
+            "ja": "{家|いえ}まで{送|おく}ってくれました"
+          },
+          {
+            "ja": "{木|き}を{切|き}ってくれました"
+          },
+          {
+            "ja": "{歌|うた}いながらお{餅|もち}をついてくれました"
+          },
+          {
+            "ja": "おむすびを{作|つく}ってくれました"
+          }
+        ],
+        "correctIndex": 2,
+        "explanationVi": "Để đáp lễ, bầy chuột vừa hát vừa giã bánh mochi đãi ông (〜ながら + 〜てくれる)."
+      },
+      {
+        "id": "q5",
+        "questionJa": "「となりのおじいさんは{小判|こばん}を＿＿。」",
+        "questionVi": "Chọn cách nói đúng về mong muốn của ông hàng xóm (người thứ ba).",
+        "options": [
+          {
+            "ja": "ほしいです"
+          },
+          {
+            "ja": "ほしがりました"
+          },
+          {
+            "ja": "ほしかったです"
+          },
+          {
+            "ja": "ほしくないです"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "ほしい chỉ nói về mình; nói về người khác dùng ほしがる → ほしがりました."
+      },
+      {
+        "id": "q6",
+        "questionJa": "となりのおじいさんは、どうして{小判|こばん}をもらえませんでしたか。",
+        "questionVi": "Vì sao ông hàng xóm không nhận được đồng vàng nào?",
+        "options": [
+          {
+            "ja": "おむすびを{持|も}っていかなかったから"
+          },
+          {
+            "ja": "{山|やま}への{道|みち}がわからなかったから"
+          },
+          {
+            "ja": "おばあさんが{行|い}かないでと{言|い}ったから"
+          },
+          {
+            "ja": "ねこのまねをして、ねずみたちをおどかしたから"
+          }
+        ],
+        "correctIndex": 3,
+        "explanationVi": "Ông ta giả tiếng mèo dọa chuột để lấy hết vàng, nên chuột bỏ chạy, đèn tắt, ông về tay trắng."
+      }
+    ]
+  }
+}
