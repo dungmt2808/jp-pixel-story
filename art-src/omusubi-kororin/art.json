@@ -1,0 +1,46 @@
+{
+  "story": "omusubi-kororin",
+  "palette": "omusubi_kororin",
+  "palette_build": { "n_colors": 64, "chroma_boost": 4.0, "sprite_max_colors": 24 },
+  "backgrounds": [
+    { "key": "hut_kitchen", "raw": "raw_bg_hut_kitchen.png", "dither": 0 },
+    { "key": "mountain_slope", "raw": "raw_bg_mountain_slope.png", "dither": 0 },
+    { "key": "mouse_house", "raw": "raw_bg_mouse_house.png", "dither": 0 }
+  ],
+  "characters": [
+    { "key": "ojiisan", "raw": "raw_sheet_ojiisan.png", "kind": "bust", "frame": [96, 96], "grid": "none" },
+    { "key": "obaasan", "raw": "raw_sheet_obaasan.png", "kind": "bust", "frame": [96, 96], "grid": "none" },
+    { "key": "tonari", "raw": "raw_sheet_tonari.png", "kind": "bust", "frame": [96, 96], "grid": "none" },
+    { "key": "nezumi", "raw": "raw_sheet_nezumi.png", "kind": "bust", "frame": [96, 96], "grid": "none" },
+    { "key": "ojiisan_poses", "kind": "poses", "pixel_pitch": 10.5, "max_colors": 24,
+      "poses": {
+        "wave": ["raw_pose_ojiisan_wave.png", "raw_pose_ojiisan_wave_b.png"],
+        "lunch": ["raw_pose_ojiisan_lunch.png", "raw_pose_ojiisan_lunch_b.png", "raw_pose_ojiisan_lunch_c.png"],
+        "listen": ["raw_pose_ojiisan_listen.png", "raw_pose_ojiisan_listen_b.png"],
+        "toss": ["raw_pose_ojiisan_toss.png", "raw_pose_ojiisan_toss_b.png"],
+        "bow": ["raw_pose_ojiisan_bow.png"] } },
+    { "key": "obaasan_poses", "kind": "poses", "pixel_pitch": 10.5, "max_colors": 24,
+      "poses": {
+        "nigiru": ["raw_pose_obaasan_nigiru.png", "raw_pose_obaasan_nigiru_b.png"],
+        "bow": ["raw_pose_obaasan_bow.png"] } },
+    { "key": "tonari_poses", "kind": "poses", "pixel_pitch": 10.5, "max_colors": 24,
+      "poses": {
+        "shove": ["raw_pose_tonari_shove.png", "raw_pose_tonari_shove_b.png"],
+        "scheme": ["raw_pose_tonari_scheme.png"],
+        "meow": ["raw_pose_tonari_meow.png"],
+        "crawl": ["raw_pose_tonari_crawl.png", "raw_pose_tonari_crawl_b.png"] } },
+    { "key": "nezumi_poses", "kind": "poses", "pixel_pitch": 26, "max_colors": 24,
+      "poses": {
+        "dance": ["raw_pose_nezumi_dance.png", "raw_pose_nezumi_dance_b.png"],
+        "bow": ["raw_pose_nezumi_bow.png"],
+        "flee": ["raw_pose_nezumi_flee.png"] } },
+    { "key": "mochi_pound", "kind": "poses", "pixel_pitch": 20, "max_colors": 24,
+      "poses": { "pound": ["raw_pose_mochi_pound.png", "raw_pose_mochi_pound_b.png", "raw_pose_mochi_pound_c.png"] } },
+    { "key": "gift_box", "kind": "poses", "pixel_pitch": 26, "max_colors": 24,
+      "poses": { "open": ["raw_pose_gift_box.png", "raw_pose_gift_box_b.png", "raw_pose_gift_box_c.png"] } }
+  ],
+  "items": [
+    { "key": "onigiri", "raw": "raw_item_onigiri.png", "size": [12, 10] },
+    { "key": "koban_pile", "raw": "raw_item_koban_pile.png", "size": [24, 16] }
+  ]
+}
