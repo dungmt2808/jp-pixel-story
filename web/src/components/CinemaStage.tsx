@@ -980,8 +980,11 @@ export function CinemaStage({
       }
       ctx.restore();
 
-      // interaction layer
+      // interaction layer: objects of the world (dragged items, found items, the held can) take the light
+      // grade below; the game UI (beacons, glows, tracks, dials, meters) is drawn after it, so it stays
+      // readable in a dark scene
       const interacting = phaseNow === "interact";
+      const uiLayer: (() => void)[] = [];
       if (inter?.type === "drag") {
         const items = dragRef.current;
         const firstOpen = items.findIndex((it) => !it.placed);
@@ -990,10 +993,12 @@ export function CinemaStage({
           const im = spec ? imgs[`i:${spec.item}`] : undefined;
           const dragging = dragIdxRef.current === i;
           if (interacting && !it.placed && i === firstOpen && !dragging) {
-            drawTargetGlow(ctx, it.target, t);
-            drawArcHint(ctx, it.pos, it.target, t);
+            uiLayer.push(() => {
+              drawTargetGlow(ctx, it.target, t);
+              drawArcHint(ctx, it.pos, it.target, t);
+            });
           }
-          if (interacting && dragging) drawTargetGlow(ctx, it.target, t);
+          if (interacting && dragging) uiLayer.push(() => drawTargetGlow(ctx, it.target, t));
           const pos = dragging ? pointerRef.current : it.pos;
           const personDef = spec?.person ? currentScene.people?.[spec.person] : undefined;
           if (im) {
@@ -1012,11 +1017,12 @@ export function CinemaStage({
           if (found && im) {
             drawPixelImage(ctx, im, Math.round(s.x - im.naturalWidth / 2), Math.round(s.y - im.naturalHeight / 2), im.naturalWidth, im.naturalHeight);
           } else if (!found && interacting) {
-            drawTapBeacon(ctx, [s.x, s.y], t, s.x);
+            uiLayer.push(() => drawTapBeacon(ctx, [s.x, s.y], t, s.x));
           }
         }
       } else if (inter?.type === "slide" && inter.slide && interacting) {
-        drawSlideTrack(ctx, inter.slide.from, inter.slide.to, slideRef.current.u, t, slideRef.current.dragging);
+        const sl = inter.slide;
+        uiLayer.push(() => drawSlideTrack(ctx, sl.from, sl.to, slideRef.current.u, t, slideRef.current.dragging));
       } else if (inter?.type === "turn" && inter.turn && interacting) {
         const tn = inter.turn;
         const total = turnTotal(tn);
@@ -1025,13 +1031,15 @@ export function CinemaStage({
         const value = turnValue(tn, p01);
         const angle = clock ? (value % 1) * Math.PI * 2 : -0.75 * Math.PI + p01 * total;
         const target = clock ? angle + (total - turnRef.current.acc) : -0.75 * Math.PI + total;
-        drawDial(ctx, [tn.x, tn.y], tn.r, { kind: clock ? "clock" : "knob", hours: value, angle, targetAngle: target, t, dragging: turnRef.current.dragging });
+        const dragging = turnRef.current.dragging;
+        uiLayer.push(() => drawDial(ctx, [tn.x, tn.y], tn.r, { kind: clock ? "clock" : "knob", hours: value, angle, targetAngle: target, t, dragging }));
       } else if (inter?.type === "pump" && inter.pump && interacting) {
         const pm = inter.pump;
         const hitAge = stepAtRef.current === null ? null : (now - stepAtRef.current) / 1000;
-        drawPump(ctx, [pm.x, pm.y], pm.r, {
-          count: Math.max(1, pm.count), done: pumpRef.current.beats, beat: pumpBeat(t, pm.beatSec), hitAge, t,
-        });
+        const done = pumpRef.current.beats;
+        uiLayer.push(() => drawPump(ctx, [pm.x, pm.y], pm.r, {
+          count: Math.max(1, pm.count), done, beat: pumpBeat(t, pm.beatSec), hitAge, t,
+        }));
       } else if (inter?.type === "hold" && inter.hold) {
         const h = inter.hold;
         const hr = holdRef.current;
@@ -1044,7 +1052,8 @@ export function CinemaStage({
           }
         }
         if (interacting) {
-          if (!hr.holding && h.streamTo) drawTargetGlow(ctx, h.streamTo, t, 12);
+          const streamTo = h.streamTo;
+          if (!hr.holding && streamTo) uiLayer.push(() => drawTargetGlow(ctx, streamTo, t, 12));
           const im = h.item ? imgs[`i:${h.item}`] : undefined;
           const canCx = Math.round(h.x);
           const canCy = Math.round(h.y + HOLD_ITEM_DY);
@@ -1060,12 +1069,14 @@ export function CinemaStage({
             const spout: Vec = im ? [canCx + Math.floor(im.naturalWidth / 2) - 1, canCy + 2] : [h.x + 8, h.y + 8];
             drawStream(ctx, spout, h.streamTo, t, h.streamColor);
           }
-          drawMeter(ctx, h.x, h.y, HOLD_METER_W, hr.progress);
+          const held = hr.progress;
+          uiLayer.push(() => drawMeter(ctx, h.x, h.y, HOLD_METER_W, held));
         }
       }
 
       // one light grade over the whole world layer (backdrop, actors, items) = one time of day
       drawLightGrade(ctx, currentScene.light);
+      for (const draw of uiLayer) draw();
 
       // thought bubble of the line being spoken (〜たい / 〜たかった: what the speaker wishes),
       // drawn after the light grade so the imagined picture keeps its own colours at night

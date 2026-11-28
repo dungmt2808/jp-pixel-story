@@ -1135,7 +1135,7 @@
       "id": "in_the_dark",
       "type": "cinema_explore",
       "backdrop": "bg:mouse_house",
-      "light": "night",
+      "light": "dark",
       "bgm": "night",
       "stamp": "まっくらな穴の中",
       "actors": [],

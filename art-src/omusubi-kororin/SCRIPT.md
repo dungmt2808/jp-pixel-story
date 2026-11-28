@@ -48,7 +48,7 @@ Ký hiệu: `bg:` ảnh nền · `light` màu ánh sáng · *busts* = chân dung
 
 ### 1. `make_omusubi` — 山のふもとの家 · 朝
 `bg:hut_kitchen`· light `morning`· bgm `calm`· busts: left, right  
-Người trong cảnh: `obaasan_nigiri` (obaasan_poses · tư thế `nigiru` · chỉ lúc tương tác); `ojiisan_wave` (ojiisan_poses · tư thế `wave` · ẩn, hiện bằng cue)  
+Người trong cảnh: `obaasan_nigiri` (obaasan_poses · tư thế `nigiru` · chỉ lúc tương tác); `ojiisan_wave` (ojiisan_poses · tư thế `wave_loop` · ẩn, hiện bằng cue)  
 
 | id | Ai | Tiếng Nhật | Tiếng Việt |
 | :-- | :-- | :-- | :-- |
@@ -158,7 +158,7 @@ Người trong cảnh: `tonari_meow` (tonari_poses · tư thế `scheme`); `mice
 Diễn xuất (cue): khi `o28` bắt đầu · `tonari_meow` tư thế `meow`; khi `o28` bắt đầu +0.6s · `mice_flee` tư thế `flee`, mờ dần
 
 ### 9. `in_the_dark` — まっくらな穴の中
-`bg:mouse_house`· light `night`· bgm `night`· busts: không (cảnh rộng)  
+`bg:mouse_house`· light `dark`· bgm `night`· busts: không (cảnh rộng)  
 Người trong cảnh: `tonari_crawl` (tonari_poses · tư thế `crawl`)  
 
 | id | Ai | Tiếng Nhật | Tiếng Việt |

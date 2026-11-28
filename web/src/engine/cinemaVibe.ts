@@ -280,6 +280,8 @@ export const LIGHTS: Record<string, Grade> = {
   golden: { multiply: ["#ffd49a", 0.38], screen: ["#ff9a4d", 0.07] },
   dusk: { multiply: ["#b48ed0", 0.34], screen: ["#ff8a5c", 0.07] },
   night: { multiply: ["#3d4f94", 0.58], screen: ["#1b2550", 0.05] },
+  /** lights out (まっくら): shapes barely show; the game UI is drawn above the grade and stays lit */
+  dark: { multiply: ["#1c1e34", 0.84] },
   rain: { multiply: ["#93a6bd", 0.4] },
   warm: { multiply: ["#ffc98f", 0.28], screen: ["#ffb070", 0.04] },
 };
