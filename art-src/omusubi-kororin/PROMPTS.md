@@ -26,16 +26,33 @@ nothing else in the picture except what is described.
 NO text, NO signature, NO watermark, NO frame, NO speech bubble.
 ```
 
-**{BG-STYLE}** — dán ở đầu 3 prompt ảnh nền:
+**{BG-STYLE}** — dán ở đầu 3 prompt ảnh nền (bản 2; bản 1 làm nền thành hình khối cứng, xem ghi chú dưới):
 ```text
-STYLE: a flat 2D picture-book painting in the spirit of classic Japanese Showa-era children's books.
-Thick, even, dark brown outlines (#3a2418) around every shape; flat solid colours with at most one flat
-shadow tone per area; no gradients, no texture, no paper grain, no tiny details; simple clear shapes;
-warm and gentle. Landscape 16:10. NO people, NO animals, NO text, NO frame.
-Follow the attached layout sketch EXACTLY: same camera, same horizon, and the same position and size of
-every object. You may decorate shapes and add small details, but do not move, add or remove the big shapes,
-and keep the empty floor areas empty (characters will stand there).
+STYLE: a hand-painted background for a 1970s-80s Japanese TV anime of old folk tales, painted with poster
+colours (gouache) on paper. Soft visible brush strokes and gentle colour gradients (sky, distance, shade),
+warm nostalgic colours. Natural, irregular, hand-drawn shapes: nothing ruler-straight, no perfect triangles
+or circles, wobbly organic edges. Thin dark-brown pencil lines only where they help (roof edges, wood,
+the mouse hole), never a thick even outline around everything. Rich but calm natural detail: grass tufts,
+small wildflowers, pebbles, bark and wood grain, clusters of leaves, soft cast shadows; distant things
+lighter and bluer (aerial perspective). Gentle and cosy, like a page of an old picture book.
+Landscape 16:10. NO people, NO animals, NO text, NO frame.
+NOT vector art, NOT clip art, NOT flat geometric shapes, NOT a mobile-game icon style.
 ```
+**{GIỮ BỐ CỤC}** — dán ngay sau {BG-STYLE}; đính kèm ảnh nền bản 1 của cảnh đó (`raw_bg_*.png` hiện có):
+```text
+Repaint the attached picture in this style. Keep its composition: the same camera, horizon and the place
+and size of every object (the story's characters act exactly there), but redraw every shape freely by hand
+and add natural detail. Keep the empty floor areas empty.
+```
+> Vì sao đổi: quy tắc "phẳng, viền đều, ít chi tiết" của STYLE-v2 là để **nhân vật** sống sót khi thu nhỏ
+> ~11 lần. Ảnh nền chỉ thu ~5 lần (1586 → 320 px) và cần chiều sâu: anime / sách tranh thời Shōwa luôn là
+> nhân vật phẳng viền đậm đặt trên **nền vẽ tay** bằng màu bột. Bản 1 còn bị bắt "chép đúng ảnh bố cục"
+> nên ChatGPT chép luôn cả các khối hình học của ảnh bố cục.
+>
+> Muốn nét "manga" hơn (đường mực tay đậm nhạt, tô màu nước): thay câu đầu của {BG-STYLE} bằng
+> `STYLE: a background for an old Japanese folk-tale picture book, hand-inked with a dip pen (lines of
+> varying thickness, a little irregular) and coloured with transparent watercolour washes.` — nên thử cả
+> hai trên cảnh núi trước rồi chọn một kiểu cho cả 3 cảnh.
 
 **Nhân vật** — dán sau {STYLE} trong mọi prompt của nhân vật đó:
 ```text
@@ -100,36 +117,41 @@ facing right, then the blue mouse and the yellow mouse in three-quarter view fac
 size, standing upright on one baseline, even spacing with clear green gaps between them.
 ```
 
-### Ảnh nền (đính kèm ảnh bố cục tương ứng — `layout_*.png` trong thư mục này)
+### Ảnh nền — bản 2 (đính kèm ảnh nền bản 1 của cảnh đó; lưu đè đúng tên file)
 
-`raw_bg_mountain_slope.png` — đính kèm `layout_mountain_slope.png`
+`raw_bg_mountain_slope.png` — đính kèm `raw_bg_mountain_slope.png` (bản 1)
 ```text
 {BG-STYLE}
-A sunny mountainside in old Japan at noon. Left: a flat grassy ledge with a cut tree stump (a woodcutter
-will sit on it) and a small bundle of firewood. From the ledge a grassy slope runs down to the right to a
-flat strip of ground. Right: a big old tree; at its roots a small earth mound with ONE round dark mouse hole
-at the bottom, clearly visible, about the size of a rice ball. Far behind: soft green-blue mountains, two
-small clouds, a clear blue sky.
+{GIỮ BỐ CỤC}
+A quiet mountain path in old Japan on a sunny day. Left: a small grassy clearing with a cut tree stump
+(a woodcutter will sit on it) and a bundle of firewood tied with straw rope. The hillside slopes gently down
+to the right, with tufts of grass, pebbles and a few wildflowers. Right: a big old gnarled oak tree; its
+roots form a small mound of earth with ONE round dark mouse hole at its foot, clearly visible, about the
+size of a rice ball. Behind: layered wooded mountains fading into a soft haze, a few soft clouds.
 ```
 
-`raw_bg_hut_kitchen.png` — đính kèm `layout_hut_kitchen.png`
+`raw_bg_hut_kitchen.png` — đính kèm `raw_bg_hut_kitchen.png` (bản 1)
 ```text
 {BG-STYLE}
-Inside a poor but cosy old Japanese farmhouse kitchen, daytime, straight-on view. A plaster back wall between
-dark wooden posts and a beam, a shoji paper window in the back wall. Left: an earthen floor (doma) with a clay
-kamado stove; on the stove a black iron rice pot (okama) with a wooden lid. Right of the stove: a raised
-wooden plank floor with a sunken irori hearth (glowing embers) and an iron kettle hanging from a hook on a
-cord. Far right: an open wooden door, a sunny green mountain outside. Empty floor in the middle.
+{GIỮ BỐ CỤC}
+Inside a poor but cosy old Japanese farmhouse (minka), daytime, straight-on view. Smoke-darkened wooden
+posts and beams, rough plaster walls with old stains, a shoji paper window with a little torn corner,
+straw baskets and a straw raincoat hanging on the wall. Left: an earthen floor (doma) with a clay kamado
+stove; on it a black iron rice pot (okama) with a wooden lid, a wisp of steam. Right of the stove: a raised
+floor of worn wooden planks with a sunken irori hearth (glowing embers) and an iron kettle hanging from a
+wooden hook on a cord. Far right: an open wooden door, sunlight and a green mountain outside.
 ```
 
-`raw_bg_mouse_house.png` — đính kèm `layout_mouse_house.png`
+`raw_bg_mouse_house.png` — đính kèm `raw_bg_mouse_house.png` (bản 1)
 ```text
 {BG-STYLE}
-A cosy underground home of mice, warm lantern light, straight-on view. Round earthen walls like the inside
-of a big burrow, two small red paper lanterns hanging from the ceiling, a round tunnel opening at the top
-left with bright daylight. Tatami mats on the floor. In the middle a wooden mortar (usu) with white mochi on
-top. Right: a red lacquered treasure chest with gold trim and a low wooden shelf. Left: a low table with two
-small dishes. Empty floor on both sides of the mortar.
+{GIỮ BỐ CỤC}
+A cosy underground home of mice, warm lantern light, straight-on view. Walls of packed earth with small
+roots and pebbles, like the inside of a big burrow; two small red paper lanterns hanging from the ceiling
+glow softly; a round tunnel opening at the top left with bright daylight. Tatami mats on the floor. In the
+middle a wooden mortar (usu) with white mochi on top. Right: a red lacquered treasure chest with gold trim
+and a low wooden shelf with tiny rice bales. Left: a low table with two small dishes. Empty floor on both
+sides of the mortar.
 ```
 
 ### Chân dung 4 biểu cảm (bust sheet) — đính kèm thẻ nhân vật tương ứng
@@ -216,7 +238,8 @@ size, background — EXCEPT {PART}: {NEW STATE}. Only that region may change. Sa
 2. Đúng nhân vật so với thẻ: búi tóc, khăn, miếng vá, màu áo; ông hàng xóm hói + ria; chuột áo đỏ + băng đầu.
 3. Mắt là chấm đen; mặt ≤ 3 nếp nhăn.
 4. Bản sửa: đặt cạnh ảnh gốc — chỉ vùng được phép là khác.
-5. Ảnh nền: đặt cạnh ảnh bố cục — gốc cây, con dốc, hang chuột, nồi cơm, cối giã, hòm vàng, lối ra đúng chỗ.
+5. Ảnh nền: đặt cạnh bản 1 — gốc cây, con dốc, hang chuột, nồi cơm, cối giã, hòm vàng, lối ra vẫn đúng chỗ;
+   không còn đường kẻ thước, núi tam giác, tường trơn một màu.
 
 Khi nhận ảnh, mình đo lại `pixel_pitch` (chiều cao người trong ảnh ÷ 104; chuột ÷ 40) trong `art.json`,
 `neck_row` / `frame_regions` của chân dung, rồi chạy `art_manifest.py art-src/omusubi-kororin/art.json`.
