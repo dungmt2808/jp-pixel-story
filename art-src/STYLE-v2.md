@@ -86,8 +86,9 @@ Pipeline: `art.json` `kind: "bust"` như cũ, `frame_regions` khóa mắt (quy t
 {CHARACTER}
 Match the attached character reference exactly: same face, proportions, colours, outline and style.
 Full body, {view, e.g. three-quarter view facing right}. Pose: {pose, e.g. kneeling in seiza, weaving a
-half-finished straw hat on the lap with both hands}. The figure fills about 85% of the image height,
-feet (or knees) on the lower part of the image, empty green margin around.
+half-finished straw hat on the lap with both hands}. Draw the character at the SAME SCALE as in the
+attached reference (the head exactly as big): a sitting, kneeling or crouching figure is simply shorter,
+do not enlarge it to fill the picture. Feet (or knees) on the lower part of the image, green margin around.
 ```
 **Bản sửa** (chỉ đính kèm ĐÚNG ảnh gốc vừa tạo):
 ```text
@@ -107,6 +108,27 @@ Pipeline: `kind: "poses"`, một `pixel_pitch` cho mọi tư thế của nhân v
 - **Cảnh cận tay/đồ vật** (insert shot): `{STYLE}` (bỏ dòng BACKGROUND) + `A close-up of {hands/object}
   filling the frame, simple flat background in {colour}, 16:10 landscape.`
 
+## 5b. Ảnh nền — vẽ tay, KHÔNG phẳng như nhân vật
+
+Quy tắc phẳng / viền đều / ít chi tiết ở §1 chỉ dành cho **nhân vật** (thu nhỏ ~11 lần). Ảnh nền chỉ thu
+~5 lần (≈1600 → 320 px) và cần chiều sâu: anime và sách tranh thời Shōwa luôn là nhân vật phẳng viền đậm
+đặt trên **nền vẽ tay bằng màu bột**. Đã thử (おむすびころりん): nền "flat + outline + chép đúng ảnh bố cục"
+ra kiểu clip-art hình khối (núi tam giác, dốc kẻ thước); nền vẽ tay dưới đây thu về 320×200 vẫn đẹp.
+```text
+STYLE: a hand-painted background for a 1970s-80s Japanese TV anime of old folk tales, painted with poster
+colours (gouache) on paper. Soft visible brush strokes and gentle colour gradients (sky, distance, shade),
+warm nostalgic colours. Natural, irregular, hand-drawn shapes: nothing ruler-straight, no perfect triangles
+or circles, wobbly organic edges. Thin dark-brown pencil lines only where they help, never a thick even
+outline around everything. Rich but calm natural detail: grass tufts, small wildflowers, pebbles, bark and
+wood grain, clusters of leaves, soft cast shadows; distant things lighter and bluer (aerial perspective).
+Gentle and cosy, like a page of an old picture book. Landscape 16:10. NO people, NO animals, NO text, NO frame.
+NOT vector art, NOT clip art, NOT flat geometric shapes, NOT a mobile-game icon style.
+```
+Bố cục: vẽ một bản nháp theo ảnh bố cục (toạ độ của kịch bản), rồi **"Repaint the attached picture in this
+style. Keep its composition... but redraw every shape freely by hand"** — giữ chỗ cho tương tác mà không chép
+hình khối. Đồ vật mà nhân vật sẽ dùng (cối giã của chuột) nên KHÔNG vẽ vào nền, hoặc cắt ra bằng art.json
+`objects` cho cảnh cần.
+
 ## 6. Thông số pipeline cho style v2
 
 | Thông số | Giá trị | Ghi chú |
@@ -116,6 +138,9 @@ Pipeline: `kind: "poses"`, một `pixel_pitch` cho mọi tư thế của nhân v
 | `keep_lines` | 0.3 | giữ chấm mắt + nét miệng; nét nhỏ khác ít nên không nhiễu |
 | `max_colors` sheet | 24 | phong cách phẳng cần ít màu |
 | bảng màu | `palette_build` lại sau khi có tranh v2 | bảng của tranh cũ làm tạp dề ngả hồng, quần ngả xám |
+| `palette_build.keep` | màu má hồng (`#fbaa8c`) | má hồng ít điểm ảnh nên dễ bị gộp sang màu be |
+| chân dung | `max_colors` 32 + `frame_regions` đặt tay | khung nói chỉ đổi miệng, khung chớp chỉ đổi mắt |
+| `prescale` mỗi tư thế | bề ngang đầu chuẩn ÷ bề ngang đầu ảnh | ảnh model vẽ tư thế quỳ / ngồi to hơn tư thế đứng |
 
 ## 7. Checklist trước khi gửi ảnh
 
