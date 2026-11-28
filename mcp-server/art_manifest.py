@@ -43,6 +43,8 @@ Each pose is a base painting plus optional EDITS of it ("change only the hands")
 into the base at raw size, every pose shares one pitch, one pivot and one colour budget, and the
 sheet is registered as `assets.sprites[key]` with clips `<pose>` / `<pose>_loop` and `poses` frame
 groups, for `people` (`kind: "sprite:<key>"`, `pose: "<pose>"`) and `interaction.drive`.
+`"prescale": {"listen": 0.78}` shrinks a pose the image model drew bigger (a kneeling figure filling the
+frame): measure the head in each base raw and divide by the head of the reference pose.
 
 Hand-made pixel items (`items`):
   { "key": "straw_hat", "raw": "raw_item_straw_hat.png", "size": [26, 16] }
@@ -54,8 +56,9 @@ Story / series palette (`palette_build`):
   "palette": "kasa_jizo", "palette_build": { "n_colors": 64, "chroma_boost": 4.0 }
 The palette is built from the story's OWN art (every background, character sheet and item is first
 processed without a palette, then `pixel_quality.build_story_palette` picks real colours, the
-`#241712` outline always included), saved in `palettes_custom.json`, and every asset is locked to
-it. Built once (or again with `rebuild_palette=True` / `--rebuild-palette` after new art), so the
+`#241712` outline always included, plus any `"keep": ["#fbaa8c"]` colours a small but vital feature
+needs, e.g. rosy cheeks that would otherwise snap to beige), saved in `palettes_custom.json`, and every
+asset is locked to it. Built once (or again with `rebuild_palette=True` / `--rebuild-palette` after new art), so the
 saved palette keeps `pixellab_reprocess` byte-identical. `"sprite_max_colors": 32` gives every
 character sheet one colour budget (like hand-made sprite ramps: clean clusters, no 1px noise from
 near-identical shades); a character's own `max_colors` overrides it. Use `"dither": 0` for its backgrounds:
@@ -293,6 +296,7 @@ def _apply_pose_sheet(
                 pixel_pitch=float(ch["pixel_pitch"]), palette_name=palette,
                 bg_mode=ch.get("bg_mode", "chroma_green"), max_colors=int(budget), fps=float(ch.get("fps", 4)),
                 facing=ch.get("facing", "right"), keep_lines=float(ch.get("keep_lines", 0.3)),
+                prescale={k: float(v) for k, v in (ch.get("prescale") or {}).items()},
                 source={"kind": "art-manifest", "manifest": manifest_path.name, "character": key},
             )
         except ValueError as err:
@@ -378,7 +382,7 @@ def build_manifest_palette(manifest_path: str | Path, *, public_root: str | Path
         colors = build_story_palette(
             groups,
             int(spec.get("n_colors", 64)),
-            keep=[spec.get("outline", "#241712")],
+            keep=[spec.get("outline", "#241712"), *spec.get("keep", [])],
             group_weights=spec.get("group_weights"),
             chroma_boost=float(spec.get("chroma_boost", 4.0)),
         )

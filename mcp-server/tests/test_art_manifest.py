@@ -197,7 +197,7 @@ def test_art_manifest_palette_build_locks_the_story_to_its_own_palette(tmp_path:
     ImageDraw.Draw(hat).rectangle((2, 2, 17, 8), fill=(205, 168, 118), outline=(36, 23, 18))
     hat.save(art / "raw_item_hat.png")
     (art / "art.json").write_text(json.dumps({
-        "story": "demo", "palette": "demo_story", "palette_build": {"n_colors": 8},
+        "story": "demo", "palette": "demo_story", "palette_build": {"n_colors": 8, "keep": ["#fbaa8c"]},
         "backgrounds": [{"key": "road", "raw": "raw_bg_road.png", "dither": 0, "use": ["s1"]}],
         "items": [{"key": "hat", "raw": "raw_item_hat.png", "size": [18, 9]}],
     }), encoding="utf-8")
@@ -206,6 +206,7 @@ def test_art_manifest_palette_build_locks_the_story_to_its_own_palette(tmp_path:
         assert res["palette_built"]["palette"] == "demo_story" and res["problems"] == []
         saved_pal = json.loads((tmp_path / "palettes_custom.json").read_text())["demo_story"]["colors"]
         assert saved_pal[0] == "#241712" and len(saved_pal) <= 8
+        assert "#fbaa8c" in saved_pal  # `keep`: a colour no asset needs much (rosy cheeks) is in all the same
         story = json.loads((sdir / "story.json").read_text())
         assert story["palette"] == "demo_story"
         assert story["assets"]["items"]["hat"] == "/stories/demo/assets/items/hat.png"

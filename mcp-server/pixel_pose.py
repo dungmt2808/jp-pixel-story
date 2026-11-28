@@ -67,6 +67,15 @@ def moved_box(a: np.ndarray, b: np.ndarray, *, delta_e: float = 0.10, margin: in
             min(w, int(xs.max()) + 1 + margin), min(h, int(ys.max()) + 1 + margin)]
 
 
+def _fit(img: Image.Image, base_size: tuple[int, int], size: tuple[int, int], edit_of: Path | None = None) -> Image.Image:
+    """Resize a raw to `size`; an edit must first match its base's size within a few pixels."""
+    if edit_of is not None and img.size != base_size:
+        dw, dh = abs(img.width - base_size[0]), abs(img.height - base_size[1])
+        if max(dw, dh) > 8:
+            raise ValueError(f"an edit must have the size of its base image ({img.size} != {base_size} of {edit_of.name})")
+    return img if img.size == size else img.resize(size, Image.LANCZOS)
+
+
 def _feet_anchor(frame: np.ndarray) -> tuple[int, int, int, int, float]:
     """Opaque bbox (x0, y0, x1, y1) and the x centre of the lowest fifth (feet / knees)."""
     ys, xs = np.nonzero(frame[:, :, 3] > 0)
@@ -91,11 +100,17 @@ def process_pose_sheet(
     splice_threshold: int = 60,
     splice_grow: int = 31,
     keep_lines: float = 0.3,
+    prescale: dict[str, float] | None = None,
     record_provenance: bool = True,
     source: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build one sheet of key poses. `poses`: {name: [base raw, edit raw, ...]} (absolute or
-    repo-relative paths); `input_path` is the first base (the provenance anchor)."""
+    repo-relative paths); `input_path` is the first base (the provenance anchor).
+
+    `prescale`: {pose: factor} resizes that pose's raws first. Image models fill the frame with every
+    pose, so a kneeling figure comes out bigger than a standing one; measure one feature that keeps
+    its size (the head) and give the bigger poses factor < 1 so every pose shares one scale.
+    An edit a few pixels off its base's size (image models do that) is resized to the base."""
     from pixel_quality import despeckle, limit_colors
 
     if not poses:
@@ -107,9 +122,13 @@ def process_pose_sheet(
     with tempfile.TemporaryDirectory(prefix="poses_") as td:
         for name, raws in poses.items():
             paths = [provenance._resolve(str(r)) if not Path(r).is_absolute() else Path(r) for r in raws]
-            base = np.asarray(Image.open(paths[0]).convert("RGB"))
+            k = float((prescale or {}).get(name, 1.0))
+            base_img = Image.open(paths[0]).convert("RGB")
+            size = base_img.size if k == 1.0 else (max(1, round(base_img.width * k)), max(1, round(base_img.height * k)))
+            base = np.asarray(_fit(base_img, base_img.size, size))
             imgs = [base] + [
-                splice_edit(base, np.asarray(Image.open(p).convert("RGB")), threshold=splice_threshold, grow=splice_grow)
+                splice_edit(base, np.asarray(_fit(Image.open(p).convert("RGB"), base_img.size, size, edit_of=paths[0])),
+                            threshold=splice_threshold, grow=splice_grow)
                 for p in paths[1:]
             ]
             h, w = base.shape[:2]
@@ -208,7 +227,7 @@ def process_pose_sheet(
             dict(poses={k: [provenance._portable(v) for v in vs] for k, vs in poses.items()}, pixel_pitch=pixel_pitch,
                  palette_name=palette_name, bg_mode=bg_mode, tolerance=tolerance, max_colors=max_colors,
                  padding=padding, fps=fps, facing=facing, splice_threshold=splice_threshold, splice_grow=splice_grow,
-                 keep_lines=keep_lines),
+                 keep_lines=keep_lines, prescale=dict(prescale or {})),
             output=out, input_path=input_path, source=source,
         )
     return {"ok": True, "output_dir": str(out), "frame": [fw, fh], "frames": len(cells), "poses": pose_frames,

@@ -182,8 +182,9 @@ Với `tonari`, đổi dòng 1 và 4 thành: `1. sly smirk, mouth closed;` · `4
 {STYLE}
 {CHARACTER ...}
 Match the attached character reference exactly: same face, proportions, colours, outline and style.
-Full body, three-quarter view facing right. Pose: {POSE}. The figure fills about 85% of the image height,
-feet (or knees) on the lower part of the image, empty green margin around.
+Full body, three-quarter view facing right. Pose: {POSE}. Draw the character at the SAME SCALE as in the
+attached reference (the head exactly as big): a sitting, kneeling or crouching figure is simply shorter,
+do not enlarge it to fill the picture. Feet (or knees) on the lower part of the image, green margin around.
 ```
 **Bản sửa `_b` / `_c`** (CHỈ đính kèm đúng ảnh gốc vừa tạo):
 ```text
@@ -240,6 +241,9 @@ size, background — EXCEPT {PART}: {NEW STATE}. Only that region may change. Sa
 4. Bản sửa: đặt cạnh ảnh gốc — chỉ vùng được phép là khác.
 5. Ảnh nền: đặt cạnh bản 1 — gốc cây, con dốc, hang chuột, nồi cơm, cối giã, hòm vàng, lối ra vẫn đúng chỗ;
    không còn đường kẻ thước, núi tam giác, tường trơn một màu.
+
+> Đợt 2 đã nhận: các tư thế ngồi / quỳ bị vẽ to hơn tư thế đứng (tới 1,3 lần) vì prompt cũ bảo "chiếm 85%
+> chiều cao ảnh"; đã bù bằng `prescale` trong `art.json` (đo bề ngang đầu từng ảnh). Prompt trên đã sửa.
 
 Khi nhận ảnh, mình đo lại `pixel_pitch` (chiều cao người trong ảnh ÷ 104; chuột ÷ 40) trong `art.json`,
 `neck_row` / `frame_regions` của chân dung, rồi chạy `art_manifest.py art-src/omusubi-kororin/art.json`.

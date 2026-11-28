@@ -79,6 +79,44 @@ def test_pose_sheet_shares_pitch_pivot_and_locks_edits(tmp_path: Path) -> None:
     assert res["poses"] == meta["poses"]
 
 
+def test_prescale_evens_out_a_pose_drawn_bigger_and_edits_may_be_a_pixel_off(tmp_path: Path) -> None:
+    raws = tmp_path / "art"
+    raws.mkdir()
+    _figure(raws / "raw_pose_stand.png", arm_up=True)
+    # the same figure drawn 1.25x bigger (an image model filling the frame), and its edit 1 px narrower
+    _figure(raws / "big.png", arm_up=True, size=(400, 400))
+    Image.open(raws / "big.png").resize((500, 500), Image.NEAREST).save(raws / "raw_pose_kneel.png")
+    _figure(raws / "big_b.png", arm_up=False, shift=6, size=(400, 400))
+    Image.open(raws / "big_b.png").resize((499, 500), Image.NEAREST).save(raws / "raw_pose_kneel_b.png")
+    out = tmp_path / "sprites" / "hero_poses"
+    poses = {"stand": [str(raws / "raw_pose_stand.png")],
+             "kneel": [str(raws / "raw_pose_kneel.png"), str(raws / "raw_pose_kneel_b.png")]}
+
+    def heights(prescale):
+        process_pose_sheet(raws / "raw_pose_stand.png", out, poses=poses, pixel_pitch=4,
+                           palette_name="jp_story_master", prescale=prescale, record_provenance=False)
+        meta = json.loads((out / "meta.json").read_text())
+        hs = []
+        for name in ("stand", "kneel"):
+            f = np.array(Image.open(out / f"frame_{meta['poses'][name][0]:02d}.png").convert("RGBA"))
+            ys = np.nonzero(f[:, :, 3] > 0)[0]
+            hs.append(ys.max() - ys.min() + 1)
+        return hs
+
+    stand, kneel = heights(None)
+    assert kneel >= stand * 1.2  # drawn bigger: comes out bigger
+    stand, kneel = heights({"kneel": 0.8})
+    assert abs(kneel - stand) <= 1  # one scale for every pose
+    # an edit far off its base's size is a mistake, not resampling noise
+    Image.open(raws / "big_b.png").save(raws / "raw_pose_kneel_b.png")
+    try:
+        heights(None)
+    except ValueError as err:
+        assert "size of its base image" in str(err)
+    else:
+        raise AssertionError("a 100 px smaller edit must be refused")
+
+
 def test_art_manifest_poses_kind_registers_a_reproducible_sheet(tmp_path: Path, monkeypatch) -> None:
     public = tmp_path / "public"
     sdir = public / "stories" / "demo"

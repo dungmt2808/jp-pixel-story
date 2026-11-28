@@ -6,8 +6,9 @@ real paintings and voices exist (timing, layout and interactions can be reviewed
     uv run python ../art-src/omusubi-kororin/animatic.py      # -> web/dist/stories/omusubi-kororin (not in git)
     cd ../web && npx vite preview                            # ?story=omusubi-kororin
 
-It never touches web/public or the catalog in git. Stand-ins go through the real pipeline
-(process_sprite_sheet bust / process_pose_sheet / process_pixel_sprite):
+It never touches web/public or the catalog in git. Every asset whose raw exists in this folder is the
+REAL art (art.json, processed with the story palette into web/dist); the others are stand-ins, made with
+the same pipeline (process_sprite_sheet bust / process_pose_sheet / process_pixel_sprite):
 
 - ojiisan / obaasan: the two style-v2 samples (ref_*.png); mouth / blink frames painted onto the raw;
 - tonari: ojiisan recoloured (mustard jacket, green kimono, grey hair, a moustache);
@@ -367,8 +368,14 @@ def main() -> None:
     idx = json.loads(idx_path.read_text())
     idx["stories"] = [s for s in idx["stories"] if s["id"] != entry["id"]] + [entry]
     idx_path.write_text(json.dumps(idx, ensure_ascii=False, indent=1))
+    # the real art that exists replaces its stand-in (art.json, into web/dist only); missing art keeps it
+    from art_manifest import apply_art_manifest
+
+    res = apply_art_manifest(HERE / "art.json", public_root=DIST)
+    real = [e["key"] for e in res.get("characters", [])] + [e["key"] for e in res.get("applied", [])]
     total = sum(ln["durationSec"] for ln in lines(story))
-    print(f"animatic in {dst} ({total:.0f} s of lines)")
+    print(f"animatic in {dst} ({total:.0f} s of lines); real art: {', '.join(real) or 'none yet'}"
+          f"{'; problems: ' + '; '.join(res['problems']) if res.get('problems') else ''}")
 
 
 if __name__ == "__main__":
