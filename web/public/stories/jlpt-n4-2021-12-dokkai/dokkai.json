@@ -1,0 +1,1066 @@
+{
+  "id": "jlpt-n4-2021-12-dokkai",
+  "examDate": "12/2021",
+  "level": "JLPT N4 · 12/2021",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (12/2021)",
+  "titleVi": "Đọc hiểu 12/2021 (Đủ Câu 22–29)",
+  "description": "Trọn bộ 5 bài Đọc hiểu thật JLPT N4 kỳ 12/2021: 問題4 (Thông báo rủ chơi bóng rổ, Tản văn CLB bóng đá cùng em gái, Email bạn Rin sắp sang Nhật), 問題5 (Trung văn 'Phong bì vẽ tranh' — Câu 25–27) và 問題6 (Thông báo lớp học máy tính có bảng lọc ứng viên & mô phỏng hạn nộp tiền trực tiếp — Câu 28–29).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q22",
+      "sectionBadge": "問題4 (1) · Thông báo trường tiếng · Câu 22",
+      "docStyle": "notice",
+      "contextIntroJa": "この{手紙|てがみ}が{日本語|にほんご}{学校|がっこう}にはってあります。",
+      "contextIntroVi": "Tờ thông báo này được dán ở trường tiếng Nhật.",
+      "titleJa": "バスケットボールをしませんか",
+      "titleVi": "Thông báo rủ chơi bóng rổ của Yun",
+      "footerMeta": [
+        "10{月|がつ}1{日|ついたち}（{月|げつ}）",
+        "ユン・ジホン（Aクラス）"
+      ],
+      "sentences": [
+        {
+          "id": "d2112_m4_1_s1",
+          "jaPlain": "10月14日（日）の夜7時から9時まで、市の体育館でバスケットボールをしませんか。",
+          "jaRuby": "10{月|がつ}14{日|じゅうよっか}（{日|にち}）の{夜|よる}7{時|じ}から9{時|じ}まで、{市|し}の{体育館|たいいくかん}でバスケットボールをしませんか。",
+          "vi": "Từ 7 giờ đến 9 giờ tối Chủ nhật ngày 14/10, mọi người có muốn cùng chơi bóng rổ ở nhà thi đấu thành phố không?",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_1_s1.mp3",
+          "durationSec": 6.29,
+          "ttsHash": "cac8d364da1f"
+        },
+        {
+          "id": "d2112_m4_1_s2",
+          "jaPlain": "利用料金は2時間1,000円なので、10人集まれば、一人100円でできます。",
+          "jaRuby": "{利用|りよう}{料金|りょうきん}は2{時間|じかん}1,000{円|えん}なので、10{人|にん}{集|あつ}まれば、{一人|ひとり}100{円|えん}でできます。",
+          "vi": "Phí thuê sân là 1,000 yên cho 2 tiếng, nên nếu gom đủ 10 người thì mỗi người chỉ tốn 100 yên thôi.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_1_s2.mp3",
+          "durationSec": 5.83,
+          "ttsHash": "c0953d5c66fc"
+        },
+        {
+          "id": "d2112_m4_1_s3",
+          "highlight": true,
+          "jaPlain": "一緒にやりたい人は、今週中に私（ユン）のところに来て、クラスと名前を教えてください。",
+          "jaRuby": "{一緒|いっしょ}にやりたい{人|ひと}は、{今週中|こんしゅうちゅう}に{私|わたし}（ユン）のところに{来|き}て、クラスと{名前|なまえ}を{教|おし}えてください。",
+          "vi": "Ai muốn chơi cùng thì trong tuần này hãy đến chỗ tôi (Yun) để báo lớp và tên nhé.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_1_s3.mp3",
+          "durationSec": 8.02,
+          "ttsHash": "2a72f757b600"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "10/1（月）",
+          "labelJa": "{学校|がっこう}にお{知|し}らせをはる",
+          "labelVi": "Yun dán thông báo tại trường tiếng"
+        },
+        {
+          "time": "⏰ 今週中",
+          "labelJa": "ユンさんにクラスと{名前|なまえ}を{言|い}う！",
+          "labelVi": "Việc PHẢI LÀM ĐẦU TIÊN: đến gặp Yun báo lớp & tên",
+          "emphasis": true
+        },
+        {
+          "time": "10/14 19:00〜21:00",
+          "labelJa": "{市|し}の{体育館|たいいくかん}でバスケットボール",
+          "labelVi": "Chơi bóng rổ tại nhà thi đấu thành phố"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q22",
+          "number": 22,
+          "questionJa": "ユンさんと{一緒|いっしょ}にバスケットボールをしたい{人|ひと}は、まずどうしなければなりませんか。",
+          "questionVi": "Người muốn chơi bóng rổ cùng Yun thì ĐẦU TIÊN phải làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{今週中|こんしゅうちゅう}に、バスケットボールをしたい{人|ひと}を10{人|にん}{集|あつ}めます。",
+              "vi": "Trong tuần này tự đi gom đủ 10 người muốn chơi bóng rổ."
+            },
+            {
+              "label": "2",
+              "ja": "{今週中|こんしゅうちゅう}に、ユンさんのところに{行|い}ってクラスと{名前|なまえ}を{言|い}います。",
+              "vi": "Trong tuần này đến chỗ của Yun để nói lớp và tên của mình."
+            },
+            {
+              "label": "3",
+              "ja": "10{月|がつ}14{日|じゅうよっか}（{日|にち}）までに、ユンさんに100{円|えん}を{払|はら}います。",
+              "vi": "Trả 100 yên cho Yun trước Chủ nhật ngày 14/10."
+            },
+            {
+              "label": "4",
+              "ja": "10{月|がつ}14{日|じゅうよっか}（{日|にち}）の{夜|よる}7{時|じ}までに、{体育館|たいいくかん}に{行|い}きます。",
+              "vi": "Đến nhà thi đấu trước 7 giờ tối Chủ nhật ngày 14/10."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối nêu rõ việc người muốn tham gia phải làm đầu tiên: 「今週中に私（ユン）のところに来て、クラスと名前を教えてください」 → khớp 100% với đáp án 2! Bẫy: đáp án 1 sai vì '10人集まれば' chỉ là ví dụ chia tiền, không bắt người đọc tự đi gom 10 người; đáp án 3 không hề nhắc thu tiền trước; đáp án 4 là ngày thi đấu sau này chứ không phải việc làm đầu tiên (まず)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "体育館",
+          "reading": "たいいくかん",
+          "meaningVi": "nhà thi đấu, nhà thể chất"
+        },
+        {
+          "word": "利用料金",
+          "reading": "りようりょうきん",
+          "meaningVi": "phí sử dụng (sân/cơ sở vật chất)"
+        },
+        {
+          "word": "集まる",
+          "reading": "あつまる",
+          "meaningVi": "tập trung, tụ họp đủ"
+        },
+        {
+          "word": "今週中",
+          "reading": "こんしゅうちゅう",
+          "meaningVi": "trong tuần này (hạn nội trong tuần)"
+        },
+        {
+          "word": "払う",
+          "reading": "はらう",
+          "meaningVi": "trả tiền, thanh toán"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2112_22_1",
+          "pattern": "V(ば) [Thể điều kiện N4]",
+          "titleVi": "Nếu... thì (10人集まれば)",
+          "explanationVi": "集まる → 集まれば: Nếu tập hợp đủ 10 người thì mỗi người chỉ hết 100 yên.",
+          "exampleRuby": "10{人|にん}{集|あつ}まれば、{一人|ひとり}100{円|えん}でできます。"
+        },
+        {
+          "id": "g2112_22_2",
+          "pattern": "Thời gian + 中（じゅう）に",
+          "titleVi": "Trong nội phạm vi khoảng thời gian đó",
+          "explanationVi": "今週中に = nội trong tuần này (trước khi hết tuần). Rất hay xuất hiện trong thông báo/email N4.",
+          "exampleRuby": "{今週中|こんしゅうちゅう}に{私|わたし}のところに{来|き}てください。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q23",
+      "sectionBadge": "問題4 (2) · Tản văn ngắn · Câu 23",
+      "docStyle": "essay",
+      "titleJa": "サッカークラブと{妹|いもうと}",
+      "titleVi": "Câu lạc bộ bóng đá và cô em gái chăm chỉ",
+      "sentences": [
+        {
+          "id": "d2112_m4_2_s1",
+          "jaPlain": "私と妹はサッカークラブに入っています。",
+          "jaRuby": "{私|わたし}と{妹|いもうと}はサッカークラブに{入|はい}っています。",
+          "vi": "Tôi và em gái cùng tham gia câu lạc bộ bóng đá.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s1.mp3",
+          "durationSec": 3.32,
+          "ttsHash": "32e640d5418f"
+        },
+        {
+          "id": "d2112_m4_2_s2",
+          "jaPlain": "毎日、授業のあとに練習があって、とても疲れますから、私は夜早く寝てしまいます。",
+          "jaRuby": "{毎日|まいにち}、{授業|じゅぎょう}のあとに{練習|れんしゅう}があって、とても{疲|つか}れますから、{私|わたし}は{夜|よる}{早|はや}く{寝|ね}てしまいます。",
+          "vi": "Mỗi ngày sau giờ học đều có buổi tập luyện nên rất mệt, vì vậy tôi toàn đi ngủ sớm vào buổi tối.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s2.mp3",
+          "durationSec": 7.61,
+          "ttsHash": "845c6a78a9af"
+        },
+        {
+          "id": "d2112_m4_2_s3",
+          "jaPlain": "宿題をしないで学校に行ったこともあります。",
+          "jaRuby": "{宿題|しゅくだい}をしないで{学校|がっこう}に{行|い}ったこともあります。",
+          "vi": "Thậm chí tôi còn có lúc đi học mà chưa làm bài tập về nhà.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s3.mp3",
+          "durationSec": 3.34,
+          "ttsHash": "9ac41dc7d26e"
+        },
+        {
+          "id": "d2112_m4_2_s4",
+          "highlight": true,
+          "jaPlain": "でも、妹は宿題が全部終わるまで寝ません。",
+          "jaRuby": "でも、{妹|いもうと}は{宿題|しゅくだい}が{全部|ぜんぶ}{終|お}わるまで{寝|ね}ません。",
+          "vi": "Thế nhưng em gái tôi thì không đi ngủ cho đến khi làm xong hết toàn bộ bài tập về nhà.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s4.mp3",
+          "durationSec": 3.92,
+          "ttsHash": "49b0024e30df"
+        },
+        {
+          "id": "d2112_m4_2_s5",
+          "highlight": true,
+          "jaPlain": "予習もします。",
+          "jaRuby": "{予習|よしゅう}もします。",
+          "vi": "Em ấy còn chuẩn bị trước bài học nữa.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s5.mp3",
+          "durationSec": 1.32,
+          "ttsHash": "e7c562bf7973"
+        },
+        {
+          "id": "d2112_m4_2_s6",
+          "jaPlain": "すごいと思います。",
+          "jaRuby": "すごいと{思|おも}います。",
+          "vi": "Tôi thấy em ấy thật đáng nể.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_2_s6.mp3",
+          "durationSec": 1.55,
+          "ttsHash": "2992beb6c5a9"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q23",
+          "number": 23,
+          "questionJa": "なぜ「{私|わたし}」は{妹|いもうと}をすごいと{思|おも}っていますか。",
+          "questionVi": "Tại sao nhân vật 'tôi' lại thấy em gái mình thật đáng nể?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{妹|いもうと}は{早起|はやお}きをして、{宿題|しゅくだい}と{予習|よしゅう}をしているから。",
+              "vi": "Vì em gái dậy sớm để làm bài tập và chuẩn bị bài."
+            },
+            {
+              "label": "2",
+              "ja": "{妹|いもうと}は{毎日|まいにち}、{夜|よる}{遅|おそ}くまでサッカーの{練習|れんしゅう}をしているから。",
+              "vi": "Vì mỗi ngày em gái tập bóng đá đến tận đêm khuya."
+            },
+            {
+              "label": "3",
+              "ja": "{妹|いもうと}は「{私|わたし}」より{宿題|しゅくだい}を{遅|おそ}く{始|はじ}めても、いつも{早|はや}く{終|お}わるから。",
+              "vi": "Vì dù bắt đầu làm bài tập muộn hơn 'tôi' nhưng em gái luôn làm xong sớm hơn."
+            },
+            {
+              "label": "4",
+              "ja": "{妹|いもうと}はサッカーの{練習|れんしゅう}のあとでも、{宿題|しゅくだい}と{予習|よしゅう}をしてから{寝|ね}るから。",
+              "vi": "Vì dù sau buổi tập bóng đá mệt mỏi, em gái vẫn làm bài tập và soạn bài xong rồi mới đi ngủ."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Cả hai chị em đều tập bóng đá sau giờ học rất mệt, nhưng khác với 'tôi' đi ngủ sớm, em gái 「宿題が全部終わるまで寝ません。予習もします」 (không ngủ cho tới khi làm xong bài tập, còn chuẩn bị bài nữa) → Đáp án 4 diễn đạt lại cực chuẩn bằng 「〜てから寝る」! Loại đáp án 1 (không hề nói dậy sớm), 2 (không nói tập đến đêm khuya), 3 (không hề so sánh tốc độ làm bài)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "授業",
+          "reading": "じゅぎょう",
+          "meaningVi": "tiết học, giờ học"
+        },
+        {
+          "word": "練習",
+          "reading": "れんしゅう",
+          "meaningVi": "luyện tập"
+        },
+        {
+          "word": "疲れる",
+          "reading": "つかれる",
+          "meaningVi": "mệt mỏi"
+        },
+        {
+          "word": "宿題",
+          "reading": "しゅくだい",
+          "meaningVi": "bài tập về nhà"
+        },
+        {
+          "word": "予習",
+          "reading": "よしゅう",
+          "meaningVi": "chuẩn bị bài trước khi lên lớp"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2112_23_1",
+          "pattern": "V(て) + しまう / V(ない)で",
+          "titleVi": "Lỡ làm... / Không làm A mà làm B",
+          "explanationVi": "寝てしまいます (lỡ ngủ mất) và 宿題をしないで (không làm bài tập mà đi học).",
+          "exampleRuby": "{宿題|しゅくだい}をしないで{学校|がっこう}に{行|い}ったこともあります。"
+        },
+        {
+          "id": "g2112_23_2",
+          "pattern": "V(る) + まで + V(ない)",
+          "titleVi": "Không làm B cho đến khi xong A",
+          "explanationVi": "宿題が全部終わるまで寝ません = Chỉ đi ngủ sau khi làm xong hết bài tập.",
+          "exampleRuby": "{妹|いもうと}は{宿題|しゅくだい}が{全部|ぜんぶ}{終|お}わるまで{寝|ね}ません。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q24",
+      "sectionBadge": "問題4 (3) · Email từ bạn bè · Câu 24",
+      "docStyle": "email",
+      "contextIntroJa": "{友|とも}だちからメールがきました。",
+      "contextIntroVi": "Có một email từ người bạn gửi đến cho anh Tanaka.",
+      "titleJa": "リンさんからのメール",
+      "titleVi": "Email của bạn Rin hẹn gặp ở Tokyo",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "{田中|たなか}さん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "リン"
+        }
+      ],
+      "footerMeta": [
+        "リン"
+      ],
+      "sentences": [
+        {
+          "id": "d2112_m4_3_s1",
+          "jaPlain": "こんにちは。",
+          "jaRuby": "こんにちは。",
+          "vi": "Xin chào anh Tanaka.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_3_s1.mp3",
+          "durationSec": 1.09,
+          "ttsHash": "ae57a926f543"
+        },
+        {
+          "id": "d2112_m4_3_s2",
+          "highlight": true,
+          "jaPlain": "仕事で日本へ2週間くらい行くことになりました。",
+          "jaRuby": "{仕事|しごと}で{日本|にほん}へ2{週間|しゅうかん}くらい{行|い}くことになりました。",
+          "vi": "Tôi có lịch sang Nhật công tác khoảng 2 tuần.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_3_s2.mp3",
+          "durationSec": 3.92,
+          "ttsHash": "e08599a8f46f"
+        },
+        {
+          "id": "d2112_m4_3_s3",
+          "highlight": true,
+          "jaPlain": "大阪に1週間いて、それから東京に行きます。",
+          "jaRuby": "{大阪|おおさか}に1{週間|しゅうかん}いて、それから{東京|とうきょう}に{行|い}きます。",
+          "vi": "Tôi sẽ ở Osaka 1 tuần, sau đó mới đến Tokyo.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_3_s3.mp3",
+          "durationSec": 4.32,
+          "ttsHash": "51a526e431f3"
+        },
+        {
+          "id": "d2112_m4_3_s4",
+          "jaPlain": "新東京ホテルにとまるので、いっしょにおすしを食べませんか。",
+          "jaRuby": "{新東京|しんとうきょう}ホテルにとまるので、いっしょにおすしを{食|た}べませんか。",
+          "vi": "Tôi sẽ ở khách sạn Shin-Tokyo, anh có muốn cùng đi ăn sushi không?",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_3_s4.mp3",
+          "durationSec": 5.2,
+          "ttsHash": "c15291f6d905"
+        },
+        {
+          "id": "d2112_m4_3_s5",
+          "highlight": true,
+          "jaPlain": "ご都合を教えてください。",
+          "jaRuby": "ご{都合|つごう}を{教|おし}えてください。",
+          "vi": "Hãy cho tôi biết lịch thuận tiện của anh nhé.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m4_3_s5.mp3",
+          "durationSec": 2.12,
+          "ttsHash": "3174dbba7a15"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q24",
+          "number": 24,
+          "questionJa": "{田中|たなか}さんはリンさんに{返事|へんじ}を{書|か}きたいと{思|おも}っていますが、こまっています。どうしてですか。",
+          "questionVi": "Anh Tanaka muốn viết thư trả lời cho Rin nhưng lại đang bối rối/gặp khó khăn. Tại sao vậy?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "リンさんが{東京|とうきょう}にいつ{来|く}るかわからないから。",
+              "vi": "Vì không biết KHI NÀO Rin sẽ đến Tokyo."
+            },
+            {
+              "label": "2",
+              "ja": "リンさんが{東京|とうきょう}になぜ{来|き}たのかわからないから。",
+              "vi": "Vì không biết tại sao Rin lại đến Tokyo."
+            },
+            {
+              "label": "3",
+              "ja": "リンさんが{東京|とうきょう}でどこにとまるかわからないから。",
+              "vi": "Vì không biết Rin sẽ ở khách sạn nào tại Tokyo."
+            },
+            {
+              "label": "4",
+              "ja": "リンさんが{東京|とうきょう}で{何|なに}を{食|た}べたいかわからないから。",
+              "vi": "Vì không biết Rin muốn ăn gì ở Tokyo."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Dạng câu hỏi 'tìm thông tin BỊ THIẾU' cực hay ra ở JLPT N4! Email đã ghi đủ 3 thông tin: ① lý do đến = 仕事で (loại đáp án 2), ② nơi ở = 新東京ホテル (loại đáp án 3), ③ món muốn ăn = おすし (loại đáp án 4). Duy nhất NGÀY THÁNG cụ thể Rin sang Nhật / tới Tokyo thì hoàn toàn không viết, mà lại hỏi 「ご都合を教えてください」(cho biết lịch rảnh của anh) nên Tanaka bó tay! → Đáp án 1 chuẩn 100%."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "都合",
+          "reading": "つごう",
+          "meaningVi": "sự thuận tiện, lịch rảnh"
+        },
+        {
+          "word": "返事",
+          "reading": "へんじ",
+          "meaningVi": "hồi âm, câu trả lời"
+        },
+        {
+          "word": "困る",
+          "reading": "こまる",
+          "meaningVi": "gặp khó khăn, bối rối"
+        },
+        {
+          "word": "泊まる",
+          "reading": "とまる",
+          "meaningVi": "trọ lại, nghỉ qua đêm"
+        },
+        {
+          "word": "〜ことになる",
+          "reading": "〜ことになる",
+          "meaningVi": "được quyết định là (theo lịch công tác)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2112_24_1",
+          "pattern": "V(る) + ことになりました",
+          "titleVi": "Đã được sắp xếp / quyết định là...",
+          "explanationVi": "Dùng cho kế hoạch do hoàn cảnh/công ty quyết định (chuyến công tác sang Nhật).",
+          "exampleRuby": "{仕事|しごと}で{日本|にほん}へ2{週間|しゅうかん}くらい{行|い}くことになりました。"
+        },
+        {
+          "id": "g2112_24_2",
+          "pattern": "Từ để hỏi + か + わからない",
+          "titleVi": "Không biết (khi nào / tại sao / ở đâu / cái gì)",
+          "explanationVi": "4 đáp án đều luyện đúng 1 khung ngữ pháp câu hỏi gián tiếp N4 với いつ / なぜ / どこ / 何.",
+          "exampleRuby": "リンさんが{東京|とうきょう}にいつ{来|く}るかわからないから。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q25–27",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 25–27",
+      "docStyle": "essay",
+      "titleJa": "{絵封筒|えふうとう}と{娘|むすめ}",
+      "titleVi": "Phong bì vẽ tranh — cách tôi vẽ tranh cùng cô con gái 3 tuổi",
+      "sentences": [
+        {
+          "id": "d2112_m5_s1",
+          "sectionTagJa": "【{第|だい}1{段落|だんらく}】",
+          "jaPlain": "3歳になる私の娘は絵をかくのが大好きです。",
+          "jaRuby": "3{歳|さい}になる{私|わたし}の{娘|むすめ}は{絵|え}をかくのが{大好|だいす}きです。",
+          "vi": "Cô con gái sắp lên 3 tuổi của tôi rất thích vẽ tranh.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s1.mp3",
+          "durationSec": 3.9,
+          "ttsHash": "ca0495cceaf8"
+        },
+        {
+          "id": "d2112_m5_s2",
+          "jaPlain": "でも、私は絵が上手ではないので娘と一緒に絵をかいたことはありません。",
+          "jaRuby": "でも、{私|わたし}は{絵|え}が{上手|じょうず}ではないので{娘|むすめ}と{一緒|いっしょ}に{絵|え}をかいたことはありません。",
+          "vi": "Thế nhưng vì tôi không giỏi vẽ nên chưa từng vẽ tranh cùng con gái bao giờ.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s2.mp3",
+          "durationSec": 5.73,
+          "ttsHash": "e5a9241b14a9"
+        },
+        {
+          "id": "d2112_m5_s3",
+          "highlight": true,
+          "jaPlain": "ですから、娘はいつも一人で絵をかいています。",
+          "jaRuby": "ですから、{娘|むすめ}はいつも{一人|ひとり}で{絵|え}をかいています。",
+          "vi": "Vì thế, con gái tôi lúc nào cũng vẽ tranh một mình.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s3.mp3",
+          "durationSec": 3.55,
+          "ttsHash": "a92ef958ef77"
+        },
+        {
+          "id": "d2112_m5_s4",
+          "jaPlain": "先週、母がうちに来たとき、娘と絵をかいて遊んでくれました。",
+          "jaRuby": "{先週|せんしゅう}、{母|はは}がうちに{来|き}たとき、{娘|むすめ}と{絵|え}をかいて{遊|あそ}んでくれました。",
+          "vi": "Tuần trước khi mẹ tôi đến nhà chơi, bà đã cùng vẽ tranh chơi với con bé.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s4.mp3",
+          "durationSec": 5.42,
+          "ttsHash": "7e11b057bbcf"
+        },
+        {
+          "id": "d2112_m5_s5",
+          "jaPlain": "母と二人で絵をかいている娘は、いつもよりずっと楽しそうでした。",
+          "jaRuby": "{母|はは}と{二人|ふたり}で{絵|え}をかいている{娘|むすめ}は、いつもよりずっと{楽|たの}しそうでした。",
+          "vi": "Con gái tôi khi vẽ tranh hai người cùng với bà trông vui hơn bình thường rất nhiều.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s5.mp3",
+          "durationSec": 5.17,
+          "ttsHash": "c83b8e8843df"
+        },
+        {
+          "id": "d2112_m5_s6",
+          "sectionTagJa": "【{第|だい}2{段落|だんらく}】",
+          "jaPlain": "私も娘と一緒に絵をかいてあげたほうがいいかもしれないと考えていたとき、テレビで面白いものを見ました。",
+          "jaRuby": "{私|わたし}も{娘|むすめ}と{一緒|いっしょ}に{絵|え}をかいてあげたほうがいいかもしれないと{考|かんが}えていたとき、テレビで{面白|おもしろ}いものを{見|み}ました。",
+          "vi": "Đúng lúc tôi đang nghĩ có lẽ mình cũng nên vẽ tranh cùng con gái thì tôi nhìn thấy một thứ rất hay trên TV.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s6.mp3",
+          "durationSec": 8.22,
+          "ttsHash": "4e02e9a115be"
+        },
+        {
+          "id": "d2112_m5_s7",
+          "jaPlain": "「絵封筒」です。「絵封筒」は、封筒にはった切手の周りに自分で絵をかいて作ります。",
+          "jaRuby": "「{絵封筒|えふうとう}」です。「{絵封筒|えふうとう}」は、{封筒|ふうとう}にはった{切手|きって}の{周|まわ}りに{自分|じぶん}で{絵|え}をかいて{作|つく}ります。",
+          "vi": "Đó là 'phong bì vẽ tranh'. Phong bì vẽ tranh được tạo bằng cách tự vẽ thêm hình xung quanh con tem đã dán lên phong bì.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s7.mp3",
+          "durationSec": 8.11,
+          "ttsHash": "d3dce11aab49"
+        },
+        {
+          "id": "d2112_m5_s8",
+          "jaPlain": "テレビで見た絵封筒の中には、上手な絵ではなくても、とてもいいものがありました。鳥の絵の切手の周りに、木をかいたものです。簡単にかいたものでしたが、かわいいと思いました。",
+          "jaRuby": "テレビで{見|み}た{絵封筒|えふうとう}の{中|なか}には、{上手|じょうず}な{絵|え}ではなくても、とてもいいものがありました。{鳥|とり}の{絵|え}の{切手|きって}の{周|まわ}りに、{木|き}をかいたものです。{簡単|かんたん}にかいたものでしたが、かわいいと{思|おも}いました。",
+          "vi": "Trong những chiếc phong bì xem trên TV, có cái dù nét vẽ không hề khéo nhưng vẫn rất đẹp. Đó là phong bì vẽ cái cây quanh con tem hình con chim. Chỉ vẽ đơn giản thôi mà tôi thấy rất dễ thương.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s8.mp3",
+          "durationSec": 14.09,
+          "ttsHash": "050562b0073e"
+        },
+        {
+          "id": "d2112_m5_s9",
+          "sectionTagJa": "【{第|だい}3{段落|だんらく}】",
+          "jaPlain": "絵封筒なら、私にもできるかもしれないと思いました。",
+          "jaRuby": "{絵封筒|えふうとう}なら、{私|わたし}にもできるかもしれないと{思|おも}いました。",
+          "vi": "Tôi nghĩ nếu là phong bì vẽ tranh thì có lẽ bản thân mình cũng làm được.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s9.mp3",
+          "durationSec": 4.26,
+          "ttsHash": "22c83f56f2b3"
+        },
+        {
+          "id": "d2112_m5_s10",
+          "highlight": true,
+          "jaPlain": "ちょうど、母に娘の写真を送ろうと思っていたので、私もやってみました。犬の絵の切手をはって、周りに草や太陽をかきました。けっこううまくできました。",
+          "jaRuby": "ちょうど、{母|はは}に{娘|むすめ}の{写真|しゃしん}を{送|おく}ろうと{思|おも}っていたので、{私|わたし}もやってみました。{犬|いぬ}の{絵|え}の{切手|きって}をはって、{周|まわ}りに{草|くさ}や{太陽|たいよう}をかきました。けっこううまくできました。",
+          "vi": "Đúng lúc định gửi ảnh con gái cho mẹ tôi nên tôi cũng làm thử. Tôi dán con tem hình chú chó, rồi vẽ cỏ và mặt trời xung quanh. Làm ra trông cũng khá khéo.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s10.mp3",
+          "durationSec": 12.61,
+          "ttsHash": "7052ac70e0bb"
+        },
+        {
+          "id": "d2112_m5_s11",
+          "sectionTagJa": "【{第|だい}4{段落|だんらく}】",
+          "highlight": true,
+          "jaPlain": "絵封筒みたいに、娘のかいている絵の周りに私が簡単に絵をかくやり方だったら、私でもできそうです。",
+          "jaRuby": "{絵封筒|えふうとう}みたいに、{娘|むすめ}のかいている{絵|え}の{周|まわ}りに{私|わたし}が{簡単|かんたん}に{絵|え}をかくやり{方|かた}だったら、{私|わたし}でもできそうです。",
+          "vi": "Giống như kiểu phong bì vẽ tranh, nếu dùng cách tôi vẽ đơn giản xung quanh bức tranh con gái đang vẽ thì ngay cả tôi cũng có vẻ làm được.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s11.mp3",
+          "durationSec": 8.22,
+          "ttsHash": "728a04ff8b9d"
+        },
+        {
+          "id": "d2112_m5_s12",
+          "highlight": true,
+          "jaPlain": "娘はきっと喜んでくれるでしょう。",
+          "jaRuby": "{娘|むすめ}はきっと{喜|よろこ}んでくれるでしょう。",
+          "vi": "Chắc chắn con gái tôi sẽ rất vui đây.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m5_s12.mp3",
+          "durationSec": 2.78,
+          "ttsHash": "1149cad6c1ad"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q25",
+          "number": 25,
+          "questionJa": "{娘|むすめ}は{絵|え}をかくとき、いつもどうしていましたか。",
+          "questionVi": "Con gái khi vẽ tranh thì BÌNH THƯỜNG (lúc nào cũng) làm thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{一人|ひとり}でかいていました。",
+              "vi": "Vẽ một mình."
+            },
+            {
+              "label": "2",
+              "ja": "{母|はは}と{二人|ふたり}でかいていました。",
+              "vi": "Vẽ hai người cùng với bà (mẹ của 'tôi')."
+            },
+            {
+              "label": "3",
+              "ja": "「{私|わたし}」と{二人|ふたり}でかいていました。",
+              "vi": "Vẽ hai người cùng với 'tôi'."
+            },
+            {
+              "label": "4",
+              "ja": "「{私|わたし}」と{母|はは}と{三人|さんにん}でかいていました。",
+              "vi": "Vẽ cả ba người gồm 'tôi' và bà."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đọc câu 3 đoạn 1: 「ですから、娘はいつも一人で絵をかいています」 (Vì thế, con gái tôi lúc nào cũng vẽ tranh một mình) → Đáp án 1! Bẫy đáp án 2: việc vẽ cùng bà chỉ xảy ra một lần tuần trước (先週、母がうちに来たとき) chứ không phải 'いつも' (lúc nào cũng)."
+        },
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "テレビを{見|み}たあと、「{私|わたし}」はどうやって{絵封筒|えふうとう}を{作|つく}りましたか。",
+          "questionVi": "Sau khi xem TV, 'tôi' đã làm phong bì vẽ tranh bằng cách nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{封筒|ふうとう}に{鳥|とり}と{木|き}の{絵|え}をかきました。",
+              "vi": "Vẽ hình con chim và cái cây lên phong bì."
+            },
+            {
+              "label": "2",
+              "ja": "{封筒|ふうとう}に{犬|いぬ}の{絵|え}の{切手|きって}と、{草|くさ}と{太陽|たいよう}の{絵|え}の{切手|きって}をはりました。",
+              "vi": "Dán tem hình chó và cả tem hình cỏ với mặt trời lên phong bì."
+            },
+            {
+              "label": "3",
+              "ja": "{封筒|ふうとう}にはった{鳥|とり}の{絵|え}の{切手|きって}の{周|まわ}りに、{木|き}の{絵|え}をかきました。",
+              "vi": "Vẽ cái cây xung quanh con tem hình chim dán trên phong bì."
+            },
+            {
+              "label": "4",
+              "ja": "{封筒|ふうとう}にはった{犬|いぬ}の{絵|え}の{切手|きって}の{周|まわ}りに、{草|くさ}や{太陽|たいよう}の{絵|え}をかきました。",
+              "vi": "Vẽ cỏ và mặt trời xung quanh con tem hình chó dán trên phong bì."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Phân biệt rõ 2 mẫu phong bì: (A) Trên TV = tem chim + vẽ cây (bẫy đáp án 1 & 3!). (B) Phong bì 'tôi' TỰ LÀM ở đoạn 3 = 「犬の絵の切手をはって、周りに草や太陽をかきました」 (dán tem hình chó, vẽ cỏ và mặt trời xung quanh) → Đáp án 4! Cẩn thận bẫy đáp án 2 nói cỏ và mặt trời cũng là 'tem' (切手) là sai."
+        },
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "「{娘|むすめ}はきっと{喜|よろこ}んでくれるでしょう」とありますが、どうして「{私|わたし}」は、{娘|むすめ}が{喜|よろこ}ぶと{思|おも}っていますか。",
+          "questionVi": "Trong bài viết 'Chắc chắn con gái sẽ rất vui', tại sao 'tôi' lại nghĩ con gái sẽ vui?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "「{私|わたし}」の{絵|え}が{上手|じょうず}になったから。",
+              "vi": "Vì tranh của 'tôi' đã trở nên vẽ đẹp/giỏi hơn."
+            },
+            {
+              "label": "2",
+              "ja": "「{私|わたし}」がきれいな{封筒|ふうとう}を{作|つく}ったから。",
+              "vi": "Vì 'tôi' đã làm được chiếc phong bì đẹp."
+            },
+            {
+              "label": "3",
+              "ja": "これからは「{私|わたし}」が{娘|むすめ}と{一緒|いっしょ}に{絵|え}をかくから。",
+              "vi": "Vì từ giờ trở đi 'tôi' sẽ cùng vẽ tranh với con gái."
+            },
+            {
+              "label": "4",
+              "ja": "これからは「{私|わたし}」が{娘|むすめ}に{絵|え}を{教|おし}えるから。",
+              "vi": "Vì từ giờ trở đi 'tôi' sẽ dạy con gái vẽ tranh."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Xâu chuỗi đầu và cuối bài: Ban đầu con gái phải vẽ một mình, lúc vẽ cùng bà thì 'vui hơn hẳn mọi khi' (いつもよりずっと楽しそうでした). Ở đoạn cuối, tác giả tìm ra cách vẽ đơn giản xung quanh tranh của con gái để CÓ THỂ CÙNG VẼ VỚI CON → nên mới tin chắc con gái sẽ rất vui! → Đáp án 3 chính xác tuyệt đối."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "絵封筒",
+          "reading": "えふうとう",
+          "meaningVi": "phong bì có vẽ tranh minh họa"
+        },
+        {
+          "word": "切手",
+          "reading": "きって",
+          "meaningVi": "con tem thư"
+        },
+        {
+          "word": "周り",
+          "reading": "まわり",
+          "meaningVi": "xung quanh"
+        },
+        {
+          "word": "太陽",
+          "reading": "たいよう",
+          "meaningVi": "mặt trời"
+        },
+        {
+          "word": "けっこう",
+          "reading": "けっこう",
+          "meaningVi": "khá là, tương đối (tốt)"
+        },
+        {
+          "word": "喜ぶ",
+          "reading": "よろこぶ",
+          "meaningVi": "vui mừng"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2112_m5_1",
+          "pattern": "V(よう)と思う",
+          "titleVi": "Định sẽ làm gì đó (thể ý chí)",
+          "explanationVi": "母に娘の写真を送ろうと思っていた = Đúng lúc đang định gửi ảnh con gái cho mẹ.",
+          "exampleRuby": "{母|はは}に{娘|むすめ}の{写真|しゃしん}を{送|おく}ろうと{思|おも}っていました。"
+        },
+        {
+          "id": "g2112_m5_2",
+          "pattern": "N + みたいに / V(ます) + そうです",
+          "titleVi": "Giống như N / Có vẻ (làm được)",
+          "explanationVi": "絵封筒みたいに (giống như phong bì vẽ tranh) và 私でもできそうです (ngay cả tôi cũng có vẻ làm được).",
+          "exampleRuby": "{絵封筒|えふうとう}みたいに、{私|わたし}でもできそうです。"
+        },
+        {
+          "id": "g2112_m5_3",
+          "pattern": "V(て) + くれるでしょう",
+          "titleVi": "Chắc chắn sẽ (làm gì đó cho mình)",
+          "explanationVi": "喜んでくれるでしょう = Chắc con bé sẽ vui (đem lại niềm vui cho người mẹ).",
+          "exampleRuby": "{娘|むすめ}はきっと{喜|よろこ}んでくれるでしょう。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q28–29",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 28 & 29",
+      "docStyle": "info_table",
+      "titleJa": "パソコンの{教室|きょうしつ}のお{知|し}らせ",
+      "titleVi": "Thông báo lớp học máy tính cho người nước ngoài — Hội Bạn Bè Thế Giới TP Yamana",
+      "footerMeta": [
+        "{山名市|やまなし}{世界|せかい}のともだち{会|かい}",
+        "{電話|でんわ}：012-333-987"
+      ],
+      "tables": [
+        {
+          "captionJa": "＜{問|と}い28：{応募者|おうぼしゃ}4{人|にん}の{条件|じょうけん}チェック{表|ひょう}＞",
+          "columns": [
+            "{名前|なまえ}",
+            "{日本語|にほんご}を{勉強|べんきょう}した{時間|じかん}",
+            "{教室|きょうしつ}に{行|い}けない{日|ひ}",
+            "{自分|じぶん}のパソコン"
+          ],
+          "rows": [
+            {
+              "id": "jem",
+              "cells": [
+                "① ジェムさん",
+                "150{時間|じかん}",
+                "なし（3{回|かい}{全部|ぜんぶ}OK）",
+                "ありません"
+              ],
+              "tags": [
+                "jp100",
+                "all3",
+                "pc_ok"
+              ]
+            },
+            {
+              "id": "maria",
+              "cells": [
+                "② マリアさん",
+                "50{時間|じかん}",
+                "なし（3{回|かい}{全部|ぜんぶ}OK）",
+                "あります"
+              ],
+              "tags": [
+                "all3",
+                "has_pc",
+                "pc_ok"
+              ]
+            },
+            {
+              "id": "sonia",
+              "cells": [
+                "③ ソニアさん",
+                "200{時間|じかん}",
+                "15{日|にち}",
+                "あります"
+              ],
+              "tags": [
+                "jp100",
+                "has_pc",
+                "pc_ok"
+              ]
+            },
+            {
+              "id": "rina",
+              "cells": [
+                "④ リナさん",
+                "120{時間|じかん}",
+                "22{日|にち}",
+                "あります"
+              ],
+              "tags": [
+                "jp100",
+                "has_pc",
+                "pc_ok"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_jp100",
+              "labelJa": "{日本語|にほんご}100{時間|じかん}{以上|いじょう}",
+              "labelVi": "Học tiếng Nhật ≥ 100h",
+              "tag": "jp100"
+            },
+            {
+              "id": "f_all3",
+              "labelJa": "3{回|かい}{全部|ぜんぶ}{出|で}られる",
+              "labelVi": "Đi đủ cả 3 buổi (8, 15, 22)",
+              "tag": "all3"
+            },
+            {
+              "id": "f_has_pc",
+              "labelJa": "{自分|じぶん}のパソコンあり（{不要|ふよう}！）",
+              "labelVi": "Có máy riêng (KHÔNG bắt buộc!)",
+              "tag": "has_pc"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p28",
+              "label": "🎯 Lọc đủ 2 điều kiện bắt buộc (Câu 28)",
+              "tags": [
+                "jp100",
+                "all3"
+              ]
+            }
+          ],
+          "footnoteJa": "※パソコンを{持|も}っていない{人|ひと}は、{教室|きょうしつ}のパソコンが{使|つか}えます。",
+          "footnoteVi": "※ Người không có máy tính riêng vẫn được dùng máy của phòng học (bẫy kinh điển để giữ lại ジェムさん!)."
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Mô phỏng Câu 29: Bấm đổi tình huống tham dự buổi giới thiệu (説明会) ngày 9/1 để xem hạn nộp 1,500 yên!",
+        "options": [
+          {
+            "id": "attend",
+            "label": "✅ Dự buổi giới thiệu 9/1 (説明会に出る)",
+            "badge": "Nộp ngày 9/1",
+            "accent": "sunny",
+            "summaryJa": "{料金|りょうきん}は9{月|がつ}1{日|ついたち}（{木|もく}）の{説明会|せつめいかい}のときに{集|あつ}めます。",
+            "summaryVi": "Thu 1,500 yên ngay tại buổi giới thiệu 18:00 Thứ Năm ngày 1/9."
+          },
+          {
+            "id": "absent",
+            "label": "📌 KHÔNG dự được 9/1 — Như Jane (説明会に出られない)",
+            "badge": "Hạn: 9/7（水）まで",
+            "accent": "rain",
+            "summaryJa": "{説明会|せつめいかい}に{出|で}られない{人|ひと}は、9{月|がつ}7{日|なのか}（{水|すい}）までに{払|はら}ってください。",
+            "summaryVi": "Báo lúc đặt chỗ (trước 24/8), và nộp tiền chậm nhất ngày Thứ Tư 7/9!"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "time": "〜8/24（水）",
+          "labelJa": "{電話|でんわ}で{予約|よやく}する",
+          "labelVi": "Hạn chót gọi điện đăng ký (nếu vắng 1/9 thì báo luôn)"
+        },
+        {
+          "time": "9/1（木）18:00",
+          "labelJa": "{山名中学校|やまなちゅうがっこう}で{説明会|せつめいかい}（{料金|りょうきん}{集|あつ}め）",
+          "labelVi": "Buổi giới thiệu & thu học phí cho người đi dự"
+        },
+        {
+          "time": "⏰ 〜9/7（水）",
+          "labelJa": "{説明会|せつめいかい}に{出|で}られない{人|ひと}の{料金|りょうきん}{払|はら}い{締|し}め{切|き}り！",
+          "labelVi": "Hạn chót đóng tiền của Jane (Câu 29)",
+          "emphasis": true
+        },
+        {
+          "time": "9/8・15・22（木）",
+          "labelJa": "パソコン{教室|きょうしつ}（18:00〜20:00・{全|ぜん}3{回|かい}）",
+          "labelVi": "3 buổi học chính thức tại trường THCS Yamana"
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d2112_m6_s1",
+          "jaPlain": "外国人のみなさんに、やさしい日本語でパソコンの使い方を説明します。",
+          "jaRuby": "{外国人|がいこくじん}のみなさんに、やさしい{日本語|にほんご}でパソコンの{使|つか}い{方|かた}を{説明|せつめい}します。",
+          "vi": "Chúng tôi sẽ hướng dẫn cách dùng máy tính bằng tiếng Nhật dễ hiểu cho các bạn người nước ngoài.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s1.mp3",
+          "durationSec": 5.41,
+          "ttsHash": "d04237045e5d"
+        },
+        {
+          "id": "d2112_m6_s2",
+          "sectionTagJa": "＜{日時|にちじ}・{場所|ばしょ}・{料金|りょうきん}＞",
+          "jaPlain": "月・日：9月8日（木）、15日（木）、22日（木）（全部で3回）",
+          "jaRuby": "{月|つき}・{日|ひ}：9{月|がつ}8{日|ようか}（{木|もく}）、15{日|じゅうごにち}（{木|もく}）、22{日|にじゅうににち}（{木|もく}）（{全部|ぜんぶ}で3{回|かい}）",
+          "vi": "Ngày học: Thứ Năm các ngày 8/9, 15/9, 22/9 (tổng cộng 3 buổi).",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s2.mp3",
+          "durationSec": 8.26,
+          "ttsHash": "3c6e5c738c4a"
+        },
+        {
+          "id": "d2112_m6_s3",
+          "jaPlain": "時間：18：00〜20：00。場所：山名中学校（コンピューター教室）。料金：1500円（3回）。",
+          "jaRuby": "{時間|じかん}：18：00〜20：00。{場所|ばしょ}：{山名中学校|やまなちゅうがっこう}（コンピューター{教室|きょうしつ}）。{料金|りょうきん}：1500{円|えん}（3{回|かい}）。",
+          "vi": "Giờ học: 18:00–20:00. Địa điểm: Trường THCS Yamana (Phòng máy tính). Học phí: 1,500 yên (cả 3 buổi).",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s3.mp3",
+          "durationSec": 12.6,
+          "ttsHash": "fd5fe0c49a61"
+        },
+        {
+          "id": "d2112_m6_s4",
+          "sectionTagJa": "＜どんな{人|ひと}がパソコン{教室|きょうしつ}で{勉強|べんきょう}できますか？＞",
+          "highlight": true,
+          "jaPlain": "・日本語を100時間以上勉強したことがある人",
+          "jaRuby": "・{日本語|にほんご}を100{時間|じかん}{以上|いじょう}{勉強|べんきょう}したことがある{人|ひと}",
+          "vi": "・Người đã từng học tiếng Nhật từ 100 tiếng trở lên.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s4.mp3",
+          "durationSec": 3.26,
+          "ttsHash": "c0aaafe9b372"
+        },
+        {
+          "id": "d2112_m6_s5",
+          "highlight": true,
+          "jaPlain": "・3回全部出られる人",
+          "jaRuby": "・3{回|かい}{全部|ぜんぶ}{出|で}られる{人|ひと}",
+          "vi": "・Người có thể tham dự đầy đủ cả 3 buổi.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s5.mp3",
+          "durationSec": 1.79,
+          "ttsHash": "5a4c36fb1ec3"
+        },
+        {
+          "id": "d2112_m6_s6",
+          "highlight": true,
+          "jaPlain": "※パソコンを持っていない人は、教室のパソコンが使えます。",
+          "jaRuby": "※パソコンを{持|も}っていない{人|ひと}は、{教室|きょうしつ}のパソコンが{使|つか}えます。",
+          "vi": "※ Người không có máy tính riêng có thể sử dụng máy tính của phòng học.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s6.mp3",
+          "durationSec": 4.08,
+          "ttsHash": "87405171cf1e"
+        },
+        {
+          "id": "d2112_m6_s7",
+          "sectionTagJa": "＜パソコン{教室|きょうしつ}で{勉強|べんきょう}したい{人|ひと}は、どうしますか？＞",
+          "jaPlain": "・8月24日（水）までに電話で予約してください。",
+          "jaRuby": "・8{月|がつ}24{日|にじゅうよっか}（{水|すい}）までに{電話|でんわ}で{予約|よやく}してください。",
+          "vi": "・Hãy gọi điện đặt chỗ chậm nhất vào Thứ Tư ngày 24/8.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s7.mp3",
+          "durationSec": 3.79,
+          "ttsHash": "67c2ad16f470"
+        },
+        {
+          "id": "d2112_m6_s8",
+          "jaPlain": "・9月1日（木）18時から、山名中学校で説明会を行います。説明会に出られない人は、予約の時に言ってください。",
+          "jaRuby": "・9{月|がつ}1{日|ついたち}（{木|もく}）18{時|じ}から、{山名中学校|やまなちゅうがっこう}で{説明会|せつめいかい}を{行|おこな}います。{説明会|せつめいかい}に{出|で}られない{人|ひと}は、{予約|よやく}の{時|とき}に{言|い}ってください。",
+          "vi": "・18:00 Thứ Năm ngày 1/9 sẽ tổ chức buổi hướng dẫn tại trường THCS Yamana. Ai không dự được buổi hướng dẫn thì hãy nói trước lúc đặt chỗ.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s8.mp3",
+          "durationSec": 9.7,
+          "ttsHash": "00f2de428d0f"
+        },
+        {
+          "id": "d2112_m6_s9",
+          "highlight": true,
+          "jaPlain": "・料金は説明会のときに集めます。説明会に出られない人は、9月7日（水）までに払ってください。",
+          "jaRuby": "・{料金|りょうきん}は{説明会|せつめいかい}のときに{集|あつ}めます。{説明会|せつめいかい}に{出|で}られない{人|ひと}は、9{月|がつ}7{日|なのか}（{水|すい}）までに{払|はら}ってください。",
+          "vi": "・Học phí sẽ thu tại buổi hướng dẫn. Người không thể dự buổi hướng dẫn hãy đóng chậm nhất vào Thứ Tư ngày 7/9.",
+          "audioUrl": "/stories/jlpt-n4-2021-12-dokkai/audio/d2112_m6_s9.mp3",
+          "durationSec": 7.64,
+          "ttsHash": "5f9acabaa279"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "{次|つぎ}の4{人|にん}の{中|なか}で、パソコン{教室|きょうしつ}で{勉強|べんきょう}できる{人|ひと}はだれですか。",
+          "questionVi": "Trong 4 người ở bảng trên, ai là người ĐỦ ĐIỀU KIỆN học ở lớp máy tính này?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "ジェムさん",
+              "vi": "Jem (150h · đi đủ 3 buổi · không có máy riêng → ĐƯỢC mượn máy lớp!)"
+            },
+            {
+              "label": "2",
+              "ja": "マリアさん",
+              "vi": "Maria (chỉ mới học 50h < 100h → LOẠI)"
+            },
+            {
+              "label": "3",
+              "ja": "ソニアさん",
+              "vi": "Sonia (bận ngày 15, không đi đủ 3 buổi → LOẠI)"
+            },
+            {
+              "label": "4",
+              "ja": "リナさん",
+              "vi": "Rina (bận ngày 22, không đi đủ 3 buổi → LOẠI)"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Dùng bộ lọc 2 điều kiện bắt buộc ngay trên bảng: ① Tiếng Nhật ≥ 100 tiếng → loại ② マリアさん (50 tiếng). ② Tham dự đủ cả 3 buổi (8, 15, 22) → loại ③ ソニアさん (bận ngày 15) và ④ リナさん (bận ngày 22). Ghi chú ※ khẳng định 'không có máy riêng vẫn dùng máy lớp được' → Duy nhất ① ジェムさん đủ điều kiện → Đáp án 1!"
+        },
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "ジェーンさんは、パソコン{教室|きょうしつ}で{勉強|べんきょう}したいと{思|おも}っていますが、9{月|がつ}1{日|ついたち}の{説明会|せつめいかい}にジェーンさんは{出|で}られません。ジェーンさんは、いつまでにお{金|かね}を{払|はら}う{必要|ひつよう}がありますか。",
+          "questionVi": "Bạn Jane muốn học lớp máy tính nhưng không dự được buổi hướng dẫn ngày 1/9. Jane cần nộp tiền CHẬM NHẤT khi nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "8{月|がつ}24{日|にじゅうよっか}",
+              "vi": "Ngày 24/8 (hạn gọi điện đặt chỗ)"
+            },
+            {
+              "label": "2",
+              "ja": "9{月|がつ}1{日|ついたち}",
+              "vi": "Ngày 1/9 (ngày họp hướng dẫn & đóng tiền bình thường)"
+            },
+            {
+              "label": "3",
+              "ja": "9{月|がつ}7{日|なのか}",
+              "vi": "Ngày 7/9 (hạn đóng tiền cho người vắng buổi hướng dẫn!)"
+            },
+            {
+              "label": "4",
+              "ja": "9{月|がつ}8{日|ようか}",
+              "vi": "Ngày 8/9 (ngày khai giảng buổi 1)"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tra ngay gạch đầu dòng cuối mục hướng dẫn đăng ký: 「説明会に出られない人は、9月7日（水）までに払ってください」 (Người không dự được buổi hướng dẫn hãy đóng tiền trước ngày 7/9) → Đáp án 3 (9月7日) chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "説明会",
+          "reading": "せつめいかい",
+          "meaningVi": "buổi giới thiệu, phổ biến hướng dẫn"
+        },
+        {
+          "word": "以上",
+          "reading": "いじょう",
+          "meaningVi": "trở lên (bao gồm mốc đó)"
+        },
+        {
+          "word": "予約",
+          "reading": "よやく",
+          "meaningVi": "đặt chỗ trước, đăng ký trước"
+        },
+        {
+          "word": "集める",
+          "reading": "あつめる",
+          "meaningVi": "thu (tiền), tập hợp"
+        },
+        {
+          "word": "行う",
+          "reading": "おこなう",
+          "meaningVi": "tổ chức, tiến hành"
+        },
+        {
+          "word": "必要",
+          "reading": "ひつよう",
+          "meaningVi": "cần thiết"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2112_m6_1",
+          "pattern": "V(られる / られない) [Thể khả năng N4]",
+          "titleVi": "Có thể / Không thể tham dự (出られる・出られない)",
+          "explanationVi": "出る (tham dự) là động từ nhóm II → khả năng 出られる, phủ định khả năng 出られない.",
+          "exampleRuby": "{説明会|せつめいかい}に{出|で}られない{人|ひと}は、9{月|がつ}7{日|なのか}までに{払|はら}ってください。"
+        },
+        {
+          "id": "g2112_m6_2",
+          "pattern": "V(る) + 必要がある",
+          "titleVi": "Cần thiết phải làm gì đó",
+          "explanationVi": "Cụm rất thường xuất hiện trong câu hỏi 問題6 JLPT N4: お金を払う必要がありますか (cần đóng tiền trước khi nào?).",
+          "exampleRuby": "いつまでにお{金|かね}を{払|はら}う{必要|ひつよう}がありますか。"
+        }
+      ]
+    }
+  ]
+}
