@@ -622,15 +622,22 @@ def test_validator_slide_turn_thought_and_unknown_cue_keys(tmp_path: Path) -> No
          "interaction": {"type": "slide", "hint": "kéo", "slide": {"from": [10, 10], "to": [10, 10], "reveal": "bg:room"}}},
         {"id": "clock", "lines": [], "interaction": {"type": "turn", "hint": "xoay", "turn": {"x": 50, "y": 50, "from": 4, "to": 4}}},
         {"id": "pump", "lines": [], "interaction": {"type": "pump", "hint": "bơm"}},
+        {"id": "mochi", "lines": [], "interaction": {"type": "pump", "hint": "giã",
+                                                      "pump": {"x": 9, "y": 9, "r": 12, "count": 0, "beatSec": 9, "sfx": "boom"}}},
+        {"id": "mochi_ok", "lines": [], "interaction": {"type": "pump", "hint": "giã",
+                                                         "pump": {"x": 9, "y": 9, "r": 12, "count": 6, "label": "ぺったん", "sfx": "thud"}}},
+        {"id": "lever", "lines": [], "interaction": {"type": "crank", "hint": "?"}},
     ]
     story = {"id": "acts", "engine": "cinema", "assets": {"backgrounds": {}, "portraits": {}, "items": {"mochi": "/x.png"}},
              "scenes": scenes, "reading": {"sentences": [], "vocab": [], "grammar": [], "quiz": []}}
     (sdir / "story.json").write_text(json.dumps(story), encoding="utf-8")
     issues = " | ".join(validate_story_folder(sdir, web_public_dir=pub)["issues"])
     for tag in ("unknown keys ['move', 'on']", "reveal 'bg:room' is not in assets.backgrounds", "`from` and `to` are the same",
-                "turn: needs a radius", "type 'pump'", "sprite 'nobody' is not in assets.sprites", "who 'ghost' is not in scene.people"):
+                "turn: needs a radius", "a 'pump' interaction needs its `pump` spec", "mochi/pump: needs a radius `r` and a whole `count`",
+                "`beatSec` 9 is not a playable rhythm", "sfx 'boom'", "type 'crank'",
+                "sprite 'nobody' is not in assets.sprites", "who 'ghost' is not in scene.people"):
         assert tag in issues, tag
-    assert "item 'mochi'" not in issues
+    assert "item 'mochi'" not in issues and "mochi_ok" not in issues
 
 
 def test_validator_allows_shared_sprite_cast_and_castPortrait_without_static_portraits(tmp_path: Path) -> None:

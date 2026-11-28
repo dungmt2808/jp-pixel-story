@@ -334,6 +334,27 @@ export function turnBoxes(turn: { x: number; y: number; r: number }): Box[] {
   return [[turn.x - turn.r - 2, turn.y - turn.r - 2, turn.x + turn.r + 2, turn.y + turn.r + 16]];
 }
 
+/** Default time between two beats of a pump (s). */
+export const PUMP_BEAT_SEC = 0.8;
+/** Pips under a pump button: one per beat, PUMP_PIP px apart. */
+export const PUMP_PIP = 6;
+
+/** A pump button, its beat pips underneath and the word that pops up above it. */
+export function pumpBoxes(pump: { x: number; y: number; r: number; count: number }): Box[] {
+  const pips = Math.ceil((pump.count * PUMP_PIP) / 2) + 1;
+  const half = Math.max(pump.r + 4, pips);
+  return [[pump.x - half, pump.y - pump.r - 18, pump.x + half, pump.y + pump.r + 10]];
+}
+
+/**
+ * The beat ring of a pump at time t: 0 on the beat, growing to 1 just before the next one (the ring
+ * shrinks onto the button on each beat, a visual metronome).
+ */
+export function pumpBeat(t: number, beatSec: number = PUMP_BEAT_SEC): number {
+  const b = Math.max(0.2, beatSec);
+  return 1 - (((t % b) + b) % b) / b;
+}
+
 /** The tappable circle of a tap spot, as a box. */
 export function tapBox(spot: TapSpot): Box {
   const r = spot.r ?? 12;

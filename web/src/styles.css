@@ -3258,6 +3258,25 @@ rt {
   padding: 0.15cqw 0.9cqw;
 }
 
+/* pump: the beat word ("ぺったん") pops up over the button on every press (re-keyed per beat) */
+.cine-tag.cine-pump-pop {
+  font-size: max(14px, 2.4cqw);
+  color: #b8382c;
+  pointer-events: none;
+  animation: cine-pump-pop 0.7s ease-out forwards;
+}
+
+@keyframes cine-pump-pop {
+  0% { opacity: 0; margin-top: 1.2cqw; }
+  20% { opacity: 1; margin-top: 0; }
+  70% { opacity: 1; }
+  100% { opacity: 0; margin-top: -3cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine-tag.cine-pump-pop { animation: none; }
+}
+
 .cine-tag-sub {
   display: block;
   font-family: var(--font-pixel-vi);

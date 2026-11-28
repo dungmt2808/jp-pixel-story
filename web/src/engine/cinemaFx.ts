@@ -2,7 +2,7 @@
  * Canvas-side visuals of the cinematic player v2. Everything is drawn on the 320x200 virtual
  * frame with whole pixels and ordered dithering (no blurry gradients), in palette colours.
  */
-import { arcDots, pixelLine, VH, VW, type Vec } from "./cinemaUi";
+import { arcDots, pixelLine, PUMP_PIP, VH, VW, type Vec } from "./cinemaUi";
 
 const INK = "#101322";
 const OUTLINE = "#241712";
@@ -243,6 +243,42 @@ export function drawSlideTrack(ctx: CanvasRenderingContext2D, from: Vec, to: Vec
  * sweep, one pointer). `angle` is the hand / pointer angle (0 = 12 o'clock, clockwise). A gold knob
  * at the tip shows where to grab; dotted marks ahead of it show the way to turn.
  */
+/**
+ * A pump / rhythm button: a round wooden button with a pulsing beat ring (shrinks onto it on every beat),
+ * squashed for a moment after each press, and one pip per beat underneath (gold = done).
+ */
+export function drawPump(
+  ctx: CanvasRenderingContext2D,
+  c: Vec,
+  r: number,
+  opts: { count: number; done: number; beat: number; hitAge: number | null; t: number }
+): void {
+  const [cx, cy] = [Math.round(c[0]), Math.round(c[1])];
+  const squash = opts.hitAge !== null && opts.hitAge < 0.12 ? 2 : 0;
+  // the beat ring: from r + 10 down to the button's edge
+  const ringR = Math.round(r + 2 + opts.beat * 8);
+  ctx.fillStyle = opts.beat > 0.85 ? GOLD : CREAM;
+  for (let i = 0; i < 24; i++) {
+    const ang = (i / 24) * Math.PI * 2 + opts.t * 0.6;
+    ctx.fillRect(Math.round(cx + Math.cos(ang) * ringR) - 1, Math.round(cy + Math.sin(ang) * ringR) - 1, 2, 2);
+  }
+  disc(ctx, cx + 1, cy + 2, r, "rgba(16,19,34,0.55)"); // drop shadow
+  disc(ctx, cx, cy + squash, r, OUTLINE);
+  disc(ctx, cx, cy + squash, r - 1, "#c78b56");
+  disc(ctx, cx, cy - 1 + squash, r - 3, squash ? GOLD : "#e8b878");
+  disc(ctx, cx - Math.round(r / 3), cy - Math.round(r / 3) + squash, Math.max(1, Math.round(r / 6)), CREAM); // shine
+  // beat pips
+  const pipY = cy + r + 5;
+  const x0 = cx - Math.round(((opts.count - 1) * PUMP_PIP) / 2);
+  for (let i = 0; i < opts.count; i++) {
+    const px = x0 + i * PUMP_PIP;
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(px - 2, pipY - 2, 5, 5);
+    ctx.fillStyle = i < opts.done ? GOLD : "#5a4636";
+    ctx.fillRect(px - 1, pipY - 1, 3, 3);
+  }
+}
+
 export function drawDial(
   ctx: CanvasRenderingContext2D,
   c: Vec,

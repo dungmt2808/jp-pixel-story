@@ -5,6 +5,7 @@ import { LEGACY_BADGE_OVERLAY, OVERLAYS, drawBackdrop } from "../engine/cinemaBa
 import {
   drawArcHint,
   drawDial,
+  drawPump,
   drawSlideTrack,
   drawThoughtFrame,
   drawCursor,
@@ -32,6 +33,8 @@ import {
   dialAngle,
   driveFrame,
   jaClockRuby,
+  PUMP_BEAT_SEC,
+  pumpBeat,
   slidePoint,
   slideProgress,
   THOUGHT_GAP,
@@ -261,7 +264,9 @@ export function CinemaStage({
       ? interaction.items?.length ?? 0
       : interaction.type === "tap"
         ? interaction.spots?.length ?? 0
-        : 1
+        : interaction.type === "pump"
+          ? Math.max(1, interaction.pump?.count ?? 1)
+          : 1
     : 0;
 
   // interaction runtime state (refs: read every frame by the render loop)
@@ -273,6 +278,9 @@ export function CinemaStage({
   const slideRef = useRef({ u: 0, dragging: false });
   const turnRef = useRef({ acc: 0, last: 0, dragging: false });
   const [turnReadout, setTurnReadout] = useState<number | null>(null);
+  // pump (rhythm button): beats so far, read by the render loop; `pumpPop` re-keys the word that pops up
+  const pumpRef = useRef({ beats: 0 });
+  const [pumpPop, setPumpPop] = useState(0);
   // interaction.drive: steps done so far, when the last one happened, the frame drawn last
   const stepCountRef = useRef(0);
   const stepAtRef = useRef<number | null>(null);
@@ -323,6 +331,8 @@ export function CinemaStage({
     slideRef.current = { u: 0, dragging: false };
     turnRef.current = { acc: 0, last: 0, dragging: false };
     setTurnReadout(currentScene.interaction?.turn ? currentScene.interaction.turn.from : null);
+    pumpRef.current = { beats: 0 };
+    setPumpPop(0);
     stepCountRef.current = 0;
     stepAtRef.current = null;
     driveFrameRef.current = null;
@@ -530,9 +540,22 @@ export function CinemaStage({
           turnRef.current.last = dialAngle([tn.x, tn.y], p);
           retroAudio.playClick();
         }
+      } else if (interaction.type === "pump" && interaction.pump) {
+        const pm = interaction.pump;
+        // every press near the button is one beat, on the beat or not (a children's game never fails)
+        if (Math.hypot(p[0] - pm.x, p[1] - pm.y) > pm.r + 12 || pumpRef.current.beats >= total) return;
+        const n = pumpRef.current.beats + 1;
+        pumpRef.current.beats = n;
+        setPumpPop(n);
+        const name = pm.sfx ?? "thud";
+        const url = sfxUrl(name);
+        if (url) logStoryEvent({ type: "sfx", audioUrl: url, lineId: `pump:${n}` }, stageStartRef.current);
+        if (!recordMode) retroAudio.playSfx(name);
+        spawnBurst(particlesRef.current, [pm.x, pm.y - pm.r], ["#ffffff", "#ffe38c", "#f6eed8"], 8, 40);
+        registerProgress(n);
       }
     },
-    [interaction, playVoiceLine, registerProgress]
+    [interaction, playVoiceLine, recordMode, registerProgress, stageStartRef, total]
   );
 
   const moveTo = useCallback(
@@ -586,6 +609,19 @@ export function CinemaStage({
     },
     [registerProgress]
   );
+
+  // pump: Space / Enter is a beat too (keyboard players, and a rhythm is easier to keep on a key)
+  useEffect(() => {
+    const pm = interaction?.type === "pump" ? interaction.pump : undefined;
+    if (!pm || phase !== "interact" || autoplay) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || (e.code !== "Space" && e.key !== "Enter")) return;
+      e.preventDefault();
+      pressAt([pm.x, pm.y]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [autoplay, interaction, phase, pressAt]);
 
   // --- checklist (legacy cinema_checklist / cinema_explore) -------------------------------------
   const selectChoice = useCallback(
@@ -691,6 +727,17 @@ export function CinemaStage({
           }
           releaseAt(tip(start + total));
           c.down = false;
+        } else if (interaction.type === "pump" && interaction.pump) {
+          const pm = interaction.pump;
+          const beatMs = Math.round((pm.beatSec ?? PUMP_BEAT_SEC) * 1000);
+          await moveCursor([pm.x, pm.y], 550, false);
+          for (let k = 0; k < Math.max(1, pm.count) && !cancelled; k++) {
+            c.down = true;
+            pressAt([pm.x, pm.y]);
+            await sleep(120);
+            c.down = false;
+            await sleep(Math.max(80, beatMs - 120));
+          }
         } else if (interaction.type === "hold" && interaction.hold) {
           await moveCursor([interaction.hold.x, interaction.hold.y + 12], 500, false);
           if (cancelled) return;
@@ -875,7 +922,11 @@ export function CinemaStage({
           const drv = inter?.drive?.who === id ? inter.drive : undefined;
           const sheet = drv && def.kind.startsWith("sprite:") ? spritesRef.current[def.kind.slice(7)] : undefined;
           if (drv && sheet && inter) {
-            const steps = inter.type === "drag" ? inter.items?.length ?? 1 : inter.type === "tap" ? inter.spots?.length ?? 1 : 1;
+            const steps =
+              inter.type === "drag" ? inter.items?.length ?? 1
+              : inter.type === "tap" ? inter.spots?.length ?? 1
+              : inter.type === "pump" ? Math.max(1, inter.pump?.count ?? 1)
+              : 1;
             const finished = phaseNow === "doneLine" || phaseNow === "ready";
             const live =
               inter.type === "hold" ? holdRef.current.progress
@@ -975,6 +1026,12 @@ export function CinemaStage({
         const angle = clock ? (value % 1) * Math.PI * 2 : -0.75 * Math.PI + p01 * total;
         const target = clock ? angle + (total - turnRef.current.acc) : -0.75 * Math.PI + total;
         drawDial(ctx, [tn.x, tn.y], tn.r, { kind: clock ? "clock" : "knob", hours: value, angle, targetAngle: target, t, dragging: turnRef.current.dragging });
+      } else if (inter?.type === "pump" && inter.pump && interacting) {
+        const pm = inter.pump;
+        const hitAge = stepAtRef.current === null ? null : (now - stepAtRef.current) / 1000;
+        drawPump(ctx, [pm.x, pm.y], pm.r, {
+          count: Math.max(1, pm.count), done: pumpRef.current.beats, beat: pumpBeat(t, pm.beatSec), hitAge, t,
+        });
       } else if (inter?.type === "hold" && inter.hold) {
         const h = inter.hold;
         const hr = holdRef.current;
@@ -1249,6 +1306,15 @@ export function CinemaStage({
               segments={(interaction.turn.kind ?? "clock") === "clock" ? jaClockRuby(turnReadout) : `${Math.round(turnReadout)}${interaction.turn.unit ?? ""}`}
               showFurigana={showFurigana}
             />
+          </div>
+        )}
+        {interaction?.type === "pump" && phase === "interact" && interaction.pump?.label && pumpPop > 0 && (
+          <div
+            key={`pump-${pumpPop}`}
+            className={`cine-tag cine-pump-pop ${tagEdge(interaction.pump.x)}`}
+            style={toPct(interaction.pump.x, interaction.pump.y - interaction.pump.r - 10)}
+          >
+            <RubyText segments={interaction.pump.label} showFurigana={showFurigana} />
           </div>
         )}
         {interaction?.type === "hold" && phase === "interact" && interaction.hold && (

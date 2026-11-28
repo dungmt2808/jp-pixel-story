@@ -352,7 +352,7 @@ def validate_story_folder(
                 texts = [it.get("label") for it in inter.get("items") or []]
                 texts += [sp.get("label") for sp in inter.get("spots") or []]
                 texts += [(inter.get("hold") or {}).get("label")]
-                texts += [(inter.get(k) or {}).get("label") for k in ("slide", "turn")]
+                texts += [(inter.get(k) or {}).get("label") for k in ("slide", "turn", "pump")]
                 for i, txt in enumerate(x for x in texts if x):
                     _check_ruby_segments(f"{sc['id']}/interaction.label[{i}]", txt, issues)
                 for key, grp in (("items", inter.get("items") or []), ("spots", inter.get("spots") or [])):
@@ -361,9 +361,9 @@ def validate_story_folder(
                         if ref and ref not in ((data.get("assets") or {}).get("items") or {}):
                             issues.append(f"[Missing Item] {sc['id']}/{key}: '{ref}' is not in assets.items")
                 itype = inter.get("type")
-                if itype not in ("drag", "tap", "hold", "slide", "turn"):
-                    issues.append(f"[Bad Interaction] {sc['id']}: type '{itype}' (drag | tap | hold | slide | turn)")
-                elif itype in ("slide", "turn", "hold") and not isinstance(inter.get(itype), dict):
+                if itype not in ("drag", "tap", "hold", "slide", "turn", "pump"):
+                    issues.append(f"[Bad Interaction] {sc['id']}: type '{itype}' (drag | tap | hold | slide | turn | pump)")
+                elif itype in ("slide", "turn", "hold", "pump") and not isinstance(inter.get(itype), dict):
                     issues.append(f"[Bad Interaction] {sc['id']}: a '{itype}' interaction needs its `{itype}` spec")
                 sl = inter.get("slide") or {}
                 if sl.get("reveal") and str(sl["reveal"]).removeprefix("bg:") not in ((data.get("assets") or {}).get("backgrounds") or {}):
@@ -373,6 +373,15 @@ def validate_story_folder(
                 tn = inter.get("turn") or {}
                 if tn and (tn.get("from") == tn.get("to") or not tn.get("r")):
                     issues.append(f"[Bad Interaction] {sc['id']}/turn: needs a radius `r` and `from` != `to`")
+                pm = inter.get("pump") or {}
+                if pm:
+                    n = pm.get("count")
+                    if not isinstance(n, int) or not 1 <= n <= 24 or not pm.get("r"):
+                        issues.append(f"[Bad Interaction] {sc['id']}/pump: needs a radius `r` and a whole `count` of beats (1-24)")
+                    if pm.get("beatSec") is not None and not 0.3 <= float(pm["beatSec"]) <= 3:
+                        issues.append(f"[Bad Interaction] {sc['id']}/pump: `beatSec` {pm['beatSec']} is not a playable rhythm (0.3-3 s)")
+                    if pm.get("sfx") and pm["sfx"] not in VIBE_SFX:
+                        issues.append(f"[Bad Interaction] {sc['id']}/pump: sfx '{pm['sfx']}' (use one of {sorted(VIBE_SFX)})")
                 hold_item = (inter.get("hold") or {}).get("item")
                 if hold_item and hold_item not in ((data.get("assets") or {}).get("items") or {}):
                     issues.append(f"[Missing Item] {sc['id']}/hold: '{hold_item}' is not in assets.items")

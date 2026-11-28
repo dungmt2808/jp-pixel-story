@@ -616,6 +616,18 @@ test("slide and turn: projection on the track, dial angles across 12 o'clock, cl
   assert.equal(ui.turnValue({ from: 4.8, to: 5.5 }, 0.5), 5.15);
 });
 
+test("pump: the beat ring shrinks onto the button once per beat; the button, pips and word fit one box", () => {
+  assert.equal(ui.pumpBeat(0, 0.8), 1);
+  assert.ok(Math.abs(ui.pumpBeat(0.4, 0.8) - 0.5) < 1e-9);
+  assert.ok(Math.abs(ui.pumpBeat(0.8 + 0.2, 0.8) - 0.75) < 1e-9);
+  assert.equal(ui.pumpBeat(5, 0.01), ui.pumpBeat(5, 0.2), "absurd rhythms are clamped");
+  const [box] = ui.pumpBoxes({ x: 164, y: 112, r: 16, count: 6 });
+  assert.deepEqual(box, [144, 78, 184, 138]);
+  // many beats: the pip row is wider than the button
+  const [wide] = ui.pumpBoxes({ x: 160, y: 100, r: 8, count: 12 });
+  assert.ok(wide[2] - wide[0] >= 12 * ui.PUMP_PIP, `${wide}`);
+});
+
 test("clock readout in Japanese: hour and minute readings with furigana", () => {
   assert.equal(ui.jaClockRuby(4.8), "{4|よ}{時|じ}{48|よんじゅうはっ}{分|ぷん}");
   assert.equal(ui.jaClockRuby(5.5), "{5|ご}{時|じ}{半|はん}");
@@ -648,7 +660,7 @@ test("tags near the frame edge hang inwards instead of being cut off", () => {
 
 // --- authoring guardrail: interactions never cover a face (AGENTS.md rule 5) --------------------
 
-test("no hold / drag / tap / slide / turn target of any cinema story covers an on-stage character's face", () => {
+test("no hold / drag / tap / slide / turn / pump target of any cinema story covers an on-stage character's face", () => {
   const publicDir = path.join(webRoot, "public");
   const pngSize = (url) => {
     const b = fs.readFileSync(path.join(publicDir, url.replace(/^\//, "")));
@@ -705,6 +717,7 @@ test("no hold / drag / tap / slide / turn target of any cinema story covers an o
       for (const sp of inter.spots ?? []) targets.push([`tap ${sp.id}`, ui.tapBox(sp)]);
       if (inter.slide) ui.slideBoxes(inter.slide).forEach((b) => targets.push(["slide", b]));
       if (inter.turn) ui.turnBoxes(inter.turn).forEach((b) => targets.push(["turn", b]));
+      if (inter.pump) ui.pumpBoxes(inter.pump).forEach((b) => targets.push(["pump", b]));
       for (const f of faces) {
         for (const [what, b] of targets) {
           checked += 1;

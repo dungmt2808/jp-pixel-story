@@ -155,6 +155,10 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
     around it. `clock`: `from` / `to` in hours (4.8 = 4:48), the minute hand turns once per hour, and the readout
     under the dial says the time in Japanese with furigana as it turns (4時48分 -> 5時半: hachiko `every_evening`).
     `knob`: `from` -> `to` in `unit` over `turns` turns (a stove, a radio).
+  - `pump` `{ x, y, r, count, label?, sfx?, beatSec? }`: a rhythm button — each press (click, tap, Space / Enter)
+    is one beat: `sfx` plays (default `thud`), `label` pops up ("ぺったん"), one pip per beat fills. A ring
+    shrinks onto the button every `beatSec` (default 0.8) as a metronome, but off-beat presses count too (no
+    failing). Drive the workers with `drive.by: "step"` (omusubi-kororin `mouse_house`: the mice pound mochi).
   - A prop with STATES (a candle off / lit, a lever down / up) is a `kind: "poses"` sheet like a character (base
     painting + "change only the X" edits), shown as a `people` entry and driven with `interaction.drive`.
 - Lines: `thought` `{ images: [{ item } | { sprite, frame, crop? }], who?, side?, at?, bg? }` shows a thought bubble

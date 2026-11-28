@@ -303,8 +303,23 @@ export interface TurnSpec {
   label?: RubyTextValue;
 }
 
+/**
+ * A rhythm button (pounding mochi, ringing a bell, pumping water): each press is one beat. A ring pulses
+ * every `beatSec` to suggest the rhythm, but an off-beat press counts too (no failing). `label` pops up on
+ * every beat ("ぺったん"), `sfx` plays with it.
+ */
+export interface PumpSpec {
+  x: number;
+  y: number;
+  r: number;
+  count: number;
+  label?: RubyTextValue;
+  sfx?: string;
+  beatSec?: number;
+}
+
 export interface SceneInteraction {
-  type: "drag" | "tap" | "hold" | "slide" | "turn";
+  type: "drag" | "tap" | "hold" | "slide" | "turn" | "pump";
   /** Vietnamese instruction; shown uppercase at the top of the frame with progress (the caption bar keeps the subtitles). */
   hint: string;
   items?: DragItem[];
@@ -312,6 +327,7 @@ export interface SceneInteraction {
   hold?: HoldGauge;
   slide?: SlideSpec;
   turn?: TurnSpec;
+  pump?: PumpSpec;
   /** Busts on stage WHILE the interaction runs (default: the scene's `actors`); [] = a medium shot of `people`. */
   actors?: ("left" | "right")[];
   /** The player's action drives a key pose of a scene person (the reference lever: arm and lever are one painting). */
