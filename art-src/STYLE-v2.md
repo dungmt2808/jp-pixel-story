@@ -99,6 +99,32 @@ right hand pulls a straw strand outward}. Only that region may change. Same flat
 Mỗi tư thế: 1 ảnh gốc + 0–2 bản sửa. Đặt tên `raw_pose_<nhân vật>_<tư thế>.png`, `..._b.png`.
 Pipeline: `kind: "poses"`, một `pixel_pitch` cho mọi tư thế của nhân vật (xem §6).
 
+**Đo cỡ trước khi xử lý.** Dù prompt dặn giữ tỉ lệ, model vẫn hay vẽ tư thế quỳ / ngồi xổm / bò to hơn (đo trên
+おむすびころりん: ông lão áp tai 1,39×, ném cơm 1,25×; ông hàng xóm 1,14–1,30×). Đo bằng đầu, không bằng chiều cao:
+```bash
+cd mcp-server && uv run python pixel_video_poses.py prescale --ref ../art-src/<truyện>/ref_<nv>.png \
+    --head "#facda6" ../art-src/<truyện>/raw_pose_<nv>_*.png      # màu da mặt (hoặc đầu hói) lấy từ ảnh tham chiếu
+```
+Kết quả (cỡ đầu theo diện tích da mặt — không đổi khi đầu nghiêng, bề ngang thì có) chép thẳng vào art.json
+`"prescale": {"<tư thế>": 0.78}` cho ảnh gốc của mỗi tư thế; hệ số trong khoảng 0,95–1,05 thì bỏ qua.
+
+## 4b. Tư thế từ video (Veo) — khi cần diễn có chuyển động
+
+Một clip image-to-video 8–10 s từ ảnh tham chiếu cho nhiều tư thế **cùng tỉ lệ** và cả các khung chuyển tiếp
+(cúi chào 7 khung), tốn 1 lượt video thay vì nhiều ảnh. Thử trên おむすびころりん: `art-src/omusubi-kororin/clips/`.
+- Ảnh đầu vào: `pixel_video_poses.stage` (nhân vật từ ảnh tham chiếu, đứng trên đường mặt đất, nền `#00FF00`,
+  ghép sẵn đạo cụ vào tay — model không tự "nhặt" được đồ không có trong khung đầu).
+- Prompt (xem `clips/*_prompt.txt`): giữ nguyên nhân vật, LOCKED camera, nền xanh đồng nhất, chân trên đường mặt
+  đất, **mốc thời gian từng giây**; diễn lần lượt từng động tác.
+- **Veo vẫn tự phóng to camera khi nhân vật quỳ / bò** (1,26× ở clip áp tai) → đọc clip bằng `from_clip` với
+  `--cast "<nv>=<chiều cao chuẩn>,<ảnh tham chiếu>,#<màu da>"`: đo đầu ở mỗi tư thế và bù tỉ lệ.
+- **Mỗi clip một nhân vật** là chắc nhất. Clip 2 nhân vật tiết kiệm lượt nhưng một người dễ "lạc đề" (ông hàng
+  xóm quay mặt thẳng ra camera, không ngồi xổm); hai người không được chạm nhau (chạm thì không tách được).
+- Model hay vẽ thêm vệt rung / giọt mồ hôi quanh người → chọn khung khác (`pixel_video_poses.py sheet` để xem).
+- Khung video nhiễu nén: `colour_lock` theo màu ảnh tham chiếu (có sẵn trong `from_clip`); vải vẫn hơi lấm tấm
+  hơn ảnh vẽ → dùng video cho động tác, ảnh cho tư thế cần chi tiết (cầm đồ vật, cận cảnh).
+- Tiếng và dấu ✦ của clip không ảnh hưởng (chỉ lấy khung hình, chỉ giữ hình lớn nhất).
+
 ## 5. Đi bộ, đồ vật, cảnh cận
 
 - **Đi bộ** (8 khung, quay phải): `Eight full-body frames in ONE row, side view facing right, all the same
@@ -140,7 +166,7 @@ hình khối. Đồ vật mà nhân vật sẽ dùng (cối giã của chuột) 
 | bảng màu | `palette_build` lại sau khi có tranh v2 | bảng của tranh cũ làm tạp dề ngả hồng, quần ngả xám |
 | `palette_build.keep` | màu má hồng (`#fbaa8c`) | má hồng ít điểm ảnh nên dễ bị gộp sang màu be |
 | chân dung | `max_colors` 32 + `frame_regions` đặt tay | khung nói chỉ đổi miệng, khung chớp chỉ đổi mắt |
-| `prescale` mỗi tư thế | bề ngang đầu chuẩn ÷ bề ngang đầu ảnh | ảnh model vẽ tư thế quỳ / ngồi to hơn tư thế đứng |
+| `prescale` mỗi tư thế | `pixel_video_poses.py prescale` (cỡ đầu chuẩn ÷ cỡ đầu ảnh) | ảnh model vẽ tư thế quỳ / ngồi to hơn tư thế đứng (§4) |
 
 ## 7. Checklist trước khi gửi ảnh
 

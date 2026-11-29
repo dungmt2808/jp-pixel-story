@@ -13,6 +13,7 @@ one ground line, pure #00FF00 behind), so their output is a raw pose for ``kind:
   keyed frame is kept.
 
 ``contact_sheet`` shows a clip's frames with their times, for the agent to pick key poses from.
+``prescale_for`` (CLI ``prescale``) measures art.json ``prescale`` factors for AI key-pose raws by head size.
 """
 
 from __future__ import annotations
@@ -331,6 +332,23 @@ def rescale_to_head(raws: list[str | Path], out_paths: list[str | Path], *, ref_
     return {"scale": round(s, 4), "headSize": round(hs, 1), "out": [str(o) for o in out_paths]}
 
 
+def prescale_for(raws: list[str | Path], ref_image: str | Path, colour: str, *, crop: list[int] | None = None,
+                 tolerance: int = 70) -> dict[str, float]:
+    """art.json `prescale` factors for key-pose raws: the reference's head (`head_size`, at the reference's
+    own scale, the one `pixel_pitch` is measured on) over each raw's head. 1.0 = drawn at the right size;
+    0.78 = a kneeling figure the image model drew 1.28x too big. Measure the BASE raw of each pose."""
+    ref_head = reference_head(ref_image, 1.0, colour, crop=crop, tolerance=tolerance)
+    src = Image.open(ref_image).convert("RGB")
+    if crop:
+        src = src.crop(tuple(crop))
+    ref_head *= feet(key_figures(src, tolerance=tolerance)[0])[3]  # back to the reference's own scale
+    out: dict[str, float] = {}
+    for r in raws:
+        hs = head_size(key_figures(Image.open(r).convert("RGB"), tolerance=tolerance)[0], colour)
+        out[Path(r).name] = round(ref_head / hs, 2) if hs else float("nan")
+    return out
+
+
 def contact_sheet(clip: str | Path, out_path: str | Path, *, every: float = 0.25, cols: int = 8,
                   thumb: tuple[int, int] = (320, 180)) -> str:
     """Every `every` seconds of a clip, labelled with the time, in one picture."""
@@ -373,8 +391,16 @@ if __name__ == "__main__":
     c.add_argument("--rest-time", type=float, default=0.0)
     c.add_argument("--master", help="the reference painting: lock every frame to its colours")
     c.add_argument("--cast", action="append", help="several characters, left to right: name=ref_height[,master[,#head]]")
+    q = sub.add_parser("prescale", help="art.json prescale factors of key-pose raws, by head size")
+    q.add_argument("raws", nargs="+")
+    q.add_argument("--ref", required=True, help="the character reference the pixel_pitch is measured on")
+    q.add_argument("--head", required=True, help="#rrggbb of the face skin (or a bald head)")
+    q.add_argument("--crop", help="x0,y0,x1,y1: one figure of a turnaround sheet")
     a = ap.parse_args()
-    if a.cmd == "sheet":
+    if a.cmd == "prescale":
+        crop = [int(v) for v in a.crop.split(",")] if a.crop else None
+        print(json.dumps(prescale_for(a.raws, a.ref, a.head, crop=crop), indent=1))
+    elif a.cmd == "sheet":
         print(contact_sheet(a.clip, a.out, every=a.every))
     elif a.cmd == "beside":
         print(json.dumps(from_beside(a.image, a.out, ref_height=a.ref_height), indent=1))

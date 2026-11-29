@@ -62,6 +62,10 @@ Route B (code-drawn worlds, full-body characters walking, the world changing wit
 Acting: give main characters KEY POSES tied to the lesson's verbs (編む, かぶせる, お辞儀する) — art.json `kind: "poses"`
 (a base painting + "change only the hands" edits), shown as `people` with `pose`, and let interactions drive them
 (`interaction.drive`, `interaction.actors: []` for a medium shot) — story-schema.md "Acting with key poses".
+Image models draw kneeling / crouching poses too big: measure every pose with `pixel_video_poses.py prescale`
+(head size vs the reference) and set art.json `prescale` before processing. Poses that need real motion (a bow
+with in-betweens, a crawl) can come from ONE image-to-video clip per character, read with `pixel_video_poses.py
+clip` (undoes the camera push-in Veo adds) — `art-src/STYLE-v2.md` §4 and §4b.
 Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by story id.
 
 Read schema references before creating files:
@@ -71,6 +75,9 @@ Read schema references before creating files:
 
 ## Workflow Steps
 
+0. **Check `main` first:** `git fetch origin && git log --oneline HEAD..origin/main` (and look for
+   `web/public/stories/<id>/` on `origin/main`). Several sessions work on this repo; おむすびころりん was built twice
+   in parallel because one session started from an old checkout. Start from (or merge) the latest `main`.
 1. **Author compact JSON** using `{漢字|かんじ}` strings (~75% fewer tokens than segment arrays). Reference example: `web/public/stories/hanami-first/story.json`.
 2. **Process Art & Exam Cards** (new painted stories: the story's OWN palette via art.json `palette_build` + backgrounds `"dither": 0`; an existing story or series pack: `pixellab_repalette_story`; see art-style.md §2. Code-drawn worlds: master palette `jp_story_master`, the tools' default). Keep raw sources in `art-src/<story-id>/` and pass `source={"prompt": ..., "model": ..., "seed": ...}` so every asset gets a `provenance.json` record and can be rebuilt with `pixellab_reprocess`.
    - AI "pixel art" inputs: `grid="auto"` (default) detects the fake-pixel grid and rebuilds the TRUE pixels first (`pixellab_detect_grid` / `pixellab_depixelize` to inspect). Non-pixel-art images are left alone automatically.

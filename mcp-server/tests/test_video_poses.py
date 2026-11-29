@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from pixel_video_poses import colour_lock, feet, from_beside, from_clip, head_size, key_figures, rescale_to_head
+from pixel_video_poses import colour_lock, feet, from_beside, from_clip, head_size, key_figures, prescale_for, rescale_to_head
 
 GREEN = (0, 255, 0)
 VIDEO_GREEN = (10, 245, 18)  # a video model's green is never exactly #00FF00
@@ -154,3 +154,12 @@ def test_rescale_to_head_brings_an_oversized_pose_to_the_sheet_scale(tmp_path: P
     assert abs(res["scale"] - 400 / 600) < 0.03
     fig = key_figures(Image.open(tmp_path / "fixed.png"))[0]
     assert abs(feet(fig)[3] - 400) <= 12
+
+
+def test_prescale_for_measures_oversized_poses(tmp_path: Path):
+    _skin_figure(800, 200, 760, 400).save(tmp_path / "ref.png")
+    _skin_figure(800, 200, 760, 520).save(tmp_path / "kneel_drawn_big.png")
+    _skin_figure(800, 200, 760, 400).save(tmp_path / "stand.png")
+    f = prescale_for([tmp_path / "kneel_drawn_big.png", tmp_path / "stand.png"], tmp_path / "ref.png", "#facda6")
+    assert abs(f["kneel_drawn_big.png"] - 400 / 520) < 0.03
+    assert abs(f["stand.png"] - 1.0) < 0.03
