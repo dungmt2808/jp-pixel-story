@@ -101,14 +101,22 @@ async function main() {
   }
 
   const errors = [];
-  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL || undefined, // PW_CHANNEL=chrome: use an installed Chrome instead of Playwright's download
+    args: ["--autoplay-policy=no-user-gesture-required"],
+  });
   let report;
   try {
     const context = await browser.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
-      if (m.type() === "error") errors.push(`console: ${m.text()}`);
+      // a full Chrome (PW_CHANNEL=chrome) asks for /favicon.ico, which the app does not ship
+      if (m.type() === "error" && !/\/favicon\.ico$/.test(m.location()?.url ?? "")) errors.push(`console: ${m.text()}`);
+    });
+    // the console line of a failed load has no URL: name it
+    page.on("response", (r) => {
+      if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
     });
 
     // Freeze time BEFORE the app runs: nothing animates until we step the clock.

@@ -71,7 +71,10 @@ const VIEWPORTS = [
   ["phone", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
 ];
 
-const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({
+  channel: process.env.PW_CHANNEL || undefined, // PW_CHANNEL=chrome: use an installed Chrome instead of Playwright's download
+  args: ["--autoplay-policy=no-user-gesture-required"],
+});
 const failed = [];
 try {
   for (const [vpName, opts] of VIEWPORTS) {

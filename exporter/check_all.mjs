@@ -45,13 +45,19 @@ if (url && !process.argv.includes("--no-realtime")) {
   // average JS draw time per frame on a desktop CPU; ~6x that on a slow phone must stay < 16.7 ms
   const drawBudgetMs = 2.5;
   const { chromium } = createRequire(import.meta.url)("playwright");
-  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL || undefined, // PW_CHANNEL=chrome: use an installed Chrome instead of Playwright's download
+    args: ["--autoplay-policy=no-user-gesture-required"],
+  });
   try {
     for (const id of stories) {
       const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
       const errors = [];
       page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-      page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
+      page.on("console", (m) => {
+        // a full Chrome (PW_CHANNEL=chrome) asks for /favicon.ico, which the app does not ship
+        if (m.type() === "error" && !/\/favicon\.ico$/.test(m.location()?.url ?? "")) errors.push(`console: ${m.text()}`);
+      });
       await page.goto(`${url}/?story=${encodeURIComponent(id)}&autoplay=true`, { waitUntil: "load" });
       // draw-time probe: the stage adds its per-frame draw cost here (motion layers, FX...)
       await page.evaluate(() => {

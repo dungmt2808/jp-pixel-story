@@ -1,0 +1,12 @@
+Animate this EXACT flat picture-book image of a greedy old Japanese man (bald head, grey hair at the sides, thin curled black moustache, thick slanted grey eyebrows, mustard-yellow jacket with a dark green collar, dark green kimono, grey trousers, straw sandals), three-quarter view facing RIGHT.
+Preserve every identity, silhouette, proportion, colour, the thick even dark brown outline and the flat colours; keep the flat 2D picture-book style, no realistic shading, no 3D redesign.
+LOCKED camera: fixed framing and fixed scale for the whole clip; no zoom, push-in, pull-out, pan, tilt, shake or cut.
+Everything behind the characters stays a perfectly uniform pure green (#00FF00) for the whole clip: no floor, no contact shadow, no horizon, no gradient, no scenery, no text.
+Body only: no particles, no speed lines, no dust, no sweat drops, no motion lines, no new objects, no extra limbs, no captions.
+He keeps facing right; his feet, knees or hands stay on the same invisible ground line at y=640.
+Timeline for this 8-second take:
+0-0.5 s: he stands still exactly as in the image.
+0.5-2.5 s: he kneels down in seiza (sitting on his heels) and slowly rubs his hands together in front of his chest, with a sly greedy grin, eyes looking sideways.
+2.5-4.5 s: he rises up on his knees and raises both hands beside his face like cat paws with curled fingers, mouth wide open, shouting like a cat.
+4.5-5.5 s: he drops down onto his hands and knees, with a worried, frightened face.
+5.5-8 s: he crawls slowly forward to the right on his hands and knees, a few small steps, worried and lost, staying inside the picture.
