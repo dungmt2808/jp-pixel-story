@@ -45,6 +45,18 @@ sheet is registered as `assets.sprites[key]` with clips `<pose>` / `<pose>_loop`
 groups, for `people` (`kind: "sprite:<key>"`, `pose: "<pose>"`) and `interaction.drive`.
 `"prescale": {"listen": 0.78}` shrinks a pose the image model drew bigger (a kneeling figure filling the
 frame): measure the head in each base raw and divide by the head of the reference pose.
+`"ref": "ref_ojiisan.png", "head": "#facda6"` (the reference painting the `pixel_pitch` is measured on, and
+its face-skin colour; `"ref_crop": [x0, y0, x1, y1]` for one figure of a turnaround sheet) turn on:
+- `"prescale": "auto"` (or `{"auto": true, "bow": 1.0}` with manual overrides): every image pose is measured
+  by head size against the reference (`pixel_video_poses.prescale_for`) and scaled; ±3% is left alone;
+- a size check after processing: a pose whose head is >10% off the reference is reported in `problems`,
+  `meta.json` gets `headScale` (the validator warns on it), and `art-src/<story>/qa/<key>_lineup.png` puts
+  every pose on one ground line for review;
+- poses from an image-to-video clip instead of paintings:
+  `"listen": {"clip": "clips/clip2_listen.mp4", "t": [4.0, 6.5]}` (base, edits...; seconds), and in a clip
+  with several characters `"figures": 2, "slot": 0` (left to right). Frames are read with
+  `pixel_video_poses.from_clip` at the reference scale (the camera push-in Veo adds is undone with `head`)
+  into `clips/derived/` (not in git), so they need no `prescale`.
 
 Hand-made pixel items (`items`):
   { "key": "straw_hat", "raw": "raw_item_straw_hat.png", "size": [26, 16] }
@@ -275,37 +287,155 @@ def _apply_pose_sheet(
     from pixel_pose import process_pose_sheet
 
     key = ch["key"]
-    poses = {name: [manifest_path.parent / r for r in (raws if isinstance(raws, list) else [raws])]
-             for name, raws in (ch.get("poses") or {}).items()}
-    if not poses or not ch.get("pixel_pitch"):
+    base_dir = manifest_path.parent
+    spec = ch.get("poses") or {}
+    clip_specs = {n: v for n, v in spec.items() if isinstance(v, dict)}
+    poses: dict[str, list[Path]] = {name: [base_dir / r for r in (raws if isinstance(raws, list) else [raws])]
+                                    for name, raws in spec.items() if name not in clip_specs}
+    if not spec or not ch.get("pixel_pitch"):
         problems.append(f"{key}: a 'poses' sheet needs `poses` {{name: [base, edits...]}} and one `pixel_pitch`")
         return None
+    ref = base_dir / ch["ref"] if ch.get("ref") else None
+    wants_auto = ch.get("prescale") == "auto" or (isinstance(ch.get("prescale"), dict) and ch["prescale"].get("auto") is True)
+    if (clip_specs or wants_auto) and not ref:
+        problems.append(f"{key}: clip poses and `prescale: auto` need `ref` (the reference painting) and `head`")
+        return None
     missing = [p for ps in poses.values() for p in ps if not p.exists()]
+    missing += [base_dir / c["clip"] for c in clip_specs.values() if not (base_dir / c["clip"]).exists()]
+    if ref and not ref.exists():
+        missing.append(ref)
     if missing:
         for p in missing:
             waiting.append({"key": key, "raw": str(p.relative_to(REPO_ROOT)) if p.is_relative_to(REPO_ROOT) else str(p)})
         return None
     url = f"{url_base}/sprites/{key}/meta.json"
-    entry: dict[str, Any] = {"key": key, "kind": "poses", "sprite": url, "poses": list(poses)}
+    entry: dict[str, Any] = {"key": key, "kind": "poses", "sprite": url, "poses": list(spec)}
     if not dry_run:
         budget = ch.get("max_colors", (manifest.get("palette_build") or {}).get(
             "sprite_max_colors", manifest.get("sprite_max_colors", 0)))
         try:
+            clip_raws = _poses_from_clips(ch, clip_specs, base_dir, ref) if clip_specs else {}
+            poses = {n: clip_raws[n] if n in clip_raws else poses[n] for n in spec}  # the order of art.json
+            prescale = _resolve_prescale(ch, poses, set(clip_raws), ref, entry)
             res = process_pose_sheet(
                 next(iter(poses.values()))[0], assets_dir / "sprites" / key,
                 poses={n: [str(p) for p in ps] for n, ps in poses.items()},
                 pixel_pitch=float(ch["pixel_pitch"]), palette_name=palette,
                 bg_mode=ch.get("bg_mode", "chroma_green"), max_colors=int(budget), fps=float(ch.get("fps", 4)),
                 facing=ch.get("facing", "right"), keep_lines=float(ch.get("keep_lines", 0.3)),
-                prescale={k: float(v) for k, v in (ch.get("prescale") or {}).items()},
-                source={"kind": "art-manifest", "manifest": manifest_path.name, "character": key},
+                prescale=prescale,
+                source={"kind": "art-manifest", "manifest": manifest_path.name, "character": key,
+                        **({"clips": {n: clip_specs[n] for n in clip_raws}} if clip_raws else {})},
             )
         except ValueError as err:
             problems.append(f"{key}: {err}")
             return None
         entry["frame"] = res["frame"]
+        if ref and ch.get("head"):
+            _size_check(ch, poses, prescale, ref, assets_dir / "sprites" / key, base_dir, entry, problems)
     assets.setdefault("sprites", {})[key] = url
     return entry
+
+
+def _poses_from_clips(ch: dict[str, Any], clip_specs: dict[str, dict[str, Any]], base_dir: Path,
+                      ref: Path) -> dict[str, list[Path]]:
+    """Clip poses -> raws at the reference scale in `clips/derived/` (one from_clip call per clip)."""
+    from PIL import Image as _Image
+
+    from pixel_video_poses import feet, from_clip, key_figures
+
+    src = _Image.open(ref).convert("RGB")
+    if ch.get("ref_crop"):
+        src = src.crop(tuple(ch["ref_crop"]))
+    ref_height = feet(key_figures(src)[0])[3]  # the scale pixel_pitch is measured on
+    out_dir = base_dir / "clips" / "derived"
+    by_clip: dict[tuple[str, int, int], dict[str, list[float]]] = {}
+    for name, c in clip_specs.items():
+        k = (c["clip"], int(c.get("figures", 1)), int(c.get("slot", 0)))
+        by_clip.setdefault(k, {})[f"s{k[2]}:{name}"] = [float(t) for t in c["t"]]
+    raws: dict[str, list[Path]] = {}
+    for (clip, n, slot), picks in by_clip.items():
+        cast = [{"name": f"s{i}", "ref_height": ref_height if i == slot else 1.0,
+                 "master": str(ref) if i == slot else None, "head": ch.get("head") if i == slot else None,
+                 "prefix": f"{ch['key']}_"} for i in range(n)]
+        res = from_clip(base_dir / clip, out_dir, picks, cast=cast)
+        if res.get("warnings"):
+            raise ValueError(f"clip {clip}: {'; '.join(res['warnings'])}")
+        for pick, files in res["files"].items():
+            raws[pick.split(":", 1)[1]] = [Path(f) for f in files]
+    return raws
+
+
+def _resolve_prescale(ch: dict[str, Any], poses: dict[str, list[Path]], from_clips: set[str], ref: Path | None,
+                      entry: dict[str, Any]) -> dict[str, float]:
+    """art.json `prescale`: a dict of factors, or "auto" / {"auto": true, ...overrides} measured by head size."""
+    spec = ch.get("prescale") or {}
+    auto = spec == "auto" or (isinstance(spec, dict) and spec.get("auto") is True)
+    manual = {k: float(v) for k, v in spec.items() if k != "auto"} if isinstance(spec, dict) else {}
+    if not auto:
+        return manual
+    from pixel_video_poses import prescale_for
+
+    if not ch.get("head"):
+        raise ValueError("`prescale: auto` needs `head` (the face-skin colour of the reference)")
+    painted = [n for n in poses if n not in from_clips and n not in manual]
+    factors = prescale_for([poses[n][0] for n in painted], ref, ch["head"], crop=ch.get("ref_crop"))
+    measured = {n: f for n, f in zip(painted, factors.values()) if f == f and abs(f - 1.0) > 0.03}
+    entry["prescale"] = {**measured, **manual}
+    return entry["prescale"]
+
+
+def _size_check(ch: dict[str, Any], poses: dict[str, list[Path]], prescale: dict[str, float], ref: Path,
+                sheet_dir: Path, base_dir: Path, entry: dict[str, Any], problems: list[str]) -> None:
+    """Head of every pose (after prescale) against the reference: `headScale` in meta.json, a problem
+    above 10%, and a lineup picture of every pose on one ground line in `art-src/<story>/qa/`."""
+    from PIL import Image as _Image
+    from PIL import ImageDraw
+
+    from pixel_video_poses import head_size, key_figures, reference_head
+
+    ref_head = reference_head(ref, 1.0, ch["head"], crop=ch.get("ref_crop"))
+    src = _Image.open(ref).convert("RGB")
+    if ch.get("ref_crop"):
+        src = src.crop(tuple(ch["ref_crop"]))
+    from pixel_video_poses import feet
+
+    ref_head *= feet(key_figures(src)[0])[3]
+    scales: dict[str, float] = {}
+    for name, raws in poses.items():
+        hs = head_size(key_figures(_Image.open(raws[0]).convert("RGB"))[0], ch["head"])
+        if hs:
+            scales[name] = round(hs * float(prescale.get(name, 1.0)) / ref_head, 3)
+    entry["headScale"] = scales
+    for name, r in scales.items():
+        if abs(r - 1.0) > 0.10:
+            problems.append(f"{ch['key']}: pose '{name}' has a head {r:.2f}x the reference "
+                            "(prescale it, or use prescale: auto)")
+    meta_path = sheet_dir / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["headScale"] = scales
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    # lineup: the base frame of every pose on one ground line, 3x, labelled with its head scale
+    cells = [(n, _Image.open(sheet_dir / meta["frames"][idx[0]]).convert("RGBA")) for n, idx in meta["poses"].items()]
+    cells = [(n, im.crop(im.getbbox())) for n, im in cells if im.getbbox()]
+    if not cells:
+        return
+    k = 3
+    w = sum(im.width * k + 8 for _, im in cells) + 8
+    h = max(im.height for _, im in cells) * k + 34
+    sheet = _Image.new("RGB", (w, h), (250, 246, 238))
+    d = ImageDraw.Draw(sheet)
+    x = 8
+    for n, im in cells:
+        big = im.resize((im.width * k, im.height * k), _Image.NEAREST)
+        sheet.paste(big, (x, h - 6 - big.height), big)
+        d.text((x, 4), f"{n} {scales.get(n, 0):.2f}", fill=(200, 0, 0) if abs(scales.get(n, 1) - 1) > 0.1 else (0, 0, 0))
+        x += big.width + 8
+    d.line([(0, h - 6), (w, h - 6)], fill=(200, 0, 0))
+    qa = base_dir / "qa"
+    qa.mkdir(exist_ok=True)
+    sheet.save(qa / f"{ch['key']}_lineup.png")
+    entry["lineup"] = str((qa / f"{ch['key']}_lineup.png").relative_to(REPO_ROOT)) if qa.is_relative_to(REPO_ROOT) else str(qa)
 
 
 def _apply_items(

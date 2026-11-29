@@ -2,7 +2,8 @@
 
 Exposes two local toolkits to AI Coding Agents (Antigravity & Claude Code):
 1. VOICEVOX Japanese TTS tools (powered by your local VOICEVOX engine on port 50021).
-2. Mini-PixelLab tools (background removal, pixel-grid snapping, Lospec palette lock, spritesheet slicing).
+2. Mini-PixelLab tools (background removal, pixel-grid snapping, Lospec palette lock, spritesheet slicing,
+   key poses from image-to-video clips and pose-size measuring).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
 from pixel_rig import add_expression, build_rig, lock_expressions
+from pixel_video_poses import contact_sheet, from_beside, from_clip, prescale_for, stage
 from pixel_tools import cleanup_sprite, depixelize, detect_grid, extract_palette_tool, sprite_quality
 from pixel_processor import (
     clean_exam_image,
@@ -485,6 +487,59 @@ def pixellab_build_rig(sheet_dir: str, out_dir: str = "", neck_row: int | None =
     """Split a bust expression sheet at the neck into head frames + body + rig.json so the engine can breathe / nod / bob the head without new art."""
     res = build_rig(sheet_dir, out_dir or None, neck_row=neck_row, neck_extension=neck_extension)
     return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+# ---------------------------------------------------------------------------
+# Key poses from video / pose size (pixel_video_poses.py, art-src/STYLE-v2.md §4-4b)
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+def pixellab_measure_prescale(raws: list[str], ref_path: str, head_colour: str, ref_crop: list[int] | None = None) -> str:
+    """art.json `prescale` factors for key-pose raws: the reference's head over each raw's head (face-skin
+    area; `head_colour` "#rrggbb" sampled from the reference). Image models draw kneeling / crouching poses
+    1.2-1.4x too big; 0.95-1.05 needs nothing. Or put `ref` + `head` + `"prescale": "auto"` in art.json."""
+    return json.dumps(prescale_for(raws, ref_path, head_colour, crop=ref_crop), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def pixellab_stage_clip_input(cast: list[dict[str, Any]], out_path: str, size: list[int] | None = None,
+                              ground: int = 680, props: list[dict[str, Any]] | None = None) -> str:
+    """First frame for an image-to-video clip (or a 'beside the master' reference): characters keyed out of
+    their reference paintings and stood on ONE ground line on pure green. cast: [{"image", "height"
+    (standing px in this frame), "x" (feet centre), "crop"?, "flip"?, "clear_white_below"?}]; props:
+    [{"image", "height", "at": [x, y]}] pasted into a hand (a video model cannot pick up what is not there)."""
+    frame, boxes = stage(cast, size=tuple(size or (1280, 720)), ground=ground, props=props)
+    frame.save(out_path)
+    return json.dumps({"out": out_path, "boxes": boxes}, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def pixellab_clip_sheet(clip_path: str, out_path: str, every: float = 0.5) -> str:
+    """Contact sheet of a clip: one frame every `every` seconds, labelled with its time, to pick key poses from."""
+    return json.dumps({"out": contact_sheet(clip_path, out_path, every=every)})
+
+
+@mcp.tool()
+def pixellab_poses_from_clip(clip_path: str, out_dir: str, picks: dict[str, list[float]],
+                             cast: list[dict[str, Any]] | None = None, ref_height: float | None = None,
+                             master: str = "", rest_time: float = 0.0) -> str:
+    """Picked frames of a locked-camera clip -> raw key poses at the reference scale, for art.json
+    `kind: "poses"` (or put `{"clip": ..., "t": [...]}` straight into art.json). One character: `ref_height`
+    (its standing height at the reference scale) + `master` (colour lock), picks {pose: [t_base, t_edit...]}.
+    Several (they must never touch): cast left to right [{"name", "ref_height", "master"?, "head"? "#rrggbb"}],
+    picks {"name:pose": [...]}. With `head`, the camera push-in a video model adds when a character kneels is
+    measured and undone (`zoom` in the result)."""
+    res = from_clip(clip_path, out_dir, picks, cast=cast, ref_height=ref_height, master=master or None,
+                    rest_time=rest_time)
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: float) -> str:
+    """A pose drawn BESIDE the reproduced master in one picture (the master is the ruler, so the pose cannot
+    come back too big) -> the pose alone as a raw at the reference scale (`ref_height` = standing height)."""
+    return json.dumps(from_beside(image_path, out_path, ref_height=ref_height), ensure_ascii=False, indent=2)
 
 
 def main() -> None:

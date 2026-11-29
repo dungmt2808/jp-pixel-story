@@ -18,3 +18,7 @@ exporter/.tmp_*/
 .DS_Store
 Thumbs.db
 *.log
+
+# Art QA output and frames read from clips (rebuilt by art_manifest)
+art-src/*/qa/
+art-src/*/clips/derived/

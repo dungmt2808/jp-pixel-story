@@ -29,6 +29,7 @@ Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`)
 - **Mini-PixelLab — xử lý ảnh (9 tools):** `pixellab_clean_background`, `pixellab_clean_sprite`, `pixellab_slice_spritesheet` (chung tỉ lệ + điểm neo, chống trôi `centroid`/`bust`), `pixellab_detect_grid` + `pixellab_depixelize` (dò lưới pixel giả của ảnh AI → dựng lại pixel thật), `pixellab_cleanup_sprite` + `pixellab_sprite_quality` (dọn nhiễu, ép viền `#241712`, góc pixel-perfect), `pixellab_relock_palette`, `pixellab_list_palettes`.
 - **Mini-PixelLab — bảng màu, nguồn gốc & ảnh mới (5 tools):** `pixellab_extract_palette` (trích/mở rộng bảng màu theo không khí cảnh), `pixellab_repalette_story` (cho một truyện/series đã có **bảng màu riêng** bằng cách phát lại `provenance.json`: chỉ đổi bảng màu, ảnh cũ không nguồn giữ nguyên byte và giữ màu), `pixellab_reprocess` (dựng lại asset từ `provenance.json`, kiểm tra trùng khớp từng byte), `pixellab_apply_art_manifest` (thả ảnh gốc vào `art-src/<truyện>/` theo `art.json` → tự xử lý và gắn vào đúng cảnh; `palette_build` dựng **bảng màu riêng của truyện** từ chính tranh của truyện, nền không dither, mỗi sheet nhân vật một ngân sách 32 màu), kèm tách vật thể để cho chạy), `pixellab_extract_object` (tách một vật ra khỏi ảnh nền: đũa thần cho pixel art, đường viền lasso cho ảnh gốc; lấp chỗ trống).
 - **Mini-PixelLab — nhân vật (3 tools):** `pixellab_lock_expressions` (áo/tóc không rung giữa các frame), `pixellab_add_expression` (thêm biểu cảm từ mảnh mắt/miệng), `pixellab_build_rig` (tách đầu/thân → thở, gật đầu, nhún khi nói).
+- **Mini-PixelLab — tư thế từ video & cỡ tư thế (5 tools):** `pixellab_stage_clip_input` (khung đầu cho clip image-to-video: nhân vật từ ảnh tham chiếu trên một đường mặt đất, ghép đạo cụ vào tay), `pixellab_clip_sheet` (xem khung theo giây để chọn), `pixellab_poses_from_clip` (khung đã chọn → tư thế đúng tỉ lệ ảnh tham chiếu, nhiều nhân vật một clip, bù camera tự phóng to), `pixellab_pose_beside_master` (tư thế vẽ cạnh nhân vật gốc → cắt đúng cỡ), `pixellab_measure_prescale` (đo `prescale` theo cỡ đầu); art.json cũng nhận thẳng `"prescale": "auto"` và tư thế `{"clip": ..., "t": [...]}`.
 - **JLPT (1 tool):** `jlpt_clean_exam_image`.
 
 ### 4. Engine hoạt hình dùng chung (`web/src/engine/`)
@@ -56,7 +57,7 @@ jp-pixel-story/
 ├── .claude/skills/jp-pixel-story/     # Bản đồng bộ 100% cho Claude Code
 ├── art-src/                           # Ảnh gốc (không deploy) để dựng lại asset từ provenance.json
 ├── .github/workflows/deploy-pages.yml # CI tự chạy pytest + npm test + npm run build → GitHub Pages
-├── mcp-server/                        # Local Python MCP Server (26 tools + pytest)
+├── mcp-server/                        # Local Python MCP Server (31 tools + pytest)
 ├── web/                               # React + Vite + HTML5 Canvas App + unit tests (npm test)
 │   ├── public/stories/                # 12 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...

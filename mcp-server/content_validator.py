@@ -191,6 +191,10 @@ def _check_story_assets(
                 issues.append(f"[Invalid Sprite Clip] sprites/{key}.{clip}: {frames} (frameCount={n})")
         if meta.get("palette") and palette and meta["palette"] != palette:
             issues.append(f"[Sprite Palette Mismatch] sprites/{key}: '{meta['palette']}' != story '{palette}'")
+        # key-pose sheets measured by art_manifest (head size vs the reference): one character, one size
+        off = {p: r for p, r in (meta.get("headScale") or {}).items() if abs(float(r) - 1.0) > 0.10}
+        if off and warnings is not None:
+            warnings.append(f"[Pose Size] sprites/{key}: head vs reference {off} (art.json prescale)")
         pngs[str(sheet_fp)] = sheet_fp
         sprite_pngs[str(sheet_fp)] = sheet_fp
 

@@ -107,6 +107,9 @@ cd mcp-server && uv run python pixel_video_poses.py prescale --ref ../art-src/<t
 ```
 Kết quả (cỡ đầu theo diện tích da mặt — không đổi khi đầu nghiêng, bề ngang thì có) chép thẳng vào art.json
 `"prescale": {"<tư thế>": 0.78}` cho ảnh gốc của mỗi tư thế; hệ số trong khoảng 0,95–1,05 thì bỏ qua.
+Gọn hơn: khai báo trong art.json `"ref": "ref_<nv>.png", "head": "#facda6", "prescale": "auto"` — manifest tự
+đo, tự thu nhỏ, ghi `headScale` vào `meta.json` (validator cảnh báo `[Pose Size]` khi lệch >10%) và vẽ
+`art-src/<truyện>/qa/<key>_lineup.png` (mọi tư thế trên một đường mặt đất) để duyệt.
 
 ## 4b. Tư thế từ video (Veo) — khi cần diễn có chuyển động
 
@@ -116,8 +119,10 @@ Một clip image-to-video 8–10 s từ ảnh tham chiếu cho nhiều tư thế
   ghép sẵn đạo cụ vào tay — model không tự "nhặt" được đồ không có trong khung đầu).
 - Prompt (xem `clips/*_prompt.txt`): giữ nguyên nhân vật, LOCKED camera, nền xanh đồng nhất, chân trên đường mặt
   đất, **mốc thời gian từng giây**; diễn lần lượt từng động tác.
-- **Veo vẫn tự phóng to camera khi nhân vật quỳ / bò** (1,26× ở clip áp tai) → đọc clip bằng `from_clip` với
-  `--cast "<nv>=<chiều cao chuẩn>,<ảnh tham chiếu>,#<màu da>"`: đo đầu ở mỗi tư thế và bù tỉ lệ.
+- **Veo vẫn tự phóng to camera khi nhân vật quỳ / bò** (1,26× ở clip áp tai) → khung lấy ra phải được bù tỉ lệ
+  theo cỡ đầu. Cách gọn nhất: ghi thẳng vào art.json `"listen": {"clip": "clips/clip2_listen.mp4", "t": [4.0, 6.5]}`
+  (clip nhiều nhân vật: thêm `"figures": 2, "slot": 0`, tính từ trái) cùng `"ref"` + `"head"` của nhân vật —
+  manifest đọc khung, bù phóng to, khóa màu và xử lý như ảnh. Xem khung để chọn giây: tool `pixellab_clip_sheet`.
 - **Mỗi clip một nhân vật** là chắc nhất. Clip 2 nhân vật tiết kiệm lượt nhưng một người dễ "lạc đề" (ông hàng
   xóm quay mặt thẳng ra camera, không ngồi xổm); hai người không được chạm nhau (chạm thì không tách được).
 - Model hay vẽ thêm vệt rung / giọt mồ hôi quanh người → chọn khung khác (`pixel_video_poses.py sheet` để xem).

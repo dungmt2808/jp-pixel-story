@@ -242,3 +242,70 @@ def test_sprite_sheet_colour_budget_is_shared_by_every_frame(tmp_path: Path) -> 
     for i in range(4):  # every frame draws from the same 12 colours (no per-frame flicker)
         fr = Image.open(out / f"frame_{i:02d}.png").convert("RGBA")
         assert {c[1][:3] for c in fr.getcolors(1 << 16) if c[1][3]} <= colours
+
+
+def _skin_figure(path: Path, height: int, size: tuple[int, int] = (800, 800), ground: int = 760,
+                 bg: tuple[int, int, int] = (0, 255, 0)) -> None:
+    """A figure with a skin-coloured round face on chroma green; the outline grows with the figure."""
+    im = Image.new("RGB", size, bg)
+    d = ImageDraw.Draw(im)
+    x, w, line = 200, height // 3, max(2, height // 50)
+    d.ellipse([x, ground - height, x + w, ground - height + w], fill=(250, 205, 166), outline=(58, 36, 24), width=line)
+    d.rectangle([x - 5, ground - height + w, x + w + 5, ground], fill=(120, 70, 50), outline=(58, 36, 24), width=line)
+    im.save(path)
+
+
+def test_pose_sheet_from_a_clip_with_auto_prescale_and_size_check(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("needs ffmpeg")
+    public = tmp_path / "public"
+    sdir = public / "stories" / "demo"
+    sdir.mkdir(parents=True)
+    (sdir / "story.json").write_text(json.dumps({"id": "demo", "engine": "cinema", "palette": "jp_story_master",
+                                                 "assets": {}, "scenes": []}), encoding="utf-8")
+    art = tmp_path / "art"
+    (art / "clips").mkdir(parents=True)
+    _skin_figure(art / "ref.png", 400)
+    _skin_figure(art / "raw_pose_stand.png", 400)
+    _skin_figure(art / "raw_pose_kneel.png", 520)  # the image model drew it 1.3x too big
+    frames = tmp_path / "frames"
+    frames.mkdir()
+    for i in range(12):  # a clip whose camera pushes in 1.25x half way
+        _skin_figure(frames / f"{i:03d}.png", 150 if i < 6 else 188, size=(400, 400), ground=380, bg=(10, 245, 18))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "12", "-i", str(frames / "%03d.png"),
+                    "-pix_fmt", "yuv420p", str(art / "clips" / "c.mp4")], check=True)
+    (art / "art.json").write_text(json.dumps({
+        "story": "demo", "palette": "jp_story_master",
+        "characters": [{"key": "hero_poses", "kind": "poses", "pixel_pitch": 4, "max_colors": 12,
+                        "ref": "ref.png", "head": "#facda6", "prescale": "auto",
+                        "poses": {"stand": ["raw_pose_stand.png"], "kneel": ["raw_pose_kneel.png"],
+                                  "late": {"clip": "clips/c.mp4", "t": [0.75]}}}],
+    }), encoding="utf-8")
+    res = apply_art_manifest(art / "art.json", public_root=public)
+    assert res["problems"] == [] and res["waiting_for_art"] == []
+    entry = res["characters"][0]
+    assert set(entry["prescale"]) == {"kneel"} and abs(entry["prescale"]["kneel"] - 400 / 520) < 0.03
+    assert all(abs(r - 1.0) < 0.06 for r in entry["headScale"].values()), entry["headScale"]
+    meta = json.loads((sdir / "assets" / "sprites" / "hero_poses" / "meta.json").read_text())
+    assert set(meta["poses"]) == {"stand", "kneel", "late"} and meta["headScale"] == entry["headScale"]
+    assert (art / "qa" / "hero_poses_lineup.png").exists()
+    assert (art / "clips" / "derived" / "hero_poses_late.png").exists()
+
+
+def test_validator_warns_on_a_pose_sheet_with_mixed_head_sizes(tmp_path: Path) -> None:
+    from content_validator import _check_story_assets
+
+    sheet = tmp_path / "stories" / "demo" / "assets" / "sprites" / "p"
+    sheet.mkdir(parents=True)
+    Image.new("RGBA", (20, 10)).save(sheet / "spritesheet.png")
+    (sheet / "meta.json").write_text(json.dumps({"frameWidth": 10, "frameHeight": 10, "frameCount": 2,
+                                                 "clips": {}, "headScale": {"stand": 1.0, "kneel": 1.3}}))
+    data = {"assets": {"sprites": {"p": "/stories/demo/assets/sprites/p/meta.json"}}}
+    issues, warnings = [], []
+    _check_story_assets(data, tmp_path / "stories" / "demo", tmp_path, None, issues, {}, warnings)
+    assert any("[Pose Size]" in w and "kneel" in w for w in warnings)

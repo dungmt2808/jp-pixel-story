@@ -62,10 +62,13 @@ Route B (code-drawn worlds, full-body characters walking, the world changing wit
 Acting: give main characters KEY POSES tied to the lesson's verbs (編む, かぶせる, お辞儀する) — art.json `kind: "poses"`
 (a base painting + "change only the hands" edits), shown as `people` with `pose`, and let interactions drive them
 (`interaction.drive`, `interaction.actors: []` for a medium shot) — story-schema.md "Acting with key poses".
-Image models draw kneeling / crouching poses too big: measure every pose with `pixel_video_poses.py prescale`
-(head size vs the reference) and set art.json `prescale` before processing. Poses that need real motion (a bow
-with in-betweens, a crawl) can come from ONE image-to-video clip per character, read with `pixel_video_poses.py
-clip` (undoes the camera push-in Veo adds) — `art-src/STYLE-v2.md` §4 and §4b.
+Image models draw kneeling / crouching poses too big: give each poses sheet `"ref"` (its reference painting),
+`"head"` (face-skin colour) and `"prescale": "auto"` — the manifest measures every pose by head size, scales it,
+and writes `art-src/<story>/qa/<key>_lineup.png` to review (or measure with `pixellab_measure_prescale`). Poses
+that need real motion (a bow with in-betweens, a crawl) can come from ONE image-to-video clip per character:
+`"<pose>": {"clip": "clips/<clip>.mp4", "t": [base, edit...]}` in art.json (the camera push-in Veo adds is undone);
+first frame from `pixellab_stage_clip_input`, frames picked on `pixellab_clip_sheet` — `art-src/STYLE-v2.md` §4,
+§4b. Plan a new story's images and clips (quota) from `art-src/PROMPTS-TEMPLATE.md`.
 Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by story id.
 
 Read schema references before creating files:
