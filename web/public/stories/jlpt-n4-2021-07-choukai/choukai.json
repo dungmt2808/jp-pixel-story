@@ -1,0 +1,1626 @@
+{
+  "id": "jlpt-n4-2021-07-choukai",
+  "titleJa": "JLPT N4 聴解 (2021年7月)",
+  "titleVi": "Đề thi Nghe hiểu thật JLPT N4 — Kỳ tháng 07/2021 (28 câu)",
+  "examDate": "07/2021",
+  "level": "JLPT N4",
+  "audioSourceNote": "Cắt trực tiếp từ MP3 gốc phòng thi JLPT N4 07/2021 (rút gọn khoảng lặng chờ 20s ở 問題2 xuống 2s để học nhanh).",
+  "sections": [
+    {
+      "id": "m1",
+      "titleJa": "問題 1 (課題理解)",
+      "titleVi": "Hiểu nhiệm vụ · 8 câu",
+      "instructionVi": "Nghe câu hỏi + hội thoại, nhìn tranh/đáp án rồi chọn phương án đúng (1–4)."
+    },
+    {
+      "id": "m2",
+      "titleJa": "問題 2 (ポイント理解)",
+      "titleVi": "Hiểu điểm chính · 7 câu",
+      "instructionVi": "Đọc trước 4 đáp án chữ, nghe đoạn hội thoại và bắt chính xác thông tin hỏi."
+    },
+    {
+      "id": "m3",
+      "titleJa": "問題 3 (発話表現)",
+      "titleVi": "Biểu đạt phát ngôn · 5 câu",
+      "instructionVi": "Nhìn tranh có mũi tên (→), nghe 3 câu nói (1–3) và chọn câu người đó nên nói."
+    },
+    {
+      "id": "m4",
+      "titleJa": "問題 4 (即時応答)",
+      "titleVi": "Phản xạ nhanh · 8 câu",
+      "instructionVi": "Không có tranh/chữ — nghe 1 câu mở đầu và chọn câu đáp lại tự nhiên nhất (1–3)."
+    }
+  ],
+  "questions": [
+    {
+      "id": "m1_q1",
+      "sectionId": "m1",
+      "number": 1,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q1.mp3",
+      "durationSec": 69.4,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m1_q1.png",
+      "promptJa": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{男|おとこ}の{人|ひと}は{最初|さいしょ}に{何|なに}をしますか。",
+      "promptVi": "Ở công ty, người đàn ông và người phụ nữ đang nói chuyện. Người đàn ông sẽ làm gì ĐẦU TIÊN?",
+      "options": [
+        {
+          "label": "1",
+          "vi": "Photo tài liệu ở máy in"
+        },
+        {
+          "label": "2",
+          "vi": "Mang bưu kiện lên tầng 2"
+        },
+        {
+          "label": "3",
+          "vi": "Dọn máy tính trong phòng họp"
+        },
+        {
+          "label": "4",
+          "vi": "Thu dọn tách cà phê"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "男",
+          "ja": "{田中|たなか}さん、{仕事|しごと}、{終|お}わりましたか。",
+          "vi": "Chị Tanaka ơi, chị làm xong việc chưa ạ?"
+        },
+        {
+          "speaker": "女",
+          "ja": "いえ、まだです。",
+          "vi": "Chưa, vẫn còn ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "じゃあ、{手伝|てつだ}いましょうか。",
+          "vi": "Vậy để tôi phụ giúp nhé?"
+        },
+        {
+          "speaker": "女",
+          "ja": "ありがとうございます。",
+          "vi": "Cảm ơn anh nhiều ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "{何|なに}が{残|のこ}ってるんですか。",
+          "vi": "Còn lại những việc gì thế ạ?"
+        },
+        {
+          "speaker": "女",
+          "ja": "{資料|しりょう}をコピーしたり、{小包|こづつみ}を2{階|かい}に{持|も}っていったりしなければならないし、{会議室|かいぎしつ}のパソコンやコーヒーカップも{片付|かたづ}けないといけないんです。",
+          "vi": "Phải photo tài liệu, mang bưu kiện lên tầng 2, rồi còn phải dọn máy tính và tách cà phê trong phòng họp nữa."
+        },
+        {
+          "speaker": "男",
+          "ja": "そうですか。",
+          "vi": "Ra là vậy."
+        },
+        {
+          "speaker": "女",
+          "ja": "じゃあ、{会議室|かいぎしつ}のパソコンを{片付|かたづ}けてもらえませんか。{私|わたし}はコーヒーカップを{片付|かたづ}けます。",
+          "vi": "Vậy anh dọn giúp tôi cái máy tính trong phòng họp nhé. Tôi sẽ dọn tách cà phê."
+        },
+        {
+          "speaker": "男",
+          "ja": "いいですよ。",
+          "vi": "Được chứ ạ."
+        },
+        {
+          "speaker": "女",
+          "ja": "その{後|あと}{小包|こづつみ}も{持|も}って{行|い}ってもらえますか。",
+          "vi": "Sau đó anh mang hộ bưu kiện đi luôn được không?"
+        },
+        {
+          "speaker": "男",
+          "ja": "わかりました。",
+          "vi": "Tôi hiểu rồi."
+        }
+      ],
+      "keyClueVi": "Nghe kỹ thứ tự công việc của người nam (男の人): đầu tiên dọn máy tính phòng họp (会議室のパソコンを片付けて), sau đó (その後) mới mang bưu kiện (2). Tách cà phê (4) là nữ làm → Đáp án 3."
+    },
+    {
+      "id": "m1_q2",
+      "sectionId": "m1",
+      "number": 2,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q2.mp3",
+      "durationSec": 75.8,
+      "promptJa": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{女|おんな}の{人|ひと}はいつ{受付|うけつけ}を{始|はじ}めますか。",
+      "promptVi": "Ở công ty, hai đồng nghiệp đang nói chuyện. Người phụ nữ sẽ bắt đầu đón khách ở bàn lễ tân vào lúc nào?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "21{日|にち} {午後|ごご}6{時|じ}"
+        },
+        {
+          "label": "2",
+          "ja": "21{日|にち} {午後|ごご}6{時|じ}{半|はん}"
+        },
+        {
+          "label": "3",
+          "ja": "22{日|にち} {午後|ごご}6{時|じ}"
+        },
+        {
+          "label": "4",
+          "ja": "22{日|にち} {午後|ごご}6{時|じ}{半|はん}"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "男",
+          "ja": "{来月|らいげつ}のパーティーのことだけど、{受付|うけつけ}{頼|たの}める？",
+          "vi": "Về bữa tiệc tháng sau ấy, em phụ trách bàn lễ tân được không?"
+        },
+        {
+          "speaker": "女",
+          "ja": "はい、いつでしょうか。",
+          "vi": "Vâng, vào hôm nào ạ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "ええとね。{来月|らいげつ}の21{日|にち}、{金曜日|きんようび}だね。{時間|じかん}は{夜|よる}7{時|じ}からね。{受付|うけつけ}は30{分前|ぷんまえ}からにしようか。",
+          "vi": "Ừm... thứ Sáu ngày 21 tháng sau nhỉ. Giờ là từ 7 giờ tối. Lễ tân làm từ trước đó 30 phút nhé."
+        },
+        {
+          "speaker": "女",
+          "ja": "ええと、21{日|にち}。あ、あれ、21{日|にち}は{木曜日|もくようび}ですよ。",
+          "vi": "Ơ, ngày 21 là thứ Năm đấy anh ơi."
+        },
+        {
+          "speaker": "男",
+          "ja": "あー、ごめんごめん。じゃあ22{日|にち}だね。",
+          "vi": "À xin lỗi nhé! Vậy là ngày 22 nhỉ."
+        },
+        {
+          "speaker": "女",
+          "ja": "それで{受付|うけつけ}{時間|じかん}なんですけど、いつも{早|はや}く{来|く}る{人|ひと}がいるので、1{時間前|じかんまえ}からにしませんか。",
+          "vi": "Còn về giờ mở lễ tân, lúc nào cũng có người đến sớm nên ta mở từ trước 1 tiếng nhé?"
+        },
+        {
+          "speaker": "男",
+          "ja": "そうだねー。じゃあ、それでよろしく。",
+          "vi": "Đúng đấy. Vậy chốt thế nhé."
+        }
+      ],
+      "keyClueVi": "Bẫy sửa lại cả 2 thông số: ① Ngày sửa từ 21 → 22日. ② Giờ mở lễ tân sửa từ 30 phút trước (6:30) → 1 tiếng trước giờ tiệc 7 giờ tối (1時間前) = 午後6時 → Đáp án 3."
+    },
+    {
+      "id": "m1_q3",
+      "sectionId": "m1",
+      "number": 3,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q3.mp3",
+      "durationSec": 80.3,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m1_q3.png",
+      "promptJa": "{女|おんな}の{留学生|りゅうがくせい}と{男|おとこ}の{留学生|りゅうがくせい}が{話|はな}しています。{女|おんな}の{留学生|りゅうがくせい}はこれから{新|あたら}しくどんな{聞|き}き{取|と}りの{練習|れんしゅう}を{始|はじ}めますか。",
+      "promptVi": "Nữ du học sinh và nam du học sinh đang nói chuyện. Từ nay nữ du học sinh sẽ bắt đầu luyện nghe theo cách mới nào?",
+      "options": [
+        {
+          "label": "1",
+          "vi": "Xem TV ở nhà"
+        },
+        {
+          "label": "2",
+          "vi": "Đeo tai nghe nghe radio bằng điện thoại trên tàu"
+        },
+        {
+          "label": "3",
+          "vi": "Trò chuyện nhiều với bạn người Nhật"
+        },
+        {
+          "label": "4",
+          "vi": "Học bằng đĩa CD giáo trình tiếng Nhật"
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "ホセさんは{日本語|にほんご}の{聞|き}き{取|と}りが{上手|じょうず}ですね。どうやって{練習|れんしゅう}しているんですか。{私|わたし}は{聞|き}き{取|と}りが{下手|へた}なんです。",
+          "vi": "Jose nghe tiếng Nhật giỏi quá nhỉ! Cậu luyện bằng cách nào thế? Mình nghe kém lắm."
+        },
+        {
+          "speaker": "男",
+          "ja": "うーん、キムさんは{今|いま}どうやって{練習|れんしゅう}しているんですか。",
+          "vi": "Ừm, hiện tại Kim đang luyện thế nào?"
+        },
+        {
+          "speaker": "女",
+          "ja": "{私|わたし}は{毎日|まいにち}{家|いえ}でテレビを{見|み}ています。",
+          "vi": "Mình ngày nào cũng xem TV ở nhà."
+        },
+        {
+          "speaker": "男",
+          "ja": "ああ、テレビもいいですけど、{耳|みみ}だけで{聴|き}くラジオがいいですよ。{電車|でんしゃ}の{中|なか}で{携帯電話|けいたいでんわ}で{聞|き}けますから。",
+          "vi": "À, TV cũng tốt nhưng nghe radio chỉ bằng tai mới hiệu quả. Trên tàu điện cũng nghe bằng điện thoại được nữa."
+        },
+        {
+          "speaker": "女",
+          "ja": "そうですか。わかりました。",
+          "vi": "Thế à. Mình hiểu rồi."
+        },
+        {
+          "speaker": "男",
+          "ja": "{日本人|にほんじん}の{友達|ともだち}とたくさん{話|はな}したり、{日本語|にほんご}の{教科書|きょうかしょ}のCDで{勉強|べんきょう}したりしたんですが、{上手|じょうず}になりませんでした。",
+          "vi": "Mình cũng từng nói chuyện nhiều với bạn Nhật rồi học bằng CD giáo trình, nhưng không giỏi lên được."
+        },
+        {
+          "speaker": "女",
+          "ja": "{私|わたし}もそうなんです。いいことを{教|おし}えてもらったから、{今日|きょう}からやってみます。",
+          "vi": "Mình cũng thế đấy. Cảm ơn cậu chỉ cách hay, từ hôm nay mình sẽ thử làm ngay."
+        }
+      ],
+      "keyClueVi": "Loại 1 (xem TV là cách đang làm), loại 3 & 4 (cả hai đều bảo làm rồi mà không hiệu quả). Cách mới Jose khuyên và Kim đồng ý thử: nghe radio bằng điện thoại trên tàu (電車の中で携帯電話で聞くラジオ) → Hình 2."
+    },
+    {
+      "id": "m1_q4",
+      "sectionId": "m1",
+      "number": 4,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q4.mp3",
+      "durationSec": 63.5,
+      "promptJa": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{女|おんな}の{人|ひと}はおにぎりを{何個|なんこ}{買|か}いますか。",
+      "promptVi": "Ở công ty, người đàn ông và người phụ nữ đang nói chuyện. Người phụ nữ sẽ mua mấy nắm cơm onigiri?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "2こ"
+        },
+        {
+          "label": "2",
+          "ja": "3こ"
+        },
+        {
+          "label": "3",
+          "ja": "4こ"
+        },
+        {
+          "label": "4",
+          "ja": "5こ"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "男",
+          "ja": "もう6{時|じ}だね。{今日|きょう}はみんなで1{時間|じかん}ぐらい{残|のこ}って{仕事|しごと}をするから、{悪|わる}いけど、{吉田|よしだ}さん、コンビニでおにぎりを{買|か}ってきてくれる？",
+          "vi": "Đã 6 giờ rồi nhỉ. Hôm nay cả nhóm ở lại làm thêm tầm 1 tiếng, ngại quá nhưng Yoshida ra cửa hàng tiện lợi mua ít cơm nắm giúp anh được không?"
+        },
+        {
+          "speaker": "女",
+          "ja": "はい、いくつですか。",
+          "vi": "Vâng, mua mấy cái ạ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "{一人|ひとり}{一|ひと}つずつにしましょう。{私|わたし}と{吉田|よしだ}さんととなりの{会議室|かいぎしつ}にも3{人|にん}いますね。",
+          "vi": "Mỗi người 1 cái nhé. Tôi với cô Yoshida, cộng thêm 3 người ở phòng họp bên cạnh nữa nhỉ."
+        },
+        {
+          "speaker": "女",
+          "ja": "{全部|ぜんぶ}で5{人|にん}ですね。",
+          "vi": "Tổng cộng là 5 người ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "あっ、{森|もり}さんは{残|のこ}れないと{言|い}っていたから{森|もり}さんのはいらないね。",
+          "vi": "À, anh Mori bảo không ở lại làm thêm được nên không cần mua phần của anh Mori đâu."
+        },
+        {
+          "speaker": "女",
+          "ja": "わかりました。じゃ{行|い}ってきます。",
+          "vi": "Vâng tôi hiểu rồi. Vậy tôi đi ngay đây."
+        }
+      ],
+      "keyClueVi": "Bẫy trừ bớt ở câu cuối: Ban đầu tính 1 + 1 + 3 = 5 người (bẫy đáp án 4), nhưng anh Mori không ở lại (森さんは残れない → 森さんのはいらない) → 5 − 1 = 4個 (Đáp án 3)."
+    },
+    {
+      "id": "m1_q5",
+      "sectionId": "m1",
+      "number": 5,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q5.mp3",
+      "durationSec": 66.1,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m1_q5.png",
+      "promptJa": "スーパーで{女|おんな}のアルバイトの{人|ひと}と{男|おとこ}の{店員|てんいん}が{話|はな}しています。{女|おんな}のアルバイトの{人|ひと}はまず{何|なに}をしますか。",
+      "promptVi": "Ở siêu thị, nữ nhân viên làm thêm đang nói chuyện với nam nhân viên. Nữ nhân viên làm thêm sẽ làm gì TRƯỚC TIÊN?",
+      "options": [
+        {
+          "label": "1",
+          "vi": "Để đôi găng tay ở ngay cạnh quầy thu ngân"
+        },
+        {
+          "label": "2",
+          "vi": "Ghi thời gian và địa điểm nhặt được vào sổ"
+        },
+        {
+          "label": "3",
+          "vi": "Đi hỏi mọi người xem có phải đồ của nhân viên không"
+        },
+        {
+          "label": "4",
+          "vi": "Cất đôi găng tay vào trong hộp đựng đồ thất lạc"
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "あの、{中川|なかがわ}さん、この{手袋|てぶくろ}、お{客様|きゃくさま}の{忘|わす}れ{物|もの}だと{思|おも}うんですが、どうしましょう。",
+          "vi": "Anh Nakagawa ơi, đôi găng tay này em nghĩ là khách bỏ quên, xử lý thế nào ạ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "それ、どこにあった？",
+          "vi": "Em thấy nó ở đâu thế?"
+        },
+        {
+          "speaker": "女",
+          "ja": "レジのすぐ{横|よこ}です。レジの{横|よこ}に{置|お}いておいたほうがいいですよね。",
+          "vi": "Ngay cạnh quầy thu ngân ạ. Hay cứ để ngay cạnh quầy thu ngân anh nhỉ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "{誰|だれ}かが{持|も}っていくと{困|こま}るね。このノートにいつどこで{見|み}つけたか、{書|か}いておいてくれる？アルバイトの{人|ひと}のかもしれないから、{書|か}いたらみんなに{聞|き}いてみて。",
+          "vi": "Nhỡ ai cầm mất thì gay đấy. Em ghi vào cuốn sổ này thời gian và nơi nhặt được nhé. Có khi là của bạn làm thêm nào đó, nên GHI XONG rồi hãy đi hỏi mọi người thử xem."
+        },
+        {
+          "speaker": "女",
+          "ja": "はい。",
+          "vi": "Vâng ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "もし{誰|だれ}もいなかったら、この{箱|はこ}に{入|い}れておいて。",
+          "vi": "Nếu không phải của ai thì em cất vào hộp này nhé."
+        },
+        {
+          "speaker": "女",
+          "ja": "はい、そうします。",
+          "vi": "Vâng, em làm ngay ạ."
+        }
+      ],
+      "keyClueVi": "Theo đúng trình tự hướng dẫn: ① Ghi vào sổ (ノートに書いておいて) → ② Ghi xong mới đi hỏi mọi người (書いたらみんなに聞いてみて) → ③ Không ai nhận mới cất vào hộp (箱に入れておいて). Việc đầu tiên (まず) là Hình 2."
+    },
+    {
+      "id": "m1_q6",
+      "sectionId": "m1",
+      "number": 6,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q6.mp3",
+      "durationSec": 61.0,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m1_q6.png",
+      "promptJa": "{家|いえ}でお{母|かあ}さんと{子|こ}どもが{話|はな}しています。{子|こ}どもはお{客|きゃく}さんのところにどれを{持|も}っていきますか。",
+      "promptVi": "Ở nhà, mẹ và con đang nói chuyện. Người con sẽ mang chiếc bánh nào ra mời khách?",
+      "options": [
+        {
+          "label": "1",
+          "vi": "Bánh hình chữ nhật / vuông cỡ nhỏ (góc trên bên trái)"
+        },
+        {
+          "label": "2",
+          "vi": "Bánh hình chữ nhật cỡ lớn (góc trên bên phải)"
+        },
+        {
+          "label": "3",
+          "vi": "Bánh hình tròn cỡ lớn (góc dưới bên trái)"
+        },
+        {
+          "label": "4",
+          "vi": "Bánh hình tròn cỡ nhỏ (góc dưới bên phải)"
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "母",
+          "ja": "イチロー、{今|いま}お{客|きゃく}さんが{来|き}ているんだけど、そこにあるケーキをお{客|きゃく}さんに{出|だ}してくれる？",
+          "vi": "Ichiro ơi, đang có khách tới chơi, con mang bánh ngọt ở đó ra mời khách giúp mẹ nhé?"
+        },
+        {
+          "speaker": "子",
+          "ja": "うん、いいよ。どれを{持|も}っていく？この{大|おお}きくて{丸|まる}いの？",
+          "vi": "Vâng được ạ. Mang cái nào hả mẹ? Cái tròn to này ạ?"
+        },
+        {
+          "speaker": "母",
+          "ja": "ああ。{丸|まる}いのじゃなくて、その{四角|しかく}いのを{出|だ}して。{小|ちい}さい{方|ほう}だよ。それは{美味|おい}しいからお{客|きゃく}さんに{出|だ}しましょう。",
+          "vi": "À, không phải cái tròn đâu, mang cái HÌNH VUÔNG/CHỮ NHẬT (四角いの) ấy, cái BÉ HƠN (小さい方) nhé. Cái đó ngon nên đem mời khách đi."
+        },
+        {
+          "speaker": "子",
+          "ja": "うん、{分|わ}かった。あとでこの{大|おお}きくて{丸|まる}いのを{食|た}べてもいい？",
+          "vi": "Vâng con biết rồi. Lát nữa con ăn cái tròn to này được không?"
+        },
+        {
+          "speaker": "母",
+          "ja": "いいよ。",
+          "vi": "Được con ạ."
+        }
+      ],
+      "keyClueVi": "Chốt 2 đặc điểm: 四角いの (hình vuông/chữ nhật → loại 3 & 4 hình tròn) + 小さい方 (cái nhỏ hơn trong hai cái vuông 1 & 2) → Bánh số 1!"
+    },
+    {
+      "id": "m1_q7",
+      "sectionId": "m1",
+      "number": 7,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q7.mp3",
+      "durationSec": 79.5,
+      "promptJa": "{男|おとこ}の{人|ひと}が{女|おんな}の{人|ひと}と{電話|でんわ}で{話|はな}しています。{男|おとこ}の{人|ひと}はこの{後|あと}、{最初|さいしょ}にどこに{行|い}きますか。",
+      "promptVi": "Người đàn ông đang gọi điện cho người phụ nữ. Sau đây, người đàn ông sẽ đi đâu ĐẦU TIÊN?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "ゆうびんきょく",
+          "vi": "Bưu điện"
+        },
+        {
+          "label": "2",
+          "ja": "えき",
+          "vi": "Nhà ga"
+        },
+        {
+          "label": "3",
+          "ja": "こうえん",
+          "vi": "Công viên"
+        },
+        {
+          "label": "4",
+          "ja": "{会社|かいしゃ}",
+          "vi": "Công ty"
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "はい、{田中事務所|たなかじむしょ}です。",
+          "vi": "Vâng, văn phòng Tanaka xin nghe ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "あ、{山田|やまだ}ですが。すいません、{遅|おそ}くなって。{近|ちか}くまで{来|き}ていると{思|おも}うんですが、{道|みち}がわからなくなっちゃって…すいません、{本当|ほんとう}に。",
+          "vi": "À tôi Yamada đây. Xin lỗi vì đến muộn. Tôi nghĩ mình tới gần rồi nhưng bị lạc đường mất rồi... thật ngại quá."
+        },
+        {
+          "speaker": "女",
+          "ja": "いいえ、ちょっとこちらは{分|わ}かりにくいので。えーと、{今|いま}どのあたりですか。{周|まわ}りに{何|なに}がありますか。",
+          "vi": "Không sao ạ, chỗ bên em hơi khó tìm. Hiện anh đang ở khu nào, xung quanh có gì ạ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "{郵便局|ゆうびんきょく}がありますけど、あの、{駅|えき}を{出|で}て5{分|ふん}ほど{歩|ある}いてきたんです。{右|みぎ}に{公園|こうえん}があったけど…",
+          "vi": "Có bưu điện, tôi đi bộ ra khỏi ga khoảng 5 phút rồi. Bên phải có thấy công viên nữa..."
+        },
+        {
+          "speaker": "女",
+          "ja": "ああ、{南口|みなみぐち}に{出|で}たんですね。{事務所|じむしょ}は{北口|きたぐち}なんですよ。すいませんけど、{駅|えき}まで{戻|もど}って、そこからもう{一度|いちど}{電話|でんわ}してください。",
+          "vi": "À anh đi nhầm ra cửa Nam rồi! Văn phòng ở phía cửa Bắc cơ. Phiền anh QUAY LẠI GA rồi gọi điện lại từ đó giúp em nhé."
+        },
+        {
+          "speaker": "男",
+          "ja": "はい、わかりました。",
+          "vi": "Vâng, tôi hiểu rồi."
+        }
+      ],
+      "keyClueVi": "Bưu điện (1) và Công viên (3) chỉ là mốc vị trí bị lạc ở cửa Nam. Hướng dẫn trực tiếp: 「駅まで戻って」(quay lại nhà ga trước rồi gọi lại) → Đáp án 2 (えき)."
+    },
+    {
+      "id": "m1_q8",
+      "sectionId": "m1",
+      "number": 8,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m1_q8.mp3",
+      "durationSec": 67.1,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m1_q8.png",
+      "promptJa": "{建物|たてもの}の{前|まえ}で{先生|せんせい}が{学生|がくせい}に{話|はな}しています。{学生|がくせい}は{建物|たてもの}に{入|はい}るとき、{自分|じぶん}の{靴|くつ}をどうしますか。",
+      "promptVi": "Trước một tòa nhà cổ, giáo viên đang dặn dò học sinh. Khi vào tòa nhà, học sinh phải xử lý giày của mình thế nào?",
+      "options": [
+        {
+          "label": "1",
+          "vi": "Cởi giày xếp trực tiếp lên kệ giày"
+        },
+        {
+          "label": "2",
+          "vi": "Cho giày vào túi rồi đặt lên kệ giày"
+        },
+        {
+          "label": "3",
+          "vi": "Cởi giày, cho vào túi rồi tự xách mang vào trong tòa nhà"
+        },
+        {
+          "label": "4",
+          "vi": "Cởi giày để ngay dưới sàn lối vào"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "ええ、これから200{年以上|ねんいじょう}{前|まえ}に{建|た}てられた{古|ふる}い{建物|たてもの}を{見|み}ます。{建物|たてもの}の{中|なか}を{見学|けんがく}しますが、{中|なか}に{入|はい}る{時|とき}は{靴|くつ}を{脱|ぬ}がなければなりません。",
+          "vi": "Nào, bây giờ chúng ta sẽ tham quan tòa nhà cổ xây từ hơn 200 năm trước. Khi vào bên trong phải cởi giày ra."
+        },
+        {
+          "speaker": "女",
+          "ja": "{入|い}り{口|ぐち}に{袋|ふくろ}が{置|お}いてありますから、{靴|くつ}を{脱|ぬ}いで、{袋|ふくろ}に{入|い}れて{自分|じぶん}で{持|も}って、{建物|たてもの}の{中|なか}に{入|はい}ってください。{靴|くつ}を{入|い}れる{棚|たな}は{使|つか}わないでください。",
+          "vi": "Ở lối vào có để sẵn túi, nên các em cởi giày, cho vào túi rồi TỰ CẦM MANG VÀO trong tòa nhà nhé. Đừng dùng kệ để giày (loại 1 & 2)."
+        },
+        {
+          "speaker": "女",
+          "ja": "{入|い}り{口|ぐち}は{狭|せま}いので、{脱|ぬ}いだ{靴|くつ}を{置|お}いたままにすると{他|ほか}の{人|ひと}が{困|こま}りますから、{気|き}をつけましょう。",
+          "vi": "Lối vào hẹp nên để nguyên giày cởi ra dưới sàn (loại 4) sẽ làm phiền người khác, nhớ chú ý nhé."
+        }
+      ],
+      "keyClueVi": "Nghe chuẩn cụm chỉ thị: 「袋に入れて自分で持って、建物の中に入ってください」 (bỏ vào túi tự xách mang vào) + cấm dùng kệ (棚は使わないで) và cấm để sàn (置いたままにすると困る) → Hình 3."
+    },
+    {
+      "id": "m2_q1",
+      "sectionId": "m2",
+      "number": 1,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q1.mp3",
+      "durationSec": 70.3,
+      "promptJa": "ラジオでアナウンサーが{話|はな}しています。お{母|かあ}さんの{誕生日|たんじょうび}に{何|なに}をする{人|ひと}が{一番|いちばん}{多|おお}いと{言|い}っていますか。",
+      "promptVi": "Phát thanh viên đang nói trên radio. Ông nói số người làm việc gì vào sinh nhật mẹ là nhiều nhất?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "いっしょに しょくじを する{人|ひと}",
+          "vi": "Người cùng đi ăn bữa cơm"
+        },
+        {
+          "label": "2",
+          "ja": "{花|はな}や ようふくを プレゼントする{人|ひと}",
+          "vi": "Người tặng hoa hoặc quần áo"
+        },
+        {
+          "label": "3",
+          "ja": "てがみや カードを おくる{人|ひと}",
+          "vi": "Người gửi thư hoặc thiệp"
+        },
+        {
+          "label": "4",
+          "ja": "ケーキを {作|つく}る{人|ひと}",
+          "vi": "Người tự làm bánh kem"
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "アナウンサー",
+          "ja": "{皆|みな}さんはお{母|かあ}さんの{誕生日|たんじょうび}に{何|なに}をしますか。{大学生|だいがくせい}60{人|にん}にお{母|かあ}さんの{誕生日|たんじょうび}に{何|なに}をするか、{聞|き}いてみました。",
+          "vi": "Các bạn làm gì vào ngày sinh nhật mẹ? Chúng tôi đã khảo sát 60 sinh viên đại học."
+        },
+        {
+          "speaker": "アナウンサー",
+          "ja": "{最|もっと}も{多|おお}かったのは{一緒|いっしょ}に{食事|しょくじ}するという{人|ひと}で30{人|にん}、{花|はな}や{洋服|ようふく}をプレゼントすると{答|こた}えた{人|ひと}が15{人|にん}、{手紙|てがみ}やカードを{送|おく}る{人|ひと}が10{人|にん}でした。ケーキを{作|つく}ると{答|こた}えた{人|ひと}も5{人|にん}いました。",
+          "vi": "Nhiều nhất là 'cùng nhau dùng bữa' với 30 người; tặng hoa/quần áo 15 người; gửi thư/thiệp 10 người; tự làm bánh kem 5 người."
+        }
+      ],
+      "keyClueVi": "Nghe ngay câu đầu bảng xếp hạng: 「最も多かったのは一緒に食事するという人で30人」 (Nhiều nhất là cùng ăn cơm: 30/60 người) → Đáp án 1."
+    },
+    {
+      "id": "m2_q2",
+      "sectionId": "m2",
+      "number": 2,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q2.mp3",
+      "durationSec": 67.2,
+      "promptJa": "{店|みせ}で{男|おとこ}のアルバイトの{人|ひと}と{女|おんな}の{店員|てんいん}が{話|はな}しています。{男|おとこ}のアルバイトの{人|ひと}はどうしておくれましたか。",
+      "promptVi": "Ở cửa hàng, nam nhân viên làm thêm đang nói chuyện với nữ nhân viên. Tại sao nam nhân viên lại đi muộn?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "アルバイトの {時間|じかん}を まちがえたから",
+          "vi": "Vì nhầm giờ làm thêm"
+        },
+        {
+          "label": "2",
+          "ja": "みちが こんでいたから",
+          "vi": "Vì đường bị tắc/đông đúc"
+        },
+        {
+          "label": "3",
+          "ja": "じゅぎょうが おそく おわったから",
+          "vi": "Vì tiết học ở trường kết thúc muộn"
+        },
+        {
+          "label": "4",
+          "ja": "けいたいでんわを とりに かえったから",
+          "vi": "Vì quay về nhà lấy điện thoại"
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "男",
+          "ja": "{遅|おく}れてすみません。",
+          "vi": "Em xin lỗi vì đến muộn ạ."
+        },
+        {
+          "speaker": "女",
+          "ja": "あ、{山下|やました}さん、{今日|きょう}はいつもより{早|はや}い{時間|じかん}からなので{時間|じかん}を{間違|まちが}えましたか。",
+          "vi": "À Yamashita, hôm nay ca làm sớm hơn mọi khi nên em nhầm giờ à?"
+        },
+        {
+          "speaker": "男",
+          "ja": "いいえ、すみません。{大学|だいがく}の{授業|じゅぎょう}が{終|お}わってすぐにバイクで{出|で}たんですが、{道|みち}がすごく{混|こ}んでいたんです。",
+          "vi": "Không ạ, xin lỗi chị. Hết tiết đại học em phóng xe máy đi ngay, nhưng ĐƯỜNG ĐÔNG QUÁ (tắc đường) ạ."
+        },
+        {
+          "speaker": "女",
+          "ja": "そう。そんなときは{必|かなら}ず{連絡|れんらく}してくださいね。",
+          "vi": "Vậy à. Những lúc thế phải nhất định gọi báo trước nhé."
+        },
+        {
+          "speaker": "男",
+          "ja": "うちに{携帯電話|けいたいでんわ}を{忘|わす}れてしまって、{取|と}りに{帰|かえ}る{時間|じかん}がなかったんです。それで{連絡|れんらく}できませんでした。すみません。",
+          "vi": "Em quên điện thoại ở nhà mà không kịp thời gian quay về lấy, nên không gọi báo được ạ. Em xin lỗi."
+        }
+      ],
+      "keyClueVi": "Cẩn thận bẫy đáp án 4: Quên điện thoại và KHÔNG có thời gian quay về lấy (取りに帰る時間がなかった → lý do không liên lạc được, KHÔNG phải lý do đi muộn!). Lý do đi muộn thật sự: 「道がすごく混んでいたんです」 → Đáp án 2."
+    },
+    {
+      "id": "m2_q3",
+      "sectionId": "m2",
+      "number": 3,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q3.mp3",
+      "durationSec": 91.0,
+      "promptJa": "{電話|でんわ}でレストランの{人|ひと}と{男|おとこ}の{人|ひと}が{話|はな}しています。{男|おとこ}の{人|ひと}はどうしてレストランに{電話|でんわ}をかけましたか。",
+      "promptVi": "Qua điện thoại, người đàn ông đang nói chuyện với nhân viên nhà hàng. Tại sao anh ấy gọi điện cho nhà hàng?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "よやくの {時間|じかん}を かえたいから",
+          "vi": "Vì muốn đổi giờ đặt bàn"
+        },
+        {
+          "label": "2",
+          "ja": "{行|い}く{人|ひと}の かずが かわったから",
+          "vi": "Vì số lượng người đi thay đổi"
+        },
+        {
+          "label": "3",
+          "ja": "サラダの しゅるいを かえたいから",
+          "vi": "Vì muốn đổi loại salad"
+        },
+        {
+          "label": "4",
+          "ja": "ケーキの しゅるいを かえたいから",
+          "vi": "Vì muốn đổi loại bánh ngọt"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "はい、レストランみどりです。",
+          "vi": "Vâng, nhà hàng Midori xin nghe ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "12{日|にち}の6{時|じ}に5{人|にん}で{予約|よやく}した{石田|いしだ}です。",
+          "vi": "Tôi là Ishida đã đặt bàn 5 người lúc 6 giờ ngày 12."
+        },
+        {
+          "speaker": "女",
+          "ja": "はい。ええ、12{日|にち}{金曜日|きんようび}{夜|よる}6{時|じ}にご{予約|よやく}の{石田様|いしださま}ですね。",
+          "vi": "Vâng, quý khách Ishida đặt lúc 6 giờ tối thứ Sáu ngày 12 ạ."
+        },
+        {
+          "speaker": "男",
+          "ja": "はい、あの、すみません、インターネットでメニューの{写真|しゃしん}を{見|み}ましたが、{予約|よやく}したメニューのサラダにトマトが{入|はい}っていますね。{食|た}べられない{人|ひと}がいるんです。",
+          "vi": "Vâng, tôi xem ảnh thực đơn trên mạng thấy salad trong set đặt có cà chua, mà nhóm tôi có người không ăn được cà chua."
+        },
+        {
+          "speaker": "女",
+          "ja": "そうですか。にんじんのサラダはいかがですか。",
+          "vi": "Dạ vâng. Vậy đổi sang salad cà rốt có được không ạ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "ああ、にんじんはみんな{大丈夫|だいじょうぶ}です。お{願|ねが}いします。あー、ケーキは{何|なん}のケーキですか。",
+          "vi": "À cà rốt thì ai cũng ăn được. Nhờ chị đổi nhé. À, bánh ngọt là bánh gì thế ạ?"
+        },
+        {
+          "speaker": "女",
+          "ja": "かぼちゃのケーキですが、よろしいですか。",
+          "vi": "Là bánh bí đỏ ạ, có được không quý khách?"
+        },
+        {
+          "speaker": "男",
+          "ja": "はい、では12{日|にち}の6{時|じ}に{行|い}きます。よろしくお{願|ねが}いします。",
+          "vi": "Vâng được ạ, hẹn 6 giờ ngày 12 nhé."
+        }
+      ],
+      "keyClueVi": "Giờ đặt & số người giữ nguyên (loại 1, 2); bánh bí đỏ cũng đồng ý không đổi (loại 4). Mục đích gọi điện: đổi salad cà chua sang salad cà rốt → Đáp án 3."
+    },
+    {
+      "id": "m2_q4",
+      "sectionId": "m2",
+      "number": 4,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q4.mp3",
+      "durationSec": 86.0,
+      "promptJa": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{女|おんな}の{人|ひと}はどうして{去年|きょねん}{国|くに}に{帰|かえ}りませんでしたか。",
+      "promptVi": "Ở công ty, hai đồng nghiệp đang nói chuyện. Tại sao năm ngoái người phụ nữ không về nước?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{子|こ}どもが {生|う}まれたから",
+          "vi": "Vì sinh em bé"
+        },
+        {
+          "label": "2",
+          "ja": "しごとが いそがしかったから",
+          "vi": "Vì công việc bận rộn"
+        },
+        {
+          "label": "3",
+          "ja": "りょこうに {行|い}ったから",
+          "vi": "Vì đã đi du lịch"
+        },
+        {
+          "label": "4",
+          "ja": "{安|やす}い チケットが なかったから",
+          "vi": "Vì không có vé máy bay rẻ"
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "男",
+          "ja": "もうすぐ{夏休|なつやす}みですね。サラさん{何|なに}か{予定|よてい}はありますか。",
+          "vi": "Sắp đến kỳ nghỉ hè rồi nhỉ. Chị Sara có kế hoạch gì chưa?"
+        },
+        {
+          "speaker": "女",
+          "ja": "はい、{国|くに}に{帰|かえ}るつもりです。",
+          "vi": "Vâng, tôi định về nước."
+        },
+        {
+          "speaker": "男",
+          "ja": "いいですね。{毎年|まいとし}{帰|かえ}っているんですか。",
+          "vi": "Thích quá. Năm nào chị cũng về à?"
+        },
+        {
+          "speaker": "女",
+          "ja": "おととしまでは{毎年|まいとし}{帰|かえ}っていたんですけど、{去年|きょねん}は{子|こ}どもが{生|う}まれて、{世話|せわ}が{大変|たいへん}で、{帰|かえ}れなかったんです。{仕事|しごと}は{休|やす}んでいたんですけど…。{初|はじ}めての{子|こ}どもで{大変|たいへん}でした。{今度|こんど}の{夏休|なつやす}みはやっと{帰|かえ}れます。",
+          "vi": "Tới năm kia thì năm nào tôi cũng về, nhưng NĂM NGOÁI SINH EM BÉ, chăm con vất vả quá nên không về được. Dù lúc đó đang nghỉ thai sản ở công ty... Con đầu lòng nên vất lắm. Hè này cuối cùng cũng về được rồi."
+        },
+        {
+          "speaker": "男",
+          "ja": "よかったですね。{私|わたし}も{旅行|りょこう}に{行|い}こうと{思|おも}ったんですが、{席|せき}がなくて{飛行機|ひこうき}のチケットが{取|と}れませんでした。",
+          "vi": "Mừng cho chị nhé. Tôi cũng định đi du lịch mà hết chỗ không đặt được vé máy bay."
+        },
+        {
+          "speaker": "女",
+          "ja": "そうですか。{私|わたし}は{安|やす}いチケットを{探|さが}すのが{大変|たいへん}でした。",
+          "vi": "Thế à. Tôi thì vất vả mãi mới tìm được vé giá rẻ."
+        }
+      ],
+      "keyClueVi": "Nghe trực tiếp lý do: 「去年は子どもが生まれて、世話が大変で、帰れなかったんです」. Chú ý loại bẫy 2 (仕事は休んでいた = đang nghỉ việc chứ không bận) và bẫy 3, 4 (chuyện vé năm nay) → Đáp án 1."
+    },
+    {
+      "id": "m2_q5",
+      "sectionId": "m2",
+      "number": 5,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q5.mp3",
+      "durationSec": 71.7,
+      "promptJa": "{先生|せんせい}と{学生|がくせい}が{昨日|きのう}の{作文|さくぶん}のテストについて{話|はな}しています。{先生|せんせい}はどんなことが{一番|いちばん}{良|よ}くなかったと{言|い}っていますか。",
+      "promptVi": "Cô giáo và nam sinh đang nói về bài kiểm tra viết văn hôm qua. Cô giáo nói điểm nào chưa tốt nhất?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "ながさが みじかかったこと",
+          "vi": "Việc bài viết hơi ngắn"
+        },
+        {
+          "label": "2",
+          "ja": "じが きたなかったこと",
+          "vi": "Việc chữ viết xấu"
+        },
+        {
+          "label": "3",
+          "ja": "ぶんぽうを まちがえたこと",
+          "vi": "Việc sai ngữ pháp"
+        },
+        {
+          "label": "4",
+          "ja": "かんじが {書|か}けなかったこと",
+          "vi": "Việc không viết được chữ Hán"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "どうでしたか。{昨日|きのう}の{作文|さくぶん}のテストは…。",
+          "vi": "Bài thi viết văn hôm qua em thấy thế nào?"
+        },
+        {
+          "speaker": "男",
+          "ja": "あのー、ちょっと{長|なが}く{書|か}けなくて。",
+          "vi": "Dạ, em không viết được dài lắm ạ."
+        },
+        {
+          "speaker": "女",
+          "ja": "あー、そうね。うーん、{書|か}いてあることはとてもいいですよ。{字|じ}も{綺麗|きれい}だしね。でも、{簡単|かんたん}な{文法|ぶんぽう}をたくさん{間違|まちが}えてしまいましたね。{注意|ちゅうい}すればもっと{良|よ}くなりますよ。",
+          "vi": "À thế à. Nội dung em viết rất hay đấy, chữ cũng đẹp nữa. NHƯNG em bị sai nhiều ngữ pháp cơ bản quá. Cẩn thận hơn sẽ tiến bộ nhiều đấy."
+        },
+        {
+          "speaker": "男",
+          "ja": "そうですか。それから{漢字|かんじ}もちょっと…。",
+          "vi": "Vậy ạ. Với lại chữ Hán em cũng hơi..."
+        },
+        {
+          "speaker": "女",
+          "ja": "そうですか。{漢字|かんじ}はよく{書|か}けていましたよ。",
+          "vi": "Thế à? Chữ Hán em viết tốt lắm đấy chứ."
+        }
+      ],
+      "keyClueVi": "Cô giáo khen hết chữ đẹp (loại 2), nội dung hay (loại 1), chữ Hán viết tốt (loại 4), chỉ chê duy nhất sau chữ でも: 「簡単な文法をたくさん間違えてしまいましたね」 → Đáp án 3."
+    },
+    {
+      "id": "m2_q6",
+      "sectionId": "m2",
+      "number": 6,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q6.mp3",
+      "durationSec": 64.3,
+      "promptJa": "{女|おんな}の{学生|がくせい}が{自己紹介|じこしょうかい}をしています。{女|おんな}の{学生|がくせい}は{夏休|なつやす}みに{何|なに}がしたいと{言|い}っていますか。",
+      "promptVi": "Một nữ sinh đang tự giới thiệu bản thân. Cô ấy nói muốn làm gì vào kỳ nghỉ hè?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "りょかんの アルバイト",
+          "vi": "Làm thêm ở lữ quán (ryokan)"
+        },
+        {
+          "label": "2",
+          "ja": "たてものを {見|み}る りょこう",
+          "vi": "Chuyến du lịch tham quan các công trình kiến trúc"
+        },
+        {
+          "label": "3",
+          "ja": "りょうりを おしえる しごと",
+          "vi": "Công việc dạy nấu ăn"
+        },
+        {
+          "label": "4",
+          "ja": "ダンスの べんきょう",
+          "vi": "Học nhảy (dance)"
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "はじめまして。{佐藤華子|さとうはなこ}です。{今|いま}、{日本|にほん}の{建物|たてもの}について{勉強|べんきょう}しています。{今度|こんど}の{夏休|なつやす}みには{古|ふる}い{駅|えき}や{旅館|りょかん}を{見|み}る{旅行|りょこう}がしたいと{思|おも}っています。{趣味|しゅみ}は{料理|りょうり}と、それから{音楽|おんがく}、{休|やす}みには{子|こ}どもにダンスを{教|おし}えています。どうぞよろしくお{願|ねが}いします。",
+          "vi": "Xin chào, mình là Sato Hanako. Hiện mình đang học về kiến trúc Nhật Bản. Kỳ nghỉ hè tới mình muốn đi du lịch ngắm các nhà ga cổ và lữ quán cổ. Sở thích là nấu ăn và âm nhạc, ngày nghỉ mình dạy nhảy cho trẻ em. Rất mong được giúp đỡ."
+        }
+      ],
+      "keyClueVi": "Nghe câu có từ khóa 夏休み: 「今度の夏休みには古い駅や旅館を見る旅行がしたい」 (du lịch ngắm nhà ga & lữ quán cổ = 建物を見る旅行). Chú ý 料理 là sở thích, ダンス là việc đang dạy trẻ con → Đáp án 2."
+    },
+    {
+      "id": "m2_q7",
+      "sectionId": "m2",
+      "number": 7,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m2_q7.mp3",
+      "durationSec": 74.7,
+      "promptJa": "{女|おんな}の{人|ひと}と{男|おとこ}の{人|ひと}が{話|はな}しています。{男|おとこ}の{人|ひと}は{最近|さいきん}どのぐらい{運動|うんどう}をしていますか。",
+      "promptVi": "Người phụ nữ và người đàn ông đang nói chuyện. Gần đây người đàn ông tập thể dục với tần suất bao nhiêu?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{毎日|まいにち}",
+          "vi": "Mỗi ngày"
+        },
+        {
+          "label": "2",
+          "ja": "1{週間|しゅうかん}に 2かい",
+          "vi": "1 tuần 2 lần"
+        },
+        {
+          "label": "3",
+          "ja": "1{週間|しゅうかん}に 1かい",
+          "vi": "1 tuần 1 lần"
+        },
+        {
+          "label": "4",
+          "ja": "1カ{月|げつ}に 1かい",
+          "vi": "1 tháng 1 lần"
+        }
+      ],
+      "correctIndex": 3,
+      "script": [
+        {
+          "speaker": "女",
+          "ja": "{最近|さいきん}、{運動|うんどう}している？",
+          "vi": "Gần đây anh có tập thể dục không?"
+        },
+        {
+          "speaker": "男",
+          "ja": "{去年|きょねん}までは{毎日|まいにち}{走|はし}っていたんだけど。{最近|さいきん}、{忙|いそが}しいから、{全然|ぜんぜん}{走|はし}っていないよ。",
+          "vi": "Đến năm ngoái thì ngày nào tôi cũng chạy bộ, nhưng gần đây bận nên chẳng chạy tẹo nào."
+        },
+        {
+          "speaker": "女",
+          "ja": "でも、1{週間|しゅうかん}に1{回|かい}ぐらいは{何|なに}かしている？",
+          "vi": "Nhưng 1 tuần 1 lần thì vẫn có tập gì chứ?"
+        },
+        {
+          "speaker": "男",
+          "ja": "うーん、{月|つき}に1{回|かい}、{友達|ともだち}とテニスをしているけど、{他|ほか}には{何|なに}もしていないよ。{本当|ほんとう}は1{週間|しゅうかん}に1{回|かい}は{運動|うんどう}したいんだけど、なかなか…。",
+          "vi": "Ừm, 1 tháng 1 lần đi đánh tennis với bạn thôi, ngoài ra chẳng tập gì cả. Thực ra muốn tập tuần 1 lần mà khó quá..."
+        },
+        {
+          "speaker": "女",
+          "ja": "そう。{忙|いそが}しくても、もう{少|すこ}し{何|なに}かした{方|ほう}がいいと{思|おも}うよ。{私|わたし}は1{週間|しゅうかん}に2{回|かい}は{運動|うんどう}をしているよ。",
+          "vi": "Vậy à. Dù bận anh cũng nên tập thêm chút đi. Em thì tập tuần 2 lần đấy."
+        }
+      ],
+      "keyClueVi": "Bẫy 4 tần suất xuất hiện đủ cả 4: 毎日 = năm ngoái (1); 週1回 = ước muốn (3); 週2回 = người nữ (2). Thực tế GẦN ĐÂY của người nam: 「月に1回、友達とテニスをしている」 → Đáp án 4."
+    },
+    {
+      "id": "m3_q1",
+      "sectionId": "m3",
+      "number": 1,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m3_q1.mp3",
+      "durationSec": 29.5,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m3_q1.png",
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "ネクタイを{選|えら}んでいます。{友達|ともだち}の{意見|いけん}が{聞|き}きたいです。{何|なん}と{言|い}いますか。",
+      "promptVi": "Bạn đang chọn cà vạt và muốn hỏi ý kiến của bạn đi cùng. Bạn sẽ nói gì?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "どっちがいい？",
+          "vi": "Cái nào đẹp/hợp hơn?"
+        },
+        {
+          "label": "2",
+          "ja": "これ{着|き}てもいい？",
+          "vi": "Tôi mặc thử cái này được không? (sai động từ — cà vạt không dùng 着る!)"
+        },
+        {
+          "label": "3",
+          "ja": "{両方|りょうほう}、いいと{思|おも}うよ。",
+          "vi": "Mình thấy cả hai cái đều đẹp (câu của người bạn trả lời!)."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "問題",
+          "ja": "ネクタイを{選|えら}んでいます。{友達|ともだち}の{意見|いけん}が{聞|き}きたいです。{何|なん}と{言|い}いますか。",
+          "vi": "Đang chọn cà vạt, muốn hỏi ý kiến bạn thì nói gì?"
+        },
+        {
+          "speaker": "1",
+          "ja": "どっちがいい？",
+          "vi": "Cái nào đẹp hơn?"
+        },
+        {
+          "speaker": "2",
+          "ja": "これ{着|き}てもいい？",
+          "vi": "Mặc cái này được không?"
+        },
+        {
+          "speaker": "3",
+          "ja": "{両方|りょうほう}、いいと{思|おも}うよ。",
+          "vi": "Cả hai đều đẹp đấy."
+        }
+      ],
+      "keyClueVi": "Cầm 2 chiếc cà vạt hỏi ý kiến bạn bè thân thiết → câu tự nhiên nhất là 「どっちがいい？」 (Chọn cái nào hơn?). Chú ý bẫy 着る dùng cho áo, không dùng cho cà vạt → Đáp án 1."
+    },
+    {
+      "id": "m3_q2",
+      "sectionId": "m3",
+      "number": 2,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m3_q2.mp3",
+      "durationSec": 24.5,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m3_q2.png",
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{長|なが}くあっていなかった{人|ひと}に{会|あ}いました。{何|なん}と{言|い}いますか。",
+      "promptVi": "Bạn gặp lại một người đã lâu không gặp. Bạn sẽ nói gì?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "おかげさまで。",
+          "vi": "Nhờ ơn anh/chị (dùng để đáp lại khi được hỏi thăm sức khỏe)."
+        },
+        {
+          "label": "2",
+          "ja": "お{大事|だいじ}に。",
+          "vi": "Chúc mau khỏe lại (nói với người bị ốm)."
+        },
+        {
+          "label": "3",
+          "ja": "お{久|ひさ}しぶりです。",
+          "vi": "Lâu rồi không gặp ạ!"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "問題",
+          "ja": "{長|なが}くあっていなかった{人|ひと}に{会|あ}いました。{何|なん}と{言|い}いますか。",
+          "vi": "Gặp lại người đã lâu không gặp thì nói gì?"
+        },
+        {
+          "speaker": "1",
+          "ja": "おかげさまで。",
+          "vi": "Nhờ ơn ạ."
+        },
+        {
+          "speaker": "2",
+          "ja": "お{大事|だいじ}に。",
+          "vi": "Chúc mau khỏi bệnh."
+        },
+        {
+          "speaker": "3",
+          "ja": "お{久|ひさ}しぶりです。",
+          "vi": "Lâu rồi không gặp ạ."
+        }
+      ],
+      "keyClueVi": "Câu chào giao tiếp kinh điển khi lâu ngày gặp lại (長く会っていなかった人に会った): 「お久しぶりです」 → Đáp án 3."
+    },
+    {
+      "id": "m3_q3",
+      "sectionId": "m3",
+      "number": 3,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m3_q3.mp3",
+      "durationSec": 33.1,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m3_q3.png",
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{熱|ねつ}があるので{学校|がっこう}を{休|やす}みたいです。{電話|でんわ}で{先生|せんせい}に{何|なん}と{言|い}いますか。",
+      "promptVi": "Vì bị sốt nên bạn muốn xin nghỉ học. Bạn gọi điện nói gì với thầy/cô giáo?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{先生|せんせい}、{今日|きょう}は{休|やす}んだ{方|ほう}が{良|い}いです。",
+          "vi": "Thầy ơi, hôm nay thầy nên nghỉ đi (sai — đi khuyên thầy nghỉ!)."
+        },
+        {
+          "label": "2",
+          "ja": "{先生|せんせい}、{今日|きょう}は{休|やす}ませてください。",
+          "vi": "Thầy ơi, hôm nay xin cho phép em nghỉ học ạ."
+        },
+        {
+          "label": "3",
+          "ja": "{先生|せんせい}、{今日|きょう}はお{休|やす}みです。",
+          "vi": "Thầy ơi, hôm nay là ngày nghỉ (sai!)."
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "問題",
+          "ja": "{熱|ねつ}があるので{学校|がっこう}を{休|やす}みたいです。{電話|でんわ}で{先生|せんせい}に{何|なん}と{言|い}いますか。",
+          "vi": "Bị sốt muốn xin nghỉ học, gọi điện nói với thầy thế nào?"
+        },
+        {
+          "speaker": "1",
+          "ja": "{先生|せんせい}、{今日|きょう}は{休|やす}んだ{方|ほう}が{良|い}いです。",
+          "vi": "Thầy ơi hôm nay nên nghỉ đi ạ."
+        },
+        {
+          "speaker": "2",
+          "ja": "{先生|せんせい}、{今日|きょう}は{休|やす}ませてください。",
+          "vi": "Thầy ơi hôm nay cho em xin phép nghỉ ạ."
+        },
+        {
+          "speaker": "3",
+          "ja": "{先生|せんせい}、{今日|きょう}はお{休|やす}みです。",
+          "vi": "Thầy ơi hôm nay nghỉ học."
+        }
+      ],
+      "keyClueVi": "Ngữ pháp N4 kinh điển của 問題3: Thể sai khiến xin phép lịch sự 「V-(さ)せてください」 → 「今日は休ませてください」 (Xin cho phép em nghỉ hôm nay ạ) → Đáp án 2."
+    },
+    {
+      "id": "m3_q4",
+      "sectionId": "m3",
+      "number": 4,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m3_q4.mp3",
+      "durationSec": 28.9,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m3_q4.png",
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{友達|ともだち}が{教科書|きょうかしょ}を{忘|わす}れました。{友達|ともだち}に{何|なん}と{言|い}いますか。",
+      "promptVi": "Người bạn ngồi cạnh quên mang sách giáo khoa (bạn là người có sách). Bạn sẽ nói gì với bạn ấy?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{一緒|いっしょ}に{見|み}る？",
+          "vi": "Xem chung nhé?"
+        },
+        {
+          "label": "2",
+          "ja": "ちょっと{見|み}てもらえる？",
+          "vi": "Cậu xem hộ mình chút được không? (sai ngữ cảnh!)"
+        },
+        {
+          "label": "3",
+          "ja": "ごめん、{見|み}せてくれない？",
+          "vi": "Xin lỗi, cậu cho mình xem nhờ được không? (ngược vai — câu của người quên sách!)."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "問題",
+          "ja": "{友達|ともだち}が{教科書|きょうかしょ}を{忘|わす}れました。{友達|ともだち}に{何|なん}と{言|い}いますか。",
+          "vi": "Bạn quên sách giáo khoa, bạn nói gì với bạn ấy?"
+        },
+        {
+          "speaker": "1",
+          "ja": "{一緒|いっしょ}に{見|み}る？",
+          "vi": "Xem chung không?"
+        },
+        {
+          "speaker": "2",
+          "ja": "ちょっと{見|み}てもらえる？",
+          "vi": "Cậu xem hộ mình chút nhé?"
+        },
+        {
+          "speaker": "3",
+          "ja": "ごめん、{見|み}せてくれない？",
+          "vi": "Xin lỗi cho mình xem nhờ với?"
+        }
+      ],
+      "keyClueVi": "Nhìn kỹ mũi tên (→) chỉ vào nữ sinh CÓ sách giáo khoa trước mặt → chủ động rủ bạn xem chung 「一緒に見る？」 → Đáp án 1."
+    },
+    {
+      "id": "m3_q5",
+      "sectionId": "m3",
+      "number": 5,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m3_q5.mp3",
+      "durationSec": 28.9,
+      "imageUrl": "/stories/jlpt-n4-2021-07-choukai/images/m3_q5.png",
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{家|うち}に{誰|だれ}か{来|き}ました。{知|し}らない{人|ひと}です。{何|なん}と{言|い}いますか。",
+      "promptVi": "Có ai đó đến nhà bạn, là một người lạ. Bạn sẽ hỏi thế nào?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "あのー、どなたかいませんか。",
+          "vi": "Xin lỗi, có ai ở nhà không ạ? (câu của khách ngoài cửa!)."
+        },
+        {
+          "label": "2",
+          "ja": "どちら{様|さま}ですか。",
+          "vi": "Xin hỏi ai đấy ạ / Quý khách là ai ạ?"
+        },
+        {
+          "label": "3",
+          "ja": "ちょっとわかりません。",
+          "vi": "Tôi không rõ lắm."
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "問題",
+          "ja": "{家|うち}に{誰|だれ}か{来|き}ました。{知|し}らない{人|ひと}です。{何|なん}と{言|い}いますか。",
+          "vi": "Có người lạ đến nhà, bạn nói gì?"
+        },
+        {
+          "speaker": "1",
+          "ja": "あのー、どなたかいませんか。",
+          "vi": "À, có ai ở nhà không ạ?"
+        },
+        {
+          "speaker": "2",
+          "ja": "どちら{様|さま}ですか。",
+          "vi": "Xin hỏi ai đấy ạ?"
+        },
+        {
+          "speaker": "3",
+          "ja": "ちょっとわかりません。",
+          "vi": "Tôi hơi không biết."
+        }
+      ],
+      "keyClueVi": "Kính ngữ giao tiếp siêu hay gặp khi mở cửa/nghe điện thoại hỏi xem đối phương là ai: 「どちら様ですか」 (lịch sự hơn 誰ですか) → Đáp án 2."
+    },
+    {
+      "id": "m4_q1",
+      "sectionId": "m4",
+      "number": 1,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q1.mp3",
+      "durationSec": 22.8,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "ご{家族|かぞく}はお{元気|げんき}ですか。",
+      "promptVi": "Gia đình bạn vẫn khỏe cả chứ?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "4{人|にん}です。",
+          "vi": "Có 4 người ạ (trả lời nhầm sang câu hỏi số người)."
+        },
+        {
+          "label": "2",
+          "ja": "{家|うち}にいます。",
+          "vi": "Đang ở nhà ạ."
+        },
+        {
+          "label": "3",
+          "ja": "おかげさまで。",
+          "vi": "Dạ cảm ơn, nhờ trời mọi người vẫn khỏe ạ."
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "ご{家族|かぞく}はお{元気|げんき}ですか。",
+          "vi": "Gia đình bạn có khỏe không?"
+        },
+        {
+          "speaker": "1",
+          "ja": "4{人|にん}です。",
+          "vi": "4 người ạ."
+        },
+        {
+          "speaker": "2",
+          "ja": "{家|うち}にいます。",
+          "vi": "Đang ở nhà ạ."
+        },
+        {
+          "speaker": "3",
+          "ja": "おかげさまで。",
+          "vi": "Nhờ ơn trời vẫn khỏe ạ."
+        }
+      ],
+      "keyClueVi": "Cặp hỏi thăm sức khỏe kinh điển của người Nhật: 「〜はお元気ですか」 ↔ 「おかげさまで（元気です）」 → Đáp án 3."
+    },
+    {
+      "id": "m4_q2",
+      "sectionId": "m4",
+      "number": 2,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q2.mp3",
+      "durationSec": 23.2,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{明日|あした}なんで{行|い}こうか。",
+      "promptVi": "Ngày mai chúng ta đi bằng phương tiện gì nhỉ?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{駅前|えきまえ}はどう？",
+          "vi": "Trước nhà ga thì sao? (trả lời địa điểm — sai!)."
+        },
+        {
+          "label": "2",
+          "ja": "2{時|じ}はどう？",
+          "vi": "2 giờ thì sao? (trả lời thời gian — sai!)."
+        },
+        {
+          "label": "3",
+          "ja": "バスはどう？",
+          "vi": "Đi xe buýt thì sao?"
+        }
+      ],
+      "correctIndex": 2,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{明日|あした}なんで{行|い}こうか。",
+          "vi": "Mai đi bằng gì nhỉ?"
+        },
+        {
+          "speaker": "1",
+          "ja": "{駅前|えきまえ}はどう？",
+          "vi": "Trước ga thì sao?"
+        },
+        {
+          "speaker": "2",
+          "ja": "2{時|じ}はどう？",
+          "vi": "2 giờ thì sao?"
+        },
+        {
+          "speaker": "3",
+          "ja": "バスはどう？",
+          "vi": "Xe buýt thì sao?"
+        }
+      ],
+      "keyClueVi": "Bắt chuẩn từ để hỏi 「なんで」 (= 何で: bằng phương tiện gì) → đáp bằng phương tiện 「バスはどう？」 → Đáp án 3."
+    },
+    {
+      "id": "m4_q3",
+      "sectionId": "m4",
+      "number": 3,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q3.mp3",
+      "durationSec": 28.8,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{橋本|はしもと}さん、{教科書|きょうかしょ}の20ページのところを、ちょっと{教|おし}えてくれない？",
+      "promptVi": "Hashimoto ơi, cậu chỉ giúp mình chỗ trang 20 sách giáo khoa chút được không?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "あー、{今|いま}{忙|いそが}しいから{後|あと}でもいい？",
+          "vi": "À, bây giờ mình đang bận, để lát nữa được không?"
+        },
+        {
+          "label": "2",
+          "ja": "もう{教|おし}えてくれたんだ。",
+          "vi": "Đã chỉ cho rồi à (lệch nghĩa hoàn toàn!)."
+        },
+        {
+          "label": "3",
+          "ja": "よくわかったね。",
+          "vi": "Cậu hiểu rõ quá nhỉ."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{橋本|はしもと}さん、{教科書|きょうかしょ}の20ページのところを、ちょっと{教|おし}えてくれない？",
+          "vi": "Hashimoto ơi chỉ mình chút chỗ trang 20 sách giáo khoa được không?"
+        },
+        {
+          "speaker": "1",
+          "ja": "あー、{今|いま}{忙|いそが}しいから{後|あと}でもいい？",
+          "vi": "À giờ mình bận, lát nữa được không?"
+        },
+        {
+          "speaker": "2",
+          "ja": "もう{教|おし}えてくれたんだ。",
+          "vi": "Đã dạy cho rồi à."
+        },
+        {
+          "speaker": "3",
+          "ja": "よくわかったね。",
+          "vi": "Hiểu rõ nhỉ."
+        }
+      ],
+      "keyClueVi": "Khi được nhờ vả 「〜てくれない？」 mà đang bận, cách hẹn lại tự nhiên nhất là 「今忙しいから後でもいい？」 → Đáp án 1."
+    },
+    {
+      "id": "m4_q4",
+      "sectionId": "m4",
+      "number": 4,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q4.mp3",
+      "durationSec": 23.8,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{子供|こども}のとき、{何|なに}になりたかったですか。",
+      "promptVi": "Hồi nhỏ bạn đã muốn trở thành nghề gì?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{学校|がっこう}の{先生|せんせい}です。",
+          "vi": "Là giáo viên ở trường học ạ."
+        },
+        {
+          "label": "2",
+          "ja": "10{年前|ねんまえ}です。",
+          "vi": "10 năm trước ạ (sai từ để hỏi)."
+        },
+        {
+          "label": "3",
+          "ja": "{医者|いしゃ}になりました。",
+          "vi": "Tôi đã trở thành bác sĩ (sai — trả lời 'đã trở thành' thay vì 'muốn trở thành')."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{子供|こども}のとき、{何|なに}になりたかったですか。",
+          "vi": "Hồi nhỏ bạn muốn làm nghề gì?"
+        },
+        {
+          "speaker": "1",
+          "ja": "{学校|がっこう}の{先生|せんせい}です。",
+          "vi": "Là giáo viên ạ."
+        },
+        {
+          "speaker": "2",
+          "ja": "10{年前|ねんまえ}です。",
+          "vi": "10 năm trước ạ."
+        },
+        {
+          "speaker": "3",
+          "ja": "{医者|いしゃ}になりました。",
+          "vi": "Tôi đã thành bác sĩ."
+        }
+      ],
+      "keyClueVi": "Hỏi ước mơ 「何になりたかったですか」 → đáp thẳng tên nghề 「学校の先生です」. Cẩn thận bẫy 3 dùng 「なりました」(đã thành thật rồi, không khớp câu hỏi muốn làm gì hồi nhỏ) → Đáp án 1."
+    },
+    {
+      "id": "m4_q5",
+      "sectionId": "m4",
+      "number": 5,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q5.mp3",
+      "durationSec": 28.7,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{田中|たなか}さん、{田中|たなか}さんの{会社|かいしゃ}はどんなことをしているんですか。",
+      "promptVi": "Anh Tanaka ơi, công ty của anh làm về lĩnh vực gì thế ạ?",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{車|くるま}の{輸入|ゆにゅう}です。",
+          "vi": "Nhập khẩu ô tô ạ."
+        },
+        {
+          "label": "2",
+          "ja": "{大|おお}きくて{社員|しゃいん}がとても{多|おお}いです。",
+          "vi": "To và rất đông nhân viên (trả lời 'công ty thế nào', không phải 'làm việc gì')."
+        },
+        {
+          "label": "3",
+          "ja": "{仕事|しごと}は{大変|たいへん}ですが{面白|おもしろ}いです。",
+          "vi": "Công việc vất vả nhưng thú vị (nêu cảm nhận, không nêu lĩnh vực)."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{田中|たなか}さん、{田中|たなか}さんの{会社|かいしゃ}はどんなことをしているんですか。",
+          "vi": "Công ty anh Tanaka làm về mảng gì thế?"
+        },
+        {
+          "speaker": "1",
+          "ja": "{車|くるま}の{輸入|ゆにゅう}です。",
+          "vi": "Nhập khẩu ô tô ạ."
+        },
+        {
+          "speaker": "2",
+          "ja": "{大|おお}きくて{社員|しゃいん}がとても{多|おお}いです。",
+          "vi": "To và rất nhiều nhân viên."
+        },
+        {
+          "speaker": "3",
+          "ja": "{仕事|しごと}は{大変|たいへん}ですが{面白|おもしろ}いです。",
+          "vi": "Công việc vất vả nhưng vui."
+        }
+      ],
+      "keyClueVi": "Phân biệt 「どんな会社ですか」 (công ty thế nào → 2) với 「どんなことをしているんですか」 (đang kinh doanh/làm hoạt động gì → 車の輸入です) → Đáp án 1."
+    },
+    {
+      "id": "m4_q6",
+      "sectionId": "m4",
+      "number": 6,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q6.mp3",
+      "durationSec": 28.0,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "みんな{集|あつ}まったのに、{池田|いけだ}さんなかなか{来|き}ませんね。",
+      "promptVi": "Mọi người tập hợp đủ cả rồi thế mà anh Ikeda mãi vẫn chưa đến nhỉ.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{池田|いけだ}さん、{間|ま}に{合|あ}ったんですね。",
+          "vi": "Anh Ikeda đã đến kịp rồi à (ngược nghĩa!)."
+        },
+        {
+          "label": "2",
+          "ja": "{池田|いけだ}さん、{本当|ほんとう}に{遅|おそ}いですね。",
+          "vi": "Anh Ikeda muộn thật đấy nhỉ."
+        },
+        {
+          "label": "3",
+          "ja": "{池田|いけだ}さん、やっぱり{早|はや}く{来|き}ましたね。",
+          "vi": "Anh Ikeda quả nhiên đến sớm nhỉ (ngược nghĩa!)."
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "みんな{集|あつ}まったのに、{池田|いけだ}さんなかなか{来|き}ませんね。",
+          "vi": "Mọi người tụ họp hết rồi mà anh Ikeda mãi chẳng tới nhỉ."
+        },
+        {
+          "speaker": "1",
+          "ja": "{池田|いけだ}さん、{間|ま}に{合|あ}ったんですね。",
+          "vi": "Anh Ikeda kịp giờ rồi à."
+        },
+        {
+          "speaker": "2",
+          "ja": "{池田|いけだ}さん、{本当|ほんとう}に{遅|おそ}いですね。",
+          "vi": "Anh Ikeda đến muộn thật đấy nhỉ."
+        },
+        {
+          "speaker": "3",
+          "ja": "{池田|いけだ}さん、やっぱり{早|はや}く{来|き}ましたね。",
+          "vi": "Anh Ikeda quả nhiên đến sớm."
+        }
+      ],
+      "keyClueVi": "Mẫu ngữ pháp N4: 「なかなか〜ない」 = mãi mà không (tới) → đồng tình rằng anh ấy đến muộn thật (本当に遅いですね) → Đáp án 2."
+    },
+    {
+      "id": "m4_q7",
+      "sectionId": "m4",
+      "number": 7,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q7.mp3",
+      "durationSec": 30.9,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{鈴木|すずき}さん、{明日|あした}のサッカーの{練習|れんしゅう}、{雨|あめ}でもやろうね。",
+      "promptVi": "Suzuki ơi, buổi tập bóng đá ngày mai kể cả trời mưa cũng cứ tập nhé!",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{練習|れんしゅう}、やらない{事|こと}にしたんだね。",
+          "vi": "Cậu quyết định không tập rồi à (nghe nhầm nghĩa!)."
+        },
+        {
+          "label": "2",
+          "ja": "えー？{雨|あめ}が{降|ふ}ったら{中止|ちゅうし}にしようよ。",
+          "vi": "Ủa?! Nếu trời mưa thì hủy đi chứ!"
+        },
+        {
+          "label": "3",
+          "ja": "{雨|あめ}ならやりたくないんだ。",
+          "vi": "Ra là cậu không muốn tập nếu trời mưa à (ngược hoàn toàn ý người nói!)."
+        }
+      ],
+      "correctIndex": 1,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{鈴木|すずき}さん、{明日|あした}のサッカーの{練習|れんしゅう}、{雨|あめ}でもやろうね。",
+          "vi": "Suzuki ơi, buổi tập bóng đá mai mưa cũng cứ tập nhé."
+        },
+        {
+          "speaker": "1",
+          "ja": "{練習|れんしゅう}、やらない{事|こと}にしたんだね。",
+          "vi": "Quyết định nghỉ tập rồi à."
+        },
+        {
+          "speaker": "2",
+          "ja": "えー？{雨|あめ}が{降|ふ}ったら{中止|ちゅうし}にしようよ。",
+          "vi": "Ủa?! Mưa thì hủy đi chứ!"
+        },
+        {
+          "speaker": "3",
+          "ja": "{雨|あめ}ならやりたくないんだ。",
+          "vi": "Ra là mưa thì cậu không muốn tập à."
+        }
+      ],
+      "keyClueVi": "Nghe chuẩn 「雨でもやろうね」(dù mưa vẫn tập nhé) → đáp án 1 & 3 đều hiểu ngược thành 'không tập', chỉ đáp án 2 phản ứng tự nhiên đầy bất ngờ 「えー？雨が降ったら中止にしようよ」 → Đáp án 2."
+    },
+    {
+      "id": "m4_q8",
+      "sectionId": "m4",
+      "number": 8,
+      "audioUrl": "/stories/jlpt-n4-2021-07-choukai/audio/m4_q8.mp3",
+      "durationSec": 27.2,
+      "hideOptionsUntilAnswered": true,
+      "promptJa": "{今日|きょう}のパーティー、ジョンさん、{来|こ}ないかもしれないよ。",
+      "promptVi": "Bữa tiệc hôm nay, có thể anh John sẽ không đến đấy.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "えー？{昨日|きのう}は{来|く}ると{言|い}っていたよ。",
+          "vi": "Ủa thế á?! Hôm qua anh ấy còn bảo sẽ đến mà!"
+        },
+        {
+          "label": "2",
+          "ja": "よかった。くるんだ。",
+          "vi": "May quá, hóa ra anh ấy có đến à (nghe nhầm phủ định 来ない!)."
+        },
+        {
+          "label": "3",
+          "ja": "そう。{来|く}ることになったんだね。",
+          "vi": "Vậy à, hóa ra quyết định đến rồi nhỉ (nghe nhầm phủ định!)."
+        }
+      ],
+      "correctIndex": 0,
+      "script": [
+        {
+          "speaker": "質問",
+          "ja": "{今日|きょう}のパーティー、ジョンさん、{来|こ}ないかもしれないよ。",
+          "vi": "Tiệc hôm nay có lẽ John không tới đâu."
+        },
+        {
+          "speaker": "1",
+          "ja": "えー？{昨日|きのう}は{来|く}ると{言|い}っていたよ。",
+          "vi": "Ủa?! Hôm qua anh ấy bảo sẽ tới mà!"
+        },
+        {
+          "speaker": "2",
+          "ja": "よかった。くるんだ。",
+          "vi": "May quá, có tới à."
+        },
+        {
+          "speaker": "3",
+          "ja": "そう。{来|く}ることになったんだね。",
+          "vi": "Vậy à, chốt là tới rồi nhỉ."
+        }
+      ],
+      "keyClueVi": "Bắt chuẩn thể phủ định 「来ないかもしれない」 (có thể KHÔNG đến) → loại ngay 2 & 3 (đều tưởng là có đến). Phản ứng bất ngờ chuẩn nhất: 「えー？昨日は来ると言っていたよ」 → Đáp án 1."
+    }
+  ]
+}

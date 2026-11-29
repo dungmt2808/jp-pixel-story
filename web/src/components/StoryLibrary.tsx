@@ -166,10 +166,13 @@ function examPartMeta(item: StoryCatalogEntry): {
   }
   if (item.kind === "jlpt-dokkai") {
     const total = item.questionCount ?? 5;
+    const hasFullReading = total >= 8 || item.titleJa.includes("4・5・6");
     return {
       order: 2,
-      label: "Đọc hiểu 問題4·6",
-      sub: "Trung văn & tra cứu thông tin",
+      label: hasFullReading ? "Đọc hiểu 問題4·5·6" : "Đọc hiểu 問題4·6",
+      sub: hasFullReading
+        ? "Đoản văn, trung văn & tra cứu thông tin"
+        : "Trung văn & tra cứu thông tin",
       countLabel: `${total} câu`,
       done: getSavedDokkaiScore(item.id).answered,
       total,

@@ -1,0 +1,962 @@
+{
+  "id": "jlpt-n4-2021-12-choukai",
+  "titleJa": "JLPT N4 聴解 (2021年12月) · Daily Dictation",
+  "titleVi": "Nghe chép chính tả giọng JLPT thật (12/2021 · 問題3 & 問題4)",
+  "level": "JLPT N4",
+  "items": [
+    {
+      "id": "m3_q1_p",
+      "speakerLabel": "M3 Câu 1 · Câu hỏi gốc",
+      "jaPlain": "料理を作りました。友達に美味しいかどうか聞きたいです。何と言いますか。",
+      "jaKana": "りょうりをつくりました。ともだちにおいしいかどうかききたいです。なにといいますか。",
+      "jaRuby": [
+        {
+          "t": "料理",
+          "r": "りょうり"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "作",
+          "r": "つく"
+        },
+        {
+          "t": "りました。"
+        },
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "美味",
+          "r": "おい"
+        },
+        {
+          "t": "しいかどうか"
+        },
+        {
+          "t": "聞",
+          "r": "き"
+        },
+        {
+          "t": "きたいです。"
+        },
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn vừa nấu xong món ăn và muốn hỏi xem bạn mình ăn có thấy ngon không. Bạn nói gì?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q1_p.mp3",
+      "durationSec": 7.89
+    },
+    {
+      "id": "m3_q1_a",
+      "speakerLabel": "M3 Câu 1 · Đáp án đúng (2)",
+      "jaPlain": "ちょっと食べてみて。",
+      "jaKana": "ちょっとたべてみて。",
+      "jaRuby": [
+        {
+          "t": "ちょっと"
+        },
+        {
+          "t": "食",
+          "r": "た"
+        },
+        {
+          "t": "べてみて。"
+        }
+      ],
+      "vi": "Cậu ăn thử chút xem.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q1_a.mp3",
+      "durationSec": 1.49
+    },
+    {
+      "id": "m3_q2_p",
+      "speakerLabel": "M3 Câu 2 · Câu hỏi gốc",
+      "jaPlain": "違う電話番号に電話してしまいました。何と言いますか。",
+      "jaKana": "ちがうでんわばんごうにでんわしてしまいました。なにといいますか。",
+      "jaRuby": [
+        {
+          "t": "違",
+          "r": "ちが"
+        },
+        {
+          "t": "う"
+        },
+        {
+          "t": "電話番号",
+          "r": "でんわばんごう"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "電話",
+          "r": "でんわ"
+        },
+        {
+          "t": "してしまいました。"
+        },
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn lỡ gọi nhầm số điện thoại. Bạn sẽ nói gì với đầu dây bên kia?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q2_p.mp3",
+      "durationSec": 5.85
+    },
+    {
+      "id": "m3_q2_a",
+      "speakerLabel": "M3 Câu 2 · Đáp án đúng (3)",
+      "jaPlain": "すみません、間違いました。",
+      "jaKana": "すみません、まちがいました。",
+      "jaRuby": [
+        {
+          "t": "すみません、"
+        },
+        {
+          "t": "間違",
+          "r": "まちが"
+        },
+        {
+          "t": "いました。"
+        }
+      ],
+      "vi": "Xin lỗi, tôi gọi nhầm số rồi ạ.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q2_a.mp3",
+      "durationSec": 2.77
+    },
+    {
+      "id": "m3_q3_p",
+      "speakerLabel": "M3 Câu 3 · Câu hỏi gốc",
+      "jaPlain": "友達が教室の前で話しています。声が小さくて聞こえません。友達に何と言いますか。",
+      "jaKana": "ともだちがきょうしつのまえではなしています。こえがちいさくてきこえません。ともだちになにといいますか。",
+      "jaRuby": [
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "教室",
+          "r": "きょうしつ"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "前",
+          "r": "まえ"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "話",
+          "r": "はな"
+        },
+        {
+          "t": "しています。"
+        },
+        {
+          "t": "声",
+          "r": "こえ"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "小",
+          "r": "ちい"
+        },
+        {
+          "t": "さくて"
+        },
+        {
+          "t": "聞",
+          "r": "き"
+        },
+        {
+          "t": "こえません。"
+        },
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn cùng lớp đang thuyết trình trên bục giảng nhưng giọng nhỏ quá không nghe thấy. Bạn sẽ nói gì với bạn ấy?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q3_p.mp3",
+      "durationSec": 10.32
+    },
+    {
+      "id": "m3_q3_a",
+      "speakerLabel": "M3 Câu 3 · Đáp án đúng (1)",
+      "jaPlain": "もう少し大きい声で話してもらえませんか。",
+      "jaKana": "もうすこしおおきいこえではなしてもらえませんか。",
+      "jaRuby": [
+        {
+          "t": "もう"
+        },
+        {
+          "t": "少",
+          "r": "すこ"
+        },
+        {
+          "t": "し"
+        },
+        {
+          "t": "大",
+          "r": "おお"
+        },
+        {
+          "t": "きい"
+        },
+        {
+          "t": "声",
+          "r": "こえ"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "話",
+          "r": "はな"
+        },
+        {
+          "t": "してもらえませんか。"
+        }
+      ],
+      "vi": "Cậu nói giọng to hơn một chút được không?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q3_a.mp3",
+      "durationSec": 3.87
+    },
+    {
+      "id": "m3_q4_p",
+      "speakerLabel": "M3 Câu 4 · Câu hỏi gốc",
+      "jaPlain": "道で前を歩いている人の手袋を拾いました。何と言いますか。",
+      "jaKana": "みちでまえをあるいているひとのてぶくろをひろいました。なにといいますか。",
+      "jaRuby": [
+        {
+          "t": "道",
+          "r": "みち"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "前",
+          "r": "まえ"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "歩",
+          "r": "ある"
+        },
+        {
+          "t": "いている"
+        },
+        {
+          "t": "人",
+          "r": "ひと"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "手袋",
+          "r": "てぶくろ"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "拾",
+          "r": "ひろ"
+        },
+        {
+          "t": "いました。"
+        },
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Trên đường, bạn vừa nhặt được chiếc găng tay của người đi phía trước. Bạn gọi họ thế nào?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q4_p.mp3",
+      "durationSec": 6.53
+    },
+    {
+      "id": "m3_q4_a",
+      "speakerLabel": "M3 Câu 4 · Đáp án đúng (1)",
+      "jaPlain": "手袋、落としましたよ。",
+      "jaKana": "てぶくろ、おとしましたよ。",
+      "jaRuby": [
+        {
+          "t": "手袋",
+          "r": "てぶくろ"
+        },
+        {
+          "t": "、"
+        },
+        {
+          "t": "落",
+          "r": "お"
+        },
+        {
+          "t": "としましたよ。"
+        }
+      ],
+      "vi": "Anh/chị làm rơi găng tay này!",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q4_a.mp3",
+      "durationSec": 2.17
+    },
+    {
+      "id": "m3_q5_p",
+      "speakerLabel": "M3 Câu 5 · Câu hỏi gốc",
+      "jaPlain": "喫茶店です。広い席があいたので、広い席に行きたいです。店の人に何と言いますか。",
+      "jaKana": "きっさてんです。ひろいせきがあいたので、ひろいせきにいきたいです。みせのひとになにといいますか。",
+      "jaRuby": [
+        {
+          "t": "喫茶店",
+          "r": "きっさてん"
+        },
+        {
+          "t": "です。"
+        },
+        {
+          "t": "広",
+          "r": "ひろ"
+        },
+        {
+          "t": "い"
+        },
+        {
+          "t": "席",
+          "r": "せき"
+        },
+        {
+          "t": "があいたので、"
+        },
+        {
+          "t": "広",
+          "r": "ひろ"
+        },
+        {
+          "t": "い"
+        },
+        {
+          "t": "席",
+          "r": "せき"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "行",
+          "r": "い"
+        },
+        {
+          "t": "きたいです。"
+        },
+        {
+          "t": "店",
+          "r": "みせ"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "人",
+          "r": "ひと"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Ở quán cà phê, có bàn rộng vừa trống nên bạn muốn chuyển sang đó ngồi. Bạn nói gì với nhân viên quán?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q5_p.mp3",
+      "durationSec": 8.83
+    },
+    {
+      "id": "m3_q5_a",
+      "speakerLabel": "M3 Câu 5 · Đáp án đúng (3)",
+      "jaPlain": "あのう、あっちに移りたいんですが。",
+      "jaKana": "あのう、あっちにうつりたいんですが。",
+      "jaRuby": [
+        {
+          "t": "あのう、あっちに"
+        },
+        {
+          "t": "移",
+          "r": "うつ"
+        },
+        {
+          "t": "りたいんですが。"
+        }
+      ],
+      "vi": "Xin lỗi, bọn tôi muốn chuyển sang bàn đằng kia có được không ạ...",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m3_q5_a.mp3",
+      "durationSec": 2.64
+    },
+    {
+      "id": "m4_q1_p",
+      "speakerLabel": "M4 Câu 1 · Câu hỏi gốc",
+      "jaPlain": "もう夜遅いですから。今日はそろそろ失礼します。",
+      "jaKana": "もうよるおそいですから。きょうはそろそろしつれいします。",
+      "jaRuby": [
+        {
+          "t": "もう"
+        },
+        {
+          "t": "夜",
+          "r": "よる"
+        },
+        {
+          "t": "遅",
+          "r": "おそ"
+        },
+        {
+          "t": "いですから。"
+        },
+        {
+          "t": "今日",
+          "r": "きょう"
+        },
+        {
+          "t": "はそろそろ"
+        },
+        {
+          "t": "失礼",
+          "r": "しつれい"
+        },
+        {
+          "t": "します。"
+        }
+      ],
+      "vi": "Trời đã khuya rồi, hôm nay xin phép tôi về trước ạ.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q1_p.mp3",
+      "durationSec": 4.15
+    },
+    {
+      "id": "m4_q1_a",
+      "speakerLabel": "M4 Câu 1 · Đáp án đúng (1)",
+      "jaPlain": "ぜひまた来てくださいね。",
+      "jaKana": "ぜひまたきてくださいね。",
+      "jaRuby": [
+        {
+          "t": "ぜひまた"
+        },
+        {
+          "t": "来",
+          "r": "き"
+        },
+        {
+          "t": "てくださいね。"
+        }
+      ],
+      "vi": "Nhất định lần sau lại đến chơi nhé!",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q1_a.mp3",
+      "durationSec": 2.22
+    },
+    {
+      "id": "m4_q2_p",
+      "speakerLabel": "M4 Câu 2 · Câu hỏi gốc",
+      "jaPlain": "先週先生に借りた本は面白かった？",
+      "jaKana": "せんしゅうせんせいにかりたほんはおもしろかった？",
+      "jaRuby": [
+        {
+          "t": "先週",
+          "r": "せんしゅう"
+        },
+        {
+          "t": "先生",
+          "r": "せんせい"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "借",
+          "r": "か"
+        },
+        {
+          "t": "りた"
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "は"
+        },
+        {
+          "t": "面白",
+          "r": "おもしろ"
+        },
+        {
+          "t": "かった？"
+        }
+      ],
+      "vi": "Quyển sách tuần trước cậu mượn của thầy có hay không?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q2_p.mp3",
+      "durationSec": 3.79
+    },
+    {
+      "id": "m4_q2_a",
+      "speakerLabel": "M4 Câu 2 · Đáp án đúng (2)",
+      "jaPlain": "まだ全部読んでいないんだ。",
+      "jaKana": "まだぜんぶよんでいないんだ。",
+      "jaRuby": [
+        {
+          "t": "まだ"
+        },
+        {
+          "t": "全部",
+          "r": "ぜんぶ"
+        },
+        {
+          "t": "読",
+          "r": "よ"
+        },
+        {
+          "t": "んでいないんだ。"
+        }
+      ],
+      "vi": "Mình vẫn chưa đọc hết đâu.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q2_a.mp3",
+      "durationSec": 2.43
+    },
+    {
+      "id": "m4_q3_p",
+      "speakerLabel": "M4 Câu 3 · Câu hỏi gốc",
+      "jaPlain": "前にこのレストランに来たことがありますか。",
+      "jaKana": "まえにこのレストランにきたことがありますか。",
+      "jaRuby": [
+        {
+          "t": "前",
+          "r": "まえ"
+        },
+        {
+          "t": "にこのレストランに"
+        },
+        {
+          "t": "来",
+          "r": "き"
+        },
+        {
+          "t": "たことがありますか。"
+        }
+      ],
+      "vi": "Trước đây bạn đã từng đến nhà hàng này bao giờ chưa?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q3_p.mp3",
+      "durationSec": 3.5
+    },
+    {
+      "id": "m4_q3_a",
+      "speakerLabel": "M4 Câu 3 · Đáp án đúng (3)",
+      "jaPlain": "いいえ、初めてです。",
+      "jaKana": "いいえ、はじめてです。",
+      "jaRuby": [
+        {
+          "t": "いいえ、"
+        },
+        {
+          "t": "初",
+          "r": "はじ"
+        },
+        {
+          "t": "めてです。"
+        }
+      ],
+      "vi": "Chưa, đây là lần đầu tiên ạ.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q3_a.mp3",
+      "durationSec": 1.78
+    },
+    {
+      "id": "m4_q4_p",
+      "speakerLabel": "M4 Câu 4 · Câu hỏi gốc",
+      "jaPlain": "リンさん、困ったときは何でも言ってね。",
+      "jaKana": "リンさん、こまったときはなんでもいってね。",
+      "jaRuby": [
+        {
+          "t": "リンさん、"
+        },
+        {
+          "t": "困",
+          "r": "こま"
+        },
+        {
+          "t": "ったときは"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "でも"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "ってね。"
+        }
+      ],
+      "vi": "Rin ơi, lúc nào gặp khó khăn thì cứ nói bất cứ chuyện gì nhé.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q4_p.mp3",
+      "durationSec": 4.13
+    },
+    {
+      "id": "m4_q4_a",
+      "speakerLabel": "M4 Câu 4 · Đáp án đúng (2)",
+      "jaPlain": "うん、相談するね。",
+      "jaKana": "うん、そうだんするね。",
+      "jaRuby": [
+        {
+          "t": "うん、"
+        },
+        {
+          "t": "相談",
+          "r": "そうだん"
+        },
+        {
+          "t": "するね。"
+        }
+      ],
+      "vi": "Ừ, có gì tớ sẽ hỏi ý kiến cậu nhé.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q4_a.mp3",
+      "durationSec": 1.93
+    },
+    {
+      "id": "m4_q5_p",
+      "speakerLabel": "M4 Câu 5 · Câu hỏi gốc",
+      "jaPlain": "この部屋ちょっと寒いよ、エアコンの温度上げてもいい？",
+      "jaKana": "このへやちょっとさむいよ、エアコンのおんどあげてもいい？",
+      "jaRuby": [
+        {
+          "t": "この"
+        },
+        {
+          "t": "部屋",
+          "r": "へや"
+        },
+        {
+          "t": "ちょっと"
+        },
+        {
+          "t": "寒",
+          "r": "さむ"
+        },
+        {
+          "t": "いよ、エアコンの"
+        },
+        {
+          "t": "温度",
+          "r": "おんど"
+        },
+        {
+          "t": "上",
+          "r": "あ"
+        },
+        {
+          "t": "げてもいい？"
+        }
+      ],
+      "vi": "Phòng này hơi lạnh đấy, mình tăng nhiệt độ điều hòa lên được không?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q5_p.mp3",
+      "durationSec": 4.49
+    },
+    {
+      "id": "m4_q5_a",
+      "speakerLabel": "M4 Câu 5 · Đáp án đúng (3)",
+      "jaPlain": "お願いします。私も寒いです。",
+      "jaKana": "おねがいします。わたしもさむいです。",
+      "jaRuby": [
+        {
+          "t": "お"
+        },
+        {
+          "t": "願",
+          "r": "ねが"
+        },
+        {
+          "t": "いします。"
+        },
+        {
+          "t": "私",
+          "r": "わたし"
+        },
+        {
+          "t": "も"
+        },
+        {
+          "t": "寒",
+          "r": "さむ"
+        },
+        {
+          "t": "いです。"
+        }
+      ],
+      "vi": "Nhờ bạn nhé, mình cũng thấy lạnh.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q5_a.mp3",
+      "durationSec": 3.06
+    },
+    {
+      "id": "m4_q6_p",
+      "speakerLabel": "M4 Câu 6 · Câu hỏi gốc",
+      "jaPlain": "日本語の試験、いつになったか知っている？",
+      "jaKana": "にほんごのしけん、いつになったかしっている？",
+      "jaRuby": [
+        {
+          "t": "日本語",
+          "r": "にほんご"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "試験",
+          "r": "しけん"
+        },
+        {
+          "t": "、いつになったか"
+        },
+        {
+          "t": "知",
+          "r": "し"
+        },
+        {
+          "t": "っている？"
+        }
+      ],
+      "vi": "Cậu có biết kỳ thi tiếng Nhật đã đổi sang khi nào không?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q6_p.mp3",
+      "durationSec": 3.58
+    },
+    {
+      "id": "m4_q6_a",
+      "speakerLabel": "M4 Câu 6 · Đáp án đúng (2)",
+      "jaPlain": "水曜日だよ。",
+      "jaKana": "すいようびだよ。",
+      "jaRuby": [
+        {
+          "t": "水曜日",
+          "r": "すいようび"
+        },
+        {
+          "t": "だよ。"
+        }
+      ],
+      "vi": "Là Thứ Tư đấy.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q6_a.mp3",
+      "durationSec": 1.15
+    },
+    {
+      "id": "m4_q7_p",
+      "speakerLabel": "M4 Câu 7 · Câu hỏi gốc",
+      "jaPlain": "田中さん、荷物をいっぱい持っているね、一つ持とうか。",
+      "jaKana": "たなかさん、にもつをいっぱいもっているね、ひとつもとうか。",
+      "jaRuby": [
+        {
+          "t": "田中",
+          "r": "たなか"
+        },
+        {
+          "t": "さん、"
+        },
+        {
+          "t": "荷物",
+          "r": "にもつ"
+        },
+        {
+          "t": "をいっぱい"
+        },
+        {
+          "t": "持",
+          "r": "も"
+        },
+        {
+          "t": "っているね、"
+        },
+        {
+          "t": "一",
+          "r": "ひと"
+        },
+        {
+          "t": "つ"
+        },
+        {
+          "t": "持",
+          "r": "も"
+        },
+        {
+          "t": "とうか。"
+        }
+      ],
+      "vi": "Tanaka xách nhiều đồ quá nhỉ, để mình cầm đỡ một túi nhé?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q7_p.mp3",
+      "durationSec": 4.57
+    },
+    {
+      "id": "m4_q7_a",
+      "speakerLabel": "M4 Câu 7 · Đáp án đúng (1)",
+      "jaPlain": "一人で持てるので、大丈夫です。",
+      "jaKana": "ひとりでもてるので、だいじょうぶです。",
+      "jaRuby": [
+        {
+          "t": "一人",
+          "r": "ひとり"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "持",
+          "r": "も"
+        },
+        {
+          "t": "てるので、"
+        },
+        {
+          "t": "大丈夫",
+          "r": "だいじょうぶ"
+        },
+        {
+          "t": "です。"
+        }
+      ],
+      "vi": "Tôi tự cầm một mình được nên không sao đâu ạ.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q7_a.mp3",
+      "durationSec": 2.38
+    },
+    {
+      "id": "m4_q8_p",
+      "speakerLabel": "M4 Câu 8 · Câu hỏi gốc",
+      "jaPlain": "昨日からコンピューターが壊れているんです。",
+      "jaKana": "きのうからコンピューターがこわれているんです。",
+      "jaRuby": [
+        {
+          "t": "昨日",
+          "r": "きのう"
+        },
+        {
+          "t": "からコンピューターが"
+        },
+        {
+          "t": "壊",
+          "r": "こわ"
+        },
+        {
+          "t": "れているんです。"
+        }
+      ],
+      "vi": "Từ hôm qua máy tính của tôi bị hỏng mất rồi.",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q8_p.mp3",
+      "durationSec": 3.6
+    },
+    {
+      "id": "m4_q8_a",
+      "speakerLabel": "M4 Câu 8 · Đáp án đúng (3)",
+      "jaPlain": "私の古いのを使いますか。",
+      "jaKana": "わたしのふるいのをつかいますか。",
+      "jaRuby": [
+        {
+          "t": "私",
+          "r": "わたし"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "古",
+          "r": "ふる"
+        },
+        {
+          "t": "いのを"
+        },
+        {
+          "t": "使",
+          "r": "つか"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn có muốn dùng tạm chiếc máy cũ của tôi không?",
+      "audioUrl": "/stories/jlpt-n4-2021-12-choukai/audio/dict/m4_q8_a.mp3",
+      "durationSec": 2.22
+    }
+  ]
+}

@@ -1,0 +1,1038 @@
+{
+  "id": "jlpt-n4-2024-07-dokkai",
+  "examDate": "07/2024",
+  "level": "JLPT N4 · 07/2024",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (07/2024)",
+  "titleVi": "Đọc hiểu 07/2024 (Đủ Câu 22–29)",
+  "description": "Trọn bộ đề thi Đọc hiểu thật JLPT N4 kỳ 07/2024 gồm 問題4 (Email đặt phòng họp & Chuyện xưng hô ở cửa hàng tiện lợi — Câu 22–24), 問題5 (Chuyến du lịch xe buýt nhỏ của riêng tôi — Câu 25–27), và 問題6 (Thông báo Lớp làm Pizza nhà hàng Arase kèm bảng lọc giá & mô phỏng ưu đãi — Câu 28–29).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q22",
+      "sectionBadge": "問題4 (1) · Email công sở · Câu 22",
+      "docStyle": "email",
+      "contextIntroJa": "（{会社|かいしゃ}で）これはなかむらさんがヤンさんに{書|か}いたメールです。",
+      "contextIntroVi": "(Tại công ty) Đây là email anh Nakamura viết gửi cho bạn Yan.",
+      "titleJa": "{大会議室|だいかいぎしつ}の{予約|よやく}についてのメール",
+      "titleVi": "Email về việc đặt phòng họp lớn",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "ヤンさん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "{中村|なかむら}"
+        }
+      ],
+      "footerMeta": [
+        "{中村|なかむら}"
+      ],
+      "sentences": [
+        {
+          "id": "d2407_m4_1_s1",
+          "jaPlain": "大会議室の予約のことですが、来週の木曜日で2時間使えるのは、10時からと14時からの2回です。",
+          "jaRuby": "{大会議室|だいかいぎしつ}の{予約|よやく}のことですが、{来週|らいしゅう}の{木曜日|もくようび}で2{時間|じかん}{使|つか}えるのは、10{時|じ}からと14{時|じ}からの2{回|かい}です。",
+          "vi": "Về việc đặt phòng họp lớn, vào thứ Năm tuần tới khung giờ có thể sử dụng trong 2 tiếng là 2 khung: từ 10 giờ và từ 14 giờ.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_1_s1.mp3",
+          "durationSec": 9.06,
+          "ttsHash": "9b5c880c4da8"
+        },
+        {
+          "id": "d2407_m4_1_s2",
+          "highlight": true,
+          "jaPlain": "どちらがいいでしょうか。",
+          "jaRuby": "どちらがいいでしょうか。",
+          "vi": "Khung giờ nào sẽ tốt hơn nhỉ?",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_1_s2.mp3",
+          "durationSec": 1.82,
+          "ttsHash": "632d34efe86a"
+        },
+        {
+          "id": "d2407_m4_1_s3",
+          "highlight": true,
+          "jaPlain": "会議の時間が決まったら、知らせてください。",
+          "jaRuby": "{会議|かいぎ}の{時間|じかん}が{決|き}まったら、{知|し}らせてください。",
+          "vi": "Khi nào quyết định được giờ họp, hãy báo cho tôi biết nhé.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_1_s3.mp3",
+          "durationSec": 3.78,
+          "ttsHash": "4493f05ba7b4"
+        },
+        {
+          "id": "d2407_m4_1_s4",
+          "jaPlain": "すぐに予約します。",
+          "jaRuby": "すぐに{予約|よやく}します。",
+          "vi": "Tôi sẽ đặt phòng ngay lập tức.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_1_s4.mp3",
+          "durationSec": 1.64,
+          "ttsHash": "edbd10f89562"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "Khung 1",
+          "labelJa": "{来週|らいしゅう}{木曜|もくよう} 10{時|じ}〜12{時|じ}（2{時間|じかん}）",
+          "labelVi": "Thứ Năm tuần sau · 10:00–12:00 (còn trống)"
+        },
+        {
+          "time": "Khung 2",
+          "labelJa": "{来週|らいしゅう}{木曜|もくよう} 14{時|じ}〜16{時|じ}（2{時間|じかん}）",
+          "labelVi": "Thứ Năm tuần sau · 14:00–16:00 (còn trống)"
+        },
+        {
+          "time": "Việc của Yan",
+          "labelJa": "どちらがいいか{決|き}めて、{中村|なかむら}さんに{知|し}らせる",
+          "labelVi": "Chọn 10h hoặc 14h rồi báo cho anh Nakamura",
+          "emphasis": true
+        },
+        {
+          "time": "Việc của Nakamura",
+          "labelJa": "{連絡|れんらく}をもらったら、すぐに{会議室|かいぎしつ}を{予約|よやく}する",
+          "labelVi": "Nhận được tin là anh Nakamura đặt phòng ngay"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q22",
+          "number": 22,
+          "questionJa": "このメールを{読|よ}んで、ヤンさんは{何|なに}をしなければなりませんか。",
+          "questionVi": "Sau khi đọc email này, Yan phải làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{来週|らいしゅう}の{木曜日|もくようび}に{大会議室|だいかいぎしつ}が{使|つか}える{時間|じかん}を{調|しら}べます。",
+              "vi": "Tìm hiểu khung giờ phòng họp lớn có thể dùng vào thứ Năm tuần sau."
+            },
+            {
+              "label": "2",
+              "ja": "{来週|らいしゅう}の{木曜日|もくようび}に{会議|かいぎ}が2{回|かい}あることを、みんなに{知|し}らせます。",
+              "vi": "Thông báo cho mọi người rằng thứ Năm tuần sau có 2 cuộc họp."
+            },
+            {
+              "label": "3",
+              "ja": "{会議|かいぎ}の{時間|じかん}は10{時|じ}と14{時|じ}のどちらがいいか、{中村|なかむら}さんに{知|し}らせます。",
+              "vi": "Báo cho anh Nakamura biết giờ họp 10 giờ hay 14 giờ thì tốt hơn."
+            },
+            {
+              "label": "4",
+              "ja": "{会議|かいぎ}の{時間|じかん}を{決|き}めて、{自分|じぶん}で{会議室|かいぎしつ}を{予約|よやく}します。",
+              "vi": "Quyết định giờ họp rồi tự mình đặt phòng họp."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Anh Nakamura đã tra sẵn 2 khung giờ trống (loại đáp án 1), đây là 2 lựa chọn chứ không phải 2 cuộc họp (loại đáp án 2), và chính Nakamura sẽ đặt phòng ngay sau khi nhận tin ('すぐに予約します' → loại đáp án 4). Việc duy nhất Yan phải làm là chọn 10h hay 14h rồi báo lại cho Nakamura → Đáp án 3!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "大会議室",
+          "reading": "だいかいぎしつ",
+          "meaningVi": "phòng họp lớn"
+        },
+        {
+          "word": "予約",
+          "reading": "よやく",
+          "meaningVi": "đặt trước"
+        },
+        {
+          "word": "決まる",
+          "reading": "きまる",
+          "meaningVi": "được quyết định (tự động từ)"
+        },
+        {
+          "word": "知らせる",
+          "reading": "しらせる",
+          "meaningVi": "thông báo, báo cho biết"
+        },
+        {
+          "word": "調べる",
+          "reading": "しらべる",
+          "meaningVi": "tìm hiểu, tra cứu"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2407_22_1",
+          "pattern": "V(た) + ら、〜てください",
+          "titleVi": "Sau khi ... xong, hãy làm...",
+          "explanationVi": "決まったら、知らせてください = Khi nào giờ họp được quyết định thì hãy báo cho tôi biết nhé.",
+          "exampleRuby": "{会議|かいぎ}の{時間|じかん}が{決|き}まったら、{知|し}らせてください。"
+        },
+        {
+          "id": "g2407_22_2",
+          "pattern": "AとBのどちらがいいか",
+          "titleVi": "Trong A và B cái nào tốt hơn",
+          "explanationVi": "Lồng câu hỏi lựa chọn hai phương án làm tân ngữ cho động từ 知らせる.",
+          "exampleRuby": "10{時|じ}と14{時|じ}のどちらがいいか、{知|し}らせます。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q23–24",
+      "sectionBadge": "問題4 (2) · Tản văn giao tiếp · Câu 23 & 24",
+      "docStyle": "essay",
+      "titleJa": "コンビニでの「ないよ」と「ありません」",
+      "titleVi": "Cách nói 'Nai yo' và 'Arimasen' ở cửa hàng tiện lợi",
+      "sentences": [
+        {
+          "id": "d2407_m4_2_s1",
+          "highlight": true,
+          "jaPlain": "「①今日は、新聞は休みだから、ないよ。」",
+          "jaRuby": "「①{今日|きょう}は、{新聞|しんぶん}は{休|やす}みだから、ないよ。」",
+          "vi": "“① Hôm nay báo nghỉ phát hành nên không có đâu nhé.”",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s1.mp3",
+          "durationSec": 3.58,
+          "ttsHash": "b402402aff7b",
+          "ttsText": "「今日は、新聞は休みだから、ないよ。」"
+        },
+        {
+          "id": "d2407_m4_2_s2",
+          "highlight": true,
+          "jaPlain": "昨日コンビニで、店員さんがお客さんに言った言葉を聞いて、私は②びっくりしました。",
+          "jaRuby": "{昨日|きのう}コンビニで、{店員|てんいん}さんがお{客|きゃく}さんに{言|い}った{言葉|ことば}を{聞|き}いて、{私|わたし}は②びっくりしました。",
+          "vi": "Hôm qua ở cửa hàng tiện lợi, nghe câu nhân viên nói với khách hàng, tôi đã ② rất bất ngờ.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s2.mp3",
+          "durationSec": 6.83,
+          "ttsHash": "5b47dc30935e",
+          "ttsText": "昨日コンビニで、店員さんがお客さんに言った言葉を聞いて、私はびっくりしました。"
+        },
+        {
+          "id": "d2407_m4_2_s3",
+          "jaPlain": "先週の日本語の授業で、先生が「質問がありますか。」と聞いたとき、友達が「ないよ。」と答えました。",
+          "jaRuby": "{先週|せんしゅう}の{日本語|にほんご}の{授業|じゅぎょう}で、{先生|せんせい}が「{質問|しつもん}がありますか。」と{聞|き}いたとき、{友達|ともだち}が「ないよ。」と{答|こた}えました。",
+          "vi": "Trong tiết tiếng Nhật tuần trước, khi thầy hỏi 'Có câu hỏi nào không?', một người bạn đã trả lời 'Không có đâu' (nai yo).",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s3.mp3",
+          "durationSec": 9.84,
+          "ttsHash": "6cf16ca6016b"
+        },
+        {
+          "id": "d2407_m4_2_s4",
+          "highlight": true,
+          "jaPlain": "すると、先生は「『ありません』と答えましょう。先生は友達ではないので、失礼な言い方ですよ。」と注意したからです。",
+          "jaRuby": "すると、{先生|せんせい}は「『ありません』と{答|こた}えましょう。{先生|せんせい}は{友達|ともだち}ではないので、{失礼|しつれい}な{言|い}い{方|かた}ですよ。」と{注意|ちゅうい}したからです。",
+          "vi": "Thế là thầy đã nhắc nhở: 'Hãy trả lời là arimasen nhé. Thầy không phải bạn bè nên nói như thế là cách nói thất lễ đấy.'",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s4.mp3",
+          "durationSec": 10.64,
+          "ttsHash": "7066968b1465"
+        },
+        {
+          "id": "d2407_m4_2_s5",
+          "jaPlain": "でも、店員さんは次のお客さんには「新聞は休みなので、ありません。」と答えていました。",
+          "jaRuby": "でも、{店員|てんいん}さんは{次|つぎ}のお{客|きゃく}さんには「{新聞|しんぶん}は{休|やす}みなので、ありません。」と{答|こた}えていました。",
+          "vi": "Thế nhưng, với vị khách tiếp theo thì nhân viên lại trả lời lịch sự: 'Hôm nay báo nghỉ nên không có ạ (arimasen).'",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s5.mp3",
+          "durationSec": 7.92,
+          "ttsHash": "1bde3342bf37"
+        },
+        {
+          "id": "d2407_m4_2_s6",
+          "jaPlain": "最初のお客さんは店員の友達だったのかもしれません。",
+          "jaRuby": "{最初|さいしょ}のお{客|きゃく}さんは{店員|てんいん}の{友達|ともだち}だったのかもしれません。",
+          "vi": "Có lẽ vị khách đầu tiên là bạn của anh nhân viên đó.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m4_2_s6.mp3",
+          "durationSec": 4.31,
+          "ttsHash": "975bee4917a4"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q23",
+          "number": 23,
+          "questionJa": "「①{今日|きょう}は、{新聞|しんぶん}は{休|やす}みだから、ないよ。」と{言|い}ったのは{誰|だれ}ですか。",
+          "questionVi": "Ai là người đã nói câu '① Hôm nay báo nghỉ nên không có đâu nhé'?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "「{私|わたし}」",
+              "vi": "“Tôi” (tác giả)"
+            },
+            {
+              "label": "2",
+              "ja": "{店員|てんいん}",
+              "vi": "Nhân viên cửa hàng tiện lợi"
+            },
+            {
+              "label": "3",
+              "ja": "{先生|せんせい}",
+              "vi": "Thầy giáo"
+            },
+            {
+              "label": "4",
+              "ja": "{友達|ともだち}",
+              "vi": "Bạn cùng lớp"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu ngay sau lời thoại mở đầu ghi rất rõ: '昨日コンビニで、店員さんがお客さんに言った言葉を聞いて' (nghe lời NHÂN VIÊN nói với khách hàng ở cửa hàng tiện lợi) → Đáp án 2 (店員)."
+        },
+        {
+          "id": "q24",
+          "number": 24,
+          "questionJa": "②びっくりしましたとありますが、なぜですか。",
+          "questionVi": "Trong bài viết ② 'tôi đã bất ngờ', tại sao lại vậy?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{店員|てんいん}が{失礼|しつれい}な{言|い}い{方|かた}をしたと{思|おも}ったから。",
+              "vi": "Vì nghĩ rằng nhân viên đã dùng cách nói thất lễ với khách hàng."
+            },
+            {
+              "label": "2",
+              "ja": "{店員|てんいん}が{言|い}ったことがわからなかったから。",
+              "vi": "Vì không hiểu những gì nhân viên nói."
+            },
+            {
+              "label": "3",
+              "ja": "{店員|てんいん}が{先生|せんせい}に{注意|ちゅうい}されているのを{見|み}たから。",
+              "vi": "Vì nhìn thấy nhân viên bị thầy giáo nhắc nhở."
+            },
+            {
+              "label": "4",
+              "ja": "{店員|てんいん}が{友達|ともだち}と{話|はな}していると{思|おも}ったから。",
+              "vi": "Vì nghĩ rằng nhân viên đang nói chuyện với bạn bè."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tác giả giải thích lý do bằng đuôi 「〜からです」 ngay sau đó: tuần trước thầy giáo vừa nhắc nói 'ないよ' với người không phải bạn bè là thất lễ ('失礼な言い方ですよ'). Khi nghe nhân viên nói trống không 'ないよ' với khách, tác giả tưởng đó là cách nói thất lễ nên giật mình bất ngờ → Đáp án 1!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "新聞",
+          "reading": "しんぶん",
+          "meaningVi": "tờ báo"
+        },
+        {
+          "word": "店員",
+          "reading": "てんいん",
+          "meaningVi": "nhân viên bán hàng"
+        },
+        {
+          "word": "びっくりする",
+          "reading": "びっくりする",
+          "meaningVi": "giật mình, bất ngờ"
+        },
+        {
+          "word": "失礼（な）",
+          "reading": "しつれい",
+          "meaningVi": "thất lễ, bất lịch sự"
+        },
+        {
+          "word": "言い方",
+          "reading": "いいかた",
+          "meaningVi": "cách nói"
+        },
+        {
+          "word": "注意する",
+          "reading": "ちゅういする",
+          "meaningVi": "nhắc nhở, lưu ý"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2407_23_1",
+          "pattern": "〜からです",
+          "titleVi": "Là bởi vì... (giải thích lý do cho câu trước)",
+          "explanationVi": "Dùng ở cuối câu để giải thích lý do cho cảm xúc / sự việc vừa nêu ở câu đứng trước (ở đây giải thích vì sao ②びっくりしました).",
+          "exampleRuby": "{先生|せんせい}が「{失礼|しつれい}な{言|い}い{方|かた}ですよ」と{注意|ちゅうい}したからです。"
+        },
+        {
+          "id": "g2407_23_2",
+          "pattern": "〜だったのかもしれません",
+          "titleVi": "Có lẽ là đã... (suy đoán kèm sắc thái giải thích)",
+          "explanationVi": "Thể quá khứ だった + の + かもしれません diễn đạt suy đoán nhẹ nhàng về một tình huống vừa xảy ra.",
+          "exampleRuby": "{最初|さいしょ}のお{客|きゃく}さんは{店員|てんいん}の{友達|ともだち}だったのかもしれません。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q25–27",
+      "sectionBadge": "問題5 · Đoạn văn trung bình · Câu 25–27",
+      "docStyle": "essay",
+      "titleJa": "{私|わたし}だけの{小|ちい}さな「バス{旅行|りょこう}」",
+      "titleVi": "Chuyến 'du lịch bằng xe buýt' nho nhỏ của riêng tôi",
+      "sentences": [
+        {
+          "id": "d2407_m5_s1",
+          "jaPlain": "日本の大学に入学して半年が過ぎました。",
+          "jaRuby": "{日本|にほん}の{大学|だいがく}に{入学|にゅうがく}して{半年|はんとし}が{過|す}ぎました。",
+          "vi": "Từ lúc nhập học đại học ở Nhật đến nay đã trôi qua nửa năm rồi.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s1.mp3",
+          "durationSec": 3.58,
+          "ttsHash": "172ab94862ed"
+        },
+        {
+          "id": "d2407_m5_s2",
+          "highlight": true,
+          "jaPlain": "日本に来たら、たくさん旅行をしたかったのですが、①なかなか行けません。",
+          "jaRuby": "{日本|にほん}に{来|き}たら、たくさん{旅行|りょこう}をしたかったのですが、①なかなか{行|い}けません。",
+          "vi": "Khi đến Nhật tôi rất muốn đi du lịch nhiều nơi, nhưng ① mãi mà vẫn chẳng đi được.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s2.mp3",
+          "durationSec": 5.51,
+          "ttsHash": "ef7d030cbd91",
+          "ttsText": "日本に来たら、たくさん旅行をしたかったのですが、なかなか行けません。"
+        },
+        {
+          "id": "d2407_m5_s3",
+          "highlight": true,
+          "jaPlain": "日本の電車や飛行機は便利ですが、料金が高いのです。",
+          "jaRuby": "{日本|にほん}の{電車|でんしゃ}や{飛行機|ひこうき}は{便利|べんり}ですが、{料金|りょうきん}が{高|たか}いのです。",
+          "vi": "Tàu điện và máy bay ở Nhật tuy tiện lợi, nhưng giá vé lại đắt.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s3.mp3",
+          "durationSec": 4.86,
+          "ttsHash": "dbd2aca52997"
+        },
+        {
+          "id": "d2407_m5_s4",
+          "jaPlain": "だから、普通の旅行には行けませんが、最近いいやり方を見つけました。",
+          "jaRuby": "だから、{普通|ふつう}の{旅行|りょこう}には{行|い}けませんが、{最近|さいきん}いいやり{方|かた}を{見|み}つけました。",
+          "vi": "Vì thế tôi không thể đi những chuyến du lịch thông thường, nhưng gần đây tôi đã tìm ra một cách hay.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s4.mp3",
+          "durationSec": 5.64,
+          "ttsHash": "f8df9ae36c60"
+        },
+        {
+          "id": "d2407_m5_s5",
+          "jaPlain": "私だけの小さな「バス旅行」です。",
+          "jaRuby": "{私|わたし}だけの{小|ちい}さな「バス{旅行|りょこう}」です。",
+          "vi": "Đó là chuyến 'du lịch bằng xe buýt' nho nhỏ của riêng tôi.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s5.mp3",
+          "durationSec": 3.64,
+          "ttsHash": "f8bc07fa15fe"
+        },
+        {
+          "id": "d2407_m5_s6",
+          "jaPlain": "私の「バス旅行」は、町を走る普通のバスに乗って、最後のバス停まで行ってみる旅行です。",
+          "jaRuby": "{私|わたし}の「バス{旅行|りょこう}」は、{町|まち}を{走|はし}る{普通|ふつう}のバスに{乗|の}って、{最後|さいご}のバス{停|てい}まで{行|い}ってみる{旅行|りょこう}です。",
+          "vi": "Chuyến 'du lịch xe buýt' của tôi là lên một chiếc xe buýt chạy trong phố bình thường và đi thử tận đến bến cuối cùng.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s6.mp3",
+          "durationSec": 8.21,
+          "ttsHash": "251fd3736ead"
+        },
+        {
+          "id": "d2407_m5_s7",
+          "jaPlain": "東京の町の中を走る普通のバスは、最後まで乗っても210円です。",
+          "jaRuby": "{東京|とうきょう}の{町|まち}の{中|なか}を{走|はし}る{普通|ふつう}のバスは、{最後|さいご}まで{乗|の}っても210{円|えん}です。",
+          "vi": "Xe buýt thường chạy trong phố Tokyo dù ngồi đến tận bến cuối cũng chỉ tốn 210 yên.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s7.mp3",
+          "durationSec": 5.77,
+          "ttsHash": "98b583a57f46"
+        },
+        {
+          "id": "d2407_m5_s8",
+          "jaPlain": "片道は長くても1時間ぐらいです。",
+          "jaRuby": "{片道|かたみち}は{長|なが}くても1{時間|じかん}ぐらいです。",
+          "vi": "Một chiều dài nhất cũng chỉ khoảng 1 tiếng thôi.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s8.mp3",
+          "durationSec": 3.02,
+          "ttsHash": "e7df6d6f8375"
+        },
+        {
+          "id": "d2407_m5_s9",
+          "highlight": true,
+          "jaPlain": "私はいつも、窓から外の景色を見たり、乗っている人の会話を聞いたりしています。",
+          "jaRuby": "{私|わたし}はいつも、{窓|まど}から{外|そと}の{景色|けしき}を{見|み}たり、{乗|の}っている{人|ひと}の{会話|かいわ}を{聞|き}いたりしています。",
+          "vi": "Tôi lúc nào cũng ngắm phong cảnh bên ngoài qua cửa sổ, rồi nghe câu chuyện của các hành khách trên xe.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s9.mp3",
+          "durationSec": 6.68,
+          "ttsHash": "b38b14fc7685"
+        },
+        {
+          "id": "d2407_m5_s10",
+          "highlight": true,
+          "jaPlain": "最後のバス停に着いたら、近くをゆっくり散歩します。",
+          "jaRuby": "{最後|さいご}のバス{停|てい}に{着|つ}いたら、{近|ちか}くをゆっくり{散歩|さんぽ}します。",
+          "vi": "Khi đến bến xe buýt cuối cùng, tôi đi dạo thong thả xung quanh khu vực đó.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s10.mp3",
+          "durationSec": 4.36,
+          "ttsHash": "bc96495b12ea"
+        },
+        {
+          "id": "d2407_m5_s11",
+          "jaPlain": "そして、またバスに乗って戻ってきます。変な旅行ですが、日本のことがいろいろわかって、楽しいです。",
+          "jaRuby": "そして、またバスに{乗|の}って{戻|もど}ってきます。{変|へん}な{旅行|りょこう}ですが、{日本|にほん}のことがいろいろわかって、{楽|たの}しいです。",
+          "vi": "Sau đó tôi lại lên xe buýt quay về. Dù là một kiểu du lịch kỳ lạ, nhưng tôi hiểu thêm được nhiều điều về Nhật Bản và thấy rất vui.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s11.mp3",
+          "durationSec": 8.52,
+          "ttsHash": "ade902d52e4d"
+        },
+        {
+          "id": "d2407_m5_s12",
+          "jaPlain": "先週の「バス旅行」では、バスの中で寝てしまいました。",
+          "jaRuby": "{先週|せんしゅう}の「バス{旅行|りょこう}」では、バスの{中|なか}で{寝|ね}てしまいました。",
+          "vi": "Trong chuyến 'du lịch xe buýt' tuần trước, tôi lỡ ngủ quên mất trên xe.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s12.mp3",
+          "durationSec": 5.14,
+          "ttsHash": "3c286acec14a"
+        },
+        {
+          "id": "d2407_m5_s13",
+          "jaPlain": "最後のバス停に着いたとき、運転手が起こしてくれたので、急いでバスを降りました。",
+          "jaRuby": "{最後|さいご}のバス{停|てい}に{着|つ}いたとき、{運転手|うんてんしゅ}が{起|お}こしてくれたので、{急|いそ}いでバスを{降|お}りました。",
+          "vi": "Khi đến bến cuối, bác tài xế đánh thức tôi dậy nên tôi vội vàng bước xuống xe.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s13.mp3",
+          "durationSec": 6.92,
+          "ttsHash": "82eeb0a0ba86"
+        },
+        {
+          "id": "d2407_m5_s14",
+          "jaPlain": "降りるとき、運転手が心配して「大丈夫ですか。これからどこへ行くんですか。」と聞いてくれました。",
+          "jaRuby": "{降|お}りるとき、{運転手|うんてんしゅ}が{心配|しんぱい}して「{大丈夫|だいじょうぶ}ですか。これからどこへ{行|い}くんですか。」と{聞|き}いてくれました。",
+          "vi": "Lúc xuống xe, bác tài lo lắng hỏi tôi: 'Cô có sao không? Giờ cô định đi đâu thế?'",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s14.mp3",
+          "durationSec": 8.53,
+          "ttsHash": "cf6bd4cde99b"
+        },
+        {
+          "id": "d2407_m5_s15",
+          "highlight": true,
+          "jaPlain": "特に行く場所を考えていない私は、質問にうまく答えられませんでした。②困ってしまって、自分でちょっと笑ってしまいました。",
+          "jaRuby": "{特|とく}に{行|い}く{場所|ばしょ}を{考|かんが}えていない{私|わたし}は、{質問|しつもん}にうまく{答|こた}えられませんでした。②{困|こま}ってしまって、{自分|じぶん}でちょっと{笑|わら}ってしまいました。",
+          "vi": "Tôi vốn chẳng nghĩ trước điểm đến nào cụ thể nên không thể trả lời khéo câu hỏi đó được. ② Lúng túng quá, tự tôi cũng bật cười một chút.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m5_s15.mp3",
+          "durationSec": 9.71,
+          "ttsHash": "ec853a948edd",
+          "ttsText": "特に行く場所を考えていない私は、質問にうまく答えられませんでした。困ってしまって、自分でちょっと笑ってしまいました。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q25",
+          "number": 25,
+          "questionJa": "どうして①なかなか{行|い}けませんか。",
+          "questionVi": "Tại sao tác giả lại ① 'mãi không đi (du lịch) được'?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{大学|だいがく}の{勉強|べんきょう}が{忙|いそが}しくて{時間|じかん}がないから。",
+              "vi": "Vì việc học đại học bận rộn không có thời gian."
+            },
+            {
+              "label": "2",
+              "ja": "{日本|にほん}の{電車|でんしゃ}や{飛行機|ひこうき}があまり{便利|べんり}ではないから。",
+              "vi": "Vì tàu điện và máy bay của Nhật không tiện lợi lắm."
+            },
+            {
+              "label": "3",
+              "ja": "{日本|にほん}の{電車|でんしゃ}や{飛行機|ひこうき}は{乗|の}り{方|かた}が{難|むずか}しいから。",
+              "vi": "Vì cách đi tàu điện và máy bay ở Nhật khó."
+            },
+            {
+              "label": "4",
+              "ja": "{日本|にほん}の{電車|でんしゃ}や{飛行機|ひこうき}は{料金|りょうきん}が{高|たか}いから。",
+              "vi": "Vì giá vé tàu điện và máy bay ở Nhật đắt."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu liền ngay sau gạch chân ① giải thích trực tiếp bằng 「〜のです」: '日本の電車や飛行機は便利ですが、料金が高いのです' (tuy tiện nhưng giá vé đắt) → khớp 100% với Đáp án 4!"
+        },
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "「{私|わたし}」は、いつもどんな「バス{旅行|りょこう}」をしていますか。",
+          "questionVi": "“Tôi” thường thực hiện chuyến 'du lịch xe buýt' như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "バスに{乗|の}っている{人|ひと}たちと{会話|かいわ}を{楽|たの}しむ{旅行|りょこう}。",
+              "vi": "Chuyến đi trò chuyện vui vẻ cùng những hành khách trên xe buýt."
+            },
+            {
+              "label": "2",
+              "ja": "バスに{乗|の}って、{降|お}りたくなった{所|ところ}で{降|お}りて、{散歩|さんぽ}を{楽|たの}しむ{旅行|りょこう}。",
+              "vi": "Lên xe buýt, muốn xuống chỗ nào thì xuống rồi đi dạo."
+            },
+            {
+              "label": "3",
+              "ja": "バスに{乗|の}っている{時間|じかん}や、{最後|さいご}のバス{停|てい}の{近|ちか}くの{散歩|さんぽ}を{楽|たの}しむ{旅行|りょこう}。",
+              "vi": "Chuyến đi tận hưởng khoảng thời gian ngồi trên xe buýt và đi dạo gần bến xe buýt cuối cùng."
+            },
+            {
+              "label": "4",
+              "ja": "{行|い}きたい{場所|ばしょ}を{調|しら}べてバスで{行|い}って、バスを{降|お}りて{散歩|さんぽ}を{楽|たの}しむ{旅行|りょこう}。",
+              "vi": "Tra cứu trước nơi muốn đến rồi đi xe buýt tới đó dạo chơi."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Soi từng bẫy cực tinh vi: Đáp án 1 sai vì tác giả chỉ 'NGHE' (聞く) cuộc trò chuyện của khách chứ không trò chuyện cùng họ. Đáp án 2 sai vì tác giả luôn đi đến tận BẾN CUỐI (最後のバス停まで). Đáp án 4 sai vì tác giả không lên kế hoạch nơi muốn đến trước. Đáp án 3 tóm gọn chuẩn xác cả 2 hoạt động: tận hưởng lúc ngồi trên xe + dạo quanh bến cuối!"
+        },
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "②{困|こま}ってしまってとありますが、どうして「{私|わたし}」は{困|こま}りましたか。",
+          "questionVi": "Trong bài viết ② 'đã lúng túng/khó xử', tại sao “tôi” lại lúng túng?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{寝|ね}てしまって、{最後|さいご}のバス{停|てい}まで{来|き}てしまったから。",
+              "vi": "Vì lỡ ngủ quên nên bị đi quá đến tận bến xe buýt cuối cùng."
+            },
+            {
+              "label": "2",
+              "ja": "{行|い}く{場所|ばしょ}を{決|き}めない{旅行|りょこう}をしているので、{質問|しつもん}に{答|こた}えられなかったから。",
+              "vi": "Vì đang đi kiểu du lịch không định trước điểm đến nên không trả lời được câu hỏi."
+            },
+            {
+              "label": "3",
+              "ja": "{運転手|うんてんしゅ}の{質問|しつもん}の{意味|いみ}が{分|わ}からなくて、{答|こた}えられなかったから。",
+              "vi": "Vì không hiểu nghĩa câu hỏi của bác tài xế nên không trả lời được."
+            },
+            {
+              "label": "4",
+              "ja": "{行|い}きたい{場所|ばしょ}の{名前|なまえ}が{思|おも}い{出|だ}せなくて、{質問|しつもん}に{答|こた}えられなかったから。",
+              "vi": "Vì không nhớ ra tên nơi muốn đến nên không trả lời được câu hỏi."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu ngay trước ② viết rõ: '特に行く場所を考えていない私は、質問にうまく答えられませんでした' (Tôi vốn không nghĩ trước nơi nào để đi nên không thể trả lời khéo câu hỏi 'Giờ cô đi đâu?' của bác tài) → Đáp án 2 chuẩn xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "なかなか〜ない",
+          "reading": "なかなか〜ない",
+          "meaningVi": "mãi mà không..."
+        },
+        {
+          "word": "料金",
+          "reading": "りょうきん",
+          "meaningVi": "giá vé, chi phí"
+        },
+        {
+          "word": "片道",
+          "reading": "かたみち",
+          "meaningVi": "một chiều (đi lại)"
+        },
+        {
+          "word": "景色",
+          "reading": "けしき",
+          "meaningVi": "phong cảnh"
+        },
+        {
+          "word": "運転手",
+          "reading": "うんてんしゅ",
+          "meaningVi": "tài xế, người lái xe"
+        },
+        {
+          "word": "戻ってくる",
+          "reading": "もどってくる",
+          "meaningVi": "quay trở về"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2407_m5_1",
+          "pattern": "V(ても) / Adj-くても",
+          "titleVi": "Dù có... đi nữa thì vẫn...",
+          "explanationVi": "最後まで乗っても210円 (dù đi tới tận bến cuối cũng chỉ 210 yên), 片道は長くても1時間ぐらい (một chiều có dài nhất cũng chỉ khoảng 1 tiếng).",
+          "exampleRuby": "{最後|さいご}まで{乗|の}っても210{円|えん}です。"
+        },
+        {
+          "id": "g2407_m5_2",
+          "pattern": "V(て)しまう",
+          "titleVi": "Lỡ làm gì (hối tiếc / ngoài ý muốn)",
+          "explanationVi": "Đoạn cuối dùng liên tiếp 3 lần để tạo cảm giác hài hước, tự nhiên: 寝てしまいました (lỡ ngủ quên), 困ってしまって (đâm ra lúng túng), 笑ってしまいました (lỡ bật cười).",
+          "exampleRuby": "{困|こま}ってしまって、{自分|じぶん}でちょっと{笑|わら}ってしまいました。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q28–29",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 28 & 29",
+      "docStyle": "info_table",
+      "titleJa": "ピザ{教室|きょうしつ}のお{知|し}らせ（レストラン「アラセ」）",
+      "titleVi": "Thông báo Lớp học làm Pizza — Nhà hàng Arase",
+      "footerMeta": [
+        "レストラン「アラセ」 ／ {花山市|はなやまし}{南町|みなみまち} 1-6",
+        "{電話|でんわ}：051-818-9723 ／ ホームページ：https://pizza-arose.jp"
+      ],
+      "tables": [
+        {
+          "captionJa": "＜{料金|りょうきん}＞（20cmのピザ・{一人|ひとり}1{枚|まい}）",
+          "columns": [
+            "{対象|たいしょう}",
+            "{参加|さんか}{料金|りょうきん}",
+            "{備考|びこう}・エプロン"
+          ],
+          "rows": [
+            {
+              "id": "r_adult",
+              "cells": [
+                "{大人|おとな}",
+                "1,500{円|えん}",
+                "エプロン{持参|じさん}：0{円|えん} ／ {借|か}りる：＋200{円|えん}"
+              ],
+              "tags": [
+                "adult",
+                "q28"
+              ]
+            },
+            {
+              "id": "r_student",
+              "cells": [
+                "{中学生|ちゅうがくせい}・{高校生|こうこうせい}",
+                "1,200{円|えん}",
+                "エプロン{持参|じさん}：0{円|えん} ／ {借|か}りる：＋200{円|えん}"
+              ],
+              "tags": [
+                "teen"
+              ]
+            },
+            {
+              "id": "r_kid",
+              "cells": [
+                "{小学生|しょうがくせい}{以下|いか}",
+                "1,000{円|えん}",
+                "{大人|おとな}と{一緒|いっしょ}に{参加|さんか} ／ エプロン{貸出|かしだし}＋200{円|えん}"
+              ],
+              "tags": [
+                "kid",
+                "q28"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_adult",
+              "labelJa": "{大人|おとな}",
+              "labelVi": "Người lớn",
+              "tag": "adult"
+            },
+            {
+              "id": "f_teen",
+              "labelJa": "{中|ちゅう}・{高校生|こうこうせい}",
+              "labelVi": "Cấp 2–3",
+              "tag": "teen"
+            },
+            {
+              "id": "f_kid",
+              "labelJa": "{小学生|しょうがくせい}{以下|いか}",
+              "labelVi": "Tiểu học trở xuống",
+              "tag": "kid"
+            },
+            {
+              "id": "f_q28",
+              "labelJa": "{問|とい}28（ジェイさん＋{娘|むすめ}）",
+              "labelVi": "Nhóm Câu 28",
+              "tag": "q28"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p28",
+              "label": "🎯 Soi bảng giá Câu 28 (Jay + con gái tiểu học)",
+              "tags": [
+                "q28"
+              ]
+            }
+          ],
+          "footnoteJa": "※エプロンが{必要|ひつよう}です。{店|みせ}のエプロンを{借|か}りることもできます（{一人|ひとり}200{円|えん}）。",
+          "footnoteVi": "※ Bắt buộc mang tạp dề. Có thể thuê tạp dề của nhà hàng với phí 200 yên/người."
+        },
+        {
+          "captionJa": "＜サービス（{特典|とくてん}）＞",
+          "columns": [
+            "{利用|りよう}{方法|ほうほう}",
+            "サービス{内容|ないよう}",
+            "{条件|じょうけん}"
+          ],
+          "rows": [
+            {
+              "id": "s_eat_base",
+              "cells": [
+                "{店|みせ}で{食|た}べるお{客様|きゃくさま}",
+                "{飲|の}み{物|もの}とサラダ",
+                "{全員|ぜんいん}（{人数|にんずう}にかかわらず）"
+              ],
+              "tags": [
+                "dinein",
+                "u5",
+                "o5"
+              ]
+            },
+            {
+              "id": "s_eat_ice",
+              "cells": [
+                "{店|みせ}で{食|た}べるお{客様|きゃくさま}",
+                "アイスクリーム",
+                "5{人|にん}{以上|いじょう}のお{客様|きゃくさま}のみ"
+              ],
+              "tags": [
+                "dinein",
+                "o5"
+              ]
+            },
+            {
+              "id": "s_takeout",
+              "cells": [
+                "{持|も}って{帰|かえ}るお{客様|きゃくさま}",
+                "500{円|えん}チケット",
+                "{今度|こんど}、お{店|みせ}に{来|き}たときに{使|つか}える"
+              ],
+              "tags": [
+                "takeout"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_dinein",
+              "labelJa": "{店|みせ}で{食|た}べる",
+              "labelVi": "Ăn tại quán",
+              "tag": "dinein"
+            },
+            {
+              "id": "f_takeout",
+              "labelJa": "{持|も}って{帰|かえ}る",
+              "labelVi": "Mang về",
+              "tag": "takeout"
+            },
+            {
+              "id": "f_u5",
+              "labelJa": "4{人|にん}{以下|いか}",
+              "labelVi": "Dưới 5 người",
+              "tag": "u5"
+            },
+            {
+              "id": "f_o5",
+              "labelJa": "5{人|にん}{以上|いじょう}",
+              "labelVi": "Từ 5 người trở lên",
+              "tag": "o5"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p29",
+              "label": "🎯 Lọc ưu đãi Câu 29 (Nam · nhóm 3 người ăn tại quán)",
+              "tags": [
+                "dinein",
+                "u5"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Thử chọn hình thức ăn & số người tham gia để xem nhà hàng Arase tặng kèm gì nhé!",
+        "options": [
+          {
+            "id": "eat_under5",
+            "label": "🍕 Ăn tại quán · Dưới 5 người (như Câu 29)",
+            "badge": "Đồ uống + Salad",
+            "accent": "ok",
+            "summaryJa": "{店|みせ}で{食|た}べる（4{人|にん}{以下|いか}） → {飲|の}み{物|もの}とサラダのみ（アイスクリームは5{人|にん}{以上|いじょう}！）",
+            "summaryVi": "Nhóm 3 người ăn tại quán → Chỉ được tặng Đồ uống & Salad (chưa đủ 5 người nên KHÔNG có kem!)."
+          },
+          {
+            "id": "eat_5plus",
+            "label": "🍕🍨 Ăn tại quán · Từ 5 người trở lên",
+            "badge": "Đồ uống + Salad + Kem",
+            "accent": "sunny",
+            "summaryJa": "{店|みせ}で{食|た}べる（5{人|にん}{以上|いじょう}） → {飲|の}み{物|もの}とサラダ＋アイスクリーム",
+            "summaryVi": "Đủ từ 5 người trở lên ăn tại quán → Được tặng thêm cả kem (アイスクリーム)."
+          },
+          {
+            "id": "takeaway",
+            "label": "🥡 Mang pizza về nhà (持って帰る)",
+            "badge": "Phiếu 500 yên",
+            "accent": "warn",
+            "summaryJa": "{持|も}って{帰|かえ}る → 500{円|えん}チケット（{今度|こんど}、お{店|みせ}に{来|き}たときに{使|つか}う）",
+            "summaryVi": "Mang về thì không ăn tại quán nên nhận Phiếu 500 yên dùng cho lần ghé quán tiếp theo."
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "id": "d2407_m6_s1",
+          "jaPlain": "レストラン「アラセ」では、店が休みの日に、ピザ教室を開いています。",
+          "jaRuby": "レストラン「アラセ」では、{店|みせ}が{休|やす}みの{日|ひ}に、ピザ{教室|きょうしつ}を{開|ひら}いています。",
+          "vi": "Tại nhà hàng 'Arase', chúng tôi tổ chức lớp học làm pizza vào những ngày quán nghỉ.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s1.mp3",
+          "durationSec": 6.78,
+          "ttsHash": "502bc46d4f0c"
+        },
+        {
+          "id": "d2407_m6_s2",
+          "jaPlain": "おいしいピザを一緒に作りませんか。作ったピザは、お店で食べることも、持って帰ることもできます。",
+          "jaRuby": "おいしいピザを{一緒|いっしょ}に{作|つく}りませんか。{作|つく}ったピザは、お{店|みせ}で{食|た}べることも、{持|も}って{帰|かえ}ることもできます。",
+          "vi": "Bạn có muốn cùng nhau làm món pizza thơm ngon không? Pizza làm xong có thể ăn ngay tại quán hoặc mang về.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s2.mp3",
+          "durationSec": 7.3,
+          "ttsHash": "61588be65ec6"
+        },
+        {
+          "id": "d2407_m6_s3",
+          "sectionTagJa": "＜{作|つく}るピザ＞",
+          "jaPlain": "20cmのピザ（一人1枚作ります。）",
+          "jaRuby": "20cmのピザ（{一人|ひとり}1{枚|まい}{作|つく}ります。）",
+          "vi": "Pizza cỡ 20cm (mỗi người làm 1 chiếc).",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s3.mp3",
+          "durationSec": 3.67,
+          "ttsHash": "97ac2948f296"
+        },
+        {
+          "id": "d2407_m6_s4",
+          "sectionTagJa": "＜{料金|りょうきん}・{注意|ちゅうい}＞",
+          "highlight": true,
+          "jaPlain": "小学生以下のお子様は、大人の方と一緒に来てください。",
+          "jaRuby": "{小学生|しょうがくせい}{以下|いか}のお{子様|こさま}は、{大人|おとな}の{方|かた}と{一緒|いっしょ}に{来|き}てください。",
+          "vi": "Các em nhỏ từ cấp tiểu học trở xuống vui lòng đi cùng người lớn.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s4.mp3",
+          "durationSec": 4.29,
+          "ttsHash": "60742d59e21c"
+        },
+        {
+          "id": "d2407_m6_s5",
+          "highlight": true,
+          "jaPlain": "エプロンが必要です。店のエプロンを借りることもできます（一人200円）。",
+          "jaRuby": "エプロンが{必要|ひつよう}です。{店|みせ}のエプロンを{借|か}りることもできます（{一人|ひとり}200{円|えん}）。",
+          "vi": "Cần có tạp dề. Quý khách cũng có thể thuê tạp dề của quán (200 yên/người).",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s5.mp3",
+          "durationSec": 5.88,
+          "ttsHash": "73985a112c79"
+        },
+        {
+          "id": "d2407_m6_s6",
+          "sectionTagJa": "＜{教室|きょうしつ}の{日|ひ}と{予約|よやく}＞",
+          "jaPlain": "ピザ教室は、1か月に1回、午後3時から5時までです。",
+          "jaRuby": "ピザ{教室|きょうしつ}は、1か{月|げつ}に1{回|かい}、{午後|ごご}3{時|じ}から5{時|じ}までです。",
+          "vi": "Lớp làm pizza tổ chức mỗi tháng 1 lần, từ 3 giờ đến 5 giờ chiều.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s6.mp3",
+          "durationSec": 5.04,
+          "ttsHash": "7f3f701e43e1"
+        },
+        {
+          "id": "d2407_m6_s7",
+          "jaPlain": "ピザ教室の日は、ホームページで見てください。",
+          "jaRuby": "ピザ{教室|きょうしつ}の{日|ひ}は、ホームページで{見|み}てください。",
+          "vi": "Ngày tổ chức lớp làm pizza vui lòng xem trên trang web.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s7.mp3",
+          "durationSec": 3.26,
+          "ttsHash": "e0c3e93fa8bd"
+        },
+        {
+          "id": "d2407_m6_s8",
+          "jaPlain": "予約は、1週間前までに電話でお願いします。",
+          "jaRuby": "{予約|よやく}は、1{週間|しゅうかん}{前|まえ}までに{電話|でんわ}でお{願|ねが}いします。",
+          "vi": "Vui lòng gọi điện đặt chỗ chậm nhất 1 tuần trước buổi học.",
+          "audioUrl": "/stories/jlpt-n4-2024-07-dokkai/audio/d2407_m6_s8.mp3",
+          "durationSec": 3.84,
+          "ttsHash": "ed2af7c7227b"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "ジェイさんは、{小学生|しょうがくせい}の{娘|むすめ}と{二人|ふたり}でピザを{作|つく}りに{行|い}きたいです。ジェイさんのエプロンは{持|も}っていきますが、{娘|むすめ}のものは{借|か}りるつもりです。ジェイさんたちが、ピザ{教室|きょうしつ}に{払|はら}う{料金|りょうきん}はどうなりますか。",
+          "questionVi": "Anh Jay muốn đi làm pizza cùng cô con gái học tiểu học. Anh Jay tự mang tạp dề của mình đi nhưng định thuê tạp dề cho con gái. Học phí hai bố con phải trả cho lớp pizza là bao nhiêu?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "ジェイさん 1,000{円|えん}だけ、{娘|むすめ} 1,000{円|えん}と200{円|えん}",
+              "vi": "Jay chỉ 1,000 yên; con gái 1,000 yên và 200 yên"
+            },
+            {
+              "label": "2",
+              "ja": "ジェイさん 1,500{円|えん}だけ、{娘|むすめ} 1,000{円|えん}だけ",
+              "vi": "Jay chỉ 1,500 yên; con gái chỉ 1,000 yên"
+            },
+            {
+              "label": "3",
+              "ja": "ジェイさん 1,500{円|えん}だけ、{娘|むすめ} 1,000{円|えん}と200{円|えん}",
+              "vi": "Jay chỉ 1,500 yên; con gái 1,000 yên và 200 yên"
+            },
+            {
+              "label": "4",
+              "ja": "ジェイさん 1,500{円|えん}と200{円|えん}、{娘|むすめ} 1,000{円|えん}と200{円|えん}",
+              "vi": "Jay 1,500 yên và 200 yên; con gái 1,000 yên và 200 yên"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tra bảng ＜料金＞: ① Anh Jay (người lớn = 大人) = 1,500 yên, tự mang tạp dề nên không mất 200 yên → '1,500円だけ'. ② Con gái học tiểu học (小学生以下) = 1,000 yên + thuê tạp dề 200 yên → '1,000円と200円'. Khớp hoàn toàn với Đáp án 3!"
+        },
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "ナムさんは、{大学|だいがく}の{友達|ともだち}と3{人|にん}で、ピザ{教室|きょうしつ}の{予約|よやく}をしました。ナムさんたちはピザ{教室|きょうしつ}のあと、{作|つく}ったピザを{食|た}べて{帰|かえ}ろうと{思|おも}っています。ピザを{食|た}べるときに、{何|なに}をサービスしてもらえますか。",
+          "questionVi": "Bạn Nam cùng nhóm bạn đại học (tổng 3 người) đã đặt chỗ lớp làm pizza. Sau buổi học, nhóm Nam định ăn luôn pizza vừa làm tại quán rồi mới về. Khi ăn pizza, nhóm sẽ được tặng kèm dịch vụ gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{飲|の}み{物|もの}とサラダ",
+              "vi": "Đồ uống và salad"
+            },
+            {
+              "label": "2",
+              "ja": "{飲|の}み{物|もの}とサラダとアイスクリーム",
+              "vi": "Đồ uống, salad và kem"
+            },
+            {
+              "label": "3",
+              "ja": "アイスクリーム",
+              "vi": "Kem"
+            },
+            {
+              "label": "4",
+              "ja": "500{円|えん}チケット",
+              "vi": "Phiếu giảm giá 500 yên"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tra bảng ＜サービス＞: ① Nhóm ăn ngay tại quán ('食べて帰ろうと思っています' → cột 店で食べるお客様, loại ngay 500円チケット dành cho mang về). ② Tổng số người là 3 người ('友達と3人で', chưa đủ mốc '5人以上のお客様' để được tặng thêm アイスクリーム) → Chỉ nhận được Đồ uống và Salad (飲み物とサラダ) = Đáp án 1!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "小学生以下",
+          "reading": "しょうがくせいいか",
+          "meaningVi": "học sinh tiểu học trở xuống"
+        },
+        {
+          "word": "エプロン",
+          "reading": "えぷろん",
+          "meaningVi": "tạp dề"
+        },
+        {
+          "word": "サービス",
+          "reading": "さーびす",
+          "meaningVi": "đồ tặng kèm miễn phí (tại quán Nhật)"
+        },
+        {
+          "word": "チケット",
+          "reading": "ちけっと",
+          "meaningVi": "vé, phiếu giảm giá"
+        },
+        {
+          "word": "〜以上",
+          "reading": "〜いじょう",
+          "meaningVi": "từ ... trở lên"
+        },
+        {
+          "word": "開く",
+          "reading": "ひらく",
+          "meaningVi": "mở lớp, tổ chức"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2407_m6_1",
+          "pattern": "V(る)ことも、V(る)こともできます",
+          "titleVi": "Có thể làm A, mà cũng có thể làm B",
+          "explanationVi": "Nêu hai phương án đều khả thi cho khách hàng lựa chọn (ăn tại quán hoặc mang về).",
+          "exampleRuby": "お{店|みせ}で{食|た}べることも、{持|も}って{帰|かえ}ることもできます。"
+        },
+        {
+          "id": "g2407_m6_2",
+          "pattern": "V(て)帰る / V(よう)と思う",
+          "titleVi": "Làm xong rồi về / Dự định làm gì",
+          "explanationVi": "食べて帰ろうと思っています = Đang dự định ăn (ngay tại quán) rồi mới về → chi tiết quyết định giúp chọn cột '店で食べるお客様'!",
+          "exampleRuby": "{作|つく}ったピザを{食|た}べて{帰|かえ}ろうと{思|おも}っています。"
+        }
+      ]
+    }
+  ]
+}

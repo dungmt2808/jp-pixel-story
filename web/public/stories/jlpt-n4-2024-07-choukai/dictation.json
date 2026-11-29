@@ -1,0 +1,883 @@
+{
+  "id": "jlpt-n4-2024-07-choukai",
+  "titleJa": "JLPT N4 聴解 (2024年7月) · Daily Dictation",
+  "titleVi": "Nghe chép chính tả giọng JLPT thật (07/2024 · 問題3 & 問題4)",
+  "level": "JLPT N4",
+  "items": [
+    {
+      "id": "m3_q1_p",
+      "speakerLabel": "M3 Câu 1 · Câu hỏi gốc",
+      "jaPlain": "スープを作っています。友達に味をチェックしてもらいます。何と言いますか。",
+      "jaKana": "スープをつくっています。ともだちにあじをチェックしてもらいます。なんといいますか。",
+      "jaRuby": [
+        {
+          "t": "スープを"
+        },
+        {
+          "t": "作",
+          "r": "つく"
+        },
+        {
+          "t": "っています。"
+        },
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "味",
+          "r": "あじ"
+        },
+        {
+          "t": "をチェックしてもらいます。"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn đang nấu súp và muốn nhờ bạn nếm thử vị. Bạn sẽ nói gì?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q1_p.mp3",
+      "durationSec": 8.1
+    },
+    {
+      "id": "m3_q1_a",
+      "speakerLabel": "M3 Câu 1 · Đáp án đúng (1)",
+      "jaPlain": "ちょっと飲んでみて？",
+      "jaKana": "ちょっとのんでみて？",
+      "jaRuby": [
+        {
+          "t": "ちょっと"
+        },
+        {
+          "t": "飲",
+          "r": "の"
+        },
+        {
+          "t": "んでみて？"
+        }
+      ],
+      "vi": "Cậu uống thử một chút xem sao?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q1_a.mp3",
+      "durationSec": 1.65
+    },
+    {
+      "id": "m3_q2_p",
+      "speakerLabel": "M3 Câu 2 · Câu hỏi gốc",
+      "jaPlain": "用事があるので、先に帰ります。友達に何と言いますか。",
+      "jaKana": "ようじがあるので、さきにかえります。ともだちになんといいますか。",
+      "jaRuby": [
+        {
+          "t": "用事",
+          "r": "ようじ"
+        },
+        {
+          "t": "があるので、"
+        },
+        {
+          "t": "先",
+          "r": "さき"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "帰",
+          "r": "かえ"
+        },
+        {
+          "t": "ります。"
+        },
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Vì có việc bận nên bạn phải về trước. Bạn sẽ nói gì với các bạn đang ngồi cùng bàn?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q2_p.mp3",
+      "durationSec": 7.24
+    },
+    {
+      "id": "m3_q2_a",
+      "speakerLabel": "M3 Câu 2 · Đáp án đúng (3)",
+      "jaPlain": "そろそろ、出ないといけないんです。",
+      "jaKana": "そろそろ、でないといけないんです。",
+      "jaRuby": [
+        {
+          "t": "そろそろ、"
+        },
+        {
+          "t": "出",
+          "r": "で"
+        },
+        {
+          "t": "ないといけないんです。"
+        }
+      ],
+      "vi": "Chắc sắp đến lúc mình phải rời đi rồi.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q2_a.mp3",
+      "durationSec": 2.93
+    },
+    {
+      "id": "m3_q3_p",
+      "speakerLabel": "M3 Câu 3 · Câu hỏi gốc",
+      "jaPlain": "席に座りたいです。何と言いますか。",
+      "jaKana": "せきにすわりたいです。なんといいますか。",
+      "jaRuby": [
+        {
+          "t": "席",
+          "r": "せき"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "座",
+          "r": "すわ"
+        },
+        {
+          "t": "りたいです。"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn muốn ngồi vào chiếc ghế trống bên cạnh một người. Bạn sẽ hỏi lịch sự thế nào?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q3_p.mp3",
+      "durationSec": 3.89
+    },
+    {
+      "id": "m3_q3_a",
+      "speakerLabel": "M3 Câu 3 · Đáp án đúng (3)",
+      "jaPlain": "そちらの席は空いていますか。",
+      "jaKana": "そちらのせきはあいていますか。",
+      "jaRuby": [
+        {
+          "t": "そちらの"
+        },
+        {
+          "t": "席",
+          "r": "せき"
+        },
+        {
+          "t": "は"
+        },
+        {
+          "t": "空",
+          "r": "あ"
+        },
+        {
+          "t": "いていますか。"
+        }
+      ],
+      "vi": "Chỗ ngồi bên đó có đang trống không ạ?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q3_a.mp3",
+      "durationSec": 2.9
+    },
+    {
+      "id": "m3_q4_p",
+      "speakerLabel": "M3 Câu 4 · Câu hỏi gốc",
+      "jaPlain": "友達が暗い教室で本を読んでいます。何と言いますか。",
+      "jaKana": "ともだちがくらいきょうしつでほんをよんでいます。なんといいますか。",
+      "jaRuby": [
+        {
+          "t": "友達",
+          "r": "ともだち"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "暗",
+          "r": "くら"
+        },
+        {
+          "t": "い"
+        },
+        {
+          "t": "教室",
+          "r": "きょうしつ"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "本",
+          "r": "ほん"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "読",
+          "r": "よ"
+        },
+        {
+          "t": "んでいます。"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Bạn thấy bạn mình đang đọc sách trong lớp học tối om, tay bạn đang đặt ngay công tắc đèn. Bạn nói gì?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q4_p.mp3",
+      "durationSec": 6.35
+    },
+    {
+      "id": "m3_q4_a",
+      "speakerLabel": "M3 Câu 4 · Đáp án đúng (2)",
+      "jaPlain": "電気、つけようか？",
+      "jaKana": "でんき、つけようか？",
+      "jaRuby": [
+        {
+          "t": "電気",
+          "r": "でんき"
+        },
+        {
+          "t": "、つけようか？"
+        }
+      ],
+      "vi": "Để mình bật đèn lên nhé?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q4_a.mp3",
+      "durationSec": 1.8
+    },
+    {
+      "id": "m3_q5_p",
+      "speakerLabel": "M3 Câu 5 · Câu hỏi gốc",
+      "jaPlain": "机の上に置いておいたメモがありません。何と言いますか。",
+      "jaKana": "つくえのうえにおいておいたメモがありません。なんといいますか。",
+      "jaRuby": [
+        {
+          "t": "机",
+          "r": "つくえ"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "上",
+          "r": "うえ"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "置",
+          "r": "お"
+        },
+        {
+          "t": "いておいたメモがありません。"
+        },
+        {
+          "t": "何",
+          "r": "なん"
+        },
+        {
+          "t": "と"
+        },
+        {
+          "t": "言",
+          "r": "い"
+        },
+        {
+          "t": "いますか。"
+        }
+      ],
+      "vi": "Tờ giấy ghi chú bạn để sẵn trên bàn làm việc không thấy đâu nữa. Bạn hỏi đồng nghiệp ngồi bàn bên cạnh thế nào?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q5_p.mp3",
+      "durationSec": 5.88
+    },
+    {
+      "id": "m3_q5_a",
+      "speakerLabel": "M3 Câu 5 · Đáp án đúng (1)",
+      "jaPlain": "ここにあったメモを知らない？",
+      "jaKana": "ここにあったメモをしらない？",
+      "jaRuby": [
+        {
+          "t": "ここにあったメモを"
+        },
+        {
+          "t": "知",
+          "r": "し"
+        },
+        {
+          "t": "らない？"
+        }
+      ],
+      "vi": "Cậu có biết tờ ghi chú từng để ở đây đâu không?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m3_q5_a.mp3",
+      "durationSec": 2.35
+    },
+    {
+      "id": "m4_q1_p",
+      "speakerLabel": "M4 Câu 1 · Câu hỏi gốc",
+      "jaPlain": "昼ご飯、食堂で一緒にどうですか。",
+      "jaKana": "ひるごはん、しょくどうでいっしょにどうですか。",
+      "jaRuby": [
+        {
+          "t": "昼",
+          "r": "ひる"
+        },
+        {
+          "t": "ご"
+        },
+        {
+          "t": "飯",
+          "r": "はん"
+        },
+        {
+          "t": "、"
+        },
+        {
+          "t": "食堂",
+          "r": "しょくどう"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "一緒",
+          "r": "いっしょ"
+        },
+        {
+          "t": "にどうですか。"
+        }
+      ],
+      "vi": "Bữa trưa nay cùng đi ăn ở nhà ăn nhé, bạn thấy sao?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q1_p.mp3",
+      "durationSec": 3.47
+    },
+    {
+      "id": "m4_q1_a",
+      "speakerLabel": "M4 Câu 1 · Đáp án đúng (3)",
+      "jaPlain": "ええ、行きましょう。",
+      "jaKana": "ええ、いきましょう。",
+      "jaRuby": [
+        {
+          "t": "ええ、"
+        },
+        {
+          "t": "行",
+          "r": "い"
+        },
+        {
+          "t": "きましょう。"
+        }
+      ],
+      "vi": "Vâng, cùng đi thôi.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q1_a.mp3",
+      "durationSec": 1.88
+    },
+    {
+      "id": "m4_q2_p",
+      "speakerLabel": "M4 Câu 2 · Câu hỏi gốc",
+      "jaPlain": "りんさん、りんさんの字は丁寧で読みやすいね。",
+      "jaKana": "りんさん、りんさんのじはていねいでよみやすいね。",
+      "jaRuby": [
+        {
+          "t": "りんさん、りんさんの"
+        },
+        {
+          "t": "字",
+          "r": "じ"
+        },
+        {
+          "t": "は"
+        },
+        {
+          "t": "丁寧",
+          "r": "ていねい"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "読",
+          "r": "よ"
+        },
+        {
+          "t": "みやすいね。"
+        }
+      ],
+      "vi": "Linh ơi, chữ viết của Linh nắn nót và dễ đọc thật đấy.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q2_p.mp3",
+      "durationSec": 4.23
+    },
+    {
+      "id": "m4_q2_a",
+      "speakerLabel": "M4 Câu 2 · Đáp án đúng (2)",
+      "jaPlain": "そうですか、ありがとうございます。",
+      "jaKana": "そうですか、ありがとうございます。",
+      "jaRuby": [
+        {
+          "t": "そうですか、ありがとうございます。"
+        }
+      ],
+      "vi": "Vậy ạ, cảm ơn bạn nhiều nhé.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q2_a.mp3",
+      "durationSec": 2.77
+    },
+    {
+      "id": "m4_q3_p",
+      "speakerLabel": "M4 Câu 3 · Câu hỏi gốc",
+      "jaPlain": "日本に来たのは初めてですか。",
+      "jaKana": "にほんにきたのははじめてですか。",
+      "jaRuby": [
+        {
+          "t": "日本",
+          "r": "にほん"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "来",
+          "r": "き"
+        },
+        {
+          "t": "たのは"
+        },
+        {
+          "t": "初",
+          "r": "はじ"
+        },
+        {
+          "t": "めてですか。"
+        }
+      ],
+      "vi": "Đây là lần đầu tiên bạn đến Nhật Bản phải không?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q3_p.mp3",
+      "durationSec": 2.66
+    },
+    {
+      "id": "m4_q3_a",
+      "speakerLabel": "M4 Câu 3 · Đáp án đúng (3)",
+      "jaPlain": "いいえ、2回目です。",
+      "jaKana": "いいえ、にかいめです。",
+      "jaRuby": [
+        {
+          "t": "いいえ、2"
+        },
+        {
+          "t": "回目",
+          "r": "かいめ"
+        },
+        {
+          "t": "です。"
+        }
+      ],
+      "vi": "Không, đây là lần thứ 2 rồi ạ.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q3_a.mp3",
+      "durationSec": 1.78
+    },
+    {
+      "id": "m4_q4_p",
+      "speakerLabel": "M4 Câu 4 · Câu hỏi gốc",
+      "jaPlain": "昨日、道で乗っていた自転車が壊れて、歩いて帰ったんだよ。",
+      "jaKana": "きのう、みちでのっていたじてんしゃがこわれて、あるいてかえったんだよ。",
+      "jaRuby": [
+        {
+          "t": "昨日",
+          "r": "きのう"
+        },
+        {
+          "t": "、"
+        },
+        {
+          "t": "道",
+          "r": "みち"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "乗",
+          "r": "の"
+        },
+        {
+          "t": "っていた"
+        },
+        {
+          "t": "自転車",
+          "r": "じてんしゃ"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "壊",
+          "r": "こわ"
+        },
+        {
+          "t": "れて、"
+        },
+        {
+          "t": "歩",
+          "r": "ある"
+        },
+        {
+          "t": "いて"
+        },
+        {
+          "t": "帰",
+          "r": "かえ"
+        },
+        {
+          "t": "ったんだよ。"
+        }
+      ],
+      "vi": "Hôm qua xe đạp đang đi ngoài đường bị hỏng nên mình phải đi bộ về nhà đấy.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q4_p.mp3",
+      "durationSec": 5.12
+    },
+    {
+      "id": "m4_q4_a",
+      "speakerLabel": "M4 Câu 4 · Đáp án đúng (1)",
+      "jaPlain": "大変だったね。",
+      "jaKana": "たいへんだったね。",
+      "jaRuby": [
+        {
+          "t": "大変",
+          "r": "たいへん"
+        },
+        {
+          "t": "だったね。"
+        }
+      ],
+      "vi": "Vất vả cho cậu quá nhỉ!",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q4_a.mp3",
+      "durationSec": 1.52
+    },
+    {
+      "id": "m4_q5_p",
+      "speakerLabel": "M4 Câu 5 · Câu hỏi gốc",
+      "jaPlain": "大学を卒業して何年ですか。",
+      "jaKana": "だいがくをそつぎょうしてなんねんですか。",
+      "jaRuby": [
+        {
+          "t": "大学",
+          "r": "だいがく"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "卒業",
+          "r": "そつぎょう"
+        },
+        {
+          "t": "して"
+        },
+        {
+          "t": "何年",
+          "r": "なんねん"
+        },
+        {
+          "t": "ですか。"
+        }
+      ],
+      "vi": "Bạn tốt nghiệp đại học được bao nhiêu năm rồi?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q5_p.mp3",
+      "durationSec": 2.93
+    },
+    {
+      "id": "m4_q5_a",
+      "speakerLabel": "M4 Câu 5 · Đáp án đúng (3)",
+      "jaPlain": "ちょうど10年です。",
+      "jaKana": "ちょうどじゅうねんです。",
+      "jaRuby": [
+        {
+          "t": "ちょうど10"
+        },
+        {
+          "t": "年",
+          "r": "ねん"
+        },
+        {
+          "t": "です。"
+        }
+      ],
+      "vi": "Tròn đúng 10 năm rồi ạ.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q5_a.mp3",
+      "durationSec": 1.78
+    },
+    {
+      "id": "m4_q6_p",
+      "speakerLabel": "M4 Câu 6 · Câu hỏi gốc",
+      "jaPlain": "私が風邪で休んでいる間、日本語の授業で宿題が出た？",
+      "jaKana": "わたしがかぜでやすんでいるあいだ、にほんごのじゅぎょうでしゅくだいがでた？",
+      "jaRuby": [
+        {
+          "t": "私",
+          "r": "わたし"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "風邪",
+          "r": "かぜ"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "休",
+          "r": "やす"
+        },
+        {
+          "t": "んでいる"
+        },
+        {
+          "t": "間",
+          "r": "あいだ"
+        },
+        {
+          "t": "、"
+        },
+        {
+          "t": "日本語",
+          "r": "にほんご"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "授業",
+          "r": "じゅぎょう"
+        },
+        {
+          "t": "で"
+        },
+        {
+          "t": "宿題",
+          "r": "しゅくだい"
+        },
+        {
+          "t": "が"
+        },
+        {
+          "t": "出",
+          "r": "で"
+        },
+        {
+          "t": "た？"
+        }
+      ],
+      "vi": "Trong lúc mình nghỉ ốm vì cảm cúm, giờ tiếng Nhật thầy có giao bài tập về nhà không?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q6_p.mp3",
+      "durationSec": 5.77
+    },
+    {
+      "id": "m4_q6_a",
+      "speakerLabel": "M4 Câu 6 · Đáp án đúng (2)",
+      "jaPlain": "何もなかったよ。",
+      "jaKana": "なにもなかったよ。",
+      "jaRuby": [
+        {
+          "t": "何",
+          "r": "なに"
+        },
+        {
+          "t": "もなかったよ。"
+        }
+      ],
+      "vi": "Không có bài tập gì cả đâu.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q6_a.mp3",
+      "durationSec": 1.52
+    },
+    {
+      "id": "m4_q7_p",
+      "speakerLabel": "M4 Câu 7 · Câu hỏi gốc",
+      "jaPlain": "部長に午後の会議の資料を渡して来てくれませんか。",
+      "jaKana": "ぶちょうにごごのかいぎのしりょうをわたしてきてくれませんか。",
+      "jaRuby": [
+        {
+          "t": "部長",
+          "r": "ぶちょう"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "午後",
+          "r": "ごご"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "会議",
+          "r": "かいぎ"
+        },
+        {
+          "t": "の"
+        },
+        {
+          "t": "資料",
+          "r": "しりょう"
+        },
+        {
+          "t": "を"
+        },
+        {
+          "t": "渡",
+          "r": "わた"
+        },
+        {
+          "t": "して"
+        },
+        {
+          "t": "来",
+          "r": "き"
+        },
+        {
+          "t": "てくれませんか。"
+        }
+      ],
+      "vi": "Bạn mang tài liệu cuộc họp buổi chiều sang đưa cho trưởng phòng giúp tôi được không?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q7_p.mp3",
+      "durationSec": 4.88
+    },
+    {
+      "id": "m4_q7_a",
+      "speakerLabel": "M4 Câu 7 · Đáp án đúng (1)",
+      "jaPlain": "はい、すぐに届けます。",
+      "jaKana": "はい、すぐにとどけます。",
+      "jaRuby": [
+        {
+          "t": "はい、すぐに"
+        },
+        {
+          "t": "届",
+          "r": "とど"
+        },
+        {
+          "t": "けます。"
+        }
+      ],
+      "vi": "Vâng, tôi sẽ mang sang đưa ngay ạ.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q7_a.mp3",
+      "durationSec": 2.22
+    },
+    {
+      "id": "m4_q8_p",
+      "speakerLabel": "M4 Câu 8 · Câu hỏi gốc",
+      "jaPlain": "今から買い物に行くけど、冷蔵庫にまだ卵ある？",
+      "jaKana": "いまからかいものにいくけど、れいぞうこにまだたまごある？",
+      "jaRuby": [
+        {
+          "t": "今",
+          "r": "いま"
+        },
+        {
+          "t": "から"
+        },
+        {
+          "t": "買",
+          "r": "か"
+        },
+        {
+          "t": "い"
+        },
+        {
+          "t": "物",
+          "r": "もの"
+        },
+        {
+          "t": "に"
+        },
+        {
+          "t": "行",
+          "r": "い"
+        },
+        {
+          "t": "くけど、"
+        },
+        {
+          "t": "冷蔵庫",
+          "r": "れいぞうこ"
+        },
+        {
+          "t": "にまだ"
+        },
+        {
+          "t": "卵",
+          "r": "たまご"
+        },
+        {
+          "t": "ある？"
+        }
+      ],
+      "vi": "Bây giờ anh đi siêu thị này, trong tủ lạnh vẫn còn trứng không?",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q8_p.mp3",
+      "durationSec": 4.81
+    },
+    {
+      "id": "m4_q8_a",
+      "speakerLabel": "M4 Câu 8 · Đáp án đúng (3)",
+      "jaPlain": "ひとつしかないよ。",
+      "jaKana": "ひとつしかないよ。",
+      "jaRuby": [
+        {
+          "t": "ひとつしかないよ。"
+        }
+      ],
+      "vi": "Chỉ còn mỗi một quả thôi.",
+      "audioUrl": "/stories/jlpt-n4-2024-07-choukai/audio/dict/m4_q8_a.mp3",
+      "durationSec": 1.72
+    }
+  ]
+}

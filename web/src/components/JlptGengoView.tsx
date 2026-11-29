@@ -673,7 +673,11 @@ export function JlptGengoView({
                 <span className="px-inline-label">
                   <PixelPuzzleIcon size={14} />
                   <span>
-                    <b>Nháp ghép 4 mảnh câu (tùy chọn):</b> Bấm theo thứ tự 1 → 2 → ★ → 4 để thử câu rồi chọn đáp án ở ô ★.
+                    <b>Nháp ghép 4 mảnh câu (tùy chọn):</b> Bấm theo thứ tự{" "}
+                    {[0, 1, 2, 3]
+                      .map((p) => (p === starIdx ? "★" : String(p + 1)))
+                      .join(" → ")}{" "}
+                    để thử câu rồi chọn đáp án ở ô ★.
                   </span>
                 </span>
                 {scrambleSlots.length > 0 && (
