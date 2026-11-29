@@ -17,6 +17,15 @@ import { resolveStageEngine } from "./engine/stageEngines";
 import { resolveAssetUrl } from "./utils/assetUrl";
 import { parseRuby, rubyToKana } from "./utils/ruby";
 
+/**
+ * Catalog and lesson data (index.json, story.json, exam / dictation JSON): always revalidated with the
+ * server, so a story published a minute ago shows up on the next load instead of after the browser's
+ * cache expires (an unchanged file costs a 304). Images and audio keep the normal cache.
+ */
+function fetchData(url: string): Promise<Response> {
+  return fetch(url, { cache: "no-cache" });
+}
+
 function buildDictationPackFromStory(story: StoryData): DictationPack {
   const items: DictationItem[] = [];
   const seen = new Set<string>();
@@ -133,7 +142,7 @@ export function App() {
   // Load story catalog for the Library screen
   useEffect(() => {
     let cancelled = false;
-    fetch(resolveAssetUrl("stories/index.json"))
+    fetchData(resolveAssetUrl("stories/index.json"))
       .then((res) => {
         if (!res.ok) throw new Error("Không tải được danh sách truyện.");
         return res.json() as Promise<StoryCatalog>;
@@ -184,7 +193,7 @@ export function App() {
       if (mode === "choukai" || (selectedStoryId.endsWith("-choukai") && mode !== "dictation")) {
         setChoukaiExam(null);
         try {
-          const cRes = await fetch(
+          const cRes = await fetchData(
             resolveAssetUrl(`stories/${selectedStoryId}/choukai.json`)
           );
           if (!cRes.ok) {
@@ -206,7 +215,7 @@ export function App() {
       if (mode === "dokkai" || (selectedStoryId.endsWith("-dokkai") && mode !== "dictation")) {
         setDokkaiExam(null);
         try {
-          const dRes = await fetch(
+          const dRes = await fetchData(
             resolveAssetUrl(`stories/${selectedStoryId}/dokkai.json`)
           );
           if (!dRes.ok) {
@@ -228,7 +237,7 @@ export function App() {
       if (mode === "gengo" || selectedStoryId.endsWith("-gengo")) {
         setGengoExam(null);
         try {
-          const gRes = await fetch(
+          const gRes = await fetchData(
             resolveAssetUrl(`stories/${selectedStoryId}/gengo.json`)
           );
           if (!gRes.ok) {
@@ -251,7 +260,7 @@ export function App() {
         setDictationPack(null);
         // 1. Prefer dedicated dictation.json (used by standalone stories & JLPT choukai)
         try {
-          const dRes = await fetch(
+          const dRes = await fetchData(
             resolveAssetUrl(`stories/${selectedStoryId}/dictation.json`)
           );
           if (dRes.ok) {
@@ -270,7 +279,7 @@ export function App() {
         // 2. If it's a JLPT Dokkai pack, auto-build DictationPack from dokkai.json
         if (selectedStoryId.endsWith("-dokkai")) {
           try {
-            const dkRes = await fetch(
+            const dkRes = await fetchData(
               resolveAssetUrl(`stories/${selectedStoryId}/dokkai.json`)
             );
             if (!dkRes.ok) {
@@ -291,7 +300,7 @@ export function App() {
 
         // 3. Otherwise build DictationPack automatically from story.json
         try {
-          const sRes = await fetch(
+          const sRes = await fetchData(
             resolveAssetUrl(`stories/${selectedStoryId}/story.json`)
           );
           if (!sRes.ok) {
@@ -313,7 +322,7 @@ export function App() {
       // Stage or Reading mode: load story.json
       setStory(null);
       try {
-        const res = await fetch(
+        const res = await fetchData(
           resolveAssetUrl(`stories/${selectedStoryId}/story.json`)
         );
         if (!res.ok) throw new Error(`Không tìm thấy story "${selectedStoryId}"`);
