@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "assets": {
+    "bg_fox_hole.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_fox_hole.png",
+            "sha": "fc798481ffd0a2da"
+          },
+          "at": "2026-11-29T15:44:32+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "fox_hole"
+          }
+        }
+      ],
+      "output": {
+        "sha": "d827bc6cdaeeeeb0"
+      }
+    },
+    "bg_village_field.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_village_field.png",
+            "sha": "257f4909c9da21ae"
+          },
+          "at": "2026-11-29T15:44:32+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "village_field"
+          }
+        }
+      ],
+      "output": {
+        "sha": "fa9529f018abf82c"
+      }
+    },
+    "bg_riverside.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_riverside.png",
+            "sha": "514d398945ee27e7"
+          },
+          "at": "2026-11-29T15:44:33+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "riverside"
+          }
+        }
+      ],
+      "output": {
+        "sha": "176c21bfc44f8c9b"
+      }
+    },
+    "bg_funeral_field.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_funeral_field.png",
+            "sha": "dcf103149cd416ee"
+          },
+          "at": "2026-11-29T15:44:34+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "funeral_field"
+          }
+        }
+      ],
+      "output": {
+        "sha": "a5584761b15387a9"
+      }
+    },
+    "bg_village_road.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_village_road.png",
+            "sha": "b9f17368dfdd7e93"
+          },
+          "at": "2026-11-29T15:44:35+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "village_road"
+          }
+        }
+      ],
+      "output": {
+        "sha": "e63cfddfbfec0314"
+      }
+    },
+    "bg_forest.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_forest.png",
+            "sha": "25f7530c8ead28b0"
+          },
+          "at": "2026-11-29T15:44:35+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "forest"
+          }
+        }
+      ],
+      "output": {
+        "sha": "d91a2e8f04cc8ad2"
+      }
+    },
+    "bg_hyoju_house.png": {
+      "steps": [
+        {
+          "op": "process_pixel_background",
+          "params": {
+            "target_width": 320,
+            "target_height": 200,
+            "palette_name": "gongitsune",
+            "dither_strength": 0.0,
+            "grid": "auto"
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_bg_hyoju_house.png",
+            "sha": "995628b63b675e04"
+          },
+          "at": "2026-11-29T15:44:36+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "key": "hyoju_house"
+          }
+        }
+      ],
+      "output": {
+        "sha": "e848381ab16a9704"
+      }
+    }
+  }
+}

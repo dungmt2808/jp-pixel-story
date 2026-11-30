@@ -1,0 +1,153 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 110,
+  "frameHeight": 119,
+  "frameCount": 8,
+  "palette": "gongitsune",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png",
+    "frame_04.png",
+    "frame_05.png",
+    "frame_06.png",
+    "frame_07.png"
+  ],
+  "pivot": {
+    "x": 55,
+    "y": 118
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "net": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "ihai": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "gun": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "fps": 6.0,
+      "loop": true,
+      "stridePx": 62.0
+    },
+    "walk_loop": {
+      "frames": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_b": {
+      "frames": [
+        4
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_c": {
+      "frames": [
+        5
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_d": {
+      "frames": [
+        6
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "kneel": {
+      "frames": [
+        7
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "net": [
+      0
+    ],
+    "ihai": [
+      1
+    ],
+    "gun": [
+      2
+    ],
+    "walk": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "kneel": [
+      7
+    ]
+  },
+  "poseRegions": {
+    "walk": {
+      "4": [
+        32,
+        12,
+        82,
+        119
+      ],
+      "5": [
+        32,
+        13,
+        90,
+        119
+      ],
+      "6": [
+        32,
+        12,
+        90,
+        119
+      ]
+    }
+  },
+  "scale": 0.102564,
+  "registration": "poses",
+  "facing": "right",
+  "headScale": {
+    "net": 0.999,
+    "ihai": 0.995,
+    "gun": 1.0,
+    "walk": 0.979,
+    "kneel": 0.989
+  }
+}

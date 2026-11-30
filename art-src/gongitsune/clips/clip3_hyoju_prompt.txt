@@ -1,0 +1,12 @@
+Animate this EXACT flat picture-book image of a poor young Japanese farmer in his twenties (messy black hair in a small topknot, indigo short kimono with rope ties on the sleeves, dark brown sash, dark grey knee-length trousers, straw sandals), three-quarter view facing RIGHT.
+Preserve every identity, silhouette, proportion, colour, the thick even dark brown outline and the flat colours; keep the flat 2D picture-book style, no realistic shading, no 3D redesign.
+LOCKED camera: fixed framing and fixed scale for the whole clip; no zoom, push-in, pull-out, pan, tilt, shake or cut.
+Everything behind the character stays a perfectly uniform pure green (#00FF00) for the whole clip: no floor, no contact shadow, no horizon, no gradient, no scenery, no text.
+Body only: no particles, no speed lines, no dust, no sweat drops, no tears, no motion lines, no new objects, no extra limbs, no captions.
+He keeps facing right; his feet, then his knees, stay on the same invisible ground line at y=640; he stays inside the picture.
+Timeline for this 8-second take:
+0-1 s: he stands still exactly as in the image.
+1-4 s: he walks slowly to the right, four calm natural steps, arms swinging a little, a quiet tired face.
+4-5 s: he stops, standing, and looks down at the ground in front of him with a shocked face.
+5-7 s: he slowly kneels down on both knees, shoulders dropping, his hands resting on his thighs.
+7-8 s: he bows his head low, eyes closed, very sad and sorry, and stays still.

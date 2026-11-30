@@ -1,0 +1,11 @@
+Animate this EXACT flat picture-book image of a small orange fox cub (big head, orange fur, cream-white muzzle, cheeks and chest, dark brown socks and ear tips, white tail tip, black dot eyes, pink blush), three-quarter view facing RIGHT. It is a real four-legged fox: it never stands up like a human and never wears clothes.
+Preserve every identity, silhouette, proportion, colour, the thick even dark brown outline and the flat colours; keep the flat 2D picture-book style, no realistic shading, no 3D redesign.
+LOCKED camera: fixed framing and fixed scale for the whole clip; no zoom, push-in, pull-out, pan, tilt, shake or cut.
+Everything behind the character stays a perfectly uniform pure green (#00FF00) for the whole clip: no floor, no contact shadow, no horizon, no gradient, no scenery, no text.
+Body only: no particles, no speed lines, no dust, no sweat drops, no motion lines, no new objects, no extra limbs, no captions.
+It keeps facing right and its paws stay on the same invisible ground line at y=640; it moves only a little to the right and stays inside the picture.
+Timeline for this 8-second take:
+0-1 s: it stands still exactly as in the image.
+1-4 s: it crouches very low, belly close to the ground, and creeps slowly forward to the right, one careful paw at a time, ears forward, eyes wide, very quiet.
+4-6 s: it stops and digs fast at the ground in front of it with both front paws, head down, tail up.
+6-8 s: it lowers its head to the ground, picks something tiny up in its mouth (nothing visible), then lifts its head proudly, eyes closed happily.

@@ -1,0 +1,14 @@
+STYLE: clean 2D children's-manga character art in the spirit of classic Japanese Showa-era picture books.
+Big round head about one third of the total body height (2.8-3 heads tall). Eyes are simple solid black
+oval dots, no irises, no eye whites, no lashes. Small round button nose, a single curved line for the mouth,
+round pink blush circles on the cheeks. Thick, even, dark brown outline (#3a2418) around every shape,
+same line weight everywhere. Flat solid colours with at most one flat shadow tone per area: no gradients,
+no texture, no hatching, no paper grain. Keep interior lines to a minimum: at most 2-3 wrinkle lines on
+the face, at most 3 lines for the hair, clothing folds only where essential, patches drawn as large flat
+shapes without stitch marks. Warm, gentle, readable silhouettes.
+BACKGROUND: one flat solid pure chroma green (#00FF00) background, no floor, no shadow, no gradient,
+nothing else in the picture except what is described.
+NO text, NO signature, NO watermark, NO frame, NO speech bubble.
+Only the old Japanese matchlock gun (hinawaju) from the attached picture, exactly the same design and colours:
+lying flat on its side on the ground (the ground is NOT drawn), side view, the muzzle pointing RIGHT, the
+whole gun visible, nobody holding it. Pure green #00FF00 background, no shadow.

@@ -1,0 +1,9 @@
+Animate this EXACT flat picture-book image of a friendly middle-aged Japanese farmer (brown headscarf, grey hair at the sides, short stubble, brown short kimono, dark sash, dark brown trousers, straw sandals) holding a small paper lantern on a short stick in his right hand, three-quarter view facing RIGHT.
+Preserve every identity, silhouette, proportion, colour, the thick even dark brown outline and the flat colours; keep the flat 2D picture-book style, no realistic shading, no 3D redesign.
+LOCKED camera: fixed framing and fixed scale for the whole clip; no zoom, push-in, pull-out, pan, tilt, shake or cut.
+Everything behind the character stays a perfectly uniform pure green (#00FF00) for the whole clip: no floor, no contact shadow, no horizon, no gradient, no scenery, no text.
+Body only: no particles, no light rays, no glow, no speed lines, no dust, no motion lines, no new objects, no extra limbs, no captions.
+He keeps facing right and his feet stay on the same invisible ground line at y=640; he stays inside the picture.
+Timeline for this 8-second take:
+0-6 s: he walks slowly to the right with calm natural steps, the lantern swinging gently, talking cheerfully, his free hand gesturing a little.
+6-8 s: he stops, standing, nods and smiles kindly.

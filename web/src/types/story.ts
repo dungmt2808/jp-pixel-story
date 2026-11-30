@@ -389,7 +389,7 @@ export interface StoryScene {
   overlays?: string[];
   /** Outro: one-line recap shown above the end buttons in the caption bar. */
   summary?: string;
-  /** Vibe kit: light grade over the whole frame ("day", "morning", "golden", "dusk", "night", "rain", "warm"). */
+  /** Vibe kit: light grade over the whole frame ("day", "morning", "golden", "dusk", "night", "moonlit", "dark", "rain", "warm"). */
   light?: string;
   /** Vibe kit: BGM mood from this scene on ("calm", "happy", "sad", "none" or a theme name). */
   bgm?: string;

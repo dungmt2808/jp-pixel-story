@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "assets": {
+    "rig": {
+      "steps": [
+        {
+          "op": "build_rig",
+          "params": {
+            "neck_row": null,
+            "neck_extension": 3
+          },
+          "input": {
+            "path": "web/public/stories/gongitsune/assets/sprites/hyoju",
+            "sha": "0b28076eeb8fff34"
+          },
+          "at": "2026-11-29T16:27:41+00:00"
+        }
+      ],
+      "output": {
+        "sha": "b90573d6b4241d68"
+      }
+    }
+  }
+}

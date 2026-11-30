@@ -1,0 +1,2657 @@
+{
+  "id": "gongitsune",
+  "engine": "cinema",
+  "series": "jp-pixel-story · 日本のお話 (Truyện tương tác · JLPT N4)",
+  "titleJa": "ごんぎつね",
+  "titleVi": "Cáo Nhỏ Gon",
+  "level": "JLPT N4",
+  "author": "jp-pixel-studio",
+  "brand": "jp-pixel-story · お話",
+  "palette": "gongitsune",
+  "artQuality": {
+    "outlineColor": "#241712",
+    "minOutlineCompliance": 0.94,
+    "maxOrphanRatio": 0.1
+  },
+  "bgm": "calm",
+  "mascot": {
+    "kind": "stackchan",
+    "name": "StackChan",
+    "wear": {
+      "head": "leaf"
+    }
+  },
+  "assets": {
+    "backgrounds": {
+      "fox_hole": "/stories/gongitsune/assets/bg_fox_hole.png",
+      "village_field": "/stories/gongitsune/assets/bg_village_field.png",
+      "riverside": "/stories/gongitsune/assets/bg_riverside.png",
+      "funeral_field": "/stories/gongitsune/assets/bg_funeral_field.png",
+      "village_road": "/stories/gongitsune/assets/bg_village_road.png",
+      "forest": "/stories/gongitsune/assets/bg_forest.png",
+      "hyoju_house": "/stories/gongitsune/assets/bg_hyoju_house.png"
+    },
+    "portraits": {},
+    "sprites": {
+      "gon": "/stories/gongitsune/assets/sprites/gon/meta.json",
+      "hyoju": "/stories/gongitsune/assets/sprites/hyoju/meta.json",
+      "kasuke": "/stories/gongitsune/assets/sprites/kasuke/meta.json",
+      "gon_poses": "/stories/gongitsune/assets/sprites/gon_poses/meta.json",
+      "hyoju_poses": "/stories/gongitsune/assets/sprites/hyoju_poses/meta.json",
+      "kasuke_poses": "/stories/gongitsune/assets/sprites/kasuke_poses/meta.json",
+      "iwashi_poses": "/stories/gongitsune/assets/sprites/iwashi_poses/meta.json",
+      "gun_prop": "/stories/gongitsune/assets/sprites/gun_prop/meta.json"
+    },
+    "rigs": {
+      "gon": "/stories/gongitsune/assets/sprites/gon/rig/rig.json",
+      "hyoju": "/stories/gongitsune/assets/sprites/hyoju/rig/rig.json",
+      "kasuke": "/stories/gongitsune/assets/sprites/kasuke/rig/rig.json"
+    },
+    "items": {
+      "fish": "/stories/gongitsune/assets/items/fish.png",
+      "iwashi": "/stories/gongitsune/assets/items/iwashi.png",
+      "kuri": "/stories/gongitsune/assets/items/kuri.png",
+      "kuri_pile": "/stories/gongitsune/assets/items/kuri_pile.png",
+      "matsutake": "/stories/gongitsune/assets/items/matsutake.png"
+    },
+    "cardPortrait": "/stories/gongitsune/assets/sprites/gon/frame_00.png"
+  },
+  "artExceptions": {
+    "/stories/gongitsune/assets/items/iwashi.png": {
+      "noise": "24x11 sardine: the eye and the fin tips are single deliberate pixels (reviewed 2026-11-29 at 10x)"
+    },
+    "/stories/gongitsune/assets/items/kuri.png": {
+      "noise": "12x12 chestnut: the tip and the shine are single deliberate pixels (reviewed 2026-11-29 at 10x)"
+    }
+  },
+  "cast": {
+    "left": {
+      "voice": "gon",
+      "sprite": "gon",
+      "rig": "gon",
+      "idleClip": "idle",
+      "talkClip": "talk"
+    },
+    "right": {
+      "voice": "hyoju",
+      "sprite": "hyoju",
+      "rig": "hyoju",
+      "flipX": true,
+      "idleClip": "idle",
+      "talkClip": "talk"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "label": "ナレーター",
+      "speakerId": 84,
+      "speedScale": 0.9,
+      "intonationScale": 1.05,
+      "pauseLengthScale": 1.15
+    },
+    "gon": {
+      "label": "ごん",
+      "speakerId": 12,
+      "speedScale": 0.95,
+      "intonationScale": 1.12,
+      "pauseLengthScale": 1.05
+    },
+    "hyoju": {
+      "label": "兵十",
+      "speakerId": 11,
+      "speedScale": 0.92,
+      "intonationScale": 1.05,
+      "pauseLengthScale": 1.1
+    },
+    "kasuke": {
+      "label": "加助",
+      "speakerId": 21,
+      "speedScale": 0.9,
+      "intonationScale": 1.05,
+      "pauseLengthScale": 1.1
+    },
+    "iwashi": {
+      "label": "いわし売り",
+      "speakerId": 52,
+      "speedScale": 1.0,
+      "intonationScale": 1.25,
+      "pauseLengthScale": 1.0
+    }
+  },
+  "characterCard": {
+    "nameJa": "ごん",
+    "subtitle": "{山|やま}のひとりぼっちの{小|こ}ぎつね · ごんぎつね",
+    "facts": [
+      {
+        "label": "NHÀ",
+        "value": "{山|やま}の{中|なか}の、しだのいっぱいしげった{穴|あな} (Cái hang đầy dương xỉ trong núi)"
+      },
+      {
+        "label": "TÍNH CÁCH",
+        "value": "いたずらずき、でも{本当|ほんとう}はさびしがりや (Thích nghịch, nhưng thật ra rất cô đơn)"
+      },
+      {
+        "label": "NGỮ PHÁP N4",
+        "value": "〜ようとする · 〜そうだ · 〜させる · 〜ばよかった · 〜(ら)れる · 〜ことにする"
+      },
+      {
+        "label": "BÍ MẬT",
+        "value": "Suốt nhiều ngày, Gon lặng lẽ mang hạt dẻ và nấm tùng đến cửa nhà Hyōjū — chưa từng để ai thấy mặt.",
+        "locked": true
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "cinema_intro",
+      "backdrop": "bg:fox_hole",
+      "light": "dusk",
+      "bgm": "calm",
+      "titleCard": {
+        "title": "ごんぎつね",
+        "subtitle": "Truyện Nhật Bản · JLPT N4 · Cáo nhỏ Gon",
+        "credit": "Nguyên tác: 新美南吉 (Niimi Nankichi) · jp-pixel-story · StackChan đồng hành"
+      },
+      "actionLabel": "BẮT ĐẦU",
+      "overlays": [
+        "leaves"
+      ],
+      "motion": [
+        {
+          "type": "glow",
+          "at": [
+            170,
+            12
+          ],
+          "r": 150,
+          "color": "#ffb27a",
+          "period": 7,
+          "min": 0.25,
+          "max": 0.55
+        }
+      ],
+      "people": {
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": 150,
+          "y": 184,
+          "face": "right",
+          "pose": "sit"
+        }
+      },
+      "lines": [
+        {
+          "id": "g01",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "むかし、ある村の近くの山に、「ごん」という小さなきつねが住んでいました。",
+          "jaRuby": "むかし、ある{村|むら}の{近|ちか}くの{山|やま}に、「ごん」という{小|ちい}さなきつねが{住|す}んでいました。",
+          "vi": "Ngày xưa, trên ngọn núi gần một ngôi làng, có một chú cáo nhỏ tên là Gon.",
+          "audioUrl": "/stories/gongitsune/audio/g01.mp3",
+          "durationSec": 7.264,
+          "ttsHash": "fb836a443a4b"
+        },
+        {
+          "id": "g02",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ごんは、ひとりぼっちでした。だから、毎日村へ出かけては、いたずらばかりしていました。",
+          "jaRuby": "ごんは、ひとりぼっちでした。だから、{毎日|まいにち}{村|むら}へ{出|で}かけては、いたずらばかりしていました。",
+          "vi": "Gon chỉ có một mình. Vì vậy, ngày nào nó cũng xuống làng và chỉ toàn nghịch phá.",
+          "audioUrl": "/stories/gongitsune/audio/g02.mp3",
+          "durationSec": 7.531,
+          "ttsHash": "00a865469462"
+        }
+      ],
+      "tips": [
+        {
+          "after": 1,
+          "mood": "sad",
+          "text": "Hôm nay là ごんぎつね — truyện buồn nổi tiếng nhất trong sách giáo khoa Nhật. Chuẩn bị khăn giấy nhé…",
+          "ja": "ごんぎつねのお{話|はなし}だよ。"
+        }
+      ]
+    },
+    {
+      "id": "pranks",
+      "type": "cinema_explore",
+      "backdrop": "bg:village_field",
+      "light": "day",
+      "bgm": "happy",
+      "stamp": "いたずらぎつね",
+      "actors": [],
+      "labels": [
+        {
+          "text": "{畑|はたけ}",
+          "sub": "ruộng khoai",
+          "x": 52,
+          "y": 118,
+          "to": [
+            78,
+            150
+          ]
+        },
+        {
+          "text": "とうがらし",
+          "sub": "ớt phơi",
+          "x": 216,
+          "y": 46,
+          "to": [
+            252,
+            82
+          ]
+        }
+      ],
+      "overlays": [
+        "leaves"
+      ],
+      "people": {
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": -30,
+          "y": 186,
+          "face": "right",
+          "pose": "stand"
+        }
+      },
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 170,
+              "speed": 34
+            }
+          ]
+        },
+        {
+          "spot": "imo",
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 110,
+              "speed": 70,
+              "then": "dig"
+            }
+          ]
+        },
+        {
+          "spot": "togarashi",
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 232,
+              "speed": 70
+            }
+          ]
+        },
+        {
+          "spot": "togarashi",
+          "delay": 1.0,
+          "people": [
+            {
+              "who": "gon",
+              "hop": 1.2
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "g03",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "畑のいもをほったり、ほしてあるとうがらしをむしったりしました。",
+          "jaRuby": "{畑|はたけ}のいもをほったり、ほしてあるとうがらしをむしったりしました。",
+          "vi": "Nó đào khoai ngoài ruộng, giật mấy chùm ớt đang phơi.",
+          "audioUrl": "/stories/gongitsune/audio/g03.mp3",
+          "durationSec": 4.864,
+          "ttsHash": "57e13d67d3d8"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm 2 chỗ để Gon nghịch: ruộng khoai và dàn ớt phơi",
+        "actors": [],
+        "spots": [
+          {
+            "id": "imo",
+            "x": 80,
+            "y": 160,
+            "r": 14,
+            "label": "いもをほる",
+            "labelVi": "đào khoai"
+          },
+          {
+            "id": "togarashi",
+            "x": 252,
+            "y": 86,
+            "r": 14,
+            "label": "むしる",
+            "labelVi": "giật ớt"
+          }
+        ],
+        "doneLine": {
+          "id": "g04",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "へへっ、おもしろいなあ。",
+          "jaRuby": "へへっ、おもしろいなあ。",
+          "vi": "Hì hì, vui ghê.",
+          "emote": "note",
+          "emoteWho": "gon",
+          "audioUrl": "/stories/gongitsune/audio/g04.mp3",
+          "durationSec": 2.144,
+          "ttsHash": "1e8f07274de0"
+        }
+      },
+      "actionLabel": "RA SÔNG →"
+    },
+    {
+      "id": "river_eel",
+      "type": "cinema_explore",
+      "backdrop": "bg:riverside",
+      "light": "day",
+      "bgm": "calm",
+      "stamp": "川のうなぎ",
+      "actors": [],
+      "labels": [
+        {
+          "text": "{網|あみ}",
+          "sub": "cái lưới",
+          "x": 40,
+          "y": 70,
+          "to": [
+            112,
+            130
+          ]
+        },
+        {
+          "text": "びく",
+          "sub": "giỏ đựng cá",
+          "x": 236,
+          "y": 128,
+          "to": [
+            206,
+            170
+          ]
+        }
+      ],
+      "motion": [
+        {
+          "type": "shimmer",
+          "rect": [
+            0,
+            102,
+            320,
+            46
+          ],
+          "minLuma": 150,
+          "speed": 1.2
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              150,
+              126
+            ]
+          ],
+          "rate": 4,
+          "height": 10,
+          "color": "#e8f2ff",
+          "startOn": {
+            "step": 1
+          },
+          "endOn": {
+            "step": 1,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              184,
+              122
+            ]
+          ],
+          "rate": 4,
+          "height": 10,
+          "color": "#e8f2ff",
+          "startOn": {
+            "step": 2
+          },
+          "endOn": {
+            "step": 2,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              218,
+              126
+            ]
+          ],
+          "rate": 4,
+          "height": 10,
+          "color": "#e8f2ff",
+          "startOn": {
+            "step": 3
+          },
+          "endOn": {
+            "step": 3,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        }
+      ],
+      "people": {
+        "hyoju_net": {
+          "kind": "sprite:hyoju_poses",
+          "x": 86,
+          "y": 172,
+          "face": "right",
+          "pose": "net"
+        },
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": 262,
+          "y": 188,
+          "face": "left",
+          "pose": "peek"
+        }
+      },
+      "lines": [
+        {
+          "id": "g05",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "雨があがった日、ごんは川へ行きました。川の中で、兵十が網で魚をとっていました。",
+          "jaRuby": "{雨|あめ}があがった{日|ひ}、ごんは{川|かわ}へ{行|い}きました。{川|かわ}の{中|なか}で、{兵十|ひょうじゅう}が{網|あみ}で{魚|さかな}をとっていました。",
+          "vi": "Hôm trời tạnh mưa, Gon ra sông. Dưới sông, anh Hyōjū đang giăng lưới bắt cá.",
+          "ttsText": "雨があがった日、ごんは川へ行きました。川の中で、ひょうじゅうが網で魚をとっていました。",
+          "audioUrl": "/stories/gongitsune/audio/g05.mp3",
+          "durationSec": 7.68,
+          "ttsHash": "3f5d8b59d0b3"
+        },
+        {
+          "id": "g06",
+          "voice": "hyoju",
+          "speakerLabel": "兵十",
+          "jaPlain": "よし、大きなうなぎだ。びくに入れておこう。",
+          "jaRuby": "よし、{大|おお}きなうなぎだ。びくに{入|い}れておこう。",
+          "vi": "Được rồi, con lươn to đây. Bỏ vào giỏ đã.",
+          "audioUrl": "/stories/gongitsune/audio/g06.mp3",
+          "durationSec": 3.744,
+          "ttsHash": "ae7cf502276a"
+        },
+        {
+          "id": "g07",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "兵十がはなれたとき、ごんはまた、いたずらをしようとしました。",
+          "jaRuby": "{兵十|ひょうじゅう}がはなれたとき、ごんはまた、いたずらをしようとしました。",
+          "vi": "Khi Hyōjū đi ra chỗ khác, Gon lại định giở trò nghịch.",
+          "ttsText": "ひょうじゅうがはなれたとき、ごんはまた、いたずらをしようとしました。",
+          "emoteWho": "gon",
+          "camera": "push",
+          "audioUrl": "/stories/gongitsune/audio/g07.mp3",
+          "durationSec": 5.067,
+          "ttsHash": "6b7f675156f3"
+        }
+      ],
+      "tips": [
+        {
+          "after": 2,
+          "mood": "think",
+          "text": "「Vよう + とする」: định làm / sắp làm (mà chưa làm xong).",
+          "ja": "いたずらをしようとしました。"
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo 3 con cá trong giỏ thả lại xuống sông",
+        "actors": [],
+        "items": [
+          {
+            "id": "fish1",
+            "item": "fish",
+            "from": [
+              190,
+              168
+            ],
+            "to": [
+              150,
+              126
+            ],
+            "label": "{魚|さかな}",
+            "labelVi": "cá"
+          },
+          {
+            "id": "fish2",
+            "item": "fish",
+            "from": [
+              210,
+              176
+            ],
+            "to": [
+              184,
+              122
+            ],
+            "label": "{魚|さかな}",
+            "labelVi": "cá"
+          },
+          {
+            "id": "fish3",
+            "item": "fish",
+            "from": [
+              229,
+              166
+            ],
+            "to": [
+              218,
+              126
+            ],
+            "label": "{魚|さかな}",
+            "labelVi": "cá"
+          }
+        ],
+        "doneLines": [
+          {
+            "id": "g08",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "さいごに、うなぎを取ろうとすると、うなぎがごんの首にまきついてしまいました。",
+            "jaRuby": "さいごに、うなぎを{取|と}ろうとすると、うなぎがごんの{首|くび}にまきついてしまいました。",
+            "vi": "Cuối cùng, Gon định bắt con lươn thì con lươn quấn chặt lấy cổ nó.",
+            "sfx": "whoosh",
+            "audioUrl": "/stories/gongitsune/audio/g08.mp3",
+            "durationSec": 6.315,
+            "ttsHash": "f353bdb962fe"
+          },
+          {
+            "id": "g09",
+            "voice": "hyoju",
+            "speakerLabel": "兵十",
+            "jaPlain": "うわあ、ぬすっとぎつねめ！",
+            "jaRuby": "うわあ、ぬすっとぎつねめ！",
+            "vi": "Á, đồ cáo ăn trộm!",
+            "emote": "anger",
+            "camera": "punch",
+            "audioUrl": "/stories/gongitsune/audio/g09.mp3",
+            "durationSec": 2.304,
+            "ttsHash": "12173d2de4bd"
+          },
+          {
+            "id": "g10",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "ごんは、うなぎを首にまいたまま、いっしょうけんめいにげました。",
+            "jaRuby": "ごんは、うなぎを{首|くび}にまいたまま、いっしょうけんめいにげました。",
+            "vi": "Gon cứ thế chạy trối chết, con lươn vẫn quấn quanh cổ.",
+            "audioUrl": "/stories/gongitsune/audio/g10.mp3",
+            "durationSec": 5.227,
+            "ttsHash": "5f7a14629c31"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "line": 2,
+          "actors": [],
+          "people": [
+            {
+              "who": "hyoju_net",
+              "walkTo": -40,
+              "speed": 30,
+              "then": "exit"
+            }
+          ]
+        },
+        {
+          "doneLine": 0,
+          "people": [
+            {
+              "who": "gon",
+              "pose": "eel"
+            }
+          ]
+        },
+        {
+          "doneLine": 2,
+          "people": [
+            {
+              "who": "gon",
+              "pose": "run",
+              "walkTo": 360,
+              "speed": 90,
+              "then": "exit"
+            }
+          ]
+        }
+      ],
+      "actionLabel": "MƯỜI NGÀY SAU →"
+    },
+    {
+      "id": "funeral",
+      "type": "cinema_explore",
+      "backdrop": "bg:funeral_field",
+      "light": "day",
+      "bgm": "sad",
+      "stamp": "ひがんばなの道",
+      "actors": [],
+      "labels": [
+        {
+          "text": "ひがんばな",
+          "sub": "hoa bỉ ngạn",
+          "x": 28,
+          "y": 104,
+          "to": [
+            24,
+            136
+          ]
+        }
+      ],
+      "overlays": [
+        "leaves"
+      ],
+      "people": {
+        "hyoju_ihai": {
+          "kind": "sprite:hyoju_poses",
+          "x": 196,
+          "y": 176,
+          "face": "right",
+          "pose": "ihai"
+        },
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": 56,
+          "y": 190,
+          "face": "right",
+          "pose": "peek"
+        }
+      },
+      "lines": [
+        {
+          "id": "g11",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "十日ほどたって、村でお葬式がありました。赤いひがんばなが、道にたくさんさいていました。",
+          "jaRuby": "{十日|とおか}ほどたって、{村|むら}でお{葬式|そうしき}がありました。{赤|あか}いひがんばなが、{道|みち}にたくさんさいていました。",
+          "vi": "Chừng mười ngày sau, trong làng có đám tang. Hoa bỉ ngạn đỏ nở đầy ven đường.",
+          "ttsText": "とおかほどたって、村でお葬式がありました。赤いひがんばなが、道にたくさんさいていました。",
+          "audioUrl": "/stories/gongitsune/audio/g11.mp3",
+          "durationSec": 7.669,
+          "ttsHash": "12b837022a52"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào người mặc áo trắng ôm bài vị để Gon nhìn rõ",
+        "actors": [],
+        "spots": [
+          {
+            "id": "ihai",
+            "x": 204,
+            "y": 128,
+            "r": 12,
+            "label": "だれ？",
+            "labelVi": "ai vậy?"
+          }
+        ],
+        "doneLines": [
+          {
+            "id": "g12",
+            "voice": "gon",
+            "speakerLabel": "ごん",
+            "jaPlain": "あ、兵十だ。いはいを持っている。…死んだのは、兵十のおっかあだ。",
+            "jaRuby": "あ、{兵十|ひょうじゅう}だ。いはいを{持|も}っている。…{死|し}んだのは、{兵十|ひょうじゅう}のおっかあだ。",
+            "vi": "A, anh Hyōjū. Anh ấy ôm bài vị… Người mất là mẹ của anh ấy.",
+            "ttsText": "あ、ひょうじゅうだ。いはいを持っている。…死んだのは、ひょうじゅうのおっかあだ。",
+            "emote": "shock",
+            "emoteWho": "gon",
+            "camera": "push",
+            "audioUrl": "/stories/gongitsune/audio/g12.mp3",
+            "durationSec": 6.176,
+            "ttsHash": "78b5766d8513"
+          },
+          {
+            "id": "g13",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "兵十の顔は、いつもとちがって、とても悲しそうでした。",
+            "jaRuby": "{兵十|ひょうじゅう}の{顔|かお}は、いつもとちがって、とても{悲|かな}しそうでした。",
+            "vi": "Gương mặt Hyōjū không như mọi ngày, trông buồn vô cùng.",
+            "ttsText": "ひょうじゅうの顔は、いつもとちがって、とても悲しそうでした。",
+            "emoteWho": "hyoju_ihai",
+            "camera": "close",
+            "audioUrl": "/stories/gongitsune/audio/g13.mp3",
+            "durationSec": 5.152,
+            "ttsHash": "b55ebce67b31"
+          }
+        ]
+      },
+      "tips": [
+        {
+          "after": -1,
+          "mood": "sad",
+          "text": "「Aい bỏ い + そう」: trông có vẻ… (nhìn bề ngoài mà đoán).",
+          "ja": "{悲|かな}しそうでした。"
+        }
+      ],
+      "actionLabel": "ĐÊM ẤY →"
+    },
+    {
+      "id": "regret",
+      "type": "cinema_explore",
+      "backdrop": "bg:fox_hole",
+      "light": "moonlit",
+      "bgm": "sad",
+      "stamp": "穴の中で",
+      "actors": [
+        "left"
+      ],
+      "overlays": [
+        "fireflies"
+      ],
+      "motion": [
+        {
+          "type": "glow",
+          "at": [
+            90,
+            160
+          ],
+          "r": 26,
+          "color": "#ffcf8a",
+          "period": 5,
+          "min": 0.3,
+          "max": 0.55,
+          "lit": true
+        }
+      ],
+      "lines": [
+        {
+          "id": "g14",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "兵十のおっかあは、病気で、うなぎが食べたいと言ったんだろう。",
+          "jaRuby": "{兵十|ひょうじゅう}のおっかあは、{病気|びょうき}で、うなぎが{食|た}べたいと{言|い}ったんだろう。",
+          "vi": "Chắc mẹ anh Hyōjū bị ốm, và đã nói muốn ăn lươn.",
+          "ttsText": "ひょうじゅうのおっかあは、病気で、うなぎが食べたいと言ったんだろう。",
+          "audioUrl": "/stories/gongitsune/audio/g14.mp3",
+          "durationSec": 5.141,
+          "ttsHash": "83639d3c6ac8"
+        },
+        {
+          "id": "g15",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "兵十は、おっかあにうなぎを食べさせたかったんだ。",
+          "jaRuby": "{兵十|ひょうじゅう}は、おっかあにうなぎを{食|た}べさせたかったんだ。",
+          "vi": "Anh Hyōjū muốn cho mẹ ăn lươn.",
+          "ttsText": "ひょうじゅうは、おっかあにうなぎを食べさせたかったんだ。",
+          "audioUrl": "/stories/gongitsune/audio/g15.mp3",
+          "durationSec": 3.968,
+          "ttsHash": "d1f7e0042d44"
+        },
+        {
+          "id": "g16",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "それなのに、おれがとってしまった…。あんないたずら、しなければよかった。",
+          "jaRuby": "それなのに、おれがとってしまった…。あんないたずら、しなければよかった。",
+          "vi": "Vậy mà mình lại lấy mất… Giá mà đừng nghịch như thế.",
+          "emote": "gloom",
+          "camera": "push",
+          "audioUrl": "/stories/gongitsune/audio/g16.mp3",
+          "durationSec": 5.856,
+          "ttsHash": "9a4be37371e2"
+        }
+      ],
+      "tips": [
+        {
+          "after": 1,
+          "mood": "think",
+          "text": "Thể sai khiến 「Vさせる」: cho / bắt ai làm gì. {食|た}べる → {食|た}べさせる (cho ăn).",
+          "ja": "おっかあにうなぎを{食|た}べさせたかった。"
+        },
+        {
+          "after": 2,
+          "mood": "cry",
+          "text": "「〜ばよかった」: giá mà… (hối tiếc). しない → しなければ + よかった.",
+          "ja": "しなければよかった。"
+        }
+      ],
+      "actionLabel": "TIẾP →"
+    },
+    {
+      "id": "sardines",
+      "type": "cinema_explore",
+      "backdrop": "bg:village_road",
+      "light": "day",
+      "bgm": "calm",
+      "stamp": "いわし売り",
+      "actors": [],
+      "labels": [
+        {
+          "text": "{兵十|ひょうじゅう}の{家|いえ}",
+          "sub": "nhà Hyōjū",
+          "x": 214,
+          "y": 30,
+          "to": [
+            252,
+            70
+          ]
+        }
+      ],
+      "motion": [
+        {
+          "type": "steam",
+          "at": [
+            [
+              272,
+              22
+            ]
+          ],
+          "rate": 0.7,
+          "height": 26,
+          "color": "#e6e2d6"
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              246,
+              96
+            ]
+          ],
+          "rate": 4,
+          "height": 8,
+          "color": "#f2efe4",
+          "startOn": {
+            "step": 1
+          },
+          "endOn": {
+            "step": 1,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              246,
+              96
+            ]
+          ],
+          "rate": 4,
+          "height": 8,
+          "color": "#f2efe4",
+          "startOn": {
+            "step": 2
+          },
+          "endOn": {
+            "step": 2,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        },
+        {
+          "type": "steam",
+          "at": [
+            [
+              246,
+              96
+            ]
+          ],
+          "rate": 4,
+          "height": 8,
+          "color": "#f2efe4",
+          "startOn": {
+            "step": 3
+          },
+          "endOn": {
+            "step": 3,
+            "delay": 0.7
+          },
+          "fadeSec": 0.2
+        }
+      ],
+      "people": {
+        "iwashi": {
+          "kind": "sprite:iwashi_poses",
+          "x": 112,
+          "y": 182,
+          "face": "right",
+          "pose": "call"
+        },
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": 44,
+          "y": 188,
+          "face": "right",
+          "pose": "peek"
+        }
+      },
+      "lines": [
+        {
+          "id": "g17",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "おれと同じ、ひとりぼっちの兵十か。",
+          "jaRuby": "おれと{同|おな}じ、ひとりぼっちの{兵十|ひょうじゅう}か。",
+          "vi": "Anh Hyōjū giờ cũng một mình, giống mình.",
+          "ttsText": "おれと同じ、ひとりぼっちのひょうじゅうか。",
+          "audioUrl": "/stories/gongitsune/audio/g17.mp3",
+          "durationSec": 3.179,
+          "ttsHash": "56c9a31e4093"
+        },
+        {
+          "id": "g18",
+          "voice": "iwashi",
+          "speakerLabel": "いわし売り",
+          "jaPlain": "いわしのやすうりだあ！いきのいいいわしだあ！",
+          "jaRuby": "いわしのやすうりだあ！いきのいいいわしだあ！",
+          "vi": "Cá mòi bán rẻ đây! Cá mòi tươi rói đây!",
+          "emoteWho": "iwashi",
+          "audioUrl": "/stories/gongitsune/audio/g18.mp3",
+          "durationSec": 2.997,
+          "ttsHash": "de2980c8b578"
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo cá mòi từ giỏ người bán, ném qua cửa sổ nhà Hyōjū",
+        "actors": [],
+        "items": [
+          {
+            "id": "iw0",
+            "item": "iwashi",
+            "from": [
+              88,
+              136
+            ],
+            "to": [
+              246,
+              96
+            ],
+            "label": "いわし",
+            "labelVi": "cá mòi"
+          },
+          {
+            "id": "iw1",
+            "item": "iwashi",
+            "from": [
+              126,
+              132
+            ],
+            "to": [
+              246,
+              96
+            ],
+            "label": "いわし",
+            "labelVi": "cá mòi"
+          },
+          {
+            "id": "iw2",
+            "item": "iwashi",
+            "from": [
+              146,
+              140
+            ],
+            "to": [
+              246,
+              96
+            ],
+            "label": "いわし",
+            "labelVi": "cá mòi"
+          }
+        ],
+        "doneLines": [
+          {
+            "id": "g19",
+            "voice": "gon",
+            "speakerLabel": "ごん",
+            "jaPlain": "うなぎのつぐないに、まず一つ、いいことをしたぞ。",
+            "jaRuby": "うなぎのつぐないに、まず{一|ひと}つ、いいことをしたぞ。",
+            "vi": "Coi như chuộc tội con lươn, trước hết làm được một việc tốt.",
+            "emote": "heart",
+            "emoteWho": "gon",
+            "audioUrl": "/stories/gongitsune/audio/g19.mp3",
+            "durationSec": 4.32,
+            "ttsHash": "735808f90dbe"
+          },
+          {
+            "id": "g20",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "つぎの日、兵十のほっぺたには、かすりきずがついていました。",
+            "jaRuby": "つぎの{日|ひ}、{兵十|ひょうじゅう}のほっぺたには、かすりきずがついていました。",
+            "vi": "Hôm sau, trên má Hyōjū có một vết xước.",
+            "ttsText": "つぎの日、ひょうじゅうのほっぺたには、かすりきずがついていました。",
+            "audioUrl": "/stories/gongitsune/audio/g20.mp3",
+            "durationSec": 5.067,
+            "ttsHash": "c0cd7a4f0204"
+          },
+          {
+            "id": "g21",
+            "voice": "hyoju",
+            "speakerLabel": "兵十",
+            "jaPlain": "だれがいわしなんかを投げこんだんだろう。おれは、いわし屋にどろぼうと思われて、ぶたれたんだ。",
+            "jaRuby": "だれがいわしなんかを{投|な}げこんだんだろう。おれは、いわし{屋|や}にどろぼうと{思|おも}われて、ぶたれたんだ。",
+            "vi": "Ai đã ném cá mòi vào nhà mình nhỉ. Mình bị người bán cá tưởng là kẻ trộm, bị đánh một trận.",
+            "emote": "sweat",
+            "audioUrl": "/stories/gongitsune/audio/g21.mp3",
+            "durationSec": 6.805,
+            "ttsHash": "8ffc1de9e568"
+          },
+          {
+            "id": "g22",
+            "voice": "gon",
+            "speakerLabel": "ごん",
+            "jaPlain": "しまった…。おれのせいで、兵十がぶたれてしまった。",
+            "jaRuby": "しまった…。おれのせいで、{兵十|ひょうじゅう}がぶたれてしまった。",
+            "vi": "Hỏng rồi… Vì mình mà anh Hyōjū bị đánh.",
+            "ttsText": "しまった…。おれのせいで、ひょうじゅうがぶたれてしまった。",
+            "emote": "sweat",
+            "emoteWho": "gon",
+            "camera": "push",
+            "audioUrl": "/stories/gongitsune/audio/g22.mp3",
+            "durationSec": 4.416,
+            "ttsHash": "979df5c5706f"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "iwashi",
+              "hop": 1.6
+            }
+          ]
+        },
+        {
+          "doneLine": 1,
+          "actors": [
+            "right"
+          ]
+        }
+      ],
+      "tips": [
+        {
+          "after": -1,
+          "mood": "sad",
+          "text": "Bị động 「Vれる / られる」: bị (ai) làm gì. {思|おも}う → {思|おも}われる, ぶつ → ぶたれる.",
+          "ja": "どろぼうと{思|おも}われて、ぶたれた。"
+        }
+      ],
+      "actionLabel": "LÊN NÚI →"
+    },
+    {
+      "id": "forest",
+      "type": "cinema_explore",
+      "backdrop": "bg:forest",
+      "light": "day",
+      "bgm": "tender",
+      "stamp": "山のくり",
+      "actors": [],
+      "overlays": [
+        "light_rays",
+        "leaves"
+      ],
+      "people": {
+        "gon": {
+          "kind": "sprite:gon_poses",
+          "x": 160,
+          "y": 188,
+          "face": "right",
+          "pose": "stand"
+        }
+      },
+      "cues": [
+        {
+          "spot": "kuri1",
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 95,
+              "speed": 70,
+              "then": "pick"
+            }
+          ]
+        },
+        {
+          "spot": "kuri1",
+          "delay": 2.2,
+          "people": [
+            {
+              "who": "gon",
+              "face": "left"
+            }
+          ]
+        },
+        {
+          "spot": "kuri2",
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 92,
+              "speed": 70,
+              "then": "pick"
+            }
+          ]
+        },
+        {
+          "spot": "kuri2",
+          "delay": 2.2,
+          "people": [
+            {
+              "who": "gon",
+              "face": "right"
+            }
+          ]
+        },
+        {
+          "spot": "matsutake",
+          "people": [
+            {
+              "who": "gon",
+              "walkTo": 210,
+              "speed": 70,
+              "then": "pick"
+            }
+          ]
+        },
+        {
+          "spot": "matsutake",
+          "delay": 2.2,
+          "people": [
+            {
+              "who": "gon",
+              "face": "right"
+            }
+          ]
+        },
+        {
+          "done": true,
+          "delay": 0.4,
+          "people": [
+            {
+              "who": "gon",
+              "pose": "stand",
+              "hop": 1.0
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "g23",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ごんは、毎日、山でくりをひろって、兵十の家へ持っていくことにしました。",
+          "jaRuby": "ごんは、{毎日|まいにち}、{山|やま}でくりをひろって、{兵十|ひょうじゅう}の{家|いえ}へ{持|も}っていくことにしました。",
+          "vi": "Gon quyết định ngày nào cũng nhặt hạt dẻ trên núi mang đến nhà Hyōjū.",
+          "ttsText": "ごんは、毎日、山でくりをひろって、ひょうじゅうの家へ持っていくことにしました。",
+          "audioUrl": "/stories/gongitsune/audio/g23.mp3",
+          "durationSec": 6.869,
+          "ttsHash": "9a1e83efbce0"
+        }
+      ],
+      "tips": [
+        {
+          "after": 0,
+          "mood": "think",
+          "text": "「Vる + ことにする」: tự mình quyết định làm gì.",
+          "ja": "{持|も}っていくことにしました。"
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Tìm 3 chỗ trong rừng: hai bụi hạt dẻ và một cây nấm tùng",
+        "actors": [],
+        "spots": [
+          {
+            "id": "kuri1",
+            "x": 65,
+            "y": 149,
+            "r": 12,
+            "item": "kuri",
+            "label": "くり",
+            "labelVi": "hạt dẻ"
+          },
+          {
+            "id": "kuri2",
+            "x": 122,
+            "y": 165,
+            "r": 12,
+            "item": "kuri",
+            "label": "くり",
+            "labelVi": "hạt dẻ"
+          },
+          {
+            "id": "matsutake",
+            "x": 240,
+            "y": 160,
+            "r": 12,
+            "item": "matsutake",
+            "label": "{松|まつ}たけ",
+            "labelVi": "nấm tùng"
+          }
+        ],
+        "doneLine": {
+          "id": "g24",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "まつたけもあった。兵十、よろこぶかなあ。",
+          "jaRuby": "まつたけもあった。{兵十|ひょうじゅう}、よろこぶかなあ。",
+          "vi": "Có cả nấm tùng nữa. Không biết anh Hyōjū có vui không.",
+          "ttsText": "まつたけもあった。ひょうじゅう、よろこぶかなあ。",
+          "emote": "heart",
+          "emoteWho": "gon",
+          "audioUrl": "/stories/gongitsune/audio/g24.mp3",
+          "durationSec": 3.712,
+          "ttsHash": "95c2b130fb2e"
+        }
+      },
+      "actionLabel": "ĐẾN NHÀ HYŌJŪ →"
+    },
+    {
+      "id": "chestnuts",
+      "type": "cinema_explore",
+      "backdrop": "bg:village_road",
+      "light": "dusk",
+      "bgm": "tender",
+      "stamp": "まいにちのくり",
+      "actors": [],
+      "overlays": [
+        "leaves"
+      ],
+      "motion": [
+        {
+          "type": "steam",
+          "at": [
+            [
+              272,
+              22
+            ]
+          ],
+          "rate": 0.8,
+          "height": 28,
+          "color": "#d9cfc2"
+        },
+        {
+          "type": "glow",
+          "at": [
+            246,
+            96
+          ],
+          "r": 22,
+          "color": "#ffc46a",
+          "period": 4,
+          "min": 0.45,
+          "max": 0.7,
+          "lit": true
+        }
+      ],
+      "people": {
+        "gon_carry": {
+          "kind": "sprite:gon_poses",
+          "x": -30,
+          "y": 188,
+          "face": "right",
+          "pose": "walk"
+        }
+      },
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "gon_carry",
+              "walkTo": 196,
+              "speed": 30,
+              "then": "stand"
+            }
+          ]
+        },
+        {
+          "done": true,
+          "delay": 0.3,
+          "people": [
+            {
+              "who": "gon_carry",
+              "walkTo": -40,
+              "speed": 80,
+              "then": "exit"
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "g25",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ごんは、だれにも見られないように、そっと兵十の家へ行きました。",
+          "jaRuby": "ごんは、だれにも{見|み}られないように、そっと{兵十|ひょうじゅう}の{家|いえ}へ{行|い}きました。",
+          "vi": "Gon lặng lẽ đến nhà Hyōjū, để không ai nhìn thấy.",
+          "ttsText": "ごんは、だれにも見られないように、そっとひょうじゅうの家へ行きました。",
+          "audioUrl": "/stories/gongitsune/audio/g25.mp3",
+          "durationSec": 5.44,
+          "ttsHash": "6de7fa44341a"
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo bó hạt dẻ đặt vào cửa nhà Hyōjū",
+        "actors": [],
+        "items": [
+          {
+            "id": "kuri",
+            "item": "kuri_pile",
+            "from": [
+              214,
+              176
+            ],
+            "to": [
+              284,
+              164
+            ],
+            "label": "くり",
+            "labelVi": "hạt dẻ"
+          }
+        ],
+        "doneLine": {
+          "id": "g26",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "つぎの日も、そのつぎの日も、ごんはくりを持っていきました。まつたけも二、三本持っていきました。",
+          "jaRuby": "つぎの{日|ひ}も、そのつぎの{日|ひ}も、ごんはくりを{持|も}っていきました。まつたけも{二|に}、{三本|さんぼん}{持|も}っていきました。",
+          "vi": "Hôm sau, rồi hôm sau nữa, Gon vẫn mang hạt dẻ đến. Có hôm mang cả vài cây nấm tùng.",
+          "ttsText": "つぎの日も、そのつぎの日も、ごんはくりを持っていきました。まつたけもにさんぼん持っていきました。",
+          "audioUrl": "/stories/gongitsune/audio/g26.mp3",
+          "durationSec": 7.552,
+          "ttsHash": "84ec800d356c"
+        }
+      },
+      "actionLabel": "ĐÊM TRĂNG →"
+    },
+    {
+      "id": "moon_night",
+      "type": "cinema_explore",
+      "backdrop": "bg:village_road",
+      "light": "moonlit",
+      "bgm": "night",
+      "stamp": "月のいいばん",
+      "actors": [],
+      "overlays": [
+        "fireflies"
+      ],
+      "motion": [
+        {
+          "type": "glow",
+          "at": [
+            128,
+            22
+          ],
+          "r": 7,
+          "color": "#fffbe8",
+          "lit": true,
+          "min": 0.95,
+          "max": 1.0,
+          "period": 9
+        },
+        {
+          "type": "glow",
+          "at": [
+            128,
+            22
+          ],
+          "r": 34,
+          "color": "#c8d8ff",
+          "lit": true,
+          "min": 0.3,
+          "max": 0.45,
+          "period": 9
+        },
+        {
+          "type": "glow",
+          "at": [
+            246,
+            96
+          ],
+          "r": 10,
+          "color": "#fff0b8",
+          "lit": true,
+          "min": 0.8,
+          "max": 1.0,
+          "period": 4
+        },
+        {
+          "type": "glow",
+          "at": [
+            246,
+            96
+          ],
+          "r": 22,
+          "color": "#ffb85a",
+          "lit": true,
+          "min": 0.45,
+          "max": 0.7,
+          "period": 4
+        },
+        {
+          "type": "glow",
+          "at": [
+            36,
+            -48
+          ],
+          "r": 8,
+          "color": "#fff0b8",
+          "lit": true,
+          "min": 0.8,
+          "max": 1.0,
+          "follow": "kasuke_walk",
+          "flicker": true
+        },
+        {
+          "type": "glow",
+          "at": [
+            36,
+            -48
+          ],
+          "r": 34,
+          "color": "#ffb85a",
+          "lit": true,
+          "min": 0.45,
+          "max": 0.7,
+          "follow": "kasuke_walk",
+          "flicker": true
+        }
+      ],
+      "people": {
+        "hyoju_walk": {
+          "kind": "sprite:hyoju_poses",
+          "x": 150,
+          "y": 186,
+          "face": "right",
+          "pose": "walk"
+        },
+        "kasuke_walk": {
+          "kind": "sprite:kasuke_poses",
+          "x": 112,
+          "y": 186,
+          "face": "right",
+          "pose": "walk"
+        },
+        "gon_sneak": {
+          "kind": "sprite:gon_poses",
+          "x": 30,
+          "y": 190,
+          "face": "right",
+          "pose": "sneak"
+        }
+      },
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "kasuke_walk",
+              "walkTo": 150,
+              "speed": 12,
+              "then": "walk"
+            },
+            {
+              "who": "hyoju_walk",
+              "walkTo": 206,
+              "speed": 12,
+              "then": "walk"
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 42,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 54,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 66,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 78,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 90,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        },
+        {
+          "step": 6,
+          "people": [
+            {
+              "who": "gon_sneak",
+              "walkTo": 102,
+              "speed": 24,
+              "then": "sneak"
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "g27",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "月のいいばん、兵十と加助が話しながら歩いてきました。ごんは、そっとあとをつけました。",
+          "jaRuby": "{月|つき}のいいばん、{兵十|ひょうじゅう}と{加助|かすけ}が{話|はな}しながら{歩|ある}いてきました。ごんは、そっとあとをつけました。",
+          "vi": "Một đêm trăng sáng, Hyōjū và Kasuke vừa đi vừa nói chuyện. Gon rón rén đi theo sau.",
+          "ttsText": "月のいいばん、ひょうじゅうとかすけが話しながら歩いてきました。ごんは、そっとあとをつけました。",
+          "audioUrl": "/stories/gongitsune/audio/g27.mp3",
+          "durationSec": 7.584,
+          "ttsHash": "1aa7f386dff6"
+        }
+      ],
+      "interaction": {
+        "type": "pump",
+        "hint": "Bấm đúng nhịp bước chân để Gon đi theo mà không bị nghe thấy (6 nhịp)",
+        "actors": [],
+        "pump": {
+          "x": 64,
+          "y": 44,
+          "r": 16,
+          "count": 6,
+          "label": "そろり",
+          "sfx": "pop",
+          "beatSec": 0.9
+        },
+        "drive": {
+          "who": "gon_sneak",
+          "pose": "sneak",
+          "by": "step",
+          "stepSec": 0.4
+        }
+      },
+      "actionLabel": "NGHE TIẾP →"
+    },
+    {
+      "id": "god_talk",
+      "type": "cinema_explore",
+      "backdrop": "bg:village_road",
+      "light": "moonlit",
+      "bgm": "sad",
+      "stamp": "神さまのしわざ",
+      "actors": [
+        "left",
+        "right"
+      ],
+      "overlays": [
+        "fireflies"
+      ],
+      "motion": [
+        {
+          "type": "glow",
+          "at": [
+            128,
+            22
+          ],
+          "r": 7,
+          "color": "#fffbe8",
+          "lit": true,
+          "min": 0.95,
+          "max": 1.0,
+          "period": 9
+        },
+        {
+          "type": "glow",
+          "at": [
+            128,
+            22
+          ],
+          "r": 34,
+          "color": "#c8d8ff",
+          "lit": true,
+          "min": 0.3,
+          "max": 0.45,
+          "period": 9
+        },
+        {
+          "type": "glow",
+          "at": [
+            246,
+            96
+          ],
+          "r": 10,
+          "color": "#fff0b8",
+          "lit": true,
+          "min": 0.8,
+          "max": 1.0,
+          "period": 4
+        },
+        {
+          "type": "glow",
+          "at": [
+            246,
+            96
+          ],
+          "r": 22,
+          "color": "#ffb85a",
+          "lit": true,
+          "min": 0.45,
+          "max": 0.7,
+          "period": 4
+        }
+      ],
+      "cast": {
+        "left": {
+          "voice": "kasuke",
+          "sprite": "kasuke",
+          "rig": "kasuke",
+          "idleClip": "idle",
+          "talkClip": "talk"
+        }
+      },
+      "lines": [
+        {
+          "id": "g28",
+          "voice": "hyoju",
+          "speakerLabel": "兵十",
+          "jaPlain": "このごろ、ふしぎなことがあるんだ。毎日、だれかがくりやまつたけを置いていくんだよ。",
+          "jaRuby": "このごろ、ふしぎなことがあるんだ。{毎日|まいにち}、だれかがくりやまつたけを{置|お}いていくんだよ。",
+          "vi": "Dạo này có chuyện lạ lắm. Ngày nào cũng có ai đó để hạt dẻ với nấm tùng lại nhà tôi.",
+          "audioUrl": "/stories/gongitsune/audio/g28.mp3",
+          "durationSec": 6.571,
+          "ttsHash": "29e4ac71a0cb"
+        },
+        {
+          "id": "g29",
+          "voice": "kasuke",
+          "speakerLabel": "加助",
+          "jaPlain": "それは、きっと神さまのしわざだ。おまえがひとりになったのを、かわいそうに思って…。",
+          "jaRuby": "それは、きっと{神|かみ}さまのしわざだ。おまえがひとりになったのを、かわいそうに{思|おも}って…。",
+          "vi": "Chắc chắn là ơn thần linh đấy. Thần thấy cậu giờ chỉ còn một mình, thương cậu nên…",
+          "audioUrl": "/stories/gongitsune/audio/g29.mp3",
+          "durationSec": 6.88,
+          "ttsHash": "a7ed668dd7c0"
+        },
+        {
+          "id": "g30",
+          "voice": "kasuke",
+          "speakerLabel": "加助",
+          "jaPlain": "毎日、神さまにお礼を言うといいよ。",
+          "jaRuby": "{毎日|まいにち}、{神|かみ}さまにお{礼|れい}を{言|い}うといいよ。",
+          "vi": "Ngày nào cậu cũng nên cảm ơn thần linh đi.",
+          "audioUrl": "/stories/gongitsune/audio/g30.mp3",
+          "durationSec": 3.541,
+          "ttsHash": "a699272b84c4"
+        },
+        {
+          "id": "g31",
+          "voice": "hyoju",
+          "speakerLabel": "兵十",
+          "jaPlain": "うん、そうするよ。",
+          "jaRuby": "うん、そうするよ。",
+          "vi": "Ừ, tôi sẽ làm vậy.",
+          "audioUrl": "/stories/gongitsune/audio/g31.mp3",
+          "durationSec": 1.845,
+          "ttsHash": "a1e2ea284c5b"
+        },
+        {
+          "id": "g32",
+          "voice": "gon",
+          "speakerLabel": "ごん",
+          "jaPlain": "へえ、つまらないな。くりを持っていくのは、おれなのに…。",
+          "jaRuby": "へえ、つまらないな。くりを{持|も}っていくのは、おれなのに…。",
+          "vi": "Hừm, chán thật. Người mang hạt dẻ đến là mình cơ mà…",
+          "emote": "gloom",
+          "audioUrl": "/stories/gongitsune/audio/g32.mp3",
+          "durationSec": 4.96,
+          "ttsHash": "6bd4f54113be"
+        }
+      ],
+      "cues": [
+        {
+          "line": 4,
+          "actors": []
+        }
+      ],
+      "actionLabel": "HÔM SAU →"
+    },
+    {
+      "id": "last_visit",
+      "type": "cinema_explore",
+      "backdrop": "bg:hyoju_house",
+      "light": "day",
+      "bgm": "none",
+      "stamp": "そのあくる日",
+      "actors": [],
+      "overlays": [
+        "light_rays"
+      ],
+      "motion": [
+        {
+          "type": "glow",
+          "at": [
+            238,
+            128
+          ],
+          "r": 34,
+          "color": "#fff4c8",
+          "lit": true,
+          "fadeSec": 0.12,
+          "startOn": {
+            "doneLine": 2,
+            "delay": 4.2
+          },
+          "endOn": {
+            "doneLine": 2,
+            "delay": 4.45
+          }
+        }
+      ],
+      "people": {
+        "gon_carry": {
+          "kind": "sprite:gon_poses",
+          "x": 30,
+          "y": 188,
+          "face": "right",
+          "pose": "walk"
+        },
+        "hyoju_gun": {
+          "kind": "sprite:hyoju_poses",
+          "x": 290,
+          "y": 184,
+          "face": "left",
+          "pose": "gun",
+          "hidden": true
+        }
+      },
+      "lines": [
+        {
+          "id": "g33",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "そのあくる日も、ごんはくりを持って、兵十の家へ出かけました。",
+          "jaRuby": "そのあくる{日|ひ}も、ごんはくりを{持|も}って、{兵十|ひょうじゅう}の{家|いえ}へ{出|で}かけました。",
+          "vi": "Ngày hôm sau nữa, Gon lại mang hạt dẻ đến nhà Hyōjū.",
+          "ttsText": "そのあくる日も、ごんはくりを持って、ひょうじゅうの家へ出かけました。",
+          "audioUrl": "/stories/gongitsune/audio/g33.mp3",
+          "durationSec": 5.248,
+          "ttsHash": "1c95d0c241a3"
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo hạt dẻ vào trong nhà — lần cuối cùng",
+        "actors": [],
+        "items": [
+          {
+            "id": "kuri",
+            "item": "kuri_pile",
+            "from": [
+              108,
+              176
+            ],
+            "to": [
+              168,
+              180
+            ],
+            "label": "くり",
+            "labelVi": "hạt dẻ"
+          }
+        ],
+        "doneLines": [
+          {
+            "id": "g34",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "そのとき、兵十がふと顔をあげました。きつねが家の中に入っていくのが見えました。",
+            "jaRuby": "そのとき、{兵十|ひょうじゅう}がふと{顔|かお}をあげました。きつねが{家|いえ}の{中|なか}に{入|はい}っていくのが{見|み}えました。",
+            "vi": "Đúng lúc đó, Hyōjū ngẩng lên. Anh thấy một con cáo đang đi vào trong nhà.",
+            "ttsText": "そのとき、ひょうじゅうがふと顔をあげました。きつねが家の中に入っていくのが見えました。",
+            "audioUrl": "/stories/gongitsune/audio/g34.mp3",
+            "durationSec": 6.464,
+            "ttsHash": "f8c48e1ab32f"
+          },
+          {
+            "id": "g35",
+            "voice": "hyoju",
+            "speakerLabel": "兵十",
+            "jaPlain": "あのごんぎつねめ、またいたずらをしに来たな。",
+            "jaRuby": "あのごんぎつねめ、またいたずらをしに{来|き}たな。",
+            "vi": "Lại là con cáo Gon đó, lại đến phá nữa đây.",
+            "emote": "anger",
+            "emoteWho": "hyoju_gun",
+            "audioUrl": "/stories/gongitsune/audio/g35.mp3",
+            "durationSec": 3.179,
+            "ttsHash": "e2cb00a9db23"
+          },
+          {
+            "id": "g36",
+            "voice": "narrator",
+            "speakerLabel": "ナレーター",
+            "jaPlain": "兵十は鉄砲を取って、出ようとするごんを、ドンとうちました。",
+            "jaRuby": "{兵十|ひょうじゅう}は{鉄砲|てっぽう}を{取|と}って、{出|で}ようとするごんを、ドンとうちました。",
+            "vi": "Hyōjū cầm súng, nhắm vào Gon đang định đi ra, và nổ \"đoàng\".",
+            "ttsText": "ひょうじゅうは鉄砲を取って、出ようとするごんを、ドンとうちました。",
+            "sfx": "shock",
+            "camera": "shake",
+            "audioUrl": "/stories/gongitsune/audio/g36.mp3",
+            "durationSec": 5.536,
+            "ttsHash": "042031a4adc3"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "gon_carry",
+              "walkTo": 92,
+              "speed": 26,
+              "then": "stand"
+            }
+          ]
+        },
+        {
+          "doneLine": 0,
+          "people": [
+            {
+              "who": "hyoju_gun",
+              "show": true,
+              "fadeIn": 0.3
+            }
+          ]
+        },
+        {
+          "doneLine": 2,
+          "people": [
+            {
+              "who": "gon_carry",
+              "fadeOut": 0.8
+            }
+          ]
+        }
+      ],
+      "actionLabel": "…"
+    },
+    {
+      "id": "truth",
+      "type": "cinema_outro",
+      "backdrop": "bg:hyoju_house",
+      "light": "dusk",
+      "bgm": "sad",
+      "stamp": "ごん、おまいだったのか",
+      "actors": [],
+      "people": {
+        "hyoju_kneel": {
+          "kind": "sprite:hyoju_poses",
+          "x": 252,
+          "y": 186,
+          "face": "left",
+          "pose": "walk"
+        },
+        "gon_lying": {
+          "kind": "sprite:gon_poses",
+          "x": 92,
+          "y": 190,
+          "face": "right",
+          "pose": "lying"
+        },
+        "gun": {
+          "kind": "sprite:gun_prop",
+          "x": 196,
+          "y": 186,
+          "face": "right",
+          "pose": "floor"
+        },
+        "bot": {
+          "kind": "stackchan",
+          "x": 286,
+          "y": 176,
+          "wear": {
+            "head": "leaf"
+          }
+        }
+      },
+      "overlays": [
+        "light_rays"
+      ],
+      "motion": [
+        {
+          "type": "steam",
+          "at": [
+            [
+              226,
+              178
+            ]
+          ],
+          "rate": 0.6,
+          "height": 22,
+          "color": "#b8c8e8"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "hyoju_kneel",
+              "walkTo": 150,
+              "speed": 36,
+              "then": "kneel"
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "g37",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "兵十はかけよってきました。土間を見ると、くりがかためて置いてありました。",
+          "jaRuby": "{兵十|ひょうじゅう}はかけよってきました。{土間|どま}を{見|み}ると、くりがかためて{置|お}いてありました。",
+          "vi": "Hyōjū chạy lại. Nhìn xuống nền đất, anh thấy hạt dẻ được để gọn thành một đống.",
+          "ttsText": "ひょうじゅうはかけよってきました。土間を見ると、くりがかためて置いてありました。",
+          "audioUrl": "/stories/gongitsune/audio/g37.mp3",
+          "durationSec": 5.664,
+          "ttsHash": "c935077f8767"
+        },
+        {
+          "id": "g38",
+          "voice": "hyoju",
+          "speakerLabel": "兵十",
+          "jaPlain": "おや…。",
+          "jaRuby": "おや…。",
+          "vi": "Ơ…",
+          "emote": "question",
+          "emoteWho": "hyoju_kneel",
+          "audioUrl": "/stories/gongitsune/audio/g38.mp3",
+          "durationSec": 0.629,
+          "ttsHash": "e96090a696a0"
+        },
+        {
+          "id": "g39",
+          "voice": "hyoju",
+          "speakerLabel": "兵十",
+          "jaPlain": "ごん、おまいだったのか。いつも、くりをくれたのは。",
+          "jaRuby": "ごん、おまいだったのか。いつも、くりをくれたのは。",
+          "vi": "Gon, là mày đấy sao. Người lúc nào cũng mang hạt dẻ cho tao.",
+          "speakerId": 41,
+          "emoteWho": "hyoju_kneel",
+          "camera": "push",
+          "audioUrl": "/stories/gongitsune/audio/g39.mp3",
+          "durationSec": 5.941,
+          "ttsHash": "47c373de9307"
+        },
+        {
+          "id": "g40",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ごんは、ぐったりと目をつぶったまま、うなずきました。",
+          "jaRuby": "ごんは、ぐったりと{目|め}をつぶったまま、うなずきました。",
+          "vi": "Gon nhắm nghiền mắt, khẽ gật đầu.",
+          "emoteWho": "gon_lying",
+          "camera": "close",
+          "audioUrl": "/stories/gongitsune/audio/g40.mp3",
+          "durationSec": 4.725,
+          "ttsHash": "82b1c15d62b3"
+        },
+        {
+          "id": "g41",
+          "voice": "narrator",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "兵十は、鉄砲をばたりと取り落としました。青いけむりが、まだつつ口から細く出ていました。",
+          "jaRuby": "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}をばたりと{取|と}り{落|お}としました。{青|あお}いけむりが、まだつつ{口|ぐち}から{細|ほそ}く{出|で}ていました。",
+          "vi": "Hyōjū buông rơi khẩu súng. Làn khói xanh vẫn còn bay lên mảnh mai từ nòng súng.",
+          "ttsText": "ひょうじゅうは、鉄砲をばたりと取り落としました。青いけむりが、まだつつぐちから細く出ていました。",
+          "camera": "pan_right",
+          "audioUrl": "/stories/gongitsune/audio/g41.mp3",
+          "durationSec": 7.776,
+          "ttsHash": "43a1fe41e43f"
+        }
+      ],
+      "tips": [
+        {
+          "after": 4,
+          "mood": "cry",
+          "text": "Gon chuộc lỗi bằng việc làm, nhưng không ai biết. Hãy nói lời cảm ơn và xin lỗi khi còn có thể. Vào Phòng đọc ôn 6 mẫu ngữ pháp nhé.",
+          "ja": "「ありがとう」と「ごめんなさい」は、{言|い}えるうちに。",
+          "who": "bot"
+        }
+      ],
+      "summary": "Hoàn thành 12 cảnh · 6 mẫu ngữ pháp N4 · 12 từ vựng.",
+      "outroLabels": {
+        "reading": "ĐỌC BÀI 4 CHƯƠNG",
+        "dictation": "NGHE CHÉP",
+        "card": "THẺ NHÂN VẬT",
+        "replay": "XEM LẠI"
+      }
+    }
+  ],
+  "reading": {
+    "sectionTitle": "ごんぎつね",
+    "subtitle": "Đọc lại truyện · 4 chương",
+    "chapters": [
+      {
+        "id": "ch1",
+        "title": "いたずらぎつね",
+        "titleVi": "Chú cáo nghịch ngợm",
+        "sentenceIds": [
+          "r01",
+          "r02",
+          "r03",
+          "r04"
+        ],
+        "scene": "river_eel"
+      },
+      {
+        "id": "ch2",
+        "title": "ひがんばなの{道|みち}",
+        "titleVi": "Con đường hoa bỉ ngạn",
+        "sentenceIds": [
+          "r05",
+          "r06",
+          "r07",
+          "r08"
+        ],
+        "scene": "funeral"
+      },
+      {
+        "id": "ch3",
+        "title": "くりとまつたけ",
+        "titleVi": "Hạt dẻ và nấm tùng",
+        "sentenceIds": [
+          "r09",
+          "r10",
+          "r11",
+          "r12"
+        ],
+        "scene": "forest"
+      },
+      {
+        "id": "ch4",
+        "title": "{青|あお}いけむり",
+        "titleVi": "Làn khói xanh",
+        "sentenceIds": [
+          "r13",
+          "r14",
+          "r15"
+        ],
+        "scene": "truth"
+      }
+    ],
+    "sentences": [
+      {
+        "id": "r01",
+        "voice": "narrator",
+        "jaPlain": "むかし、山の中に、ごんという小さなきつねが、ひとりぼっちで住んでいました。",
+        "jaRuby": "むかし、{山|やま}の{中|なか}に、ごんという{小|ちい}さなきつねが、ひとりぼっちで{住|す}んでいました。",
+        "vi": "Ngày xưa, trong núi có một chú cáo nhỏ tên Gon sống một mình.",
+        "highlightVocabIds": [
+          "kitsune",
+          "hitoribocchi"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r01.mp3",
+        "durationSec": 6.763,
+        "ttsHash": "9d3546e1cd62"
+      },
+      {
+        "id": "r02",
+        "voice": "narrator",
+        "jaPlain": "ごんは毎日村へ出かけて、いたずらばかりしていました。",
+        "jaRuby": "ごんは{毎日|まいにち}{村|むら}へ{出|で}かけて、いたずらばかりしていました。",
+        "vi": "Ngày nào Gon cũng xuống làng và chỉ toàn nghịch phá.",
+        "highlightVocabIds": [
+          "itazura"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r02.mp3",
+        "durationSec": 4.117,
+        "ttsHash": "f34c16cfe188"
+      },
+      {
+        "id": "r03",
+        "voice": "narrator",
+        "jaPlain": "ある日、ごんは兵十が網でとったうなぎを、取ろうとしました。",
+        "jaRuby": "ある{日|ひ}、ごんは{兵十|ひょうじゅう}が{網|あみ}でとったうなぎを、{取|と}ろうとしました。",
+        "vi": "Một hôm, Gon định lấy con lươn Hyōjū bắt bằng lưới.",
+        "ttsText": "ある日、ごんはひょうじゅうが網でとったうなぎを、取ろうとしました。",
+        "highlightVocabIds": [
+          "ami",
+          "unagi"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r03.mp3",
+        "durationSec": 5.44,
+        "ttsHash": "797f8a016dff"
+      },
+      {
+        "id": "r04",
+        "voice": "narrator",
+        "jaPlain": "うなぎはごんの首にまきつき、ごんはそのままにげてしまいました。",
+        "jaRuby": "うなぎはごんの{首|くび}にまきつき、ごんはそのままにげてしまいました。",
+        "vi": "Con lươn quấn cổ Gon, và Gon cứ thế bỏ chạy.",
+        "highlightVocabIds": [
+          "unagi"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r04.mp3",
+        "durationSec": 4.768,
+        "ttsHash": "e767b717864a"
+      },
+      {
+        "id": "r05",
+        "voice": "narrator",
+        "jaPlain": "十日ほどたって、兵十のおっかあのお葬式がありました。",
+        "jaRuby": "{十日|とおか}ほどたって、{兵十|ひょうじゅう}のおっかあのお{葬式|そうしき}がありました。",
+        "vi": "Chừng mười ngày sau, có đám tang mẹ Hyōjū.",
+        "ttsText": "とおかほどたって、ひょうじゅうのおっかあのお葬式がありました。",
+        "highlightVocabIds": [
+          "soushiki"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r05.mp3",
+        "durationSec": 4.405,
+        "ttsHash": "29b0d30a8be2"
+      },
+      {
+        "id": "r06",
+        "voice": "narrator",
+        "jaPlain": "兵十は、とても悲しそうな顔をしていました。",
+        "jaRuby": "{兵十|ひょうじゅう}は、とても{悲|かな}しそうな{顔|かお}をしていました。",
+        "vi": "Hyōjū mang gương mặt trông rất buồn.",
+        "ttsText": "ひょうじゅうは、とても悲しそうな顔をしていました。",
+        "highlightVocabIds": [],
+        "audioUrl": "/stories/gongitsune/audio/r06.mp3",
+        "durationSec": 3.819,
+        "ttsHash": "a5c34bff2880"
+      },
+      {
+        "id": "r07",
+        "voice": "narrator",
+        "jaPlain": "兵十は、病気のおっかあにうなぎを食べさせたかったのです。",
+        "jaRuby": "{兵十|ひょうじゅう}は、{病気|びょうき}のおっかあにうなぎを{食|た}べさせたかったのです。",
+        "vi": "Hyōjū đã muốn cho người mẹ ốm ăn lươn.",
+        "ttsText": "ひょうじゅうは、病気のおっかあにうなぎを食べさせたかったのです。",
+        "highlightVocabIds": [
+          "unagi"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r07.mp3",
+        "durationSec": 4.736,
+        "ttsHash": "531706a5493f"
+      },
+      {
+        "id": "r08",
+        "voice": "narrator",
+        "jaPlain": "ごんは「あんないたずら、しなければよかった」と思いました。",
+        "jaRuby": "ごんは「あんないたずら、しなければよかった」と{思|おも}いました。",
+        "vi": "Gon nghĩ: \"Giá mà mình đừng nghịch như thế.\"",
+        "highlightVocabIds": [
+          "itazura"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r08.mp3",
+        "durationSec": 5.408,
+        "ttsHash": "c35f681c3915"
+      },
+      {
+        "id": "r09",
+        "voice": "narrator",
+        "jaPlain": "ごんは、いわしを兵十の家に投げこみましたが、兵十はどろぼうと思われて、ぶたれてしまいました。",
+        "jaRuby": "ごんは、いわしを{兵十|ひょうじゅう}の{家|いえ}に{投|な}げこみましたが、{兵十|ひょうじゅう}はどろぼうと{思|おも}われて、ぶたれてしまいました。",
+        "vi": "Gon ném cá mòi vào nhà Hyōjū, nhưng Hyōjū bị tưởng là kẻ trộm và bị đánh.",
+        "ttsText": "ごんは、いわしをひょうじゅうの家に投げこみましたが、ひょうじゅうはどろぼうと思われて、ぶたれてしまいました。",
+        "highlightVocabIds": [
+          "iwashi"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r09.mp3",
+        "durationSec": 8.075,
+        "ttsHash": "6cb3142ac7c5"
+      },
+      {
+        "id": "r10",
+        "voice": "narrator",
+        "jaPlain": "それから、ごんは毎日くりやまつたけを持っていくことにしました。",
+        "jaRuby": "それから、ごんは{毎日|まいにち}くりやまつたけを{持|も}っていくことにしました。",
+        "vi": "Từ đó, Gon quyết định ngày nào cũng mang hạt dẻ và nấm tùng đến.",
+        "highlightVocabIds": [
+          "kuri",
+          "matsutake"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r10.mp3",
+        "durationSec": 4.8,
+        "ttsHash": "a0b2aa21b20c"
+      },
+      {
+        "id": "r11",
+        "voice": "narrator",
+        "jaPlain": "加助は「それは神さまのしわざだ」と言いました。",
+        "jaRuby": "{加助|かすけ}は「それは{神|かみ}さまのしわざだ」と{言|い}いました。",
+        "vi": "Kasuke nói: \"Đó là ơn thần linh.\"",
+        "ttsText": "かすけは「それは神さまのしわざだ」と言いました。",
+        "highlightVocabIds": [
+          "kamisama"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r11.mp3",
+        "durationSec": 4.288,
+        "ttsHash": "a61e026b75e5"
+      },
+      {
+        "id": "r12",
+        "voice": "narrator",
+        "jaPlain": "ごんは、くりを持っていくのは自分なのに、と思いました。",
+        "jaRuby": "ごんは、くりを{持|も}っていくのは{自分|じぶん}なのに、と{思|おも}いました。",
+        "vi": "Gon nghĩ: người mang hạt dẻ đến là mình cơ mà.",
+        "highlightVocabIds": [
+          "kuri"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r12.mp3",
+        "durationSec": 4.64,
+        "ttsHash": "8d7f603d49b2"
+      },
+      {
+        "id": "r13",
+        "voice": "narrator",
+        "jaPlain": "つぎの日、兵十は家に入ったきつねを、鉄砲でうちました。",
+        "jaRuby": "つぎの{日|ひ}、{兵十|ひょうじゅう}は{家|いえ}に{入|はい}ったきつねを、{鉄砲|てっぽう}でうちました。",
+        "vi": "Hôm sau, Hyōjū bắn con cáo đã vào nhà bằng súng.",
+        "ttsText": "つぎの日、ひょうじゅうは家に入ったきつねを、鉄砲でうちました。",
+        "highlightVocabIds": [
+          "kitsune",
+          "teppou"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r13.mp3",
+        "durationSec": 5.461,
+        "ttsHash": "e6b92fca089e"
+      },
+      {
+        "id": "r14",
+        "voice": "narrator",
+        "jaPlain": "兵十は土間のくりを見て、「ごん、おまいだったのか」と言いました。",
+        "jaRuby": "{兵十|ひょうじゅう}は{土間|どま}のくりを{見|み}て、「ごん、おまいだったのか」と{言|い}いました。",
+        "vi": "Hyōjū nhìn thấy hạt dẻ trên nền đất và nói: \"Gon, là mày đấy sao.\"",
+        "ttsText": "ひょうじゅうは土間のくりを見て、「ごん、おまいだったのか」と言いました。",
+        "highlightVocabIds": [
+          "kuri"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r14.mp3",
+        "durationSec": 6.144,
+        "ttsHash": "5813613c5f69"
+      },
+      {
+        "id": "r15",
+        "voice": "narrator",
+        "jaPlain": "鉄砲のつつ口から、青いけむりが細く出ていました。",
+        "jaRuby": "{鉄砲|てっぽう}のつつ{口|ぐち}から、{青|あお}いけむりが{細|ほそ}く{出|で}ていました。",
+        "vi": "Từ nòng súng, làn khói xanh vẫn bay lên mảnh mai.",
+        "ttsText": "鉄砲のつつぐちから、青いけむりが細く出ていました。",
+        "highlightVocabIds": [
+          "teppou",
+          "kemuri"
+        ],
+        "audioUrl": "/stories/gongitsune/audio/r15.mp3",
+        "durationSec": 4.309,
+        "ttsHash": "e637d49f40a5"
+      }
+    ],
+    "vocab": [
+      {
+        "id": "kitsune",
+        "word": "きつね",
+        "reading": "きつね",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Con cáo",
+        "note": "Chữ Hán: 狐 (HỒ). ごんぎつね = cáo Gon (き → ぎ khi ghép)."
+      },
+      {
+        "id": "itazura",
+        "word": "いたずら",
+        "reading": "いたずら",
+        "level": "N4",
+        "partOfSpeech": "Danh từ / する",
+        "meaningVi": "Trò nghịch, nghịch phá",
+        "note": "いたずらをする: nghịch. いたずらっ子: đứa trẻ nghịch."
+      },
+      {
+        "id": "hitoribocchi",
+        "word": "ひとりぼっち",
+        "reading": "ひとりぼっち",
+        "level": "N4",
+        "partOfSpeech": "Danh từ / な",
+        "meaningVi": "Một mình, cô độc",
+        "note": "Sắc thái cô đơn hơn ひとり."
+      },
+      {
+        "id": "ami",
+        "word": "網",
+        "reading": "あみ",
+        "hanViet": "VÕNG",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Cái lưới",
+        "note": "網でとる: bắt bằng lưới. Hán Việt: VÕNG."
+      },
+      {
+        "id": "unagi",
+        "word": "うなぎ",
+        "reading": "うなぎ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Con lươn",
+        "note": "Chữ Hán: 鰻. Món うな重 rất nổi tiếng."
+      },
+      {
+        "id": "soushiki",
+        "word": "お葬式",
+        "reading": "おそうしき",
+        "hanViet": "TÁNG THỨC",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Đám tang",
+        "note": "Hán Việt: TÁNG THỨC. お葬式に行く: đi viếng đám tang."
+      },
+      {
+        "id": "iwashi",
+        "word": "いわし",
+        "reading": "いわし",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Cá mòi",
+        "note": "Chữ Hán: 鰯. いわし屋 / いわし売り: người bán cá mòi."
+      },
+      {
+        "id": "kuri",
+        "word": "栗",
+        "reading": "くり",
+        "hanViet": "LẬT",
+        "forms": [
+          "くり"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Hạt dẻ",
+        "note": "Hán Việt: LẬT. Mùa thu Nhật hay ăn 栗ご飯 (cơm hạt dẻ)."
+      },
+      {
+        "id": "matsutake",
+        "word": "松たけ",
+        "reading": "まつたけ",
+        "hanViet": "TÙNG",
+        "forms": [
+          "まつたけ"
+        ],
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Nấm tùng (matsutake)",
+        "note": "Loại nấm quý mọc dưới gốc thông (松)."
+      },
+      {
+        "id": "kamisama",
+        "word": "神さま",
+        "reading": "かみさま",
+        "hanViet": "THẦN",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Thần linh",
+        "note": "Hán Việt: THẦN. 神さまのしわざ: do thần làm."
+      },
+      {
+        "id": "teppou",
+        "word": "鉄砲",
+        "reading": "てっぽう",
+        "hanViet": "THIẾT PHÁO",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Khẩu súng (kiểu cũ)",
+        "note": "Hán Việt: THIẾT PHÁO. Trong nguyên tác là 火縄銃 (súng hỏa mai)."
+      },
+      {
+        "id": "kemuri",
+        "word": "けむり",
+        "reading": "けむり",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Khói",
+        "note": "Chữ Hán: 煙 (YÊN). けむりが出る: bốc khói."
+      }
+    ],
+    "grammar": [
+      {
+        "id": "g_youtosuru",
+        "pattern": "Vよう + とする",
+        "level": "JLPT N4",
+        "meaningVi": "Định làm, sắp làm",
+        "explanation": "Ý định hoặc hành động sắp xảy ra nhưng chưa thành (thường có việc khác chen vào).",
+        "exampleJa": "うなぎを取ろうとすると、首にまきつきました。",
+        "exampleRuby": "うなぎを{取|と}ろうとすると、{首|くび}にまきつきました。",
+        "exampleVi": "Định bắt con lươn thì nó quấn vào cổ."
+      },
+      {
+        "id": "g_sou",
+        "pattern": "Aい / Aな + そうだ",
+        "level": "JLPT N4",
+        "meaningVi": "Trông có vẻ…",
+        "explanation": "Phán đoán từ vẻ bề ngoài. Aい bỏ い (悲しい → 悲しそう), Aな giữ nguyên gốc (元気そう).",
+        "exampleJa": "兵十はとても悲しそうでした。",
+        "exampleRuby": "{兵十|ひょうじゅう}はとても{悲|かな}しそうでした。",
+        "exampleVi": "Hyōjū trông rất buồn."
+      },
+      {
+        "id": "g_saseru",
+        "pattern": "Vさせる (thể sai khiến)",
+        "level": "JLPT N4",
+        "meaningVi": "Cho / bắt ai làm gì",
+        "explanation": "Nhóm 2: bỏ る + させる (食べさせる); nhóm 1: đuôi あ + せる (行かせる); する → させる.",
+        "exampleJa": "おっかあにうなぎを食べさせたかった。",
+        "exampleRuby": "おっかあにうなぎを{食|た}べさせたかった。",
+        "exampleVi": "Đã muốn cho mẹ ăn lươn."
+      },
+      {
+        "id": "g_bayokatta",
+        "pattern": "〜ばよかった",
+        "level": "JLPT N4",
+        "meaningVi": "Giá mà…",
+        "explanation": "Nói về điều hối tiếc trong quá khứ. Phủ định: Vなければよかった (giá mà đừng…).",
+        "exampleJa": "あんないたずら、しなければよかった。",
+        "exampleRuby": "あんないたずら、しなければよかった。",
+        "exampleVi": "Giá mà đừng nghịch như thế."
+      },
+      {
+        "id": "g_passive",
+        "pattern": "Vれる / Vられる (bị động)",
+        "level": "JLPT N4",
+        "meaningVi": "Bị (ai) làm gì",
+        "explanation": "Nhóm 1: đuôi あ + れる (ぶつ → ぶたれる, 思う → 思われる); nhóm 2: られる. Người gây ra hành động đi với に.",
+        "exampleJa": "いわし屋にどろぼうと思われて、ぶたれた。",
+        "exampleRuby": "いわし{屋|や}にどろぼうと{思|おも}われて、ぶたれた。",
+        "exampleVi": "Bị người bán cá tưởng là trộm và bị đánh."
+      },
+      {
+        "id": "g_kotonisuru",
+        "pattern": "Vる + ことにする",
+        "level": "JLPT N4",
+        "meaningVi": "Quyết định (làm gì)",
+        "explanation": "Quyết định do chính mình đưa ra. ことにした: đã quyết định; ことにしている: thành thói quen.",
+        "exampleJa": "毎日くりを持っていくことにしました。",
+        "exampleRuby": "{毎日|まいにち}くりを{持|も}っていくことにしました。",
+        "exampleVi": "Quyết định ngày nào cũng mang hạt dẻ đến."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "questionJa": "ごんはどうして{魚|さかな}を{川|かわ}にもどしましたか。",
+        "questionVi": "Vì sao Gon thả cá về sông?",
+        "options": [
+          {
+            "ja": "いたずらがしたかったから"
+          },
+          {
+            "ja": "{兵十|ひょうじゅう}にたのまれたから"
+          },
+          {
+            "ja": "{魚|さかな}がかわいそうだったから"
+          },
+          {
+            "ja": "おなかがいっぱいだったから"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "ごんは、いたずらをしようとしました — chỉ là một trò nghịch."
+      },
+      {
+        "id": "q2",
+        "questionJa": "{兵十|ひょうじゅう}は、おっかあに{何|なに}をしてあげたかったのですか。",
+        "questionVi": "Hyōjū đã muốn làm gì cho mẹ?",
+        "options": [
+          {
+            "ja": "うなぎを{食|た}べさせたかった"
+          },
+          {
+            "ja": "{村|むら}へつれていきたかった"
+          },
+          {
+            "ja": "くりをあげたかった"
+          },
+          {
+            "ja": "{病院|びょういん}へ{行|い}かせたかった"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "おっかあにうなぎを食べさせたかった — thể sai khiến 食べさせる."
+      },
+      {
+        "id": "q3",
+        "questionJa": "{兵十|ひょうじゅう}はどうしてぶたれましたか。",
+        "questionVi": "Vì sao Hyōjū bị đánh?",
+        "options": [
+          {
+            "ja": "どろぼうと{思|おも}われたから"
+          },
+          {
+            "ja": "いわしを{売|う}ったから"
+          },
+          {
+            "ja": "ごんをうったから"
+          },
+          {
+            "ja": "{加助|かすけ}とけんかしたから"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "いわし屋にどろぼうと思われて、ぶたれた — bị động 思われる / ぶたれる."
+      },
+      {
+        "id": "q4",
+        "questionJa": "{加助|かすけ}は、くりを{持|も}ってくるのはだれだと{言|い}いましたか。",
+        "questionVi": "Kasuke nói ai là người mang hạt dẻ đến?",
+        "options": [
+          {
+            "ja": "{神|かみ}さま"
+          },
+          {
+            "ja": "ごん"
+          },
+          {
+            "ja": "{村|むら}の{人|ひと}"
+          },
+          {
+            "ja": "いわし{売|う}り"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "それは、きっと神さまのしわざだ。"
+      },
+      {
+        "id": "q5",
+        "questionJa": "それを{聞|き}いて、ごんはどう{思|おも}いましたか。",
+        "questionVi": "Nghe vậy, Gon cảm thấy thế nào?",
+        "options": [
+          {
+            "ja": "つまらないと{思|おも}った"
+          },
+          {
+            "ja": "うれしいと{思|おも}った"
+          },
+          {
+            "ja": "こわいと{思|おも}った"
+          },
+          {
+            "ja": "おなかがすいたと{思|おも}った"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "へえ、つまらないな — Gon thấy chán vì không ai biết là mình."
+      },
+      {
+        "id": "q6",
+        "questionJa": "「ごん、おまいだったのか」は、どんな{意味|いみ}ですか。",
+        "questionVi": "Câu 「ごん、おまいだったのか」 nghĩa là gì?",
+        "options": [
+          {
+            "ja": "くりをくれたのはごんだったと{分|わ}かった"
+          },
+          {
+            "ja": "ごんにおこっている"
+          },
+          {
+            "ja": "ごんをさがしている"
+          },
+          {
+            "ja": "ごんにくりをあげたい"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "Hyōjū nhận ra người lặng lẽ mang hạt dẻ suốt thời gian qua chính là Gon."
+      }
+    ]
+  }
+}

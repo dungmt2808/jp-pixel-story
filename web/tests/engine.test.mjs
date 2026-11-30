@@ -730,4 +730,28 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
   assert.deepEqual(problems, []);
 });
 
+test("cue `step` anchors on the n-th interaction step; motion layers fade in and out on anchors", () => {
+  const a = { lines: [0, 4], doneLines: [], steps: [] };
+  const lamp = { step: 2 };
+  assert.equal(cues.cueTime(lamp, a), null, "step 2 not made yet");
+  a.steps = [6.0, 7.5];
+  assert.equal(cues.cueTime(lamp, a), 7.5);
+  assert.equal(cues.cueTime({ step: 3 }, a), null);
+  // fxAlpha(start, end, t, fade): off before the start, fades in, holds, fades out after the end
+  assert.equal(motion.fxAlpha(null, null, 10), 0);
+  assert.equal(motion.fxAlpha(7.5, null, 7), 0);
+  assert.equal(motion.fxAlpha(7.5, null, 7.75, 0.5), 0.5);
+  assert.equal(motion.fxAlpha(7.5, null, 20), 1);
+  assert.equal(motion.fxAlpha(0, 12, 12.25, 0.5), 0.5);
+  assert.equal(motion.fxAlpha(0, 12, 13), 0);
+  assert.equal(motion.fxAlpha(0, null, 0, 0.6), 0, "a layer from the scene start fades in too");
+});
+
+test("a following glow rides on its person and mirrors its offset when the person turns", () => {
+  const lantern = [14, -30];
+  assert.deepEqual(motion.followPoint(lantern, { x: 100, y: 186 }, false), [114, 156]);
+  assert.deepEqual(motion.followPoint(lantern, { x: 100, y: 186 }, true), [86, 156]);
+  assert.deepEqual(motion.followPoint(lantern, { x: 100.4, y: 186, lift: -3 }, false), [114, 153]);
+});
+
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "assets": {
+    "fish.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 22,
+            "target_height": 12,
+            "palette_name": "gongitsune",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 4
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_item_fish.png",
+            "sha": "a55f1c516e075e89"
+          },
+          "at": "2026-11-29T15:58:43+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "fish"
+          }
+        }
+      ],
+      "output": {
+        "sha": "8316916aee43f3da"
+      }
+    },
+    "iwashi.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 24,
+            "target_height": 11,
+            "palette_name": "gongitsune",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 4
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_item_iwashi.png",
+            "sha": "9e7143c74f13c280"
+          },
+          "at": "2026-11-29T15:58:43+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "iwashi"
+          }
+        }
+      ],
+      "output": {
+        "sha": "568205add2de9647"
+      }
+    },
+    "kuri.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 12,
+            "target_height": 12,
+            "palette_name": "gongitsune",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 4
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_item_kuri.png",
+            "sha": "dd27f152c5af0c23"
+          },
+          "at": "2026-11-29T15:58:43+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "kuri"
+          }
+        }
+      ],
+      "output": {
+        "sha": "c9c6c799ad36477e"
+      }
+    },
+    "kuri_pile.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 24,
+            "target_height": 18,
+            "palette_name": "gongitsune",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 4
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_item_kuri_pile.png",
+            "sha": "e7b0695b46a796f1"
+          },
+          "at": "2026-11-29T15:58:44+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "kuri_pile"
+          }
+        }
+      ],
+      "output": {
+        "sha": "f46dd3fed6c8fe01"
+      }
+    },
+    "matsutake.png": {
+      "steps": [
+        {
+          "op": "process_pixel_sprite",
+          "params": {
+            "target_width": 12,
+            "target_height": 16,
+            "palette_name": "gongitsune",
+            "bg_mode": "auto",
+            "tolerance": 48,
+            "align_bottom": true,
+            "fit_mode": "bbox",
+            "grid": "auto",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "max_colors": 3
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_item_matsutake.png",
+            "sha": "91c865acc1c7b3aa"
+          },
+          "at": "2026-11-29T15:58:44+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "item": "matsutake"
+          }
+        }
+      ],
+      "output": {
+        "sha": "2d8fbc886326c67f"
+      }
+    }
+  }
+}

@@ -28,6 +28,18 @@ def _figure(d: ImageDraw.ImageDraw, x: int, ground: int, height: int, *, arm_up:
         d.rectangle([x + w + 5, ground - height + w, x + w + 20, ground - height // 2], fill=(120, 70, 50))
 
 
+def test_key_figures_clears_backdrop_enclosed_by_the_figure():
+    """Green between the legs (or inside a lantern's handle) is backdrop too, not a black blob."""
+    im = Image.new("RGB", (300, 300), VIDEO_GREEN)
+    d = ImageDraw.Draw(im)
+    d.rectangle([100, 60, 200, 280], fill=(40, 45, 80), outline=(58, 36, 24), width=4)
+    d.rectangle([130, 200, 170, 276], fill=VIDEO_GREEN)  # the gap between the legs, closed below by the outline
+    fig = key_figures(im)[0]
+    gap = fig[205:270, 135:165]
+    assert not (gap[:, :, 3] > 0).any()
+    assert (fig[100:150, 110:190, 3] > 0).all()  # the body itself stays
+
+
 def test_key_figures_drops_specks_and_a_watermark():
     im = Image.new("RGB", (400, 300), VIDEO_GREEN)
     d = ImageDraw.Draw(im)
@@ -68,6 +80,21 @@ def test_colour_lock_snaps_noise_to_master_colours():
     assert len({tuple(p) for p in locked[:, :, :3].reshape(-1, 3)}) <= 4
     assert np.abs(locked[:, :, :3].astype(int) - master[:, :, :3]).max() <= 8
 
+
+
+def test_colour_lock_keeps_small_rosy_cheeks():
+    """Median cut merges a small flat area into the skin around it; the cheeks must survive (AGENTS.md #8)."""
+    master = np.zeros((200, 200, 4), np.uint8)
+    master[:, :, :3] = (252, 204, 156)  # skin
+    master[:100, :, :3] = (66, 52, 44)  # hair
+    master[150:200, :100, :3] = (82, 99, 117)  # clothes
+    master[120:126, 40:50, :3] = (246, 150, 120)  # one small blush (0.15%)
+    master[:, :, 3] = 255
+    frame = master.copy()
+    frame[120:126, 40:50, :3] = (240, 166, 140)  # the video's paler blush
+    locked = colour_lock(frame, master, colours=3)
+    assert tuple(locked[123, 45, :3]) == (246, 150, 120)
+    assert tuple(locked[60, 60, :3]) == (66, 52, 44)
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 def test_clip_frames_share_one_scale_and_ground(tmp_path: Path):

@@ -1,0 +1,58 @@
+{
+  "story": "gongitsune",
+  "palette": "gongitsune",
+  "palette_build": { "n_colors": 64, "chroma_boost": 4.0, "sprite_max_colors": 24 },
+  "backgrounds": [
+    { "key": "fox_hole", "raw": "raw_bg_fox_hole.png", "dither": 0 },
+    { "key": "village_field", "raw": "raw_bg_village_field.png", "dither": 0 },
+    { "key": "riverside", "raw": "raw_bg_riverside.png", "dither": 0 },
+    { "key": "funeral_field", "raw": "raw_bg_funeral_field.png", "dither": 0 },
+    { "key": "village_road", "raw": "raw_bg_village_road.png", "dither": 0 },
+    { "key": "forest", "raw": "raw_bg_forest.png", "dither": 0 },
+    { "key": "hyoju_house", "raw": "raw_bg_hyoju_house.png", "dither": 0 }
+  ],
+  "characters": [
+    { "key": "gon", "raw": "raw_sheet_gon.png", "kind": "bust", "frame": [96, 96], "grid": "none", "max_colors": 32,
+      "expression_region": [50, 38, 76, 68], "frame_regions": { "1": [56, 54, 76, 68], "2": [50, 38, 66, 52], "3": [56, 54, 76, 68] } },
+    { "key": "hyoju", "raw": "raw_sheet_hyoju.png", "kind": "bust", "frame": [96, 96], "grid": "none", "max_colors": 32,
+      "expression_region": [46, 32, 72, 60], "frame_regions": { "1": [52, 48, 70, 60], "2": [46, 32, 72, 43], "3": [52, 48, 70, 60] } },
+    { "key": "kasuke", "raw": "raw_sheet_kasuke.png", "kind": "bust", "frame": [96, 96], "grid": "none", "max_colors": 32,
+      "expression_region": [52, 30, 80, 64], "frame_regions": { "1": [54, 50, 80, 64], "2": [52, 30, 80, 42], "3": [54, 50, 80, 64] } },
+    { "key": "gon_poses", "kind": "poses", "pixel_pitch": 14.6, "max_colors": 24,
+      "ref": "ref_gon.png", "ref_crop": [700, 0, 1400, 724], "head": "#f48c34", "prescale": "auto",
+      "poses": {
+        "stand": {"clip": "clips/clip1_gon_run.mp4", "t": [0.0]},
+        "walk": {"clip": "clips/clip1_gon_run.mp4", "t": [2.05, 2.18, 2.3, 2.45], "cycle": true, "fps": 8, "stride": 28},
+        "run": {"clip": "clips/clip1_gon_run.mp4", "t": [4.58, 4.75, 4.91, 5.08], "cycle": true, "fps": 10, "stride": 48},
+        "sneak": {"clip": "clips/clip2_gon_sneak.mp4", "t": [1.9, 2.15, 2.4, 2.65], "cycle": true, "fps": 4},
+        "dig": {"clip": "clips/clip2_gon_sneak.mp4", "t": [4.5, 4.75, 5.0, 5.25], "cycle": true, "fps": 6},
+        "pick": {"clip": "clips/clip2_gon_sneak.mp4", "t": [6.75]},
+        "sit": ["raw_pose_gon_sit.png"],
+        "peek": ["raw_pose_gon_peek.png"],
+        "eel": ["raw_pose_gon_eel.png"],
+        "lying": ["raw_pose_gon_lying.png"] } },
+    { "key": "hyoju_poses", "kind": "poses", "pixel_pitch": 9.75, "max_colors": 24,
+      "ref": "ref_hyoju.png", "ref_crop": [500, 0, 950, 1086], "head": "#fccc9c", "prescale": "auto",
+      "poses": {
+        "net": ["raw_pose_hyoju_net.png"],
+        "ihai": ["raw_pose_hyoju_ihai.png"],
+        "gun": ["raw_pose_hyoju_gun.png"],
+        "walk": {"clip": "clips/clip3_hyoju.mp4", "t": [1.63, 1.96, 2.3, 2.63], "cycle": true, "fps": 6, "stride": 62},
+        "kneel": {"clip": "clips/clip3_hyoju.mp4", "t": [8.5]} } },
+    { "key": "kasuke_poses", "kind": "poses", "pixel_pitch": 9.6, "max_colors": 12,
+      "ref": "ref_kasuke.png", "ref_crop": [540, 0, 1020, 1024], "head": "#fcc48c", "prescale": "auto",
+      "poses": { "walk": {"clip": "clips/clip4_kasuke.mp4", "t": [1.54, 1.88, 2.22, 2.56], "cycle": true, "fps": 6, "stride": 60} } },
+    { "key": "iwashi_poses", "kind": "poses", "pixel_pitch": 8.1, "max_colors": 24,
+      "ref": "ref_iwashi.png", "ref_crop": [537, 0, 1042, 1024], "head": "#fccc94", "prescale": "auto",
+      "poses": { "call": ["raw_pose_iwashi_call.png"] } },
+    { "key": "gun_prop", "kind": "poses", "pixel_pitch": 28, "max_colors": 8,
+      "poses": { "floor": ["raw_prop_gun.png"] } }
+  ],
+  "items": [
+    { "key": "fish", "raw": "raw_item_fish.png", "size": [22, 12], "max_colors": 4 },
+    { "key": "iwashi", "raw": "raw_item_iwashi.png", "size": [24, 11], "max_colors": 4 },
+    { "key": "kuri", "raw": "raw_item_kuri.png", "size": [12, 12], "max_colors": 4 },
+    { "key": "kuri_pile", "raw": "raw_item_kuri_pile.png", "size": [24, 18], "max_colors": 4 },
+    { "key": "matsutake", "raw": "raw_item_matsutake.png", "size": [12, 16], "max_colors": 3 }
+  ]
+}

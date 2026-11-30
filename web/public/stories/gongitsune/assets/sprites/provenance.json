@@ -1,0 +1,639 @@
+{
+  "version": 1,
+  "assets": {
+    "gon": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              50,
+              38,
+              76,
+              68
+            ],
+            "frame_regions": {
+              "1": [
+                56,
+                54,
+                76,
+                68
+              ],
+              "2": [
+                50,
+                38,
+                66,
+                52
+              ],
+              "3": [
+                56,
+                54,
+                76,
+                68
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_sheet_gon.png",
+            "sha": "1691861dbbd061fb"
+          },
+          "at": "2026-11-29T16:27:40+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "gon"
+          }
+        }
+      ],
+      "output": {
+        "sha": "10f2f05607213b63"
+      }
+    },
+    "hyoju": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              46,
+              32,
+              72,
+              60
+            ],
+            "frame_regions": {
+              "1": [
+                52,
+                48,
+                70,
+                60
+              ],
+              "2": [
+                46,
+                32,
+                72,
+                43
+              ],
+              "3": [
+                52,
+                48,
+                70,
+                60
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_sheet_hyoju.png",
+            "sha": "261761d87cf8a177"
+          },
+          "at": "2026-11-29T16:27:41+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "hyoju"
+          }
+        }
+      ],
+      "output": {
+        "sha": "0b28076eeb8fff34"
+      }
+    },
+    "kasuke": {
+      "steps": [
+        {
+          "op": "process_sprite_sheet",
+          "params": {
+            "cols": 4,
+            "rows": 1,
+            "frame_width": 96,
+            "frame_height": 96,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "align_bottom": true,
+            "registration": "bust",
+            "fps": 8,
+            "clips": {
+              "idle": {
+                "frames": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  2
+                ],
+                "fps": 4
+              },
+              "talk": {
+                "frames": [
+                  1,
+                  3,
+                  1,
+                  0
+                ],
+                "fps": 8
+              }
+            },
+            "padding": 0,
+            "grid": "none",
+            "cleanup": true,
+            "outline_color": "#241712",
+            "lock_expressions": true,
+            "expression_region": [
+              52,
+              30,
+              80,
+              64
+            ],
+            "frame_regions": {
+              "1": [
+                54,
+                50,
+                80,
+                64
+              ],
+              "2": [
+                52,
+                30,
+                80,
+                42
+              ],
+              "3": [
+                54,
+                50,
+                80,
+                64
+              ]
+            },
+            "split": "gaps",
+            "max_colors": 32
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_sheet_kasuke.png",
+            "sha": "1840950b1f385fab"
+          },
+          "at": "2026-11-29T16:27:42+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "kasuke"
+          }
+        }
+      ],
+      "output": {
+        "sha": "ff9db463792961f4"
+      }
+    },
+    "gon_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "stand": [
+                "art-src/gongitsune/clips/derived/gon_poses_stand.png"
+              ],
+              "walk": [
+                "art-src/gongitsune/clips/derived/gon_poses_walk.png",
+                "art-src/gongitsune/clips/derived/gon_poses_walk_b.png",
+                "art-src/gongitsune/clips/derived/gon_poses_walk_c.png",
+                "art-src/gongitsune/clips/derived/gon_poses_walk_d.png"
+              ],
+              "run": [
+                "art-src/gongitsune/clips/derived/gon_poses_run.png",
+                "art-src/gongitsune/clips/derived/gon_poses_run_b.png",
+                "art-src/gongitsune/clips/derived/gon_poses_run_c.png",
+                "art-src/gongitsune/clips/derived/gon_poses_run_d.png"
+              ],
+              "sneak": [
+                "art-src/gongitsune/clips/derived/gon_poses_sneak.png",
+                "art-src/gongitsune/clips/derived/gon_poses_sneak_b.png",
+                "art-src/gongitsune/clips/derived/gon_poses_sneak_c.png",
+                "art-src/gongitsune/clips/derived/gon_poses_sneak_d.png"
+              ],
+              "dig": [
+                "art-src/gongitsune/clips/derived/gon_poses_dig.png",
+                "art-src/gongitsune/clips/derived/gon_poses_dig_b.png",
+                "art-src/gongitsune/clips/derived/gon_poses_dig_c.png",
+                "art-src/gongitsune/clips/derived/gon_poses_dig_d.png"
+              ],
+              "pick": [
+                "art-src/gongitsune/clips/derived/gon_poses_pick.png"
+              ],
+              "sit": [
+                "art-src/gongitsune/raw_pose_gon_sit.png"
+              ],
+              "peek": [
+                "art-src/gongitsune/raw_pose_gon_peek.png"
+              ],
+              "eel": [
+                "art-src/gongitsune/raw_pose_gon_eel.png"
+              ],
+              "lying": [
+                "art-src/gongitsune/raw_pose_gon_lying.png"
+              ]
+            },
+            "pixel_pitch": 14.6,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {
+              "eel": 1.04,
+              "lying": 1.12
+            }
+          },
+          "input": {
+            "path": "art-src/gongitsune/clips/derived/gon_poses_stand.png",
+            "sha": "f1fae1a701fb141a"
+          },
+          "at": "2026-11-29T16:29:03+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "gon_poses",
+            "clips": {
+              "stand": {
+                "clip": "clips/clip1_gon_run.mp4",
+                "t": [
+                  0.0
+                ]
+              },
+              "walk": {
+                "clip": "clips/clip1_gon_run.mp4",
+                "t": [
+                  2.05,
+                  2.18,
+                  2.3,
+                  2.45
+                ],
+                "cycle": true,
+                "fps": 8,
+                "stride": 28
+              },
+              "run": {
+                "clip": "clips/clip1_gon_run.mp4",
+                "t": [
+                  4.58,
+                  4.75,
+                  4.91,
+                  5.08
+                ],
+                "cycle": true,
+                "fps": 10,
+                "stride": 48
+              },
+              "sneak": {
+                "clip": "clips/clip2_gon_sneak.mp4",
+                "t": [
+                  1.9,
+                  2.15,
+                  2.4,
+                  2.65
+                ],
+                "cycle": true,
+                "fps": 4
+              },
+              "dig": {
+                "clip": "clips/clip2_gon_sneak.mp4",
+                "t": [
+                  4.5,
+                  4.75,
+                  5.0,
+                  5.25
+                ],
+                "cycle": true,
+                "fps": 6
+              },
+              "pick": {
+                "clip": "clips/clip2_gon_sneak.mp4",
+                "t": [
+                  6.75
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "4973b24336948740"
+      }
+    },
+    "hyoju_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "net": [
+                "art-src/gongitsune/raw_pose_hyoju_net.png"
+              ],
+              "ihai": [
+                "art-src/gongitsune/raw_pose_hyoju_ihai.png"
+              ],
+              "gun": [
+                "art-src/gongitsune/raw_pose_hyoju_gun.png"
+              ],
+              "walk": [
+                "art-src/gongitsune/clips/derived/hyoju_poses_walk.png",
+                "art-src/gongitsune/clips/derived/hyoju_poses_walk_b.png",
+                "art-src/gongitsune/clips/derived/hyoju_poses_walk_c.png",
+                "art-src/gongitsune/clips/derived/hyoju_poses_walk_d.png"
+              ],
+              "kneel": [
+                "art-src/gongitsune/clips/derived/hyoju_poses_kneel.png"
+              ]
+            },
+            "pixel_pitch": 9.75,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {
+              "net": 0.94,
+              "ihai": 0.87,
+              "gun": 1.11
+            }
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_pose_hyoju_net.png",
+            "sha": "e4658c43e643dd6a"
+          },
+          "at": "2026-11-29T16:29:50+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "hyoju_poses",
+            "clips": {
+              "walk": {
+                "clip": "clips/clip3_hyoju.mp4",
+                "t": [
+                  1.63,
+                  1.96,
+                  2.3,
+                  2.63
+                ],
+                "cycle": true,
+                "fps": 6,
+                "stride": 62
+              },
+              "kneel": {
+                "clip": "clips/clip3_hyoju.mp4",
+                "t": [
+                  8.5
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "cdce59e4ddc6046c"
+      }
+    },
+    "kasuke_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "walk": [
+                "art-src/gongitsune/clips/derived/kasuke_poses_walk.png",
+                "art-src/gongitsune/clips/derived/kasuke_poses_walk_b.png",
+                "art-src/gongitsune/clips/derived/kasuke_poses_walk_c.png",
+                "art-src/gongitsune/clips/derived/kasuke_poses_walk_d.png"
+              ]
+            },
+            "pixel_pitch": 9.6,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 12,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/gongitsune/clips/derived/kasuke_poses_walk.png",
+            "sha": "ae35e658179399a4"
+          },
+          "at": "2026-11-29T16:34:22+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.try.json",
+            "character": "kasuke_poses",
+            "clips": {
+              "walk": {
+                "clip": "clips/clip4_kasuke.mp4",
+                "t": [
+                  1.54,
+                  1.88,
+                  2.22,
+                  2.56
+                ],
+                "cycle": true,
+                "fps": 6,
+                "stride": 60
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "ec5e3f76ee82f989"
+      }
+    },
+    "iwashi_poses": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "call": [
+                "art-src/gongitsune/raw_pose_iwashi_call.png"
+              ]
+            },
+            "pixel_pitch": 8.1,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 24,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {
+              "call": 0.8
+            }
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_pose_iwashi_call.png",
+            "sha": "4511c21c135a6fa8"
+          },
+          "at": "2026-11-29T16:30:25+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "iwashi_poses"
+          }
+        }
+      ],
+      "output": {
+        "sha": "e63b0daaff2b9b94"
+      }
+    },
+    "gun_prop": {
+      "steps": [
+        {
+          "op": "process_pose_sheet",
+          "params": {
+            "poses": {
+              "floor": [
+                "art-src/gongitsune/raw_prop_gun.png"
+              ]
+            },
+            "pixel_pitch": 28.0,
+            "palette_name": "gongitsune",
+            "bg_mode": "chroma_green",
+            "tolerance": 48,
+            "max_colors": 8,
+            "padding": 1,
+            "fps": 4.0,
+            "facing": "right",
+            "splice_threshold": 60,
+            "splice_grow": 31,
+            "keep_lines": 0.3,
+            "prescale": {}
+          },
+          "input": {
+            "path": "art-src/gongitsune/raw_prop_gun.png",
+            "sha": "5ae67779b6ad75fa"
+          },
+          "at": "2026-11-29T16:30:29+00:00",
+          "source": {
+            "kind": "art-manifest",
+            "manifest": "art.json",
+            "character": "gun_prop"
+          }
+        }
+      ],
+      "output": {
+        "sha": "f2c8562f5c9bc138"
+      }
+    }
+  }
+}

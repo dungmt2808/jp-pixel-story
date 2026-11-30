@@ -68,6 +68,15 @@ def key_figures(rgb: Image.Image | np.ndarray, *, tolerance: int = 70, count: in
     bits far from a figure are dropped; bits inside a figure's box (a raised hand) stay with it."""
     img = rgb if isinstance(rgb, Image.Image) else Image.fromarray(rgb)
     rgba = np.array(remove_background(img.convert("RGB"), mode="auto", tolerance=tolerance))
+    # backdrop enclosed by the figure (between the legs, a lantern's handle) is not reached from the border;
+    # left in, the despill below turns it into a black blob
+    src = np.asarray(img.convert("RGB")).astype(np.int16)
+    h, w = src.shape[:2]
+    key = np.median(np.array([src[0, 0], src[0, w - 1], src[h - 1, 0], src[h - 1, w - 1]]), axis=0)
+    hole = (rgba[:, :, 3] > 0) & (np.sqrt(((src - key) ** 2).sum(axis=2)) < tolerance)
+    for x0, y0, x1, y1, a in _components(hole):
+        if a >= 16:
+            rgba[y0:y1, x0:x1, 3][hole[y0:y1, x0:x1]] = 0
     r, g, b = (rgba[:, :, i].astype(np.int16) for i in range(3))
     cap = np.maximum(r, b)
     rgba[:, :, 1] = np.where((rgba[:, :, 3] > 0) & (g > cap), cap, g).astype(np.uint8)  # despill
@@ -101,13 +110,25 @@ def feet(fig: np.ndarray) -> tuple[float, int, int, int]:
 def colour_lock(fig: np.ndarray, master: np.ndarray, colours: int = 40) -> np.ndarray:
     """Video compression grain -> the master's own flat colours: learn `colours` colours from the master
     figure and give every figure pixel the nearest one (OKLab). Lines and faces keep their shape (no
-    filter moves an edge); only the colour noise inside flat areas goes."""
+    filter moves an edge); only the colour noise inside flat areas goes.
+
+    Median cut splits by pixel count, so a small flat area (rosy cheeks, a mouth) is merged into the skin
+    around it; every flat colour of the master covering >= 0.05% of it is added back when nothing in the
+    palette is close to it."""
     from pixel_processor import srgb_to_oklab
 
     mm = master[:, :, 3] > 0
-    pal_img = Image.fromarray(master[:, :, :3][mm].reshape(-1, 1, 3)).quantize(colours, method=Image.Quantize.MEDIANCUT)
+    px = master[:, :, :3][mm]
+    pal_img = Image.fromarray(px.reshape(-1, 1, 3)).quantize(colours, method=Image.Quantize.MEDIANCUT)
     pal = np.array(pal_img.getpalette()[: colours * 3], dtype=np.float32).reshape(-1, 3)
     pal_lab = srgb_to_oklab(pal)
+    bins, inv, counts = np.unique(px // 8, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.reshape(-1)
+    for b in np.argsort(-counts)[: int((counts >= 0.0005 * len(px)).sum())]:
+        c = px[inv == b].mean(axis=0).astype(np.float32)  # a painting's flat colour carries a little noise
+        c_lab = srgb_to_oklab(c[None, :])
+        if np.sqrt(((pal_lab - c_lab) ** 2).sum(axis=1)).min() > 0.04:
+            pal, pal_lab = np.vstack([pal, c[None, :]]), np.vstack([pal_lab, c_lab])
     m = fig[:, :, 3] > 0
     lab = srgb_to_oklab(fig[:, :, :3][m].astype(np.float32))
     idx = np.argmin(((lab[:, None, :] - pal_lab[None, :, :]) ** 2).sum(axis=2), axis=1)

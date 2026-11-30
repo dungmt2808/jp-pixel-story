@@ -11,6 +11,10 @@
  *           redrawn over it so it passes BEHIND window mullions, bridges...
  *  rumble   the whole world bumps 1 px on a "ta-tan ta-tan" rhythm (trains, buses)
  *
+ * Every layer may appear and go with the story (`startOn` / `endOn`: cue anchors such as
+ * { "line": 2 } or { "step": 3 }, fading over `fadeSec`), so the player's action can light the
+ * world up one step at a time. A glow may `follow` a person of the scene (a lantern carried along).
+ *
  * Everything is a pure function of time (no hidden state), so exported videos are deterministic.
  */
 import type { Vec } from "./cinemaUi";
@@ -20,7 +24,15 @@ export const VH = 200;
 
 export type Rect = [number, number, number, number];
 
-export interface ScrollFx {
+/** When a layer is on: from the `startOn` anchor to the `endOn` anchor (scene start / never by default). */
+export interface FxTiming {
+  startOn?: import("./cues").SceneCue;
+  endOn?: import("./cues").SceneCue;
+  /** Fade in / out over this many seconds (default 0.6). */
+  fadeSec?: number;
+}
+
+export interface ScrollFx extends FxTiming {
   type: "scroll";
   rects: Rect[];
   /** px per second; positive = scenery moves left (the vehicle drives right). */
@@ -28,7 +40,7 @@ export interface ScrollFx {
   /** Rounded window corners in px (pixels outside the rounding keep the frame). */
   radius?: number;
 }
-export interface SweepFx {
+export interface SweepFx extends FxTiming {
   type: "sweep";
   rect: Rect;
   speed: number;
@@ -40,7 +52,7 @@ export interface SweepFx {
   color?: string;
   alpha?: number;
 }
-export interface GlowFx {
+export interface GlowFx extends FxTiming {
   type: "glow";
   at: Vec;
   r: number;
@@ -51,15 +63,21 @@ export interface GlowFx {
   max?: number;
   /** "flicker" adds a fast irregular wobble (candles, old TVs). */
   flicker?: boolean;
+  /** Id of a person of the scene the light travels with; `at` is then its offset from the feet, given
+   *  for the sheet's own facing and mirrored when the person turns. */
+  follow?: string;
+  /** A light source (a lantern, a lit window): drawn over the scene's light grade, so a night scene
+   *  does not dim it. */
+  lit?: boolean;
 }
-export interface ShimmerFx {
+export interface ShimmerFx extends FxTiming {
   type: "shimmer";
   rect: Rect;
   /** Only pixels brighter than this (0..255) sparkle. */
   minLuma?: number;
   speed?: number;
 }
-export interface SteamFx {
+export interface SteamFx extends FxTiming {
   type: "steam";
   at: Vec[];
   /** Puffs per second per source and rise height (px). */
@@ -67,7 +85,7 @@ export interface SteamFx {
   height?: number;
   color?: string;
 }
-export interface MoverFx {
+export interface MoverFx extends Omit<FxTiming, "startOn"> {
   type: "mover";
   item: string;
   /** Top-left positions of the sprite along the way. */
@@ -87,7 +105,7 @@ export interface MoverFx {
   /** Start counting `delaySec` from a cue anchor (e.g. { "done": true }) instead of the scene start. */
   startOn?: import("./cues").SceneCue;
 }
-export interface RumbleFx {
+export interface RumbleFx extends FxTiming {
   type: "rumble";
   /** Seconds between "ta-tan" bumps. */
   period?: number;
@@ -98,6 +116,20 @@ export type MotionFx = ScrollFx | SweepFx | GlowFx | ShimmerFx | SteamFx | Mover
 export const MOTION_TYPES = ["scroll", "sweep", "glow", "shimmer", "steam", "mover", "rumble"] as const;
 
 // ------------------------------------------------------------------ pure helpers (unit-tested)
+
+/** Opacity of a layer at scene time t from its resolved start / end times (null = not yet / never). */
+export function fxAlpha(start: number | null, end: number | null, t: number, fadeSec = 0.6): number {
+  if (start === null || t < start) return 0;
+  const f = Math.max(0.001, fadeSec);
+  const on = Math.min(1, (t - start) / f);
+  const off = end === null || t < end ? 1 : Math.max(0, 1 - (t - end) / f);
+  return Math.min(on, off);
+}
+
+/** Where a following glow is: the person's feet + the offset, mirrored when the person faces away. */
+export function followPoint(at: Vec, person: { x: number; y: number; lift?: number }, mirrored: boolean): Vec {
+  return [Math.round(person.x + (mirrored ? -at[0] : at[0])), Math.round(person.y + (person.lift ?? 0) + at[1])];
+}
 
 /** Positive modulo. */
 export function wrap(v: number, period: number): number {

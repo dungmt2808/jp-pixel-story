@@ -1,0 +1,105 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 94,
+  "frameHeight": 116,
+  "frameCount": 4,
+  "palette": "gongitsune",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png"
+  ],
+  "pivot": {
+    "x": 47,
+    "y": 115
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 6.0,
+      "loop": true,
+      "stridePx": 60.0
+    },
+    "walk_loop": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_b": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_c": {
+      "frames": [
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "walk_d": {
+      "frames": [
+        3
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "poseRegions": {
+    "walk": {
+      "1": [
+        19,
+        0,
+        94,
+        115
+      ],
+      "2": [
+        19,
+        2,
+        94,
+        116
+      ],
+      "3": [
+        19,
+        0,
+        94,
+        116
+      ]
+    }
+  },
+  "scale": 0.104167,
+  "registration": "poses",
+  "facing": "right",
+  "headScale": {
+    "walk": 1.005
+  }
+}

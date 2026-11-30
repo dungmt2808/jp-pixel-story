@@ -1,0 +1,77 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "frameCount": 4,
+  "palette": "gongitsune",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png",
+    "frame_02.png",
+    "frame_03.png"
+  ],
+  "pivot": {
+    "x": 47,
+    "y": 96
+  },
+  "fps": 8.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "talk": {
+      "frames": [
+        1,
+        3,
+        1,
+        0
+      ],
+      "fps": 8.0,
+      "loop": true
+    }
+  },
+  "scale": 0.170213,
+  "registration": "bust",
+  "expressionRegion": [
+    52,
+    30,
+    80,
+    64
+  ],
+  "frameExpressionRegions": {
+    "1": [
+      54,
+      50,
+      80,
+      64
+    ],
+    "2": [
+      52,
+      30,
+      80,
+      42
+    ],
+    "3": [
+      54,
+      50,
+      80,
+      64
+    ]
+  },
+  "lockedToFrame": 0
+}

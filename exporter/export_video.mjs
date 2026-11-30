@@ -177,7 +177,17 @@ async function main() {
       await page.clock.runFor(frameStepMs(i, stepFps));
       if (doneAt < 0 && (await page.evaluate(() => window.__JP_STORY_DONE__ === true))) doneAt = i;
       if (doneAt >= 0 && i - doneAt >= tailFrames) break;
-      if (i >= maxFrames) throw new Error(`Story did not finish within ${opts.maxSec}s of virtual time`);
+      if (i >= maxFrames) {
+        // say where it got stuck: the last scene and the last events before the time ran out
+        const tail = await page.evaluate(() => {
+          const ev = window.__JP_STORY_EVENTS__ || [];
+          const scene = [...ev].reverse().find((e) => e.type === "scene");
+          return { scene: scene ? scene.sceneIdx : null, last: ev.slice(-4) };
+        });
+        throw new Error(
+          `Story did not finish within ${opts.maxSec}s of virtual time (stuck in scene ${tail.scene}; last events: ${JSON.stringify(tail.last)})`
+        );
+      }
       if (!opts.check && i % (opts.fps * 5) === 0 && i > 0) {
         console.log(`  ${(i / opts.fps).toFixed(0)}s rendered (${((Date.now() - started) / 1000).toFixed(0)}s wall)`);
       }

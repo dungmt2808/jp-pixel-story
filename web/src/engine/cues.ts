@@ -25,6 +25,9 @@ export interface SceneCue {
   choice?: string;
   /** Anchor: when this tap spot of the scene's interaction was found. */
   spot?: string;
+  /** Anchor: when the interaction's n-th step (1-based) was made: a pump beat, a dragged item placed, a
+   *  tap spot found (in the order the player finds them). One step at a time, the world answers. */
+  step?: number;
   /** Filter: only when this choice was picked (in any scene so far). */
   ifChoice?: string;
   delay?: number;
@@ -47,6 +50,8 @@ export interface CueAnchors {
   choices?: Record<string, number>;
   /** Scene time each tap spot of this scene was found. */
   spots?: Record<string, number>;
+  /** Scene time of each interaction step (index 0 = step 1). */
+  steps?: number[];
   /** Every choice id picked so far in the story (for `ifChoice`). */
   picked?: string[];
 }
@@ -57,6 +62,7 @@ export function cueTime(cue: SceneCue, a: CueAnchors): number | null {
   let base: number | undefined;
   if (cue.choice !== undefined) base = a.choices?.[cue.choice];
   else if (cue.spot !== undefined) base = a.spots?.[cue.spot];
+  else if (cue.step !== undefined) base = a.steps?.[cue.step - 1];
   else if (cue.line !== undefined) base = a.lines[cue.line];
   else if (cue.doneLine !== undefined) base = a.doneLines[cue.doneLine];
   else if (cue.done) base = a.done;

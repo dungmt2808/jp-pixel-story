@@ -23,10 +23,11 @@ VIBE_EMOTES = {"sweat", "anger", "heart", "sparkle", "shock", "question", "note"
 VIBE_ACTIONS = {"hop", "bow", "startle", "shiver", "lean", "sway"}
 VIBE_CAMERAS = {"push", "punch", "close", "shake", "pan_left", "pan_right"}
 VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart"}
-VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "rain", "warm", "dark"}
+VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "moonlit", "rain", "warm", "dark"}
 VIBE_BGM = {"default", "depato_sunny", "depato_rain", "calm", "night", "happy", "bright", "sad", "tender", "rain", "none"}
 MOTION_TYPES = {"scroll", "sweep", "glow", "shimmer", "steam", "mover", "rumble"}
 PERSON_KINDS = {"dog", "bronze-dog", "sensei", "person", "stackchan"}
+OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", "light_rays"}  # cinemaBackdrops.ts
 # the series mascot (web/src/engine/mascot/stackchan.ts)
 MASCOT_MOODS = {"idle", "happy", "star", "sad", "think", "heart", "wink", "surprise", "cool", "cry", "kira", "pout", "sleep"}
 MASCOT_WEAR = {"leaf", "hachimaki", "catears", "straw", "santa", "nonla", "grad", "crown", "glasses", "bandaid", "bow", "scarf", "bell"}
@@ -65,7 +66,7 @@ def _check_ruby_segments(label: str, segs: str | list[dict[str, Any]], issues: l
 
 
 # keys of a scene cue the engine reads (web/src/engine/cues.ts SceneCue)
-CUE_KEYS = {"at", "line", "doneLine", "done", "choice", "spot", "ifChoice", "delay", "set", "people", "backdrop", "actors"}
+CUE_KEYS = {"at", "line", "doneLine", "done", "choice", "spot", "step", "ifChoice", "delay", "set", "people", "backdrop", "actors"}
 
 
 def _off_palette_colors(png_path: Path, palette_name: str) -> int:
@@ -386,6 +387,17 @@ def validate_story_folder(
                         issues.append(f"[Bad Interaction] {sc['id']}/pump: `beatSec` {pm['beatSec']} is not a playable rhythm (0.3-3 s)")
                     if pm.get("sfx") and pm["sfx"] not in VIBE_SFX:
                         issues.append(f"[Bad Interaction] {sc['id']}/pump: sfx '{pm['sfx']}' (use one of {sorted(VIBE_SFX)})")
+                # a press grabs the LAST unplaced item within 18 px of it (pickDragItem, cinemaUi.ts): with another
+                # target the wrong item is dropped and the scene never ends; with the same target a player is fine
+                # but autoplay (export, CI) presses each home once and leaves the item underneath behind
+                drag = [it for it in inter.get("items") or [] if isinstance(it.get("from"), list) and isinstance(it.get("to"), list)]
+                for i, a in enumerate(drag):
+                    for b in drag[i + 1:]:
+                        if float(np.hypot(a["from"][0] - b["from"][0], a["from"][1] - b["from"][1])) <= 18:
+                            issues.append(
+                                f"[Drag Clash] {sc['id']}: '{a.get('id')}' at {a['from']} is under '{b.get('id')}' at {b['from']} "
+                                "(< 18 px): pressing it picks up the other item; keep drag items > 18 px apart"
+                            )
                 hold_item = (inter.get("hold") or {}).get("item")
                 if hold_item and hold_item not in ((data.get("assets") or {}).get("items") or {}):
                     issues.append(f"[Missing Item] {sc['id']}/hold: '{hold_item}' is not in assets.items")
@@ -393,6 +405,13 @@ def validate_story_folder(
                 _check_ruby_segments(f"{sc['id']}/labels[{i}]", lab.get("text", ""), issues)
             if sc.get("summary"):
                 _check_ruby_segments(f"{sc['id']}/summary", sc["summary"], issues)
+            # drawn as plain text (no ruby renderer): {kanji|kana} would show its braces
+            stamp = sc.get("stamp")
+            tc = sc.get("titleCard") or {}
+            for where, txt in (("stamp", stamp.get("text") if isinstance(stamp, dict) else stamp),
+                               ("titleCard.subtitle", tc.get("subtitle")), ("titleCard.credit", tc.get("credit"))):
+                if isinstance(txt, str) and re.search(r"\{[^{}|]+\|[^{}]+\}", txt):
+                    issues.append(f"[Raw Ruby] {sc['id']}/{where}: '{txt}' is drawn as plain text, the braces would show")
             if (sc.get("titleCard") or {}).get("title"):
                 _check_ruby_segments(f"{sc['id']}/titleCard", sc["titleCard"]["title"], issues)
             mg = sc.get("minigame")
@@ -629,7 +648,7 @@ def validate_story_folder(
                 unknown = sorted(set(cue) - CUE_KEYS)
                 if unknown:
                     issues.append(f"[Bad Cue] {where}: unknown keys {unknown} (the engine ignores them; "
-                                  "anchors: at | line | doneLine | done | choice | spot, effects: set | people | backdrop | actors)")
+                                  "anchors: at | line | doneLine | done | choice | spot | step, effects: set | people | backdrop | actors)")
                 if "line" in cue and not 0 <= int(cue["line"]) < n_lines:
                     issues.append(f"[Bad Cue] {where}: line {cue['line']} does not exist ({n_lines} lines)")
                 if "doneLine" in cue and not 0 <= int(cue["doneLine"]) < n_done:
@@ -670,8 +689,34 @@ def validate_story_folder(
             if key not in backgrounds:
                 issues.append(f"[Bad Backdrop Motion] '{key}' is not in assets.backgrounds")
             check_motion(f"backdropMotion.{key}", fxs, True)
+        def interaction_steps(sc: dict[str, Any]) -> int:
+            inter = sc.get("interaction") or {}
+            kind = inter.get("type")
+            if kind == "drag":
+                return len(inter.get("items") or [])
+            if kind == "tap":
+                return len(inter.get("spots") or [])
+            if kind == "pump":
+                return int((inter.get("pump") or {}).get("count") or 0)
+            return 1 if kind else 0
+
         for sc in data.get("scenes", []):
-            check_motion(f"{sc.get('id')}/motion", sc.get("motion") or [], str(sc.get("backdrop", "")).startswith("bg:"))
+            sid = sc.get("id")
+            check_motion(f"{sid}/motion", sc.get("motion") or [], str(sc.get("backdrop", "")).startswith("bg:"))
+            for name in [sc.get("overlay"), *(sc.get("overlays") or [])]:
+                if name and name not in OVERLAY_NAMES:
+                    issues.append(f"[Unknown Overlay] {sid}: '{name}' (use one of {sorted(OVERLAY_NAMES)})")
+            # anchors on interaction steps (cue `step`, a layer's startOn / endOn): the scene must have them
+            n_steps = interaction_steps(sc)
+            anchors = [(f"cues[{i}]", c) for i, c in enumerate(sc.get("cues") or [])]
+            for i, fx in enumerate(sc.get("motion") or []):
+                anchors += [(f"motion[{i}].{k}", fx[k]) for k in ("startOn", "endOn") if isinstance(fx.get(k), dict)]
+                if fx.get("follow") and fx["follow"] not in (sc.get("people") or {}):
+                    issues.append(f"[Bad Motion] {sid}/motion[{i}]: follows '{fx['follow']}', who is not in this scene's people")
+            for where, anchor in anchors:
+                step = anchor.get("step")
+                if step is not None and not (isinstance(step, int) and 1 <= step <= n_steps):
+                    issues.append(f"[Bad Anchor] {sid}/{where}: step {step}, but the interaction has {n_steps} step(s)")
 
         for sc in data.get("scenes", []):
             if sc.get("light") and sc["light"] not in VIBE_LIGHTS:

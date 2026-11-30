@@ -35,24 +35,38 @@ export function drawDitherVignette(ctx: CanvasRenderingContext2D, maxDensity = 5
 
 /** Slow diagonal light shafts made of dithered pixels (underwater / forest / window light). */
 export function drawLightRays(ctx: CanvasRenderingContext2D, t: number, color = CREAM): void {
-  ctx.fillStyle = color;
+  // soft slanted shafts of light that breathe (a gradient, never a Bayer dot grid: AGENTS.md #3)
   const shafts = [
     { x: 40, w: 22, phase: 0 },
     { x: 120, w: 16, phase: 1.7 },
     { x: 205, w: 26, phase: 3.1 },
     { x: 270, w: 14, phase: 4.4 },
   ];
+  const len = VH * 0.8;
+  const slant = 0.35;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
   for (const s of shafts) {
-    const density = 3 + Math.round((Math.sin(t * 0.6 + s.phase) + 1) * 1.5); // 3..6 of 16
-    for (let y = 0; y < VH * 0.8; y += 1) {
-      const fade = 1 - y / (VH * 0.8);
-      const x0 = Math.round(s.x + y * 0.35);
-      for (let x = x0; x < x0 + s.w; x++) {
-        if (x < 0 || x >= VW) continue;
-        if (BAYER[(y & 3) * 4 + (x & 3)] < density * fade) ctx.fillRect(x, y, 1, 1);
-      }
-    }
+    const k = 0.55 + 0.45 * Math.sin(t * 0.6 + s.phase); // 0.1 .. 1
+    const grad = ctx.createLinearGradient(0, 0, 0, len);
+    grad.addColorStop(0, hexA(color, 0.2 * k));
+    grad.addColorStop(0.55, hexA(color, 0.09 * k));
+    grad.addColorStop(1, hexA(color, 0));
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(s.x, 0);
+    ctx.lineTo(s.x + s.w, 0);
+    ctx.lineTo(s.x + s.w + len * slant, len);
+    ctx.lineTo(s.x + len * slant, len);
+    ctx.closePath();
+    ctx.fill();
   }
+  ctx.restore();
+}
+
+function hexA(hex: string, a: number): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a.toFixed(3)})`;
 }
 
 /** Pulsing dithered ring + corner brackets marking a drop target / hotspot. */

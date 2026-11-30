@@ -129,6 +129,14 @@ Một clip image-to-video 8–10 s từ ảnh tham chiếu cho nhiều tư thế
 - Khung video nhiễu nén: `colour_lock` theo màu ảnh tham chiếu (có sẵn trong `from_clip`); vải vẫn hơi lấm tấm
   hơn ảnh vẽ → dùng video cho động tác, ảnh cho tư thế cần chi tiết (cầm đồ vật, cận cảnh).
 - Tiếng và dấu ✦ của clip không ảnh hưởng (chỉ lấy khung hình, chỉ giữ hình lớn nhất).
+- **Vòng bước đi / chạy từ clip** (ごんぎつね): chọn khung của MỘT chu kỳ (đo độ rộng bàn chân theo thời gian,
+  hai lần dang rộng nhất của cùng một chân), rồi `"walk": {"clip": ..., "t": [4 khung], "cycle": true,
+  "fps": 6-10, "stride": 0,6 × chiều cao}`: tư thế phát cả vòng dưới tên của nó, `stridePx` giữ chân không trượt.
+  Veo hay để camera chạy theo nhân vật, nên đo `stride` theo chiều cao, đừng đo theo quãng đi trong clip.
+- Clip có thể bắt đầu từ một **tư thế** thay vì ảnh tham chiếu (Kasuke cầm đèn lồng, đang bước): có `head` thì
+  manifest tự lấy tỉ lệ theo cỡ đầu khi chiều cao khung đầu lệch > 5%.
+- Veo phóng to cả khi con vật chỉ chạy (Gon: 1,6× từ giây 1,5) → luôn có `head` (với cáo: màu lông cam của đầu).
+- Khung đầu của clip (t=0) chính là ảnh đầu vào: dùng làm tư thế đứng (khung 0,5 s có thể đang chớp mắt).
 
 ## 5. Đi bộ, đồ vật, cảnh cận
 

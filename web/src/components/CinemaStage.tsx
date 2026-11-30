@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { resolveBgmTheme, sfxUrl } from "../audio/themes";
-import { LEGACY_BADGE_OVERLAY, OVERLAYS, drawBackdrop } from "../engine/cinemaBackdrops";
+import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
   drawDial,
@@ -61,7 +61,7 @@ import { drawRig, rigHeadFrame, rigPose } from "../engine/rigAnimator";
 import { drawSpriteFrame, frameAt, poseFrames } from "../engine/spriteAnimator";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import { actorActionOffset, cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW, lineSfx } from "../engine/cinemaVibe";
-import { drawSceneMotion, sceneRumble } from "../engine/sceneMotion";
+import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { BUST_H, BUST_TOP, BUST_W, drawStackChanBust, moodForEmote } from "../engine/mascot/stackchan";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt, type CueAnchors } from "../engine/cues";
 import { drawPerson, personAt, personBox, type PersonState } from "../engine/people";
@@ -308,7 +308,7 @@ export function CinemaStage({
     if (!assetsReady) return;
     let cancelled = false;
     sceneStartRef.current = performance.now();
-    anchorsRef.current = { lines: [], doneLines: [], choices: {}, spots: {}, picked: pickedRef.current };
+    anchorsRef.current = { lines: [], doneLines: [], choices: {}, spots: {}, steps: [], picked: pickedRef.current };
     portraitsRef.current = {};
     exitRef.current = {};
     peopleStateRef.current = {};
@@ -480,7 +480,14 @@ export function CinemaStage({
 
   const registerProgress = useCallback(
     (n: number, leadLine?: DialogueLine) => {
-      if (n > stepCountRef.current) stepAtRef.current = performance.now();
+      if (n > stepCountRef.current) {
+        stepAtRef.current = performance.now();
+        // cue / motion anchors `step`: each new step is a moment the world can answer
+        const at = (stepAtRef.current - sceneStartRef.current) / 1000;
+        const steps = [...(anchorsRef.current.steps ?? [])];
+        for (let k = stepCountRef.current; k < n; k++) steps[k] = at;
+        anchorsRef.current.steps = steps;
+      }
       stepCountRef.current = n;
       setProgress(n);
       if (n >= total) void completeInteraction(leadLine);
@@ -899,13 +906,47 @@ export function CinemaStage({
           ctx.drawImage(bgImg, x0, y0, x1 - x0, y1 - y0, x0 + dx, y0 + dy, x1 - x0, y1 - y0);
         }
       }
-      const anchored = motion.map((fx) =>
-        fx.type === "mover" && fx.startOn
+      const cueMovesNow = currentScene.people ? cueMoves(currentScene.cues, anchorsRef.current) : [];
+      // light sources (`lit` glows, fireflies) shine over the time-of-day grade, drawn after it
+      const litLayer: (() => void)[] = [];
+      for (const fx of motion) {
+        // a mover's `startOn` starts its clock; on every other layer `startOn` / `endOn` fade it in and out
+        const timed = fx.type !== "mover" && fx.startOn ? cueTime(fx.startOn, anchorsRef.current) : 0;
+        const ended = fx.endOn ? cueTime(fx.endOn, anchorsRef.current) : null;
+        const alpha = fxAlpha(timed, ended, elapsed, fx.fadeSec);
+        if (alpha <= 0) continue;
+        let drawn: MotionFx = fx.type === "mover" && fx.startOn
           ? { ...fx, delaySec: (cueTime(fx.startOn, anchorsRef.current) ?? 1e9) + (fx.delaySec ?? 0) }
-          : fx
-      );
-      drawSceneMotion(ctx, anchored, elapsed, imgs, bgImg);
-      for (const name of overlayNames) OVERLAYS[name]?.(ctx, t);
+          : fx;
+        if (fx.type === "glow" && fx.follow) {
+          const def = currentScene.people?.[fx.follow];
+          if (!def) continue;
+          const st = personAt(def, cueMovesNow.filter((m) => m.move.who === fx.follow), elapsed);
+          if (!st.visible) continue;
+          const sheet = def.kind.startsWith("sprite:") ? spritesRef.current[def.kind.slice(7)] : undefined;
+          const mirrored = sheet ? st.face !== (sheet.meta.facing ?? "right") : st.face === "left";
+          drawn = { ...fx, at: followPoint(fx.at, st, mirrored) };
+        }
+        const paint = () => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          drawSceneMotion(ctx, [drawn], elapsed, imgs, bgImg);
+          ctx.restore();
+        };
+        if (drawn.type === "glow" && drawn.lit) {
+          const shift = bump;
+          litLayer.push(() => {
+            ctx.save();
+            if (shift) ctx.translate(0, shift);
+            paint();
+            ctx.restore();
+          });
+        } else paint();
+      }
+      for (const name of overlayNames) {
+        if (OVERLAYS_OVER_GRADE.has(name)) litLayer.push(() => OVERLAYS[name]?.(ctx, t));
+        else OVERLAYS[name]?.(ctx, t);
+      }
 
       // route B: full-body people in the shot, moved by cues
       if (currentScene.people) {
@@ -1076,6 +1117,7 @@ export function CinemaStage({
 
       // one light grade over the whole world layer (backdrop, actors, items) = one time of day
       drawLightGrade(ctx, currentScene.light);
+      for (const draw of litLayer) draw();
       for (const draw of uiLayer) draw();
 
       // thought bubble of the line being spoken (〜たい / 〜たかった: what the speaker wishes),

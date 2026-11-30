@@ -56,7 +56,10 @@ its face-skin colour; `"ref_crop": [x0, y0, x1, y1]` for one figure of a turnaro
   `"listen": {"clip": "clips/clip2_listen.mp4", "t": [4.0, 6.5]}` (base, edits...; seconds), and in a clip
   with several characters `"figures": 2, "slot": 0` (left to right). Frames are read with
   `pixel_video_poses.from_clip` at the reference scale (the camera push-in Veo adds is undone with `head`)
-  into `clips/derived/` (not in git), so they need no `prescale`.
+  into `clips/derived/` (not in git), so they need no `prescale`. A clip that starts mid-stride or
+  crouched is scaled by its head (with `head`) instead of its height. A walk or run loop:
+  `"walk": {"clip": ..., "t": [1.63, 1.96, 2.30, 2.63], "cycle": true, "fps": 8, "stride": 62}` plays every
+  picked frame under the pose's name, `stride` px per cycle (no foot slide).
 
 Hand-made pixel items (`items`):
   { "key": "straw_hat", "raw": "raw_item_straw_hat.png", "size": [26, 16] }
@@ -331,6 +334,7 @@ def _apply_pose_sheet(
             problems.append(f"{key}: {err}")
             return None
         entry["frame"] = res["frame"]
+        _cycle_clips(assets_dir / "sprites" / key / "meta.json", clip_specs)
         if ref and ch.get("head"):
             _size_check(ch, poses, prescale, ref, assets_dir / "sprites" / key, base_dir, entry, problems)
     assets.setdefault("sprites", {})[key] = url
@@ -355,7 +359,8 @@ def _poses_from_clips(ch: dict[str, Any], clip_specs: dict[str, dict[str, Any]],
         by_clip.setdefault(k, {})[f"s{k[2]}:{name}"] = [float(t) for t in c["t"]]
     raws: dict[str, list[Path]] = {}
     for (clip, n, slot), picks in by_clip.items():
-        cast = [{"name": f"s{i}", "ref_height": ref_height if i == slot else 1.0,
+        height = _clip_rest_height(base_dir / clip, n, slot, ch, ref, ref_height)
+        cast = [{"name": f"s{i}", "ref_height": height if i == slot else 1.0,
                  "master": str(ref) if i == slot else None, "head": ch.get("head") if i == slot else None,
                  "prefix": f"{ch['key']}_"} for i in range(n)]
         res = from_clip(base_dir / clip, out_dir, picks, cast=cast)
@@ -364,6 +369,49 @@ def _poses_from_clips(ch: dict[str, Any], clip_specs: dict[str, dict[str, Any]],
         for pick, files in res["files"].items():
             raws[pick.split(":", 1)[1]] = [Path(f) for f in files]
     return raws
+
+
+def _clip_rest_height(clip: Path, n: int, slot: int, ch: dict[str, Any], ref: Path, ref_height: float) -> float:
+    """How tall the clip's first frame (the rest the clip is scaled on) stands at the reference scale.
+
+    A clip that starts standing as in the reference: `ref_height`. One that starts mid-stride, crouched or
+    holding a prop (its input was a pose, not the reference) is not as tall as the reference; with a `head`
+    colour, its head is matched to the reference's instead when the two scales disagree by more than 5%."""
+    if not ch.get("head"):
+        return ref_height
+    import tempfile
+
+    from pixel_video_poses import _frames, feet, head_size, key_figures, reference_head
+
+    with tempfile.TemporaryDirectory(prefix="rest_") as td:
+        figs = key_figures(_frames(clip, [0.0], Path(td))[0], count=n)
+    if len(figs) <= slot:
+        return ref_height
+    fig = figs[slot]
+    rest_h, hs = feet(fig)[3], head_size(fig, ch["head"])
+    if not hs:
+        return ref_height
+    by_head = rest_h * reference_head(ref, ref_height, ch["head"], crop=ch.get("ref_crop")) / hs
+    return by_head if abs(by_head / ref_height - 1.0) > 0.05 else ref_height
+
+
+def _cycle_clips(meta_path: Path, clip_specs: dict[str, dict[str, Any]]) -> None:
+    """A clip pose with `"cycle": true` (a walk, a run: every picked frame is one step of a loop) plays all
+    its frames under its own name, at `fps` (default 8), with `stride` px per cycle so the feet stay
+    planted while the person moves (`stridePx`, web/src/engine/spriteAnimator.ts)."""
+    cyc = {n: c for n, c in clip_specs.items() if c.get("cycle")}
+    if not cyc or not meta_path.exists():
+        return
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for name, c in cyc.items():
+        frames = (meta.get("poses") or {}).get(name)
+        if not frames:
+            continue
+        clip = {"frames": list(frames), "fps": float(c.get("fps", 8)), "loop": True}
+        if c.get("stride"):
+            clip["stridePx"] = float(c["stride"])
+        meta["clips"][name] = clip
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
 def _resolve_prescale(ch: dict[str, Any], poses: dict[str, list[Path]], from_clips: set[str], ref: Path | None,

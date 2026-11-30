@@ -2,7 +2,7 @@
  * Registry of procedural (code-drawn) backdrops and atmospheric overlays for the data-driven
  * CinemaStage. Scenes reference them from story.json:
  *   "backdrop": "proc:airport_train"            (or "bg:<key>" for a palette-locked PNG)
- *   "overlay":  "bath_steam" | "snow" | "rain" | "petals"
+ *   "overlay":  "bath_steam" | "snow" | "rain" | "petals" | "leaves" | "fireflies" | "light_rays"
  * Add a new entry here once and every story can use it - no per-story stage code.
  */
 import { drawLightRays } from "./cinemaFx";
@@ -233,6 +233,38 @@ function drawPetals(ctx: CanvasRenderingContext2D, t: number): void {
   }
 }
 
+/** Autumn leaves tumbling down: 3-pixel leaves that turn over (2x1 -> 1x2) as they fall and sway. */
+function drawLeaves(ctx: CanvasRenderingContext2D, t: number): void {
+  const colors = ["#c8502c", "#e08a2c", "#d9b13a", "#a8402a"];
+  for (let i = 0; i < 18; i++) {
+    const speed = 9 + (i % 5) * 3;
+    const y = ((i * 41) % VIRTUAL_H + t * speed) % (VIRTUAL_H + 12) - 6;
+    const sway = Math.sin(t * (0.9 + (i % 3) * 0.3) + i * 1.7) * (8 + (i % 4) * 2);
+    const x = (((i * 59) % VIRTUAL_W) - t * (5 + (i % 3) * 2) + sway + VIRTUAL_W * 6) % VIRTUAL_W;
+    ctx.fillStyle = colors[i % colors.length];
+    const flat = Math.sin(t * (2.2 + (i % 4) * 0.5) + i) > 0; // the leaf turns over as it tumbles
+    if (flat) ctx.fillRect(Math.round(x), Math.round(y), 2, 1);
+    else ctx.fillRect(Math.round(x), Math.round(y), 1, 2);
+    if (i % 3 === 0) ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
+  }
+}
+
+/** Fireflies over a summer / autumn night: soft dots that wander and blink one by one. */
+function drawFireflies(ctx: CanvasRenderingContext2D, t: number): void {
+  for (let i = 0; i < 14; i++) {
+    const blink = Math.sin(t * (1.1 + (i % 4) * 0.35) + i * 2.3);
+    if (blink < 0.15) continue;
+    const bx = (i * 83) % VIRTUAL_W;
+    const by = 70 + ((i * 37) % 110);
+    const x = Math.round(bx + Math.sin(t * 0.4 + i) * 14 + Math.sin(t * 1.3 + i * 0.7) * 3);
+    const y = Math.round(by + Math.cos(t * 0.5 + i * 1.3) * 8);
+    ctx.fillStyle = `rgba(232, 255, 150, ${(0.18 * blink).toFixed(3)})`;
+    ctx.fillRect(x - 1, y - 1, 3, 3);
+    ctx.fillStyle = blink > 0.6 ? "#f4ffb0" : "#c8e070";
+    ctx.fillRect(x, y, 1, 1);
+  }
+}
+
 export const PROCEDURAL_BACKDROPS: Record<string, BackdropFn> = {
   washoku_table: (ctx, t, imgs) => drawWashokuTableScene(ctx, imgs["bg:washitsu"], t),
   airport_train: (ctx, t) => drawAirportTrainScene(ctx, t),
@@ -243,8 +275,13 @@ export const OVERLAYS: Record<string, OverlayFn> = {
   snow: drawSnow,
   rain: drawRain,
   petals: drawPetals,
+  leaves: drawLeaves,
+  fireflies: drawFireflies,
   light_rays: (ctx, t) => drawLightRays(ctx, t),
 };
+
+/** Overlays that are light themselves: drawn over the scene's light grade so they glow at night. */
+export const OVERLAYS_OVER_GRADE = new Set(["fireflies"]);
 
 /** Legacy `locationBadge` values that implied an overlay before `overlay` existed. */
 export const LEGACY_BADGE_OVERLAY: Record<string, string> = { "bg:ofuro": "bath_steam" };

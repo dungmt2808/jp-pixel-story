@@ -57,6 +57,14 @@ and `bgm` per scene, and give key lines an `emote` / `camera` / `telop` (story-s
 Missing art: write `art-src/<story>/art.json` + `PROMPTS.md`, then `pixellab_apply_art_manifest`.
 Make painted scenes move (route C): `scene.motion` layers + art.json `objects` to cut out vehicles/props
 (story-schema.md "Route C"; art-style.md §6 compares the three art routes).
+A scene should never stand still (ごんぎつね, after a teacher's reference video): every scene gets an
+`overlays` atmosphere (`leaves`, `fireflies`, `rain`, `snow`, `petals`, `light_rays`) and at least one living
+layer (roof smoke `steam`, water `shimmer`, a lit window `glow`); characters walk IN with cues instead of
+standing there; the player's action changes the world: cue / layer anchor `{"step": n}` (n-th pump beat,
+item placed, spot found) can move a person, light a lamp or puff a splash (`startOn` / `endOn` on any layer).
+Night on a painted day background: `light: "moonlit"` + `"lit": true` glows (drawn over the grade) and a glow
+that `follow`s the person carrying the lantern. Narrator lines get `camera` + `emoteWho` on the person they
+describe. See `art-src/gongitsune/build_draft.py` (`lamp`, `puff`, `MOON`).
 Route B (code-drawn worlds, full-body characters walking, the world changing with the story): `backdrop: "set:<name>"`,
 `people`, `cues` — story-schema.md "Route B"; new sets go in `web/src/engine/proc/` and `PROC_SETS`.
 Acting: give main characters KEY POSES tied to the lesson's verbs (編む, かぶせる, お辞儀する) — art.json `kind: "poses"`

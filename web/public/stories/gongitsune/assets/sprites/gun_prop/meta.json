@@ -1,0 +1,40 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 62,
+  "frameHeight": 15,
+  "frameCount": 1,
+  "palette": "gongitsune",
+  "frames": [
+    "frame_00.png"
+  ],
+  "pivot": {
+    "x": 31,
+    "y": 14
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "floor": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "poses": {
+    "floor": [
+      0
+    ]
+  },
+  "poseRegions": {},
+  "scale": 0.035714,
+  "registration": "poses",
+  "facing": "right"
+}

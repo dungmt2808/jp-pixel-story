@@ -699,3 +699,60 @@ def test_mascot_names_match_the_web_engine_and_tips_are_checked(tmp_path: Path) 
     for tag in ("wear 'tophat'", "shell 'neon'", "s1/tips[0]: after 2", "mood 'angry'", "s1/tips[0].ja", "who 'ghost'"):
         assert tag in joined, tag
     assert "[Unknown Person]" not in joined and "s1/b" not in joined
+
+
+def test_validator_catches_drag_items_stacked_under_each_other(tmp_path: Path) -> None:
+    """Pressing an item grabs the last one within 18 px: stacked items with their own targets never finish."""
+    pub, sdir = _setup_mock_catalog(tmp_path, "stacked-fish", category="story")
+
+    def fish(fid: str, at: list[int], to: list[int]) -> dict:
+        return {"id": fid, "from": at, "to": to, "label": "さかな"}
+
+    story = {
+        "id": "stacked-fish",
+        "scenes": [
+            {"id": "river", "lines": [], "interaction": {"type": "drag", "items": [
+                fish("f1", [198, 174], [150, 126]), fish("f2", [208, 178], [184, 122]),  # 10.8 px apart
+                fish("f3", [250, 170], [218, 126])]}},
+            {"id": "window", "lines": [], "interaction": {"type": "drag", "items": [
+                fish("s1", [130, 136], [246, 96]), fish("s2", [136, 136], [246, 96])]}},  # shared target: autoplay skips one
+        ],
+        "reading": {"sentences": [], "grammar": [], "quiz": []},
+    }
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    clashes = [i for i in validate_story_folder(sdir, web_public_dir=pub)["issues"] if i.startswith("[Drag Clash]")]
+    assert len(clashes) == 2
+    assert "'f1'" in clashes[0] and "'f2'" in clashes[0] and "'s1'" in clashes[1]
+
+
+def test_validator_catches_ruby_braces_in_a_stamp(tmp_path: Path) -> None:
+    pub, sdir = _setup_mock_catalog(tmp_path, "brace-stamp", category="story")
+    story = {"id": "brace-stamp", "scenes": [{"id": "intro", "titleCard": {"title": "{川|かわ}", "credit": "{原作|げんさく}"}, "lines": []},
+                                              {"id": "river", "stamp": "{川|かわ}のうなぎ", "lines": []},
+                                              {"id": "road", "stamp": "川のうなぎ", "lines": []}],
+             "reading": {"sentences": [], "grammar": [], "quiz": []}}
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    raw = [i for i in validate_story_folder(sdir, web_public_dir=pub)["issues"] if i.startswith("[Raw Ruby]")]
+    assert raw == ["[Raw Ruby] intro/titleCard.credit: '{原作|げんさく}' is drawn as plain text, the braces would show",
+                   "[Raw Ruby] river/stamp: '{川|かわ}のうなぎ' is drawn as plain text, the braces would show"]
+
+
+def test_validator_checks_step_anchors_following_glows_and_overlays(tmp_path: Path) -> None:
+    pub, sdir = _setup_mock_catalog(tmp_path, "lit-night", category="story")
+    story = {"id": "lit-night", "scenes": [{
+        "id": "moon", "backdrop": "bg:road", "overlays": ["fireflies", "glitter"],
+        "people": {"kasuke": {"kind": "person", "x": 100}},
+        "interaction": {"type": "pump", "pump": {"x": 60, "y": 40, "r": 16, "count": 6}},
+        "motion": [
+            {"type": "glow", "at": [14, -30], "r": 20, "follow": "kasuke", "lit": True},
+            {"type": "glow", "at": [0, 0], "r": 20, "follow": "hyoju"},
+            {"type": "glow", "at": [200, 60], "r": 30, "startOn": {"step": 3}, "endOn": {"step": 9}},
+        ],
+        "cues": [{"step": 6, "people": [{"who": "kasuke", "hop": 0.5}]}],
+        "lines": []}], "reading": {"sentences": [], "grammar": [], "quiz": []}}
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
+    assert "[Unknown Overlay] moon: 'glitter' (use one of ['bath_steam', 'fireflies', 'leaves', 'light_rays', 'petals', 'rain', 'snow'])" in issues
+    assert "[Bad Motion] moon/motion[1]: follows 'hyoju', who is not in this scene's people" in issues
+    assert "[Bad Anchor] moon/motion[2].endOn: step 9, but the interaction has 6 step(s)" in issues
+    assert not [i for i in issues if "motion[0]" in i or "cues[0]" in i or "motion[2].startOn" in i]
