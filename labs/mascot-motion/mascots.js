@@ -118,16 +118,17 @@
     build(p) {
       const t = p.turn, fx = 1.7 * t;
       const parts = [];
-      // tail (behind everything): base at the back, dark ringed tip
-      const ta = -2.45 + (p.tail || 0) * 0.35;
-      const tb = [-7.5, -8], tt = [tb[0] + Math.cos(ta) * 9, tb[1] + Math.sin(ta) * 9];
-      const tm = [tb[0] + Math.cos(ta) * 6, tb[1] + Math.sin(ta) * 6];
-      parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.1, C.tan, C.tanD));
-      parts.push(K(0.5, tm[0], tm[1], tt[0], tt[1], 4.2, C.brown, C.brownD));
+      // tail (behind everything): low, pointing back, a ringed tanuki tail with a dark tip, so it never
+      // reads as a raised arm
+      const ta = -2.9 + (p.tail || 0) * 0.22;
+      const tb = [-7.5, -5.5], at = (k) => [tb[0] + Math.cos(ta) * k, tb[1] + Math.sin(ta) * k];
+      parts.push(K(0, ...tb, ...at(9.5), 3.7, C.tan, C.tanD));
+      parts.push(K(0.3, ...at(4.4), ...at(5.6), 3.8, C.brown, C.brownD, { ol: false }));
+      parts.push(K(0.5, ...at(7.8), ...at(9.6), 3.8, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
       const shN = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
-      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
+      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.4, C.brown, C.brownD));
       // feet
       parts.push(E(2, -4.5 + (p.footLx || 0), -2.1 - (p.legL || 0), 3.6, 2.4, C.brown, C.brownD));
       parts.push(E(2.1, 4.5 + (p.footRx || 0), -2.1 - (p.legR || 0), 3.6, 2.4, C.brown, C.brownD));
@@ -149,7 +150,7 @@
       const [lx, ly] = f(1.2, -33.5);
       parts.push(E(6.5, lx + Math.cos(la - 1.2) * 3.6, ly + Math.sin(la - 1.2) * 3.6, 4.1, 2.2, C.leaf, C.leafD, { rot: la + f.rot }));
       // near arm on top
-      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.3, C.tan, C.tanD, { tag: "armN" }));
+      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.4, C.brown, C.brownD, { tag: "armN" }));
       const feats = [
         { t: "blush", x: -7.6 + fx * 0.6, y: -18.3, rx: 2.1, ry: 1.15, f },
         { t: "blush", x: 7.6 + fx * 0.9, y: -18.3, rx: 2.1, ry: 1.15, f },
