@@ -124,7 +124,7 @@
       m.dist += Math.abs(nx - m.x) / m.s; m.x = nx;
     }
     // the hand rests on the partner's back, whatever small offset the copied motion has
-    MM.applyReach(tanu, [piyo.x + 3 * piyo.s, piyo.y - 7.5 * piyo.s], "R", 2.2);       // in front of Piyo
+    MM.applyReach(tanu, [piyo.x - 0.5 * piyo.s, piyo.y - 6 * piyo.s], "R", 1.8);       // in front of Piyo
     MM.applyReach(tanu, [piyo.x + 12.5 * piyo.s, piyo.y - 13 * piyo.s], "L", 9);     // round Piyo's back: the hand peeks out
     for (const p of S.particles) { p.age += DT; if (p.age < 0) continue; if (p.k === "heart") p.vx = Math.sin(p.age * 5) * 8; p.x += p.vx * DT; p.y += p.vy * DT; }
     S.particles = S.particles.filter((p) => p.age < p.life);

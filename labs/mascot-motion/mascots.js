@@ -71,7 +71,7 @@
   }
 
   // part builders --------------------------------------------------------------------------------
-  const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, clipTop: o.clipTop, hl: o.hl });
+  const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, clipTop: o.clipTop, hl: o.hl, tag: o.tag });
   const K = (z, x1, y1, x2, y2, r, fill, shade, o = {}) => ({ type: "c", z, g: { x1, y1, x2, y2, r }, fill, shade, ol: o.ol !== false, sd: o.sd, tag: o.tag });
   const P = (z, pts, fill, shade, o = {}) => ({ type: "p", z, g: pts, fill, shade, ol: o.ol !== false, sd: o.sd });
 
@@ -100,6 +100,21 @@
    * round to the front (shoulder moves in, it swings forward like the near arm, drawn over the body), so
    * both hands can hold something together: weaving, eating, carrying.
    */
+  /** near arm: a straight capsule, or with armRBend two segments that bow (around a body) + a round paw */
+  function nearArmParts(sh, h, p, r, fill, shade) {
+    const bend = p.armRBend || 0, out = [];
+    if (Math.abs(bend) < 0.05) out.push(K(10, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: "armN" }));
+    else {
+      const vx = h[0] - sh[0], vy = h[1] - sh[1], L = Math.hypot(vx, vy) || 1;
+      let px = -vy / L, py = vx / L;
+      if (py < 0) { px = -px; py = -py; } // a positive bend bows downward, round the partner's belly
+      const e = [sh[0] + vx * 0.5 + px * bend * L * 0.32, sh[1] + vy * 0.5 + py * bend * L * 0.32];
+      out.push(K(10, sh[0], sh[1], e[0], e[1], r, fill, shade, { tag: "armN" }));
+      out.push(K(10.02, e[0], e[1], h[0], h[1], r * 0.95, fill, shade, { tag: "armN" }));
+      out.push(E(10.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: "armN" }));
+    }
+    return out;
+  }
   function farArm(p) {
     const fr = Math.max(0, Math.min(1, p.armFront || 0));
     const a = p.armL || 0;
@@ -150,7 +165,7 @@
       const [lx, ly] = f(1.2, -33.5);
       parts.push(E(6.5, lx + Math.cos(la - 1.2) * 3.6, ly + Math.sin(la - 1.2) * 3.6, 4.1, 2.2, C.leaf, C.leafD, { rot: la + f.rot }));
       // near arm on top
-      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.4, C.brown, C.brownD, { tag: "armN" }));
+      parts.push(...nearArmParts(shN, hN, p, 2.4, C.brown, C.brownD));
       const feats = [
         { t: "blush", x: -7.6 + fx * 0.6, y: -18.3, rx: 2.1, ry: 1.15, f },
         { t: "blush", x: 7.6 + fx * 0.9, y: -18.3, rx: 2.1, ry: 1.15, f },
@@ -339,7 +354,7 @@
         if (spec.stripes) for (const [x0, y0, x1, y1] of [[-3, -33, -2, -29], [0, -33.5, 0, -29], [3, -33, 2, -29]]) parts.push(K(6.2, ...f(x0, y0), ...f(x1, y1), 0.75, c.dark, c.dark, { ol: false }));
         parts.push(eH(f, 8, fx * 1.2, -18.4, 4.6, 3.2, c.belly, c.bellyD, { ol: false, sd: 1.1 }));
         parts.push(eH(f, 9, fx * 1.35, -20.3, 1.3, 0.9, c.nose || OUT, c.nose || OUT, { ol: false }));
-        parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.2, c.fur, c.furD, { tag: "armN" }));
+        parts.push(...nearArmParts(shN, hN, p, 2.2, c.fur, c.furD));
         if (spec.bowtie) {
           const [bx, by] = f(fx * 0.8, -13.6);
           parts.push(P(9.5, [[bx, by], [bx - 4, by - 2.2], [bx - 4, by + 2.2]], spec.bowtie, "#a8323e"));

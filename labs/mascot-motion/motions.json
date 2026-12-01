@@ -262,7 +262,8 @@
      "armFront": 0,
      "reachL": 0,
      "armRX": 0,
-     "armRY": 0
+     "armRY": 0,
+     "armRBend": 0
     },
     {
      "t": 1.0,
@@ -291,8 +292,10 @@
      "ease": "out",
      "armFront": 0,
      "reachL": 0,
-     "armRY": 0.6,
-     "armRX": 0.4
+     "armRY": 2.4,
+     "armRX": 2.6,
+     "turn": 0.95,
+     "armRBend": 0.2
     },
     {
      "t": 3.38,
@@ -312,8 +315,10 @@
      "ease": "back",
      "emit": "hug",
      "reachL": 1,
-     "armRY": 0.6,
-     "armRX": 0.4
+     "armRY": 2.4,
+     "armRX": 2.6,
+     "turn": 1.0,
+     "armRBend": 0.35
     },
     {
      "t": 4.2,
@@ -337,8 +342,10 @@
      "reachR": 1,
      "sq": -0.05,
      "reachL": 1,
-     "armRY": 0.6,
-     "armRX": 0.4
+     "armRY": 2.4,
+     "armRX": 2.6,
+     "turn": 1.0,
+     "armRBend": 0.35
     },
     {
      "t": 6.12,
@@ -357,7 +364,9 @@
      "reachL": 0,
      "armFront": 0,
      "armRY": 0,
-     "armRX": 0
+     "armRX": 0,
+     "turn": 0.8,
+     "armRBend": 0
     },
     {
      "t": 6.8,
