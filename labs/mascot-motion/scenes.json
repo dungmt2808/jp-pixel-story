@@ -1,0 +1,22 @@
+{
+ "_doc": "Scenes blocked in studio.html: set (a backdrop of world.js / world2.js / props.js) + params (its knobs) + actors {who, action (code action or motions.json), x, y (feet, 320x200 frame px), s, facing, costume}.",
+ "scenes": {
+  "village_morning": {
+   "set": "village",
+   "params": {"tod": 0.15, "cam": 40},
+   "actors": [
+    {"who": "tanu", "action": "wave", "x": 118, "y": 174, "s": 1.4, "facing": 1},
+    {"who": "piyo", "action": "happy", "x": 172, "y": 174, "s": 1.4, "facing": -1},
+    {"who": "daifuku", "action": "idle", "x": 222, "y": 176, "s": 1.3, "facing": -1}
+   ]
+  },
+  "house_evening": {
+   "set": "house",
+   "params": {"fusuma": 0.4},
+   "actors": [
+    {"who": "tanu", "action": "sit", "x": 96, "y": 190, "s": 2, "facing": 1, "costume": "ojiisan"},
+    {"who": "daifuku", "action": "nod", "x": 176, "y": 190, "s": 2, "facing": -1, "costume": "obaasan"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<canvas id="c" width="320" height="200" style="width:960px;height:600px;image-rendering:pixelated"></canvas>
+<script src="mascots.js"></script><script src="world.js"></script><script src="world2.js"></script>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+function put(k, cos, opts, a, px, py, s, t, face) { const m = MM.makeMascot(k, px, py, {seed:.3, s: s||1, facing: face||1}); m.costume = cos; m.costumeOpts = opts||{}; m.action=a; m.dist=t*30; MM.updatePose(m,t); MM.drawMascot(x,m); }
+window.sheet = function(t, which) {
+  if (which === 'snow' || which === 'snownight') {
+    const st = {night: which==='snownight'?1:0, footprints: [{x:250,y:172},{x:262,y:174},{x:274,y:172}], trapOpen: 0};
+    const cam = which==='snow'? 200 : 500;
+    MM.drawSnowfield(x, cam, t, st);
+    put('tanu','ojiisan',{kasa:true},'walk', 300-cam+200-200+100, 176, 1, t);
+    put('tsuru',null,{},'trapped', MM.TRAP_X-cam+4, 172, 1, t);
+    MM.drawSnowFront(x, cam, t, st);
+  } else if (which === 'house') {
+    const st = {doorOpen: 0.6, fusumaOpen: 0.5, cloth: 0.6, weaving: true};
+    MM.drawHouse(x, t, st);
+    put('tsuru',null,{},'weave', 262, 156, 1, t, 1);
+    MM.drawFusuma(x, t, st);
+    MM.drawHearth(x, t, st);
+    put('tanu','ojiisan',{},'sit', 100, 188, 1.6, t);
+    put('daifuku','obaasan',{},'sit', 215, 188, 1.6, t, -1);
+    MM.houseLight(x, t);
+  } else {
+    MM.drawSnowfield(x, 0, t, {night:0});
+    MM.drawCurtains(x, t, 0.35);
+    put('neko',null,{},'wave', 160, 188, 1.8, t);
+  }
+};
+</script>

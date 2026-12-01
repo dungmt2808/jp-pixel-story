@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タヌ Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="logo">タヌ</span> Studio</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="motion" class="on" role="tab">Chuyển động</button>
+    <button data-tab="char" role="tab">Nhân vật</button>
+    <button data-tab="scene" role="tab">Cảnh</button>
+  </nav>
+  <div class="spacer"></div>
+  <span id="status" class="status">…</span>
+  <button id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
+  <button id="redo" title="Làm lại (Ctrl+Shift+Z)">↷</button>
+  <button id="save" class="primary" title="Lưu (Ctrl+S)">Lưu</button>
+</header>
+
+<main id="app">
+  <!-- left: library -->
+  <aside class="left panel">
+    <div data-pane="motion">
+      <input id="search" type="search" placeholder="Tìm động tác…">
+      <div class="group-h">Keyframe <small>motions.json</small>
+        <span class="grow"></span>
+        <button id="newMotion" class="mini" title="Động tác mới">+ đơn</button>
+        <button id="newDuet" class="mini" title="Động tác đôi mới">+ đôi</button>
+      </div>
+      <ul id="motionList" class="list"></ul>
+      <div class="group-h">Có sẵn <small>(code)</small></div>
+      <ul id="actList" class="list"></ul>
+    </div>
+    <div data-pane="char" hidden>
+      <div class="group-h">Dàn chính</div>
+      <ul id="castList" class="list"></ul>
+      <div class="group-h">Khách mời <span class="grow"></span>
+        <button id="newBiped" class="mini">+ 2 chân</button>
+        <button id="newBird" class="mini">+ chim</button>
+      </div>
+      <ul id="guestList" class="list"></ul>
+    </div>
+    <div data-pane="scene" hidden>
+      <div class="group-h">Cảnh <small>scenes.json</small><span class="grow"></span><button id="newScene" class="mini">+ cảnh</button></div>
+      <ul id="sceneList" class="list"></ul>
+    </div>
+  </aside>
+
+  <!-- center: stage + timeline -->
+  <section class="center">
+    <div class="stage-wrap">
+      <canvas id="stage" width="960" height="600"></canvas>
+      <div id="flash" class="flash"></div>
+    </div>
+    <div class="toolbar" data-pane="motion">
+      <button id="play" class="icon" title="Phát / dừng (Space)">❚❚</button>
+      <span id="time" class="mono">0.00 / 0.00 s</span>
+      <select id="speed" title="Tốc độ"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="1" selected>×1</option></select>
+      <span class="sep"></span>
+      <label title="Nhân vật"><span>Ai</span><select id="charA"></select></label>
+      <label id="charBWrap" title="Bạn diễn (động tác đôi)"><span>&amp;</span><select id="charB"></select></label>
+      <label title="Trang phục"><span>Đồ</span><select id="costume"></select></label>
+      <button id="facing" title="Đổi hướng">→</button>
+      <label title="Cỡ"><span>Cỡ</span><select id="scale"><option value="1">×1</option><option value="2.1">×2.1</option><option value="3" selected>×3</option></select></label>
+      <label title="Nền"><span>Nền</span><select id="backdrop"></select></label>
+      <span class="sep"></span>
+      <label class="chk" title="Bóng mờ của key trước / sau"><input id="onion" type="checkbox"> Bóng key</label>
+      <label class="chk" title="Khung xương: vai, tay chính (cam) / phụ (xám)"><input id="skel" type="checkbox" checked> Xương</label>
+      <label class="chk" title="Lưới toạ độ 320×200"><input id="grid" type="checkbox"> Lưới</label>
+    </div>
+    <div class="toolbar" data-pane="char" hidden>
+      <span class="hint">Mọi động tác của thư viện chạy trên nhân vật đang chọn. Màu đổi là thấy ngay.</span>
+      <span class="grow"></span>
+      <label><span>Đồ</span><select id="charCostume"></select></label>
+      <button id="charFacing">→</button>
+    </div>
+    <div class="toolbar" data-pane="scene" hidden>
+      <button id="scenePlay" class="icon">❚❚</button>
+      <label class="chk"><input id="sceneGrid" type="checkbox" checked> Lưới 320×200</label>
+      <span id="coords" class="mono">x –, y –</span>
+      <span class="grow"></span>
+      <button id="scenePng">Xuất ảnh PNG</button>
+    </div>
+    <div id="timelineWrap" data-pane="motion">
+      <div class="tl-head">
+        <div id="roleTabs" class="roles"></div>
+        <button id="addKey" class="mini" title="Thêm key tại đầu phát (K)">+ key</button>
+        <button id="dupKey" class="mini">Nhân bản key</button>
+        <button id="delKey" class="mini danger" title="Xoá key (Delete)">Xoá key</button>
+        <span class="grow"></span>
+        <span class="hint">Kéo ◆ để đổi thời điểm · nhấp đúp hàng ◆ để thêm key · kéo thước để tua</span>
+      </div>
+      <canvas id="timeline" height="160"></canvas>
+      <div id="actNote" class="act-note" hidden>
+        <p>Động tác này viết bằng code (hàm), chưa phải dữ liệu. Chuyển thành keyframe để chỉnh bằng chuột:</p>
+        <label>dài <input id="convDur" type="number" value="1.2" step="0.1" min="0.2" max="8"> s</label>
+        <label>số key <input id="convKeys" type="number" value="7" min="3" max="16"></label>
+        <label class="chk"><input id="convLoop" type="checkbox" checked> lặp</label>
+        <button id="convert" class="primary">→ Keyframe</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- right: inspector -->
+  <aside class="right panel">
+    <div data-pane="motion">
+      <section class="card" id="motionCard"></section>
+      <section class="card" id="keyCard"></section>
+      <section class="card" id="checkCard"></section>
+      <section class="card">
+        <h3>AI tạo động tác</h3>
+        <textarea id="aiText" rows="3" placeholder="Ví dụ: giật mình ngã ngửa rồi lồm cồm bò dậy, khoảng 2 giây"></textarea>
+        <div class="row">
+          <label class="chk"><input type="radio" name="aiMode" value="new" checked> Tạo mới</label>
+          <label class="chk"><input type="radio" name="aiMode" value="edit"> Sửa động tác đang chọn</label>
+        </div>
+        <div class="row">
+          <label>Số bản <select id="aiN"><option>1</option><option>2</option><option selected>3</option></select></label>
+          <span class="grow"></span>
+          <button id="aiCopy" class="mini" title="Sao chép prompt để dán vào chatbot bất kỳ">Sao chép prompt</button>
+          <button id="aiGo" class="primary">Tạo</button>
+        </div>
+        <div id="aiOut" class="ai-out"></div>
+        <details>
+          <summary>Dán JSON từ chatbot khác</summary>
+          <textarea id="aiPaste" rows="4" placeholder='{"name": "...", "motion": {...}}'></textarea>
+          <button id="aiImport" class="mini">Nhập</button>
+        </details>
+      </section>
+      <section class="card">
+        <h3>Xuất</h3>
+        <p class="hint">Sprite sheet + <code>meta.json</code> đúng định dạng engine chính (<code>SpriteAnimator</code>), kèm GIF xem thử. Nền trong suốt.</p>
+        <div class="row">
+          <label>fps <select id="exFps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
+          <label>cỡ <select id="exScale"><option value="1" selected>×1</option><option value="2">×2</option><option value="3">×3</option></select></label>
+        </div>
+        <div id="exList" class="ex-list"></div>
+        <button id="export" class="primary">Xuất sprite sheet</button>
+        <div id="exOut" class="ex-out"></div>
+      </section>
+    </div>
+    <div data-pane="char" hidden>
+      <section class="card" id="charCard"></section>
+      <section class="card">
+        <h3>AI tạo nhân vật khách</h3>
+        <textarea id="aiCharText" rows="3" placeholder="Ví dụ: chú ếch xanh lá, bụng vàng nhạt, đeo nơ đỏ"></textarea>
+        <div class="row"><span class="grow"></span><button id="aiCharGo" class="primary">Tạo</button></div>
+        <div id="aiCharOut" class="ai-out"></div>
+      </section>
+    </div>
+    <div data-pane="scene" hidden>
+      <section class="card" id="sceneCard"></section>
+      <section class="card" id="actorCard"></section>
+    </div>
+  </aside>
+</main>
+<script src="mascots.js"></script>
+<script src="world.js"></script>
+<script src="world2.js"></script>
+<script src="props.js"></script>
+<script src="keyframes.js"></script>
+<script src="gif.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

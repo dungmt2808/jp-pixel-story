@@ -1,0 +1,5 @@
+{
+ "_doc": "Cast data written by studio.html (MM.loadCharacters): palette = overrides of MM.COLORS for タヌ / ピヨ / ダイフク (keys in MM.PALETTE_GROUPS); guests = new characters from a spec (kind biped | bird, see MM.GUEST_SCHEMA), checked by MM.checkCharacter.",
+ "palette": {},
+ "guests": {}
+}

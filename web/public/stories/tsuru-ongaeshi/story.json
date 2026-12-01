@@ -113,7 +113,8 @@
           "vi": "Ngày xửa ngày xưa, vào một ngày đông tuyết rơi lạnh giá, chàng Yosaku tốt bụng bắt gặp một chú chim hạc trắng.",
           "audioUrl": "/stories/tsuru-ongaeshi/audio/t01_l01.mp3",
           "durationSec": 7.424,
-          "ttsHash": "e7ee6aca3b7a"
+          "ttsHash": "e7ee6aca3b7a",
+          "mouth": "0.00:n 0.15:u 0.28:a 0.47:i 0.50:n 0.55:u 0.67:a 0.85:i 0.98:n 1.52:u 1.70:i 1.77:o 1.97:u 2.21:a 2.27:n 2.33:u 2.42:i 2.61:u 2.81:o 3.03:i 3.11:n 3.77:a 4.19:i 4.39:o 4.55:a 4.67:n 4.79:a 4.86:n 5.00:a 5.22:n 5.76:i 5.84:o 5.93:i 6.15:u 6.29:o 6.39:n 6.47:i 6.64:n 6.74:e 6.79:n 6.84:a 6.98:n 7.08:a 7.22:n"
         }
       ],
       "people": {
@@ -187,7 +188,8 @@
           "durationSec": 5.483,
           "ttsHash": "81bdf2241bec",
           "emote": "sweat",
-          "camera": "push"
+          "camera": "push",
+          "mouth": "0.00:n 0.18:a 0.37:i 0.57:o 0.75:i 0.89:n 1.33:i 1.42:n 1.48:a 1.67:u 1.87:a 2.00:n 2.09:e 2.27:a 2.42:e 2.52:u 2.64:o 2.79:n 3.43:a 3.74:n 4.41:o 4.50:a 4.58:e 4.74:o 4.80:n 4.84:i 4.92:a 5.16:i 5.29:n"
         }
       ],
       "interaction": {
@@ -222,7 +224,8 @@
           "vi": "Đêm hôm đó, một cô gái xinh đẹp tìm đến gõ cửa ngôi nhà nhỏ.",
           "audioUrl": "/stories/tsuru-ongaeshi/audio/t03_l01.mp3",
           "durationSec": 3.979,
-          "ttsHash": "5c444ae6886c"
+          "ttsHash": "5c444ae6886c",
+          "mouth": "0.00:n 0.26:o 0.63:u 0.76:n 1.32:u 1.53:n 1.62:u 1.83:i 1.99:o 2.10:n 2.22:a 2.34:o 2.50:n 2.58:o 2.69:a 2.96:u 3.04:e 3.32:i 3.35:n 3.39:a 3.54:n 3.63:a 3.78:n"
         },
         {
           "id": "t03_l02",
@@ -238,7 +241,8 @@
           "ttsHash": "366e118bab89",
           "castPortrait": {
             "right": "otsu_gentle"
-          }
+          },
+          "mouth": "0.00:n 0.21:o 0.34:n 0.56:a 0.68:n 1.17:o 1.46:i 1.63:o 1.67:n 1.75:e 2.07:u 2.18:a 2.55:i 2.68:n 3.23:o 3.34:e 3.53:o 3.81:u 4.04:a 4.10:n 4.19:e 4.36:i 4.50:n 4.95:u 5.14:n 5.25:u 5.46:i 5.66:u 5.80:o 6.13:i 6.20:n 6.29:a 6.54:n"
         },
         {
           "id": "t03_l03",
@@ -260,7 +264,8 @@
             "text": "{見|み}ないでください",
             "sub": "Xin đừng nhìn vào trong",
             "color": "ai"
-          }
+          },
+          "mouth": "0.00:n 0.18:a 0.52:n 1.30:u 1.48:o 1.77:n 1.91:e 1.99:i 2.13:u 2.21:a 2.37:i 2.52:a 2.64:n 3.80:e 3.91:n 4.13:a 4.22:i 4.52:n 5.68:e 5.81:a 6.04:o 6.20:a 6.48:o 6.61:n 6.69:i 6.83:a 6.95:i 7.08:e 7.28:u 7.42:a 7.77:i 7.86:n"
         }
       ]
     },
@@ -302,7 +307,8 @@
             "text": "トン、トン…",
             "sub": "tiếng khung cửi sau cánh cửa",
             "color": "white"
-          }
+          },
+          "mouth": "0.00:n 0.16:i 0.26:n 0.45:a 0.71:n 1.67:e 1.79:a 1.93:o 2.04:a 2.60:o 2.68:n 2.85:o 2.94:n 3.12:o 3.31:n 4.03:i 4.26:a 4.33:o 4.63:a 4.81:n 4.93:o 5.01:e 5.20:u 5.43:e 5.47:n 5.51:a 5.66:n 5.75:a 5.90:n"
         },
         {
           "id": "t04_l02",
@@ -314,7 +320,8 @@
           "audioUrl": "/stories/tsuru-ongaeshi/audio/t04_l02.mp3",
           "durationSec": 3.915,
           "ttsHash": "7767d3f906f6",
-          "emote": "sweat"
+          "emote": "sweat",
+          "mouth": "0.00:n 0.16:i 0.26:n 0.39:a 0.46:n 0.51:o 0.64:a 0.70:n 0.75:e 0.91:u 1.00:i 1.16:n 1.76:a 1.86:i 2.04:o 2.21:n 2.26:u 2.39:a 2.68:n 3.12:o 3.39:i 3.48:o 3.71:n"
         }
       ],
       "minigame": {
@@ -337,7 +344,8 @@
               "audioUrl": "/stories/tsuru-ongaeshi/audio/t04_c01.mp3",
               "durationSec": 4.747,
               "ttsHash": "ce7f0c17c1a2",
-              "emote": "gloom"
+              "emote": "gloom",
+              "mouth": "0.00:n 0.17:a 0.33:n 0.46:o 0.62:u 0.70:o 0.86:a 0.95:n 1.01:u 1.11:n 1.28:e 1.47:n 2.42:o 2.60:i 2.68:a 2.83:e 2.92:a 3.19:o 3.55:i 3.69:e 3.86:i 3.90:n 3.96:a 4.05:i 4.11:n 4.18:a 4.28:n 4.39:a 4.55:n"
             }
           },
           {
@@ -354,7 +362,8 @@
               "vi": "Dù đã cố đợi, nhưng vì quá lo lắng nên chàng vẫn lỡ tay hé cửa ra mất.",
               "audioUrl": "/stories/tsuru-ongaeshi/audio/t04_c02.mp3",
               "durationSec": 5.216,
-              "ttsHash": "c495f6334f3a"
+              "ttsHash": "c495f6334f3a",
+              "mouth": "0.00:n 0.18:a 0.36:o 0.78:i 0.80:n 0.84:a 0.98:n 1.07:a 1.42:n 1.93:i 2.01:n 2.20:a 2.28:i 2.50:a 2.58:n 2.75:e 2.92:n 3.48:u 3.54:i 3.73:o 3.89:a 4.04:e 4.34:i 4.37:n 4.42:a 4.50:i 4.56:n 4.62:a 4.77:n 4.87:a 5.01:n"
             }
           }
         ],
@@ -416,7 +425,8 @@
           "durationSec": 6.592,
           "ttsHash": "2bd86a618158",
           "emote": "shock",
-          "camera": "punch"
+          "camera": "punch",
+          "mouth": "0.00:n 0.17:a 0.29:n 0.50:o 0.68:n 1.20:o 1.45:i 1.58:a 1.66:i 1.98:a 2.11:o 2.33:i 2.39:o 2.47:i 2.68:u 2.88:a 3.10:n 3.75:i 3.82:n 3.88:u 3.96:n 4.09:o 4.27:a 4.36:e 4.58:u 4.77:n 4.87:u 5.06:i 5.25:u 5.37:o 5.65:n 5.81:e 5.88:i 5.95:n 6.00:a 6.15:n 6.25:a 6.39:n"
         }
       },
       "cues": [
@@ -492,7 +502,8 @@
           "ttsHash": "e5fae14c3952",
           "castPortrait": {
             "right": "otsu_plead"
-          }
+          },
+          "mouth": "0.00:n 0.18:a 0.32:n 0.50:e 0.90:u 1.02:e 1.36:n 2.38:a 2.52:i 2.65:a 2.87:o 3.32:a 3.44:i 3.51:n 3.60:a 3.77:n 3.93:a 4.04:n 5.20:o 5.53:a 5.68:n 6.64:o 6.82:e 6.96:n 7.16:i 7.32:e 7.45:n"
         },
         {
           "id": "t06_l02",
@@ -507,7 +518,8 @@
           "castExit": [
             "right"
           ],
-          "camera": "pan_right"
+          "camera": "pan_right",
+          "mouth": "0.00:n 0.31:i 0.41:o 0.50:i 0.71:u 0.89:a 1.12:n 1.61:u 1.77:i 1.85:o 2.27:a 2.35:e 2.49:a 2.75:n 2.84:o 2.90:n 2.95:i 3.06:a 3.25:i 3.37:n 3.98:i 4.09:o 4.29:n 4.34:o 4.53:n 4.68:e 4.81:i 4.83:n 4.88:a 5.08:e 5.15:n 5.28:e 5.44:n 5.54:a 5.69:n"
         }
       ],
       "summary": "{恩返|おんがえ}し · 〜ないでください · 〜てしまう · 〜ために"
@@ -529,7 +541,8 @@
         ],
         "audioUrl": "/stories/tsuru-ongaeshi/audio/tr_01.mp3",
         "durationSec": 6.347,
-        "ttsHash": "d606680c6064"
+        "ttsHash": "d606680c6064",
+        "mouth": "0.00:n 0.27:a 0.36:n 0.43:u 0.52:i 0.73:u 0.93:o 1.15:i 1.23:n 1.89:a 2.31:i 2.52:o 2.67:a 2.80:n 2.91:a 2.99:n 3.12:a 3.33:n 3.81:a 4.08:i 4.22:a 4.40:n 4.56:a 4.72:i 4.79:o 4.88:i 5.09:u 5.23:o 5.41:a 5.57:n 5.67:e 5.71:n 5.76:a 5.91:n 6.00:a 6.15:n"
       },
       {
         "id": "tr_02",
@@ -544,7 +557,8 @@
         ],
         "audioUrl": "/stories/tsuru-ongaeshi/audio/tr_02.mp3",
         "durationSec": 11.125,
-        "ttsHash": "9f428ff62a8c"
+        "ttsHash": "9f428ff62a8c",
+        "mouth": "0.00:n 0.26:o 0.63:u 0.76:n 1.32:u 1.52:n 1.62:u 1.82:i 1.98:o 2.10:n 2.22:a 2.33:o 2.50:n 2.58:o 2.68:a 2.83:i 2.94:e 3.06:n 3.56:o 3.72:e 3.89:o 4.13:u 4.32:a 4.38:n 4.43:e 4.55:i 4.67:u 4.80:o 5.13:i 5.19:n 5.24:a 5.46:n 6.09:o 6.19:n 6.40:e 6.48:i 6.61:u 6.69:a 6.80:i 6.95:a 7.08:i 7.25:n 7.87:a 8.12:o 8.24:n 8.32:i 8.43:a 8.51:i 8.61:e 8.74:u 8.81:a 9.08:i 9.17:n 9.82:o 9.93:a 10.10:n 10.22:o 10.35:n 10.47:i 10.49:n 10.54:a 10.68:n 10.78:a 10.93:n"
       },
       {
         "id": "tr_03",
@@ -558,7 +572,8 @@
         ],
         "audioUrl": "/stories/tsuru-ongaeshi/audio/tr_03.mp3",
         "durationSec": 7.019,
-        "ttsHash": "9ea8b4c55dc4"
+        "ttsHash": "9ea8b4c55dc4",
+        "mouth": "0.00:n 0.35:a 0.56:i 0.66:n 1.27:i 1.35:n 1.53:a 1.61:i 1.83:a 1.91:n 2.07:a 2.19:o 2.36:a 2.48:n 2.60:a 2.68:n 2.82:a 3.04:n 3.60:a 3.78:n 3.90:o 4.06:u 4.11:o 4.30:a 4.38:n 4.43:u 4.49:n 4.66:e 4.96:a 5.09:o 5.20:a 5.44:o 5.84:i 5.97:e 6.15:i 6.18:n 6.23:a 6.31:i 6.37:n 6.43:a 6.58:n 6.67:a 6.82:n"
       },
       {
         "id": "tr_04",
@@ -572,7 +587,8 @@
         ],
         "audioUrl": "/stories/tsuru-ongaeshi/audio/tr_04.mp3",
         "durationSec": 6.112,
-        "ttsHash": "521bc6a7e356"
+        "ttsHash": "521bc6a7e356",
+        "mouth": "0.00:n 0.27:o 0.50:a 0.59:i 0.69:o 0.80:n 0.88:i 0.98:a 1.08:e 1.20:a 1.38:i 1.45:o 1.53:i 1.74:u 1.94:a 2.17:n 2.66:u 2.87:n 2.97:u 3.17:i 3.36:u 3.48:o 3.99:n 4.07:e 4.19:u 4.33:i 4.41:o 4.69:a 4.78:e 4.98:o 5.06:n 5.21:e 5.28:i 5.47:n 5.52:a 5.67:n 5.76:a 5.91:n"
       }
     ],
     "vocab": [

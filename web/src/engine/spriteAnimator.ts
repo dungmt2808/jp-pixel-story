@@ -30,6 +30,8 @@ export interface SpriteMeta {
   facing?: "left" | "right";
   /** Key-pose sheets (art.json kind "poses"): frames of each pose, base painting first. */
   poses?: Record<string, number[]>;
+  /** Bust sheets: frames for lip sync (default open 1, small 3, closed 0; engine/lipSync.ts). */
+  mouths?: Partial<Record<"open" | "small" | "closed", number>>;
 }
 
 export interface SpriteSheet {
@@ -79,7 +81,18 @@ export function normalizeSpriteMeta(raw: Record<string, unknown>): SpriteMeta {
     palette: raw.palette ? String(raw.palette) : undefined,
     facing: raw.facing === "left" ? "left" : raw.facing === "right" ? "right" : undefined,
     poses: normalizePoses(raw.poses, frameCount),
+    mouths: normalizeMouths(raw.mouths, frameCount),
   };
+}
+
+function normalizeMouths(raw: unknown, frameCount: number): SpriteMeta["mouths"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const out: NonNullable<SpriteMeta["mouths"]> = {};
+  for (const k of ["open", "small", "closed"] as const) {
+    const v = Number((raw as Record<string, unknown>)[k]);
+    if (Number.isInteger(v) && v >= 0 && v < frameCount) out[k] = v;
+  }
+  return out;
 }
 
 function normalizePoses(raw: unknown, frameCount: number): Record<string, number[]> | undefined {

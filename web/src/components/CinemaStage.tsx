@@ -58,6 +58,7 @@ import {
 import { drawPixelImage } from "../engine/pixelScale";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawRig, rigHeadFrame, rigPose } from "../engine/rigAnimator";
+import { mouthAt, mouthFrame, parseMouth } from "../engine/lipSync";
 import { drawSpriteFrame, frameAt, poseFrames } from "../engine/spriteAnimator";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import { actorActionOffset, cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW, lineSfx } from "../engine/cinemaVibe";
@@ -142,6 +143,9 @@ function drawActor(
     action?: string;
     actionAge?: number;
     mood?: string;
+    /** the speaking line's VOICEVOX mouth timeline and seconds since it started (lip sync) */
+    mouth?: string;
+    lineAge?: number;
   }
 ): void {
   const ease = easeOutCubic(state.enterProgress);
@@ -173,12 +177,15 @@ function drawActor(
   } else if (rig) {
     const basePose = rigPose(state, state.t, side === "left" ? 0 : 1.3);
     const pose = { ...basePose, headDy: basePose.headDy + act.headDy };
-    const frame = rigHeadFrame(rig.data, state.talking, state.t, actor.talkClip, actor.idleClip);
+    const shape = state.talking ? mouthAt(parseMouth(state.mouth), state.lineAge ?? 0) : null;
+    const frame = shape ? mouthFrame(rig.data.head, shape) : rigHeadFrame(rig.data, state.talking, state.t, actor.talkClip, actor.idleClip);
     drawRig(ctx, rig, frame, x, groundY, pose, { scale, flipX: actor.flipX });
   } else if (sheet) {
     const clip = state.talking ? actor.talkClip ?? "talk" : actor.idleClip ?? "idle";
     const talkBob = state.talking && Math.floor(state.t * 4) % 2 === 0 ? -1 : 0;
-    drawSpriteFrame(ctx, sheet, frameAt(sheet.meta, clip, state.t), x, groundY + talkBob, { scale, flipX: actor.flipX });
+    const shape = state.talking ? mouthAt(parseMouth(state.mouth), state.lineAge ?? 0) : null;
+    const frame = shape ? mouthFrame(sheet.meta, shape) : frameAt(sheet.meta, clip, state.t);
+    drawSpriteFrame(ctx, sheet, frame, x, groundY + talkBob, { scale, flipX: actor.flipX });
   } else {
     const im = actor.portrait ? res.imgs[`p:${actor.portrait}`] : undefined;
     if (im) {
@@ -1016,6 +1023,8 @@ export function CinemaStage({
             action: side === actionSide ? vLine?.action : undefined,
             actionAge: vAge,
             mood: myLine ? myLine.mascotMood ?? moodForEmote(myLine.emote) ?? "idle" : "idle",
+            mouth: myLine?.mouth,
+            lineAge: vAge,
           });
         });
       }

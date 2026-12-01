@@ -50,6 +50,8 @@ export interface DialogueLine {
   vi: string;
   audioUrl?: string;
   durationSec?: number;
+  /** Lip sync written by voicevox_generate_story_audio: "0.10:a 0.24:i 0.31:n ..." (engine/lipSync.ts). */
+  mouth?: string;
   /** Fingerprint of text + voice settings written by the VOICEVOX tools (stale-audio check). */
   ttsHash?: string;
   /** Vibe kit: manga symbol over the speaker ("sweat", "anger", "heart", "sparkle", "shock", "question", "note", "dots", "gloom"). */

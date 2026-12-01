@@ -162,7 +162,8 @@
           "vi": "Ngày xửa ngày xưa, dưới chân một ngọn núi nọ, có hai ông bà lão rất chăm chỉ sinh sống.",
           "audioUrl": "/stories/omusubi-kororin/audio/o01.mp3",
           "durationSec": 9.6,
-          "ttsHash": "c14d98ac5c8b"
+          "ttsHash": "c14d98ac5c8b",
+          "mouth": "0.00:n 0.19:u 0.37:a 0.61:i 0.67:n 0.78:u 0.94:a 1.22:i 1.40:n 2.37:a 2.58:u 2.74:a 2.82:n 2.96:a 3.11:o 3.28:u 3.33:n 3.47:o 3.81:i 4.01:n 4.87:a 5.43:i 5.48:n 5.62:o 6.30:i 6.62:a 6.72:n 6.97:o 7.18:n 7.31:a 7.71:n 7.95:a 8.17:u 8.25:n 8.47:e 8.56:i 8.68:n 8.83:a 9.03:n 9.14:a 9.40:n"
         }
       ],
       "tips": [
@@ -225,7 +226,8 @@
           "vi": "Ông ơi, để tôi nắm cơm cho ông mang lên núi ăn trưa nhé.",
           "audioUrl": "/stories/omusubi-kororin/audio/o02.mp3",
           "durationSec": 4.747,
-          "ttsHash": "2ef97bd45e01"
+          "ttsHash": "2ef97bd45e01",
+          "mouth": "0.00:n 0.11:o 0.36:i 0.64:a 0.77:n 1.46:o 1.71:i 1.82:u 1.97:o 2.14:a 2.20:n 2.38:i 2.55:n 2.99:o 3.06:n 3.13:u 3.37:n 3.43:i 3.52:o 3.75:n 3.85:u 3.94:i 4.01:n 4.07:a 4.26:n 4.35:e 4.54:n"
         }
       ],
       "interaction": {
@@ -261,7 +263,8 @@
             },
             "audioUrl": "/stories/omusubi-kororin/audio/o03.mp3",
             "durationSec": 3.627,
-            "ttsHash": "29f363d409b7"
+            "ttsHash": "29f363d409b7",
+            "mouth": "0.00:n 0.26:a 0.41:i 0.56:n 0.99:o 1.28:i 1.39:a 1.45:o 1.54:n 1.63:u 1.85:n 1.91:i 2.06:a 2.12:n 2.23:i 2.32:n 2.46:u 2.54:e 2.70:i 2.74:n 2.81:a 2.98:n 3.07:a 3.25:o 3.42:n"
           },
           {
             "id": "o04",
@@ -275,7 +278,8 @@
             "emoteWho": "ojiisan_wave",
             "audioUrl": "/stories/omusubi-kororin/audio/o04.mp3",
             "durationSec": 7.765,
-            "ttsHash": "6d6368386cac"
+            "ttsHash": "6d6368386cac",
+            "mouth": "0.00:n 0.11:a 0.26:i 0.45:a 0.73:o 0.99:n 1.51:o 1.60:n 1.72:a 2.22:n 2.39:o 2.61:n 2.72:u 3.04:n 3.13:i 3.32:a 3.52:n 4.04:i 4.15:n 4.36:o 4.48:n 4.60:i 5.03:a 5.21:n 5.65:e 5.82:a 5.99:n 6.46:i 6.60:n 6.81:e 7.05:i 7.12:n 7.21:a 7.46:n"
           }
         ]
       },
@@ -360,7 +364,8 @@
           "vi": "Ông lão hăng say đốn củi trên núi. Chẳng mấy chốc đã đến giờ trưa.",
           "audioUrl": "/stories/omusubi-kororin/audio/o05.mp3",
           "durationSec": 8.608,
-          "ttsHash": "120b47c3be63"
+          "ttsHash": "120b47c3be63",
+          "mouth": "0.00:n 0.11:o 0.39:i 0.73:a 0.84:n 1.07:a 1.30:n 1.45:a 1.58:e 1.68:i 1.83:n 2.12:o 2.47:e 2.60:n 2.79:e 2.90:i 3.25:o 3.54:i 3.74:n 3.88:a 4.08:n 4.19:a 4.45:n 5.32:a 5.70:e 5.94:n 6.75:o 6.97:i 7.16:u 7.28:i 7.48:a 7.58:i 7.70:n 7.84:a 8.04:n 8.15:a 8.41:n"
         },
         {
           "id": "o06",
@@ -372,7 +377,8 @@
           "emoteWho": "ojiisan_lunch",
           "audioUrl": "/stories/omusubi-kororin/audio/o06.mp3",
           "durationSec": 6.752,
-          "ttsHash": "43d8a66ec08c"
+          "ttsHash": "43d8a66ec08c",
+          "mouth": "0.00:n 0.11:a 0.38:n 0.77:o 0.92:a 1.62:u 1.71:i 1.95:a 2.13:n 2.85:o 3.02:e 3.19:n 3.74:o 3.86:n 3.97:a 4.47:n 4.64:o 4.86:n 4.97:u 5.29:n 5.38:i 5.50:o 5.62:i 5.83:a 6.28:o 6.55:n"
         }
       ],
       "interaction": {
@@ -405,7 +411,8 @@
             "ttsText": "ところが、おむすびが一つてからすべって、ころころ転がってしまいました。",
             "audioUrl": "/stories/omusubi-kororin/audio/o07.mp3",
             "durationSec": 8.181,
-            "ttsHash": "ce0da02078cb"
+            "ttsHash": "ce0da02078cb",
+            "mouth": "0.00:n 0.17:o 0.90:a 0.98:n 1.82:o 1.90:n 2.02:u 2.31:n 2.37:i 2.59:a 2.74:n 2.86:o 3.08:n 3.18:e 3.38:a 3.76:u 3.81:n 3.89:e 4.00:n 4.25:e 4.50:n 5.35:o 6.40:a 6.48:n 6.66:e 6.89:i 6.94:n 7.10:a 7.17:i 7.27:n 7.42:a 7.62:n 7.72:a 7.98:n"
           },
           {
             "id": "o08",
@@ -419,7 +426,8 @@
             "camera": "punch",
             "audioUrl": "/stories/omusubi-kororin/audio/o08.mp3",
             "durationSec": 3.04,
-            "ttsHash": "84c468d17f98"
+            "ttsHash": "84c468d17f98",
+            "mouth": "0.00:n 0.11:a 0.21:n 0.68:a 0.89:e 0.97:n 1.06:a 1.33:e 1.48:n 2.03:o 2.13:n 2.22:u 2.57:n 2.68:i 2.84:n"
           }
         ]
       },
@@ -479,7 +487,8 @@
           "emote": "question",
           "audioUrl": "/stories/omusubi-kororin/audio/o09.mp3",
           "durationSec": 4.821,
-          "ttsHash": "4054bc096518"
+          "ttsHash": "4054bc096518",
+          "mouth": "0.00:n 0.12:o 0.37:a 0.59:n 1.04:a 1.43:o 1.61:a 2.41:n 3.00:a 3.19:i 3.42:a 3.65:n 3.87:o 4.00:e 4.22:u 4.43:o 4.61:n"
         }
       ],
       "tips": [
@@ -523,7 +532,8 @@
               },
               "audioUrl": "/stories/omusubi-kororin/audio/o10.mp3",
               "durationSec": 5.12,
-              "ttsHash": "f99f34b9b500"
+              "ttsHash": "f99f34b9b500",
+              "mouth": "0.00:n 0.10:o 0.16:n 0.23:u 0.41:n 0.46:i 0.61:o 0.79:i 0.94:n 1.63:u 1.72:n 1.83:o 1.91:n 2.06:o 2.14:n 2.79:o 3.40:i 3.54:n 4.24:u 4.33:n 4.44:o 4.52:n 4.67:o 4.74:n"
             }
           }
         ],
@@ -543,7 +553,8 @@
           "ttsText": "おじいさんが穴に耳をあてたら、なかからかわいい歌が聞こえてきました。",
           "audioUrl": "/stories/omusubi-kororin/audio/o11.mp3",
           "durationSec": 7.467,
-          "ttsHash": "6202629243f6"
+          "ttsHash": "6202629243f6",
+          "mouth": "0.00:n 0.11:o 0.39:i 0.72:a 0.82:n 1.11:a 1.49:i 1.58:n 1.67:i 1.77:n 1.87:i 2.02:o 2.19:a 2.39:e 2.56:a 2.96:n 3.83:a 4.89:i 5.17:u 5.39:a 5.79:n 5.96:o 6.09:e 6.50:i 6.56:n 6.70:a 6.90:n 7.01:a 7.27:n"
         }
       },
       "actionLabel": "NGHE TIẾP →"
@@ -587,7 +598,8 @@
           "emote": "sparkle",
           "audioUrl": "/stories/omusubi-kororin/audio/o12.mp3",
           "durationSec": 5.195,
-          "ttsHash": "819a72cab666"
+          "ttsHash": "819a72cab666",
+          "mouth": "0.00:n 0.16:a 0.31:n 0.51:o 0.72:a 0.89:o 1.17:i 1.38:u 1.61:a 1.98:o 2.25:n 2.87:o 3.18:n 3.36:o 3.59:u 3.66:o 4.09:i 4.28:e 4.38:n 4.48:i 4.73:o 5.00:n"
         }
       ],
       "tips": [
@@ -658,7 +670,8 @@
             },
             "audioUrl": "/stories/omusubi-kororin/audio/o13.mp3",
             "durationSec": 2.507,
-            "ttsHash": "97c66227b9fc"
+            "ttsHash": "97c66227b9fc",
+            "mouth": "0.00:n 0.10:o 0.16:n 0.23:u 0.41:n 0.46:i 0.61:o 0.79:i 0.93:n 1.62:u 1.72:n 1.83:o 1.91:n 2.06:o 2.12:n"
           },
           {
             "id": "o14",
@@ -670,7 +683,8 @@
             "emoteWho": "ojiisan_peer",
             "audioUrl": "/stories/omusubi-kororin/audio/o14.mp3",
             "durationSec": 4.331,
-            "ttsHash": "92cc726783c5"
+            "ttsHash": "92cc726783c5",
+            "mouth": "0.00:n 0.11:i 0.37:u 0.60:a 1.28:n 1.78:o 1.89:n 2.12:o 2.33:i 2.52:a 2.73:u 2.88:e 3.12:i 3.43:e 3.52:n 3.62:i 3.87:o 4.13:n"
           },
           {
             "id": "o15",
@@ -688,7 +702,8 @@
             },
             "audioUrl": "/stories/omusubi-kororin/audio/o15.mp3",
             "durationSec": 9.685,
-            "ttsHash": "41c3643b5697"
+            "ttsHash": "41c3643b5697",
+            "mouth": "0.00:n 0.27:u 0.62:o 0.87:n 1.71:a 1.98:i 2.16:a 2.37:u 2.43:n 2.50:e 2.61:n 2.86:e 3.11:n 4.05:u 4.12:n 4.36:e 4.49:n 4.70:o 5.01:i 5.24:n 6.19:o 6.49:i 6.83:a 6.93:n 7.23:o 7.29:a 7.64:i 7.73:o 8.04:i 8.14:e 8.40:i 8.44:n 8.60:a 8.68:i 8.77:n 8.92:a 9.12:n 9.23:a 9.48:n"
           }
         ]
       },
@@ -770,7 +785,8 @@
           "emote": "sparkle",
           "audioUrl": "/stories/omusubi-kororin/audio/o16.mp3",
           "durationSec": 5.472,
-          "ttsHash": "9c0acb7a8e72"
+          "ttsHash": "9c0acb7a8e72",
+          "mouth": "0.00:n 0.16:o 0.73:n 1.25:e 1.42:u 1.47:n 1.53:i 1.65:o 1.75:i 1.87:e 2.15:n 2.90:o 2.96:n 3.03:u 3.23:n 3.29:i 3.37:o 3.46:n 3.55:i 3.65:n 3.77:u 3.81:n 3.88:o 3.95:a 4.08:i 4.19:a 4.34:o 4.69:a 4.78:i 4.83:n 4.89:a 5.03:n 5.11:a 5.29:n"
         },
         {
           "id": "o17",
@@ -781,7 +797,8 @@
           "vi": "Để đáp lễ, bầy chuột vừa hát vừa bắt đầu giã bánh mochi.",
           "audioUrl": "/stories/omusubi-kororin/audio/o17.mp3",
           "durationSec": 6.443,
-          "ttsHash": "d87eb5c4f97b"
+          "ttsHash": "d87eb5c4f97b",
+          "mouth": "0.00:n 0.16:e 0.43:u 0.47:n 0.56:i 0.72:a 0.98:i 1.18:a 1.22:o 1.45:e 1.84:i 2.07:n 2.91:u 3.11:a 3.26:i 3.45:a 3.85:o 4.04:n 4.18:o 4.43:i 4.48:o 4.78:n 4.92:i 5.08:a 5.31:i 5.36:n 5.44:e 5.53:n 5.68:a 5.88:n 5.99:a 6.24:n"
         }
       ],
       "tips": [
@@ -826,7 +843,8 @@
             "emote": "heart",
             "audioUrl": "/stories/omusubi-kororin/audio/o18.mp3",
             "durationSec": 6.528,
-            "ttsHash": "c903e115c2fb"
+            "ttsHash": "c903e115c2fb",
+            "mouth": "0.00:n 0.17:a 0.95:n 1.15:e 1.30:n 1.83:o 1.93:i 2.42:o 2.54:n 2.66:o 2.89:i 3.06:a 3.22:n 3.69:o 3.80:n 3.96:a 4.20:o 4.42:n 4.66:o 4.92:a 5.34:i 5.43:n 5.52:e 5.92:a 6.16:o 6.33:n"
           },
           {
             "id": "o19",
@@ -837,7 +855,8 @@
             "vi": "Đây là quà mang về ạ. Về đến nhà rồi ông hãy mở ra nhé.",
             "audioUrl": "/stories/omusubi-kororin/audio/o19.mp3",
             "durationSec": 3.808,
-            "ttsHash": "3e086bd8681a"
+            "ttsHash": "3e086bd8681a",
+            "mouth": "0.00:n 0.16:o 0.23:e 0.34:a 0.41:o 0.51:n 0.59:i 0.71:a 0.82:e 1.13:n 1.65:i 1.78:e 1.91:i 2.08:a 2.17:e 2.26:n 2.36:e 2.51:a 2.77:e 2.99:u 3.07:a 3.32:i 3.45:e 3.63:n"
           }
         ]
       },
@@ -891,7 +910,8 @@
           "emote": "note",
           "audioUrl": "/stories/omusubi-kororin/audio/o20.mp3",
           "durationSec": 8.149,
-          "ttsHash": "0fae9fd62148"
+          "ttsHash": "0fae9fd62148",
+          "mouth": "0.00:n 0.18:a 0.50:i 0.61:n 0.73:a 0.93:n 1.45:e 1.68:u 1.77:n 1.86:i 2.11:a 2.23:n 2.42:a 2.66:i 2.94:o 3.06:n 3.17:o 3.42:i 3.52:o 3.81:u 3.89:i 4.12:e 4.19:n 4.30:o 4.45:a 4.57:n 4.85:e 5.01:n 5.56:o 5.67:n 5.76:i 5.95:a 6.16:e 6.26:n 6.36:a 6.55:e 6.64:n 6.75:o 6.91:a 7.03:n 7.27:a 7.39:n 7.57:a 7.78:o 7.95:n"
         }
       ],
       "tips": [
@@ -940,7 +960,8 @@
             },
             "audioUrl": "/stories/omusubi-kororin/audio/o21.mp3",
             "durationSec": 3.275,
-            "ttsHash": "31d457854cd5"
+            "ttsHash": "31d457854cd5",
+            "mouth": "0.00:n 0.22:a 0.59:n 1.38:o 1.46:n 1.54:a 1.63:n 1.76:a 1.95:o 2.05:n 2.19:a 2.32:i 2.45:a 2.60:n 2.78:a 2.90:n"
           },
           {
             "id": "o22",
@@ -953,7 +974,8 @@
             "emoteWho": "ojiisan_bow",
             "audioUrl": "/stories/omusubi-kororin/audio/o22.mp3",
             "durationSec": 7.147,
-            "ttsHash": "9985a33139c7"
+            "ttsHash": "9985a33139c7",
+            "mouth": "0.00:n 0.16:e 0.40:u 0.49:n 0.58:i 0.83:a 0.95:n 1.15:a 1.39:i 1.56:a 1.74:n 2.26:o 2.37:n 2.45:u 2.77:n 2.85:i 3.04:o 3.36:e 3.67:i 3.94:u 4.05:e 4.29:a 4.42:n 4.59:a 4.77:e 4.94:n 5.47:a 5.64:i 5.83:a 6.18:i 6.40:o 6.78:a 6.95:n"
           }
         ]
       },
@@ -1017,7 +1039,8 @@
           "vi": "Nghe được chuyện này, ông lão hàng xóm tham lam liền tìm sang.",
           "audioUrl": "/stories/omusubi-kororin/audio/o23.mp3",
           "durationSec": 6.88,
-          "ttsHash": "549426e5d7b3"
+          "ttsHash": "549426e5d7b3",
+          "mouth": "0.00:n 0.21:o 0.56:a 1.00:i 1.07:o 1.38:i 1.72:e 1.99:n 2.82:o 3.01:a 3.13:i 3.37:o 3.70:u 3.76:n 3.86:a 3.97:i 4.19:a 4.26:o 4.61:i 4.93:a 5.04:n 5.26:a 5.53:n 5.71:e 5.92:i 5.97:n 6.11:a 6.31:n 6.42:a 6.68:n"
         },
         {
           "id": "o24",
@@ -1038,7 +1061,8 @@
           },
           "audioUrl": "/stories/omusubi-kororin/audio/o24.mp3",
           "durationSec": 4.181,
-          "ttsHash": "3cdc9070d5af"
+          "ttsHash": "3cdc9070d5af",
+          "mouth": "0.00:n 0.18:a 0.37:i 0.60:n 0.94:e 1.12:u 1.19:n 1.24:i 1.35:a 1.50:o 1.57:n 1.62:a 1.72:n 1.79:o 1.97:u 2.03:e 2.18:a 2.38:n 2.67:a 2.84:i 2.88:n 2.92:o 3.14:n 3.19:a 3.29:n 3.41:a 3.55:o 3.72:i 3.98:n"
         },
         {
           "id": "o25",
@@ -1049,7 +1073,8 @@
           "vi": "Ông hàng xóm thèm tiền vàng, liền lên núi ngay.",
           "audioUrl": "/stories/omusubi-kororin/audio/o25.mp3",
           "durationSec": 6.667,
-          "ttsHash": "43cd4a4adff2"
+          "ttsHash": "43cd4a4adff2",
+          "mouth": "0.00:n 0.18:o 0.38:a 0.51:i 0.74:o 1.07:i 1.41:a 1.52:n 1.77:a 1.93:o 2.02:n 2.12:a 2.22:n 2.45:o 2.83:i 2.99:a 3.08:n 3.32:e 3.58:n 4.48:u 4.81:i 4.99:a 5.09:n 5.25:a 5.35:e 5.45:i 5.76:n 5.90:a 6.10:n 6.21:a 6.47:n"
         },
         {
           "id": "o26",
@@ -1063,7 +1088,8 @@
           "camera": "shake",
           "audioUrl": "/stories/omusubi-kororin/audio/o26.mp3",
           "durationSec": 4.341,
-          "ttsHash": "8c942b59b91f"
+          "ttsHash": "8c942b59b91f",
+          "mouth": "0.00:n 0.19:o 0.30:a 0.52:n 0.77:o 0.85:n 0.91:u 1.12:n 1.16:i 1.26:a 1.48:n 1.79:a 2.08:u 2.30:a 2.40:e 2.59:n 2.88:a 3.05:i 3.09:n 3.14:o 3.25:a 3.49:i 3.64:a 3.71:i 3.82:u 3.96:o 4.15:n"
         }
       ],
       "tips": [
@@ -1147,7 +1173,8 @@
           "emoteWho": "tonari_meow",
           "audioUrl": "/stories/omusubi-kororin/audio/o27.mp3",
           "durationSec": 6.08,
-          "ttsHash": "97ef83489434"
+          "ttsHash": "97ef83489434",
+          "mouth": "0.00:n 0.18:e 0.34:o 0.50:n 0.56:a 0.67:e 0.74:o 0.90:n 0.98:a 1.28:n 1.62:e 1.78:u 1.84:n 1.89:i 2.00:a 2.15:i 2.24:a 2.37:i 2.49:e 2.59:u 2.70:a 2.82:o 3.09:n 3.42:o 3.64:n 3.73:a 4.02:n 4.36:o 4.42:n 4.46:a 4.57:n 4.68:a 4.75:n 4.83:i 4.92:n 5.01:a 5.28:i 5.36:o 5.42:n 5.47:o 5.69:a 5.89:n"
         },
         {
           "id": "o28",
@@ -1166,7 +1193,8 @@
           },
           "audioUrl": "/stories/omusubi-kororin/audio/o28.mp3",
           "durationSec": 1.739,
-          "ttsHash": "3fadbb9ba00e"
+          "ttsHash": "3fadbb9ba00e",
+          "mouth": "0.00:n 0.19:a 0.47:o 0.67:n 1.08:a 1.36:o 1.55:n"
         },
         {
           "id": "o29",
@@ -1178,7 +1206,8 @@
           "sfx": "gloom",
           "audioUrl": "/stories/omusubi-kororin/audio/o29.mp3",
           "durationSec": 8.0,
-          "ttsHash": "fa1376393fd2"
+          "ttsHash": "fa1376393fd2",
+          "mouth": "0.00:n 0.16:e 0.43:u 0.48:n 0.56:i 0.72:a 0.99:i 1.14:a 1.29:i 1.46:e 1.62:a 1.92:i 2.09:n 3.02:a 3.39:i 3.61:a 3.84:i 3.92:e 4.46:n 5.38:a 5.47:n 5.71:u 5.88:a 6.00:i 6.21:a 6.30:n 6.48:e 6.71:i 6.76:n 6.92:a 7.00:i 7.09:n 7.24:a 7.43:n 7.54:a 7.80:n"
         }
       ],
       "tips": [
@@ -1242,7 +1271,8 @@
           "emoteWho": "tonari_crawl",
           "audioUrl": "/stories/omusubi-kororin/audio/o30.mp3",
           "durationSec": 3.445,
-          "ttsHash": "9f50f2c32c90"
+          "ttsHash": "9f50f2c32c90",
+          "mouth": "0.00:n 0.11:u 0.30:a 0.69:n 0.98:a 1.13:i 1.20:n 1.25:o 1.33:n 1.39:i 1.47:e 1.59:a 1.70:i 1.90:n 2.25:e 2.41:u 2.58:i 2.67:a 2.80:o 3.03:a 3.25:n"
         }
       ],
       "interaction": {
@@ -1268,7 +1298,8 @@
               "sfx": "thud",
               "audioUrl": "/stories/omusubi-kororin/audio/o31.mp3",
               "durationSec": 1.845,
-              "ttsHash": "3bce8bf9ddde"
+              "ttsHash": "3bce8bf9ddde",
+              "mouth": "0.00:n 0.10:i 0.24:a 0.58:n 0.89:o 1.11:a 1.32:n 1.36:e 1.47:a 1.66:n"
             }
           },
           {
@@ -1289,7 +1320,8 @@
               "emoteWho": "tonari_crawl",
               "audioUrl": "/stories/omusubi-kororin/audio/o32.mp3",
               "durationSec": 2.24,
-              "ttsHash": "c168ee978fee"
+              "ttsHash": "c168ee978fee",
+              "mouth": "0.00:n 0.17:o 0.24:n 0.28:a 0.39:n 0.50:o 0.62:a 0.76:o 0.87:a 1.09:n 1.41:a 1.57:n 1.74:o 1.84:a 2.05:n"
             }
           },
           {
@@ -1310,7 +1342,8 @@
               "emoteWho": "tonari_crawl",
               "audioUrl": "/stories/omusubi-kororin/audio/o33.mp3",
               "durationSec": 2.805,
-              "ttsHash": "706c196502c9"
+              "ttsHash": "706c196502c9",
+              "mouth": "0.00:n 0.11:a 0.25:n 1.03:a 1.14:i 1.25:a 1.48:n 1.79:a 1.88:n 2.06:o 2.16:e 2.25:a 2.36:e 2.47:u 2.62:n"
             }
           }
         ],
@@ -1330,7 +1363,8 @@
           "sfx": "gloom",
           "audioUrl": "/stories/omusubi-kororin/audio/o34.mp3",
           "durationSec": 8.053,
-          "ttsHash": "7aec2c718ac5"
+          "ttsHash": "7aec2c718ac5",
+          "mouth": "0.00:n 0.19:o 0.40:u 0.46:n 0.57:a 0.68:i 0.90:a 0.97:o 1.32:i 1.65:a 1.76:n 2.00:a 2.19:n 2.35:i 2.47:a 2.83:e 2.98:i 3.18:a 3.28:n 3.53:e 3.79:n 4.62:o 4.71:n 4.83:a 4.93:n 5.17:o 5.32:n 5.46:o 5.70:u 5.73:n 5.88:o 5.92:n 6.04:o 6.19:a 6.42:u 6.53:i 6.76:a 6.90:e 7.04:i 7.14:n 7.29:a 7.49:n 7.59:a 7.85:n"
         }
       },
       "actionLabel": "KẾT THÚC →"
@@ -1368,7 +1402,8 @@
           "ttsText": "やっぱり、やさしい心がいちばんのたからものですね。",
           "audioUrl": "/stories/omusubi-kororin/audio/o35.mp3",
           "durationSec": 4.469,
-          "ttsHash": "57d617acd94a"
+          "ttsHash": "57d617acd94a",
+          "mouth": "0.00:n 0.18:a 0.32:n 0.52:a 0.66:i 0.84:n 1.41:a 1.77:i 2.00:o 2.39:a 2.49:i 2.73:n 2.80:a 2.92:n 3.03:o 3.17:a 3.47:n 3.55:o 3.78:e 3.98:n 4.08:e 4.26:n"
         },
         {
           "id": "o36",
@@ -1381,7 +1416,8 @@
           "action": "hop",
           "audioUrl": "/stories/omusubi-kororin/audio/o36.mp3",
           "durationSec": 6.752,
-          "ttsHash": "d3fb0916d293"
+          "ttsHash": "d3fb0916d293",
+          "mouth": "0.00:n 0.24:o 0.52:a 0.72:e 0.89:n 1.27:a 1.45:n 1.64:a 1.73:n 1.84:o 2.05:n 2.16:u 2.47:n 2.56:i 2.67:o 2.79:n 2.91:o 3.02:n 3.30:e 3.48:n 4.01:e 4.25:u 4.34:n 4.43:i 4.68:a 4.80:n 4.99:a 5.23:i 5.54:a 5.69:i 6.29:o 6.55:n"
         }
       ],
       "tips": [
@@ -1471,7 +1507,8 @@
         "highlightVocabIds": [],
         "audioUrl": "/stories/omusubi-kororin/audio/r01.mp3",
         "durationSec": 9.152,
-        "ttsHash": "652fcb96baa3"
+        "ttsHash": "652fcb96baa3",
+        "mouth": "0.00:n 0.19:u 0.37:a 0.61:i 0.67:n 0.78:u 0.94:a 1.22:i 1.40:n 2.37:a 2.58:u 2.74:a 2.82:n 2.96:a 3.11:o 3.28:u 3.33:n 3.48:o 3.81:i 4.01:n 4.86:a 5.31:i 5.54:o 5.85:i 6.17:a 6.27:n 6.52:o 6.74:n 6.86:a 7.26:n 7.50:a 7.72:u 7.80:n 8.02:e 8.11:i 8.23:n 8.38:a 8.59:n 8.69:a 8.95:n"
       },
       {
         "id": "r02",
@@ -1484,7 +1521,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r02.mp3",
         "durationSec": 9.333,
-        "ttsHash": "766c15260ef3"
+        "ttsHash": "766c15260ef3",
+        "mouth": "0.00:n 0.11:a 0.33:u 0.52:i 0.74:n 1.60:o 1.71:n 1.83:a 2.27:n 2.57:a 2.59:o 2.94:i 3.27:a 3.38:n 3.64:o 3.91:i 4.10:u 4.22:o 4.44:a 4.56:n 4.80:i 5.05:n 5.92:o 6.27:i 6.45:a 6.52:o 6.70:n 6.83:u 7.11:n 7.19:i 7.31:o 7.45:n 7.55:i 7.64:n 7.89:u 8.07:n 8.21:u 8.31:i 8.43:n 8.57:a 8.77:n 8.88:a 9.13:n"
       },
       {
         "id": "r03",
@@ -1497,7 +1535,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r03.mp3",
         "durationSec": 9.824,
-        "ttsHash": "b7a8a257339e"
+        "ttsHash": "b7a8a257339e",
+        "mouth": "0.00:n 0.20:a 0.28:n 0.44:a 0.58:e 0.66:o 0.98:i 1.17:u 1.29:o 1.50:a 1.59:n 1.83:o 2.00:a 2.10:n 2.18:e 2.35:u 2.50:o 2.78:i 2.97:n 3.83:o 3.92:n 4.05:u 4.34:n 4.40:i 4.62:a 4.77:n 4.90:o 5.19:u 5.38:n 6.26:o 7.11:a 7.39:o 8.04:a 8.12:n 8.30:e 8.53:i 8.57:n 8.73:a 8.81:i 8.91:n 9.05:a 9.26:n 9.36:a 9.62:n"
       },
       {
         "id": "r04",
@@ -1511,7 +1550,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r04.mp3",
         "durationSec": 6.123,
-        "ttsHash": "7e0a54843f85"
+        "ttsHash": "7e0a54843f85",
+        "mouth": "0.00:n 0.11:o 0.20:n 0.33:u 0.62:n 0.68:i 1.08:a 1.14:n 1.96:a 2.39:o 2.54:n 2.65:a 2.88:o 3.11:i 3.42:a 4.07:i 4.16:o 4.47:i 4.57:e 4.83:i 4.88:n 5.04:a 5.11:i 5.21:n 5.36:a 5.56:n 5.66:a 5.92:n"
       },
       {
         "id": "r05",
@@ -1524,7 +1564,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r05.mp3",
         "durationSec": 12.107,
-        "ttsHash": "4f027b112d61"
+        "ttsHash": "4f027b112d61",
+        "mouth": "0.00:n 0.11:o 0.39:i 0.72:a 0.82:n 1.11:a 1.49:i 1.58:n 1.67:i 1.77:n 1.88:i 2.03:o 2.19:a 2.39:e 2.56:a 2.95:n 3.78:o 3.86:n 3.99:u 4.27:n 4.33:i 4.54:o 4.84:i 5.07:n 6.17:u 6.24:n 6.50:o 6.57:n 6.87:o 6.98:n 8.07:o 8.26:n 9.18:a 9.51:i 9.80:u 10.03:a 10.43:n 10.60:o 10.73:e 11.14:i 11.20:n 11.34:a 11.54:n 11.65:a 11.91:n"
       },
       {
         "id": "r06",
@@ -1537,7 +1578,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r06.mp3",
         "durationSec": 7.115,
-        "ttsHash": "663f0bf86e0b"
+        "ttsHash": "663f0bf86e0b",
+        "mouth": "0.00:n 0.11:o 0.39:i 0.73:a 0.84:n 1.14:a 1.20:u 1.29:e 1.53:i 1.68:u 1.87:a 1.97:n 2.22:e 2.47:n 3.37:o 3.72:i 3.94:o 4.11:n 4.24:u 4.51:n 4.57:i 4.68:n 4.85:o 4.91:a 5.26:i 5.37:o 5.81:i 5.93:e 6.03:n 6.11:i 6.19:n 6.34:a 6.55:n 6.66:a 6.92:n"
       },
       {
         "id": "r07",
@@ -1550,7 +1592,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r07.mp3",
         "durationSec": 10.549,
-        "ttsHash": "07d77839b48c"
+        "ttsHash": "07d77839b48c",
+        "mouth": "0.00:n 0.23:o 0.44:n 0.59:e 0.87:n 1.77:a 2.10:o 2.68:i 2.86:a 3.02:o 3.28:i 3.47:n 4.37:a 4.64:i 4.81:a 5.03:u 5.08:n 5.16:e 5.26:n 5.52:e 5.78:n 6.56:o 6.84:i 7.17:a 7.28:n 7.58:o 7.64:a 8.00:o 8.14:a 8.49:e 8.60:o 8.91:i 9.01:e 9.27:i 9.31:n 9.47:a 9.55:i 9.64:n 9.79:a 9.98:n 10.09:a 10.35:n"
       },
       {
         "id": "r08",
@@ -1563,7 +1606,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r08.mp3",
         "durationSec": 9.739,
-        "ttsHash": "695510672f13"
+        "ttsHash": "695510672f13",
+        "mouth": "0.00:n 0.11:a 0.55:o 0.69:a 1.33:n 2.13:e 2.39:u 2.44:n 2.52:i 2.68:a 2.93:i 3.12:o 3.18:i 3.34:e 3.76:n 3.89:a 4.16:n 5.02:e 5.29:u 5.33:n 5.42:i 5.58:a 5.86:i 6.17:a 6.24:n 7.03:o 7.11:n 7.23:u 7.52:n 7.59:i 7.81:o 8.06:e 8.35:o 8.56:i 8.82:n 8.98:a 9.17:n 9.28:a 9.54:n"
       },
       {
         "id": "r09",
@@ -1576,7 +1620,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r09.mp3",
         "durationSec": 8.288,
-        "ttsHash": "88b907d262c6"
+        "ttsHash": "88b907d262c6",
+        "mouth": "0.00:n 0.23:o 0.44:n 0.59:e 0.86:n 1.73:u 1.94:a 2.10:i 2.28:a 2.69:o 2.87:n 3.01:o 3.26:i 3.32:o 3.67:u 3.73:i 3.99:e 4.26:n 5.03:o 5.31:i 5.64:a 5.76:n 5.93:i 6.10:o 6.34:n 6.52:o 6.85:n 6.95:e 7.17:u 7.26:e 7.38:n 7.52:a 7.72:n 7.83:a 8.09:n"
       },
       {
         "id": "r10",
@@ -1589,7 +1634,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r10.mp3",
         "durationSec": 7.68,
-        "ttsHash": "3fc7f0e81200"
+        "ttsHash": "3fc7f0e81200",
+        "mouth": "0.00:n 0.20:a 0.36:e 0.58:u 0.72:o 1.01:i 1.20:n 2.03:o 2.31:i 2.65:a 2.76:n 2.99:a 3.13:e 3.38:u 3.42:n 3.50:i 3.66:a 3.91:i 4.60:a 4.85:o 5.04:n 5.14:i 5.32:a 5.50:e 5.72:o 5.86:a 6.08:o 6.28:n 6.44:o 6.56:a 6.67:i 6.77:n 6.92:a 7.11:n 7.22:a 7.48:n"
       },
       {
         "id": "r11",
@@ -1602,7 +1648,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r11.mp3",
         "durationSec": 6.923,
-        "ttsHash": "2a390dc5157b"
+        "ttsHash": "2a390dc5157b",
+        "mouth": "0.00:n 0.11:i 0.25:e 0.65:a 0.87:o 1.11:a 1.33:e 1.58:n 1.67:i 1.84:u 2.04:o 2.30:n 3.22:a 3.62:i 3.84:a 4.01:o 4.09:n 4.19:a 4.28:n 4.48:a 4.82:n 4.99:a 5.10:n 5.34:a 5.45:i 5.57:n 5.79:e 5.87:i 6.01:n 6.16:a 6.36:n 6.47:a 6.72:n"
       },
       {
         "id": "r12",
@@ -1616,7 +1663,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r12.mp3",
         "durationSec": 8.597,
-        "ttsHash": "07dc47cb8eed"
+        "ttsHash": "07dc47cb8eed",
+        "mouth": "0.00:n 0.18:o 0.38:a 0.50:i 0.73:o 1.07:u 1.13:n 1.23:a 1.34:i 1.56:a 1.63:o 1.98:i 2.31:a 2.44:n 2.88:a 2.93:n 3.78:o 4.13:a 4.57:i 4.64:o 4.95:i 5.29:e 5.56:n 6.39:o 6.48:n 6.60:a 6.70:n 6.95:o 7.33:i 7.49:a 7.59:i 7.69:n 7.83:a 8.03:n 8.14:a 8.40:n"
       },
       {
         "id": "r13",
@@ -1629,7 +1677,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r13.mp3",
         "durationSec": 9.003,
-        "ttsHash": "96f587a0e9c0"
+        "ttsHash": "96f587a0e9c0",
+        "mouth": "0.00:n 0.18:o 0.38:a 0.50:i 0.74:o 1.07:i 1.41:a 1.53:n 1.95:a 2.02:n 2.84:a 3.27:o 3.41:a 3.75:e 4.12:o 4.37:n 4.50:a 4.64:e 4.75:o 5.07:n 5.21:e 5.47:n 6.36:e 6.62:u 6.67:n 6.75:i 6.91:a 7.22:i 7.28:o 7.83:a 8.05:i 8.10:n 8.24:a 8.44:n 8.55:a 8.80:n"
       },
       {
         "id": "r14",
@@ -1642,7 +1691,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r14.mp3",
         "durationSec": 9.109,
-        "ttsHash": "d78891a66b47"
+        "ttsHash": "d78891a66b47",
+        "mouth": "0.00:n 0.27:u 0.62:o 0.89:n 1.78:e 2.04:u 2.09:n 2.17:i 2.33:a 2.60:i 2.76:a 2.91:i 3.07:e 3.56:n 4.43:a 4.81:i 5.03:a 5.27:i 5.35:e 5.60:n 6.49:a 6.58:n 6.82:u 6.99:a 7.11:i 7.32:a 7.41:n 7.59:e 7.82:i 7.87:n 8.03:a 8.10:i 8.20:n 8.34:a 8.54:n 8.65:a 8.91:n"
       },
       {
         "id": "r15",
@@ -1656,7 +1706,8 @@
         ],
         "audioUrl": "/stories/omusubi-kororin/audio/r15.mp3",
         "durationSec": 8.053,
-        "ttsHash": "7aec2c718ac5"
+        "ttsHash": "7aec2c718ac5",
+        "mouth": "0.00:n 0.19:o 0.40:u 0.46:n 0.57:a 0.68:i 0.90:a 0.97:o 1.32:i 1.65:a 1.76:n 2.00:a 2.19:n 2.35:i 2.47:a 2.83:e 2.98:i 3.18:a 3.28:n 3.53:e 3.79:n 4.62:o 4.71:n 4.83:a 4.93:n 5.17:o 5.32:n 5.46:o 5.70:u 5.73:n 5.88:o 5.92:n 6.04:o 6.19:a 6.42:u 6.53:i 6.76:a 6.90:e 7.04:i 7.14:n 7.29:a 7.49:n 7.59:a 7.85:n"
       }
     ],
     "vocab": [

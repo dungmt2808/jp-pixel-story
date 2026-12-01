@@ -1,0 +1,32 @@
+{
+ "tanu|ピヨ〜！": {
+  "file": "audio/vv_tanu_ad3372247b.wav",
+  "dur": 0.683,
+  "mouth": "0.00:n 0.16:i 0.33:o 0.56:n",
+  "hash": "ad3372247b"
+ },
+ "piyo|タヌくん！": {
+  "file": "audio/vv_piyo_fae8346b15.wav",
+  "dur": 0.64,
+  "mouth": "0.00:n 0.09:a 0.20:u 0.37:n",
+  "hash": "fae8346b15"
+ },
+ "piyo|あったかい…": {
+  "file": "audio/vv_piyo_b8ffc574d6.wav",
+  "dur": 0.811,
+  "mouth": "0.00:n 0.05:a 0.20:n 0.30:a 0.56:i 0.70:n",
+  "hash": "b8ffc574d6"
+ },
+ "tanu|またね！": {
+  "file": "audio/vv_tanu_2fb31fed48.wav",
+  "dur": 0.768,
+  "mouth": "0.00:n 0.12:a 0.45:e 0.65:n",
+  "hash": "2fb31fed48"
+ },
+ "piyo|またね〜！": {
+  "file": "audio/vv_piyo_581c66d8ff.wav",
+  "dur": 0.597,
+  "mouth": "0.00:n 0.09:a 0.31:e 0.48:n",
+  "hash": "581c66d8ff"
+ }
+}
