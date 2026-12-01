@@ -202,7 +202,9 @@
       parts.push(K(0.9, tb[0], tb[1], tb[0] + 0.7 + tw, tb[1] - 5.6, 0.95, C.yel, C.yelD));
       parts.push(K(1, tb[0], tb[1], tb[0] + 3.4 + tw * 0.8, tb[1] - 3.8, 0.95, C.yel, C.yelD));
       // far wing behind
-      parts.push(E(1.5, -9.4 - (p.armL || 0) * 0.8, -7.6 - (p.armL || 0) * 2.4, 2.8, 4.2, C.yelD, C.yelD, { rot: 0.15 + (p.armL || 0) * 1.0 }));
+      // far wing; wingLX / wingLY (set by a scene, e.g. a hug) move it round a partner's back
+      const fw = p.wingLX != null ? [p.wingLX, p.wingLY] : [-9.4 - (p.armL || 0) * 0.8, -7.6 - (p.armL || 0) * 2.4];
+      parts.push(E(1.5, fw[0], fw[1], 2.8, 4.2, C.yel, C.yelD, { rot: 0.15 + (p.armL || 0) * 1.0, tag: p.wingLX != null ? "armN" : undefined }));
       // feet
       parts.push(K(2, -3.6 + (p.footLx || 0), -1 - (p.legL || 0), -1.2 + (p.footLx || 0), -0.6 - (p.legL || 0), 1.15, C.org, C.orgD));
       parts.push(K(2.1, 2.2 + (p.footRx || 0), -1 - (p.legR || 0), 4.6 + (p.footRx || 0), -0.6 - (p.legR || 0), 1.15, C.org, C.orgD));

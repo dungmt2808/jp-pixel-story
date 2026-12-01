@@ -418,7 +418,8 @@
      "headTilt": 0,
      "lean": 0,
      "sq": 0,
-     "turn": 0.8
+     "turn": 0.8,
+     "reachL": 0
     },
     {
      "t": 1.0,
@@ -441,7 +442,8 @@
      "x": 9.4,
      "gait": 0.3,
      "armR": 1.0,
-     "ease": "out"
+     "ease": "out",
+     "reachL": 0
     },
     {
      "t": 3.5,
@@ -454,7 +456,8 @@
      "lean": -0.03,
      "eyes": "happy",
      "mouth": "w",
-     "ease": "back"
+     "ease": "back",
+     "reachL": 1
     },
     {
      "t": 4.2,
@@ -474,7 +477,8 @@
     {
      "t": 6.0,
      "lean": -0.02,
-     "headTilt": 0.12
+     "headTilt": 0.12,
+     "reachL": 1
     },
     {
      "t": 6.3,
@@ -484,7 +488,8 @@
      "armL": 0.4,
      "headTilt": 0,
      "lean": 0,
-     "sq": 0
+     "sq": 0,
+     "reachL": 0
     },
     {
      "t": 6.8,

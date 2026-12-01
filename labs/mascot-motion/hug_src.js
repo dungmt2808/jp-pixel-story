@@ -72,7 +72,14 @@
     }
     // the hand rests on the partner's back, whatever small offset the copied motion has
     MM.applyReach(tanu, [piyo.x - 0.5 * piyo.s, piyo.y - 6 * piyo.s], "R", 1.8);       // in front of Piyo
-    MM.applyReach(tanu, [piyo.x + 12.5 * piyo.s, piyo.y - 13 * piyo.s], "L", 9);     // round Piyo's back: the hand peeks out
+    MM.applyReach(tanu, [piyo.x + 13.2 * piyo.s, piyo.y - 8.5 * piyo.s], "L", 9);    // left arm round Piyo's back: the paw peeks out at belly height
+    // Piyo's far wing round Tanu's back: it shows at Tanu's left side (drawn behind Tanu)
+    const w = Math.max(0, Math.min(1, piyo.pose.reachL || 0));
+    if (w > 0.02) {
+      const def = [-9.4 - (piyo.pose.armL || 0) * 0.8, -7.6 - (piyo.pose.armL || 0) * 2.4];
+      const tx = ((tanu.x - 10.5 * tanu.s) - piyo.x) / piyo.s * piyo.facing, ty = ((tanu.y - 10 * tanu.s) - piyo.y) / piyo.s;
+      piyo.pose.wingLX = def[0] + (tx - def[0]) * w; piyo.pose.wingLY = def[1] + (ty - def[1]) * w;
+    } else { delete piyo.pose.wingLX; delete piyo.pose.wingLY; }
     for (const p of S.particles) { p.age += DT; if (p.age < 0) continue; if (p.k === "heart") p.vx = Math.sin(p.age * 5) * 8; p.x += p.vx * DT; p.y += p.vy * DT; }
     S.particles = S.particles.filter((p) => p.age < p.life);
   }
