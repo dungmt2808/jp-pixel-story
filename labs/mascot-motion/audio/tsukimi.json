@@ -1,0 +1,146 @@
+{
+ "piyo|ひとつ！": {
+  "file": "audio/vv_piyo_a5bd0602df.wav",
+  "dur": 0.597,
+  "mouth": "0.00:n 0.19:o 0.36:u 0.48:n",
+  "hash": "a5bd0602df"
+ },
+ "piyo|ふたつ！": {
+  "file": "audio/vv_piyo_c26f608d67.wav",
+  "dur": 0.597,
+  "mouth": "0.00:n 0.17:a 0.36:u 0.48:n",
+  "hash": "c26f608d67"
+ },
+ "piyo|みっつ！": {
+  "file": "audio/vv_piyo_44a9c5cd42.wav",
+  "dur": 0.651,
+  "mouth": "0.00:n 0.11:i 0.24:n 0.37:u 0.54:n",
+  "hash": "44a9c5cd42"
+ },
+ "piyo|よっつ！": {
+  "file": "audio/vv_piyo_0d9e84e57b.wav",
+  "dur": 0.64,
+  "mouth": "0.00:n 0.10:o 0.22:n 0.36:u 0.52:n",
+  "hash": "0d9e84e57b"
+ },
+ "piyo|いつつ！": {
+  "file": "audio/vv_piyo_ca421e45ba.wav",
+  "dur": 0.64,
+  "mouth": "0.00:n 0.05:i 0.21:u 0.53:n",
+  "hash": "ca421e45ba"
+ },
+ "piyo|むっつ！": {
+  "file": "audio/vv_piyo_d95f6db84e.wav",
+  "dur": 0.64,
+  "mouth": "0.00:n 0.11:u 0.20:n 0.35:u 0.53:n",
+  "hash": "d95f6db84e"
+ },
+ "tanu|みんなで お{月見|つきみ}を しよう！": {
+  "file": "audio/vv_tanu_09bc7191c1.wav",
+  "dur": 1.931,
+  "mouth": "0.00:n 0.14:i 0.25:n 0.38:a 0.54:e 0.61:o 0.83:u 0.96:i 1.03:n 1.11:i 1.19:o 1.39:i 1.55:o 1.81:n",
+  "hash": "09bc7191c1"
+ },
+ "piyo|お{団子|だんご}を {並|なら}べよう！": {
+  "file": "audio/vv_piyo_954b3ca8fe.wav",
+  "dur": 1.237,
+  "mouth": "0.00:n 0.05:o 0.17:a 0.29:n 0.39:o 0.58:a 0.75:n 0.80:e 0.92:o 1.12:n",
+  "hash": "954b3ca8fe"
+ },
+ "daifuku|ぱくっ！": {
+  "file": "audio/vv_daifuku_c633a6d647.wav",
+  "dur": 0.672,
+  "mouth": "0.00:n 0.07:a 0.32:u 0.44:n",
+  "hash": "c633a6d647"
+ },
+ "piyo|あっ！ ダイフク！": {
+  "file": "audio/vv_piyo_aa86558f27.wav",
+  "dur": 1.291,
+  "mouth": "0.00:n 0.05:a 0.19:n 0.68:a 0.78:i 0.92:n 1.03:u 1.18:n",
+  "hash": "aa86558f27"
+ },
+ "daifuku|えへへ… ひとつ {食|た}べちゃった。": {
+  "file": "audio/vv_daifuku_86f888fc2d.wav",
+  "dur": 2.976,
+  "mouth": "0.00:n 0.04:e 0.78:n 1.60:o 1.81:n 1.94:a 2.03:n 2.07:e 2.28:a 2.42:n 2.60:a 2.88:n",
+  "hash": "86f888fc2d"
+ },
+ "tanu|あと ふたつ！": {
+  "file": "audio/vv_tanu_9eb1352c8f.wav",
+  "dur": 1.035,
+  "mouth": "0.00:n 0.05:a 0.25:o 0.41:u 0.53:a 0.76:u 0.91:n",
+  "hash": "9eb1352c8f"
+ },
+ "narr|お{団子|だんご}が むっつ {並|なら}びました。": {
+  "file": "audio/vv_narr_7896ebb0b4.wav",
+  "dur": 1.717,
+  "mouth": "0.00:n 0.05:o 0.18:a 0.27:n 0.40:o 0.52:a 0.59:n 0.65:u 0.71:n 0.88:u 0.94:a 1.11:n 1.16:i 1.20:n 1.24:a 1.38:n 1.46:a 1.60:n",
+  "hash": "7896ebb0b4"
+ },
+ "tanu|でも、{雲|くも}で {月|つき}が {見|み}えないね。": {
+  "file": "audio/vv_tanu_8b43e1eadd.wav",
+  "dur": 2.603,
+  "mouth": "0.00:n 0.12:e 0.20:n 0.28:o 0.45:n 0.93:u 0.98:n 1.04:o 1.18:e 1.34:n 1.47:i 1.60:a 1.70:n 1.77:i 1.85:e 2.02:a 2.14:i 2.27:e 2.48:n",
+  "hash": "8b43e1eadd"
+ },
+ "piyo|ピヨが ふきとばす！": {
+  "file": "audio/vv_piyo_6d2d387cee.wav",
+  "dur": 1.173,
+  "mouth": "0.00:n 0.10:i 0.23:o 0.33:a 0.45:n 0.54:i 0.66:o 0.70:n 0.75:a 0.94:u 1.06:n",
+  "hash": "6d2d387cee"
+ },
+ "piyo|わあ、まるい {月|つき}！": {
+  "file": "audio/vv_piyo_3b53a1bc36.wav",
+  "dur": 1.771,
+  "mouth": "0.00:n 0.06:a 0.38:n 1.00:a 1.10:u 1.14:i 1.33:n 1.45:i 1.66:n",
+  "hash": "3b53a1bc36"
+ },
+ "tanu|きれいですね。": {
+  "file": "audio/vv_tanu_7ba642e7b1.wav",
+  "dur": 1.12,
+  "mouth": "0.00:n 0.15:i 0.26:e 0.38:i 0.51:e 0.64:n 0.77:e 1.00:n",
+  "hash": "7ba642e7b1"
+ },
+ "tanu|{月|つき}に うさぎが いるよ。": {
+  "file": "audio/vv_tanu_f599a07515.wav",
+  "dur": 1.728,
+  "mouth": "0.00:n 0.29:i 0.52:u 0.69:a 0.84:i 0.98:a 1.10:i 1.22:u 1.40:o 1.61:n",
+  "hash": "f599a07515"
+ },
+ "piyo|ほんとうだ！ おもちを ついてる！": {
+  "file": "audio/vv_piyo_36ed45f87c.wav",
+  "dur": 2.144,
+  "mouth": "0.00:n 0.10:o 0.18:n 0.31:o 0.50:a 0.69:n 1.14:o 1.19:n 1.25:o 1.40:i 1.46:o 1.65:u 1.69:i 1.83:e 1.93:u 2.03:n",
+  "hash": "36ed45f87c"
+ },
+ "daifuku|おもち…？ ぼくの こと？": {
+  "file": "audio/vv_daifuku_39933fe329.wav",
+  "dur": 2.987,
+  "mouth": "0.00:n 0.04:o 0.15:n 0.26:o 0.55:i 0.83:n 1.74:o 1.95:u 2.07:o 2.88:n",
+  "hash": "39933fe329"
+ },
+ "tanu|みんなで {食|た}べよう！": {
+  "file": "audio/vv_tanu_e568652301.wav",
+  "dur": 1.333,
+  "mouth": "0.00:n 0.14:i 0.25:n 0.38:a 0.52:e 0.65:a 0.73:n 0.79:e 0.96:o 1.21:n",
+  "hash": "e568652301"
+ },
+ "tanu|いただきます！": {
+  "file": "audio/vv_tanu_0f87e4e2e1.wav",
+  "dur": 1.035,
+  "mouth": "0.00:n 0.05:i 0.19:a 0.50:i 0.56:n 0.62:a 0.81:n",
+  "hash": "0f87e4e2e1"
+ },
+ "piyo|ふーっ！": {
+  "file": "audio/vv_piyo_674d52b155.wav",
+  "dur": 0.512,
+  "mouth": "0.00:n 0.14:u 0.34:n",
+  "hash": "674d52b155"
+ },
+ "narr|{今夜|こんや}は、{十五夜|じゅうごや}です。": {
+  "file": "audio/vv_narr_c2158661b5.wav",
+  "dur": 2.123,
+  "mouth": "0.00:n 0.11:o 0.21:n 0.37:a 0.73:n 1.21:u 1.46:o 1.59:a 1.70:e 1.95:n",
+  "hash": "c2158661b5"
+ }
+}

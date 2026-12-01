@@ -545,5 +545,215 @@
     "L": [-10.5, -10]
    }
   }
+ },
+ "count_up": {
+  "_doc": "お月見: sitting, a hand goes up on each count (ひとつ、ふたつ…); replay it per count",
+  "dur": 0.55,
+  "base": "sit",
+  "main": "R",
+  "keys": [
+   {
+    "t": 0,
+    "armR": 0.6,
+    "headTilt": 0,
+    "sq": 0.1,
+    "eyes": "dot",
+    "mouth": "smile"
+   },
+   {
+    "t": 0.18,
+    "armR": 2.85,
+    "headTilt": 0.14,
+    "sq": 0.02,
+    "eyes": "happy",
+    "mouth": "o",
+    "ease": "back"
+   },
+   {
+    "t": 0.55,
+    "armR": 2.3,
+    "headTilt": 0.06,
+    "sq": 0.1,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "inOut"
+   }
+  ]
+ },
+ "blow": {
+  "_doc": "お月見: Piyo fills its cheeks, wings up, then blows a cloud away (emit puff at the blow)",
+  "dur": 1.0,
+  "keys": [
+   {
+    "t": 0,
+    "armR": 0.4,
+    "armL": 0.4,
+    "lean": 0,
+    "sq": 0,
+    "cheek": 0,
+    "lookY": -0.6,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 1
+   },
+   {
+    "t": 0.32,
+    "armR": 2.5,
+    "armL": 2.5,
+    "lean": -0.2,
+    "sq": -0.1,
+    "cheek": 1.4,
+    "lookY": -1,
+    "eyes": "squeeze",
+    "mouth": "flat",
+    "ease": "out"
+   },
+   {
+    "t": 0.46,
+    "armR": 0.8,
+    "armL": 0.8,
+    "lean": 0.26,
+    "sq": 0.12,
+    "cheek": 0.1,
+    "eyes": "squeeze",
+    "mouth": "o",
+    "ease": "in",
+    "emit": "puff"
+   },
+   {
+    "t": 0.72,
+    "armR": 1.7,
+    "armL": 1.7,
+    "lean": 0.14,
+    "sq": 0.03,
+    "cheek": 0,
+    "lookY": -0.8,
+    "eyes": "wide",
+    "mouth": "o",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.0,
+    "armR": 0.4,
+    "armL": 0.4,
+    "lean": 0,
+    "sq": 0,
+    "lookY": -0.6,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "back"
+   }
+  ]
+ },
+ "moon_gaze": {
+  "_doc": "お月見: sitting, looking up at the moon, a slow sway, rosy cheeks (loops)",
+  "dur": 3.2,
+  "loop": true,
+  "base": "sit",
+  "keys": [
+   {
+    "t": 0,
+    "lookY": -1,
+    "lookX": 0.6,
+    "headTilt": -0.14,
+    "lean": -0.04,
+    "armR": 0.5,
+    "armL": 0.5,
+    "blush": 0.7,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 0.7
+   },
+   {
+    "t": 1.6,
+    "lookY": -0.9,
+    "lookX": 0.45,
+    "headTilt": -0.05,
+    "lean": 0.02,
+    "armR": 0.6,
+    "armL": 0.45,
+    "blush": 0.9,
+    "ease": "inOut"
+   },
+   {
+    "t": 3.2,
+    "lookY": -1,
+    "lookX": 0.6,
+    "headTilt": -0.14,
+    "lean": -0.04,
+    "armR": 0.5,
+    "armL": 0.5,
+    "blush": 0.7,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "sneak_eat": {
+  "_doc": "お月見: Daifuku leans to the stand, grabs a dango (emit grab) and chews it (emit chomp)",
+  "dur": 1.9,
+  "keys": [
+   {
+    "t": 0,
+    "lean": 0,
+    "sq": 0,
+    "lookX": 0.8,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 1
+   },
+   {
+    "t": 0.4,
+    "lean": 0.32,
+    "sq": 0.08,
+    "lookX": 1,
+    "armR": 1.6,
+    "eyes": "wide",
+    "mouth": "open",
+    "ease": "out",
+    "emit": "grab"
+   },
+   {
+    "t": 0.62,
+    "lean": -0.06,
+    "sq": -0.05,
+    "armR": 0.4,
+    "cheek": 1.3,
+    "eyes": "happy",
+    "mouth": "chomp",
+    "ease": "back",
+    "emit": "chomp"
+   },
+   {
+    "t": 0.92,
+    "sq": 0.05,
+    "mouth": "chew",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.22,
+    "sq": -0.03,
+    "mouth": "chomp",
+    "ease": "inOut",
+    "emit": "chomp"
+   },
+   {
+    "t": 1.52,
+    "sq": 0.04,
+    "mouth": "chew",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.9,
+    "lean": 0,
+    "sq": 0,
+    "cheek": 0.3,
+    "lookX": 0.2,
+    "blush": 1.2,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "inOut"
+   }
+  ]
  }
 }

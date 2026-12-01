@@ -76,6 +76,35 @@ Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện
 `theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
 Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).
 
+## お月見 — một tập mới làm trọn bằng quy trình này (`tsukimi.html`)
+
+Đêm rằm (十五夜) trên hiên nhà: kéo bánh dango từ đĩa lên khay sanbō, Piyo đếm 「ひとつ、ふたつ…むっつ」
+(Daifuku lén ăn mất một cái → 「あと ふたつ！」), chạm mây để Piyo thổi bay, cận cảnh thỏ giã bánh trên trăng
+(Daifuku: 「おもち…？ ぼくの こと？」). Bài N5: đếm đồ vật bằng 〜つ, あと, まるい, きれい. 84 s, 27 câu VOICEVOX.
+
+Những gì một tập mới cần (không tốn lượt tạo ảnh hay clip nào):
+
+1. **Bối cảnh + đạo cụ** (`world3.js`): hiên nhà đêm trăng (shoji sáng đèn, vườn, đèn đá, làng xa, trăng tròn có
+   mây che theo `state.clouds` / `moonClear`), cận cảnh trăng (thỏ giã bánh: `MM.rabbitBeat` / `MM.rabbitHit` cho
+   tiếng 「ぺったん」), `drawDango`, `drawSanbo` (tháp 3-2-1 theo `TRAY_SLOTS`), `drawPlate`, `drawSusukiVase`.
+   Ánh sáng là gradient mềm, không chấm Bayer. Cảnh làng dùng lại `world.js` với `state.fullMoon` (trăng rằm vẽ
+   trước mây nên luôn tròn).
+2. **Động tác bằng dữ liệu** (`motions.json`): `count_up` (giơ tay mỗi lần đếm, phát lại cho từng số), `blow` (phồng
+   má, vỗ cánh, thổi — `emit: "puff"` làm mây bay), `moon_gaze` (ngồi ngắm trăng, lặp), `sneak_eat` (với lấy dango —
+   `emit: "grab"`, nhai — `emit: "chomp"`). Cả bốn qua `MM.checkMotion` và chạy được trên mọi nhân vật.
+3. **Kịch bản** (`tsukimi_src.js` → `python3 build_theater.py tsukimi`): mỗi câu là một `say(...)` viết thẳng (kể cả
+   các số đếm) để `gen_voices_vv.py` tìm thấy; người nói ngoài khung hình là `say(null, …, "tanu")`.
+4. **Giọng VOICEVOX + khẩu hình theo mora**: `cd mcp-server && uv run python ../labs/mascot-motion/gen_voices_vv.py tsukimi`.
+   Nghe lại cách đọc bằng `audio_query` (trường `kana`): 「今夜は十五夜です」 bị tách ジュウ/ゴヤ, thêm dấu phẩy
+   「今夜は、十五夜です」 thì đọc liền ジュウゴヤデ'ス mà vẫn giữ Kanji.
+5. **Dàn cảnh trong Studio**: bối cảnh `engawa` (núm: mây tan, số dango) và `moon` (núm: thỏ) đã có trong
+   `studio.html`; cảnh mẫu `engawa_tsukimi` trong `scenes.json`.
+6. **Duyệt rồi ghi**: `PAGE=tsukimi.html node record.cjs --sample <dir> 1.5` (xem khung trước), rồi
+   `PAGE=tsukimi.html node record.cjs out.mp4` (−16 LUFS; kiểm tra không chồng tiếng bằng `out.events.json`).
+
+Phiên cloud không có VOICEVOX sẵn: nếu có `dockerd` thì `dockerd &` rồi
+`docker run -d -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest` (image ~2 GB, kéo từ Docker Hub).
+
 ## 編む・釣る — hành động khó = 4 lớp (`crafts.html`)
 
 1. **Thân người bằng dữ liệu keyframe** (`motions.json`, chạy bằng `keyframes.js`): `weave_hat`, `hat_up`, `cast`,

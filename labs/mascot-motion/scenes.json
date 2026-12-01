@@ -17,6 +17,15 @@
     {"who": "tanu", "action": "sit", "x": 96, "y": 190, "s": 2, "facing": 1, "costume": "ojiisan"},
     {"who": "daifuku", "action": "nod", "x": 176, "y": 190, "s": 2, "facing": -1, "costume": "obaasan"}
    ]
+  },
+  "engawa_tsukimi": {
+   "set": "engawa",
+   "params": {"clear": 1, "dango": 6, "plate": 1},
+   "actors": [
+    {"who": "tanu", "action": "moon_gaze", "x": 98, "y": 186, "s": 1.7, "facing": 1},
+    {"who": "daifuku", "action": "sit", "x": 216, "y": 187, "s": 1.7, "facing": -1},
+    {"who": "piyo", "action": "moon_gaze", "x": 266, "y": 185, "s": 1.7, "facing": 1}
+   ]
   }
  }
 }
