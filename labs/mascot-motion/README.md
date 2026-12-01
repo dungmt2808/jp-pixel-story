@@ -89,3 +89,11 @@ Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn ho
 
 Tương tác: nhấn giữ để đan (thả ra là tay dừng), chạm đúng lúc phao chìm. Dựng: `python3 build_theater.py crafts`,
 giọng: `uv run python ../labs/mascot-motion/gen_voices_vv.py crafts`, ghi: `PAGE=crafts.html node record.cjs out.mp4`.
+
+## Tay chính / tay phụ (`main` trong `motions.json`)
+
+Như clip Veo: **tay chính vẽ trước thân, tay phụ vẽ sau thân**. Mỗi động tác (hoặc mỗi vai trong duet) ghi
+`"main": "R"` hoặc `"L"` (theo phía màn hình); `keyframes.js` đổi thành `armMain` theo hướng nhân vật đang quay,
+`mascots.js` đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
+phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ ngược lại (`"main": {"A": "R", "B": "L"}`).
+`MM.checkMotion` báo lỗi nếu `main` không phải `R`/`L`.

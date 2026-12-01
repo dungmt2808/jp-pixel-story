@@ -103,16 +103,18 @@
   /** near arm: a straight capsule, or with armRBend two segments that bow (around a body) + a round paw */
   function nearArmParts(sh, h, p, r, fill, shade, paw) {
     const bend = p.armRBend || 0, out = [];
-    if (paw) out.push(E(10.06, h[0], h[1], r * 1.08, r * 1.0, paw[0], paw[1], { tag: "armN" }));
-    if (Math.abs(bend) < 0.05) out.push(K(10, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: "armN" }));
+    // the near arm is the MAIN arm (in front, tag armN) unless armMain hands that role to the far arm
+    const support = (p.armMain || 0) > 0.5, z0 = support ? 1.1 : 10, tg = support ? undefined : "armN";
+    if (paw) out.push(E(z0 + 0.06, h[0], h[1], r * 1.08, r * 1.0, paw[0], paw[1], { tag: tg }));
+    if (Math.abs(bend) < 0.05) out.push(K(z0, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: tg }));
     else {
       const vx = h[0] - sh[0], vy = h[1] - sh[1], L = Math.hypot(vx, vy) || 1;
       let px = -vy / L, py = vx / L;
       if (py < 0) { px = -px; py = -py; } // a positive bend bows downward, round the partner's belly
       const e = [sh[0] + vx * 0.5 + px * bend * L * 0.32, sh[1] + vy * 0.5 + py * bend * L * 0.32];
-      out.push(K(10, sh[0], sh[1], e[0], e[1], r, fill, shade, { tag: "armN" }));
-      out.push(K(10.02, e[0], e[1], h[0], h[1], r * 0.95, fill, shade, { tag: "armN" }));
-      if (!paw) out.push(E(10.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: "armN" }));
+      out.push(K(z0, sh[0], sh[1], e[0], e[1], r, fill, shade, { tag: tg }));
+      out.push(K(z0 + 0.02, e[0], e[1], h[0], h[1], r * 0.95, fill, shade, { tag: tg }));
+      if (!paw) out.push(E(z0 + 0.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: tg }));
     }
     return out;
   }
@@ -131,7 +133,8 @@
     const k = p.armLLen || 1;
     const h0 = arm(sh0, a, 5.2 * k, -1), h1 = arm(sh1, a * 0.9, 5.0 * k, 1);
     const L = (u, v) => u + (v - u) * fr;
-    return { shF: [L(sh0[0], sh1[0]), L(sh0[1], sh1[1])], hF: [L(h0[0], h1[0] - 3), L(h0[1], h1[1])], fz: fr > 0.5 ? 9.9 : 1 };
+    const main = (p.armMain || 0) > 0.5;
+    return { shF: [L(sh0[0], sh1[0]), L(sh0[1], sh1[1])], hF: [L(h0[0], h1[0] - 3), L(h0[1], h1[1])], fz: main || fr > 0.5 ? 9.9 : 1, ftag: main ? "armN" : undefined };
   }
 
   // ------------------------------------------------------------------------------------ the cast
@@ -151,9 +154,9 @@
       parts.push(K(0.4, ...at(4.2), ...at(9.8), 4.0, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
       const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
-      const { shF, hF, fz } = farArm(p);
-      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.7, C.tan, C.tanD));
-      parts.push(E(fz + 0.02, hF[0], hF[1], 2.9, 2.7, C.brown, C.brownD));
+      const { shF, hF, fz, ftag } = farArm(p);
+      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.7, C.tan, C.tanD, { tag: ftag }));
+      parts.push(E(fz + 0.02, hF[0], hF[1], 2.9, 2.7, C.brown, C.brownD, { tag: ftag }));
       // feet
       parts.push(E(2, -4.5 + (p.footLx || 0), -2.1 - (p.legL || 0), 3.6, 2.4, C.brown, C.brownD));
       parts.push(E(2.1, 4.5 + (p.footRx || 0), -2.1 - (p.legR || 0), 3.6, 2.4, C.brown, C.brownD));
@@ -281,8 +284,9 @@
       parts.push(P(4.3, [[-3.4 + fx, -18.5], [3.4 + fx, -18.5], [fx, -9.5]], W.sash, W.sash));
       parts.push(K(4.4, -9.6, -6.4, 9.6, -6.4, 1.5, W.obi, W.obi));
       const sl = (sh, h, k) => [sh[0], sh[1], sh[0] + (h[0] - sh[0]) * k, sh[1] + (h[1] - sh[1]) * k];
-      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD));
-      parts.push(K(10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: "armN" }));
+      const farMain = (p.armMain || 0) > 0.5;
+      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? "armN" : undefined }));
+      parts.push(K(farMain ? 1.15 : 10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? undefined : "armN" }));
       const [bx, by] = f(fx * 1.2, -15.2);
       parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
       parts.push(P(8.65, [f(fx * 1.2 - 3, -14), f(fx * 1.2 + 0.4, -9.6), f(fx * 1.2 + 3, -14)], W.white, W.whiteD));
@@ -348,8 +352,8 @@
           parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
         }
         const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
-        const { shF, hF, fz } = farArm(p);
-        parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
+        const { shF, hF, fz, ftag } = farArm(p);
+        parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD, { tag: ftag }));
         parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
         parts.push(E(2.1, 4.4 + (p.footRx || 0), -2.0 - (p.legR || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
         parts.push(E(3, 0, -10, 9.6, 8.8, c.fur, c.furD));
