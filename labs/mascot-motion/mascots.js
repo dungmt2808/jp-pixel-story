@@ -104,7 +104,8 @@
     const fr = Math.max(0, Math.min(1, p.armFront || 0));
     const a = p.armL || 0;
     const sh0 = [-6.5, -13], sh1 = [-2.2, -12.4];
-    const h0 = arm(sh0, a, 5.2, -1), h1 = arm(sh1, a * 0.9, 5.0, 1);
+    const k = p.armLLen || 1;
+    const h0 = arm(sh0, a, 5.2 * k, -1), h1 = arm(sh1, a * 0.9, 5.0 * k, 1);
     const L = (u, v) => u + (v - u) * fr;
     return { shF: [L(sh0[0], sh1[0]), L(sh0[1], sh1[1])], hF: [L(h0[0], h1[0] - 3), L(h0[1], h1[1])], fz: fr > 0.5 ? 9.9 : 1 };
   }
@@ -124,7 +125,7 @@
       parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.1, C.tan, C.tanD));
       parts.push(K(0.5, tm[0], tm[1], tt[0], tt[1], 4.2, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
-      const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
+      const shN = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
       parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
       // feet
@@ -318,7 +319,7 @@
           parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.2, c.fur, c.furD));
           parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
         }
-        const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
+        const shN = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
         const { shF, hF, fz } = farArm(p);
         parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
         parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
@@ -487,7 +488,9 @@
       feats.push(...extra.feats);
     }
     // split rendering (a hug: the body first, the partner, then the near arm over the partner)
-    if (m.only === "armN") { const keep = parts.filter((q) => q.tag === "armN"); parts.length = 0; parts.push(...keep); feats.length = 0; }
+    // the arm pass knows where its own body is, so the arm grows out of it without a seam at the shoulder
+    let bodyParts = null;
+    if (m.only === "armN") { bodyParts = parts.filter((q) => q.tag !== "armN"); const keep = parts.filter((q) => q.tag === "armN"); parts.length = 0; parts.push(...keep); feats.length = 0; }
     else if (m.skip === "armN") { const keep = parts.filter((q) => q.tag !== "armN"); parts.length = 0; parts.push(...keep); }
     parts.sort((a, b) => a.z - b.z);
     const s = m.s, fc = m.facing || 1;
@@ -525,10 +528,12 @@
     const n = W * Hh;
     const idx = new Int16Array(n).fill(-1);
     const col = new Uint32Array(n);
+    const bodyMask = bodyParts ? new Uint8Array(n) : null;
     // fill: topmost part wins; shade where the light-shifted point falls outside the part
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < W; i++) {
         const [u, v] = inv(X0 + i + 0.5, Y0 + j + 0.5);
+        if (bodyMask) for (const q of bodyParts) if (inside(q, u, v)) { bodyMask[j * W + i] = 1; break; }
         for (let k = parts.length - 1; k >= 0; k--) {
           const p = parts[k];
           if (!inside(p, u, v)) continue;
@@ -553,7 +558,7 @@
           for (const [ii, jj] of nb) {
             if (ii < 0 || jj < 0 || ii >= W || jj >= Hh) continue;
             const b = idx[jj * W + ii];
-            if (a < 0 && b >= 0) mark[o] = 1;
+            if (a < 0 && b >= 0 && !(bodyMask && bodyMask[o])) mark[o] = 1;
             else if (a >= 0 && b >= 0 && b !== a && parts[a].ol && parts[b].z < parts[a].z - 0.05 && !(parts[b].z >= parts[a].z - 0.6 && parts[b].fill === parts[a].fill)) mark[o] = 2;
           }
         }
@@ -937,15 +942,33 @@
     return pose;
   };
   /** "hand on target": bend the near arm (angle + length) towards a frame point, weighted by pose.reachR */
-  MM.applyReach = function applyReach(m, target) {
-    const w = Math.max(0, Math.min(1, m.pose.reachR || 0));
+  /**
+   * "Hand on target": move the hand from where the motion puts it towards a frame point (weight
+   * reachR / reachL), then solve that arm's angle and length for it. Blending the HAND POSITION (not the
+   * angle) keeps the hand on a straight path when the reach starts or lets go: no sweep under the feet.
+   * R = near arm. L = far arm, behind the body (round the partner's back) or in front with armFront.
+   */
+  MM.applyReach = function applyReach(m, target, which = "R", maxLen) {
+    const w = Math.max(0, Math.min(1, (which === "R" ? m.pose.reachR : m.pose.reachL) || 0));
     if (!w || !target) return;
-    const s = m.s, fc = m.facing || 1;
-    const lx = ((target[0] - m.x) / s) * fc, ly = (target[1] - (m.y - (m.pose.hop || 0) * s)) / s;
-    const vx = lx - 6.5, vy = ly + 13;
-    const a = Math.atan2(vx, vy) - 0.35, len = Math.min(m.reachMax || 1.9, Math.max(1, Math.hypot(vx, vy) / 5.2));
-    m.pose.armR = (m.pose.armR || 0) * (1 - w) + a * w;
-    m.pose.armRLen = (m.pose.armRLen || 1) * (1 - w) + len * w;
+    const p = m.pose, s = m.s, fc = m.facing || 1;
+    const T = [((target[0] - m.x) / s) * fc, (target[1] - (m.y - (p.hop || 0) * s)) / s];
+    if (which === "R") {
+      const sh = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)];
+      const rest = arm(sh, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
+      const H = [rest[0] + (T[0] - rest[0]) * w, rest[1] + (T[1] - rest[1]) * w];
+      const vx = H[0] - sh[0], vy = H[1] - sh[1];
+      p.armR = Math.atan2(vx, vy) - 0.35;
+      p.armRLen = Math.min(maxLen || 1.9, Math.max(1, Math.hypot(vx, vy) / 5.2));
+    } else {
+      const { shF, hF } = farArm(p);
+      const front = (p.armFront || 0) > 0.5;
+      const H = [hF[0] + (T[0] - hF[0]) * w, hF[1] + (T[1] - hF[1]) * w];
+      const vx = H[0] + (front ? 3 : 0) - shF[0], vy = H[1] - shF[1];
+      const th = Math.atan2(vx, vy);
+      p.armL = front ? (th - 0.35) / 0.9 : -th - 0.35;
+      p.armLLen = Math.min(maxLen || 6, Math.max(1, Math.hypot(vx, vy) / (front ? 5.0 : 5.2)));
+    }
   };
   MM.setAction = function setAction(m, action, time) {
     if (m.action === action) return;

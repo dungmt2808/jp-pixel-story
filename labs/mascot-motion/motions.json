@@ -258,7 +258,11 @@
      "headTilt": 0,
      "lean": 0,
      "sq": 0,
-     "turn": 0.8
+     "turn": 0.8,
+     "armFront": 0,
+     "reachL": 0,
+     "armRX": 0,
+     "armRY": 0
     },
     {
      "t": 1.0,
@@ -275,7 +279,8 @@
      "x": 5.0,
      "gait": 1,
      "armR": 0.9,
-     "ease": "linear"
+     "ease": "linear",
+     "armFront": 0
     },
     {
      "t": 3.2,
@@ -283,6 +288,15 @@
      "gait": 0.3,
      "armR": 1.3,
      "reachR": 0.4,
+     "ease": "out",
+     "armFront": 0,
+     "reachL": 0,
+     "armRY": 0.6,
+     "armRX": 0.4
+    },
+    {
+     "t": 3.38,
+     "reachL": 1,
      "ease": "out"
     },
     {
@@ -296,7 +310,10 @@
      "eyes": "happy",
      "mouth": "w",
      "ease": "back",
-     "emit": "hug"
+     "emit": "hug",
+     "reachL": 1,
+     "armRY": 0.6,
+     "armRX": 0.4
     },
     {
      "t": 4.2,
@@ -318,7 +335,15 @@
      "lean": 0.02,
      "headTilt": 0.12,
      "reachR": 1,
-     "sq": -0.05
+     "sq": -0.05,
+     "reachL": 1,
+     "armRY": 0.6,
+     "armRX": 0.4
+    },
+    {
+     "t": 6.12,
+     "reachL": 0,
+     "ease": "in"
     },
     {
      "t": 6.3,
@@ -328,7 +353,11 @@
      "armR": 0.6,
      "sq": 0,
      "headTilt": 0,
-     "lean": 0
+     "lean": 0,
+     "reachL": 0,
+     "armFront": 0,
+     "armRY": 0,
+     "armRX": 0
     },
     {
      "t": 6.8,
@@ -487,6 +516,7 @@
      "mouth": "smile"
     }
    ]
-  }
+  },
+  "_contact": "reachR: the near arm wraps the partner's front; reachL: the far arm goes round behind both bodies, only its hand shows at the partner's back"
  }
 }
