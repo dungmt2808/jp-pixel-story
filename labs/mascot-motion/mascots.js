@@ -145,9 +145,11 @@
       // reads as a raised arm
       const ta = -2.9 + (p.tail || 0) * 0.22;
       const tb = [-7.5, -5.5], at = (k) => [tb[0] + Math.cos(ta) * k, tb[1] + Math.sin(ta) * k];
-      parts.push(K(0, ...tb, ...at(9.5), 3.7, C.tan, C.tanD));
-      parts.push(K(0.3, ...at(4.4), ...at(5.6), 3.8, C.brown, C.brownD, { ol: false }));
-      parts.push(K(0.5, ...at(7.8), ...at(9.6), 3.8, C.brown, C.brownD));
+      // a light tail (lighter than the body) with thin mid-brown rings: never the dark brown of the arms
+      parts.push(K(0, ...tb, ...at(9.5), 3.7, C.tanL, C.tan));
+      parts.push(K(0.3, ...at(4.6), ...at(5.2), 3.8, C.tanD, C.tanD, { ol: false }));
+      parts.push(K(0.31, ...at(7.0), ...at(7.6), 3.8, C.tanD, C.tanD, { ol: false }));
+      parts.push(K(0.5, ...at(9.0), ...at(9.7), 3.6, C.mask, C.mask, { ol: false }));
       // far arm behind the body, near arm in front of the head
       const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
