@@ -116,7 +116,8 @@
           "vi": "Một ngày Chủ nhật tháng Tư, Minh cùng bạn là Yui đến công viên ngắm hoa anh đào.",
           "audioUrl": "/stories/hanami-first/audio/h01.mp3",
           "durationSec": 5.643,
-          "ttsHash": "8ad470bf16c9"
+          "ttsHash": "8ad470bf16c9",
+          "mouth": "0.00:n 0.28:i 0.38:a 0.57:u 0.63:o 0.76:i 1.02:o 1.19:n 1.26:i 1.45:n 1.88:i 1.98:n 2.15:a 2.25:n 2.36:a 2.52:o 2.57:n 2.62:o 2.73:a 2.91:i 2.96:o 3.12:u 3.20:i 3.38:a 3.45:n 3.59:o 3.91:e 4.03:n 4.08:e 4.17:o 4.36:a 4.53:n 4.59:i 4.99:n 5.03:a 5.20:n 5.27:a 5.45:n"
         }
       ],
       "light": "morning",
@@ -236,7 +237,8 @@
           "durationSec": 4.736,
           "ttsHash": "d0ed61219a95",
           "emote": "sparkle",
-          "camera": "push"
+          "camera": "push",
+          "mouth": "0.00:n 0.17:i 0.27:n 0.52:a 0.66:n 1.64:i 1.85:e 2.08:n 2.66:a 2.81:u 2.89:a 3.20:o 3.34:e 3.38:n 3.46:o 3.66:i 3.74:e 3.84:i 3.98:e 4.19:n 4.31:e 4.55:n"
         },
         {
           "id": "h03",
@@ -248,7 +250,8 @@
           "audioUrl": "/stories/hanami-first/audio/h03.mp3",
           "durationSec": 4.683,
           "ttsHash": "0584d973f404",
-          "emote": "dots"
+          "emote": "dots",
+          "mouth": "0.00:n 0.15:o 0.25:n 0.40:o 0.58:i 0.81:e 0.88:i 0.98:e 1.11:n 1.20:e 1.36:n 1.86:e 1.99:o 2.09:a 2.15:n 2.21:u 2.30:e 2.41:a 2.55:n 3.01:a 3.15:u 3.22:a 3.30:o 3.38:n 3.43:i 3.54:a 3.66:o 3.89:a 4.07:i 4.12:n 4.17:a 4.30:e 4.39:n"
         }
       ],
       "light": "morning",
@@ -282,7 +285,8 @@
           "audioUrl": "/stories/hanami-first/audio/h04.mp3",
           "durationSec": 4.235,
           "ttsHash": "3967ccf8469b",
-          "emote": "note"
+          "emote": "note",
+          "mouth": "0.00:n 0.11:o 0.18:n 0.28:e 0.39:n 0.57:o 0.97:n 1.07:u 1.16:n 1.29:e 1.45:i 1.49:n 1.56:a 1.71:n 1.81:a 2.03:n 2.67:i 2.75:n 2.96:o 3.10:i 3.26:a 3.32:n 3.39:e 3.44:n 3.52:a 3.73:o 4.04:n"
         }
       ],
       "interaction": {
@@ -320,7 +324,8 @@
             "text": "おいしい！",
             "sub": "Ngon quá!",
             "color": "gold"
-          }
+          },
+          "mouth": "0.00:n 0.17:o 0.40:a 0.45:n 0.50:a 0.63:o 0.73:a 0.89:i 1.03:n 1.39:a 1.47:n 1.52:a 1.66:n 1.77:e 1.84:o 1.93:i 2.27:e 2.45:n"
         }
       },
       "actionLabel": "UỐNG TRÀ →"
@@ -355,7 +360,8 @@
           "vi": "Có cả trà nóng nữa đấy. Mời cậu.",
           "audioUrl": "/stories/hanami-first/audio/h06.mp3",
           "durationSec": 3.275,
-          "ttsHash": "3daffaf894c9"
+          "ttsHash": "3daffaf894c9",
+          "mouth": "0.00:n 0.10:a 0.64:i 0.75:o 0.96:a 1.01:n 1.10:o 1.18:a 1.31:i 1.36:n 1.44:a 1.63:n 1.74:o 1.98:n 2.58:o 3.09:n"
         }
       ],
       "interaction": {
@@ -441,7 +447,8 @@
             "text": "〜しませんか",
             "sub": "Rủ rê lịch sự: cùng … nhé?",
             "color": "shu"
-          }
+          },
+          "mouth": "0.00:n 0.18:u 0.23:i 0.42:a 0.54:n 1.25:a 1.35:i 1.48:e 1.59:n 1.71:o 1.79:i 1.87:n 2.00:o 2.12:i 2.19:o 2.35:a 2.51:n 2.58:i 2.64:o 2.82:i 2.85:n 2.89:a 3.05:e 3.13:n 3.25:a 3.38:n"
         },
         {
           "id": "h08",
@@ -459,7 +466,8 @@
             "text": "{約束|やくそく}！",
             "sub": "Hứa rồi nhé!",
             "color": "shu"
-          }
+          },
+          "mouth": "0.00:n 0.26:a 0.36:i 0.55:n 1.24:e 1.52:i 1.71:n 2.37:a 2.54:n 2.66:o 2.81:u 2.90:e 3.12:n 3.22:o 3.48:n"
         }
       ],
       "actionLabel": "→",
@@ -500,7 +508,8 @@
           "vi": "Dưới tán hoa anh đào, hai người đã có một ngày thật vui.",
           "audioUrl": "/stories/hanami-first/audio/h09.mp3",
           "durationSec": 4.16,
-          "ttsHash": "221c97afe044"
+          "ttsHash": "221c97afe044",
+          "mouth": "0.00:n 0.23:a 0.40:u 0.46:a 0.58:o 0.74:n 0.80:a 0.92:e 1.13:n 1.69:a 1.79:i 1.90:a 2.15:o 2.38:i 3.03:o 3.24:u 3.31:o 3.50:i 3.52:n 3.56:a 3.72:n 3.79:a 3.96:n"
         }
       ],
       "light": "golden",
@@ -531,7 +540,8 @@
         ],
         "audioUrl": "/stories/hanami-first/audio/hr1.mp3",
         "durationSec": 4.64,
-        "ttsHash": "e2da939e70d2"
+        "ttsHash": "e2da939e70d2",
+        "mouth": "0.00:n 0.28:i 0.38:a 0.57:u 0.63:i 0.75:a 0.86:u 0.99:o 1.21:n 1.65:i 1.73:n 1.88:o 1.96:n 2.06:o 2.44:e 2.56:n 2.66:e 2.77:a 3.09:u 3.15:a 3.56:n 3.67:a 3.76:n 3.89:a 4.03:i 4.06:n 4.11:a 4.39:n"
       },
       {
         "id": "hr2",
@@ -548,7 +558,8 @@
         ],
         "audioUrl": "/stories/hanami-first/audio/hr2.mp3",
         "durationSec": 4.533,
-        "ttsHash": "aa81c186751d"
+        "ttsHash": "aa81c186751d",
+        "mouth": "0.00:n 0.31:o 0.38:n 0.42:i 0.54:o 0.63:a 0.81:i 0.87:o 1.04:n 1.11:a 1.22:e 1.30:o 1.41:n 1.48:e 1.58:n 1.74:o 2.06:a 2.12:n 2.16:e 2.28:a 2.38:i 2.56:n 3.03:o 3.23:a 3.29:o 3.53:n 3.65:a 3.75:i 3.95:n 4.00:a 4.28:n"
       },
       {
         "id": "hr3",
@@ -563,7 +574,8 @@
         ],
         "audioUrl": "/stories/hanami-first/audio/hr3.mp3",
         "durationSec": 4.747,
-        "ttsHash": "c6380010aba0"
+        "ttsHash": "c6380010aba0",
+        "mouth": "0.00:n 0.16:i 0.25:n 0.42:a 0.51:n 0.62:a 0.92:i 0.96:n 1.01:e 1.22:o 1.41:a 1.59:n 1.64:i 1.72:o 1.93:n 2.00:e 2.21:n 2.66:a 2.75:i 2.86:e 2.97:n 3.08:o 3.15:n 3.20:a 3.46:n 3.54:a 3.60:i 3.75:o 3.89:n 3.94:o 4.02:i 4.09:n 4.14:a 4.31:n 4.38:a 4.55:n"
       }
     ],
     "vocab": [

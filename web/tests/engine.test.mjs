@@ -38,6 +38,7 @@ const cues = await loadTsModule("src/engine/cues.ts");
 const shibuya = await loadTsModule("src/engine/proc/shibuya.ts");
 const sets = await loadTsModule("src/engine/proc/sets.ts");
 const rig = await loadTsModule("src/engine/rigAnimator.ts");
+const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
 
 let passed = 0;
@@ -746,6 +747,26 @@ test("cue `step` anchors on the n-th interaction step; motion layers fade in and
   assert.equal(motion.fxAlpha(0, 12, 13), 0);
   assert.equal(motion.fxAlpha(0, null, 0, 0.6), 0, "a layer from the scene start fades in too");
 });
+
+test("lip sync follows the VOICEVOX mora timeline: open on a/e/o, small on i/u, closed on n", () => {
+  const marks = lip.parseMouth("0.00:n 0.15:a 0.31:n 0.64:o 0.76:i 0.86:n");
+  assert.equal(marks.length, 6);
+  assert.equal(lip.mouthAt(marks, 0.05), "n");
+  assert.equal(lip.mouthAt(marks, 0.2), "a");
+  assert.equal(lip.mouthAt(marks, 0.8), "i");
+  assert.equal(lip.mouthAt(marks, 2.0), null); // past the clip: the caller falls back to the talk clip
+  assert.equal(lip.mouthAt([], 0.2), null);
+  const bust = { frameCount: 4 };
+  assert.equal(lip.mouthFrame(bust, "o"), 1);
+  assert.equal(lip.mouthFrame(bust, "u"), 3);
+  assert.equal(lip.mouthFrame(bust, "n"), 0);
+  assert.equal(lip.mouthFrame({ frameCount: 3 }, "i"), 1); // no small-mouth frame
+  assert.equal(lip.mouthFrame({ frameCount: 6, mouths: { open: 4, small: 5 } }, "a"), 4);
+  assert.deepEqual(lip.parseMouth("bad 0.1:x 0.2:a"), [{ t: 0.2, shape: "a" }]);
+  const meta = sprite.normalizeSpriteMeta({ frameWidth: 8, frameHeight: 8, frameCount: 4, mouths: { open: 1, small: 9 } });
+  assert.deepEqual(meta.mouths, { open: 1 });
+});
+
 
 test("a following glow rides on its person and mirrors its offset when the person turns", () => {
   const lantern = [14, -30];

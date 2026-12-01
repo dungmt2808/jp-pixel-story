@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from lipsync import mouth_string
 from tts_spec import (
     RUBY_BRACE_RE,
     TtsSpec,
@@ -172,19 +173,35 @@ async def synthesize_line(
         "speed_scale": speed_scale,
         "duration_sec": duration_sec,
         "size_bytes": out.stat().st_size,
+        # mouth shapes per mora, timed on this very clip (lip sync for talking busts)
+        "mouth": mouth_string(query, duration_sec),
     }
 
 
-async def _render_clip(spec: TtsSpec, out_path: Path, ext: str, base_url: str) -> float:
-    """Synthesize one clip to WAV (or WAV->MP3) and return its exact duration in seconds."""
+async def query_mouth(spec: TtsSpec, duration: float, base_url: str = DEFAULT_VOICEVOX_URL) -> str:
+    """Lip-sync timeline of an EXISTING clip: one audio_query with the clip's prosody, no synthesis."""
+    kw = spec.synth_kwargs()
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        q_resp = await client.post(f"{base_url}/audio_query", params={"text": kw["text"], "speaker": kw["speaker_id"]})
+        q_resp.raise_for_status()
+        query = q_resp.json()
+    query["speedScale"] = kw["speed_scale"]
+    query["pauseLengthScale"] = kw["pause_length_scale"]
+    query["prePhonemeLength"] = 0.1
+    query["postPhonemeLength"] = 0.18
+    return mouth_string(query, duration)
+
+
+async def _render_clip(spec: TtsSpec, out_path: Path, ext: str, base_url: str) -> tuple[float, str | None]:
+    """Synthesize one clip to WAV (or WAV->MP3); return its exact duration (s) and mouth timeline."""
     if ext == "mp3":
         with tempfile.TemporaryDirectory() as td:
             tmp_wav = Path(td) / f"{out_path.stem}.wav"
             res = await synthesize_line(output_path=tmp_wav, base_url=base_url, **spec.synth_kwargs())
             _convert_wav_to_mp3(tmp_wav, out_path)
-            return float(res["duration_sec"])
+            return float(res["duration_sec"]), res.get("mouth")
     res = await synthesize_line(output_path=out_path, base_url=base_url, **spec.synth_kwargs())
-    return float(res["duration_sec"])
+    return float(res["duration_sec"]), res.get("mouth")
 
 
 class _ClipCache:
@@ -198,12 +215,20 @@ class _ClipCache:
         self.generated: list[dict[str, Any]] = []
         self.skipped: list[str] = []
         self.backfilled: list[str] = []
+        self.lipsynced: list[str] = []
 
     async def ensure(
-        self, clip_id: str, spec: TtsSpec, stored_hash: str | None, stored_duration: Any
-    ) -> tuple[str, float, str]:
-        """Return (file_name, duration_sec, ttsHash), synthesizing only when needed."""
+        self, clip_id: str, spec: TtsSpec, stored_hash: str | None, stored_duration: Any, stored_mouth: Any = None,
+        *, want_mouth: bool = False, existing: str | None = None,
+    ) -> tuple[str, float, str, str | None]:
+        """Return (file_name, duration_sec, ttsHash, mouth), synthesizing only when needed.
+
+        `want_mouth`: a kept clip without a lip-sync timeline gets one from a single audio_query
+        (the audio file itself is not touched)."""
         out_name = f"{clip_id}.{self.ext}"
+        # a clip already recorded under another name (older stories: line_00.mp3, s01_l01.wav) is kept
+        if existing and (self.audio_dir / existing).exists():
+            out_name = existing
         out_path = self.audio_dir / out_name
         new_hash = spec.fingerprint()
         decision = cache_decision(
@@ -212,8 +237,15 @@ class _ClipCache:
         if decision in ("fresh", "legacy"):
             duration = float(stored_duration) if stored_duration else (get_audio_duration_sec(out_path) or 0.0)
             (self.backfilled if decision == "legacy" else self.skipped).append(out_name)
-            return out_name, duration, new_hash
-        duration = await _render_clip(spec, out_path, self.ext, self.base_url)
+            mouth = stored_mouth
+            if want_mouth and not stored_mouth:
+                try:
+                    mouth = await query_mouth(spec, duration, self.base_url)
+                    self.lipsynced.append(out_name)
+                except httpx.HTTPError:
+                    mouth = None  # engine offline: the clip stays usable, the bust just loops its talk clip
+            return out_name, duration, new_hash, mouth
+        duration, mouth = await _render_clip(spec, out_path, self.ext, self.base_url)
         self.generated.append(
             {
                 "file": out_name,
@@ -223,13 +255,14 @@ class _ClipCache:
                 "text": spec.text,
             }
         )
-        return out_name, duration, new_hash
+        return out_name, duration, new_hash, mouth
 
     def summary(self) -> dict[str, Any]:
         return {
             "generated_count": len(self.generated),
             "skipped_count": len(self.skipped),
             "backfilled_count": len(self.backfilled),
+            "lipsynced_count": len(self.lipsynced),
             "generated": self.generated,
         }
 
@@ -264,12 +297,17 @@ async def generate_story_audio(
             spec = story_line_spec(line, voices)
             if spec is None:
                 continue
-            name, duration, tts_hash = await cache.ensure(
-                line.get("id") or default_id, spec, line.get("ttsHash"), line.get("durationSec")
+            same = line.get("ttsHash") == spec.fingerprint()
+            name, duration, tts_hash, mouth = await cache.ensure(
+                line.get("id") or default_id, spec, line.get("ttsHash"), line.get("durationSec"),
+                line.get("mouth") if same else None, want_mouth=True,
+                existing=Path(str(line.get("audioUrl") or "")).name or None,
             )
             line["audioUrl"] = f"/stories/{story_id}/audio/{name}"
             line["durationSec"] = duration
             line["ttsHash"] = tts_hash
+            if mouth:
+                line["mouth"] = mouth
     finally:
         # Persist progress even if the engine fails mid-batch: finished clips keep their hash,
         # so a re-run only synthesizes what is still missing.
@@ -323,7 +361,7 @@ async def generate_dokkai_audio(
                 if spec is None:
                     continue
                 sid = sent.get("id") or f"{passage['id']}_s{s_idx + 1}"
-                name, duration, tts_hash = await cache.ensure(
+                name, duration, tts_hash, _ = await cache.ensure(
                     sid, spec, sent.get("ttsHash"), sent.get("durationSec")
                 )
                 sent["audioUrl"] = f"/stories/{pack_id}/audio/{name}"
@@ -377,7 +415,7 @@ async def generate_standalone_pack(
         spec = standalone_spec(raw_ja, spk, spd)
         expected_file = f"audio/{fid}.{cache.ext}"
         same_file = old.get("file") == expected_file
-        name, duration, tts_hash = await cache.ensure(
+        name, duration, tts_hash, _ = await cache.ensure(
             fid,
             spec,
             old.get("ttsHash") if same_file else None,

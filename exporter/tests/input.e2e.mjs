@@ -73,6 +73,7 @@ const VIEWPORTS = [
 
 const browser = await chromium.launch({
   channel: process.env.PW_CHANNEL || undefined, // PW_CHANNEL=chrome: use an installed Chrome instead of Playwright's download
+  executablePath: process.env.PW_EXECUTABLE || undefined, // PW_EXECUTABLE=/path/to/chromium: a browser of another Playwright version
   args: ["--autoplay-policy=no-user-gesture-required"],
 });
 const failed = [];

@@ -37,9 +37,14 @@ def fake_engine(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         calls.append({"text": text, "speaker_id": speaker_id, **kw})
         seconds = 0.5 + 0.1 * len(text)
         _write_wav(Path(output_path), seconds)
-        return {"ok": True, "duration_sec": round(seconds, 3)}
+        return {"ok": True, "duration_sec": round(seconds, 3), "mouth": "0.00:n 0.10:a 0.30:n"}
+
+    async def fake_query_mouth(spec: TtsSpec, duration: float, base_url: str = "") -> str:
+        calls.append({"query_only": spec.text})
+        return f"0.00:n 0.10:o {duration:.2f}:n"
 
     monkeypatch.setattr(voicevox_client, "synthesize_line", fake_synthesize_line)
+    monkeypatch.setattr(voicevox_client, "query_mouth", fake_query_mouth)
     return calls
 
 
@@ -126,7 +131,7 @@ def test_legacy_clips_are_backfilled_without_synthesis(tmp_path: Path, fake_engi
 
     res = _run(story_path)
     assert res["backfilled_count"] == 2 and res["generated_count"] == 0
-    assert len(fake_engine) == calls_before
+    assert len([c for c in fake_engine if "query_only" not in c]) == calls_before  # no re-synthesis
     assert all(line.get("ttsHash") for line in json.loads(story_path.read_text(encoding="utf-8"))["scenes"][0]["lines"])
 
 
@@ -258,3 +263,42 @@ def test_progress_is_saved_when_engine_fails_mid_batch(tmp_path: Path, monkeypat
 
     res = _run(story_path)  # re-run only synthesizes the clip that failed
     assert res["generated_count"] == 1 and res["skipped_count"] == 1
+
+
+def test_story_audio_writes_lip_sync_and_backfills_kept_clips(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:
+    _, path = _story(tmp_path)
+    _run(path)
+    story = json.loads(path.read_text(encoding="utf-8"))
+    lines = story["scenes"][0]["lines"]
+    assert all(line["mouth"].startswith("0.00:n") for line in lines)
+    # an older story: clips kept (same hash) but no timeline yet -> one audio_query each, no re-synthesis
+    for line in lines:
+        del line["mouth"]
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    fake_engine.clear()
+    report = _run(path)
+    assert report["generated_count"] == 0 and report["lipsynced_count"] == 2
+    assert [c for c in fake_engine if "query_only" not in c] == []
+    story = json.loads(path.read_text(encoding="utf-8"))
+    assert all(":o" in line["mouth"] for line in story["scenes"][0]["lines"])
+    # a third run touches nothing
+    fake_engine.clear()
+    assert _run(path)["lipsynced_count"] == 0 and fake_engine == []
+
+
+def test_clips_recorded_under_another_name_are_kept(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:
+    """Older stories name clips line_00.mp3 / s01_l01.wav: a re-run must reuse them, not re-synthesize."""
+    _, path = _story(tmp_path)
+    _run(path)
+    story = json.loads(path.read_text(encoding="utf-8"))
+    audio = path.parent / "audio"
+    for i, line in enumerate(story["scenes"][0]["lines"]):
+        old = audio / Path(line["audioUrl"]).name
+        old.rename(audio / f"line_{i:02d}.wav")
+        line["audioUrl"] = f"/stories/demo/audio/line_{i:02d}.wav"
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    fake_engine.clear()
+    report = _run(path)
+    assert report["generated_count"] == 0
+    story = json.loads(path.read_text(encoding="utf-8"))
+    assert [Path(l["audioUrl"]).name for l in story["scenes"][0]["lines"]] == ["line_00.wav", "line_01.wav"]

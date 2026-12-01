@@ -138,7 +138,8 @@
           "vi": "Ở Shibuya, Tokyo, có một giáo sư đại học tên là Ueno.",
           "audioUrl": "/stories/hachiko/audio/line_00.mp3",
           "durationSec": 5.184,
-          "ttsHash": "a3ffec1ebb19"
+          "ttsHash": "a3ffec1ebb19",
+          "mouth": "0.00:n 0.17:o 0.79:i 0.83:n 0.87:u 0.98:a 1.11:i 1.32:n 1.77:u 1.88:e 2.01:o 2.22:e 2.30:n 2.46:e 2.67:o 2.75:i 2.85:u 2.98:a 3.06:i 3.18:a 3.33:u 3.40:o 3.59:e 3.67:n 3.84:e 4.00:a 4.22:u 4.27:n 4.40:e 4.47:i 4.53:n 4.58:a 4.74:n 4.81:a 4.99:n"
         },
         {
           "id": "h02",
@@ -149,7 +150,8 @@
           "vi": "Năm 1924, một chú chó con giống Akita đến nhà thầy.",
           "audioUrl": "/stories/hachiko/audio/line_01.mp3",
           "durationSec": 5.035,
-          "ttsHash": "4f873e924b8e"
+          "ttsHash": "4f873e924b8e",
+          "mouth": "0.00:n 0.23:e 0.32:n 0.54:u 0.73:a 0.87:u 0.95:i 1.14:u 1.31:o 1.44:e 1.57:n 2.27:e 2.36:n 2.54:e 2.71:o 2.80:i 2.92:e 3.06:i 3.15:a 3.33:n 3.41:a 3.56:e 3.64:n 3.74:o 3.98:i 4.09:u 4.21:a 4.37:i 4.40:n 4.44:a 4.60:n 4.67:a 4.84:n"
         }
       ],
       "interaction": {
@@ -175,7 +177,8 @@
           "ttsHash": "16b433c96df6",
           "emote": "heart",
           "emoteWho": "hachi",
-          "camera": "push"
+          "camera": "push",
+          "mouth": "0.00:n 0.17:a 0.28:n 0.33:a 0.44:e 0.59:a 0.81:n 1.24:a 1.44:i 1.58:n 2.14:e 2.23:n 2.40:e 2.58:a 2.94:i 2.98:o 3.23:e 3.27:n 3.31:o 3.48:a 3.66:i 3.80:a 3.91:i 3.96:n 4.00:a 4.17:n 4.24:a 4.41:n"
         }
       }
     },
@@ -217,7 +220,8 @@
           "vi": "Mỗi sáng, Hachi cùng thầy đi bộ đến ga Shibuya.",
           "audioUrl": "/stories/hachiko/audio/line_03.mp3",
           "durationSec": 4.576,
-          "ttsHash": "b77fdc7523c1"
+          "ttsHash": "b77fdc7523c1",
+          "mouth": "0.00:n 0.17:a 0.29:i 0.40:a 0.83:n 1.28:a 1.46:i 1.53:a 1.74:e 1.82:n 1.99:e 2.20:o 2.27:i 2.36:n 2.56:o 2.66:i 2.90:n 2.94:u 3.07:a 3.16:e 3.33:i 3.37:n 3.41:a 3.53:e 3.60:a 3.75:u 3.90:i 3.93:n 3.97:a 4.13:n 4.20:a 4.38:n"
         }
       ],
       "cues": [
@@ -297,7 +301,8 @@
             "vi": "Thầy đi tàu điện đến trường.",
             "audioUrl": "/stories/hachiko/audio/line_04.mp3",
             "durationSec": 2.741,
-            "ttsHash": "d2ecc3c16fe9"
+            "ttsHash": "d2ecc3c16fe9",
+            "mouth": "0.00:n 0.23:e 0.34:n 0.52:e 0.71:a 0.86:e 0.95:n 1.09:a 1.19:e 1.31:a 1.40:i 1.53:a 1.72:u 1.79:e 1.87:i 2.09:n 2.13:a 2.29:n 2.37:a 2.54:n"
           }
         ]
       }
@@ -342,7 +347,8 @@
           "vi": "Cứ đến chiều tối, Hachi lại đợi thầy trước nhà ga.",
           "audioUrl": "/stories/hachiko/audio/line_05.mp3",
           "durationSec": 4.405,
-          "ttsHash": "a655b5b8bf98"
+          "ttsHash": "a655b5b8bf98",
+          "mouth": "0.00:n 0.19:u 0.43:a 0.69:i 0.79:a 0.91:u 1.03:o 1.23:n 1.64:a 1.82:i 1.91:a 1.99:e 2.16:i 2.23:o 2.31:n 2.37:a 2.46:e 2.86:n 3.03:e 3.19:o 3.31:n 3.37:a 3.47:n 3.62:e 3.67:i 3.74:n 3.79:a 3.95:n 4.03:a 4.21:n"
         }
       ],
       "cues": [
@@ -418,7 +424,8 @@
             "ttsHash": "d8db2e2ad03a",
             "emote": "heart",
             "emoteWho": "hachi",
-            "sfx": "heart"
+            "sfx": "heart",
+            "mouth": "0.00:n 0.11:o 0.30:a 0.38:e 0.48:i 0.58:a 0.85:i 0.96:n 1.56:a 1.67:i 2.12:n 2.62:a 2.80:i 2.88:a 3.04:o 3.15:e 3.20:n 3.25:o 3.34:u 3.45:e 3.63:i 3.79:o 3.97:e 4.16:n 4.22:a 4.40:n"
           }
         ]
       }
@@ -459,7 +466,8 @@
           "durationSec": 6.645,
           "ttsHash": "c00cea5fd978",
           "camera": "push",
-          "emoteWho": "hachi"
+          "emoteWho": "hachi",
+          "mouth": "0.00:n 0.16:o 0.54:a 0.76:n 1.18:e 1.26:n 1.49:u 1.69:a 1.82:u 1.91:i 2.10:u 2.28:o 2.41:e 2.51:n 2.64:o 2.76:a 2.97:u 3.11:n 3.63:e 3.73:n 3.90:e 4.09:a 4.32:i 4.44:a 4.59:u 4.66:e 4.88:u 5.05:i 5.16:a 5.31:u 5.37:a 5.46:n 5.61:e 5.77:i 5.80:n 5.84:a 5.92:i 5.99:n 6.04:a 6.20:n 6.27:a 6.45:n"
         },
         {
           "id": "h09",
@@ -470,7 +478,8 @@
           "vi": "Hôm đó, Hachi vẫn đợi thầy ở ga.",
           "audioUrl": "/stories/hachiko/audio/line_08.mp3",
           "durationSec": 3.531,
-          "ttsHash": "bc2dab88207f"
+          "ttsHash": "bc2dab88207f",
+          "mouth": "0.00:n 0.24:o 0.52:i 0.55:n 0.60:o 0.80:n 1.17:a 1.35:i 1.43:a 1.51:e 1.68:i 1.74:e 2.01:n 2.18:e 2.34:o 2.46:n 2.52:a 2.61:n 2.76:e 2.81:i 2.88:n 2.93:a 3.09:n 3.16:a 3.34:n"
         }
       ],
       "cues": [
@@ -564,7 +573,9 @@
             "audioUrl": "/stories/hachiko/audio/msg_21.mp3",
             "durationSec": 2.24,
             "emote": "dots",
-            "emoteWho": "hachi"
+            "emoteWho": "hachi",
+            "ttsHash": "df7dbe7858d6",
+            "mouth": "0.00:n 0.24:e 0.35:n 0.53:e 0.76:a 1.00:n 1.49:i 1.53:n 1.58:a 1.78:e 1.89:n"
           },
           {
             "id": "h11",
@@ -576,7 +587,9 @@
             "audioUrl": "/stories/hachiko/audio/msg_22.mp3",
             "durationSec": 1.195,
             "emote": "question",
-            "emoteWho": "hachi"
+            "emoteWho": "hachi",
+            "ttsHash": "366b7dd496e8",
+            "mouth": "0.00:n 0.18:a 0.47:i 0.49:n 0.54:a 0.73:e 0.83:n"
           },
           {
             "id": "h12",
@@ -586,7 +599,9 @@
             "jaRuby": "{夜|よる}になりました。",
             "vi": "Trời đã tối.",
             "audioUrl": "/stories/hachiko/audio/msg_23.mp3",
-            "durationSec": 1.397
+            "durationSec": 1.397,
+            "ttsHash": "606aa6a15409",
+            "mouth": "0.00:n 0.20:o 0.32:u 0.43:i 0.55:a 0.66:i 0.72:n 0.76:a 0.94:n 1.01:a 1.19:n"
           },
           {
             "id": "h13",
@@ -600,7 +615,8 @@
             "ttsHash": "00f69d7da57a",
             "camera": "push",
             "emote": "gloom",
-            "emoteWho": "hachi"
+            "emoteWho": "hachi",
+            "mouth": "0.00:n 0.11:i 0.29:u 0.36:a 0.45:n 0.50:a 0.58:n 0.72:e 0.76:n 0.83:o 1.06:n 1.50:e 1.60:n 1.77:e 1.95:a 2.23:e 2.31:n 2.48:e 2.61:i 2.63:n 2.67:a 2.86:e 2.93:n 3.04:e 3.22:n 3.29:a 3.47:n"
           }
         ]
       }
@@ -641,7 +657,8 @@
           "vi": "Từ đó, ngày nào Hachi cũng ra ga đợi thầy.",
           "audioUrl": "/stories/hachiko/audio/line_10.mp3",
           "durationSec": 5.205,
-          "ttsHash": "b579ff2bbc30"
+          "ttsHash": "b579ff2bbc30",
+          "mouth": "0.00:n 0.24:o 0.33:e 0.47:a 0.76:n 1.16:a 1.33:i 1.42:a 1.50:n 1.56:a 1.65:i 2.05:e 2.22:i 2.29:e 2.35:i 2.42:n 2.61:e 2.81:n 3.22:e 3.31:n 3.48:e 3.64:o 3.75:n 3.80:a 4.01:u 4.08:o 4.29:i 4.39:a 4.50:i 4.55:n 4.60:a 4.76:n 4.83:a 5.01:n"
         }
       ]
     },
@@ -768,7 +785,8 @@
           "vi": "Dù mưa hay tuyết, Hachi vẫn tiếp tục đợi.",
           "audioUrl": "/stories/hachiko/audio/line_11.mp3",
           "durationSec": 3.872,
-          "ttsHash": "72380c18ac54"
+          "ttsHash": "72380c18ac54",
+          "mouth": "0.00:n 0.11:a 0.22:n 0.27:e 0.39:o 0.57:i 0.60:n 0.64:o 0.87:n 1.25:u 1.40:i 1.47:o 1.65:i 1.67:n 1.72:o 1.92:n 2.29:a 2.46:i 2.54:a 2.61:n 2.68:a 2.87:n 2.97:u 3.19:e 3.23:n 3.27:a 3.43:n 3.50:a 3.68:n"
         }
       ]
     },
@@ -847,7 +865,8 @@
           "vi": "Lúc đầu, cũng có người thấy Hachi phiền phức.",
           "audioUrl": "/stories/hachiko/audio/line_12.mp3",
           "durationSec": 3.403,
-          "ttsHash": "e359e68a961c"
+          "ttsHash": "e359e68a961c",
+          "mouth": "0.00:n 0.18:a 0.34:i 0.38:n 0.43:e 0.56:a 0.78:n 1.16:a 1.36:i 1.41:o 1.57:a 1.64:n 1.68:a 1.95:o 2.10:n 2.16:o 2.24:u 2.41:n 2.48:o 2.53:n 2.58:o 2.67:i 2.74:n 2.79:a 2.96:n 3.03:a 3.21:n"
         }
       ],
       "cues": [
@@ -933,7 +952,8 @@
               "text": "いとしや{老犬物語|ろうけんものがたり}",
               "sub": "Chuyện chú chó già đáng thương · báo Asahi, 10/1932",
               "color": "ai"
-            }
+            },
+            "mouth": "0.00:n 0.22:e 0.32:n 0.53:u 0.73:a 0.86:n 0.97:a 1.05:n 1.21:u 1.38:i 1.50:e 1.61:n 2.34:i 2.42:n 2.56:u 2.65:n 2.77:a 3.07:i 3.12:o 3.28:a 3.56:i 3.61:o 3.77:a 3.89:n 3.98:o 4.17:n 4.57:a 4.75:i 4.82:a 4.97:i 5.05:n 5.22:o 5.30:n 5.49:u 5.64:e 5.80:u 5.96:n 6.02:e 6.22:i 6.33:a 6.44:i 6.49:n 6.53:a 6.69:n 6.76:a 6.93:n"
           },
           {
             "id": "h18",
@@ -947,7 +967,8 @@
             "ttsHash": "d0185d24f12a",
             "emote": "heart",
             "emoteWho": "hachi",
-            "sfx": "heart"
+            "sfx": "heart",
+            "mouth": "0.00:n 0.15:a 0.32:n 0.43:a 0.51:n 0.61:o 0.76:n 0.83:o 0.95:a 1.17:n 1.55:a 1.73:i 1.91:a 2.02:i 2.33:n 2.38:a 2.54:n 2.61:a 2.79:n"
           }
         ]
       }
@@ -1063,7 +1084,8 @@
               "text": "ハチ{公|こう}{像|ぞう}",
               "sub": "Tượng đồng Hachikō",
               "color": "gold"
-            }
+            },
+            "mouth": "0.00:n 0.23:e 0.32:n 0.54:u 0.74:a 0.87:n 0.99:a 1.07:n 1.23:u 1.40:o 1.52:e 1.66:n 2.31:e 2.52:i 2.60:o 2.69:n 2.75:a 2.84:e 2.96:i 3.10:a 3.26:i 3.31:o 3.87:a 4.04:n 4.13:u 4.20:a 4.30:e 4.36:n 4.40:a 4.57:n 4.63:a 4.81:n"
           },
           {
             "id": "h20",
@@ -1077,7 +1099,8 @@
             "ttsHash": "e813658f94c4",
             "camera": "push",
             "emoteWho": "hachi",
-            "emote": "heart"
+            "emote": "heart",
+            "mouth": "0.00:n 0.17:a 0.36:i 0.39:n 0.44:o 0.67:n 1.06:o 1.30:i 1.45:n 1.50:a 1.66:n 1.74:a 1.92:n"
           }
         ]
       }
@@ -1134,7 +1157,8 @@
           "vi": "Tháng 3/1935, Hachi qua đời. Nó 11 tuổi.",
           "audioUrl": "/stories/hachiko/audio/line_17.mp3",
           "durationSec": 5.621,
-          "ttsHash": "741353626db3"
+          "ttsHash": "741353626db3",
+          "mouth": "0.00:n 0.23:e 0.32:n 0.55:u 0.75:a 0.89:n 1.00:a 1.08:n 1.24:u 1.42:o 1.55:e 1.65:n 1.81:a 1.88:n 2.00:a 2.20:u 2.34:n 2.83:a 3.00:i 3.08:a 3.27:i 3.40:n 3.45:a 3.61:n 3.69:a 3.89:n 4.33:u 4.50:i 4.83:a 4.90:i 4.99:e 5.18:n 5.24:a 5.42:n"
         },
         {
           "id": "h22",
@@ -1146,7 +1170,8 @@
           "audioUrl": "/stories/hachiko/audio/line_18.mp3",
           "durationSec": 3.008,
           "ttsHash": "30b733cb653f",
-          "camera": "push"
+          "camera": "push",
+          "mouth": "0.00:n 0.23:e 0.33:n 0.52:e 0.68:o 0.89:u 1.08:e 1.18:n 1.36:i 1.44:a 1.58:u 1.61:n 1.66:a 1.84:n 1.94:u 2.16:e 2.26:a 2.36:o 2.47:e 2.77:n"
         }
       ]
     },
@@ -1172,7 +1197,8 @@
           "vi": "Ngày nay, tượng Hachikō là điểm hẹn gặp nổi tiếng.",
           "audioUrl": "/stories/hachiko/audio/line_19.mp3",
           "durationSec": 3.701,
-          "ttsHash": "3c8b8a7d3980"
+          "ttsHash": "3c8b8a7d3980",
+          "mouth": "0.00:n 0.11:i 0.22:n 0.29:a 0.56:n 1.00:a 1.16:n 1.26:o 1.67:a 1.82:i 1.91:n 2.07:i 2.13:o 2.20:n 2.25:a 2.46:i 2.52:a 2.81:e 2.86:n 2.89:a 3.06:o 3.15:e 3.46:n"
         },
         {
           "id": "h24",
@@ -1189,7 +1215,8 @@
             "text": "ハチ{公|こう}{前|まえ}で{会|あ}おう！",
             "sub": "Gặp nhau trước tượng Hachikō nhé!",
             "color": "shu"
-          }
+          },
+          "mouth": "0.00:n 0.18:a 0.34:n 0.45:o 0.61:n 0.68:a 0.79:e 0.92:a 1.01:o 1.36:n"
         },
         {
           "id": "h25",
@@ -1200,7 +1227,9 @@
           "vi": "",
           "audioUrl": "/stories/hachiko/audio/outro_end.mp3",
           "durationSec": 4.309,
-          "emote": "heart"
+          "emote": "heart",
+          "ttsHash": "3f38a138df02",
+          "mouth": "0.00:n 0.19:a 0.42:i 0.56:n 0.98:o 1.20:n 1.28:a 1.37:e 1.53:a 1.59:n 1.64:a 1.88:n 2.34:e 2.43:n 2.61:e 2.77:o 2.97:u 3.04:n 3.21:o 3.26:n 3.31:a 3.39:n 3.54:e 3.59:i 3.75:a 3.88:e 4.11:n"
         }
       ],
       "summary": "ハチは{先生|せんせい}を10{年|ねん}{近|ちか}く{待|ま}ちつづけました。"
@@ -1218,7 +1247,8 @@
         "vi": "Ở Shibuya, Tokyo, có một giáo sư đại học tên là Ueno. Năm 1924, một chú chó con giống Akita đến nhà thầy. Tên nó là “Hachi”. Thầy rất yêu thương Hachi.",
         "audioUrl": "/stories/hachiko/audio/para_00.mp3",
         "durationSec": 16.0,
-        "ttsHash": "9ca6c25d231d"
+        "ttsHash": "9ca6c25d231d",
+        "mouth": "0.00:n 0.16:o 0.78:i 0.81:n 0.85:u 0.96:a 1.08:i 1.29:n 1.73:u 1.84:e 1.97:o 2.17:e 2.25:n 2.41:e 2.62:o 2.69:i 2.79:u 2.92:a 3.00:i 3.12:a 3.26:u 3.33:o 3.52:e 3.60:n 3.76:e 3.92:a 4.14:u 4.18:n 4.31:e 4.38:i 4.44:n 4.49:a 4.64:n 4.72:a 4.92:n 5.31:e 5.40:n 5.61:u 5.80:a 5.93:u 6.02:i 6.20:u 6.38:o 6.50:e 6.63:n 7.33:e 7.42:n 7.59:e 7.76:o 7.86:i 7.97:e 8.11:i 8.20:a 8.38:n 8.46:a 8.62:e 8.69:n 8.79:o 9.03:i 9.14:u 9.25:a 9.42:i 9.44:n 9.48:a 9.64:n 9.71:a 9.91:n 10.30:a 10.38:n 10.44:a 10.54:e 10.69:a 10.91:n 11.33:a 11.52:i 11.69:n 12.59:e 12.94:n 13.57:e 13.67:n 13.83:e 14.01:a 14.36:i 14.41:o 14.65:e 14.69:n 14.73:o 14.89:a 15.07:i 15.20:a 15.31:i 15.36:n 15.41:a 15.57:n 15.64:a 15.81:n"
       },
       {
         "id": "p2",
@@ -1228,7 +1258,8 @@
         "vi": "Mỗi sáng, Hachi cùng thầy đi bộ đến ga Shibuya. Và cứ đến chiều tối, nó lại đợi thầy trở về trước nhà ga.",
         "audioUrl": "/stories/hachiko/audio/para_01.mp3",
         "durationSec": 10.347,
-        "ttsHash": "7b898416e003"
+        "ttsHash": "7b898416e003",
+        "mouth": "0.00:n 0.17:a 0.28:i 0.40:a 0.82:n 1.27:a 1.44:i 1.51:a 1.72:e 1.80:n 1.97:e 2.18:o 2.25:i 2.34:n 2.53:o 2.63:i 2.87:n 2.91:u 3.04:a 3.12:e 3.30:i 3.33:n 3.37:a 3.49:e 3.57:a 3.71:u 3.86:i 3.89:n 3.93:a 4.08:n 4.16:a 4.36:n 4.76:o 4.95:n 5.04:e 5.25:n 5.62:u 5.83:a 6.08:i 6.18:a 6.29:u 6.42:o 6.64:n 7.09:e 7.28:i 7.37:o 7.46:n 7.52:a 7.61:e 7.99:n 8.16:e 8.33:a 8.58:e 8.65:n 8.82:e 8.95:u 9.12:o 9.29:n 9.34:a 9.43:n 9.58:e 9.63:i 9.70:n 9.75:a 9.90:n 9.98:a 10.15:n"
       },
       {
         "id": "p3",
@@ -1238,7 +1269,8 @@
         "vi": "Thế nhưng, tháng 5/1925, thầy đột ngột qua đời ở trường đại học. Hôm đó, dù đợi bao lâu, Hachi cũng không gặp được thầy.",
         "audioUrl": "/stories/hachiko/audio/para_02.mp3",
         "durationSec": 11.157,
-        "ttsHash": "73cf0fa077cf"
+        "ttsHash": "73cf0fa077cf",
+        "mouth": "0.00:n 0.16:o 0.53:a 0.75:n 1.16:e 1.25:n 1.47:u 1.67:a 1.80:u 1.88:i 2.07:u 2.25:o 2.38:e 2.48:n 2.60:o 2.72:a 2.93:u 3.07:n 3.59:e 3.68:n 3.85:e 4.04:a 4.26:i 4.39:a 4.53:u 4.60:e 4.82:u 4.99:i 5.09:a 5.25:u 5.31:a 5.39:n 5.54:e 5.70:i 5.72:n 5.77:a 5.85:i 5.91:n 5.96:a 6.12:n 6.19:a 6.39:n 6.83:o 7.12:i 7.23:n 7.69:a 7.88:i 7.96:a 8.04:i 8.20:u 8.26:a 8.34:n 8.39:a 8.47:n 8.60:e 8.65:n 8.71:o 8.94:n 9.38:e 9.47:n 9.64:e 9.83:i 9.93:a 10.05:e 10.12:n 10.17:a 10.36:e 10.42:n 10.54:e 10.72:n 10.78:a 10.96:n"
       },
       {
         "id": "p4",
@@ -1248,7 +1280,8 @@
         "vi": "Từ đó, ngày nào Hachi cũng ra ga đợi thầy. Dù mưa hay tuyết, Hachi vẫn tiếp tục đợi. Lúc đầu, cũng có người thấy Hachi phiền phức.",
         "audioUrl": "/stories/hachiko/audio/para_03.mp3",
         "durationSec": 11.84,
-        "ttsHash": "5dc02080bd86"
+        "ttsHash": "5dc02080bd86",
+        "mouth": "0.00:n 0.24:o 0.32:e 0.46:a 0.75:n 1.14:a 1.31:i 1.40:a 1.48:n 1.54:a 1.63:i 2.02:e 2.19:i 2.25:e 2.31:i 2.38:n 2.57:e 2.77:n 3.17:e 3.26:n 3.43:e 3.58:o 3.69:n 3.74:a 3.94:u 4.02:o 4.22:i 4.33:a 4.43:i 4.48:n 4.53:a 4.68:n 4.75:a 4.95:n 5.30:a 5.40:n 5.45:e 5.56:o 5.74:i 5.77:n 5.81:o 5.94:u 6.09:i 6.15:o 6.32:i 6.35:n 6.40:o 6.60:n 6.96:a 7.13:i 7.21:a 7.28:n 7.35:a 7.53:n 7.63:u 7.85:e 7.89:n 7.93:a 8.09:n 8.16:a 8.34:n 8.71:a 8.85:i 8.89:n 8.94:e 9.07:a 9.28:n 9.65:a 9.85:i 9.90:o 10.05:a 10.12:n 10.16:a 10.42:o 10.57:n 10.62:o 10.71:u 10.87:n 10.94:o 10.99:n 11.04:o 11.12:i 11.19:n 11.25:a 11.40:n 11.47:a 11.65:n"
       },
       {
         "id": "p5",
@@ -1258,7 +1291,8 @@
         "vi": "Nhưng năm 1932, khi một tờ báo viết về câu chuyện của Hachi, Hachi trở nên nổi tiếng khắp Nhật Bản. Năm 1934, tượng đồng Hachi được dựng trước nhà ga.",
         "audioUrl": "/stories/hachiko/audio/para_04.mp3",
         "durationSec": 12.587,
-        "ttsHash": "f3e715c4f770"
+        "ttsHash": "f3e715c4f770",
+        "mouth": "0.00:n 0.16:e 0.26:n 0.31:o 0.56:n 1.06:e 1.14:n 1.35:u 1.54:a 1.68:n 1.79:a 1.87:n 2.02:u 2.19:i 2.31:e 2.41:n 2.51:i 2.80:n 2.93:u 3.00:n 3.13:a 3.42:i 3.48:o 3.64:a 3.91:i 3.96:o 4.12:a 4.25:n 4.34:o 4.52:n 4.93:a 5.10:i 5.17:a 5.33:i 5.40:n 5.57:o 5.66:n 5.84:u 5.99:e 6.15:u 6.31:n 6.37:e 6.57:i 6.68:a 6.79:i 6.84:n 6.88:a 7.04:n 7.11:a 7.31:n 7.71:e 7.79:n 8.00:u 8.20:a 8.33:n 8.44:a 8.52:n 8.68:u 8.85:o 8.97:e 9.07:n 9.18:i 9.31:a 9.55:n 9.95:e 10.14:i 10.22:o 10.31:n 10.37:a 10.46:e 10.57:i 10.71:a 10.86:i 10.92:o 11.46:a 11.64:n 11.73:u 11.80:a 11.89:e 11.95:n 11.99:a 12.15:n 12.22:a 12.40:n"
       },
       {
         "id": "p6",
@@ -1268,7 +1302,8 @@
         "vi": "Tháng 3/1935, Hachi qua đời. Nó đã chờ thầy gần 10 năm. Ngày nay, tượng Hachikō ở ga Shibuya là điểm hẹn gặp nổi tiếng.",
         "audioUrl": "/stories/hachiko/audio/para_05.mp3",
         "durationSec": 12.171,
-        "ttsHash": "f019ac9ca017"
+        "ttsHash": "f019ac9ca017",
+        "mouth": "0.00:n 0.23:e 0.32:n 0.54:u 0.74:a 0.87:n 0.99:a 1.06:n 1.22:u 1.40:o 1.53:e 1.63:n 1.78:a 1.85:n 1.97:a 2.17:u 2.31:n 2.79:a 2.96:i 3.03:a 3.22:i 3.35:n 3.40:a 3.56:n 3.63:a 3.84:n 4.22:e 4.30:n 4.48:e 4.64:o 4.84:u 5.03:e 5.13:n 5.31:i 5.38:a 5.52:u 5.55:n 5.60:a 5.78:n 5.88:u 6.09:e 6.19:a 6.28:o 6.39:e 6.69:n 7.46:i 7.54:n 7.60:a 7.87:n 8.38:i 8.43:n 8.47:u 8.61:a 8.70:e 8.87:i 8.94:o 9.09:a 9.25:n 9.34:o 9.76:a 10.00:n 10.32:i 10.42:n 10.57:i 10.64:o 10.70:n 10.76:a 10.96:i 11.01:a 11.30:e 11.35:n 11.38:a 11.54:o 11.63:e 11.94:n"
       }
     ],
     "chapters": [
