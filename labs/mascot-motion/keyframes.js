@@ -24,9 +24,9 @@
   // ranges an AI-written motion must stay inside (checked before it plays)
   const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armMain: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 4.5], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
     legL: [-2, 5], legR: [-2, 5], footLx: [-5, 5], footRx: [-5, 5], tail: [-2, 2], leaf: [-1.5, 1.5], turn: [0, 1], lookX: [-1, 1], lookY: [-1, 1], blush: [0, 2], cheek: [0, 1.5],
-    rodA: [-3.2, 1.2], rodBend: [0, 1.2] };
-  const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star"];
-  const MOUTHS = ["smile", "w", "open", "a", "e", "i", "o", "u", "flat", "wavy", "frown", "grin", "chomp", "chew", "small"];
+    rodA: [-3.2, 1.2], rodBend: [0, 1.2], tears: [0, 1.5], worry: [0, 1] };
+  const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star", "teary"];
+  const MOUTHS = ["smile", "w", "open", "a", "e", "i", "o", "u", "flat", "wavy", "frown", "grin", "chomp", "chew", "small", "wail"];
   MM.RANGE = RANGE; MM.EYES = EYES; MM.MOUTHS = MOUTHS;
   // what each field does (the studio's tooltips and the AI prompt read this)
   MM.FIELD_DOC = {
@@ -39,6 +39,8 @@
     headX: "head shift x", headY: "head shift y", legL: "left foot lift", legR: "right foot lift", footLx: "left foot x", footRx: "right foot x",
     tail: "tail swing", leaf: "leaf / tuft swing", turn: "0 = faces the viewer, 1 = faces its direction", lookX: "pupils x", lookY: "pupils y (-1 up)",
     blush: "cheek blush", cheek: "puffed cheeks", rodA: "fishing rod angle (prop)", rodBend: "rod bend (prop)",
+    tears: "tears: 0.25 a pool on the lower lid, 0.7+ a stream down the cheek and falling drops, 1.2+ a wider stream",
+    worry: "sad brows: 1 = the inner ends raised (sad / teary eyes always have them)",
   };  MM.checkMotion = function checkMotion(name, m) {
     const errs = [];
     if (!(m.dur > 0 && m.dur <= 20)) errs.push(`${name}: dur ${m.dur} not in (0, 20]`);
