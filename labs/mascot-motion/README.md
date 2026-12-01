@@ -75,3 +75,17 @@ Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện
 
 `theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
 Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).
+
+## 編む・釣る — hành động khó = 4 lớp (`crafts.html`)
+
+1. **Thân người bằng dữ liệu keyframe** (`motions.json`, chạy bằng `keyframes.js`): `weave_hat`, `hat_up`, `cast`,
+   `wait_fish`, `reel`, `show_fish`. Mỗi key là vài thông số tư thế + `ease` (linear/in/out/inOut/back/bounce/step),
+   có thể đặt trên một động tác nền (`"base": "sit"`), có sự kiện (`"emit": "release"` = thả phao). `MM.checkMotion`
+   chặn thông số ngoài giới hạn: đây là định dạng để AI viết động tác mới từ một câu mô tả.
+2. **Đạo cụ gắn điểm neo** (`props.js`): nón trên đùi → trên tay → bay lên đầu (thành trang phục `kasa`), cần câu ở tay.
+3. **Trạng thái đạo cụ**: nón theo độ hoàn thành 0→1 (vòng rơm, chóp nón, rơm thừa), cần câu theo `rodA` / `rodBend`
+   lấy từ keyframe, phao: treo → bay → nổi → bị cắn → kéo.
+4. **Vật lý nhỏ**: dây câu là dây verlet (dùng lại được cho dây diều, dây phơi), cá bật theo đường cong, gợn nước, nước bắn.
+
+Tương tác: nhấn giữ để đan (thả ra là tay dừng), chạm đúng lúc phao chìm. Dựng: `python3 build_theater.py crafts`,
+giọng: `uv run python ../labs/mascot-motion/gen_voices_vv.py crafts`, ghi: `PAGE=crafts.html node record.cjs out.mp4`.

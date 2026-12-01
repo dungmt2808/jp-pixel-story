@@ -1,0 +1,38 @@
+{
+ "ojii|{笠|かさ}を {編|あ}みましょう。": {
+  "file": "audio/vv_ojii_7456d2bb93.wav",
+  "dur": 1.355,
+  "mouth": "0.00:n 0.10:a 0.36:o 0.47:a 0.56:n 0.64:i 0.71:n 0.79:a 1.02:o 1.25:n",
+  "hash": "7456d2bb93"
+ },
+ "ojii|できた！": {
+  "file": "audio/vv_ojii_f61d3d3e51.wav",
+  "dur": 0.683,
+  "mouth": "0.00:n 0.08:e 0.27:i 0.45:a 0.58:n",
+  "hash": "f61d3d3e51"
+ },
+ "piyo|{魚|さかな}を {釣|つ}るよ〜！": {
+  "file": "audio/vv_piyo_0596b5a31f.wav",
+  "dur": 1.056,
+  "mouth": "0.00:n 0.13:a 0.40:o 0.60:u 0.79:o 0.94:n",
+  "hash": "0596b5a31f"
+ },
+ "daifuku|ひいてる！": {
+  "file": "audio/vv_daifuku_cf5732d2a8.wav",
+  "dur": 0.896,
+  "mouth": "0.00:n 0.12:i 0.36:e 0.56:u 0.80:n",
+  "hash": "cf5732d2a8"
+ },
+ "piyo|{釣|つ}れた！": {
+  "file": "audio/vv_piyo_11b310a695.wav",
+  "dur": 0.587,
+  "mouth": "0.00:n 0.12:u 0.19:e 0.33:a 0.47:n",
+  "hash": "11b310a695"
+ },
+ "daifuku|おいしそう…": {
+  "file": "audio/vv_daifuku_a849b83096.wav",
+  "dur": 1.056,
+  "mouth": "0.00:n 0.04:o 0.17:i 0.56:o 0.95:n",
+  "hash": "a849b83096"
+ }
+}

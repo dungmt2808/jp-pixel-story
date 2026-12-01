@@ -44,10 +44,11 @@ def plain(ruby: str) -> str:
 
 async def main() -> None:
     out = HERE / "audio"
-    mpath = out / "theater.json"
+    page = sys.argv[1] if len(sys.argv) > 1 else "theater"
+    mpath = out / f"{page}.json"
     manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
     seen = set()
-    for ruby, role in SAY.findall((HERE / "theater.js").read_text(encoding="utf-8")):
+    for ruby, role in SAY.findall((HERE / f"{page}_src.js").read_text(encoding="utf-8")):
         key = f"{role}|{ruby}"
         if key in seen:
             continue
@@ -57,7 +58,7 @@ async def main() -> None:
         for a, b in TTS_FIX:
             text = text.replace(a, b) if a + "を" in text else text
         h = hashlib.sha1(f"{sid}|{speed}|{pitch}|{inton}|{text}".encode()).hexdigest()[:10]
-        f = out / f"vv_{role}_{h}.wav"
+        f = out / f"vv_{role}_{h}.wav"  # shared between pages: the same line in the same voice is one clip
         if key in manifest and manifest[key].get("hash") == h and f.exists():
             continue
         r = await synthesize_line(text, sid, f, speed_scale=speed, pitch_scale=pitch, intonation_scale=inton, pre_phoneme_length=0.05, post_phoneme_length=0.12)
@@ -65,7 +66,6 @@ async def main() -> None:
         print(f"{role:8s} {r['duration_sec']:.2f}s {text}", flush=True)
     for k in list(manifest):
         if k not in seen:
-            (out / Path(manifest[k]["file"]).name).unlink(missing_ok=True)
             del manifest[k]
     mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(manifest)} lines, {sum(v['dur'] for v in manifest.values()):.1f} s")

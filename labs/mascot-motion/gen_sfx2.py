@@ -46,6 +46,13 @@ def sfx() -> None:
         i = int(t0 * SR); n_ = min(len(c), len(ap) - i); ap[i:i + n_] += c[:n_] * rng.uniform(0.3, 1)
     ap *= np.linspace(1, 0.2, len(ap))
     save("sfx_applause.wav", ap, 0.5)
+    n = rng.normal(0, 1, int(0.5 * SR))
+    sp = lowpass(n, 4) * env(len(n), 0.002, 0.12)
+    for k in range(5):
+        b = sweep(700 + k * 180, 1300 + k * 200, 0.05) * env(int(0.05 * SR), 0.001, 0.02)
+        i = int((0.06 + k * 0.05) * SR); sp[i:i + len(b)] += 0.4 * b
+    save("sfx_splash.wav", sp, 0.5)
+    save("sfx_plop.wav", sweep(300, 900, 0.07) * env(int(0.07 * SR), 0.001, 0.03), 0.45)
     n = rng.normal(0, 1, int(1.1 * SR))
     save("sfx_curtain.wav", lowpass(n, 20) * np.sin(np.linspace(0, np.pi, len(n))), 0.35)
 

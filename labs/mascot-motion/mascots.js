@@ -143,7 +143,7 @@
         { t: "eye", x: ex + fx, y: ey, side: 1, f },
         { t: "mouth", x: fx * 1.35, y: -16.7, f },
       ];
-      const anchors = { hand: hN, mouth: f(fx * 1.35, -16.5), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
+      const anchors = { hand: hN, handF: hF, mouth: f(fx * 1.35, -16.5), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
       const geo = { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] };
       return { parts, feats, anchors, geo };
     },
@@ -343,7 +343,7 @@
           feats.push({ t: "lines", f, pts: [[fx + sd * 5.6, -18.8], [fx + sd * 9.8, -19.8]] });
           feats.push({ t: "lines", f, pts: [[fx + sd * 5.6, -17.6], [fx + sd * 9.8, -17.2]] });
         }
-        const anchors = { hand: hN, mouth: f(fx * 1.35, -16.6), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
+        const anchors = { hand: hN, handF: hF, mouth: f(fx * 1.35, -16.6), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
         return { parts, feats, anchors, geo: { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]] } };
       },
     };

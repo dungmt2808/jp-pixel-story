@@ -1,0 +1,55 @@
+{
+  "_doc": "Keyframe motions (keyframes.js). Fields: pose numbers (armL armR lean sq hop headTilt headX headY legL legR footLx footRx tail leaf turn lookX lookY blush cheek), prop numbers (rodA rodBend), eyes, mouth; ease per key (linear in out inOut back bounce step); emit = an event at that key (sfx name / particles). base = an action the keys are layered on.",
+  "weave_hat": {
+    "dur": 0.72, "loop": true, "base": "sit",
+    "keys": [
+      { "t": 0, "armR": 0.85, "armL": 1.55, "headTilt": 0.2, "lookY": 0.9, "lean": 0.06, "eyes": "dot", "mouth": "smile" },
+      { "t": 0.36, "armR": 1.55, "armL": 0.85, "headTilt": 0.26, "lean": 0.09, "ease": "inOut", "emit": "strand" },
+      { "t": 0.72, "armR": 0.85, "armL": 1.55, "headTilt": 0.2, "lean": 0.06, "ease": "inOut", "emit": "strand" }
+    ]
+  },
+  "hat_up": {
+    "dur": 1.0, "base": "sit",
+    "keys": [
+      { "t": 0, "armR": 1.1, "armL": 1.1, "sq": 0.04, "eyes": "dot", "mouth": "smile" },
+      { "t": 0.18, "armR": 0.9, "armL": 0.9, "sq": 0.1, "ease": "out" },
+      { "t": 0.55, "armR": 2.7, "armL": 2.7, "sq": -0.08, "lean": -0.08, "eyes": "happy", "mouth": "grin", "ease": "back" },
+      { "t": 1.0, "armR": 2.6, "armL": 2.6, "sq": -0.04, "lean": -0.06, "ease": "inOut" }
+    ]
+  },
+  "cast": {
+    "dur": 1.15,
+    "keys": [
+      { "t": 0, "rodA": -0.9, "rodBend": 0, "armR": 1.4, "lean": 0, "sq": 0, "eyes": "dot", "mouth": "smile" },
+      { "t": 0.42, "rodA": -2.4, "rodBend": 0.25, "armR": 2.6, "lean": -0.16, "sq": 0.07, "eyes": "squeeze", "mouth": "flat", "ease": "out" },
+      { "t": 0.6, "rodA": -0.15, "rodBend": 0.5, "armR": 1.1, "lean": 0.18, "sq": -0.06, "eyes": "wide", "mouth": "open", "ease": "in", "emit": "release" },
+      { "t": 1.15, "rodA": -0.4, "rodBend": 0.05, "armR": 1.3, "lean": 0.04, "sq": 0, "eyes": "dot", "mouth": "smile", "ease": "back" }
+    ]
+  },
+  "wait_fish": {
+    "dur": 3.2, "loop": true,
+    "keys": [
+      { "t": 0, "rodA": -0.42, "rodBend": 0.05, "armR": 1.3, "headTilt": 0, "eyes": "dot", "mouth": "smile", "sq": 0 },
+      { "t": 1.2, "rodA": -0.38, "headTilt": 0.06, "eyes": "dot", "sq": 0.02 },
+      { "t": 1.5, "rodA": -0.3, "headTilt": 0.22, "eyes": "closed", "mouth": "small", "sq": 0.05, "ease": "out" },
+      { "t": 2.6, "rodA": -0.28, "headTilt": 0.26, "eyes": "closed", "sq": 0.06 },
+      { "t": 2.8, "rodA": -0.42, "headTilt": -0.04, "eyes": "wide", "mouth": "o", "sq": -0.03, "ease": "back" },
+      { "t": 3.2, "rodA": -0.42, "headTilt": 0, "eyes": "dot", "mouth": "smile", "sq": 0 }
+    ]
+  },
+  "reel": {
+    "dur": 0.36, "loop": true,
+    "keys": [
+      { "t": 0, "rodA": -1.25, "rodBend": 0.95, "armR": 2.3, "lean": -0.22, "sq": 0.05, "eyes": "squeeze", "mouth": "open", "headX": -0.4 },
+      { "t": 0.18, "rodA": -1.05, "rodBend": 0.75, "armR": 2.0, "lean": -0.16, "sq": 0.02, "headX": 0.4, "ease": "inOut", "emit": "reel" },
+      { "t": 0.36, "rodA": -1.25, "rodBend": 0.95, "armR": 2.3, "lean": -0.22, "sq": 0.05, "headX": -0.4, "ease": "inOut" }
+    ]
+  },
+  "show_fish": {
+    "dur": 0.6, "loop": true, "base": "happy",
+    "keys": [
+      { "t": 0, "armR": 2.5, "armL": 2.5, "rodA": -0.6, "rodBend": 0 },
+      { "t": 0.6, "armR": 2.5, "armL": 2.5, "rodA": -0.6, "rodBend": 0 }
+    ]
+  }
+}
