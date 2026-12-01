@@ -37,6 +37,20 @@
     }
   }
   MM.disc = disc;
+  /** soft oval contact shadow: a darker core inside a lighter oval, shrinking while the body is in the air */
+  MM.groundShadow = function groundShadow(c, x, y, h, z = 0, col = "rgba(58,38,32,0.2)") {
+    const k = 1 - Math.min(0.55, z / 110);
+    const rx = h * 0.36 * k, ry = Math.max(1.2, h * 0.045) * k;
+    disc(c, x, y - ry * 0.4, rx, col, ry);
+    disc(c, x, y - ry * 0.4, rx * 0.66, col, ry * 0.7);
+  };
+  /** landing / running dust: little clouds rolling out to both sides */
+  MM.dustPuffs = function dustPuffs(list, x, y, n, s, colors, world) {
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
+      list.push({ k: "dust", x: x + side * (3 + k * 3) * s, y: y - 1 - k * 0.5 * s, vx: side * (16 + k * 8) * s, vy: -(4 + k * 3) * s, age: -k * 0.03, life: 0.5 + k * 0.06, world, s: s * (1 - k * 0.15), ...colors });
+    }
+  };
 
   // ---------------------------------------------------------------------------------- palettes
   const PAL = {

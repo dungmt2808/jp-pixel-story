@@ -70,7 +70,8 @@
     sfx("swish");
   }
   function show(m, x, y, s, facing, action = "idle", layer = "main") { Object.assign(m, { x, y, s, facing, hidden: false, layer }); act(m, action); }
-  function dust(x, y, n = 5) { for (let i = 0; i < n; i++) S.particles.push({ k: "dust", x: x + (i - n / 2) * 2.2, y: y - 1, vx: (i - n / 2) * 6, vy: -4 - (i % 2) * 3, age: 0, life: 0.5, world: true }); }
+  const GROUNDS = { snow: { col: "#ffffff", shade: "#c9d5e6" }, snownight: { col: "#a9b6d8", shade: "#7d8cb4" }, stage: { col: "#ffffff", shade: "#c9d5e6" }, house: { col: "#b48c64", shade: "#8a6644" }, call: { col: "#d9b088", shade: "#a8784c" } };
+  function dust(x, y, n = 5, s = 1) { MM.dustPuffs(S.particles, x, y, n, s, GROUNDS[S.shot] || GROUNDS.snow, true); }
   function sparkle(x, y, n = 6) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; S.particles.push({ k: "spark", x, y, vx: Math.cos(a) * 26, vy: Math.sin(a) * 26 - 8, age: 0, life: 0.6, world: true }); } }
   /** ぽん！ a puff of smoke hides the swap (costume on/off, or another body altogether) */
   function poof(m, change) {
@@ -329,7 +330,7 @@
       if (m.fly) { m.x += m.fly.vx * DT; m.z += m.fly.vz * DT; m.dist += m.fly.vx * DT; }
       else if (m.z > 0) {
         m.vz -= 420 * DT; m.z += m.vz * DT;
-        if (m.z <= 0) { m.z = 0; m.vz = 0; m.landed = S.t; dust(m.x, m.y, 6); sfx("pop"); if (m.action === "surprise" && !m.goal) act(m, S.shot === "house" ? "sit" : "idle"); }
+        if (m.z <= 0) { m.z = 0; m.vz = 0; m.landed = S.t; dust(m.x, m.y, 6, m.s); sfx("pop"); if (m.action === "surprise" && !m.goal) act(m, S.shot === "house" ? "sit" : "idle"); }
       }
     }
     if (S.follow) S.cam += (S.follow.x - S.camLead - S.cam) * Math.min(1, DT * 3);
@@ -346,7 +347,7 @@
     for (const p of S.particles) {
       p.age += DT;
       if (p.k === "smoke") { p.vx *= 0.9; p.vy *= 0.9; }
-      else if (p.k === "dust") { p.vx *= 0.9; p.vy *= 0.9; }
+      else if (p.k === "dust") { p.vx *= 0.94; p.vy *= 0.92; }
       else if (p.k === "spark") { p.vx *= 0.88; p.vy *= 0.88; }
       else if (p.k === "feather") { p.vx = Math.sin(p.age * 3 + p.x) * 10; p.vy = 9; }
       else if (p.k === "leafspin") { p.vy += 120 * DT; }
@@ -387,9 +388,7 @@
       if (m.landed != null && S.t - m.landed < 0.18) real.pose.sq = (real.pose.sq || 0) + 0.22 * (1 - (S.t - m.landed) / 0.18);
       if (m.z > 0 && m.vz > 0) real.pose.sq = (real.pose.sq || 0) - 0.12;
       if (!m.fly) {
-        Y.fillStyle = "rgba(58,38,32,0.22)";
-        const sw = m.def.height * m.s * 0.4 * (1 - Math.min(0.5, m.z / 120));
-        Y.fillRect(Math.round(real.x - sw), Math.round(m.y - 1), Math.round(sw * 2), Math.max(1, Math.round(m.s)));
+        MM.groundShadow(Y, real.x, m.y, m.def.height * m.s, m.z, S.shot === "snow" || S.shot === "stage" ? "rgba(70,90,140,0.22)" : undefined);
       }
       anchors.set(m, MM.drawMascot(Y, real));
     }

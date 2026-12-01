@@ -109,7 +109,8 @@
     sfx("swish");
   }
   function show(m, x, y, s, facing, action = "idle", layer = "main") { Object.assign(m, { x, y, s, facing, hidden: false, layer }); act(m, action); }
-  function dust(x, y, n = 5) { for (let i = 0; i < n; i++) S.particles.push({ k: "dust", x: x + (i - n / 2) * 2.2, y: y - 1, vx: (i - n / 2) * 6, vy: -4 - (i % 2) * 3, age: 0, life: 0.5, world: true }); }
+  const GROUNDS = { snow: { col: "#ffffff", shade: "#c9d5e6" }, snownight: { col: "#a9b6d8", shade: "#7d8cb4" }, stage: { col: "#ffffff", shade: "#c9d5e6" }, house: { col: "#b48c64", shade: "#8a6644" }, call: { col: "#d9b088", shade: "#a8784c" } };
+  function dust(x, y, n = 5, s = 1) { MM.dustPuffs(S.particles, x, y, n, s, GROUNDS[S.shot] || GROUNDS.snow, true); }
   function sparkle(x, y, n = 6) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; S.particles.push({ k: "spark", x, y, vx: Math.cos(a) * 26, vy: Math.sin(a) * 26 - 8, age: 0, life: 0.6, world: true }); } }
   /** ぽん！ a puff of smoke hides the swap (costume on/off, or another body altogether) */
   function poof(m, change) {
@@ -382,7 +383,7 @@
       if (m.fly) { m.x += m.fly.vx * DT; m.z += m.fly.vz * DT; m.dist += m.fly.vx * DT; }
       else if (m.z > 0) {
         m.vz -= 420 * DT; m.z += m.vz * DT;
-        if (m.z <= 0) { m.z = 0; m.vz = 0; m.landed = S.t; dust(m.x, m.y, 6); sfx("pop"); if (m.action === "surprise" && !m.goal) act(m, S.shot === "house" ? "sit" : "idle"); }
+        if (m.z <= 0) { m.z = 0; m.vz = 0; m.landed = S.t; dust(m.x, m.y, 6, m.s); sfx("pop"); if (m.action === "surprise" && !m.goal) act(m, S.shot === "house" ? "sit" : "idle"); }
       }
     }
     if (S.follow) S.cam += (S.follow.x - S.camLead - S.cam) * Math.min(1, DT * 3);
@@ -399,7 +400,7 @@
     for (const p of S.particles) {
       p.age += DT;
       if (p.k === "smoke") { p.vx *= 0.9; p.vy *= 0.9; }
-      else if (p.k === "dust") { p.vx *= 0.9; p.vy *= 0.9; }
+      else if (p.k === "dust") { p.vx *= 0.94; p.vy *= 0.92; }
       else if (p.k === "spark") { p.vx *= 0.88; p.vy *= 0.88; }
       else if (p.k === "feather") { p.vx = Math.sin(p.age * 3 + p.x) * 10; p.vy = 9; }
       else if (p.k === "leafspin") { p.vy += 120 * DT; }
@@ -467,7 +468,13 @@
     const a = p.age / p.life;
     if (p.age < 0) return;
     switch (p.k) {
-      case "dust": { const r = 1 + a * 3; MM.disc(c, x, y, r * (1 - a * 0.4), a < 0.5 ? "#efe2c4" : "#e3d2ad"); break; }
+      case "dust": { // a little cloud that rolls outward, rises a touch and shrinks away
+        const k = p.s || 1, r = k * (1.6 + Math.sin(Math.min(1, a * 1.6) * Math.PI * 0.5) * 2.4) * (a > 0.6 ? 1 - (a - 0.6) * 2 : 1);
+        if (r < 0.6) break;
+        MM.disc(c, x, y + 1, r, p.shade || "#d8c29a");
+        MM.disc(c, x - r * 0.2, y, r * 0.82, p.col || "#f4e8cc");
+        break;
+      }
       case "leaf": c.fillStyle = MM.palette(S.tod).kakiLeaf; c.fillRect(x, y, 2, 1); c.fillRect(x + 1, y + 1, 1, 1); break;
       case "petal": c.fillStyle = MM.palette(S.tod).petal; c.fillRect(x, y, 2, 1); if (Math.sin(p.age * 6) > 0) c.fillRect(x + 1, y + 1, 1, 1); break;
       case "spark": { c.fillStyle = a < 0.5 ? "#fff6b0" : "#ffd84a"; c.fillRect(x, y - 1, 1, 3); c.fillRect(x - 1, y, 3, 1); break; }
@@ -505,9 +512,7 @@
       if (m.landed != null && S.t - m.landed < 0.18) real.pose.sq = (real.pose.sq || 0) + 0.22 * (1 - (S.t - m.landed) / 0.18);
       if (m.z > 0 && m.vz > 0) real.pose.sq = (real.pose.sq || 0) - 0.12;
       if (!m.fly) {
-        Y.fillStyle = "rgba(58,38,32,0.22)";
-        const sw = m.def.height * m.s * 0.4 * (1 - Math.min(0.5, m.z / 120));
-        Y.fillRect(Math.round(real.x - sw), Math.round(m.y - 1), Math.round(sw * 2), Math.max(1, Math.round(m.s)));
+        MM.groundShadow(Y, real.x, m.y, m.def.height * m.s, m.z, S.shot === "snow" || S.shot === "stage" ? "rgba(70,90,140,0.22)" : undefined);
       }
       anchors.set(m, MM.drawMascot(Y, real));
     }
@@ -606,16 +611,20 @@
       const a = Math.min(1, (S.t - S.title.start) / 0.4);
       D.save();
       D.globalAlpha = a;
-      const w = rubyWidth(D, S.title.ja, 64);
+      // layout from the type sizes: ruby line on top, the title, the subtitle, all inside the box
+      const size = 56, top = 44, pad = 22;
+      const w = rubyWidth(D, S.title.ja, size);
       D.font = `18px ${VI}`;
-      const bw = Math.max(w, D.measureText(S.title.sub).width) + 72;
-      D.fillStyle = "rgba(20,24,40,0.62)"; D.fillRect(SW / 2 - bw / 2, 54, bw, 134);
-      D.strokeStyle = "#f3e3b0"; D.lineWidth = 3; D.strokeRect(SW / 2 - bw / 2 + 1.5, 55.5, bw - 3, 131);
-      drawRuby(D, S.title.ja, SW / 2 - w / 2 + 4, 140 + 4, 64, "#3a2620");
-      drawRuby(D, S.title.ja, SW / 2 - w / 2, 140, 64, "#fff3c4");
+      const bw = Math.max(w, D.measureText(S.title.sub).width) + 2 * pad + 24;
+      const base = top + pad + size * 0.5 + size * 0.92;
+      const bh = base - top + 50;
+      D.fillStyle = "rgba(20,24,40,0.72)"; D.fillRect(SW / 2 - bw / 2, top, bw, bh);
+      D.strokeStyle = "#f3e3b0"; D.lineWidth = 3; D.strokeRect(SW / 2 - bw / 2 + 1.5, top + 1.5, bw - 3, bh - 3);
+      drawRuby(D, S.title.ja, SW / 2 - w / 2 + 4, base + 4, size, "#3a2620");
+      drawRuby(D, S.title.ja, SW / 2 - w / 2, base, size, "#fff3c4");
       D.font = `18px ${VI}`; D.fillStyle = "#e8eefc";
       const sw = D.measureText(S.title.sub).width;
-      D.fillText(S.title.sub, SW / 2 - sw / 2, 172);
+      D.fillText(S.title.sub, SW / 2 - sw / 2, base + 34);
       D.restore();
     }
     // prompt banner (top)
