@@ -72,7 +72,7 @@
 
   // part builders --------------------------------------------------------------------------------
   const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, clipTop: o.clipTop, hl: o.hl });
-  const K = (z, x1, y1, x2, y2, r, fill, shade, o = {}) => ({ type: "c", z, g: { x1, y1, x2, y2, r }, fill, shade, ol: o.ol !== false, sd: o.sd });
+  const K = (z, x1, y1, x2, y2, r, fill, shade, o = {}) => ({ type: "c", z, g: { x1, y1, x2, y2, r }, fill, shade, ol: o.ol !== false, sd: o.sd, tag: o.tag });
   const P = (z, pts, fill, shade, o = {}) => ({ type: "p", z, g: pts, fill, shade, ol: o.ol !== false, sd: o.sd });
 
   // a head-local transform: rotate around the neck, then offset
@@ -124,7 +124,7 @@
       parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.1, C.tan, C.tanD));
       parts.push(K(0.5, tm[0], tm[1], tt[0], tt[1], 4.2, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
-      const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2, 1);
+      const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
       parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
       // feet
@@ -148,7 +148,7 @@
       const [lx, ly] = f(1.2, -33.5);
       parts.push(E(6.5, lx + Math.cos(la - 1.2) * 3.6, ly + Math.sin(la - 1.2) * 3.6, 4.1, 2.2, C.leaf, C.leafD, { rot: la + f.rot }));
       // near arm on top
-      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.3, C.tan, C.tanD));
+      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.3, C.tan, C.tanD, { tag: "armN" }));
       const feats = [
         { t: "blush", x: -7.6 + fx * 0.6, y: -18.3, rx: 2.1, ry: 1.15, f },
         { t: "blush", x: 7.6 + fx * 0.9, y: -18.3, rx: 2.1, ry: 1.15, f },
@@ -253,7 +253,7 @@
       parts.push(K(4.4, -9.6, -6.4, 9.6, -6.4, 1.5, W.obi, W.obi));
       const sl = (sh, h, k) => [sh[0], sh[1], sh[0] + (h[0] - sh[0]) * k, sh[1] + (h[1] - sh[1]) * k];
       parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD));
-      parts.push(K(10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD));
+      parts.push(K(10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: "armN" }));
       const [bx, by] = f(fx * 1.2, -15.2);
       parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
       parts.push(P(8.65, [f(fx * 1.2 - 3, -14), f(fx * 1.2 + 0.4, -9.6), f(fx * 1.2 + 3, -14)], W.white, W.whiteD));
@@ -318,7 +318,7 @@
           parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.2, c.fur, c.furD));
           parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
         }
-        const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2, 1);
+        const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
         const { shF, hF, fz } = farArm(p);
         parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
         parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
@@ -337,7 +337,7 @@
         if (spec.stripes) for (const [x0, y0, x1, y1] of [[-3, -33, -2, -29], [0, -33.5, 0, -29], [3, -33, 2, -29]]) parts.push(K(6.2, ...f(x0, y0), ...f(x1, y1), 0.75, c.dark, c.dark, { ol: false }));
         parts.push(eH(f, 8, fx * 1.2, -18.4, 4.6, 3.2, c.belly, c.bellyD, { ol: false, sd: 1.1 }));
         parts.push(eH(f, 9, fx * 1.35, -20.3, 1.3, 0.9, c.nose || OUT, c.nose || OUT, { ol: false }));
-        parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.2, c.fur, c.furD));
+        parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.2, c.fur, c.furD, { tag: "armN" }));
         if (spec.bowtie) {
           const [bx, by] = f(fx * 0.8, -13.6);
           parts.push(P(9.5, [[bx, by], [bx - 4, by - 2.2], [bx - 4, by + 2.2]], spec.bowtie, "#a8323e"));
@@ -486,6 +486,9 @@
       parts.push(...extra.parts);
       feats.push(...extra.feats);
     }
+    // split rendering (a hug: the body first, the partner, then the near arm over the partner)
+    if (m.only === "armN") { const keep = parts.filter((q) => q.tag === "armN"); parts.length = 0; parts.push(...keep); feats.length = 0; }
+    else if (m.skip === "armN") { const keep = parts.filter((q) => q.tag !== "armN"); parts.length = 0; parts.push(...keep); }
     parts.sort((a, b) => a.z - b.z);
     const s = m.s, fc = m.facing || 1;
     const sq = pose.sq || 0;
@@ -932,6 +935,17 @@
     if (m.eyesOverride) pose.eyes = m.eyesOverride;
     m.pose = pose;
     return pose;
+  };
+  /** "hand on target": bend the near arm (angle + length) towards a frame point, weighted by pose.reachR */
+  MM.applyReach = function applyReach(m, target) {
+    const w = Math.max(0, Math.min(1, m.pose.reachR || 0));
+    if (!w || !target) return;
+    const s = m.s, fc = m.facing || 1;
+    const lx = ((target[0] - m.x) / s) * fc, ly = (target[1] - (m.y - (m.pose.hop || 0) * s)) / s;
+    const vx = lx - 6.5, vy = ly + 13;
+    const a = Math.atan2(vx, vy) - 0.35, len = Math.min(m.reachMax || 1.9, Math.max(1, Math.hypot(vx, vy) / 5.2));
+    m.pose.armR = (m.pose.armR || 0) * (1 - w) + a * w;
+    m.pose.armRLen = (m.pose.armRLen || 1) * (1 - w) + len * w;
   };
   MM.setAction = function setAction(m, action, time) {
     if (m.action === action) return;

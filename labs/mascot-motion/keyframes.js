@@ -22,7 +22,7 @@
   };
   MM.EASE = EASE;
   // ranges an AI-written motion must stay inside (checked before it plays)
-  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
+  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armRLen: [0.6, 2.8], reachR: [0, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
     legL: [-2, 5], legR: [-2, 5], footLx: [-5, 5], footRx: [-5, 5], tail: [-2, 2], leaf: [-1.5, 1.5], turn: [0, 1], lookX: [-1, 1], lookY: [-1, 1], blush: [0, 2], cheek: [0, 1.5],
     rodA: [-3.2, 1.2], rodBend: [0, 1.2] };
   const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star"];
@@ -77,7 +77,22 @@
     for (const k of filled) for (const f of Object.keys(acc)) if (!(f in k)) { const first = m.keys.find((q) => f in q); k[f] = first[f]; }
     m._filled = filled;
     MM.MOTIONS[name] = m;
-    MM.ACT[name] = (t, mascot) => ({ ...(m.base ? MM.ACT[m.base](t, mascot) : {}), ...MM.playKeys(m, t) });
+    MM.ACT[name] = (t, mascot) => {
+      const k = MM.playKeys(m, t);
+      const out = { ...(m.base ? MM.ACT[m.base](t, mascot) : {}), ...k };
+      if (k.gait > 0) { // footsteps follow the distance actually travelled (the scene moves x)
+        const w = MM.ACT.walk(t, mascot);
+        for (const f of ["legL", "legR", "footLx", "footRx", "hop", "tail", "leaf"]) if (w[f] != null) out[f] = (k[f] ?? 0) * (1 - k.gait) + w[f] * k.gait;
+      }
+      return out;
+    };
+  };
+  /** a two-person motion: one file, a track per role, played in sync ("hug_duet.A", "hug_duet.B") */
+  MM.defineDuet = function defineDuet(name, d) {
+    for (const role in d.tracks) MM.defineMotion(`${name}.${role}`, { dur: d.dur, base: d.base, keys: d.tracks[role] });
+  };
+  MM.loadMotions = function loadMotions(js) {
+    for (const k in js) { if (k.startsWith("_")) continue; if (js[k].tracks) MM.defineDuet(k, js[k]); else MM.defineMotion(k, js[k]); }
   };
   /** events (sfx, particles) of the keys crossed between t0 and t1 */
   MM.motionEvents = function motionEvents(name, t0, t1) {

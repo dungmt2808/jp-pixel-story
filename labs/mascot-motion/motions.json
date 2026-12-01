@@ -239,5 +239,254 @@
     "rodBend": 0
    }
   ]
+ },
+ "hug_duet": {
+  "_source": "Veo clip hug_animation.mp4: separation measured by colour tracking (start 1.10 x Tanu height, hug 0.50; Tanu travels 0.22, Piyo 0.37), poses read from frames every 0.25 s; x = units toward the partner",
+  "dur": 8.8,
+  "tracks": {
+   "A": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.15,
+     "armL": 0.05,
+     "reachR": 0,
+     "armRLen": 1,
+     "eyes": "dot",
+     "mouth": "smile",
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0,
+     "turn": 0.8
+    },
+    {
+     "t": 1.0,
+     "eyes": "happy",
+     "mouth": "w"
+    },
+    {
+     "t": 1.25,
+     "x": 0,
+     "gait": 1
+    },
+    {
+     "t": 2.5,
+     "x": 5.0,
+     "gait": 1,
+     "armR": 0.9,
+     "ease": "linear"
+    },
+    {
+     "t": 3.2,
+     "x": 7.4,
+     "gait": 0.3,
+     "armR": 1.3,
+     "reachR": 0.4,
+     "ease": "out"
+    },
+    {
+     "t": 3.5,
+     "x": 7.4,
+     "gait": 0,
+     "reachR": 1,
+     "sq": -0.06,
+     "headTilt": 0.14,
+     "lean": 0.03,
+     "eyes": "happy",
+     "mouth": "w",
+     "ease": "back",
+     "emit": "hug"
+    },
+    {
+     "t": 4.2,
+     "lean": 0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 4.9,
+     "lean": -0.02,
+     "headTilt": 0.1
+    },
+    {
+     "t": 5.6,
+     "lean": 0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 6.0,
+     "lean": 0.02,
+     "headTilt": 0.12,
+     "reachR": 1,
+     "sq": -0.05
+    },
+    {
+     "t": 6.3,
+     "reachR": 0,
+     "x": 6.0,
+     "gait": 1,
+     "armR": 0.6,
+     "sq": 0,
+     "headTilt": 0,
+     "lean": 0
+    },
+    {
+     "t": 6.8,
+     "x": 0,
+     "gait": 0.3
+    },
+    {
+     "t": 7.0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.2,
+     "eyes": "dot",
+     "mouth": "smile"
+    },
+    {
+     "t": 7.4,
+     "armR": 2.4,
+     "mouth": "open",
+     "eyes": "happy",
+     "ease": "back"
+    },
+    {
+     "t": 7.7,
+     "armR": 2.9
+    },
+    {
+     "t": 8.0,
+     "armR": 2.3
+    },
+    {
+     "t": 8.3,
+     "armR": 2.9
+    },
+    {
+     "t": 8.8,
+     "armR": 2.5,
+     "mouth": "smile"
+    }
+   ],
+   "B": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0,
+     "armL": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0,
+     "turn": 0.8
+    },
+    {
+     "t": 1.0,
+     "eyes": "happy"
+    },
+    {
+     "t": 1.25,
+     "gait": 1,
+     "armR": 0.4,
+     "armL": 0.4
+    },
+    {
+     "t": 2.6,
+     "x": 9.5,
+     "gait": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 3.2,
+     "x": 12.6,
+     "gait": 0.3,
+     "armR": 1.0,
+     "ease": "out"
+    },
+    {
+     "t": 3.5,
+     "x": 12.6,
+     "gait": 0,
+     "armR": 1.3,
+     "armL": 0.6,
+     "sq": -0.04,
+     "headTilt": 0.14,
+     "lean": -0.03,
+     "eyes": "happy",
+     "mouth": "w",
+     "ease": "back"
+    },
+    {
+     "t": 4.2,
+     "lean": -0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 4.9,
+     "lean": 0.02,
+     "headTilt": 0.1
+    },
+    {
+     "t": 5.6,
+     "lean": -0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 6.0,
+     "lean": -0.02,
+     "headTilt": 0.12
+    },
+    {
+     "t": 6.3,
+     "x": 10,
+     "gait": 1,
+     "armR": 0.4,
+     "armL": 0.4,
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0
+    },
+    {
+     "t": 6.8,
+     "x": 0,
+     "gait": 0.3
+    },
+    {
+     "t": 7.0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0,
+     "armL": 0,
+     "eyes": "dot",
+     "mouth": "smile"
+    },
+    {
+     "t": 7.5,
+     "armR": 1.6,
+     "mouth": "open",
+     "eyes": "happy",
+     "ease": "back"
+    },
+    {
+     "t": 7.8,
+     "armR": 2.2
+    },
+    {
+     "t": 8.1,
+     "armR": 1.4
+    },
+    {
+     "t": 8.4,
+     "armR": 2.2
+    },
+    {
+     "t": 8.8,
+     "armR": 1.6,
+     "mouth": "smile"
+    }
+   ]
+  }
  }
 }
