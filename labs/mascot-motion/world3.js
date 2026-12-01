@@ -126,21 +126,26 @@
   // ---------------------------------------------------------------------------------- the engawa set
   MM.drawEngawa = function drawEngawa(c, t, st) {
     const [mx, my] = ENGAWA.moon, mr = ENGAWA.moonR;
-    const clear = st.moonClear ?? 0;
+    const clear = st.moonClear ?? 0, oc = st.overcast || 0;
     // sky + stars
     const bands = [0, 26, 50, 74, 96, 128];
-    for (let i = 0; i < 5; i++) R(c, 0, bands[i], W, bands[i + 1] - bands[i], SKY[i]);
-    for (let i = 0; i < 54; i++) {
+    for (let i = 0; i < 5; i++) R(c, 0, bands[i], W, bands[i + 1] - bands[i], oc ? mix(SKY[i], "#262c3e", oc * 0.7) : SKY[i]);
+    if (oc >= 0.5) { // a rainy night (またね): a low ceiling of dark clouds, no moon, no stars
+      for (let i = 0; i < 16; i++) nightCloud(c, ((i * 37 + t * 3) % 380) - 30, 14 + (i % 3) * 22 + hash(i) * 8, 12 + hash(i * 3) * 6, 0.08);
+    }
+    for (let i = 0; i < 54 && oc < 0.5; i++) {
       const sx = 70 + hash(i * 1.3) * 250, sy = 10 + hash(i * 2.9) * 86;
       if (Math.hypot(sx - mx, sy - my) < mr + 10) continue;
       if (Math.sin(t * (1.4 + hash(i) * 2) + i) > -0.2) R(c, sx, sy, 1, 1, i % 6 ? "#dfe6ff" : "#ffe9a8");
     }
     // the moon, its halo (brighter once the clouds go), then the clouds over it
-    glow(c, mx, my, mr * 3.4, "255,240,190", 0.12 + 0.22 * clear);
-    glow(c, mx, my, mr * 1.8, "255,248,215", 0.1 + 0.25 * clear);
-    fullMoon(c, mx, my, mr, t, 0.35);
-    const clouds = st.clouds || [];
-    MM.TSUKI_CLOUDS.forEach(([x, y, r], i) => {
+    if (oc < 0.5) {
+      glow(c, mx, my, mr * 3.4, "255,240,190", 0.12 + 0.22 * clear);
+      glow(c, mx, my, mr * 1.8, "255,248,215", 0.1 + 0.25 * clear);
+      fullMoon(c, mx, my, mr, t, 0.35);
+    }
+    const clouds = oc < 0.5 ? st.clouds || [] : [];
+    if (oc < 0.5) MM.TSUKI_CLOUDS.forEach(([x, y, r], i) => {
       const s = clouds[i] || { off: 0, a: 1 };
       if (s.a <= 0.01) return;
       c.save(); c.globalAlpha = s.a;
@@ -188,6 +193,47 @@
     const moonFloor = c.createLinearGradient(0, 0, W, 0);
     moonFloor.addColorStop(0, "rgba(190,205,255,0)"); moonFloor.addColorStop(1, `rgba(190,205,255,${0.08 + 0.1 * clear})`);
     c.fillStyle = moonFloor; c.fillRect(0, f + 1, W, H - f);
+  };
+
+  // ---------------------------------------------------------------------------------- またね props
+  /** a letter on the floor, written vertically (縦書き) from the right: p = 0..1 how much is written,
+   *  blot = where a tear fell on it (the ink runs), folded = folded up, ready to give */
+  MM.drawLetter = function drawLetter(c, x, y, st) {
+    if (st.folded) { MM.drawLetterHeld(c, x, y - 3); return; }
+    const x0 = Math.round(x - 14), y0 = Math.round(y - 12);
+    R(c, x0 - 1, y0 - 1, 30, 14, OUT);
+    R(c, x0, y0, 28, 12, "#f7f2e4");
+    R(c, x0, y0 + 11, 28, 1, "#e2d9c2");
+    const cols = 7, done = st.p * cols;
+    for (let k = 0; k < cols; k++) {
+      const len = Math.max(0, Math.min(1, done - k)) * (k === 0 ? 6 : 9 - (k % 3));
+      if (len < 0.5) break;
+      const cx = x0 + 25 - k * 3.5;
+      for (let j = 0; j < len; j++) if (MM.hash(k * 13 + j) > 0.18) R(c, cx, y0 + 2 + j, 1, 1, "#2a2420");
+    }
+    if (st.blot) {
+      const [bx, by] = st.blot;
+      disc(c, x0 + bx, y0 + by, 2.6, "#8fa6c8"); disc(c, x0 + bx, y0 + by, 1.6, "#5d6f96");
+      R(c, x0 + bx - 1, y0 + by + 2, 1, 2, "#8fa6c8");
+    }
+  };
+  /** the folded letter (in a hand, or on the floor) */
+  MM.drawLetterHeld = function drawLetterHeld(c, x, y) {
+    const x0 = Math.round(x - 6), y0 = Math.round(y - 4);
+    R(c, x0 - 1, y0 - 1, 14, 10, OUT);
+    R(c, x0, y0, 12, 8, "#f7f2e4");
+    R(c, x0, y0, 12, 1, "#ffffff");
+    for (let k = 0; k < 6; k++) R(c, x0 + k, y0 + 1 + Math.floor(k / 2), 1, 1, "#d8cdb0"), R(c, x0 + 11 - k, y0 + 1 + Math.floor(k / 2), 1, 1, "#d8cdb0");
+    R(c, x0 + 5, y0 + 4, 2, 2, "#d8473c");
+  };
+  /** Piyo's travel bundle (furoshiki), green with a white karakusa pattern and the knot on top */
+  MM.drawBundle = function drawBundle(c, x, y, s = 1) {
+    disc(c, x, y, 7 * s + 1, OUT, 6 * s + 1);
+    disc(c, x, y, 7 * s, "#3f8a5a", 6 * s);
+    disc(c, x - 2 * s, y - 2 * s, 3.5 * s, "#57a872", 2.6 * s);
+    for (let i = 0; i < 7; i++) { const a = i * 0.9; R(c, x + Math.cos(a) * 4 * s, y + Math.sin(a) * 3 * s, s > 1.4 ? 2 : 1, 1, "#e8f2e0"); }
+    disc(c, x - 2 * s, y - 6 * s, 2.2 * s, "#3f8a5a"); disc(c, x + 2 * s, y - 6 * s, 2.2 * s, "#3f8a5a");
+    R(c, x - 1, y - 6 * s - 1, 2, 2, "#2e6a44");
   };
 
   // ---------------------------------------------------------------------------------- moon close-up
