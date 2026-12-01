@@ -21,7 +21,7 @@
   };
 //@@SOUND@@
   Object.assign(SFXVOL, { splash: 0.5, plop: 0.4, step: 0.25, loom: 0.25, pon: 0.35 });
-  fetch("motions.json").then((r) => r.json()).then((js) => { MM.loadMotions(js); S.motionsOK = true; });
+  MM.loadData().then(() => { S.motionsOK = true; });
   const mk = (key, o = {}) => Object.assign(MM.makeMascot(key, 0, 0, o), { z: 0, vz: 0, goal: null, emote: null, hidden: true, layer: "main" });
   const cast = { tanu: mk("tanu", { seed: 0.2 }), piyo: mk("piyo", { seed: 1.1 }), daifuku: mk("daifuku", { seed: 2.3 }) };
   const WHO = { tanu: "タヌ", ojii: "おじいさん（タヌ）", daifuku: "ダイフク", piyo: "ピヨ", narr: "ナレーター" };

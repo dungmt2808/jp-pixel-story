@@ -27,7 +27,19 @@
     rodA: [-3.2, 1.2], rodBend: [0, 1.2] };
   const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star"];
   const MOUTHS = ["smile", "w", "open", "a", "e", "i", "o", "u", "flat", "wavy", "frown", "grin", "chomp", "chew", "small"];
-  MM.checkMotion = function checkMotion(name, m) {
+  MM.RANGE = RANGE; MM.EYES = EYES; MM.MOUTHS = MOUTHS;
+  // what each field does (the studio's tooltips and the AI prompt read this)
+  MM.FIELD_DOC = {
+    armR: "near/right arm angle, rad (0 down, 1.57 forward, 3 straight up)", armL: "far/left arm angle, rad (same as armR)",
+    armFront: "1 = far arm comes in front too (two-handed work)", armMain: "1 = far arm is the main one (set by \"main\")",
+    armRLen: "right arm length x", armLLen: "left arm length x", reachR: "weight of the right hand on the contact point (duets)",
+    reachL: "weight of the left hand on the contact point (duets)", armRX: "right shoulder shift x (px)", armRY: "right shoulder shift y (px)",
+    armRBend: "right elbow bend", x: "duets: units walked toward the partner", gait: "duets: 1 = feet walk",
+    lean: "body lean, rad (+ forward)", sq: "squash (+) / stretch (-)", hop: "jump height, px", headTilt: "head tilt, rad",
+    headX: "head shift x", headY: "head shift y", legL: "left foot lift", legR: "right foot lift", footLx: "left foot x", footRx: "right foot x",
+    tail: "tail swing", leaf: "leaf / tuft swing", turn: "0 = faces the viewer, 1 = faces its direction", lookX: "pupils x", lookY: "pupils y (-1 up)",
+    blush: "cheek blush", cheek: "puffed cheeks", rodA: "fishing rod angle (prop)", rodBend: "rod bend (prop)",
+  };  MM.checkMotion = function checkMotion(name, m) {
     const errs = [];
     if (!(m.dur > 0 && m.dur <= 20)) errs.push(`${name}: dur ${m.dur} not in (0, 20]`);
     if (!Array.isArray(m.keys) || m.keys.length < 2) errs.push(`${name}: needs at least 2 keys`);
@@ -91,11 +103,71 @@
     };
   };
   /** a two-person motion: one file, a track per role, played in sync ("hug_duet.A", "hug_duet.B") */
+  MM.DUETS = {};
+  MM.checkDuet = function checkDuet(name, d) {
+    const errs = [];
+    if (!d.tracks || !d.tracks.A || !d.tracks.B) errs.push(`${name}: a duet needs tracks A and B`);
+    if (d.sep != null && !(d.sep >= 5 && d.sep <= 120)) errs.push(`${name}: sep ${d.sep} not in [5, 120] (start distance, body units)`);
+    for (const role in d.tracks || {}) errs.push(...MM.checkMotion(`${name}.${role}`, { dur: d.dur, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] }));
+    for (const [role, c] of Object.entries(d.contact || {})) {
+      if (role !== "A" && role !== "B") { errs.push(`${name}: contact role ${role} (A or B)`); continue; }
+      for (const [hand, v] of Object.entries(c)) {
+        if (hand !== "R" && hand !== "L") errs.push(`${name}: contact.${role}.${hand} (R or L)`);
+        else if (!Array.isArray(v) || v.length < 2 || v.length > 3 || v.some((n) => !(Math.abs(n) <= 40))) errs.push(`${name}: contact.${role}.${hand} = [x, y, maxLen?] within ±40`);
+      }
+    }
+    return errs;
+  };
   MM.defineDuet = function defineDuet(name, d) {
+    const errs = MM.checkDuet(name, d);
+    if (errs.length) { console.error(errs.join("\n")); throw new Error(errs[0]); }
+    MM.DUETS[name] = d;
     for (const role in d.tracks) MM.defineMotion(`${name}.${role}`, { dur: d.dur, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] });
   };
   MM.loadMotions = function loadMotions(js) {
     for (const k in js) { if (k.startsWith("_")) continue; if (js[k].tracks) MM.defineDuet(k, js[k]); else MM.defineMotion(k, js[k]); }
+  };
+  /** motions.json + characters.json (the studio's saved cast: palette, guests); a missing characters.json is fine */
+  MM.loadData = async function loadData() {
+    const js = await fetch("motions.json").then((r) => r.json());
+    try { const r = await fetch("characters.json"); if (r.ok && MM.loadCharacters) MM.loadCharacters(await r.json()); } catch (e) { /* optional */ }
+    MM.loadMotions(js);
+    return js;
+  };
+  /** duet: x (units toward the partner) moves the pair; m.baseX and m.dir (+1 / -1: where the partner is) come from the scene */
+  MM.duetPlace = function duetPlace(m) {
+    const nx = m.baseX + m.dir * (m.pose.x || 0) * m.s;
+    m.dist += Math.abs(nx - m.x) / m.s; m.x = nx;
+  };
+  /**
+   * Duet contact as data: "contact": {"A": {"R": [x, y, maxLen]}} = A's right hand rests on the partner at (x, y),
+   * in the PARTNER's units (x along the way the partner faces, y up from its feet), weighted by A's reachR / reachL.
+   * A bird's far wing (def.wingReach) bends round the partner instead of reaching.
+   */
+  MM.duetContact = function duetContact(name, A, B) {
+    const d = MM.DUETS[name];
+    if (!d || !d.contact) return;
+    for (const [role, m, o] of [["A", A, B], ["B", B, A]]) {
+      const c = d.contact[role];
+      if (!c) continue;
+      for (const hand of ["R", "L"]) {
+        if (!c[hand]) continue;
+        const [lx, ly, maxLen] = c[hand];
+        const T = [o.x + lx * o.s * (o.facing || 1), o.y + ly * o.s];
+        if (hand === "L" && m.def.wingReach) {
+          const w = Math.max(0, Math.min(1, m.pose.reachL || 0)), aL = m.pose.armL || 0;
+          if (w > 0.02) {
+            const def = [-9.4 - aL * 0.8, -7.6 - aL * 2.4], tx = ((T[0] - m.x) / m.s) * (m.facing || 1), ty = (T[1] - m.y) / m.s;
+            m.pose.wingLX = def[0] + (tx - def[0]) * w; m.pose.wingLY = def[1] + (ty - def[1]) * w;
+          } else { delete m.pose.wingLX; delete m.pose.wingLY; }
+        } else MM.applyReach(m, T, hand, maxLen);
+      }
+    }
+  };
+  /** draw a duet in contact order: B's main arm behind A, A's body, B's body, A's main arm over B */
+  MM.drawDuet = function drawDuet(A, B, draw) {
+    if ((A.pose.reachR || 0) > 0.3) { draw(B, { only: "armN" }); draw(A, { skip: "armN" }); draw(B, { skip: "armN" }); draw(A, { only: "armN" }); }
+    else { draw(A); draw(B); }
   };
   /** events (sfx, particles) of the keys crossed between t0 and t1 */
   MM.motionEvents = function motionEvents(name, t0, t1) {

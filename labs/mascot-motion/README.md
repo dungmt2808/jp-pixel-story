@@ -97,3 +97,53 @@ Như clip Veo: **tay chính vẽ trước thân, tay phụ vẽ sau thân**. M�
 `mascots.js` đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
 phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ ngược lại (`"main": {"A": "R", "B": "L"}`).
 `MM.checkMotion` báo lỗi nếu `main` không phải `R`/`L`.
+
+## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)
+
+```bash
+python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/studio.html
+```
+
+Server chỉ nghe ở máy mình (127.0.0.1): phục vụ thư mục này, **lưu** `motions.json` / `characters.json` /
+`scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, và chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
+Mở bằng server tĩnh bất kỳ thì vẫn chỉnh được; nút Lưu sẽ tải file về, AI thì dùng “Sao chép prompt”.
+
+**Chuyển động** (`motions.json`)
+- Dòng thời gian: hàng ◆ là các key (kéo để đổi thời điểm, nhấp đúp để thêm, Shift = không bám lưới 0,01 s),
+  mỗi thông số một hàng có đường cong giá trị; kéo thước để tua; Space phát/dừng, ←/→ từng khung, K thêm key.
+- Bảng key: thời điểm, kiểu chuyển (có hình đường cong), sự kiện (`emit`), mắt, miệng, thanh trượt cho từng
+  thông số trong giới hạn của `MM.RANGE` (rê chuột lên tên để xem nghĩa).
+- **Kéo bàn tay trên sân khấu** để đặt góc tay cho key ở đầu phát (Shift: cả độ dài tay). Khung xương: tay chính
+  màu cam ★, tay phụ xám nét đứt, nhãn P/T = phải/trái màn hình.
+- Bóng key (key trước xanh, key sau đỏ), lưới 320×200, 7 nền (trơn, làng, tuyết, trong nhà, sân khấu, ao, cận cảnh),
+  đổi nhân vật, trang phục, hướng, cỡ.
+- Động tác đôi: hai track A/B, tay chính từng vai, khoảng cách đầu (`sep`), **điểm chạm** (`contact`).
+- Động tác viết bằng code (`idle`, `bow`, `wave`…) → **“→ Keyframe”**: lấy mẫu thành key để chỉnh tiếp.
+- Kiểm tra trực tiếp (`MM.checkMotion` / `MM.checkDuet`) + cảnh báo: key đầu/cuối, vòng lặp bị giật.
+- **AI tạo động tác**: mô tả bằng tiếng Việt / Nhật → 1–3 bản chạy song song để chọn; bản sai giới hạn được gửi lại
+  cho AI sửa một lần kèm lỗi của bộ kiểm tra. “Sửa động tác đang chọn”: “nảy hơn”, “cúi chậm lại”…
+- **Xuất**: sprite sheet một hàng + `meta.json` đúng định dạng `SpriteAnimator` của engine chính (pivot ở chân,
+  `clips` theo tên động tác, `facing: "right"`), kèm `preview.gif`. Nền trong suốt.
+- Hoàn tác / làm lại (Ctrl+Z / Ctrl+Shift+Z), Ctrl+S lưu.
+
+**Nhân vật** (`characters.json`): 8 động tác chạy cùng lúc trên nhân vật đang chọn. Dàn chính: đổi bảng màu.
+Khách: tai (`round`, `pointy`, `long` thỏ, `eyes` ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, màu; nhân bản từ
+ネコ座長 / つる; **AI tạo khách** từ một câu (kiểm tra bằng `MM.checkCharacter`). Mọi trang demo đọc file này qua `MM.loadData()`.
+
+**Cảnh** (`scenes.json`): chọn bối cảnh và núm của nó (giờ trong ngày, máy quay, đêm, mở fusuma, mở rèm), kéo
+diễn viên trên lưới 320×200 (toạ độ hiện ở thanh dưới), gán động tác / trang phục / hướng, xuất ảnh PNG.
+
+### Tham khảo các công cụ tương tự
+
+| Công cụ | Lấy ý gì |
+| :-- | :-- |
+| [Theatre.js](https://github.com/theatre-js/theatre) (`@theatre/studio` + `@theatre/core`) | tách *studio* (chỉnh, chỉ dùng lúc làm) khỏi *core* (phát dữ liệu): ở đây `studio.html` sửa JSON, các trang demo chỉ đọc |
+| [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | xem trước trực tiếp cạnh dữ liệu/mã, dòng thời gian để tua |
+| [Apple Keyframer](https://arxiv.org/abs/2402.06071) | LLM viết dữ liệu hoạt hình, **nhiều bản song song** để chọn, rồi chỉnh tay từng giá trị |
+| [AnimatedDrawings](https://github.com/facebookresearch/AnimatedDrawings) (Meta) | tách cấu hình *nhân vật* / *chuyển động* / *ánh xạ*: một động tác chạy cho mọi nhân vật |
+| [Universal LPC Spritesheet Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) | ghép nhân vật từ lựa chọn rồi xuất sprite sheet + JSON |
+| [Stretchy Studio](https://github.com/MangoLion/stretchystudio) | trình rig 2D chạy trên trình duyệt, xuất JSON cho engine khác |
+
+Khác biệt chính: các công cụ trên chỉnh **ảnh đã vẽ** (lưới, xương gắn ảnh); ở đây nhân vật được vẽ lại từ hình khối
+mỗi khung, nên một động tác (kể cả do AI viết) chạy ngay trên mọi nhân vật, phóng to vẫn nét, và bộ kiểm tra
+biết rõ giới hạn của từng khớp.

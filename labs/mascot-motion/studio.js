@@ -1,0 +1,1279 @@
+/*
+ * タヌ Studio — the editor for the mascot data (keyframes.js / mascots.js stay the players), in the spirit of
+ * Theatre.js (studio edits data, core plays it) and Apple's Keyframer (an LLM writes the animation data,
+ * several variants side by side, then you refine by hand):
+ *   Chuyển động  motions.json: timeline of keys, eases, events, main arm, duets with contact points,
+ *                drag a hand on the stage to pose it, onion skin, skeleton, code actions -> keyframes,
+ *                AI motions from a sentence (checked by MM.checkMotion, repaired once), sprite sheet + meta.json + GIF
+ *   Nhân vật     characters.json: cast palette, guests from a spec (MM.makeBiped / makeBird), AI guests
+ *   Cảnh         scenes.json: a set + its knobs, actors placed by dragging on a 320x200 grid
+ * Data is saved through studio_server.py (or downloaded when the page is served statically).
+ */
+(function () {
+  "use strict";
+  const MM = window.MM;
+  const LW = 320, LH = 200, SC = 3;
+  const $ = (s) => document.querySelector(s);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function h(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "class") e.className = v;
+      else if (k === "style") e.style.cssText = v;
+      else if (k in e && k !== "list") e[k] = v;
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : String(kid));
+    return e;
+  }
+  const opt = (value, label, sel) => h("option", { value, selected: sel }, label ?? value);
+
+  // ---------------------------------------------------------------------------------- canvases
+  const stage = $("#stage"), D = stage.getContext("2d");
+  const lo = document.createElement("canvas"); lo.width = LW; lo.height = LH;
+  const L = lo.getContext("2d", { willReadFrequently: true });
+  const ghost = document.createElement("canvas"); ghost.width = LW; ghost.height = LH;
+  const G = ghost.getContext("2d");
+  const tl = $("#timeline"), T = tl.getContext("2d");
+
+  // ---------------------------------------------------------------------------------- state
+  const CAST = ["tanu", "piyo", "daifuku"];
+  const ST = {
+    tab: "motion", data: null, chars: null, scenes: null, server: false,
+    sel: null, role: "A", key: 0, t: 0, playing: true, speed: 1, version: 0,
+    charA: "tanu", charB: "piyo", costume: "", facing: 1, scale: 3, backdrop: "plain", onion: false, skel: true, grid: false,
+    errors: {}, undo: [], redo: [], dirty: new Set(), flashes: [], anchors: [], aiCards: [], charCards: [],
+    charSel: "tanu", charCostume: "", charFacing: 1, charT: 0,
+    sceneSel: null, actorSel: 0, sceneT: 0, scenePlaying: true, sceneGrid: true, drag: null,
+  };
+  window.__studio = ST;
+
+  const BACKDROPS = {
+    plain: { label: "Trơn", feet: 182, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
+    village: { label: "Làng", feet: MM.FEET, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
+      knobs: { tod: [0, 2, 0.01, "giờ (ngày → hoàng hôn → đêm)"], cam: [0, 900, 1, "máy quay x"] } },
+    snow: { label: "Đồng tuyết", feet: MM.SNOW_GROUND, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
+      knobs: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] } },
+    house: { label: "Trong nhà", feet: 190, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
+      knobs: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] } },
+    stage: { label: "Sân khấu", feet: 192, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
+    pond: { label: "Ao câu", feet: 151, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
+    closeup: { label: "Cận cảnh", feet: 196, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
+  };
+
+  // ---------------------------------------------------------------------------------- server + data
+  function setStatus(text, cls) { const s = $("#status"); s.textContent = text; s.className = "status " + (cls || ""); }
+  function markDirty() { setStatus(ST.dirty.size ? `chưa lưu: ${[...ST.dirty].join(", ")}` : (ST.server ? "đã lưu · server" : "chế độ tĩnh (lưu = tải file)"), ST.dirty.size ? "dirty" : ""); }
+  async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { /* missing */ } return fallback; }
+
+  async function boot() {
+    try { const r = await fetch("api/status", { cache: "no-store" }); ST.server = r.ok && (await r.json()).ok; } catch (e) { ST.server = false; }
+    ST.data = await getJSON("motions.json", { _doc: "" });
+    ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
+    ST.scenes = await getJSON("scenes.json", { scenes: {} });
+    ST.chars.palette = ST.chars.palette || {}; ST.chars.guests = ST.chars.guests || {}; ST.scenes.scenes = ST.scenes.scenes || {};
+    MM.loadCharacters(ST.chars);
+    for (const k of motionNames()) compile(k);
+    fillStaticUI();
+    select("kf", motionNames()[0] || null);
+    ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null;
+    markDirty();
+    requestAnimationFrame(loop);
+    window.__studioReady = true;
+  }
+  const motionNames = () => Object.keys(ST.data).filter((k) => !k.startsWith("_"));
+  const isDuet = (name) => !!(ST.data[name] && ST.data[name].tracks);
+
+  /** check + register one motion of the data (a copy: the data itself stays clean JSON) */
+  function compile(name) {
+    const m = ST.data[name];
+    if (!m) return [];
+    const c = clone(m);
+    const errs = m.tracks ? MM.checkDuet(name, c) : MM.checkMotion(name, c);
+    if (!errs.length) {
+      try { if (m.tracks) MM.defineDuet(name, c); else MM.defineMotion(name, c); } catch (e) { errs.push(String(e.message || e)); }
+    }
+    ST.errors[name] = errs;
+    ST.version++;
+    return errs;
+  }
+
+  // undo: snapshots of the three files; slider drags with the same tag merge into one step
+  let lastEdit = { tag: null, at: 0 };
+  const snapshot = () => JSON.stringify({ d: ST.data, c: ST.chars, s: ST.scenes });
+  function edit(file, tag, fn, ui = "full") {
+    const now = performance.now();
+    if (!(tag && lastEdit.tag === tag && now - lastEdit.at < 900)) { ST.undo.push(snapshot()); if (ST.undo.length > 300) ST.undo.shift(); ST.redo = []; }
+    lastEdit = { tag, at: now };
+    fn();
+    ST.dirty.add(file);
+    afterChange(file, ui);
+  }
+  function afterChange(file, ui) {
+    if (file === "motions.json") { if (ST.sel && ST.sel.kind === "kf") compile(ST.sel.name); renderMotionList(); renderCheck(); if (ui === "full") renderInspector(); }
+    if (file === "characters.json") { MM.loadCharacters(ST.chars); fillCharSelects(); renderCharLists(); if (ui === "full") renderCharCard(); }
+    if (file === "scenes.json") { renderSceneList(); if (ui === "full") renderSceneCards(); }
+    markDirty();
+  }
+  function restore(json) {
+    const o = JSON.parse(json);
+    ST.data = o.d; ST.chars = o.c; ST.scenes = o.s;
+    MM.loadCharacters(ST.chars);
+    for (const k of motionNames()) compile(k);
+    if (ST.sel && ST.sel.kind === "kf" && !ST.data[ST.sel.name]) ST.sel = null;
+    ST.dirty.add("motions.json"); ST.dirty.add("characters.json"); ST.dirty.add("scenes.json");
+    fillCharSelects(); renderAll(); markDirty();
+  }
+  function undo() { if (!ST.undo.length) return; ST.redo.push(snapshot()); restore(ST.undo.pop()); lastEdit = { tag: null, at: 0 }; }
+  function redo() { if (!ST.redo.length) return; ST.undo.push(snapshot()); restore(ST.redo.pop()); lastEdit = { tag: null, at: 0 }; }
+
+  function download(name, blobOrText, type = "application/json") {
+    const blob = blobOrText instanceof Blob ? blobOrText : new Blob([blobOrText], { type });
+    const a = h("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+  }
+  async function save() {
+    const files = { "motions.json": ST.data, "characters.json": ST.chars, "scenes.json": ST.scenes };
+    const bad = motionNames().filter((n) => (ST.errors[n] || []).length);
+    if (bad.length) setStatus(`lưu kèm lỗi ở: ${bad.join(", ")}`, "dirty");
+    for (const f of [...ST.dirty]) {
+      const text = JSON.stringify(files[f], null, 1) + "\n";
+      if (ST.server) {
+        const r = await fetch(`api/save/${f}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: text });
+        if (!r.ok) { setStatus(`lỗi lưu ${f}: ${(await r.json()).error}`, "dirty"); return; }
+      } else download(f, text);
+      ST.dirty.delete(f);
+    }
+    markDirty();
+    if (!bad.length) setStatus(ST.server ? "đã lưu ✓" : "đã tải file ✓");
+  }
+  window.addEventListener("beforeunload", (e) => { if (ST.dirty.size) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------------------------------------------------------------------------------- selection helpers
+  const curMotion = () => (ST.sel && ST.sel.kind === "kf" ? ST.data[ST.sel.name] : null);
+  function curKeys() { const m = curMotion(); if (!m) return null; return m.tracks ? m.tracks[ST.role] : m.keys; }
+  function curDur() {
+    if (!ST.sel) return 1;
+    if (ST.sel.kind === "act") return Number($("#convDur").value) || 1.2;
+    const m = curMotion(); return m ? Math.max(0.05, Number(m.dur) || 1) : 1;
+  }
+  const actionOf = (role) => (ST.sel.kind === "act" ? ST.sel.name : isDuet(ST.sel.name) ? `${ST.sel.name}.${role}` : ST.sel.name);
+  function select(kind, name) {
+    ST.sel = name ? { kind, name } : null;
+    ST.key = 0; ST.t = 0; ST.role = "A"; ST.flashes = [];
+    if (name && kind === "kf" && isDuet(name)) { ST.scale = 2.1; if (ST.charB === ST.charA) ST.charB = ST.charA === "piyo" ? "tanu" : "piyo"; }
+    else if (ST.scale === 2.1) ST.scale = 3;
+    $("#scale").value = String(ST.scale);
+    renderAll();
+  }
+  function renderAll() { renderMotionList(); renderInspector(); renderCheck(); renderCharLists(); renderCharCard(); renderSceneList(); renderSceneCards(); renderExportList(); }
+
+  // ---------------------------------------------------------------------------------- static UI
+  function fillStaticUI() {
+    for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
+    $("#undo").onclick = undo; $("#redo").onclick = redo; $("#save").onclick = save;
+    $("#search").oninput = renderMotionList;
+    $("#newMotion").onclick = () => newMotion(false);
+    $("#newDuet").onclick = () => newMotion(true);
+    $("#play").onclick = togglePlay;
+    $("#speed").onchange = (e) => { ST.speed = Number(e.target.value); };
+    $("#facing").onclick = () => { ST.facing *= -1; $("#facing").textContent = ST.facing > 0 ? "→" : "←"; };
+    $("#scale").onchange = (e) => { ST.scale = Number(e.target.value); };
+    $("#onion").onchange = (e) => { ST.onion = e.target.checked; };
+    $("#skel").onchange = (e) => { ST.skel = e.target.checked; };
+    $("#grid").onchange = (e) => { ST.grid = e.target.checked; };
+    const bd = $("#backdrop");
+    for (const [k, v] of Object.entries(BACKDROPS)) bd.append(opt(k, v.label));
+    bd.onchange = (e) => { ST.backdrop = e.target.value; };
+    for (const sel of ["#costume", "#charCostume"]) {
+      const s = $(sel);
+      s.append(opt("", "—"));
+      for (const k of Object.keys(MM.COSTUMES)) s.append(opt(k, k));
+      s.append(opt("ojiisan+kasa", "ojiisan + nón"));
+    }
+    $("#costume").onchange = (e) => { ST.costume = e.target.value; };
+    $("#charCostume").onchange = (e) => { ST.charCostume = e.target.value; };
+    $("#charFacing").onclick = () => { ST.charFacing *= -1; $("#charFacing").textContent = ST.charFacing > 0 ? "→" : "←"; };
+    fillCharSelects();
+    $("#addKey").onclick = addKeyAtPlayhead; $("#dupKey").onclick = dupKey; $("#delKey").onclick = delKey;
+    $("#convert").onclick = convertAct;
+    $("#aiGo").onclick = () => aiMotion(); $("#aiCopy").onclick = copyPrompt; $("#aiImport").onclick = importPasted;
+    $("#export").onclick = exportSheet;
+    $("#newBiped").onclick = () => newGuest("biped"); $("#newBird").onclick = () => newGuest("bird");
+    $("#aiCharGo").onclick = aiCharacter;
+    $("#newScene").onclick = newScene;
+    $("#scenePlay").onclick = () => { ST.scenePlaying = !ST.scenePlaying; $("#scenePlay").textContent = ST.scenePlaying ? "❚❚" : "▶"; };
+    $("#sceneGrid").onchange = (e) => { ST.sceneGrid = e.target.checked; };
+    $("#scenePng").onclick = () => stage.toBlob((b) => download(`${ST.sceneSel || "scene"}.png`, b));
+    stage.addEventListener("pointerdown", stageDown);
+    stage.addEventListener("pointermove", stageMove);
+    stage.addEventListener("pointerup", stageUp);
+    stage.addEventListener("pointercancel", stageUp);
+    tl.addEventListener("pointerdown", tlDown);
+    tl.addEventListener("pointermove", tlMove);
+    tl.addEventListener("pointerup", tlUp);
+    tl.addEventListener("dblclick", tlDbl);
+    window.addEventListener("keydown", onKey);
+  }
+  function fillCharSelects() {
+    const keys = Object.keys(MM.DEFS).filter((k) => !k.startsWith("__"));
+    for (const [sel, cur] of [["#charA", ST.charA], ["#charB", ST.charB]]) {
+      const s = $(sel); s.innerHTML = "";
+      for (const k of keys) s.append(opt(k, `${MM.DEFS[k].name} (${k})`, k === cur));
+    }
+    $("#charA").onchange = (e) => { ST.charA = e.target.value; };
+    $("#charB").onchange = (e) => { ST.charB = e.target.value; };
+  }
+  function setTab(tab) {
+    ST.tab = tab;
+    for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
+    for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab;
+    if (tab === "char") { renderCharLists(); renderCharCard(); }
+    if (tab === "scene") { renderSceneList(); renderSceneCards(); }
+  }
+  function togglePlay() {
+    ST.playing = !ST.playing;
+    if (ST.playing && ST.t >= curDur() && !(curMotion() || {}).loop) ST.t = 0;
+    $("#play").textContent = ST.playing ? "❚❚" : "▶";
+  }
+  function onKey(e) {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+    if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+    if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+    if (typing || ST.tab !== "motion") return;
+    if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { ST.playing = false; $("#play").textContent = "▶"; ST.t = clamp(ST.t + (e.key === "ArrowLeft" ? -1 : 1) / 30, 0, curDur()); }
+    else if (e.key === "Delete" || e.key === "Backspace") delKey();
+    else if (e.key.toLowerCase() === "k") addKeyAtPlayhead();
+  }
+
+  // ---------------------------------------------------------------------------------- library lists
+  function renderMotionList() {
+    const q = ($("#search").value || "").toLowerCase();
+    const ul = $("#motionList"); ul.innerHTML = "";
+    for (const n of motionNames()) {
+      if (q && !n.toLowerCase().includes(q)) continue;
+      const m = ST.data[n], bad = (ST.errors[n] || []).length;
+      ul.append(h("li", { class: ST.sel && ST.sel.kind === "kf" && ST.sel.name === n ? "on" : "", onclick: () => select("kf", n), title: `${m.dur} s` },
+        h("span", { class: "grow" }, n), m.tracks ? h("span", { class: "tag duet" }, "đôi") : null, m.loop ? h("span", { class: "tag loop" }, "lặp") : null, bad ? h("span", { class: "tag bad" }, "lỗi") : null));
+    }
+    const al = $("#actList"); al.innerHTML = "";
+    for (const n of Object.keys(MM.ACT)) {
+      if (n.includes(".") || ST.data[n] || n.startsWith("__")) continue;
+      if (q && !n.includes(q)) continue;
+      al.append(h("li", { class: ST.sel && ST.sel.kind === "act" && ST.sel.name === n ? "on" : "", onclick: () => select("act", n) }, h("span", { class: "grow" }, n), h("span", { class: "tag" }, "code")));
+    }
+  }
+  function uniqueName(base) {
+    base = (base || "motion").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "motion";
+    if (!/^[a-z]/.test(base)) base = "m_" + base;
+    let n = base, i = 2;
+    while (ST.data[n] || MM.ACT[n]) n = `${base}_${i++}`;
+    return n;
+  }
+  function newMotion(duet) {
+    const name = uniqueName(duet ? "new_duet" : "new_motion");
+    const keys = (arm) => [{ t: 0, armR: 0.2, armL: 0.1, eyes: "dot", mouth: "smile" }, { t: 0.5, armR: arm, ease: "back" }, { t: 1, armR: 0.2, ease: "inOut" }];
+    edit("motions.json", null, () => {
+      ST.data[name] = duet
+        ? { dur: 1, sep: 37.4, tracks: { A: keys(1.6), B: keys(1.2) }, main: { A: "R", B: "L" } }
+        : { dur: 1, loop: true, keys: keys(2.4) };
+    });
+    select("kf", name);
+  }
+
+  // ---------------------------------------------------------------------------------- inspector
+  function field(label, input) { return [h("span", {}, label), input]; }
+  function renderInspector() {
+    renderMotionCard(); renderKeyCard();
+    $("#timeline").hidden = !(ST.sel && ST.sel.kind === "kf");
+    $("#actNote").hidden = !(ST.sel && ST.sel.kind === "act");
+    for (const id of ["#addKey", "#dupKey", "#delKey"]) $(id).disabled = !(ST.sel && ST.sel.kind === "kf");
+    $("#charBWrap").hidden = !(ST.sel && ST.sel.kind === "kf" && isDuet(ST.sel.name));
+    const rt = $("#roleTabs"); rt.innerHTML = "";
+    if (ST.sel && ST.sel.kind === "kf" && isDuet(ST.sel.name)) {
+      for (const role of ["A", "B"]) {
+        const who = role === "A" ? ST.charA : ST.charB;
+        rt.append(h("button", { class: ST.role === role ? "on" : "", onclick: () => { ST.role = role; ST.key = 0; renderInspector(); } }, `${role}: ${MM.DEFS[who] ? MM.DEFS[who].name : who}`));
+      }
+    }
+    renderExportList();
+  }
+  function renderMotionCard() {
+    const card = $("#motionCard"); card.innerHTML = "";
+    if (!ST.sel) { card.append(h("h3", {}, "Chưa chọn động tác")); return; }
+    if (ST.sel.kind === "act") {
+      card.append(h("h3", {}, ST.sel.name, h("small", {}, "động tác viết bằng code")),
+        h("p", { class: "hint" }, "Xem trên bất kỳ nhân vật nào. Muốn chỉnh bằng chuột thì chuyển thành keyframe ở dưới dòng thời gian; bản keyframe sẽ nằm trong motions.json."));
+      return;
+    }
+    const name = ST.sel.name, m = ST.data[name], duet = !!m.tracks;
+    const nameIn = h("input", { type: "text", value: name, onchange: (e) => renameMotion(name, e.target.value) });
+    const durIn = h("input", { type: "number", value: m.dur, step: 0.05, min: 0.1, max: 20, onchange: (e) => setDur(Number(e.target.value)) });
+    const stretch = h("input", { type: "checkbox", checked: true, id: "stretchKeys" });
+    const loopIn = h("input", { type: "checkbox", checked: !!m.loop, onchange: (e) => edit("motions.json", null, () => { if (e.target.checked) m.loop = true; else delete m.loop; }) });
+    const baseSel = h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value) m.base = e.target.value; else delete m.base; }) }, opt("", "—"));
+    for (const n of Object.keys(MM.ACT)) if (!n.includes(".") && n !== name) baseSel.append(opt(n, n, m.base === n));
+    const mainSel = (role) => {
+      const cur = duet ? (m.main || {})[role] : m.main;
+      return h("select", { onchange: (e) => edit("motions.json", null, () => {
+        const v = e.target.value;
+        if (duet) { m.main = m.main || {}; if (v) m.main[role] = v; else delete m.main[role]; if (!Object.keys(m.main).length) delete m.main; }
+        else if (v) m.main = v; else delete m.main;
+      }) }, opt("", "— (tay gần trước)"), opt("R", "R: tay phải màn hình", cur === "R"), opt("L", "L: tay trái màn hình", cur === "L"));
+    };
+    const form = h("div", { class: "form" },
+      field("tên", nameIn),
+      field("dài (s)", h("div", { class: "row", style: "margin:0" }, durIn, h("label", { class: "chk", title: "Giãn thời điểm các key theo độ dài mới" }, stretch, "giãn key"))),
+      field("lặp", loopIn),
+      field("nền", baseSel),
+      ...(duet ? [...field("tay chính A", mainSel("A")), ...field("tay chính B", mainSel("B"))] : field("tay chính", mainSel())),
+    );
+    card.append(h("h3", {}, duet ? "Động tác đôi" : "Động tác", h("span", { class: "grow" }),
+      h("button", { class: "mini", onclick: () => duplicateMotion(name) }, "Nhân bản"),
+      h("button", { class: "mini danger", onclick: () => deleteMotion(name) }, "Xoá")), form);
+    if (duet) {
+      card.append(h("div", { class: "form", style: "margin-top:6px" }, field("cách nhau", h("input", { type: "number", step: 0.5, value: m.sep ?? 37.4, title: "khoảng cách lúc đầu (đơn vị thân)", onchange: (e) => edit("motions.json", null, () => { m.sep = Number(e.target.value); }) }))));
+      card.append(h("p", { class: "hint", style: "margin:8px 0 4px" }, "Điểm chạm: bàn tay đặt lên bạn diễn (x theo hướng bạn diễn nhìn, y từ chân lên, đơn vị thân), mạnh theo reachR / reachL."));
+      const grid = h("div", { class: "kv contact", style: "grid-template-columns: 40px 1fr 1fr 1fr 18px" });
+      for (const role of ["A", "B"]) for (const hand of ["R", "L"]) {
+        const v = ((m.contact || {})[role] || {})[hand];
+        const setC = (i, val) => edit("motions.json", `c${role}${hand}${i}`, () => {
+          m.contact = m.contact || {}; m.contact[role] = m.contact[role] || {};
+          const a = m.contact[role][hand] || [0, -8, 2]; a[i] = Number(val); m.contact[role][hand] = a;
+        }, "light");
+        grid.append(h("span", { class: "name" }, `${role}·${hand}`));
+        if (v) {
+          for (let i = 0; i < 3; i++) grid.append(h("input", { type: "number", step: 0.1, value: v[i] ?? "", placeholder: i === 2 ? "dài" : "", oninput: (e) => setC(i, e.target.value) }));
+          grid.append(h("button", { class: "x", title: "bỏ", onclick: () => edit("motions.json", null, () => { delete m.contact[role][hand]; if (!Object.keys(m.contact[role]).length) delete m.contact[role]; if (!Object.keys(m.contact).length) delete m.contact; }) }, "✕"));
+        } else {
+          grid.append(h("button", { class: "mini", style: "grid-column: span 3", onclick: () => edit("motions.json", null, () => { m.contact = m.contact || {}; m.contact[role] = m.contact[role] || {}; m.contact[role][hand] = [0, -8, 2]; }) }, "+ điểm chạm"), h("span"));
+        }
+      }
+      card.append(grid);
+    }
+  }
+  function renameMotion(old, want) {
+    const name = uniqueName(want);
+    if (want === old) return;
+    edit("motions.json", null, () => {
+      const out = {};
+      for (const [k, v] of Object.entries(ST.data)) out[k === old ? name : k] = v;
+      for (const v of Object.values(out)) if (v && v.base === old) v.base = name;
+      ST.data = out;
+      delete ST.errors[old];
+    });
+    ST.sel = { kind: "kf", name }; compile(name); renderAll();
+  }
+  function setDur(dur) {
+    const m = curMotion(); if (!m || !(dur > 0)) return;
+    const stretch = ($("#stretchKeys") || {}).checked !== false, k = dur / m.dur;
+    edit("motions.json", null, () => {
+      const tracks = m.tracks ? Object.values(m.tracks) : [m.keys];
+      for (const keys of tracks) for (const key of keys) key.t = r3(stretch ? key.t * k : Math.min(key.t, dur));
+      m.dur = r3(dur);
+    });
+  }
+  function duplicateMotion(name) {
+    const n = uniqueName(name + "_copy");
+    edit("motions.json", null, () => { ST.data[n] = clone(ST.data[name]); });
+    compile(n); select("kf", n);
+  }
+  function deleteMotion(name) {
+    if (!confirm(`Xoá động tác "${name}"?`)) return;
+    edit("motions.json", null, () => { delete ST.data[name]; delete ST.errors[name]; });
+    select("kf", motionNames()[0] || null);
+  }
+
+  // key card ------------------------------------------------------------------------------------------
+  const NUMERIC = () => Object.keys(MM.RANGE);
+  function valueAt(field, t) {
+    if (!ST.sel || ST.sel.kind !== "kf") return null;
+    const mo = MM.MOTIONS[actionOf(ST.role)];
+    if (!mo || !mo._filled) return null;
+    const v = MM.playKeys(mo, t)[field];
+    return v != null ? v : null;
+  }
+  function easeCurve(name) {
+    const c = h("canvas", { width: 60, height: 30 }), x = c.getContext("2d");
+    const f = MM.EASE[name] || MM.EASE.inOut;
+    x.strokeStyle = "#f2a24a"; x.lineWidth = 1.5; x.beginPath();
+    for (let i = 0; i <= 30; i++) { const k = i / 30, y = 26 - f(k) * 22; if (i) x.lineTo(2 + k * 56, y); else x.moveTo(2, y); }
+    x.stroke();
+    return c;
+  }
+  function renderKeyCard() {
+    const card = $("#keyCard"); card.innerHTML = "";
+    const keys = curKeys();
+    if (!keys) { card.hidden = true; return; }
+    card.hidden = false;
+    ST.key = clamp(ST.key, 0, keys.length - 1);
+    const k = keys[ST.key], m = curMotion();
+    const go = (d) => { ST.key = clamp(ST.key + d, 0, keys.length - 1); ST.t = keys[ST.key].t; ST.playing = false; $("#play").textContent = "▶"; renderKeyCard(); };
+    card.append(h("h3", {}, `Key ${ST.key + 1}/${keys.length}`, h("small", {}, `t = ${k.t} s`), h("span", { class: "grow" }),
+      h("button", { class: "mini", onclick: () => go(-1), disabled: ST.key === 0 }, "◀"), h("button", { class: "mini", onclick: () => go(1), disabled: ST.key === keys.length - 1 }, "▶")));
+    const tIn = h("input", { type: "number", step: 0.01, min: 0, max: m.dur, value: k.t, onchange: (e) => edit("motions.json", null, () => { k.t = r3(clamp(Number(e.target.value), 0, m.dur)); sortKeys(k); }) });
+    const easeSel = h("select", { disabled: ST.key === 0, onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "inOut") delete k.ease; else k.ease = e.target.value; }) });
+    for (const n of Object.keys(MM.EASE)) easeSel.append(opt(n, n, (k.ease || "inOut") === n));
+    const emits = [...new Set(motionNames().flatMap((n) => { const mm = ST.data[n]; return (mm.tracks ? Object.values(mm.tracks).flat() : mm.keys || []).map((q) => q.emit).filter(Boolean); }))];
+    const emitIn = h("input", { type: "text", value: k.emit || "", placeholder: "vd: strand, release, hug", list: "emitList", onchange: (e) => edit("motions.json", null, () => { if (e.target.value.trim()) k.emit = e.target.value.trim(); else delete k.emit; }) });
+    const dl = h("datalist", { id: "emitList" }, ...emits.map((v) => opt(v)));
+    const stateSel = (f, list) => {
+      const s = h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value) k[f] = e.target.value; else delete k[f]; }) }, opt("", "— giữ như trước"));
+      for (const v of list) s.append(opt(v, v, k[f] === v));
+      return s;
+    };
+    card.append(h("div", { class: "form" },
+      field("thời điểm", tIn),
+      field("kiểu chuyển", h("div", { class: "ease-row" }, easeSel, easeCurve(k.ease || "inOut"))),
+      field("sự kiện", h("div", {}, emitIn, dl)),
+      field("mắt", stateSel("eyes", MM.EYES)),
+      field("miệng", stateSel("mouth", MM.MOUTHS))));
+    if (ST.key === 0) card.append(h("p", { class: "hint", style: "margin:4px 0" }, "Kiểu chuyển là cách đi TỚI key này, nên key đầu không có."));
+    const kv = h("div", { class: "kv", style: "margin-top:8px" });
+    for (const f of NUMERIC()) {
+      if (!(f in k)) continue;
+      const [a, b] = MM.RANGE[f], step = r3((b - a) / 240) || 0.01;
+      const num = h("input", { type: "number", step, min: a, max: b, value: k[f] });
+      const rng = h("input", { type: "range", step, min: a, max: b, value: k[f] });
+      const set = (v) => edit("motions.json", `k${ST.key}${f}`, () => { k[f] = r3(clamp(Number(v), a, b)); }, "light");
+      rng.oninput = (e) => { num.value = e.target.value; set(e.target.value); };
+      num.onchange = (e) => { rng.value = e.target.value; set(e.target.value); };
+      kv.append(h("span", { class: "name", title: MM.FIELD_DOC[f] || f }, f), rng, num, h("button", { class: "x", title: "bỏ khỏi key này", onclick: () => edit("motions.json", null, () => { delete k[f]; }) }, "✕"));
+    }
+    card.append(kv);
+    const add = h("select", { onchange: (e) => { const f = e.target.value; if (!f) return; const v = valueAt(f, k.t); const [a, b] = MM.RANGE[f]; edit("motions.json", null, () => { k[f] = r3(clamp(v != null ? v : (MM.BASE[f] ?? 0), a, b)); }); } }, opt("", "+ thêm thông số…"));
+    for (const f of NUMERIC()) if (!(f in k)) add.append(opt(f, `${f} — ${MM.FIELD_DOC[f] || ""}`));
+    card.append(h("div", { class: "row" }, add));
+    card.append(h("p", { class: "hint", style: "margin:4px 0 0" }, "Mẹo: kéo bàn tay trên sân khấu (chấm cam / xám) để đặt góc tay cho key ở đầu phát; giữ Shift để đổi cả độ dài tay."));
+  }
+  function sortKeys(keep) {
+    const keys = curKeys();
+    keys.sort((p, q) => p.t - q.t);
+    ST.key = keys.indexOf(keep);
+  }
+  function keyAt(t) { const keys = curKeys(); return keys ? keys.findIndex((q) => Math.abs(q.t - t) < 0.005) : -1; }
+  function addKeyAtPlayhead() {
+    const keys = curKeys(); if (!keys) return;
+    const t = r3(clamp(ST.t, 0, curDur()));
+    const i = keyAt(t);
+    if (i >= 0) { ST.key = i; renderKeyCard(); return; }
+    const k = { t };
+    const fields = new Set(keys.flatMap((q) => Object.keys(q)).filter((f) => MM.RANGE[f]));
+    for (const f of fields) { const v = valueAt(f, t); if (typeof v === "number") k[f] = r3(v); }
+    edit("motions.json", null, () => { keys.push(k); sortKeys(k); });
+  }
+  function dupKey() {
+    const keys = curKeys(); if (!keys) return;
+    const src = keys[ST.key], t = r3(Math.min(curDur(), ST.t > src.t + 0.02 ? ST.t : src.t + 0.1));
+    const k = { ...clone(src), t };
+    if (keyAt(t) >= 0) return;
+    edit("motions.json", null, () => { keys.push(k); sortKeys(k); });
+  }
+  function delKey() {
+    const keys = curKeys(); if (!keys || keys.length <= 2) return;
+    edit("motions.json", null, () => { keys.splice(ST.key, 1); ST.key = Math.max(0, ST.key - 1); });
+  }
+
+  // check card --------------------------------------------------------------------------------------
+  function lint(name) {
+    const m = ST.data[name], warn = [];
+    if (!m) return warn;
+    const tracks = m.tracks ? Object.entries(m.tracks) : [["", m.keys || []]];
+    for (const [role, keys] of tracks) {
+      if (!keys.length) continue;
+      const tag = role ? `[${role}] ` : "";
+      if (keys[0].t !== 0) warn.push(`${tag}key đầu nên ở t = 0`);
+      if (Math.abs(keys[keys.length - 1].t - m.dur) > 0.011) warn.push(`${tag}key cuối (${keys[keys.length - 1].t}) nên ở t = dur (${m.dur})`);
+      if (m.loop && keys.length > 1) {
+        const mo = MM.MOTIONS[role ? `${name}.${role}` : name];
+        if (mo && mo._filled) {
+          const a = mo._filled[0], b = mo._filled[mo._filled.length - 1];
+          const diff = Object.keys(a).filter((f) => MM.RANGE[f] && typeof a[f] === "number" && Math.abs(a[f] - b[f]) > 0.02);
+          if (diff.length) warn.push(`${tag}lặp: key cuối khác key đầu ở ${diff.join(", ")} (sẽ giật khi quay vòng)`);
+        }
+      }
+    }
+    return warn;
+  }
+  function renderCheck() {
+    const card = $("#checkCard"); card.innerHTML = "";
+    if (!ST.sel || ST.sel.kind !== "kf") { card.hidden = true; return; }
+    card.hidden = false;
+    const errs = ST.errors[ST.sel.name] || [], warn = lint(ST.sel.name);
+    card.append(h("h3", {}, "Kiểm tra", h("small", {}, "MM.checkMotion")));
+    if (!errs.length) card.append(h("div", { class: "check-ok" }, "✓ Hợp lệ: chạy được trong mọi cảnh"));
+    else card.append(h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))));
+    if (warn.length) card.append(h("ul", { class: "check-bad", style: "color:#f2c14e" }, ...warn.map((e) => h("li", {}, e))));
+  }
+
+  // ---------------------------------------------------------------------------------- posing + drawing
+  function makeActor(key, x, y, s, facing, costume) {
+    const def = MM.DEFS[key] ? key : "tanu";
+    const m = MM.makeMascot(def, x, y, { s, facing, seed: 0.3 });
+    if (costume) { const [c, extra] = costume.split("+"); m.costume = c; m.costumeOpts = extra === "kasa" ? { kasa: true } : {}; }
+    return m;
+  }
+  function poseAt(m, action, t) {
+    m.action = MM.ACT[action] ? action : "idle"; m.actionStart = 0; m.prevAction = null; m.lip = null;
+    if (m.dist == null || action === "walk" || action === "run") m.dist = t * 30;
+    MM.updatePose(m, t);
+  }
+  /** distance walked by a duet role up to t (x is in body units) */
+  function duetDist(name, t) {
+    const mo = MM.MOTIONS[name]; if (!mo) return 0;
+    let d = 0, prev = MM.playKeys(mo, 0).x || 0;
+    for (let u = 1 / 30; u <= t; u += 1 / 30) { const x = MM.playKeys(mo, u).x || 0; d += Math.abs(x - prev); prev = x; }
+    return d;
+  }
+  function drawProps(c, m, A) {
+    if (m.pose.rodA != null && A && A.hand) MM.drawRod(c, A.hand, m.facing, m.pose.rodA, m.pose.rodBend || 0, m.s);
+  }
+  /** the motion preview at time t into context c (320x200); returns [{m, A, role}] */
+  function drawMotionFrame(c, t, opts = {}) {
+    const bd = BACKDROPS[opts.backdrop ?? ST.backdrop], out = [];
+    if (opts.clear) c.clearRect(0, 0, LW, LH); else bd.draw(c, t, {});
+    const feet = opts.feet ?? bd.feet;
+    const name = opts.action ?? (ST.sel ? actionOf("A") : "idle");
+    const duet = opts.duet ?? (ST.sel && ST.sel.kind === "kf" && isDuet(ST.sel.name) ? ST.sel.name : null);
+    const s = opts.scale ?? ST.scale, fc = opts.facing ?? ST.facing;
+    if (duet && MM.DUETS[duet]) {
+      const d = MM.DUETS[duet], sep = (d.sep || 37.4) * s;
+      const A = makeActor(opts.charA ?? ST.charA, 0, feet, s, fc, opts.costume ?? ST.costume), B = makeActor(opts.charB ?? ST.charB, 0, feet, s, -fc, "");
+      A.baseX = 160 - (fc * sep) / 2; A.dir = fc; B.baseX = 160 + (fc * sep) / 2; B.dir = -fc;
+      for (const [m, role] of [[A, "A"], [B, "B"]]) {
+        m.x = m.baseX; m.dist = duetDist(`${duet}.${role}`, t);
+        poseAt(m, `${duet}.${role}`, t);
+        m.dist = duetDist(`${duet}.${role}`, t); m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
+      }
+      MM.duetContact(duet, A, B);
+      if (!opts.clear) for (const m of [A, B]) MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
+      const anchors = new Map();
+      MM.drawDuet(A, B, (m, extra = {}) => { const r = MM.drawMascot(c, { ...m, ...extra }); if (!extra.only) anchors.set(m, r); });
+      for (const [m, role] of [[A, "A"], [B, "B"]]) { drawProps(c, m, anchors.get(m)); out.push({ m, A: anchors.get(m), role }); }
+    } else {
+      const m = makeActor(opts.charA ?? ST.charA, 160, feet, s, fc, opts.costume ?? ST.costume);
+      if (opts.onion) for (const [gt, col] of opts.onion) {
+        G.clearRect(0, 0, LW, LH);
+        const g = makeActor(m.key, 160, feet, s, fc, opts.costume ?? ST.costume);
+        poseAt(g, name, gt); MM.drawMascot(G, g);
+        G.globalCompositeOperation = "source-atop"; G.fillStyle = col; G.fillRect(0, 0, LW, LH); G.globalCompositeOperation = "source-over";
+        c.globalAlpha = 0.4; c.drawImage(ghost, 0, 0); c.globalAlpha = 1;
+      }
+      poseAt(m, name, t);
+      if (!opts.clear) MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
+      const A = MM.drawMascot(c, m);
+      drawProps(c, m, A);
+      out.push({ m, A, role: "A" });
+    }
+    if (!opts.clear && bd.front) bd.front(c, t, {});
+    return out;
+  }
+  const toHi = (p) => [p[0] * SC + SC / 2, p[1] * SC + SC / 2];
+  function drawGrid(c, step = 20) {
+    c.save(); c.lineWidth = 1;
+    for (let x = 0; x <= LW; x += step) { c.strokeStyle = x % 100 === 0 ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.18)"; c.beginPath(); c.moveTo(x * SC + 0.5, 0); c.lineTo(x * SC + 0.5, LH * SC); c.stroke(); }
+    for (let y = 0; y <= LH; y += step) { c.strokeStyle = y % 100 === 0 ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.18)"; c.beginPath(); c.moveTo(0, y * SC + 0.5); c.lineTo(LW * SC, y * SC + 0.5); c.stroke(); }
+    c.font = "11px ui-monospace, monospace"; c.fillStyle = "rgba(255,255,255,0.85)";
+    for (let x = 0; x < LW; x += 40) c.fillText(String(x), x * SC + 3, 12);
+    for (let y = 40; y < LH; y += 40) c.fillText(String(y), 3, y * SC - 3);
+    c.restore();
+  }
+  function drawSkeleton(c, items) {
+    c.save();
+    for (const { m, A } of items) {
+      if (!A) continue;
+      const farMain = (m.pose.armMain || 0) > 0.5;
+      const near = { sh: A.sh, hand: A.hand, main: !farMain }, far = { sh: A.shF, hand: A.handF, main: farMain };
+      for (const arm of [far, near]) {
+        if (!arm.hand) continue;
+        const col = arm.main ? "#ff9d3c" : "#9fb0d0";
+        if (arm.sh) {
+          const [sx, sy] = toHi(arm.sh), [hx, hy] = toHi(arm.hand);
+          c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(arm.main ? [] : [5, 4]);
+          c.beginPath(); c.moveTo(sx, sy); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]);
+          c.fillStyle = col; c.beginPath(); c.arc(sx, sy, 3.5, 0, Math.PI * 2); c.fill();
+        }
+        const [hx, hy] = toHi(arm.hand);
+        c.lineWidth = 2; c.strokeStyle = "#fff"; c.fillStyle = col;
+        c.beginPath(); c.arc(hx, hy, 6, 0, Math.PI * 2); c.fill(); c.stroke();
+        const right = arm.sh ? arm.hand[0] >= (A.feet ? A.feet[0] : m.x) : true;
+        c.font = "bold 11px BeVN, sans-serif"; c.fillStyle = "#fff"; c.strokeStyle = "rgba(0,0,0,0.6)"; c.lineWidth = 3;
+        const lab = (arm === near ? (m.facing === 1 ? "P" : "T") : (m.facing === 1 ? "T" : "P")) + (arm.main ? "★" : "");
+        void right;
+        c.strokeText(lab, hx + 8, hy - 6); c.fillText(lab, hx + 8, hy - 6);
+      }
+      if (A.feet) { const [fx, fy] = toHi(A.feet); c.fillStyle = "#6fc3ff"; c.fillRect(fx - 4, fy - 1, 8, 3); }
+    }
+    c.restore();
+  }
+  function drawFlashes(c, items) {
+    ST.flashes = ST.flashes.filter((f) => performance.now() - f.at < 900);
+    for (const f of ST.flashes) {
+      const it = items[f.role === "B" ? 1 : 0] || items[0];
+      if (!it || !it.A) continue;
+      const k = (performance.now() - f.at) / 900, [x, y] = toHi(it.A.top || it.A.feet);
+      c.save(); c.globalAlpha = 1 - k; c.font = "bold 16px BeVN, sans-serif"; c.textAlign = "center";
+      c.lineWidth = 4; c.strokeStyle = "#241505"; c.fillStyle = "#ffd166";
+      c.strokeText(`♪ ${f.text}`, x, y - 16 - k * 24); c.fillText(`♪ ${f.text}`, x, y - 16 - k * 24); c.restore();
+    }
+  }
+  function renderMotion(prevT) {
+    if (!ST.sel) { D.fillStyle = "#151823"; D.fillRect(0, 0, stage.width, stage.height); return; }
+    const dur = curDur(), t = ST.t;
+    let onion = null;
+    if (ST.onion && ST.sel.kind === "kf" && !isDuet(ST.sel.name)) {
+      const keys = curKeys(), prev = [...keys].reverse().find((k) => k.t < t - 0.005), next = keys.find((k) => k.t > t + 0.005);
+      onion = []; if (prev) onion.push([prev.t, "#3c8fe0"]); if (next) onion.push([next.t, "#e0483c"]);
+    }
+    ST.anchors = drawMotionFrame(L, t, { onion });
+    D.imageSmoothingEnabled = false;
+    D.drawImage(lo, 0, 0, LW, LH, 0, 0, LW * SC, LH * SC);
+    if (ST.grid) drawGrid(D);
+    if (ST.skel) drawSkeleton(D, ST.anchors);
+    if (ST.playing && prevT != null) {
+      const roles = ST.sel.kind === "kf" && isDuet(ST.sel.name) ? ["A", "B"] : ["A"];
+      for (const role of roles) for (const ev of MM.motionEvents(actionOf(role), prevT, t)) ST.flashes.push({ text: ev, at: performance.now(), role });
+    }
+    drawFlashes(D, ST.anchors);
+    $("#time").textContent = `${t.toFixed(2)} / ${dur.toFixed(2)} s`;
+  }
+
+  // ---------------------------------------------------------------------------------- timeline
+  const TL = { gut: 104, ruler: 20, keyRow: 24, row: 17, pad: 10 };
+  let tlRows = [], tlCache = { v: -1, role: null, sel: null, curves: {} };
+  function tlX(t) { const w = tl.width / devicePixelRatio; return TL.gut + (t / curDur()) * (w - TL.gut - TL.pad); }
+  function tlT(x) { const w = tl.width / devicePixelRatio; return clamp(((x - TL.gut) / (w - TL.gut - TL.pad)) * curDur(), 0, curDur()); }
+  function drawTimeline() {
+    const keys = curKeys();
+    if (!keys) return;
+    const fields = [...new Set(keys.flatMap((k) => Object.keys(k)))];
+    tlRows = [...NUMERIC().filter((f) => fields.includes(f)), ...["eyes", "mouth", "emit"].filter((f) => fields.includes(f))];
+    const cssW = tl.clientWidth || 600, cssH = TL.ruler + TL.keyRow + tlRows.length * TL.row + 6, dpr = devicePixelRatio || 1;
+    if (tl.width !== Math.round(cssW * dpr) || tl.height !== Math.round(cssH * dpr)) { tl.width = Math.round(cssW * dpr); tl.height = Math.round(cssH * dpr); tl.style.height = cssH + "px"; }
+    T.setTransform(dpr, 0, 0, dpr, 0, 0);
+    T.fillStyle = "#1b1f2c"; T.fillRect(0, 0, cssW, cssH);
+    const dur = curDur();
+    // ruler
+    T.fillStyle = "#151823"; T.fillRect(TL.gut, 0, cssW - TL.gut, TL.ruler);
+    const step = dur > 6 ? 0.5 : dur > 2.5 ? 0.25 : 0.1;
+    T.font = "10px ui-monospace, monospace"; T.textAlign = "center";
+    for (let u = 0; u <= dur + 1e-6; u += step) {
+      const x = tlX(u), major = Math.abs(u / (step * 2) - Math.round(u / (step * 2))) < 1e-6 || step === 0.5;
+      T.fillStyle = major ? "#8a91a8" : "#4a5068"; T.fillRect(Math.round(x), major ? 10 : 14, 1, major ? 10 : 6);
+      if (major) T.fillText(String(Number(u.toFixed(2))), x, 9);
+    }
+    // keys row
+    const y0 = TL.ruler;
+    T.fillStyle = "#232838"; T.fillRect(0, y0, cssW, TL.keyRow);
+    T.textAlign = "left"; T.fillStyle = "#e7e9f2"; T.font = "11px BeVN, sans-serif"; T.fillText("◆ key", 8, y0 + 16);
+    // field rows with value curves
+    if (tlCache.v !== ST.version || tlCache.role !== ST.role || tlCache.sel !== ST.sel.name) {
+      tlCache = { v: ST.version, role: ST.role, sel: ST.sel.name, curves: {} };
+      const mo = MM.MOTIONS[actionOf(ST.role)];
+      if (mo && mo._filled) for (const f of tlRows) if (MM.RANGE[f]) {
+        const pts = []; for (let i = 0; i <= 120; i++) { const u = (i / 120) * dur, v = MM.playKeys(mo, u)[f]; pts.push(typeof v === "number" ? v : null); }
+        tlCache.curves[f] = pts;
+      }
+    }
+    tlRows.forEach((f, i) => {
+      const y = y0 + TL.keyRow + i * TL.row;
+      T.fillStyle = i % 2 ? "#1d2130" : "#1a1e2b"; T.fillRect(0, y, cssW, TL.row);
+      T.fillStyle = "#9097ad"; T.font = "11px BeVN, sans-serif"; T.fillText(f, 12, y + 12);
+      const pts = tlCache.curves[f];
+      if (pts) {
+        const [a, b] = MM.RANGE[f];
+        T.strokeStyle = "rgba(111,195,255,0.55)"; T.lineWidth = 1.2; T.beginPath();
+        pts.forEach((v, j) => { if (v == null) return; const x = tlX((j / 120) * dur), yy = y + TL.row - 3 - ((v - a) / (b - a)) * (TL.row - 6); if (j) T.lineTo(x, yy); else T.moveTo(x, yy); });
+        T.stroke();
+      }
+      keys.forEach((k, j) => {
+        if (!(f in k)) return;
+        const x = tlX(k.t);
+        if (f === "eyes" || f === "mouth" || f === "emit") { T.fillStyle = j === ST.key ? "#ffd166" : "#c9cee0"; T.font = "10px BeVN, sans-serif"; T.fillText(String(k[f]).slice(0, 8), x + 3, y + 12); T.fillRect(x - 1, y + 4, 2, 9); }
+        else { T.fillStyle = j === ST.key ? "#ffd166" : "#e7e9f2"; T.beginPath(); T.arc(x, y + TL.row / 2, 3, 0, Math.PI * 2); T.fill(); }
+      });
+    });
+    // key diamonds
+    keys.forEach((k, j) => {
+      const x = tlX(k.t), y = y0 + TL.keyRow / 2, r = 6;
+      T.fillStyle = j === ST.key ? "#ffd166" : "#c9cee0"; T.strokeStyle = "#12141c"; T.lineWidth = 1.5;
+      T.beginPath(); T.moveTo(x, y - r); T.lineTo(x + r, y); T.lineTo(x, y + r); T.lineTo(x - r, y); T.closePath(); T.fill(); T.stroke();
+      if (k.emit) { T.fillStyle = "#f2a24a"; T.font = "10px BeVN, sans-serif"; T.fillText("♪", x + 7, y - 2); }
+    });
+    // playhead
+    const px = tlX(ST.t);
+    T.fillStyle = "#6fc3ff"; T.fillRect(Math.round(px) - 1, 0, 2, cssH);
+    T.beginPath(); T.moveTo(px - 5, 0); T.lineTo(px + 5, 0); T.lineTo(px, 7); T.fill();
+  }
+  function tlPos(e) { const r = tl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function tlHit(x, y) {
+    const keys = curKeys(); if (!keys) return null;
+    if (y < TL.ruler) return { kind: "scrub" };
+    let best = null, bd = 9;
+    const row = y < TL.ruler + TL.keyRow ? null : tlRows[Math.floor((y - TL.ruler - TL.keyRow) / TL.row)];
+    keys.forEach((k, j) => { if (row && !(row in k)) return; const d = Math.abs(tlX(k.t) - x); if (d < bd) { bd = d; best = j; } });
+    if (best != null) return { kind: "key", index: best };
+    return x > TL.gut ? { kind: "scrub" } : null;
+  }
+  function tlDown(e) {
+    if (!curKeys()) return;
+    const [x, y] = tlPos(e), hit = tlHit(x, y);
+    if (!hit) return;
+    tl.setPointerCapture(e.pointerId);
+    ST.playing = false; $("#play").textContent = "▶";
+    if (hit.kind === "scrub") { ST.drag = { kind: "scrub" }; ST.t = tlT(x); return; }
+    ST.key = hit.index; ST.t = curKeys()[hit.index].t; renderKeyCard();
+    ST.drag = { kind: "key", key: curKeys()[hit.index], x0: x, moved: false };
+  }
+  function tlMove(e) {
+    const [x, y] = tlPos(e);
+    if (!ST.drag) { const hit = tlHit(x, y); tl.style.cursor = hit && hit.kind === "key" ? "ew-resize" : hit ? "text" : "default"; return; }
+    if (ST.drag.kind === "scrub") { ST.t = tlT(x); return; }
+    if (ST.drag.kind === "key" && (ST.drag.moved || Math.abs(x - ST.drag.x0) > 3)) {
+      ST.drag.moved = true;
+      const k = ST.drag.key, snap = e.shiftKey ? 0.001 : 0.01;
+      const t = r3(Math.round(tlT(x) / snap) * snap);
+      edit("motions.json", "tldrag", () => { k.t = t; sortKeys(k); }, "light");
+      ST.t = t;
+    }
+  }
+  function tlUp() { if (ST.drag && ST.drag.kind === "key" && ST.drag.moved) renderKeyCard(); ST.drag = null; }
+  function tlDbl(e) {
+    const [x, y] = tlPos(e);
+    if (y < TL.ruler || y > TL.ruler + TL.keyRow || x < TL.gut) return;
+    ST.t = r3(Math.round(tlT(x) / 0.01) * 0.01);
+    addKeyAtPlayhead();
+  }
+
+  // ---------------------------------------------------------------------------------- stage pointer
+  function stagePos(e) { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * LW, ((e.clientY - r.top) / r.height) * LH]; }
+  function stageDown(e) {
+    const [X, Y] = stagePos(e);
+    if (ST.tab === "motion") {
+      if (!ST.sel || ST.sel.kind !== "kf" || !ST.skel) return;
+      let best = null, bd = 7;
+      for (const it of ST.anchors) {
+        if (!it.A) continue;
+        for (const [hand, p] of [["R", it.A.hand], ["L", it.A.handF]]) { if (!p) continue; const d = Math.hypot(p[0] - X, p[1] - Y); if (d < bd) { bd = d; best = { it, hand }; } }
+      }
+      if (!best) return;
+      if (isDuet(ST.sel.name) && best.it.role !== ST.role) { ST.role = best.it.role; renderInspector(); }
+      stage.setPointerCapture(e.pointerId);
+      ST.playing = false; $("#play").textContent = "▶";
+      ST.drag = { kind: "hand", hand: best.hand, role: best.it.role };
+      let i = keyAt(ST.t);
+      if (i < 0) { addKeyAtPlayhead(); i = keyAt(r3(ST.t)); }
+      ST.key = Math.max(0, i); renderKeyCard();
+      return;
+    }
+    if (ST.tab === "scene") sceneDown(e, X, Y);
+  }
+  function stageMove(e) {
+    const [X, Y] = stagePos(e);
+    if (ST.tab === "scene") { $("#coords").textContent = `x ${Math.round(X)}, y ${Math.round(Y)}`; if (ST.drag && ST.drag.kind === "actor") sceneMove(X, Y); return; }
+    if (!ST.drag || ST.drag.kind !== "hand") return;
+    const it = ST.anchors.find((q) => q.role === ST.drag.role); if (!it) return;
+    const m = it.m, keys = curKeys(), k = keys[ST.key];
+    const probe = { ...m, pose: { ...m.pose, reachR: 1, reachL: 1 } };
+    MM.applyReach(probe, [X, Y], ST.drag.hand, ST.drag.hand === "R" ? MM.RANGE.armRLen[1] : MM.RANGE.armLLen[1]);
+    const fA = ST.drag.hand === "R" ? "armR" : "armL", fL = ST.drag.hand === "R" ? "armRLen" : "armLLen";
+    edit("motions.json", "handdrag", () => {
+      k[fA] = r3(clamp(probe.pose[fA], ...MM.RANGE[fA]));
+      if (e.shiftKey) k[fL] = r3(clamp(probe.pose[fL], ...MM.RANGE[fL]));
+    }, "light");
+  }
+  function stageUp() { if (ST.drag && (ST.drag.kind === "hand" || ST.drag.kind === "actor")) { ST.drag = null; renderInspector(); renderSceneCards(); } }
+
+  // ---------------------------------------------------------------------------------- code action -> keyframes
+  function convertAct() {
+    if (!ST.sel || ST.sel.kind !== "act") return;
+    const act = ST.sel.name, dur = clamp(Number($("#convDur").value) || 1.2, 0.2, 8), n = clamp(Math.round(Number($("#convKeys").value) || 7), 3, 16), loop = $("#convLoop").checked;
+    const m = makeActor(ST.charA, 160, 180, 1, 1, "");
+    const samples = [];
+    for (let i = 0; i < n; i++) { const t = (i / (n - 1)) * dur; m.dist = t * 30; samples.push({ t, p: { ...MM.BASE, ...MM.ACT[act](t, m) } }); }
+    const fields = NUMERIC().filter((f) => f !== "x" && f !== "gait" && samples.some((s) => typeof s.p[f] === "number" && (Math.abs(s.p[f] - samples[0].p[f]) > 1e-3 || Math.abs(s.p[f] - (MM.BASE[f] ?? 0)) > 1e-3)));
+    const keys = samples.map((s, i) => {
+      const k = { t: r3(s.t) };
+      for (const f of fields) if (typeof s.p[f] === "number") k[f] = r3(clamp(s.p[f], ...MM.RANGE[f]));
+      for (const f of ["eyes", "mouth"]) if (i === 0 || s.p[f] !== samples[i - 1].p[f]) k[f] = f === "eyes" && String(s.p[f]).startsWith("squeeze") ? "squeeze" : s.p[f];
+      if (i) k.ease = "inOut";
+      return k;
+    });
+    if (loop) { const first = keys[0], last = keys[keys.length - 1]; for (const f of fields) last[f] = first[f]; last.eyes = first.eyes; last.mouth = first.mouth; }
+    for (const k of keys) for (const f of ["eyes", "mouth"]) if (k[f] != null && !(f === "eyes" ? MM.EYES : MM.MOUTHS).includes(k[f])) delete k[f];
+    const name = uniqueName(`${act}_kf`);
+    edit("motions.json", null, () => { ST.data[name] = { dur: r3(dur), ...(loop ? { loop: true } : {}), keys }; });
+    compile(name); select("kf", name);
+    setStatus(`đã chuyển ${act} → ${name} (${n} key)`);
+  }
+
+  // ---------------------------------------------------------------------------------- AI: motions
+  function examplesFor() {
+    const want = ["weave_hat", "cast", "hat_up", "hug_duet"];
+    return want.filter((n) => ST.data[n]).map((n) => `"${n}": ${JSON.stringify(ST.data[n])}`).join("\n");
+  }
+  function motionPrompt(text, mode) {
+    const ranges = Object.entries(MM.RANGE).map(([f, [a, b]]) => `- ${f} [${a}, ${b}]: ${MM.FIELD_DOC[f] || ""}`).join("\n");
+    const acts = Object.keys(MM.ACT).filter((n) => !n.includes(".") && !n.startsWith("__")).join(", ");
+    const cur = mode === "edit" && ST.sel && ST.sel.kind === "kf" ? ST.sel.name : null;
+    return [
+      "You animate a procedural pixel-art mascot rig: round chibi characters about 34 px tall (タヌ a tanuki, ピヨ a chick whose arms are wings, ダイフク a mochi, guests).",
+      "Every pose is a set of numbers, keyframed and eased. One motion plays on every character.",
+      "",
+      'Answer with ONLY one JSON object: {"name": "snake_case_english_name", "motion": MOTION}. MOTION is either',
+      '  a single motion: {"dur": seconds, "loop": true|false, "base": optional library action, "main": optional "R"|"L", "keys": [KEY, ...]}',
+      '  or a duet (two characters): {"dur": seconds, "sep": start distance in body units (about 37), "tracks": {"A": [KEY...], "B": [KEY...]}, "main": {"A": "R", "B": "L"}, "contact": {"A": {"R": [x, y, maxLen]}}}',
+      `KEY = {"t": seconds, "ease": one of ${JSON.stringify(Object.keys(MM.EASE))} (how the motion ARRIVES at this key, default inOut), "emit": optional event name, "eyes": one of ${JSON.stringify(MM.EYES)}, "mouth": one of ${JSON.stringify(MM.MOUTHS)}, plus pose numbers}.`,
+      "A field a key leaves out carries over from the keys before it.",
+      "",
+      "Pose numbers (stay inside the ranges):",
+      ranges,
+      "",
+      "Rules:",
+      "- first key t = 0, last key t = dur, keys in time order, 3-10 keys per track; numbers with at most 3 decimals.",
+      "- a loop's last key repeats the first key's values so the loop does not pop.",
+      "- arm angles are radians: 0 hangs down, 1.57 points forward, 2.4-3 raised above the head, negative swings back.",
+      "- animate like a 2D animator: a small anticipation the other way before a big move, then the action, then overshoot and settle;",
+      '  ease "back" for overshoot, "out" for a hit or throw, "in" for a fall, "bounce" for a landing, "step" for a snap.',
+      "- squash (sq > 0) on landings and before jumps, stretch (sq < 0) in the air; lean into the movement.",
+      "- change eyes / mouth only where the feeling changes.",
+      '- main: the arm that does the work ("R" or "L" = screen side), drawn in front of the body; the other arm supports from behind.',
+      '- base: a library action the keys are layered on (e.g. "sit" for work on the floor); keys override only what they name.',
+      "- duets: x = body units walked toward the partner with gait 1 while walking; reachR / reachL = 1 when that hand is on the partner at its contact point.",
+      `Library actions: ${acts}`,
+      "",
+      "Examples from the library:",
+      examplesFor(),
+      "",
+      cur ? `Current motion "${cur}": ${JSON.stringify(ST.data[cur])}\nChange it as the request says, keep everything the request does not mention, and keep the name "${cur}".` : "",
+      `Request (it may be Vietnamese or Japanese): ${text}`,
+    ].join("\n");
+  }
+  function parseAnswer(text) {
+    let js;
+    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
+    if (!js) throw new Error("không đọc được JSON");
+    if (Array.isArray(js)) js = js[0];
+    if (js.motion) return { name: js.name || "ai_motion", motion: js.motion };
+    if (js.keys || js.tracks) return { name: "ai_motion", motion: js };
+    const k = Object.keys(js).find((q) => js[q] && (js[q].keys || js[q].tracks));
+    if (k) return { name: k, motion: js[k] };
+    throw new Error("JSON không có motion");
+  }
+  const checkAny = (name, m) => (m && m.tracks ? MM.checkDuet(name, m) : MM.checkMotion(name, m || {}));
+  async function callAI(prompt, n) {
+    const r = await fetch("api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, n }) });
+    const js = await r.json();
+    if (!r.ok) throw new Error(js.error || r.statusText);
+    return js;
+  }
+  async function aiMotion() {
+    const text = $("#aiText").value.trim(), out = $("#aiOut");
+    if (!text) { $("#aiText").focus(); return; }
+    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI. Hoặc bấm “Sao chép prompt”, dán vào chatbot, rồi dán JSON trả về ở dưới.")); return; }
+    const mode = document.querySelector('input[name="aiMode"]:checked').value, n = Number($("#aiN").value);
+    const prompt = motionPrompt(text, mode);
+    out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, `AI đang viết ${n} bản…`));
+    $("#aiGo").disabled = true;
+    try {
+      const res = await callAI(prompt, n);
+      const cards = [];
+      for (const txt of res.texts) {
+        let item;
+        try { item = parseAnswer(txt); } catch (e) { cards.push({ errs: [String(e.message)] }); continue; }
+        let errs = checkAny(item.name, item.motion);
+        if (errs.length) { // one repair round: the checker's errors go back to the model
+          try {
+            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nReturn the corrected JSON only.`, 1);
+            const again = parseAnswer(fix.texts[0]); const e2 = checkAny(again.name, again.motion);
+            if (e2.length < errs.length) { item = again; errs = e2; item.repaired = true; }
+          } catch (e) { /* keep the first answer */ }
+        }
+        cards.push({ ...item, errs });
+      }
+      showAiCards(cards, `${res.model}`, mode);
+    } catch (e) {
+      out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, `Lỗi AI: ${e.message}`));
+    } finally { $("#aiGo").disabled = false; }
+  }
+  function showAiCards(cards, model, mode) {
+    const out = $("#aiOut"); out.innerHTML = "";
+    ST.aiCards = [];
+    out.append(h("div", { class: "ai-msg" }, `${cards.length} bản · ${model} · bấm “Dùng” để đưa vào thư viện`));
+    cards.forEach((c, i) => {
+      const cv = h("canvas", { width: 160, height: 100 });
+      const tmp = `__ai_${i}`;
+      if (c.motion && !c.errs.length) {
+        try { if (c.motion.tracks) MM.defineDuet(tmp, clone(c.motion)); else MM.defineMotion(tmp, clone(c.motion)); } catch (e) { c.errs = [String(e.message)]; }
+      }
+      const use = h("button", { class: "primary", disabled: !c.motion, onclick: () => acceptAi(c, mode) }, c.errs.length ? "Dùng (còn lỗi)" : "Dùng");
+      out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t", title: c.name }, `${c.name || "?"}${c.repaired ? " · đã sửa" : ""}`),
+        c.motion ? h("div", { class: "hint", style: "margin:0 2px" }, `${c.motion.dur}s · ${(c.motion.keys || Object.values(c.motion.tracks || {})[0] || []).length} key${c.motion.loop ? " · lặp" : ""}`) : null,
+        ...c.errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)), use));
+      ST.aiCards.push({ canvas: cv, name: tmp, duet: !!(c.motion && c.motion.tracks), ok: !c.errs.length, dur: c.motion ? c.motion.dur : 1 });
+    });
+  }
+  function acceptAi(c, mode) {
+    const editing = mode === "edit" && ST.sel && ST.sel.kind === "kf" ? ST.sel.name : null;
+    const name = editing || uniqueName(c.name);
+    edit("motions.json", null, () => { ST.data[name] = clone(c.motion); });
+    compile(name); select("kf", name);
+  }
+  function renderAiCards() {
+    const now = performance.now() / 1000;
+    for (const c of ST.aiCards) {
+      if (!c.ok) continue;
+      const x = c.canvas.getContext("2d"), t = now % (c.dur + 0.4);
+      drawMotionFrame(L, Math.min(t, c.dur), { action: c.duet ? `${c.name}.A` : c.name, duet: c.duet ? c.name : null, scale: c.duet ? 1.1 : 1.4, backdrop: "plain" });
+      x.imageSmoothingEnabled = false; x.drawImage(lo, 80, 94, 160, 100, 0, 0, 160, 100);
+    }
+  }
+  async function copyPrompt() {
+    const text = motionPrompt($("#aiText").value.trim() || "(mô tả động tác)", document.querySelector('input[name="aiMode"]:checked').value);
+    try { await navigator.clipboard.writeText(text); setStatus("đã sao chép prompt ✓"); } catch (e) { $("#aiPaste").value = text; setStatus("không sao chép được: prompt nằm trong ô dán"); }
+  }
+  function importPasted() {
+    try {
+      const item = parseAnswer($("#aiPaste").value);
+      showAiCards([{ ...item, errs: checkAny(item.name, item.motion) }], "dán tay", "new");
+    } catch (e) { $("#aiOut").innerHTML = ""; $("#aiOut").append(h("div", { class: "ai-msg bad" }, String(e.message))); }
+  }
+
+  // ---------------------------------------------------------------------------------- export: sprite sheet + meta.json + GIF
+  function renderExportList() {
+    const box = $("#exList"); if (!box) return;
+    ST.exPick = ST.exPick || new Set();
+    box.innerHTML = "";
+    const cur = ST.sel ? ST.sel.name : null;
+    const names = [...motionNames().filter((n) => !isDuet(n) || n === cur), ...Object.keys(MM.ACT).filter((n) => !n.includes(".") && !ST.data[n] && !n.startsWith("__"))];
+    for (const n of names) box.append(h("label", { class: "chk" }, h("input", { type: "checkbox", value: n, checked: n === cur || ST.exPick.has(n), onchange: (e) => { if (n !== cur) { if (e.target.checked) ST.exPick.add(n); else ST.exPick.delete(n); } } }), n));
+  }
+  async function exportSheet() {
+    const cur = ST.sel ? ST.sel.name : null;
+    const chosen = [...$("#exList").querySelectorAll("input:checked")].map((i) => i.value).sort((a, b) => (b === cur) - (a === cur));
+    const outBox = $("#exOut");
+    if (!chosen.length) { outBox.textContent = "Chọn ít nhất một động tác."; return; }
+    const fps = Number($("#exFps").value), s = Number($("#exScale").value), FX = 160, FY = 192;
+    const frames = [], clips = {};
+    const cv = document.createElement("canvas"); cv.width = LW; cv.height = LH;
+    const c = cv.getContext("2d", { willReadFrequently: true });
+    for (const name of chosen) {
+      const kf = ST.data[name], duet = kf && kf.tracks;
+      if (kf && (ST.errors[name] || []).length) { outBox.textContent = `${name} còn lỗi, sửa trước khi xuất.`; return; }
+      // a walk / run loops on two strides (the preview walks 30 units/s), other code actions on 1.2 s
+      const stride = (MM.DEFS[ST.charA] || MM.DEFS.tanu).stride, dur = kf ? kf.dur : name === "walk" ? (2 * stride) / 30 : name === "run" ? (2 * 1.6 * stride) / 30 : 1.2, loop = kf ? !!kf.loop : true;
+      const n = Math.max(1, Math.round(dur * fps) + (loop ? 0 : 1));
+      clips[name] = { frames: [], fps, loop };
+      for (let i = 0; i < n; i++) {
+        const t = i / fps;
+        c.clearRect(0, 0, LW, LH);
+        drawMotionFrame(c, t, { clear: true, action: duet ? `${name}.A` : name, duet: duet ? name : null, scale: s, facing: 1, feet: FY });
+        clips[name].frames.push(frames.length);
+        frames.push(c.getImageData(0, 0, LW, LH));
+      }
+    }
+    // union box of every frame, 1 px margin
+    let x0 = LW, y0 = LH, x1 = -1, y1 = -1;
+    for (const f of frames) for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (f.data[(y * LW + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { outBox.textContent = "Khung trống."; return; }
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(LW - 1, x1 + 1); y1 = Math.min(LH - 1, y1 + 1);
+    const fw = x1 - x0 + 1, fh = y1 - y0 + 1;
+    const sheet = document.createElement("canvas"); sheet.width = fw * frames.length; sheet.height = fh;
+    const sc = sheet.getContext("2d");
+    const crops = frames.map((f, i) => { const tmp = new ImageData(fw, fh); for (let y = 0; y < fh; y++) tmp.data.set(f.data.subarray(((y + y0) * LW + x0) * 4, ((y + y0) * LW + x0 + fw) * 4), y * fw * 4); sc.putImageData(tmp, i * fw, 0); return tmp; });
+    const who = ST.charA + (ST.costume ? `_${ST.costume.replace("+", "_")}` : "");
+    const meta = {
+      spritesheet: "spritesheet.png", frameWidth: fw, frameHeight: fh, frameCount: frames.length, pivot: { x: FX - x0, y: FY - y0 }, fps, facing: "right", clips,
+      source: { tool: "mascot-studio", character: ST.charA, partner: chosen.some((n) => isDuet(n)) ? ST.charB : undefined, costume: ST.costume || undefined, scale: s },
+    };
+    const first = clips[chosen[0]].frames.map((i) => crops[i]);
+    const gif = MM.encodeGif(first, { fps, scale: Math.max(1, Math.floor(240 / Math.max(fw, fh))) });
+    const gifUrl = URL.createObjectURL(new Blob([gif], { type: "image/gif" }));
+    const pngUrl = sheet.toDataURL("image/png");
+    const bundle = `${who}_${chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
+    outBox.innerHTML = "";
+    outBox.append(h("img", { src: gifUrl, alt: "GIF xem thử" }), h("div", {}, `${frames.length} khung ${fw}×${fh} · pivot (${meta.pivot.x}, ${meta.pivot.y}) · ${chosen.length} clip`));
+    if (ST.server) {
+      const gifData = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(new Blob([gif], { type: "image/gif" })); });
+      const r = await fetch("api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: bundle, files: { "spritesheet.png": pngUrl, "meta.json": meta, "preview.gif": gifData } }) });
+      const js = await r.json();
+      outBox.append(h("div", {}, r.ok ? `Đã ghi: ${js.written.join(", ")}` : `Lỗi: ${js.error}`));
+    } else {
+      download("meta.json", JSON.stringify(meta, null, 1));
+      sheet.toBlob((b) => download("spritesheet.png", b));
+      download("preview.gif", new Blob([gif], { type: "image/gif" }));
+    }
+    window.__lastExport = { meta, bundle };
+  }
+
+  // ---------------------------------------------------------------------------------- characters tab
+  const DEMO_ACTS = ["idle", "walk", "wave", "bow", "happy", "surprise", "think", "sit"];
+  function renderCharLists() {
+    const cl = $("#castList"), gl = $("#guestList"); if (!cl) return;
+    cl.innerHTML = ""; gl.innerHTML = "";
+    for (const k of Object.keys(MM.DEFS)) {
+      if (k.startsWith("__")) continue;
+      const li = h("li", { class: ST.charSel === k ? "on" : "", onclick: () => { ST.charSel = k; renderCharLists(); renderCharCard(); } },
+        h("span", { class: "grow" }, `${MM.DEFS[k].name}`), h("span", { class: "tag" }, k), ST.chars.guests[k] ? h("span", { class: "tag loop" }, "json") : null);
+      (CAST.includes(k) ? cl : gl).append(li);
+    }
+  }
+  function renderCharCard() {
+    const card = $("#charCard"); if (!card) return;
+    card.innerHTML = "";
+    const k = ST.charSel, def = MM.DEFS[k];
+    if (!def) return;
+    if (CAST.includes(k)) {
+      card.append(h("h3", {}, def.name, h("small", {}, "dàn chính · bảng màu")));
+      for (const grp of [k, "face"]) {
+        const box = h("div", { class: "swatches" });
+        for (const c of MM.PALETTE_GROUPS[grp]) {
+          box.append(h("label", { title: c }, h("input", { type: "color", value: MM.COLORS[c], oninput: (e) => edit("characters.json", `pal${c}`, () => {
+            if (e.target.value.toLowerCase() === MM.DEFAULT_COLORS[c].toLowerCase()) delete ST.chars.palette[c]; else ST.chars.palette[c] = e.target.value;
+          }, "light") }), c));
+        }
+        card.append(h("div", { class: "row", style: "margin-top:8px" }, h("strong", {}, grp === "face" ? "Mặt (chung)" : "Thân"), h("span", { class: "grow" }),
+          h("button", { class: "mini", onclick: () => edit("characters.json", null, () => { for (const c of MM.PALETTE_GROUPS[grp]) delete ST.chars.palette[c]; }) }, "Mặc định")), box);
+      }
+      card.append(h("p", { class: "hint" }, "Màu lá dùng chung giữa タヌ và ダイフク. Lưu vào characters.json; mọi trang demo đọc file này qua MM.loadData()."));
+      return;
+    }
+    const own = ST.chars.guests[k];
+    if (!own) {
+      card.append(h("h3", {}, def.name, h("small", {}, `khách viết trong mascots.js (${def.spec ? def.spec.kind : "?"})`)),
+        h("pre", { class: "mono", style: "white-space:pre-wrap;font-size:11px;color:#9097ad;max-height:200px;overflow:auto" }, JSON.stringify(def.spec || {}, null, 1)),
+        h("button", { class: "primary", onclick: () => cloneGuest(k) }, "Nhân bản thành khách mới để sửa"));
+      return;
+    }
+    const spec = own, sc = MM.GUEST_SCHEMA[spec.kind];
+    const set = (f, v, tag) => edit("characters.json", tag, () => { if (v === "" || v == null || v === false) delete spec[f]; else spec[f] = v; }, tag ? "light" : "full");
+    const keyIn = h("input", { type: "text", value: k, onchange: (e) => renameGuest(k, e.target.value) });
+    const rows = [field("mã", keyIn), field("tên", h("input", { type: "text", value: spec.name, onchange: (e) => set("name", e.target.value) }))];
+    if (spec.kind === "biped") {
+      const sel = (f, list) => h("select", { onchange: (e) => set(f, e.target.value) }, ...list.map((v) => opt(v, v, (spec[f] || list[0]) === v)));
+      rows.push(...field("tai", sel("ears", sc.ears)), ...field("đuôi", sel("tail", sc.tail)));
+      rows.push(...field("chi tiết", h("div", { class: "row", style: "margin:0" }, ...sc.flags.map((f) => h("label", { class: "chk" }, h("input", { type: "checkbox", checked: !!spec[f], onchange: (e) => set(f, e.target.checked) }), f)))));
+      rows.push(...field("nơ", h("div", { class: "row", style: "margin:0" }, h("input", { type: "checkbox", checked: !!spec.bowtie, onchange: (e) => set("bowtie", e.target.checked ? "#e2483d" : "") }),
+        spec.bowtie ? h("input", { type: "color", value: spec.bowtie, oninput: (e) => set("bowtie", e.target.value, "bow") }) : null)));
+      rows.push(...field("cao", h("input", { type: "range", min: 24, max: 44, step: 1, value: spec.height || 32, oninput: (e) => set("height", Number(e.target.value), "height") })));
+    }
+    card.append(h("h3", {}, spec.name, h("small", {}, `khách · ${spec.kind}`), h("span", { class: "grow" }), h("button", { class: "mini danger", onclick: () => deleteGuest(k) }, "Xoá")), h("div", { class: "form" }, ...rows));
+    const box = h("div", { class: "swatches", style: "margin-top:8px" });
+    for (const c of sc.colors) {
+      const v = (spec.colors || {})[c];
+      box.append(h("label", { title: c }, h("input", { type: "color", value: v || "#888888", oninput: (e) => edit("characters.json", `gc${c}`, () => { spec.colors[c] = e.target.value; }, "light") }),
+        sc.optional.includes(c) && v ? h("button", { class: "x", title: "bỏ", onclick: () => edit("characters.json", null, () => { delete spec.colors[c]; }) }, "✕") : null, c + (sc.optional.includes(c) && !v ? " (–)" : "")));
+    }
+    card.append(box);
+    const errs = MM.checkCharacter(k, spec);
+    card.append(errs.length ? h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))) : h("div", { class: "check-ok", style: "margin-top:6px" }, "✓ Hợp lệ: làm được mọi động tác của thư viện"));
+  }
+  function uniqueGuest(base) {
+    base = (base || "guest").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "guest";
+    if (!/^[a-z]/.test(base)) base = "g_" + base;
+    let n = base.slice(0, 20), i = 2;
+    while (MM.DEFS[n]) n = `${base.slice(0, 18)}${i++}`;
+    return n;
+  }
+  function cloneGuest(k) {
+    const spec = clone(MM.DEFS[k].spec), key = uniqueGuest(k + "2");
+    spec.name = spec.name + "２";
+    edit("characters.json", null, () => { ST.chars.guests[key] = spec; });
+    ST.charSel = key; renderCharLists(); renderCharCard();
+  }
+  function newGuest(kind) { cloneGuest(kind === "bird" ? "tsuru" : "neko"); }
+  function renameGuest(old, want) {
+    const key = uniqueGuest(want);
+    if (want === old) return;
+    edit("characters.json", null, () => { const out = {}; for (const [k, v] of Object.entries(ST.chars.guests)) out[k === old ? key : k] = v; ST.chars.guests = out; delete MM.DEFS[old]; });
+    ST.charSel = key; renderCharLists(); renderCharCard();
+  }
+  function deleteGuest(k) {
+    if (!confirm(`Xoá khách "${k}"?`)) return;
+    edit("characters.json", null, () => { delete ST.chars.guests[k]; delete MM.DEFS[k]; });
+    ST.charSel = "tanu"; fillCharSelects(); renderCharLists(); renderCharCard();
+  }
+  function renderChar() {
+    MM.R(L, 0, 0, LW, LH, "#d7ebd9");
+    const k = ST.charSel, t = ST.charT;
+    for (let i = 0; i < DEMO_ACTS.length; i++) {
+      const cx = 40 + (i % 4) * 80, fy = 88 + Math.floor(i / 4) * 100;
+      MM.R(L, cx - 38, fy - 2, 76, 1, "#b9d6a8");
+      const m = makeActor(k, cx - 4 * ST.charFacing, fy, 1.35, ST.charFacing, ST.charCostume);
+      poseAt(m, DEMO_ACTS[i], t);
+      MM.groundShadow(L, m.x, m.y, m.def.height * m.s, 0);
+      MM.drawMascot(L, m);
+    }
+    D.imageSmoothingEnabled = false;
+    D.drawImage(lo, 0, 0, LW, LH, 0, 0, LW * SC, LH * SC);
+    D.save(); D.font = "14px BeVN, sans-serif"; D.textAlign = "center"; D.fillStyle = "#3d5a40";
+    for (let i = 0; i < DEMO_ACTS.length; i++) D.fillText(DEMO_ACTS[i], (40 + (i % 4) * 80) * SC, (88 + Math.floor(i / 4) * 100) * SC + 22);
+    D.restore();
+  }
+  function characterPrompt(text) {
+    const ex = ["neko", "tsuru"].map((k) => `"${k}": ${JSON.stringify(MM.DEFS[k].spec)}`).join("\n");
+    return [
+      "You design a guest character for a procedural pixel-art mascot cast (round chibi animals about 32 px tall, two-tone shading, dark outline).",
+      'Answer with ONLY one JSON object: {"key": "lowercase_id", "spec": SPEC}.',
+      `SPEC for kind "biped" (round body, short legs): {"kind": "biped", "name": Japanese katakana name, "ears": ${JSON.stringify(MM.GUEST_SCHEMA.biped.ears)}, "tail": ${JSON.stringify(MM.GUEST_SCHEMA.biped.tail)}, "whiskers": bool, "stripes": bool, "bowtie": "#rrggbb" or omit, "height": 24-44, "colors": {${MM.GUEST_SCHEMA.biped.colors.map((c) => `"${c}"`).join(", ")}}}`,
+      "  fur = main colour, furD = its shadow (darker, a bit more saturated), furL = highlight, belly / bellyD = muzzle and belly, dark / darkD = ears tips, stripes, tail tip; ear (inner ear), nose, paw are optional.",
+      `SPEC for kind "bird" (tall wading bird): {"kind": "bird", "name": ..., "colors": {${MM.GUEST_SCHEMA.bird.colors.map((c) => `"${c}"`).join(", ")}}}`,
+      "Colours are #rrggbb, soft and friendly (pastel body, readable contrast with the dark outline #3a2620). Shadow tones are clearly darker than their base.",
+      "Examples:", ex,
+      `Request (may be Vietnamese or Japanese): ${text}`,
+    ].join("\n");
+  }
+  async function aiCharacter() {
+    const text = $("#aiCharText").value.trim(), out = $("#aiCharOut");
+    if (!text) { $("#aiCharText").focus(); return; }
+    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI.")); return; }
+    out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, "AI đang thiết kế…"));
+    $("#aiCharGo").disabled = true;
+    try {
+      const res = await callAI(characterPrompt(text), 2);
+      out.innerHTML = "";
+      ST.charCards = [];
+      res.texts.forEach((txt, i) => {
+        let item, errs;
+        try { item = JSON.parse(txt); if (item.spec && !item.spec.kind) item.spec.kind = "biped"; errs = MM.checkCharacter(item.key || "guest", item.spec || {}); } catch (e) { errs = [String(e.message)]; }
+        const cv = h("canvas", { width: 160, height: 100 }), tmpKey = `__ai_c${i}`;
+        if (item && !errs.length) MM.DEFS[tmpKey] = item.spec.kind === "bird" ? MM.makeBird(item.spec) : MM.makeBiped(item.spec);
+        out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t" }, item && item.spec ? `${item.spec.name} (${item.key})` : "?"), ...errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)),
+          h("button", { class: "primary", disabled: !item || errs.length, onclick: () => {
+            const key = uniqueGuest(item.key);
+            edit("characters.json", null, () => { ST.chars.guests[key] = item.spec; });
+            ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
+          } }, "Dùng")));
+        if (item && !errs.length) ST.charCards.push({ canvas: cv, key: tmpKey });
+      });
+    } catch (e) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, `Lỗi AI: ${e.message}`)); }
+    finally { $("#aiCharGo").disabled = false; }
+  }
+  function renderCharCards() {
+    const t = performance.now() / 1000;
+    for (const c of ST.charCards) {
+      MM.R(L, 0, 0, 160, 100, "#d7ebd9");
+      for (const [i, act] of [[0, "wave"], [1, "walk"]]) { const m = makeActor(c.key, 45 + i * 70, 88, 1.6, 1, ""); poseAt(m, act, t); MM.drawMascot(L, m); }
+      const x = c.canvas.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(lo, 0, 0, 160, 100, 0, 0, 160, 100);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------- scenes tab
+  const curScene = () => (ST.sceneSel ? ST.scenes.scenes[ST.sceneSel] : null);
+  function renderSceneList() {
+    const ul = $("#sceneList"); if (!ul) return;
+    ul.innerHTML = "";
+    for (const n of Object.keys(ST.scenes.scenes)) ul.append(h("li", { class: n === ST.sceneSel ? "on" : "", onclick: () => { ST.sceneSel = n; ST.actorSel = 0; renderSceneList(); renderSceneCards(); } }, h("span", { class: "grow" }, n), h("span", { class: "tag" }, BACKDROPS[ST.scenes.scenes[n].set] ? BACKDROPS[ST.scenes.scenes[n].set].label : "?")));
+  }
+  function newScene() {
+    let n = "scene", i = 2; while (ST.scenes.scenes[n]) n = `scene_${i++}`;
+    edit("scenes.json", null, () => { ST.scenes.scenes[n] = { set: "village", params: { tod: 0, cam: 40 }, actors: [{ who: "tanu", action: "idle", x: 120, y: MM.FEET, s: 1.4, facing: 1 }, { who: "piyo", action: "wave", x: 190, y: MM.FEET, s: 1.4, facing: -1 }] }; });
+    ST.sceneSel = n; ST.actorSel = 0; renderSceneList(); renderSceneCards();
+  }
+  function renderSceneCards() {
+    const sc = curScene(), card = $("#sceneCard"), ac = $("#actorCard"); if (!card) return;
+    card.innerHTML = ""; ac.innerHTML = "";
+    if (!sc) { card.append(h("h3", {}, "Chưa có cảnh"), h("button", { class: "primary", onclick: newScene }, "+ Cảnh mới")); return; }
+    const name = ST.sceneSel, bd = BACKDROPS[sc.set] || BACKDROPS.plain;
+    const setSel = h("select", { onchange: (e) => edit("scenes.json", null, () => { sc.set = e.target.value; sc.params = {}; for (const a of sc.actors) a.y = BACKDROPS[sc.set].feet; }) });
+    for (const [k, v] of Object.entries(BACKDROPS)) setSel.append(opt(k, v.label, k === sc.set));
+    const rows = [field("tên", h("input", { type: "text", value: name, onchange: (e) => renameScene(name, e.target.value) })), field("bối cảnh", setSel)];
+    for (const [kn, [a, b, step, label]] of Object.entries(bd.knobs || {})) {
+      rows.push(...field(label, h("input", { type: "range", min: a, max: b, step, value: (sc.params || {})[kn] ?? a, oninput: (e) => edit("scenes.json", `kn${kn}`, () => { sc.params = sc.params || {}; sc.params[kn] = Number(e.target.value); }, "light") })));
+    }
+    card.append(h("h3", {}, "Cảnh", h("span", { class: "grow" }), h("button", { class: "mini danger", onclick: () => { if (confirm(`Xoá cảnh "${name}"?`)) { edit("scenes.json", null, () => { delete ST.scenes.scenes[name]; }); ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null; renderSceneList(); renderSceneCards(); } } }, "Xoá")),
+      h("div", { class: "form" }, ...rows), h("p", { class: "hint" }, "Kéo nhân vật trên sân khấu để đặt chỗ; lưới 320×200 để đặt đúng vùng chạm / kéo cho truyện."));
+    ac.append(h("h3", {}, `Diễn viên (${sc.actors.length})`, h("span", { class: "grow" }), h("button", { class: "mini", onclick: () => edit("scenes.json", null, () => { sc.actors.push({ who: "daifuku", action: "idle", x: 160, y: bd.feet, s: 1.4, facing: 1 }); ST.actorSel = sc.actors.length - 1; }) }, "+ thêm")));
+    const acts = [...Object.keys(MM.ACT).filter((n) => !n.startsWith("__"))];
+    const box = h("div", { class: "actors" });
+    sc.actors.forEach((a, i) => {
+      const upd = (f, v, tag) => edit("scenes.json", tag, () => { a[f] = v; }, tag ? "light" : "full");
+      const whoSel = h("select", { onchange: (e) => upd("who", e.target.value) }, ...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")).map((k) => opt(k, MM.DEFS[k].name, a.who === k)));
+      const actSel = h("select", { onchange: (e) => upd("action", e.target.value) }, ...acts.map((n) => opt(n, n, a.action === n)));
+      const cosSel = h("select", { onchange: (e) => upd("costume", e.target.value || undefined) }, opt("", "—"), ...Object.keys(MM.COSTUMES).map((k) => opt(k, k, a.costume === k)), opt("ojiisan+kasa", "ojiisan + nón", a.costume === "ojiisan+kasa"));
+      box.append(h("div", { class: "actor" + (i === ST.actorSel ? " on" : ""), onclick: () => { if (ST.actorSel !== i) { ST.actorSel = i; renderSceneCards(); } } },
+        h("div", { class: "row", style: "margin:0 0 4px" }, whoSel, actSel, h("span", { class: "grow" }), h("button", { class: "x", title: "bỏ", onclick: (e) => { e.stopPropagation(); edit("scenes.json", null, () => { sc.actors.splice(i, 1); ST.actorSel = 0; }); } }, "✕")),
+        h("div", { class: "row", style: "margin:0" },
+          h("label", {}, "x", h("input", { type: "number", value: a.x, style: "width:56px", onchange: (e) => upd("x", Number(e.target.value)) })),
+          h("label", {}, "y", h("input", { type: "number", value: a.y, style: "width:56px", onchange: (e) => upd("y", Number(e.target.value)) })),
+          h("label", {}, "cỡ", h("input", { type: "number", value: a.s, step: 0.1, min: 0.5, max: 4, style: "width:52px", onchange: (e) => upd("s", Number(e.target.value)) })),
+          h("button", { class: "mini", onclick: () => upd("facing", -(a.facing || 1)) }, (a.facing || 1) > 0 ? "→" : "←"), cosSel)));
+    });
+    ac.append(box);
+  }
+  function renameScene(old, want) {
+    const n = (want || "").trim().replace(/[^\w.-]+/g, "_");
+    if (!n || n === old || ST.scenes.scenes[n]) return;
+    edit("scenes.json", null, () => { const out = {}; for (const [k, v] of Object.entries(ST.scenes.scenes)) out[k === old ? n : k] = v; ST.scenes.scenes = out; });
+    ST.sceneSel = n; renderSceneList(); renderSceneCards();
+  }
+  let sceneItems = [];
+  function renderScene() {
+    const sc = curScene();
+    if (!sc) { D.fillStyle = "#151823"; D.fillRect(0, 0, stage.width, stage.height); return; }
+    const bd = BACKDROPS[sc.set] || BACKDROPS.plain, t = ST.sceneT, p = sc.params || {};
+    bd.draw(L, t, p);
+    sceneItems = sc.actors.map((a, i) => ({ a, i })).sort((u, v) => u.a.y - v.a.y).map(({ a, i }) => {
+      const m = makeActor(a.who, a.x, a.y, a.s || 1, a.facing || 1, a.costume);
+      poseAt(m, a.action || "idle", t + i * 0.37);
+      MM.groundShadow(L, m.x, m.y, m.def.height * m.s, 0);
+      const A = MM.drawMascot(L, m);
+      return { a, i, m, A };
+    });
+    if (bd.front) bd.front(L, t, p);
+    D.imageSmoothingEnabled = false;
+    D.drawImage(lo, 0, 0, LW, LH, 0, 0, LW * SC, LH * SC);
+    if (ST.sceneGrid) drawGrid(D);
+    const sel = sceneItems.find((q) => q.i === ST.actorSel);
+    if (sel) {
+      const [x0, y0, x1, y1] = actorBox(sel);
+      D.save(); D.strokeStyle = "#f2a24a"; D.setLineDash([6, 4]); D.lineWidth = 2; D.strokeRect(x0 * SC, y0 * SC, (x1 - x0) * SC, (y1 - y0) * SC);
+      D.setLineDash([]); D.fillStyle = "#f2a24a"; D.font = "12px ui-monospace, monospace"; D.fillText(`${sel.a.who} (${Math.round(sel.a.x)}, ${Math.round(sel.a.y)})`, x0 * SC, y0 * SC - 6); D.restore();
+    }
+  }
+  function actorBox(it) { const s = it.m.s, b = it.m.def.bounds; return [it.m.x + b[0] * s * 0.8, it.m.y + b[1] * s, it.m.x + b[2] * s * 0.8, it.m.y + 2 * s]; }
+  function sceneDown(e, X, Y) {
+    const hit = [...sceneItems].reverse().find((it) => { const [x0, y0, x1, y1] = actorBox(it); return X >= x0 && X <= x1 && Y >= y0 && Y <= y1; });
+    if (!hit) return;
+    stage.setPointerCapture(e.pointerId);
+    ST.actorSel = hit.i;
+    ST.drag = { kind: "actor", i: hit.i, dx: hit.a.x - X, dy: hit.a.y - Y };
+    renderSceneCards();
+  }
+  function sceneMove(X, Y) {
+    const sc = curScene(), a = sc && sc.actors[ST.drag.i]; if (!a) return;
+    edit("scenes.json", "actordrag", () => { a.x = Math.round(X + ST.drag.dx); a.y = Math.round(Y + ST.drag.dy); }, "light");
+  }
+
+  // ---------------------------------------------------------------------------------- loop
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (ST.tab === "motion") {
+      const prevT = ST.t, dur = curDur(), m = curMotion();
+      if (ST.playing) {
+        ST.t += dt * ST.speed;
+        const loops = !m || m.loop || ST.sel.kind === "act";
+        if (loops && ST.t > dur) ST.t = ST.t % dur;
+        else if (!loops && ST.t > dur + 0.6) ST.t = 0;
+      }
+      const shown = ST.t;
+      ST.t = Math.min(ST.t, dur);
+      renderMotion(ST.t >= prevT ? prevT : null);
+      ST.t = shown;
+      if (curKeys()) drawTimeline();
+      renderAiCards();
+    } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
+    else { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+    requestAnimationFrame(loop);
+  }
+  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, exportSheet, convertAct, curKeys, edit, compile };
+  boot();
+})();

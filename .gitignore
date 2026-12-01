@@ -22,3 +22,6 @@ Thumbs.db
 # Art QA output and frames read from clips (rebuilt by art_manifest)
 art-src/*/qa/
 art-src/*/clips/derived/
+
+# Mascot Studio sprite exports (copy what you need into web/public)
+labs/mascot-motion/export/

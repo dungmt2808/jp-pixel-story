@@ -19,7 +19,7 @@
     motionsOK: false, t0: null,
   };
 //@@SOUND@@
-  fetch("motions.json").then((r) => r.json()).then((js) => { MM.loadMotions(js); S.motionsOK = true; });
+  MM.loadData().then(() => { S.motionsOK = true; });
   const SCALE = 2.1, FEET = MM.FEET + 2;
   const mk = (key, seed) => Object.assign(MM.makeMascot(key, 0, FEET, { s: SCALE, seed }), { z: 0, emote: null, baseX: 0, dir: 1 });
   const tanu = mk("tanu", 0.2), piyo = mk("piyo", 1.1);
@@ -67,19 +67,10 @@
       const ta = S.t - m.actionStart;
       for (const ev of MM.motionEvents(m.action, ta - DT, ta)) if (ev === "hug") hearts((tanu.x + piyo.x) / 2, FEET - 70);
       MM.updatePose(m, S.t);
-      const nx = m.baseX + m.dir * (m.pose.x || 0) * m.s;
-      m.dist += Math.abs(nx - m.x) / m.s; m.x = nx;
+      MM.duetPlace(m);
     }
-    // the hand rests on the partner's back, whatever small offset the copied motion has
-    MM.applyReach(tanu, [piyo.x - 0.5 * piyo.s, piyo.y - 6 * piyo.s], "R", 1.8);       // in front of Piyo
-    MM.applyReach(tanu, [piyo.x + 13.2 * piyo.s, piyo.y - 8.5 * piyo.s], "L", 9);    // left arm round Piyo's back: the paw peeks out at belly height
-    // Piyo's far wing round Tanu's back: it shows at Tanu's left side (drawn behind Tanu)
-    const w = Math.max(0, Math.min(1, piyo.pose.reachL || 0));
-    if (w > 0.02) {
-      const def = [-9.4 - (piyo.pose.armL || 0) * 0.8, -7.6 - (piyo.pose.armL || 0) * 2.4];
-      const tx = ((tanu.x - 10.5 * tanu.s) - piyo.x) / piyo.s * piyo.facing, ty = ((tanu.y - 10 * tanu.s) - piyo.y) / piyo.s;
-      piyo.pose.wingLX = def[0] + (tx - def[0]) * w; piyo.pose.wingLY = def[1] + (ty - def[1]) * w;
-    } else { delete piyo.pose.wingLX; delete piyo.pose.wingLY; }
+    // hands on the partner: hug_duet.contact (Tanu's right arm in front of Piyo, left paw at Piyo's back, Piyo's wing round Tanu)
+    MM.duetContact("hug_duet", tanu, piyo);
     for (const p of S.particles) { p.age += DT; if (p.age < 0) continue; if (p.k === "heart") p.vx = Math.sin(p.age * 5) * 8; p.x += p.vx * DT; p.y += p.vy * DT; }
     S.particles = S.particles.filter((p) => p.age < p.life);
   }
@@ -90,8 +81,7 @@
     const draw = (m, extra = {}) => { const A = MM.drawMascot(L, { ...m, ...extra }); if (!extra.only) anchors.set(m, A); };
     for (const m of [tanu, piyo]) MM.groundShadow(L, m.x, m.y, m.def.height * m.s, 0);
     // a hug: Piyo's near wing goes round Tanu's back (behind Tanu), Tanu's near arm over Piyo's front
-    if ((tanu.pose.reachR || 0) > 0.3) { draw(piyo, { only: "armN" }); draw(tanu, { skip: "armN" }); draw(piyo, { skip: "armN" }); draw(tanu, { only: "armN" }); }
-    else { draw(tanu); draw(piyo); }
+    MM.drawDuet(tanu, piyo, draw);
     MM.drawForeground(L, 40, S.t, 0);
     for (const p of S.particles) drawParticle(L, p);
     return anchors;

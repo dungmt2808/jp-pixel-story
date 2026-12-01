@@ -193,7 +193,7 @@
   };
 
   DEFS.piyo = {
-    name: "ピヨ", height: 27, stride: 10, bounds: [-18, -34, 18, 3], eye: [1.05, 1.45],
+    name: "ピヨ", height: 27, stride: 10, bounds: [-18, -34, 18, 3], eye: [1.05, 1.45], wingReach: true,
     build(p) {
       const t = p.turn, fx = 1.6 * t;
       const parts = [];
@@ -333,7 +333,7 @@
   function makeBiped(spec) {
     const c = spec.colors;
     return {
-      name: spec.name, height: spec.height || 32, stride: 13, bounds: [-22, -44, 22, 3], eye: spec.eye || [1.1, 1.55], guest: true,
+      name: spec.name, height: spec.height || 32, stride: 13, bounds: [-22, -44, 22, 3], eye: spec.eye || [1.1, 1.55], guest: true, spec: { kind: "biped", ...spec },
       build(p) {
         const t = p.turn, fx = 1.6 * t;
         const parts = [];
@@ -363,7 +363,14 @@
             parts.push(P(5, [f(sd * 10.8, -27), f(sd * 8.6, -36.5), f(sd * 3.2, -31.5)], c.fur, c.furD));
             parts.push(P(5.05, [f(sd * 9.2, -28.6), f(sd * 8.2, -34), f(sd * 5.0, -31.2)], c.ear || c.belly, c.ear || c.belly));
           }
-        } else {
+        } else if (spec.ears === "long") { // rabbit: tall ears leaning out a little
+          for (const sd of [-1, 1]) {
+            parts.push(eH(f, 5, sd * 5.2, -37.5, 2.7, 7.6, c.fur, c.furD, { rot: sd * 0.16 }));
+            parts.push(eH(f, 5.05, sd * 5.4, -37, 1.2, 5.4, c.ear || c.belly, c.ear || c.belly, { rot: sd * 0.16, ol: false }));
+          }
+        } else if (spec.ears === "eyes") { // frog: eye bumps on top of the head
+          for (const sd of [-1, 1]) parts.push(eH(f, 6.3, sd * 5.4, -29.4, 4.3, 3.9, c.fur, c.furD, { hl: c.furL }));
+        } else if (spec.ears !== "none") {
           for (const sd of [-1, 1]) parts.push(eH(f, 5, sd * 8.6, -31, 3.4, 3.4, c.dark, c.darkD));
         }
         parts.push(eH(f, 6, 0, -23, 12.4, 10.4, c.fur, c.furD, { hl: c.furL }));
@@ -377,7 +384,7 @@
           parts.push(P(9.5, [[bx, by], [bx + 4, by - 2.2], [bx + 4, by + 2.2]], spec.bowtie, "#a8323e"));
           parts.push(E(9.6, bx, by, 1.2, 1.2, spec.bowtie, "#a8323e"));
         }
-        const ex = 4.1, ey = -23.4;
+        const frog = spec.ears === "eyes", ex = frog ? 5.4 : 4.1, ey = frog ? -29.2 : -23.4; // a frog's eyes sit in the bumps
         const feats = [
           { t: "blush", x: -7.6 + fx * 0.6, y: -18.4, rx: 2.0, ry: 1.1, f },
           { t: "blush", x: 7.6 + fx * 0.9, y: -18.4, rx: 2.0, ry: 1.1, f },
@@ -397,7 +404,7 @@
   function makeBird(spec) {
     const c = spec.colors;
     return {
-      name: spec.name, height: 46, stride: 16, bounds: [-24, -52, 24, 3], eye: [0.9, 1.2], guest: true,
+      name: spec.name, height: 46, stride: 16, bounds: [-24, -52, 24, 3], eye: [0.9, 1.2], guest: true, spec: { kind: "bird", ...spec },
       build(p) {
         const parts = [];
         const f = headXf(p, [6, -30]);
@@ -445,6 +452,49 @@
     colors: { body: "#fbfcff", bodyD: "#d6deea", tail: "#2b2b36", tip: "#2b2b36", neck: "#2b2b36", crown: "#e2483d", beak: "#c9b47a", beakD: "#9e8a52", leg: "#3a3a44" },
   });
   MM.DEFS = DEFS;
+
+  // ------------------------------------------------------------------------------------ cast as data
+  // characters.json (written by the studio): cast palette overrides + guests built from a spec
+  MM.DEFAULT_COLORS = { ...C };
+  MM.PALETTE_GROUPS = {
+    tanu: ["tan", "tanD", "tanL", "brown", "brownD", "cream", "creamD", "mask", "leaf", "leafD"],
+    piyo: ["yel", "yelD", "yelL", "org", "orgD"],
+    daifuku: ["mochi", "mochiD", "red", "redD", "leaf", "leafD"],
+    face: ["eye", "white", "pink", "mouth", "tongue", "tear", "tearD"],
+  };
+  MM.GUEST_SCHEMA = {
+    biped: { ears: ["round", "pointy", "long", "eyes", "none"], tail: ["bushy", "curl", "none"], flags: ["whiskers", "stripes"], accessory: "bowtie",
+      colors: ["fur", "furD", "furL", "belly", "bellyD", "dark", "darkD", "ear", "nose", "paw"], optional: ["ear", "nose", "paw"] },
+    bird: { colors: ["body", "bodyD", "tail", "tip", "neck", "crown", "beak", "beakD", "leg"], optional: [] },
+  };
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  MM.checkCharacter = function checkCharacter(key, spec) {
+    const errs = [], sc = MM.GUEST_SCHEMA[spec.kind];
+    if (!/^[a-z][a-z0-9_]{1,23}$/.test(key)) errs.push(`${key}: key = lowercase letters/digits/_`);
+    if (!sc) return [...errs, `${key}: kind must be "biped" or "bird"`];
+    if (!spec.name || typeof spec.name !== "string") errs.push(`${key}: needs a name`);
+    for (const c of sc.colors) {
+      const v = (spec.colors || {})[c];
+      if (v == null) { if (!sc.optional.includes(c)) errs.push(`${key}: colors.${c} missing`); }
+      else if (!HEX.test(v)) errs.push(`${key}: colors.${c} = ${v} (#rrggbb)`);
+    }
+    if (spec.kind === "biped") {
+      if (spec.ears && !sc.ears.includes(spec.ears)) errs.push(`${key}: ears ${spec.ears} (${sc.ears})`);
+      if (spec.tail && !sc.tail.includes(spec.tail)) errs.push(`${key}: tail ${spec.tail} (${sc.tail})`);
+      if (spec.bowtie && !HEX.test(spec.bowtie)) errs.push(`${key}: bowtie = #rrggbb or nothing`);
+      if (spec.height != null && !(spec.height >= 24 && spec.height <= 44)) errs.push(`${key}: height 24..44`);
+    }
+    return errs;
+  };
+  MM.loadCharacters = function loadCharacters(js) {
+    for (const k of Object.keys(C)) C[k] = MM.DEFAULT_COLORS[k];
+    for (const [k, v] of Object.entries(js.palette || {})) if (k in C && HEX.test(v)) C[k] = v;
+    for (const [key, spec] of Object.entries(js.guests || {})) {
+      const errs = MM.checkCharacter(key, spec);
+      if (errs.length) { console.error(errs.join("\n")); continue; }
+      DEFS[key] = spec.kind === "bird" ? makeBird(spec) : makeBiped(spec);
+    }
+  };
 
   // ------------------------------------------------------------------------------------ face stamps
   // small-scale (s < 2) stamps: '#' dark, 'w' white, 'r' mouth, 'p' tongue
@@ -514,6 +564,7 @@
     const pose = stablePose(m, m.pose);
     const built = m.def.build(pose);
     const { parts, feats, anchors } = built;
+    if (built.geo && built.geo.shN) { anchors.sh = built.geo.shN; anchors.shF = built.geo.shF; } // the skeleton's shoulders (studio overlay)
     if (m.costume && COSTUMES[m.costume] && built.geo) {
       const extra = COSTUMES[m.costume](m.key, built.geo, pose, m.costumeOpts || {});
       parts.push(...extra.parts);
