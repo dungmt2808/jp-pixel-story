@@ -1,0 +1,718 @@
+/*
+ * Procedural pixel mascots — a fixed cast drawn from simple shapes and rasterized again on EVERY
+ * frame, so a squash, a lean, a roll or a close-up never smears: every pose is new, crisp pixel art
+ * with the same 1–2 px outline. The cast is original (round chibi creatures):
+ *   タヌ  (tanu)    a little tanuki with a leaf on its head
+ *   ピヨ  (piyo)    a round chick with a three-strand tuft
+ *   ダイフク (daifuku) a strawberry-daifuku spirit that hops instead of walking
+ *
+ * A mascot = { def, x, y (feet, frame px), s (scale: 1 = long shot), facing (1 | -1), pose }.
+ * Pose fields are numbers (blendable between actions) plus a few named states (eyes, mouth).
+ */
+(function () {
+  "use strict";
+  const MM = (window.MM = window.MM || {});
+
+  const OUT = "#3a2620";
+  const C = {
+    tan: "#d9a066", tanD: "#b27a45", tanL: "#ecbf88", brown: "#7a4a2c", brownD: "#5c3520",
+    cream: "#fbe9c8", creamD: "#e8cc9f", mask: "#a96d3e",
+    yel: "#ffe170", yelD: "#f2b43c", yelL: "#fff3b0", org: "#f7943c", orgD: "#d96b22",
+    mochi: "#fffaf4", mochiD: "#f1d2cc", red: "#ff5a6e", redD: "#d63a52", leaf: "#68c04c", leafD: "#3e8d3a",
+    pink: "#f59aa5", mouth: "#6e2430", tongue: "#f07c8c", white: "#ffffff", eye: "#2a1a14",
+    tear: "#7cc8ff", tearD: "#3c8fe0",
+  };
+  MM.COLORS = C;
+  MM.OUTLINE = OUT;
+
+  // ------------------------------------------------------------------------------------ shapes
+  function inEllipse(x, y, g) {
+    let dx = x - g.cx, dy = y - g.cy;
+    if (g.rot) {
+      const c = Math.cos(g.rot), s = Math.sin(g.rot);
+      const ndx = dx * c + dy * s;
+      dy = -dx * s + dy * c;
+      dx = ndx;
+    }
+    const nx = dx / g.rx, ny = dy / g.ry;
+    if (g.flat && ny > 0) return Math.pow(Math.abs(nx), 2.6) + Math.pow(ny, 2.6) <= 1; // mochi: flatter bottom
+    return nx * nx + ny * ny <= 1;
+  }
+  function inCapsule(x, y, g) {
+    const vx = g.x2 - g.x1, vy = g.y2 - g.y1;
+    const L = vx * vx + vy * vy || 1e-9;
+    let t = ((x - g.x1) * vx + (y - g.y1) * vy) / L;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dx = x - (g.x1 + vx * t), dy = y - (g.y1 + vy * t);
+    return dx * dx + dy * dy <= g.r * g.r;
+  }
+  function inPoly(x, y, pts) {
+    let ins = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ins = !ins;
+    }
+    return ins;
+  }
+  function inside(p, x, y) {
+    if (p.clipY != null && y > p.clipY) return false;
+    if (p.type === "e") return inEllipse(x, y, p.g);
+    if (p.type === "c") return inCapsule(x, y, p.g);
+    return inPoly(x, y, p.g);
+  }
+  function extent(p) {
+    const g = p.g;
+    if (p.type === "e") { const r = Math.max(g.rx, g.ry); return [g.cx - r, g.cy - r, g.cx + r, g.cy + r]; }
+    if (p.type === "c") return [Math.min(g.x1, g.x2) - g.r, Math.min(g.y1, g.y2) - g.r, Math.max(g.x1, g.x2) + g.r, Math.max(g.y1, g.y2) + g.r];
+    let a = [1e9, 1e9, -1e9, -1e9];
+    for (const [x, y] of g) a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)];
+    return a;
+  }
+
+  // part builders --------------------------------------------------------------------------------
+  const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, hl: o.hl });
+  const K = (z, x1, y1, x2, y2, r, fill, shade, o = {}) => ({ type: "c", z, g: { x1, y1, x2, y2, r }, fill, shade, ol: o.ol !== false, sd: o.sd });
+  const P = (z, pts, fill, shade, o = {}) => ({ type: "p", z, g: pts, fill, shade, ol: o.ol !== false, sd: o.sd });
+
+  // a head-local transform: rotate around the neck, then offset
+  function headXf(pose, neck) {
+    const a = pose.headTilt || 0, c = Math.cos(a), s = Math.sin(a);
+    const ox = pose.headX || 0, oy = pose.headY || 0;
+    const f = (x, y) => {
+      const dx = x - neck[0], dy = y - neck[1];
+      return [neck[0] + dx * c - dy * s + ox, neck[1] + dx * s + dy * c + oy];
+    };
+    f.rot = a;
+    return f;
+  }
+  function eH(f, z, cx, cy, rx, ry, fill, shade, o = {}) {
+    const [x, y] = f(cx, cy);
+    return E(z, x, y, rx, ry, fill, shade, { ...o, rot: (o.rot || 0) + f.rot });
+  }
+  // arm: from shoulder, angle a (0 = hanging, + raises outward/up); side +1 near (right), -1 far (left)
+  function arm(sh, a, len, side) {
+    const th = (0.35 + a) * side;
+    return [sh[0] + Math.sin(th) * len, sh[1] + Math.cos(th) * len];
+  }
+
+  // ------------------------------------------------------------------------------------ the cast
+  const DEFS = {};
+
+  DEFS.tanu = {
+    name: "タヌ", height: 34, stride: 13, bounds: [-22, -44, 22, 3], eye: [1.15, 1.6],
+    build(p) {
+      const t = p.turn, fx = 1.7 * t;
+      const parts = [];
+      // tail (behind everything): base at the back, dark ringed tip
+      const ta = -2.45 + (p.tail || 0) * 0.35;
+      const tb = [-7.5, -8], tt = [tb[0] + Math.cos(ta) * 9, tb[1] + Math.sin(ta) * 9];
+      const tm = [tb[0] + Math.cos(ta) * 6, tb[1] + Math.sin(ta) * 6];
+      parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.1, C.tan, C.tanD));
+      parts.push(K(0.5, tm[0], tm[1], tt[0], tt[1], 4.2, C.brown, C.brownD));
+      // far arm behind the body, near arm in front of the head
+      const shF = [-6.5, -13], shN = [6.5, -13];
+      const hF = arm(shF, p.armL || 0, 5.2, -1), hN = arm(shN, p.armR || 0, 5.2, 1);
+      parts.push(K(1, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
+      // feet
+      parts.push(E(2, -4.5 + (p.footLx || 0), -2.1 - (p.legL || 0), 3.6, 2.4, C.brown, C.brownD));
+      parts.push(E(2.1, 4.5 + (p.footRx || 0), -2.1 - (p.legR || 0), 3.6, 2.4, C.brown, C.brownD));
+      // body + belly
+      parts.push(E(3, 0, -10, 10, 9, C.tan, C.tanD));
+      parts.push(E(4, 1.6 * t, -8.8, 6.2, 5.8, C.cream, C.creamD, { ol: false, sd: 1.2 }));
+      // head
+      const f = headXf(p, [0, -15]);
+      const ex = 4.1, ey = -23.2;
+      parts.push(eH(f, 5, -8.8, -31.2, 3.5, 3.5, C.brown, C.brownD));
+      parts.push(eH(f, 5, 8.8, -31.2, 3.5, 3.5, C.brown, C.brownD));
+      parts.push(eH(f, 6, 0, -23, 12.6, 10.6, C.tan, C.tanD, { hl: C.tanL }));
+      parts.push(eH(f, 7, -ex + fx - 0.5, ey + 0.9, 3.3, 2.6, C.mask, C.mask, { ol: false, rot: 0.25 }));
+      parts.push(eH(f, 7, ex + fx + 0.5, ey + 0.9, 3.3, 2.6, C.mask, C.mask, { ol: false, rot: -0.25 }));
+      parts.push(eH(f, 8, fx * 1.2, -18.2, 4.9, 3.4, C.cream, C.creamD, { ol: false, sd: 1.1 }));
+      parts.push(eH(f, 9, fx * 1.35, -20.2, 1.5, 1.05, OUT, OUT, { ol: false }));
+      // leaf on the head (springy)
+      const la = -0.55 + (p.leaf || 0);
+      const [lx, ly] = f(1.2, -33.5);
+      parts.push(E(6.5, lx + Math.cos(la - 1.2) * 3.6, ly + Math.sin(la - 1.2) * 3.6, 4.1, 2.2, C.leaf, C.leafD, { rot: la + f.rot }));
+      // near arm on top
+      parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.3, C.tan, C.tanD));
+      const feats = [
+        { t: "blush", x: -7.6 + fx * 0.6, y: -18.3, rx: 2.1, ry: 1.15, f },
+        { t: "blush", x: 7.6 + fx * 0.9, y: -18.3, rx: 2.1, ry: 1.15, f },
+        { t: "eye", x: -ex + fx, y: ey, side: -1, f },
+        { t: "eye", x: ex + fx, y: ey, side: 1, f },
+        { t: "mouth", x: fx * 1.35, y: -16.7, f },
+      ];
+      const anchors = { hand: hN, mouth: f(fx * 1.35, -16.5), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
+      return { parts, feats, anchors };
+    },
+  };
+
+  DEFS.piyo = {
+    name: "ピヨ", height: 27, stride: 10, bounds: [-18, -34, 18, 3], eye: [1.05, 1.45],
+    build(p) {
+      const t = p.turn, fx = 1.6 * t;
+      const parts = [];
+      const f = headXf(p, [0, -10]);
+      // tuft (three strands)
+      const tb = f(0, -21);
+      const tw = (p.leaf || 0) * 2.2;
+      parts.push(K(0.8, tb[0], tb[1], tb[0] - 2.1 + tw * 0.6, tb[1] - 4.4, 0.95, C.yel, C.yelD));
+      parts.push(K(0.9, tb[0], tb[1], tb[0] + 0.7 + tw, tb[1] - 5.6, 0.95, C.yel, C.yelD));
+      parts.push(K(1, tb[0], tb[1], tb[0] + 3.4 + tw * 0.8, tb[1] - 3.8, 0.95, C.yel, C.yelD));
+      // far wing behind
+      parts.push(E(1.5, -9.4 - (p.armL || 0) * 0.8, -7.6 - (p.armL || 0) * 2.4, 2.8, 4.2, C.yelD, C.yelD, { rot: 0.15 + (p.armL || 0) * 1.0 }));
+      // feet
+      parts.push(K(2, -3.6 + (p.footLx || 0), -1 - (p.legL || 0), -1.2 + (p.footLx || 0), -0.6 - (p.legL || 0), 1.15, C.org, C.orgD));
+      parts.push(K(2.1, 2.2 + (p.footRx || 0), -1 - (p.legR || 0), 4.6 + (p.footRx || 0), -0.6 - (p.legR || 0), 1.15, C.org, C.orgD));
+      // round body = head
+      parts.push(E(3, 0, -11.5, 11.2, 10.6, C.yel, C.yelD, { hl: C.yelL }));
+      parts.push(E(4, 1.8 * t, -8, 6.8, 5.2, C.yelL, C.yel, { ol: false, sd: 1.0 }));
+      // beak: a small orange bill between the eyes; the lower half drops when talking
+      const open = p.mouth === "open" || p.mouth === "a" || p.mouth === "e" || p.mouth === "grin" || p.mouth === "chomp" ? 1 : p.mouth === "o" || p.mouth === "u" ? 0.6 : 0;
+      const [bx, by] = f(1.9 * t, -11.4);
+      parts.push(E(8, bx + 0.2 * t, by + 1.2 + open * 1.1, 2.0 + 0.3 * t, 1.1 + open * 0.5, C.orgD, C.orgD, { rot: f.rot }));
+      parts.push(E(9, bx + 0.5 * t, by, 2.7 + 0.5 * t, 1.35, C.org, C.orgD, { rot: f.rot, sd: 0.9 }));
+      // near wing in front
+      parts.push(E(10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, { rot: -0.15 - (p.armR || 0) * 1.0 }));
+      const ex = 3.6;
+      const feats = [
+        { t: "blush", x: -5.8 + fx * 0.5, y: -9.6, rx: 2.0, ry: 1.1, f },
+        { t: "blush", x: 6.6 + fx * 0.6, y: -9.2, rx: 2.0, ry: 1.1, f },
+        { t: "eye", x: -ex + fx * 0.8, y: -14.6, side: -1, f },
+        { t: "eye", x: ex + fx * 0.8, y: -14.6, side: 1, f },
+      ];
+      const anchors = { hand: [10.6, -6 - (p.armR || 0) * 2.2], mouth: [bx, by + 1], top: f(0, -28), eyeL: f(-ex + fx * 0.8, -14.6), eyeR: f(ex + fx * 0.8, -14.6) };
+      return { parts, feats, anchors };
+    },
+  };
+
+  DEFS.daifuku = {
+    name: "ダイフク", height: 29, stride: 16, bounds: [-20, -36, 20, 3], eye: [1.1, 1.5],
+    build(p) {
+      const t = p.turn, fx = 1.5 * t;
+      const parts = [];
+      const f = headXf(p, [0, -6]);
+      // far nub arm
+      const aF = (p.armL || 0), aN = (p.armR || 0);
+      parts.push(E(1, -12.2 + Math.sin(aF) * 0.8, -7.5 - aF * 3.2, 2.5, 2.0, C.mochi, C.mochiD, { rot: -aF * 0.6 }));
+      // mochi body (flat bottom)
+      parts.push(E(3, 0, -10.5, 13.4, 10.6, C.mochi, C.mochiD, { flat: true, hl: C.white }));
+      // strawberry + crown (follow the head transform so it wobbles with tilts)
+      const [sx, sy] = f(0.8 * t, -22.4);
+      parts.push(E(4, sx, sy, 4.7, 4.3, C.red, C.redD, { rot: 0.15 + f.rot, hl: "#ff97a3" }));
+      const cr = f(0.8 * t, -26.2);
+      const lw = (p.leaf || 0) * 1.5;
+      parts.push(P(5, [[cr[0] - 4.2, cr[1] + 0.9], [cr[0] - 1.4 + lw, cr[1] - 2.6], [cr[0] + 0.2, cr[1] + 0.6]], C.leaf, C.leafD));
+      parts.push(P(5.1, [[cr[0] + 4.4, cr[1] + 1.0], [cr[0] + 1.8 + lw, cr[1] - 2.4], [cr[0] - 0.4, cr[1] + 0.7]], C.leaf, C.leafD));
+      parts.push(P(5.2, [[cr[0] - 1.2, cr[1] + 0.8], [cr[0] + 0.3 + lw, cr[1] - 3.6], [cr[0] + 1.6, cr[1] + 0.8]], C.leaf, C.leafD));
+      // near nub arm in front
+      parts.push(E(10, 12.4 + Math.sin(aN) * 0.6, -7.4 - aN * 3.4, 2.5, 2.0, C.mochi, C.mochiD, { rot: aN * 0.6 }));
+      const ex = 4.3;
+      const feats = [
+        { t: "blush", x: -8.6 + fx * 0.5, y: -8.5, rx: 2.6, ry: 1.35, f },
+        { t: "blush", x: 8.9 + fx * 0.6, y: -8.5, rx: 2.6, ry: 1.35, f },
+        { t: "eye", x: -ex + fx, y: -11.6, side: -1, f },
+        { t: "eye", x: ex + fx, y: -11.6, side: 1, f },
+        { t: "mouth", x: fx * 1.2, y: -8.1, f },
+        { t: "seeds", pts: [[-1.6, -23.2], [1.8, -21.4], [0.2, -24.9], [2.6, -23.8], [-0.8, -20.6]].map(([a, b]) => f(a + 0.8 * t, b)) },
+      ];
+      const anchors = { hand: [12.4, -8 - aN * 3.4], mouth: f(fx * 1.2, -8), top: f(0, -30), eyeL: f(-ex + fx, -11.6), eyeR: f(ex + fx, -11.6) };
+      return { parts, feats, anchors };
+    },
+  };
+  MM.DEFS = DEFS;
+
+  // ------------------------------------------------------------------------------------ face stamps
+  // small-scale (s < 2) stamps: '#' dark, 'w' white, 'r' mouth, 'p' tongue
+  const EYE_ST = {
+    dot: ["w#", "##", "##"],
+    blink: ["..", "..", "##"],
+    happy: [".#.", "#.#"],
+    closed: ["#.#", ".#."],
+    wide: ["w##", "###", "###"],
+    squeeze_l: ["#..", ".##", "#.."],
+    squeeze_r: ["..#", "##.", "..#"],
+    sad: ["w#", "##", "##"],
+    spiral: ["##", "##"],
+    star: [".w.", "www", ".w."],
+  };
+  const MOUTH_ST = {
+    smile: ["#.#", ".#."],
+    w: ["#.#.#", ".#.#."],
+    open: [".rr.", "rrrr", ".rr."],
+    a: [".rr.", "rrrr", ".rr."],
+    e: ["rrrr", ".rr."],
+    i: ["####"],
+    o: [".r.", "r.r", ".r."],
+    u: ["rr", "rr"],
+    n: [".#.", "#.#"].reverse(),
+    flat: ["###"],
+    wavy: ["#.#.", ".#.#"],
+    frown: [".#.", "#.#"],
+    grin: ["rrrrr", ".rrr."],
+    chomp: [".rr.", "rrrr", ".rr."],
+    chew: ["#.#.#", ".#.#."],
+    small: ["##"],
+  };
+
+  // ------------------------------------------------------------------------------------ rasterizer
+  const scratch = document.createElement("canvas");
+  const sctx = scratch.getContext("2d");
+  const rgbCache = new Map();
+  function rgb(hex) {
+    let v = rgbCache.get(hex);
+    if (!v) {
+      const n = parseInt(hex.slice(1), 16);
+      v = (255 << 24) | ((n & 255) << 16) | (n & 0xff00) | ((n >> 16) & 255); // little-endian ABGR
+      rgbCache.set(hex, v);
+    }
+    return v;
+  }
+
+  /** Quantize a pose so whole-body changes land on whole pixels (no shimmer at rest). */
+  function stablePose(m, pose) {
+    const H = m.def.height * m.s;
+    const q = 1 / Math.max(8, H);
+    const out = { ...pose };
+    out.sq = Math.round((pose.sq || 0) / q) * q;
+    out.lean = Math.round((pose.lean || 0) / 0.025) * 0.025;
+    out.hop = Math.round((pose.hop || 0) * m.s) / m.s;
+    out.headX = Math.round((pose.headX || 0) * m.s) / m.s;
+    out.headY = Math.round((pose.headY || 0) * m.s) / m.s;
+    return out;
+  }
+
+  /**
+   * Draw mascot `m` onto the 2D context `ctx` (the 320x200 frame, or any pixel buffer canvas).
+   * Returns the anchors (frame px) for props, particles and emotes.
+   */
+  MM.drawMascot = function drawMascot(ctx, m) {
+    const pose = stablePose(m, m.pose);
+    const { parts, feats, anchors } = m.def.build(pose);
+    parts.sort((a, b) => a.z - b.z);
+    const s = m.s, fc = m.facing || 1;
+    const sq = pose.sq || 0;
+    const sy = 1 - sq, sx = 1 + sq * 0.75;
+    const lean = (pose.lean || 0) * fc + (pose.roll || 0) * fc;
+    const ca = Math.cos(lean), sa = Math.sin(lean);
+    const rootX = Math.round(m.x), rootY = Math.round(m.y - (pose.hop || 0) * s);
+    const rollPivot = pose.roll ? -m.def.height * 0.38 : 0;
+    // forward: local art units -> frame px
+    const fwd = (u, v) => {
+      let x = u * sx * fc, y = v * sy - rollPivot;
+      const rx = x * ca - y * sa, ry = x * sa + y * ca;
+      return [rootX + rx * s, rootY + (ry + rollPivot) * s];
+    };
+    const inv = (X, Y) => {
+      const x = (X - rootX) / s, y = (Y - rootY) / s - rollPivot;
+      const ux = x * ca + y * sa, uy = -x * sa + y * ca;
+      return [(ux / sx) * fc, (uy + rollPivot) / sy];
+    };
+    // bounds
+    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    for (const p of parts) {
+      const e = extent(p);
+      for (const [u, v] of [[e[0], e[1]], [e[2], e[1]], [e[0], e[3]], [e[2], e[3]]]) {
+        const [X, Y] = fwd(u, v);
+        bx0 = Math.min(bx0, X); by0 = Math.min(by0, Y); bx1 = Math.max(bx1, X); by1 = Math.max(by1, Y);
+      }
+    }
+    const ow = s >= 2.4 ? 2 : 1;
+    const pad = ow + 2;
+    const X0 = Math.floor(bx0) - pad, Y0 = Math.floor(by0) - pad;
+    const W = Math.ceil(bx1) + pad - X0, Hh = Math.ceil(by1) + pad - Y0;
+    if (W <= 0 || Hh <= 0 || W > 900 || Hh > 900) return anchors;
+    const n = W * Hh;
+    const idx = new Int16Array(n).fill(-1);
+    const col = new Uint32Array(n);
+    // fill: topmost part wins; shade where the light-shifted point falls outside the part
+    for (let j = 0; j < Hh; j++) {
+      for (let i = 0; i < W; i++) {
+        const [u, v] = inv(X0 + i + 0.5, Y0 + j + 0.5);
+        for (let k = parts.length - 1; k >= 0; k--) {
+          const p = parts[k];
+          if (!inside(p, u, v)) continue;
+          const d = p.sd ?? 1.7;
+          let c = p.fill;
+          if (p.shade !== p.fill && !inside(p, u + d * 0.55 * fc, v + d)) c = p.shade;
+          else if (p.hl && s >= 2 && !inside(p, u - 0.9 * fc, v - 1.3) && inside(p, u + 2.2 * fc, v + 2.2)) c = p.hl;
+          idx[j * W + i] = k;
+          col[j * W + i] = rgb(c);
+          break;
+        }
+      }
+    }
+    // outlines: silhouette (outside) + where an outlined part meets a part behind it
+    const outC = rgb(OUT);
+    const mark = new Uint8Array(n);
+    for (let j = 0; j < Hh; j++) {
+      for (let i = 0; i < W; i++) {
+        const o = j * W + i, a = idx[o];
+        for (let r = 1; r <= ow; r++) {
+          const nb = [[i - r, j], [i + r, j], [i, j - r], [i, j + r]];
+          for (const [ii, jj] of nb) {
+            if (ii < 0 || jj < 0 || ii >= W || jj >= Hh) continue;
+            const b = idx[jj * W + ii];
+            if (a < 0 && b >= 0) mark[o] = 1;
+            else if (a >= 0 && b >= 0 && b !== a && parts[a].ol && parts[b].z < parts[a].z - 0.05 && !(parts[b].z >= parts[a].z - 0.6 && parts[b].fill === parts[a].fill)) mark[o] = 2;
+          }
+        }
+      }
+    }
+    for (let o = 0; o < n; o++) if (mark[o]) col[o] = outC;
+    // face features
+    const put = (X, Y, hex) => {
+      const i = Math.round(X) - X0, j = Math.round(Y) - Y0;
+      if (i >= 0 && j >= 0 && i < W && j < Hh) col[j * W + i] = rgb(hex);
+    };
+    const putF = (X, Y, hex) => { // floor-based (pixel grid) put
+      const i = Math.floor(X) - X0, j = Math.floor(Y) - Y0;
+      if (i >= 0 && j >= 0 && i < W && j < Hh) col[j * W + i] = rgb(hex);
+    };
+    const fillEll = (cx, cy, rx, ry, hex) => { // frame-space ellipse, pixel centres
+      for (let Y = Math.floor(cy - ry - 1); Y <= cy + ry + 1; Y++)
+        for (let X = Math.floor(cx - rx - 1); X <= cx + rx + 1; X++) {
+          const dx = (X + 0.5 - cx) / rx, dy = (Y + 0.5 - cy) / ry;
+          if (dx * dx + dy * dy <= 1) putF(X, Y, hex);
+        }
+    };
+    const line = (pts, hex, w) => { // polyline in frame space, Bresenham with a w x w brush
+      for (let q = 0; q < pts.length - 1; q++) {
+        let x0 = Math.round(pts[q][0]), y0 = Math.round(pts[q][1]);
+        const x1 = Math.round(pts[q + 1][0]), y1 = Math.round(pts[q + 1][1]);
+        const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sxx = x0 < x1 ? 1 : -1, syy = y0 < y1 ? 1 : -1;
+        let e = dx + dy;
+        for (let g = 0; g < 400; g++) {
+          for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) putF(x0 + a - (w >> 1), y0 + b - (w >> 1), hex);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * e;
+          if (e2 >= dy) { e += dy; x0 += sxx; }
+          if (e2 <= dx) { e += dx; y0 += syy; }
+        }
+      }
+    };
+    const stamp = (rows, cx, cy, flip, pal) => {
+      const h = rows.length, w = rows[0].length;
+      const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const ch = rows[j][flip ? w - 1 - i : i];
+        if (ch !== "." && ch !== " ") putF(x0 + i, y0 + j, pal[ch]);
+      }
+    };
+    const PAL = { "#": C.eye, w: C.white, r: C.mouth, p: C.tongue };
+    const big = s >= 2;
+    const eyeMode = pose.eyes || "dot";
+    const lookX = (pose.lookX || 0), lookY = (pose.lookY || 0);
+    for (const ft of feats) {
+      if (ft.t === "seeds") {
+        if (!big) { const [X, Y] = fwd(...ft.pts[0]); putF(X, Y, "#ffe9a8"); const [X2, Y2] = fwd(...ft.pts[1]); putF(X2, Y2, "#ffe9a8"); continue; }
+        for (const pt of ft.pts) { const [X, Y] = fwd(pt[0], pt[1]); fillEll(X, Y, 0.35 * s, 0.5 * s, "#ffe9a8"); }
+        continue;
+      }
+      const [lx, ly] = ft.f(ft.x, ft.y);
+      if (ft.t === "blush") {
+        const k = pose.blush ?? 1;
+        if (k <= 0) continue;
+        const [X, Y] = fwd(lx, ly);
+        const puff = 1 + (pose.cheek || 0) * 0.5;
+        fillEll(X, Y, ft.rx * s * puff * sx, ft.ry * s * puff * (k > 1.2 ? 1.25 : 1), C.pink);
+        continue;
+      }
+      if (ft.t === "eye") {
+        const [X, Y] = fwd(lx + lookX * 0.7, ly + lookY * 0.7);
+        const mode = eyeMode === "squeeze" ? (ft.side * fc < 0 ? "squeeze_l" : "squeeze_r") : eyeMode;
+        if (!big) {
+          const rows = EYE_ST[mode] || EYE_ST.dot;
+          stamp(rows, X, Y, fc < 0 && rows[0].includes("w"), PAL);
+          if (mode === "sad") line([[X - 2 * ft.side * fc, Y - 3], [X + 0.5 * ft.side * fc, Y - 4]], C.eye, 1);
+          continue;
+        }
+        const [erx, ery] = m.def.eye;
+        const w = s >= 2.4 ? 2 : 1;
+        const R = (mul) => [erx * s * mul, ery * s * mul];
+        if (mode === "dot" || mode === "wide" || mode === "sad" || mode === "star") {
+          const mul = mode === "wide" ? 1.3 : 1;
+          const [rx, ry] = R(mul);
+          const cx = Math.round(X), cy = Math.round(Y);
+          fillEll(cx, cy, rx, ry, C.eye);
+          fillEll(cx - rx * 0.35 * fc, cy - ry * 0.42, rx * 0.42, ry * 0.32, C.white);
+          fillEll(cx + rx * 0.35 * fc, cy + ry * 0.45, rx * 0.18, ry * 0.14, C.white);
+          if (mode === "sad") line([[cx - rx * 2.2 * ft.side * fc, cy - ry * 1.9], [cx + rx * 0.5 * ft.side * fc, cy - ry * 2.6]], C.eye, w);
+        } else if (mode === "blink") {
+          const [rx] = R(1.1);
+          line([[X - rx, Y + 1], [X + rx, Y + 1]], C.eye, w);
+        } else if (mode === "happy") {
+          const [rx, ry] = R(1.2);
+          line([[X - rx, Y + ry * 0.4], [X - rx * 0.45, Y - ry * 0.35], [X, Y - ry * 0.5], [X + rx * 0.45, Y - ry * 0.35], [X + rx, Y + ry * 0.4]], C.eye, w);
+        } else if (mode === "closed") {
+          const [rx, ry] = R(1.2);
+          line([[X - rx, Y - ry * 0.1], [X - rx * 0.45, Y + ry * 0.45], [X, Y + ry * 0.55], [X + rx * 0.45, Y + ry * 0.45], [X + rx, Y - ry * 0.1]], C.eye, w);
+        } else if (mode.startsWith("squeeze")) {
+          const [rx, ry] = R(1.1);
+          const d = mode === "squeeze_l" ? 1 : -1;
+          line([[X - rx * d, Y - ry * 0.7], [X + rx * d, Y], [X - rx * d, Y + ry * 0.7]], C.eye, w);
+        } else if (mode === "spiral") {
+          const [rx] = R(1.1);
+          const pts = [];
+          for (let a = 0; a < 14; a += 0.5) pts.push([X + Math.cos(a) * rx * a / 14, Y + Math.sin(a) * rx * a / 14]);
+          line(pts, C.eye, 1);
+        }
+        continue;
+      }
+      if (ft.t === "mouth") {
+        const mode = pose.mouth || "smile";
+        const [X, Y] = fwd(lx, ly);
+        if (!big) {
+          const rows = MOUTH_ST[mode] || MOUTH_ST.smile;
+          stamp(rows, X, Y, false, PAL);
+          continue;
+        }
+        const w = s >= 2.4 ? 2 : 1;
+        const u = s; // 1 art unit in px
+        if (mode === "smile" || mode === "n" || mode === "chew" || mode === "w") {
+          if (mode === "w" || mode === "chew") line([[X - 2.2 * u, Y - 0.3 * u], [X - 1.1 * u, Y + 0.7 * u], [X, Y - 0.1 * u], [X + 1.1 * u, Y + 0.7 * u], [X + 2.2 * u, Y - 0.3 * u]], C.eye, w);
+          else line([[X - 1.6 * u, Y - 0.2 * u], [X - 0.6 * u, Y + 0.6 * u], [X + 0.6 * u, Y + 0.6 * u], [X + 1.6 * u, Y - 0.2 * u]], C.eye, w);
+        } else if (mode === "flat" || mode === "i" || mode === "small") {
+          line([[X - 1.4 * u, Y + 0.2 * u], [X + 1.4 * u, Y + 0.2 * u]], C.eye, w);
+        } else if (mode === "frown") {
+          line([[X - 1.5 * u, Y + 0.6 * u], [X, Y - 0.3 * u], [X + 1.5 * u, Y + 0.6 * u]], C.eye, w);
+        } else if (mode === "wavy") {
+          line([[X - 2 * u, Y], [X - 1 * u, Y - 0.6 * u], [X, Y], [X + 1 * u, Y - 0.6 * u], [X + 2 * u, Y]], C.eye, w);
+        } else {
+          const dims = { open: [1.8, 1.5], a: [1.8, 1.6], e: [1.7, 1.1], o: [1.1, 1.3], u: [0.8, 0.9], grin: [2.4, 1.6], chomp: [1.9, 1.6] }[mode] || [1.5, 1.2];
+          const rx = dims[0] * u, ry = dims[1] * u;
+          const cy = mode === "grin" ? Y + ry * 0.3 : Y + ry * 0.4;
+          fillEll(X, cy, rx + w, ry + w, OUT);
+          fillEll(X, cy, rx, ry, C.mouth);
+          if (rx > 3 && ry > 3) fillEll(X, cy + ry * 0.45, rx * 0.62, ry * 0.42, C.tongue);
+        }
+      }
+    }
+    // blit
+    scratch.width = W;
+    scratch.height = Hh;
+    const img = sctx.createImageData(W, Hh);
+    const u32 = new Uint32Array(img.data.buffer);
+    for (let o = 0; o < n; o++) if (idx[o] >= 0 || mark[o]) u32[o] = col[o];
+    sctx.putImageData(img, 0, 0);
+    ctx.drawImage(scratch, X0, Y0);
+    // anchors in frame px
+    const A = {};
+    for (const k in anchors) { const [X, Y] = fwd(anchors[k][0], anchors[k][1]); A[k] = [X, Y]; }
+    A.feet = [rootX, Math.round(m.y)];
+    return A;
+  };
+
+  // ------------------------------------------------------------------------------------ actions
+  const BASE = {
+    sq: 0, lean: 0, hop: 0, roll: 0, headX: 0, headY: 0, headTilt: 0, armL: 0, armR: 0, legL: 0, legR: 0, footLx: 0, footRx: 0,
+    tail: 0, leaf: 0, turn: 1, lookX: 0, lookY: 0, blush: 1, cheek: 0, eyes: "dot", mouth: "smile",
+  };
+  MM.BASE = BASE;
+  const TAU = Math.PI * 2;
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const ease = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+
+  function blink(t, seed) {
+    const ph = (t + seed * 1.7) % 3.4;
+    return ph < 0.12;
+  }
+
+  /** Every action: (t = seconds since it started, m = mascot) -> partial pose. */
+  const ACT = {};
+  ACT.idle = (t, m) => ({
+    sq: 0.035 * Math.sin((TAU * t) / 2.4),
+    tail: Math.sin(t * 2.3), leaf: Math.sin(t * 1.9) * 0.12,
+    armL: 0.05 * Math.sin(t * 2.4), armR: 0.05 * Math.sin(t * 2.4 + 1),
+    eyes: blink(t, m.seed) ? "blink" : "dot",
+    lookX: Math.sin(t * 0.7 + m.seed) > 0.85 ? 0.6 : 0,
+  });
+  function gait(m, run) {
+    const st = m.def.stride * (run ? 1.6 : 1);
+    const ph = (m.dist || 0) / st;
+    const c = ph * TAU;
+    return { c, ph, s: Math.sin(c) };
+  }
+  ACT.walk = (t, m) => {
+    const { c } = gait(m, false);
+    if (m.def === DEFS.daifuku) return mochiHop(m, false, t);
+    const piyo = m.def === DEFS.piyo;
+    return {
+      legL: Math.max(0, Math.sin(c)) * (piyo ? 1.6 : 2.2), legR: Math.max(0, -Math.sin(c)) * (piyo ? 1.6 : 2.2),
+      footLx: Math.cos(c) * 2.1, footRx: -Math.cos(c) * 2.1,
+      hop: Math.abs(Math.sin(c)) * 1.2, lean: 0.05 + Math.sin(c) * (piyo ? 0.09 : 0.05),
+      sq: -Math.abs(Math.sin(c)) * 0.03,
+      armR: 0.3 + Math.sin(c) * 0.45, armL: 0.3 - Math.sin(c) * 0.45,
+      tail: Math.sin(c * 2), leaf: Math.sin(c) * 0.25, headTilt: Math.sin(c) * 0.03,
+      eyes: blink(t, m.seed) ? "blink" : "dot",
+    };
+  };
+  ACT.run = (t, m) => {
+    if (m.def === DEFS.daifuku) return mochiHop(m, true, t);
+    const { c } = gait(m, true);
+    return {
+      legL: Math.max(0, Math.sin(c)) * 3.2, legR: Math.max(0, -Math.sin(c)) * 3.2,
+      footLx: Math.cos(c) * 3.4, footRx: -Math.cos(c) * 3.4,
+      hop: Math.abs(Math.sin(c)) * 2.6, lean: 0.2,
+      sq: -Math.abs(Math.sin(c)) * 0.06 + 0.02,
+      armR: -0.5 + Math.sin(c) * 0.9, armL: -0.5 - Math.sin(c) * 0.9,
+      tail: Math.sin(c * 2) * 1.5, leaf: -0.5 + Math.sin(c * 2) * 0.2, headTilt: 0.05,
+      eyes: "dot", mouth: "open",
+    };
+  };
+  function mochiHop(m, run, t) {
+    const st = m.def.stride * (run ? 1.5 : 1);
+    const ph = ((m.dist || 0) / st) % 1;
+    const air = Math.sin(ph * Math.PI);
+    const land = ph < 0.12 ? 1 - ph / 0.12 : ph > 0.9 ? (ph - 0.9) / 0.1 : 0;
+    return {
+      hop: air * (run ? 7 : 4.5), sq: 0.2 * land - 0.1 * air, lean: run ? 0.12 : 0.05,
+      armR: air * 0.8, armL: air * 0.8, leaf: -air * 0.6, eyes: run ? "squeeze" : (air > 0.6 ? "happy" : "dot"), mouth: run ? "open" : "smile",
+    };
+  }
+  ACT.roll = (t, m) => ({ roll: (m.dist || 0) / (m.def.height * 0.4), eyes: "spiral", mouth: "open", armL: 0.4, armR: 0.4 });
+  function jumpCurve(u, height) {
+    if (u < 0.16) return { sq: 0.24 * ease(u / 0.16), hop: 0 };
+    if (u < 0.74) { const k = (u - 0.16) / 0.58; return { sq: -0.16 * (1 - Math.abs(2 * k - 1)), hop: 4 * height * k * (1 - k) }; }
+    if (u < 0.9) return { sq: 0.22 * (1 - (u - 0.74) / 0.16), hop: 0 };
+    return { sq: 0, hop: 0 };
+  }
+  ACT.hop = (t, m) => {
+    const u = (t % 0.9) / 0.9;
+    const j = jumpCurve(u, 9);
+    return { ...j, armL: j.hop > 0 ? 1.6 : 0.1, armR: j.hop > 0 ? 1.6 : 0.1, leaf: j.hop > 0 ? -0.6 : 0.3, eyes: j.hop > 0 ? "happy" : "dot", mouth: j.hop > 0 ? "open" : "smile", tail: j.hop > 0 ? 1 : -0.5 };
+  };
+  ACT.happy = (t, m) => {
+    const u = (t % 0.55) / 0.55;
+    const j = jumpCurve(u, 4.5);
+    return { ...j, armL: 2.2 + Math.sin(t * 18) * 0.3, armR: 2.2 - Math.sin(t * 18) * 0.3, eyes: "happy", mouth: "grin", leaf: Math.sin(t * 12) * 0.3, tail: Math.sin(t * 16), blush: 1.4, turn: 0.4 };
+  };
+  ACT.wave = (t, m) => ({
+    armR: 2.5 + Math.sin(t * 10) * 0.4, armL: 0.1, eyes: t < 1.6 ? "happy" : (blink(t, m.seed) ? "blink" : "dot"), mouth: "open",
+    lean: -0.05, headTilt: Math.sin(t * 5) * 0.06, sq: 0.03 * Math.sin(t * 10), turn: 0.6, tail: Math.sin(t * 6),
+  });
+  ACT.bow = (t, m) => {
+    const k = t < 0.35 ? ease(t / 0.35) : t < 1.15 ? 1 : 1 - ease((t - 1.15) / 0.4);
+    return { lean: 0.5 * k, headTilt: 0.18 * k, eyes: k > 0.3 ? "closed" : "dot", mouth: "smile", armL: 0, armR: 0, sq: 0.04 * k };
+  };
+  ACT.surprise = (t, m) => {
+    const j = t < 0.6 ? jumpCurve(t / 0.6 * 0.9, 6) : { sq: 0, hop: 0 };
+    return { ...j, eyes: "wide", mouth: "o", armL: 2.4, armR: 2.4, leaf: -0.8, tail: 1.5, blush: 0.6, turn: 0.3 };
+  };
+  ACT.cry = (t, m) => ({
+    eyes: "squeeze", mouth: "wavy", sq: 0.06, headX: Math.round(Math.sin(t * 40)) * 0.4, armL: 0.6, armR: 0.6, blush: 1.3, leaf: 0.5, tail: -1, turn: 0.3,
+  });
+  ACT.laugh = (t, m) => ({
+    eyes: "happy", mouth: "grin", hop: Math.abs(Math.sin(t * 13)) * 1.4, lean: -0.08, sq: -0.02 * Math.abs(Math.sin(t * 13)),
+    armL: 1.2 + Math.sin(t * 13) * 0.3, armR: 1.2 - Math.sin(t * 13) * 0.3, blush: 1.4, tail: Math.sin(t * 14) * 1.2, turn: 0.4,
+  });
+  ACT.eat = (t, m) => {
+    const ch = Math.floor(t / 0.2) % 2;
+    return { armR: 1.7, armL: 1.4, mouth: ch ? "chomp" : "chew", eyes: ch ? "dot" : "happy", cheek: 1 - ch * 0.4, blush: 1.3, sq: ch ? 0.04 : -0.02, headTilt: ch ? 0.04 : -0.02, turn: 0.6 };
+  };
+  ACT.sleep = (t, m) => {
+    const b = Math.sin((TAU * t) / 3);
+    const melt = m.def === DEFS.daifuku ? 0.18 : 0.06;
+    return { eyes: "closed", mouth: b > 0.3 ? "o" : "small", sq: melt + 0.05 * b, headTilt: 0.22, lean: -0.04, armL: 0, armR: 0, leaf: 0.6, tail: -0.8, turn: 0.2 };
+  };
+  ACT.think = (t, m) => ({
+    armR: 2.05, armL: 0.1, eyes: blink(t, m.seed) ? "blink" : "dot", lookX: 0.6, lookY: -0.8, mouth: "flat", headTilt: -0.12,
+    tail: Math.sin(t * 1.5) * 0.5, turn: 0.5,
+  });
+  ACT.catch = (t, m) => ({ armL: 2.6, armR: 2.6, lookY: -1, lookX: 0.3, mouth: "o", eyes: "dot", sq: -0.04, leaf: -0.3, turn: 0.5 });
+  ACT.point = (t, m) => ({ armR: 1.55, armL: 0.1, mouth: "open", eyes: "dot", lean: 0.06, turn: 1 });
+  ACT.nod = (t, m) => ({ headTilt: Math.max(0, Math.sin(t * 9)) * 0.2, eyes: "happy", mouth: "smile", turn: 0.5 });
+  ACT.yawn = (t, m) => {
+    const k = Math.sin(clamp01(t / 1.4) * Math.PI);
+    return { mouth: k > 0.4 ? "o" : "small", eyes: k > 0.3 ? "closed" : "dot", armL: 2.0 * k, armR: 2.0 * k, sq: -0.08 * k, lean: -0.08 * k, turn: 0.4 };
+  };
+  ACT.lookup = (t, m) => ({ lookY: -1, lookX: 0.4, eyes: blink(t, m.seed) ? "blink" : "dot", mouth: "o", headTilt: -0.15, turn: 0.6 });
+  ACT.talk = (t, m) => ({ ...ACT.idle(t, m), armR: 0.4 + Math.sin(t * 3) * 0.25, turn: 0.5 });
+  MM.ACT = ACT;
+
+  // ------------------------------------------------------------------------------------ lip sync
+  // kana -> mouth timeline (the idea for VOICEVOX: its audio_query gives the same vowels WITH real lengths)
+  const VOWEL = {};
+  const ROWS = {
+    a: "あかさたなはまやらわがざだばぱぁゃアカサタナハマヤラワガザダバパァャ",
+    i: "いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ",
+    u: "うくすつぬふむゆるぐずづぶぷぅゅウクスツヌフムユルグズヅブプゥュヴ",
+    e: "えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ",
+    o: "おこそとのほもよろをごぞどぼぽぉょオコソトノホモヨロヲゴゾドボポォョ",
+  };
+  for (const v in ROWS) for (const ch of ROWS[v]) VOWEL[ch] = v;
+  const SMALL = "ゃゅょぁぃぅぇぉャュョァィゥェォ";
+  MM.lipTimeline = function lipTimeline(kana, mora = 0.125) {
+    const out = [];
+    let t = 0, last = "a";
+    const chars = [...kana];
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (SMALL.includes(ch)) { if (out.length) out[out.length - 1].v = VOWEL[ch] || out[out.length - 1].v; continue; }
+      if (ch === "ー") { out.push({ t, v: last }); t += mora; continue; }
+      if (ch === "っ" || ch === "ッ") { out.push({ t, v: "n" }); t += mora; continue; }
+      if (ch === "ん" || ch === "ン") { out.push({ t, v: "n" }); t += mora; continue; }
+      if ("、。！？!?…　 ".includes(ch)) { out.push({ t, v: "n" }); t += ch === "、" || ch === " " || ch === "　" ? 0.18 : 0.3; continue; }
+      const v = VOWEL[ch];
+      if (!v) continue;
+      out.push({ t, v });
+      last = v;
+      t += mora;
+    }
+    out.push({ t, v: "n" });
+    return { marks: out, duration: t };
+  };
+  /**
+   * Mouth shape at time t of a line. With a recorded clip, `tl.env` (loudness per 1/30 s) closes the mouth
+   * in pauses and `tl.scale` stretches the kana timing over the real audio (VOICEVOX's audio_query gives the
+   * exact mora lengths instead).
+   */
+  MM.mouthAt = function mouthAt(tl, t) {
+    if (!tl) return null;
+    const end = tl.audioDur ?? tl.duration;
+    if (t < 0 || t >= end) return null;
+    const tm = t / (tl.scale || 1);
+    let v = "n";
+    for (const mk of tl.marks) { if (mk.t <= tm) v = mk.v; else break; }
+    if (tl.env) {
+      const e = tl.env[Math.min(tl.env.length - 1, Math.floor(t * 30))] || 0;
+      if (e < 0.14) return "smile";
+      if (e < 0.32) return v === "i" ? "i" : "u";
+      if (v === "n") v = "e";
+    } else if (v !== "n" && (tm % 0.125) / 0.125 > 0.82) return "small";
+    return { a: "a", i: "i", u: "u", e: "e", o: "o", n: "smile" }[v];
+  };
+
+  // ------------------------------------------------------------------------------------ blending
+  /** Advance a mascot: picks the pose of its action, blends from the previous one over 0.16 s. */
+  MM.updatePose = function updatePose(m, time) {
+    const cur = ACT[m.action] || ACT.idle;
+    const tA = time - (m.actionStart || 0);
+    let pose = { ...BASE, ...cur(tA, m) };
+    if (m.prevAction && tA < 0.16) {
+      const prev = { ...BASE, ...(ACT[m.prevAction] || ACT.idle)(time - (m.prevStart || 0), m) };
+      const k = ease(tA / 0.16);
+      for (const key in pose) if (typeof pose[key] === "number" && typeof prev[key] === "number") pose[key] = prev[key] + (pose[key] - prev[key]) * k;
+      if (k < 0.5) { pose.eyes = prev.eyes; pose.mouth = prev.mouth; }
+    }
+    if (m.turnOverride != null) pose.turn = m.turnOverride;
+    if (m.lip) {
+      const mo = MM.mouthAt(m.lip, time - m.lipStart);
+      if (mo) pose.mouth = mo;
+      else m.lip = null;
+    }
+    if (m.eyesOverride) pose.eyes = m.eyesOverride;
+    m.pose = pose;
+    return pose;
+  };
+  MM.setAction = function setAction(m, action, time) {
+    if (m.action === action) return;
+    m.prevAction = m.action;
+    m.prevStart = m.actionStart;
+    m.action = action;
+    m.actionStart = time;
+  };
+  MM.makeMascot = function makeMascot(key, x, y, opts = {}) {
+    return { key, def: DEFS[key], x, y, s: opts.s || 1, facing: opts.facing || 1, action: opts.action || "idle", actionStart: 0, seed: opts.seed ?? Math.random() * 3, dist: 0, pose: { ...BASE } };
+  };
+})();

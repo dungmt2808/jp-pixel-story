@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<canvas id="c" width="320" height="200" style="width:960px;height:600px;image-rendering:pixelated"></canvas>
+<script src="mascots.js"></script><script src="world.js"></script>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+function sheet(t, which) {
+  x.fillStyle = '#bfe3c8'; x.fillRect(0,0,320,200);
+  x.fillStyle = '#a7cf7a'; x.fillRect(0,60,320,140);
+  const acts = ['idle','walk','run','hop','happy','wave','bow','surprise','cry','laugh','eat','sleep','think'];
+  if (which === 'small') {
+    const keys = ['tanu','piyo','daifuku'];
+    keys.forEach((k, r) => acts.forEach((a, i) => {
+      const m = MM.makeMascot(k, 14 + i * 23.5, 54 + r * 62, {seed: 0.3});
+      m.action = a; m.dist = t * 30;
+      MM.updatePose(m, t);
+      MM.drawMascot(x, m);
+    }));
+  } else {
+    const keys = ['tanu','piyo','daifuku'];
+    const a = which;
+    keys.forEach((k, i) => {
+      const m = MM.makeMascot(k, 55 + i * 105, 185, {s: 3, seed: 0.3});
+      m.action = a; m.dist = t*30; MM.updatePose(m, t); MM.drawMascot(x, m);
+    });
+  }
+}
+window.sheet = sheet;
+window.world = function(cam, t, tod, close) {
+  if (close) { MM.drawCloseup(x, t, tod); const a = MM.makeMascot('tanu', 95, 196, {s:3, seed:.2}); MM.updatePose(a, t); MM.drawMascot(x, a);
+    const b = MM.makeMascot('piyo', 230, 196, {s:3, facing:-1, seed:.9}); MM.updatePose(b, t); MM.drawMascot(x, b); return; }
+  MM.drawWorld(x, cam, t, tod, {shake:0, fruitsOn:[1,1,1,1,1,1,1,1]});
+  const ms = [['tanu',150,'walk'],['piyo',190,'run'],['daifuku',225,'walk']];
+  for (const [k,px,a] of ms) { const m = MM.makeMascot(k, px, MM.FEET, {seed:.4}); m.action=a; m.dist=t*30; MM.updatePose(m,t); MM.drawMascot(x,m); }
+  MM.drawForeground(x, cam, t, tod);
+};
+</script>
