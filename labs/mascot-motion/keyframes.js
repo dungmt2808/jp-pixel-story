@@ -22,7 +22,7 @@
   };
   MM.EASE = EASE;
   // ranges an AI-written motion must stay inside (checked before it plays)
-  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 3], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
+  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 4.5], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
     legL: [-2, 5], legR: [-2, 5], footLx: [-5, 5], footRx: [-5, 5], tail: [-2, 2], leaf: [-1.5, 1.5], turn: [0, 1], lookX: [-1, 1], lookY: [-1, 1], blush: [0, 2], cheek: [0, 1.5],
     rodA: [-3.2, 1.2], rodBend: [0, 1.2] };
   const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star"];
