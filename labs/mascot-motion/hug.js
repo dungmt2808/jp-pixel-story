@@ -206,7 +206,8 @@
     const anchors = new Map();
     const draw = (m, extra = {}) => { const A = MM.drawMascot(L, { ...m, ...extra }); if (!extra.only) anchors.set(m, A); };
     for (const m of [tanu, piyo]) MM.groundShadow(L, m.x, m.y, m.def.height * m.s, 0);
-    if ((tanu.pose.reachR || 0) > 0.3) { draw(tanu, { skip: "armN" }); draw(piyo); draw(tanu, { only: "armN" }); }
+    // a hug: Piyo's near wing goes round Tanu's back (behind Tanu), Tanu's near arm over Piyo's front
+    if ((tanu.pose.reachR || 0) > 0.3) { draw(piyo, { only: "armN" }); draw(tanu, { skip: "armN" }); draw(piyo, { skip: "armN" }); draw(tanu, { only: "armN" }); }
     else { draw(tanu); draw(piyo); }
     MM.drawForeground(L, 40, S.t, 0);
     for (const p of S.particles) drawParticle(L, p);

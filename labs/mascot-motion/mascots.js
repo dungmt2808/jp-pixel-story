@@ -205,7 +205,7 @@
       parts.push(E(8, bx + 0.2 * t, by + 1.2 + open * 1.1, 2.0 + 0.3 * t, 1.1 + open * 0.5, C.orgD, C.orgD, { rot: f.rot }));
       parts.push(E(9, bx + 0.5 * t, by, 2.7 + 0.5 * t, 1.35, C.org, C.orgD, { rot: f.rot, sd: 0.9 }));
       // near wing in front
-      parts.push(E(10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, { rot: -0.15 - (p.armR || 0) * 1.0 }));
+      parts.push(E(10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, { rot: -0.15 - (p.armR || 0) * 1.0, tag: "armN" }));
       const ex = 3.6;
       const feats = [
         { t: "blush", x: -5.8 + fx * 0.5, y: -9.6, rx: 2.0, ry: 1.1, f },
