@@ -101,8 +101,9 @@
    * both hands can hold something together: weaving, eating, carrying.
    */
   /** near arm: a straight capsule, or with armRBend two segments that bow (around a body) + a round paw */
-  function nearArmParts(sh, h, p, r, fill, shade) {
+  function nearArmParts(sh, h, p, r, fill, shade, paw) {
     const bend = p.armRBend || 0, out = [];
+    if (paw) out.push(E(10.06, h[0], h[1], r * 1.08, r * 1.0, paw[0], paw[1], { tag: "armN" }));
     if (Math.abs(bend) < 0.05) out.push(K(10, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: "armN" }));
     else {
       const vx = h[0] - sh[0], vy = h[1] - sh[1], L = Math.hypot(vx, vy) || 1;
@@ -111,7 +112,7 @@
       const e = [sh[0] + vx * 0.5 + px * bend * L * 0.32, sh[1] + vy * 0.5 + py * bend * L * 0.32];
       out.push(K(10, sh[0], sh[1], e[0], e[1], r, fill, shade, { tag: "armN" }));
       out.push(K(10.02, e[0], e[1], h[0], h[1], r * 0.95, fill, shade, { tag: "armN" }));
-      out.push(E(10.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: "armN" }));
+      if (!paw) out.push(E(10.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: "armN" }));
     }
     return out;
   }
@@ -145,15 +146,14 @@
       // reads as a raised arm
       const ta = -2.9 + (p.tail || 0) * 0.22;
       const tb = [-7.5, -5.5], at = (k) => [tb[0] + Math.cos(ta) * k, tb[1] + Math.sin(ta) * k];
-      // a light tail (lighter than the body) with thin mid-brown rings: never the dark brown of the arms
-      parts.push(K(0, ...tb, ...at(9.5), 3.7, C.tanL, C.tan));
-      parts.push(K(0.3, ...at(4.6), ...at(5.2), 3.8, C.tanD, C.tanD, { ol: false }));
-      parts.push(K(0.31, ...at(7.0), ...at(7.6), 3.8, C.tanD, C.tanD, { ol: false }));
-      parts.push(K(0.5, ...at(9.0), ...at(9.7), 3.6, C.mask, C.mask, { ol: false }));
+      // as in the Veo clip: a big dark-brown tail with a tan base, low behind (arms are body-coloured)
+      parts.push(K(0, ...tb, ...at(9.5), 3.9, C.tan, C.tanD));
+      parts.push(K(0.4, ...at(4.2), ...at(9.8), 4.0, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
       const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
-      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.4, C.brown, C.brownD));
+      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.7, C.tan, C.tanD));
+      parts.push(E(fz + 0.02, hF[0], hF[1], 2.9, 2.7, C.brown, C.brownD));
       // feet
       parts.push(E(2, -4.5 + (p.footLx || 0), -2.1 - (p.legL || 0), 3.6, 2.4, C.brown, C.brownD));
       parts.push(E(2.1, 4.5 + (p.footRx || 0), -2.1 - (p.legR || 0), 3.6, 2.4, C.brown, C.brownD));
@@ -175,7 +175,7 @@
       const [lx, ly] = f(1.2, -33.5);
       parts.push(E(6.5, lx + Math.cos(la - 1.2) * 3.6, ly + Math.sin(la - 1.2) * 3.6, 4.1, 2.2, C.leaf, C.leafD, { rot: la + f.rot }));
       // near arm on top
-      parts.push(...nearArmParts(shN, hN, p, 2.4, C.brown, C.brownD));
+      parts.push(...nearArmParts(shN, hN, p, 2.7, C.tan, C.tanD, [C.brown, C.brownD]));
       const feats = [
         { t: "blush", x: -7.6 + fx * 0.6, y: -18.3, rx: 2.1, ry: 1.15, f },
         { t: "blush", x: 7.6 + fx * 0.9, y: -18.3, rx: 2.1, ry: 1.15, f },
