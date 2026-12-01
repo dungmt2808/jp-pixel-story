@@ -1,0 +1,1369 @@
+{
+  "id": "jlpt-n4-2012-12-dokkai",
+  "examDate": "12/2012",
+  "level": "JLPT N4 · 12/2012",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (12/2012)",
+  "titleVi": "Đọc hiểu 12/2012 (Đủ Câu 26–35)",
+  "description": "Trọn bộ 6 bài Đọc hiểu đề thi thật JLPT N4 12/2012: 問題4 (Giấy nhắn trả và cho mượn sách của Ishikawa có dòng thời gian, Thông báo nội quy công viên có bộ kiểm tra tình huống, Email đổi lịch hẹn của thầy Yamada có dòng thời gian, Đoạn văn về công việc thủ thư của Ishida), 問題5 (Kỳ nghỉ 1 tuần tại khách sạn trong núi có dòng thời gian) và 問題6 (Thông báo Lớp học thể thao một ngày Aozora có bảng lọc điều kiện trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q26",
+      "sectionBadge": "問題4 (1) · Giấy nhắn · Câu 26",
+      "docStyle": "memo",
+      "contextIntroJa": "アリさんの{机|つくえ}の{上|うえ}に、このメモと{本|ほん}が{置|お}いてあります。",
+      "contextIntroVi": "Trên bàn của Ali có đặt tờ giấy nhắn này cùng với sách.",
+      "titleJa": "アリさんへの{伝言|でんごん}メモ（{本|ほん}の{貸|か}し{借|か}り）",
+      "titleVi": "Giấy nhắn trả sách và cho mượn sách của Ishikawa",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "アリさん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "{石川|いしかわ}"
+        }
+      ],
+      "footerMeta": [
+        "{石川|いしかわ}"
+      ],
+      "sentences": [
+        {
+          "id": "d201212_m4_1_s1",
+          "jaPlain": "アリさんから借りた本を置いておきます。ありがとうございました。",
+          "jaRuby": "アリさんから{借|か}りた{本|ほん}を{置|お}いておきます。ありがとうございました。",
+          "vi": "Tôi đặt lại đây cuốn sách đã mượn của Ali nhé. Cảm ơn bạn nhiều.",
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_1_s1.mp3",
+          "durationSec": 3.92,
+          "ttsHash": "620e0d1a9de1"
+        },
+        {
+          "id": "d201212_m4_1_s2",
+          "jaPlain": "アリさんが借りたいと言っていた本も、一緒に置きます。",
+          "jaRuby": "アリさんが{借|か}りたいと{言|い}っていた{本|ほん}も、{一緒|いっしょ}に{置|お}きます。",
+          "vi": "Những cuốn sách mà Ali từng nói muốn mượn, tôi cũng đặt chung ở đây luôn.",
+          "highlight": true,
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_1_s2.mp3",
+          "durationSec": 3.5,
+          "ttsHash": "fb9896743e7f"
+        },
+        {
+          "id": "d201212_m4_1_s3",
+          "jaPlain": "重いので、今日は2冊しか持ってきませんでした。",
+          "jaRuby": "{重|おも}いので、{今日|きょう}は2{冊|さつ}しか{持|も}ってきませんでした。",
+          "vi": "Vì nặng nên hôm nay tôi chỉ mang theo được 2 cuốn thôi.",
+          "highlight": true,
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_1_s3.mp3",
+          "durationSec": 3.21,
+          "ttsHash": "7cc595c586ff"
+        },
+        {
+          "id": "d201212_m4_1_s4",
+          "jaPlain": "来週、ほかの3冊を持ってきます。",
+          "jaRuby": "{来週|らいしゅう}、ほかの3{冊|さつ}を{持|も}ってきます。",
+          "vi": "Tuần sau tôi sẽ mang 3 cuốn còn lại đến.",
+          "highlight": true,
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_1_s4.mp3",
+          "durationSec": 2.76,
+          "ttsHash": "a65d170ecc31"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "今日",
+          "labelJa": "① アリさんから{借|か}りた{本|ほん}を{返|かえ}す（{机|つくえ}に{置|お}く）",
+          "labelVi": "Hôm nay đã TRẢ xong sách Ishikawa mượn của Ali."
+        },
+        {
+          "time": "今日",
+          "labelJa": "② アリさんが{借|か}りたい{本|ほん}を2{冊|さつ}だけ{貸|か}す（{重|おも}いため）",
+          "labelVi": "Hôm nay mới mang cho Ali MƯỢN trước 2 cuốn (vì nặng)."
+        },
+        {
+          "time": "来週",
+          "labelJa": "③ ほかの3{冊|さつ}を{持|も}ってきて、アリさんに{貸|か}す",
+          "labelVi": "Tuần sau mang tiếp 3 cuốn còn lại đến CHO Ali MƯỢN (貸します)!",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "{石川|いしかわ}さんは、{来週|らいしゅう}、{何|なに}をすると{言|い}っていますか。",
+          "questionVi": "Ishikawa nói tuần sau sẽ làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "アリさんに{本|ほん}を2{冊|さつ}{返|かえ}します。",
+              "vi": "Trả cho Ali 2 cuốn sách."
+            },
+            {
+              "label": "2",
+              "ja": "アリさんに{本|ほん}を3{冊|さつ}{返|かえ}します。",
+              "vi": "Trả cho Ali 3 cuốn sách."
+            },
+            {
+              "label": "3",
+              "ja": "アリさんに{本|ほん}を2{冊|さつ}{貸|か}します。",
+              "vi": "Cho Ali mượn 2 cuốn sách."
+            },
+            {
+              "label": "4",
+              "ja": "アリさんに{本|ほん}を3{冊|さつ}{貸|か}します。",
+              "vi": "Cho Ali mượn 3 cuốn sách."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Phân biệt rõ hai loại sách: ① Sách Ishikawa mượn của Ali (借りた本) đã trả xong HÔM NAY rồi → loại ngay bẫy 返します (đáp án 1 & 2). ② Sách Ali muốn mượn (アリさんが借りたいと言っていた本 = Ishikawa CHO Ali MƯỢN = 貸します): hôm nay nặng nên mới mang 2 cuốn (2冊しか), tuần sau sẽ mang 3 cuốn còn lại (来週、ほかの3冊を持ってきます) → Đáp án 4 (アリさんに本を3冊貸します) chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "借りる",
+          "reading": "かりる",
+          "meaningVi": "mượn"
+        },
+        {
+          "word": "貸す",
+          "reading": "かす",
+          "meaningVi": "cho mượn"
+        },
+        {
+          "word": "返す",
+          "reading": "かえす",
+          "meaningVi": "trả lại"
+        },
+        {
+          "word": "重い",
+          "reading": "おもい",
+          "meaningVi": "nặng"
+        },
+        {
+          "word": "〜冊",
+          "reading": "〜さつ",
+          "meaningVi": "đơn vị đếm sách, vở (cuốn, quyển)"
+        },
+        {
+          "word": "ほか",
+          "reading": "ほか",
+          "meaningVi": "khác, còn lại"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_26_1",
+          "pattern": "V(て) + おきます",
+          "titleVi": "Làm sẵn ... để đó",
+          "explanationVi": "置いておきます = đặt sẵn lại trên bàn cho bạn (khi bạn không có mặt ở đó).",
+          "exampleRuby": "アリさんから{借|か}りた{本|ほん}を{置|お}いておきます。"
+        },
+        {
+          "id": "g201212_26_2",
+          "pattern": "N + しか + V(phủ định)",
+          "titleVi": "Chỉ ... thôi (nhấn mạnh số lượng ít)",
+          "explanationVi": "2冊しか持ってきませんでした = chỉ mang đến được có 2 cuốn thôi (ít hơn tổng số 5 cuốn).",
+          "exampleRuby": "{重|おも}いので、{今日|きょう}は2{冊|さつ}しか{持|も}ってきませんでした。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q27",
+      "sectionBadge": "問題4 (2) · Thông báo công viên · Câu 27",
+      "docStyle": "notice",
+      "contextIntroJa": "{公園|こうえん}の{入|い}り{口|ぐち}に、このお{知|し}らせがあります。",
+      "contextIntroVi": "Ở cổng vào công viên có dán bảng thông báo này.",
+      "titleJa": "{公園|こうえん}で{遊|あそ}ぶときの{注意|ちゅうい}",
+      "titleVi": "Những lưu ý khi vui chơi tại công viên",
+      "sentences": [
+        {
+          "id": "d201212_m4_2_s1",
+          "jaPlain": "公園が開いている時間は、午前6時から午後9時です。これ以外の時間は入れません。",
+          "jaRuby": "{公園|こうえん}が{開|あ}いている{時間|じかん}は、{午前|ごぜん}6{時|じ}から{午後|ごご}9{時|じ}です。これ{以外|いがい}の{時間|じかん}は{入|はい}れません。",
+          "vi": "Thời gian công viên mở cửa là từ 6 giờ sáng đến 9 giờ tối. Ngoài khung giờ này thì không được vào.",
+          "sectionTagJa": "{開園|かいえん}{時間|じかん}",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_2_s1.mp3",
+          "durationSec": 6.38,
+          "ttsHash": "11991a94febc"
+        },
+        {
+          "id": "d201212_m4_2_s2",
+          "jaPlain": "自転車やオートバイは、公園の入り口にとめてください。中に入れてはいけません。",
+          "jaRuby": "{自転車|じてんしゃ}やオートバイは、{公園|こうえん}の{入|い}り{口|ぐち}にとめてください。{中|なか}に{入|い}れてはいけません。",
+          "vi": "Xe đạp và xe máy xin hãy đỗ ở cổng vào công viên. Không được mang xe vào bên trong.",
+          "sectionTagJa": "{駐輪|ちゅうりん}ルール",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_2_s2.mp3",
+          "durationSec": 5.83,
+          "ttsHash": "632c205838a9"
+        },
+        {
+          "id": "d201212_m4_2_s3",
+          "jaPlain": "公園の中で、次のことをしてはいけません。",
+          "jaRuby": "{公園|こうえん}の{中|なか}で、{次|つぎ}のことをしてはいけません。",
+          "vi": "Bên trong công viên không được làm những việc sau đây:",
+          "sectionTagJa": "{禁止事項|きんしじこう}",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_2_s3.mp3",
+          "durationSec": 3.22,
+          "ttsHash": "4b47edb3f386"
+        },
+        {
+          "id": "d201212_m4_2_s4",
+          "jaPlain": "ボールを使って遊ぶこと。",
+          "jaRuby": "ボールを{使|つか}って{遊|あそ}ぶこと。",
+          "vi": "Chơi các trò sử dụng bóng.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_2_s4.mp3",
+          "durationSec": 1.82,
+          "ttsHash": "6b228447bfa5"
+        },
+        {
+          "id": "d201212_m4_2_s5",
+          "jaPlain": "たばこを吸うこと。",
+          "jaRuby": "たばこを{吸|す}うこと。",
+          "vi": "Hút thuốc lá.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_2_s5.mp3",
+          "durationSec": 1.31,
+          "ttsHash": "3aeeaec44449"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm chọn từng hành động để đối chiếu xem có hợp lệ theo nội quy công viên không:",
+        "options": [
+          {
+            "id": "time_22",
+            "label": "🕙 Vào công viên lúc 10 giờ tối",
+            "badge": "KHÔNG ĐƯỢC ❌",
+            "summaryJa": "{午前|ごぜん}6{時|じ}から{午後|ごご}9{時|じ}までなので、{午後|ごご}10{時|じ}は{入|はい}れません。",
+            "summaryVi": "Công viên chỉ mở từ 6:00 sáng đến 9:00 tối — 10 giờ tối là ngoài giờ, không được vào → loại đáp án 1.",
+            "accent": "warn"
+          },
+          {
+            "id": "bike_gate",
+            "label": "🏍️ Đỗ xe máy ở cổng vào",
+            "badge": "ĐƯỢC PHÉP ✅",
+            "summaryJa": "オートバイは{入|い}り{口|ぐち}にとめてください（{中|なか}はダメ）。",
+            "summaryVi": "Nội quy yêu cầu đỗ xe máy ở CỔNG VÀO (chỉ cấm mang vào bên trong) → câu 2 nói 'cấm đỗ ở cổng' là sai!",
+            "accent": "ok"
+          },
+          {
+            "id": "soccer",
+            "label": "⚽ Tập đá bóng trong công viên",
+            "badge": "BỊ CẤM ❌ (Đáp án đúng!)",
+            "summaryJa": "ボールを{使|つか}って{遊|あそ}ぶことは{禁止|きんし}なので、サッカーもダメです。",
+            "summaryVi": "Bóng đá (サッカー) là trò chơi dùng bóng (ボールを使って遊ぶこと) → không được tập đá bóng → Đáp án 3 đúng!",
+            "accent": "sunny"
+          },
+          {
+            "id": "smoke",
+            "label": "🚬 Hút thuốc lá trong công viên",
+            "badge": "BỊ CẤM ❌",
+            "summaryJa": "{公園|こうえん}の{中|なか}でたばこを{吸|す}ってはいけません。",
+            "summaryVi": "Cấm hút thuốc trong công viên → câu 4 nói 'được hút' là sai!",
+            "accent": "warn"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "このお{知|し}らせから、{公園|こうえん}についてわかることはなんですか。",
+          "questionVi": "Từ thông báo này, ta biết được điều gì về công viên?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{午後|ごご}10{時|じ}に{公園|こうえん}に{入|はい}ってもいいです。",
+              "vi": "Có thể vào công viên lúc 10 giờ tối."
+            },
+            {
+              "label": "2",
+              "ja": "{入|い}り{口|ぐち}にオートバイをとめてはいけません。",
+              "vi": "Không được đỗ xe máy ở cổng vào."
+            },
+            {
+              "label": "3",
+              "ja": "サッカーの{練習|れんしゅう}をしてはいけません。",
+              "vi": "Không được tập luyện bóng đá."
+            },
+            {
+              "label": "4",
+              "ja": "たばこを{吸|す}ってもいいです。",
+              "vi": "Có thể hút thuốc lá."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Kiểm tra từng phương án: ① Sai vì chỉ mở 6:00–21:00, 22:00 không được vào (入れません). ② Sai ngược nghĩa vì bảng ghi rõ hãy đỗ xe máy ở cổng vào (入り口にとめてください), chỉ cấm đưa vào trong. ③ ĐÚNG! Thông báo cấm 'chơi bằng bóng' (ボールを使って遊ぶこと), mà đá bóng (サッカー) dùng bóng nên không được tập đá bóng! ④ Sai vì cấm hút thuốc (たばこを吸うこと)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "注意",
+          "reading": "ちゅうい",
+          "meaningVi": "lưu ý, chú ý"
+        },
+        {
+          "word": "〜以外",
+          "reading": "〜いがい",
+          "meaningVi": "ngoài ~ ra"
+        },
+        {
+          "word": "入り口",
+          "reading": "いりぐち",
+          "meaningVi": "cổng vào, lối vào"
+        },
+        {
+          "word": "とめる",
+          "reading": "とめる",
+          "meaningVi": "đỗ, dựng (xe)"
+        },
+        {
+          "word": "吸う",
+          "reading": "すう",
+          "meaningVi": "hút (thuốc lá)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_27_1",
+          "pattern": "V(て)はいけません",
+          "titleVi": "Không được phép làm... (cấm đoán)",
+          "explanationVi": "中に入れてはいけません = Không được mang xe vào trong; してはいけません = Không được làm.",
+          "exampleRuby": "{公園|こうえん}の{中|なか}で、{次|つぎ}のことをしてはいけません。"
+        },
+        {
+          "id": "g201212_27_2",
+          "pattern": "V(thể từ điển) + こと",
+          "titleVi": "Việc làm V (danh từ hóa hành động)",
+          "explanationVi": "Dùng để liệt kê các hành vi bị cấm trên biển thông báo: ボールを使って遊ぶこと (việc chơi bóng).",
+          "exampleRuby": "ボールを{使|つか}って{遊|あそ}ぶこと、たばこを{吸|す}うこと。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q28",
+      "sectionBadge": "問題4 (3) · Email · Câu 28",
+      "docStyle": "email",
+      "contextIntroJa": "これは、{山田|やまだ}{先生|せんせい}からトムさんに{届|とど}いたメールです。",
+      "contextIntroVi": "Đây là email từ thầy Yamada gửi tới cho Tom.",
+      "titleJa": "{約束|やくそく}の{日時|にちじ}{変更|へんこう}のお{願|ねが}い",
+      "titleVi": "Email xin đổi ngày giờ cuộc hẹn của thầy Yamada",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "トムさん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "{山田|やまだ}{先生|せんせい}"
+        }
+      ],
+      "footerMeta": [
+        "{山田|やまだ}"
+      ],
+      "sentences": [
+        {
+          "id": "d201212_m4_3_s1",
+          "jaPlain": "明日（30日）の約束ですが、会議に出なければならなくなりました。",
+          "ttsText": "明日、30日の約束ですが、会議に出なければならなくなりました。",
+          "jaRuby": "{明日|あした}（30{日|にち}）の{約束|やくそく}ですが、{会議|かいぎ}に{出|で}なければならなくなりました。",
+          "vi": "Về cuộc hẹn ngày mai (mùng 30), tôi bất ngờ có việc phải tham dự cuộc họp mất rồi.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_3_s1.mp3",
+          "durationSec": 5.27,
+          "ttsHash": "d0dba5bd0718"
+        },
+        {
+          "id": "d201212_m4_3_s2",
+          "jaPlain": "それで、すみませんが、約束を31日の午後3時に変えられませんか。",
+          "jaRuby": "それで、すみませんが、{約束|やくそく}を31{日|にち}の{午後|ごご}3{時|じ}に{変|か}えられませんか。",
+          "vi": "Vì vậy, xin lỗi bạn nhưng liệu chúng ta có thể đổi cuộc hẹn sang 3 giờ chiều ngày 31 được không?",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_3_s2.mp3",
+          "durationSec": 5.8,
+          "ttsHash": "2f41d49a696d"
+        },
+        {
+          "id": "d201212_m4_3_s3",
+          "jaPlain": "トムさんの都合がよければ、オフィスで待っています。",
+          "jaRuby": "トムさんの{都合|つごう}がよければ、オフィスで{待|ま}っています。",
+          "vi": "Nếu giờ đó thuận tiện cho Tom thì tôi sẽ đợi bạn ở văn phòng.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_3_s3.mp3",
+          "durationSec": 3.4,
+          "ttsHash": "4d6e24c7fd05"
+        },
+        {
+          "id": "d201212_m4_3_s4",
+          "jaPlain": "このメールを読んだら、返事をください。",
+          "jaRuby": "このメールを{読|よ}んだら、{返事|へんじ}をください。",
+          "vi": "Sau khi đọc email này thì bạn hãy nhắn lại cho tôi biết nhé.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_3_s4.mp3",
+          "durationSec": 2.82,
+          "ttsHash": "378a0ae81636"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "今日 (29日)",
+          "labelJa": "{山田|やまだ}{先生|せんせい}がトムさんにメールを{送|おく}る",
+          "labelVi": "Hôm nay (29): Thầy Yamada gửi email xin dời lịch hẹn."
+        },
+        {
+          "time": "明日 (30日)",
+          "labelJa": "もとの{約束|やくそく}の{日|ひ} → {先生|せんせい}は{会議|かいぎ}で{無理|むり}",
+          "labelVi": "Ngày mai (30): Lịch hẹn cũ — thầy phải dự họp nên không gặp được."
+        },
+        {
+          "time": "あさって (31日)",
+          "labelJa": "{午後|ごご}3{時|じ}に{変|か}えたい → {変|か}えられるか{返事|へんじ}する！",
+          "labelVi": "Ngày kia (31) lúc 3:00 chiều: Lịch hẹn MỚI — Tom phải báo lại có đổi sang ngày kia được không!",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "トムさんは、{山田|やまだ}{先生|せんせい}に{何|なに}をしらせなければなりませんか。",
+          "questionVi": "Tom phải báo cho thầy Yamada biết điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{約束|やくそく}を{明日|あした}に{変|か}えられるかどうか",
+              "vi": "Có thể đổi cuộc hẹn sang ngày mai hay không."
+            },
+            {
+              "label": "2",
+              "ja": "{約束|やくそく}をあさってに{変|か}えられるかどうか",
+              "vi": "Có thể đổi cuộc hẹn sang ngày kia hay không."
+            },
+            {
+              "label": "3",
+              "ja": "トムさんの{明日|あした}の{午後|ごご}の{都合|つごう}",
+              "vi": "Lịch rảnh chiều ngày mai của Tom."
+            },
+            {
+              "label": "4",
+              "ja": "トムさんのあさっての{午前|ごぜん}の{都合|つごう}",
+              "vi": "Lịch rảnh sáng ngày kia của Tom."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Cực cẩn thận phép quy đổi ngày: email viết 「明日（30日）」 → suy ra hôm nay là 29, ngày mai (明日) là 30, vậy ngày 31 chính là NGÀY KIA (あさって)! Thầy muốn đổi sang 3 giờ CHIỀU (午後3時) ngày 31 (あさって) nên loại đáp án 1 & 3 (nói ngày mai) và loại bẫy đáp án 4 (nói buổi sáng 午前). → Đáp án 2 chính xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "届く",
+          "reading": "とどく",
+          "meaningVi": "được gửi tới, đến nơi"
+        },
+        {
+          "word": "約束",
+          "reading": "やくそく",
+          "meaningVi": "cuộc hẹn, lời hứa"
+        },
+        {
+          "word": "会議に出る",
+          "reading": "かいぎにでる",
+          "meaningVi": "tham dự cuộc họp"
+        },
+        {
+          "word": "都合",
+          "reading": "つごう",
+          "meaningVi": "sự thuận tiện, lịch trình"
+        },
+        {
+          "word": "返事",
+          "reading": "へんじ",
+          "meaningVi": "câu trả lời, hồi âm"
+        },
+        {
+          "word": "あさって",
+          "reading": "あさって",
+          "meaningVi": "ngày kia"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_28_1",
+          "pattern": "V(なければ)ならなくなりました",
+          "titleVi": "Trở nên phải làm... (tình huống phát sinh)",
+          "explanationVi": "会議に出なければならなくなりました = (ban đầu không có nhưng giờ) đâm ra phải đi họp mất rồi.",
+          "exampleRuby": "{明日|あした}の{約束|やくそく}ですが、{会議|かいぎ}に{出|で}なければならなくなりました。"
+        },
+        {
+          "id": "g201212_28_2",
+          "pattern": "〜かどうか",
+          "titleVi": "Có ... hay không",
+          "explanationVi": "変えられるかどうか = liệu có đổi được hay không (rất hay gặp trong câu hỏi và phương án 問題4).",
+          "exampleRuby": "{約束|やくそく}をあさってに{変|か}えられるかどうか、{知|し}らせます。"
+        }
+      ]
+    },
+    {
+      "id": "m4_4",
+      "tabLabel": "問題4 (4) · Q29",
+      "sectionBadge": "問題4 (4) · Đoạn văn ngắn · Câu 29",
+      "docStyle": "essay",
+      "titleJa": "{川下|かわしも}{図書館|としょかん}の{石田|いしだ}さんの{仕事|しごと}",
+      "titleVi": "Công việc của anh/chị Ishida tại thư viện Kawashimo",
+      "sentences": [
+        {
+          "id": "d201212_m4_4_s1",
+          "jaPlain": "石田さんは、川下図書館で働いています。",
+          "jaRuby": "{石田|いしだ}さんは、{川下|かわしも}{図書館|としょかん}で{働|はたら}いています。",
+          "vi": "Ishida đang làm việc tại thư viện Kawashimo.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_4_s1.mp3",
+          "durationSec": 4.1,
+          "ttsHash": "cd9318fef049"
+        },
+        {
+          "id": "d201212_m4_4_s2",
+          "jaPlain": "本についての相談を受けたり、どこにどの本を置くのがいいか考えたりします。",
+          "jaRuby": "{本|ほん}についての{相談|そうだん}を{受|う}けたり、どこにどの{本|ほん}を{置|お}くのがいいか{考|かんが}えたりします。",
+          "vi": "Công việc của bạn ấy là tiếp nhận tư vấn về sách, hay suy nghĩ xem nên đặt cuốn sách nào ở vị trí nào thì tốt.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_4_s2.mp3",
+          "durationSec": 6.21,
+          "ttsHash": "ea5e75604469"
+        },
+        {
+          "id": "d201212_m4_4_s3",
+          "jaPlain": "それから、図書館の新聞によい本の紹介文を書いたり、小さな子どもたちに絵本を読んだりします。",
+          "jaRuby": "それから、{図書館|としょかん}の{新聞|しんぶん}によい{本|ほん}の{紹介文|しょうかいぶん}を{書|か}いたり、{小|ちい}さな{子|こ}どもたちに{絵本|えほん}を{読|よ}んだりします。",
+          "vi": "Ngoài ra, bạn ấy còn viết bài giới thiệu những cuốn sách hay cho tờ báo của thư viện, và đọc truyện tranh cho các em nhỏ nghe nữa.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m4_4_s3.mp3",
+          "durationSec": 8.23,
+          "ttsHash": "62f2abdebcef"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "{石田|いしだ}さんの{仕事|しごと}ではないものはどれですか。",
+          "questionVi": "Đâu KHÔNG PHẢI là công việc của Ishida?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{相談|そうだん}に{来|き}た{人|ひと}に{本|ほん}について{紹介|しょうかい}します。",
+              "vi": "Giới thiệu về sách cho người đến nhờ tư vấn."
+            },
+            {
+              "label": "2",
+              "ja": "{本|ほん}を{置|お}く{場所|ばしょ}はどこがいいか、{考|かんが}えます。",
+              "vi": "Suy nghĩ xem chỗ đặt sách ở đâu thì tốt."
+            },
+            {
+              "label": "3",
+              "ja": "{新聞|しんぶん}にのっている、よい{本|ほん}の{紹介文|しょうかいぶん}をさがします。",
+              "vi": "Tìm kiếm các bài giới thiệu sách hay được đăng trên báo."
+            },
+            {
+              "label": "4",
+              "ja": "{小|ちい}さな{子|こ}どもたちに、いろいろな{絵本|えほん}を{読|よ}みます。",
+              "vi": "Đọc nhiều cuốn truyện tranh cho các em nhỏ nghe."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Chú ý câu hỏi phủ định 「仕事ではないもの」 (việc KHÔNG phải công việc của Ishida)! Bài đọc liệt kê 4 việc: ① tiếp nhận tư vấn về sách (khớp câu 1), ② nghĩ chỗ đặt sách (khớp câu 2), ③ VIẾT bài giới thiệu sách cho báo thư viện (紹介文を書いたり), ④ đọc truyện tranh cho trẻ nhỏ (khớp câu 4). Phương án 3 đã đánh tráo động từ từ 「書く」 (viết) sang 「さがす」 (tìm bài đã đăng trên báo) → Đáp án 3!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "相談を受ける",
+          "reading": "そうだんをうける",
+          "meaningVi": "tiếp nhận tư vấn, lắng nghe hỏi ý kiến"
+        },
+        {
+          "word": "紹介文",
+          "reading": "しょうかいぶん",
+          "meaningVi": "bài viết giới thiệu"
+        },
+        {
+          "word": "絵本",
+          "reading": "えほん",
+          "meaningVi": "sách tranh, truyện tranh thiếu nhi"
+        },
+        {
+          "word": "のる（載る）",
+          "reading": "のる",
+          "meaningVi": "được đăng (lên báo, tạp chí)"
+        },
+        {
+          "word": "さがす",
+          "reading": "さがす",
+          "meaningVi": "tìm kiếm"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_29_1",
+          "pattern": "V(たり)〜V(たり)します",
+          "titleVi": "Làm việc này, làm việc kia (liệt kê hành động tiêu biểu)",
+          "explanationVi": "Dùng xuyên suốt đoạn văn để liệt kê các đầu việc hằng ngày của nhân viên thư viện.",
+          "exampleRuby": "{紹介文|しょうかいぶん}を{書|か}いたり、{絵本|えほん}を{読|よ}んだりします。"
+        },
+        {
+          "id": "g201212_29_2",
+          "pattern": "N + について",
+          "titleVi": "Về (chủ đề, nội dung)...",
+          "explanationVi": "本についての相談 = những câu hỏi tư vấn xoay quanh chủ đề sách.",
+          "exampleRuby": "{本|ほん}についての{相談|そうだん}を{受|う}けます。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q30–33",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 30–33",
+      "docStyle": "essay",
+      "titleJa": "{山|やま}の{中|なか}のホテルでの1{週間|しゅうかん}",
+      "titleVi": "Một tuần nghỉ dưỡng tại khách sạn trong núi",
+      "sentences": [
+        {
+          "id": "d201212_m5_s1",
+          "jaPlain": "今年の夏、わたしは家族で山の中にある①ホテルに泊まりました。",
+          "ttsText": "今年の夏、わたしは家族で山の中にあるホテルに泊まりました。",
+          "jaRuby": "{今年|ことし}の{夏|なつ}、わたしは{家族|かぞく}で{山|やま}の{中|なか}にある①ホテルに{泊|と}まりました。",
+          "vi": "Mùa hè năm nay, tôi cùng gia đình đã nghỉ lại tại một ① khách sạn nằm sâu trong núi.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s1.mp3",
+          "durationSec": 4.62,
+          "ttsHash": "b79ac1a3e95d"
+        },
+        {
+          "id": "d201212_m5_s2",
+          "jaPlain": "駅からホテルの近くのバス停まで、バスで2時間以上かかりました。",
+          "jaRuby": "{駅|えき}からホテルの{近|ちか}くのバス{停|てい}まで、バスで2{時間|じかん}{以上|いじょう}かかりました。",
+          "vi": "Từ nhà ga đến trạm xe buýt gần khách sạn, đi bằng xe buýt mất hơn 2 tiếng.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s2.mp3",
+          "durationSec": 4.59,
+          "ttsHash": "449fd07847d9"
+        },
+        {
+          "id": "d201212_m5_s3",
+          "jaPlain": "バス停からホテルまでは、細い道を30分近く歩きました。",
+          "jaRuby": "バス{停|てい}からホテルまでは、{細|ほそ}い{道|みち}を30{分|ぷん}{近|ちか}く{歩|ある}きました。",
+          "vi": "Từ trạm xe buýt tới khách sạn, chúng tôi đi bộ gần 30 phút dọc theo một con đường nhỏ hẹp.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s3.mp3",
+          "durationSec": 4.63,
+          "ttsHash": "953869318613"
+        },
+        {
+          "id": "d201212_m5_s4",
+          "jaPlain": "ホテルは小さくて古かったですが、中はとてもきれいでした。",
+          "jaRuby": "ホテルは{小|ちい}さくて{古|ふる}かったですが、{中|なか}はとてもきれいでした。",
+          "vi": "Khách sạn tuy nhỏ và cũ kỹ, nhưng bên trong lại vô cùng sạch đẹp.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s4.mp3",
+          "durationSec": 4.32,
+          "ttsHash": "526af9099ded"
+        },
+        {
+          "id": "d201212_m5_s5",
+          "jaPlain": "ホテルに着くと、息子は「テレビが見たい。」「ゲームがしたい。」と言いました。",
+          "jaRuby": "ホテルに{着|つ}くと、{息子|むすこ}は「テレビが{見|み}たい。」「ゲームがしたい。」と{言|い}いました。",
+          "vi": "Vừa đặt chân tới khách sạn, con trai tôi liền nói: 'Con muốn xem TV!', 'Con muốn chơi game!'.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s5.mp3",
+          "durationSec": 6.0,
+          "ttsHash": "a4484227bffa"
+        },
+        {
+          "id": "d201212_m5_s6",
+          "jaPlain": "しかし、このホテルにはどちらもありません。",
+          "jaRuby": "しかし、このホテルにはどちらもありません。",
+          "vi": "Thế nhưng, khách sạn này không có cả hai thứ đó.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s6.mp3",
+          "durationSec": 3.24,
+          "ttsHash": "653bca00fd4b"
+        },
+        {
+          "id": "d201212_m5_s7",
+          "jaPlain": "それから、冷蔵庫もエアコンもありません。",
+          "jaRuby": "それから、{冷蔵庫|れいぞうこ}もエアコンもありません。",
+          "vi": "Ngoài ra, tủ lạnh cũng không có mà điều hòa cũng không luôn.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s7.mp3",
+          "durationSec": 3.21,
+          "ttsHash": "2e7fbb311b10"
+        },
+        {
+          "id": "d201212_m5_s8",
+          "jaPlain": "このホテルは便利ではありませんでしたが、山や湖でいろいろなことができました。",
+          "jaRuby": "このホテルは{便利|べんり}ではありませんでしたが、{山|やま}や{湖|みずうみ}でいろいろなことができました。",
+          "vi": "Khách sạn này không tiện nghi chút nào, nhưng chúng tôi lại có thể trải nghiệm rất nhiều điều thú vị ở núi và hồ.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s8.mp3",
+          "durationSec": 5.4,
+          "ttsHash": "572d3c46ab91"
+        },
+        {
+          "id": "d201212_m5_s9",
+          "jaPlain": "部屋に荷物を置いて窓を開けると、湖から涼しい風が入ってきました。",
+          "jaRuby": "{部屋|へや}に{荷物|にもつ}を{置|お}いて{窓|まど}を{開|あ}けると、{湖|みずうみ}から{涼|すず}しい{風|かぜ}が{入|はい}ってきました。",
+          "vi": "Khi đặt hành lý trong phòng rồi mở cửa sổ ra, làn gió mát rượi từ mặt hồ thổi ùa vào.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s9.mp3",
+          "durationSec": 5.46,
+          "ttsHash": "bd3b6d3d15fb"
+        },
+        {
+          "id": "d201212_m5_s10",
+          "jaPlain": "少し休んでから、まだ明るかったので、散歩に出かけました。",
+          "jaRuby": "{少|すこ}し{休|やす}んでから、まだ{明|あか}るかったので、{散歩|さんぽ}に{出|で}かけました。",
+          "vi": "Nghỉ ngơi một lát xong, vì trời vẫn còn sáng nên cả nhà cùng ra ngoài đi dạo.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s10.mp3",
+          "durationSec": 4.55,
+          "ttsHash": "3d3d4c85e515"
+        },
+        {
+          "id": "d201212_m5_s11",
+          "jaPlain": "空気がおいしくて、景色も美しかったです。",
+          "jaRuby": "{空気|くうき}がおいしくて、{景色|けしき}も{美|うつく}しかったです。",
+          "vi": "Không khí thật trong lành, phong cảnh cũng đẹp tuyệt vời.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s11.mp3",
+          "durationSec": 3.42,
+          "ttsHash": "b0ec5e2b81ec"
+        },
+        {
+          "id": "d201212_m5_s12",
+          "jaPlain": "夜は、星がとてもきれいでした。",
+          "jaRuby": "{夜|よる}は、{星|ほし}がとてもきれいでした。",
+          "vi": "Buổi tối, bầu trời đầy sao đẹp vô cùng.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s12.mp3",
+          "durationSec": 2.54,
+          "ttsHash": "fa2fbc225c42"
+        },
+        {
+          "id": "d201212_m5_s13",
+          "jaPlain": "ホテルにいる間は毎日、みんなで散歩をしたり、湖で泳いだり、虫をとったり、昼寝をしたりしました。",
+          "jaRuby": "ホテルにいる{間|あいだ}は{毎日|まいにち}、みんなで{散歩|さんぽ}をしたり、{湖|みずうみ}で{泳|およ}いだり、{虫|むし}をとったり、{昼寝|ひるね}をしたりしました。",
+          "vi": "Suốt thời gian ở khách sạn, ngày nào cả nhà cũng cùng nhau đi dạo, bơi dưới hồ, bắt côn trùng và ngủ trưa.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s13.mp3",
+          "durationSec": 8.52,
+          "ttsHash": "1976e20daa9a"
+        },
+        {
+          "id": "d201212_m5_s14",
+          "jaPlain": "ホテルには1週間いました。",
+          "jaRuby": "ホテルには1{週間|しゅうかん}いました。",
+          "vi": "Chúng tôi đã ở lại khách sạn 1 tuần.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s14.mp3",
+          "durationSec": 2.0,
+          "ttsHash": "a5e2d826cf26"
+        },
+        {
+          "id": "d201212_m5_s15",
+          "jaPlain": "わたしたちは「楽しかったね。②こんな生活もたまにはいいね。」と話しながら、家に帰りました。",
+          "ttsText": "わたしたちは「楽しかったね。こんな生活もたまにはいいね。」と話しながら、家に帰りました。",
+          "jaRuby": "わたしたちは「{楽|たの}しかったね。②こんな{生活|せいかつ}もたまにはいいね。」と{話|はな}しながら、{家|いえ}に{帰|かえ}りました。",
+          "vi": "Chúng tôi vừa trò chuyện 'Vui quá nhỉ! Thỉnh thoảng sống ② một cuộc sống như thế này cũng hay thật đấy!' vừa trở về nhà.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m5_s15.mp3",
+          "durationSec": 7.42,
+          "ttsHash": "417947952226"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "移動①",
+          "labelJa": "{駅|えき}からバス{停|てい}まで、バスで2{時間|じかん}{以上|いじょう}",
+          "labelVi": "Đi xe buýt HƠN 2 tiếng (2時間以上) từ ga tới trạm xe buýt (chú ý Câu 31!).",
+          "emphasis": true
+        },
+        {
+          "time": "移動②",
+          "labelJa": "バス{停|てい}からホテルまで、{細|ほそ}い{道|みち}を30{分|ぷん}{近|ちか}く{歩|ある}く",
+          "labelVi": "Đi bộ GẦN 30 phút (30分近く) theo đường hẹp từ trạm buýt tới khách sạn.",
+          "emphasis": true
+        },
+        {
+          "time": "到着後",
+          "labelJa": "{部屋|へや}に{荷物|にもつ}を{置|お}き、{少|すこ}し{休|やす}んでから{散歩|さんぽ}へ",
+          "labelVi": "Đặt hành lý vào phòng, nghỉ một chút rồi ra ngoài đi dạo khi trời còn sáng (Câu 32!).",
+          "emphasis": true
+        },
+        {
+          "time": "1週間",
+          "labelJa": "テレビ・ゲームなし！{散歩|さんぽ}・{水泳|すいえい}・{虫|むし}とり・{昼寝|ひるね}の{毎日|まいにち}",
+          "labelVi": "Không TV/game/tủ lạnh/điều hòa — tận hưởng thiên nhiên, bơi hồ, bắt côn trùng, ngủ trưa (Câu 33!)."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q30",
+          "number": 30,
+          "questionJa": "どんな①ホテルに{泊|と}まりましたか。",
+          "questionVi": "Gia đình tác giả đã nghỉ ở ① khách sạn như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{山|やま}の{中|なか}の{大|おお}きなホテル",
+              "vi": "Khách sạn lớn ở trong núi."
+            },
+            {
+              "label": "2",
+              "ja": "{古|ふる}いが、{中|なか}はきれいなホテル",
+              "vi": "Khách sạn cũ nhưng bên trong sạch đẹp."
+            },
+            {
+              "label": "3",
+              "ja": "テレビやゲームが{楽|たの}しめるホテル",
+              "vi": "Khách sạn có thể thưởng thức TV và game."
+            },
+            {
+              "label": "4",
+              "ja": "いろいろなものがあって、{便利|べんり}なホテル",
+              "vi": "Khách sạn có đủ thứ đồ dùng và tiện lợi."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn 2 miêu tả trực tiếp: 「ホテルは小さくて古かったですが、中はとてもきれいでした」 (tuy nhỏ và cũ nhưng bên trong rất sạch đẹp) → Đáp án 2! Loại 1 vì khách sạn NHỎ (小さい, không phải 大きい); loại 3 & 4 vì không có TV, game, tủ lạnh, điều hòa và không hề tiện nghi (便利ではありませんでした)."
+        },
+        {
+          "id": "q31",
+          "number": 31,
+          "questionJa": "{駅|えき}からホテルまでどうやって{行|い}きましたか。",
+          "questionVi": "Họ đã đi từ nhà ga đến khách sạn bằng cách nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{駅|えき}から30{分|ぷん}バスに{乗|の}って、バス{停|てい}から2{時間|じかん}{以上|いじょう}{歩|ある}きました。",
+              "vi": "Đi xe buýt 30 phút từ ga, rồi đi bộ hơn 2 tiếng từ trạm xe buýt."
+            },
+            {
+              "label": "2",
+              "ja": "{駅|えき}から30{分|ぷん}バス{停|てい}まで{歩|ある}いて、バスに2{時間|じかん}{以上|いじょう}{乗|の}りました。",
+              "vi": "Đi bộ 30 phút từ ga tới trạm xe buýt, rồi đi xe buýt hơn 2 tiếng."
+            },
+            {
+              "label": "3",
+              "ja": "{駅|えき}から2{時間|じかん}{近|ちか}くバスに{乗|の}って、バス{停|てい}から30{分|ぷん}{以上|いじょう}{歩|ある}きました。",
+              "vi": "Đi xe buýt gần 2 tiếng từ ga, rồi đi bộ hơn 30 phút từ trạm xe buýt."
+            },
+            {
+              "label": "4",
+              "ja": "{駅|えき}から2{時間|じかん}{以上|いじょう}バスに{乗|の}って、バス{停|てい}から30{分|ぷん}{近|ちか}く{歩|ある}きました。",
+              "vi": "Đi xe buýt hơn 2 tiếng từ ga, rồi đi bộ gần 30 phút từ trạm xe buýt."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Cực cẩn thận bẫy đảo cặp từ 「以上」 (hơn) và 「近く」 (gần) giữa đáp án 3 và 4! Bài đọc viết rõ: 「バスで2時間以上かかりました」 (xe buýt HƠN 2 tiếng) + 「30分近く歩きました」 (đi bộ GẦN 30 phút) → Đáp án 4 khớp từng chữ!"
+        },
+        {
+          "id": "q32",
+          "number": 32,
+          "questionJa": "ホテルに{着|つ}いてから、{何|なに}をしましたか。",
+          "questionVi": "Sau khi đến khách sạn, gia đình đã làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{部屋|へや}に{行|い}かないで、すぐに{湖|みずうみ}に{行|い}きました。",
+              "vi": "Không vào phòng mà ra thẳng bờ hồ ngay."
+            },
+            {
+              "label": "2",
+              "ja": "{部屋|へや}に{行|い}って、{夜|よる}までずっと{休|やす}みました。",
+              "vi": "Vào phòng rồi nghỉ ngơi suốt cho đến tận tối."
+            },
+            {
+              "label": "3",
+              "ja": "{部屋|へや}でテレビを{見|み}てから、{星|ほし}を{見|み}に{外|そと}へ{出|で}ました。",
+              "vi": "Xem TV trong phòng xong rồi mới ra ngoài ngắm sao."
+            },
+            {
+              "label": "4",
+              "ja": "{部屋|へや}で{少|すこ}し{休|やす}んでから、{散歩|さんぽ}に{行|い}きました。",
+              "vi": "Nghỉ ngơi một chút trong phòng rồi đi dạo."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn 4 nêu trình tự rất rõ: ① đặt hành lý vào phòng, mở cửa sổ (部屋に荷物を置いて窓を開けると → loại 1), ② nghỉ một lát rồi vì trời còn sáng nên đi dạo (少し休んでから、まだ明るかったので、散歩に出かけました → loại 2 và 3, hơn nữa khách sạn không có TV!). → Đáp án 4 chính xác 100%!"
+        },
+        {
+          "id": "q33",
+          "number": 33,
+          "questionJa": "②こんな{生活|せいかつ}とありますが、どんな{生活|せいかつ}ですか。",
+          "questionVi": "Trong bài có cụm ② 'cuộc sống như thế này', đó là cuộc sống như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{山|やま}で{遊|あそ}んだり、{昼寝|ひるね}をしたりする{生活|せいかつ}",
+              "vi": "Cuộc sống vui chơi ở trên núi, ngủ trưa..."
+            },
+            {
+              "label": "2",
+              "ja": "ゲームをしたり、{虫|むし}を{取|と}ったりする{生活|せいかつ}",
+              "vi": "Cuộc sống chơi game, bắt côn trùng..."
+            },
+            {
+              "label": "3",
+              "ja": "{散歩|さんぽ}をしたり、テレビを{見|み}たりする{生活|せいかつ}",
+              "vi": "Cuộc sống đi dạo, xem TV..."
+            },
+            {
+              "label": "4",
+              "ja": "おいしいものを{食|た}べて、{何|なに}もしない{生活|せいかつ}",
+              "vi": "Cuộc sống ăn đồ ngon và chẳng làm gì cả."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Loại trừ ngay các bẫy: Khách sạn KHÔNG có TV hay game → loại 2 (ゲーム) và 3 (テレビ). Bẫy 4 đánh lừa từ 「空気がおいしくて」 (không khí trong lành, KHÔNG phải ăn đồ ngon) và họ vẫn hoạt động vui chơi suốt cả ngày. Chỉ có Đáp án 1 (vui chơi ở núi, ngủ trưa — khớp 「山や湖でいろいろなこと」「昼寝をしたり」) là hoàn toàn đúng!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "泊まる",
+          "reading": "とまる",
+          "meaningVi": "ở trọ, nghỉ qua đêm (tại khách sạn)"
+        },
+        {
+          "word": "〜以上",
+          "reading": "〜いじょう",
+          "meaningVi": "từ ~ trở lên, hơn ~"
+        },
+        {
+          "word": "〜近く",
+          "reading": "〜ちかく",
+          "meaningVi": "gần ~, xấp xỉ ~"
+        },
+        {
+          "word": "湖",
+          "reading": "みずうみ",
+          "meaningVi": "hồ nước"
+        },
+        {
+          "word": "空気がおいしい",
+          "reading": "くうきがおいしい",
+          "meaningVi": "không khí trong lành, dễ chịu"
+        },
+        {
+          "word": "昼寝",
+          "reading": "ひるね",
+          "meaningVi": "giấc ngủ trưa"
+        },
+        {
+          "word": "たまには",
+          "reading": "たまには",
+          "meaningVi": "thỉnh thoảng thì"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_m5_1",
+          "pattern": "V1(thể từ điển) + と、V2",
+          "titleVi": "Hễ / Vừa làm V1 thì V2 xảy ra ngay",
+          "explanationVi": "窓を開けると、涼しい風が入ってきました = Vừa mở cửa sổ ra là gió mát thổi ùa vào ngay lập tức.",
+          "exampleRuby": "{窓|まど}を{開|あ}けると、{湖|みずうみ}から{涼|すず}しい{風|かぜ}が{入|はい}ってきました。"
+        },
+        {
+          "id": "g201212_m5_2",
+          "pattern": "V1(て)から、V2",
+          "titleVi": "Sau khi làm V1 rồi mới làm V2",
+          "explanationVi": "Nhấn mạnh trình tự thời gian: nghỉ một lát xong rồi mới đi dạo (chìa khóa giải Câu 32).",
+          "exampleRuby": "{少|すこ}し{休|やす}んでから、{散歩|さんぽ}に{出|で}かけました。"
+        },
+        {
+          "id": "g201212_m5_3",
+          "pattern": "V1(ます)ながら、V2",
+          "titleVi": "Vừa làm V1 vừa làm V2",
+          "explanationVi": "話しながら、家に帰りました = Vừa trò chuyện vui vẻ vừa đi về nhà.",
+          "exampleRuby": "「{楽|たの}しかったね。」と{話|はな}しながら、{家|いえ}に{帰|かえ}りました。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q34–35",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 34 & 35",
+      "docStyle": "info_table",
+      "titleJa": "あおぞら{一日|いちにち}スポーツ{教室|きょうしつ}",
+      "titleVi": "Lớp học thể thao một ngày Aozora",
+      "headerMeta": [
+        {
+          "label": "日時 (Date)",
+          "valueJa": "5{月|がつ}29{日|にち}（{日|にち}）10:00〜17:00"
+        },
+        {
+          "label": "場所 (Venue)",
+          "valueJa": "あおぞら{運動場|うんどうじょう}"
+        }
+      ],
+      "footerMeta": [
+        "あおぞら{運動場|うんどうじょう}",
+        "{電話|でんわ}：012-345-6789"
+      ],
+      "tables": [
+        {
+          "captionJa": "＜あおぞら{一日|いちにち}スポーツ{教室|きょうしつ} {一覧|いちらん}＞",
+          "columns": [
+            "グループ",
+            "スポーツ",
+            "{時間|じかん}",
+            "{場所|ばしょ}",
+            "お{金|かね}"
+          ],
+          "rows": [
+            {
+              "id": "s_jogging",
+              "cells": [
+                "①",
+                "ジョギング",
+                "10:00〜12:00",
+                "{第|だい}1{運動場|うんどうじょう}",
+                "ただ"
+              ],
+              "tags": [
+                "group1",
+                "free",
+                "morning"
+              ]
+            },
+            {
+              "id": "s_cycling",
+              "cells": [
+                "①",
+                "{自転車|じてんしゃ}",
+                "13:30〜17:00",
+                "{第|だい}1{運動場|うんどうじょう}",
+                "ただ※"
+              ],
+              "tags": [
+                "group1",
+                "bike",
+                "afternoon"
+              ]
+            },
+            {
+              "id": "s_swimming",
+              "cells": [
+                "①",
+                "{水泳|すいえい}",
+                "10:00〜17:00",
+                "プール",
+                "300{円|えん}"
+              ],
+              "tags": [
+                "group1",
+                "all_day"
+              ]
+            },
+            {
+              "id": "s_soccer",
+              "cells": [
+                "②",
+                "サッカー",
+                "10:00〜17:00",
+                "{第|だい}2{運動場|うんどうじょう}",
+                "100{円|えん}"
+              ],
+              "tags": [
+                "group2",
+                "all_day"
+              ]
+            },
+            {
+              "id": "s_basketball",
+              "cells": [
+                "②",
+                "バスケットボール",
+                "10:00〜17:00",
+                "{体育館|たいいくかん}",
+                "100{円|えん}"
+              ],
+              "tags": [
+                "group2",
+                "basketball",
+                "all_day"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_group1",
+              "labelJa": "① {自由|じゆう}スタート",
+              "labelVi": "Nhóm ①: Tự do giờ bắt đầu",
+              "tag": "group1"
+            },
+            {
+              "id": "f_group2",
+              "labelJa": "② {午前|ごぜん}{指導|しどう}・{午後|ごご}{試合|しあい}",
+              "labelVi": "Nhóm ②: Sáng học luật · Chiều thi đấu",
+              "tag": "group2"
+            },
+            {
+              "id": "f_bike",
+              "labelJa": "{自転車|じてんしゃ}（※{貸出|かしだし}200{円|えん}）",
+              "labelVi": "Xe đạp (Câu 34)",
+              "tag": "bike"
+            },
+            {
+              "id": "f_basketball",
+              "labelJa": "バスケットボール",
+              "labelVi": "Bóng rổ (Câu 35)",
+              "tag": "basketball"
+            },
+            {
+              "id": "f_free",
+              "labelJa": "ただ（{無料|むりょう}）",
+              "labelVi": "Hoàn toàn miễn phí",
+              "tag": "free"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p34",
+              "label": "🎯 Tra phí thuê xe đạp & chú thích ※ (Câu 34)",
+              "tags": [
+                "bike"
+              ]
+            },
+            {
+              "id": "p35",
+              "label": "🎯 Tra địa điểm & nhóm của Bóng rổ (Câu 35)",
+              "tags": [
+                "group2",
+                "basketball"
+              ]
+            }
+          ],
+          "footnoteJa": "※{注意|ちゅうい}　{自転車|じてんしゃ}を{借|か}りる{人|ひと}は200{円|えん}かかります。",
+          "footnoteVi": "※ Chú ý: Người thuê xe đạp sẽ mất phí 200 yên! (Ô bảng ghi 「ただ※」 là bẫy cho những ai bỏ qua dấu hoa thị ※)."
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d201212_m6_s1",
+          "jaPlain": "あおぞら一日スポーツ教室。5月29日（日）10:00〜17:00、場所：あおぞら運動場。",
+          "ttsText": "あおぞら一日スポーツ教室。5月29日、日曜日、10時から17時、場所、あおぞら運動場。",
+          "jaRuby": "あおぞら{一日|いちにち}スポーツ{教室|きょうしつ}。5{月|がつ}29{日|にち}（{日|にち}）10:00〜17:00、{場所|ばしょ}：あおぞら{運動場|うんどうじょう}。",
+          "vi": "Lớp học thể thao một ngày Aozora. Ngày 29 tháng 5 (Chủ Nhật), từ 10:00 đến 17:00, địa điểm: Sân vận động Aozora.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s1.mp3",
+          "durationSec": 9.12,
+          "ttsHash": "b9f7889d90cc"
+        },
+        {
+          "id": "d201212_m6_s2",
+          "jaPlain": "「あおぞら一日スポーツ教室」では、いろいろなスポーツのルールや、やり方を先生が教えます。みんなでスポーツを楽しみましょう。",
+          "jaRuby": "「あおぞら{一日|いちにち}スポーツ{教室|きょうしつ}」では、いろいろなスポーツのルールや、やり{方|かた}を{先生|せんせい}が{教|おし}えます。みんなでスポーツを{楽|たの}しみましょう。",
+          "vi": "Tại 'Lớp học thể thao một ngày Aozora', các thầy cô sẽ hướng dẫn luật chơi và cách chơi của nhiều môn thể thao. Hãy cùng nhau tận hưởng thể thao nhé!",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s2.mp3",
+          "durationSec": 10.27,
+          "ttsHash": "ece34d86245e"
+        },
+        {
+          "id": "d201212_m6_s3",
+          "jaPlain": "※注意　自転車を借りる人は200円かかります。",
+          "ttsText": "注意。自転車を借りる人は200円かかります。",
+          "jaRuby": "※{注意|ちゅうい}　{自転車|じてんしゃ}を{借|か}りる{人|ひと}は200{円|えん}かかります。",
+          "vi": "※ Chú ý: Người thuê xe đạp sẽ mất phí 200 yên.",
+          "sectionTagJa": "※{注意|ちゅうい}",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s3.mp3",
+          "durationSec": 3.82,
+          "ttsHash": "c8ce5fbd7517"
+        },
+        {
+          "id": "d201212_m6_s4",
+          "jaPlain": "①ジョギング、自転車、水泳は、好きな時間に始めることができます。",
+          "ttsText": "ジョギング、自転車、水泳は、好きな時間に始めることができます。",
+          "jaRuby": "①ジョギング、{自転車|じてんしゃ}、{水泳|すいえい}は、{好|す}きな{時間|じかん}に{始|はじ}めることができます。",
+          "vi": "① Nhóm Chạy bộ, Xe đạp, Bơi lội: có thể bắt đầu vào bất kỳ khung giờ nào bạn thích.",
+          "sectionTagJa": "① {自由|じゆう}スタート",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s4.mp3",
+          "durationSec": 5.57,
+          "ttsHash": "40e7f8abf353"
+        },
+        {
+          "id": "d201212_m6_s5",
+          "jaPlain": "②サッカー、バスケットボール。午前：ルールや、やり方を先生が教えます。サッカーは第2運動場、バスケットボールは体育館に、10:00までに来てください。",
+          "ttsText": "サッカー、バスケットボール。午前は、ルールや、やり方を先生が教えます。サッカーは第2運動場、バスケットボールは体育館に、10時までに来てください。",
+          "jaRuby": "②サッカー、バスケットボール。{午前|ごぜん}：ルールや、やり{方|かた}を{先生|せんせい}が{教|おし}えます。サッカーは{第|だい}2{運動場|うんどうじょう}、バスケットボールは{体育館|たいいくかん}に、10:00までに{来|き}てください。",
+          "vi": "② Nhóm Bóng đá, Bóng rổ — Buổi sáng: Thầy cô hướng dẫn luật và cách chơi. Bóng đá tập trung tại Sân vận động số 2, Bóng rổ tập trung tại Nhà thể chất trước 10:00.",
+          "sectionTagJa": "② {午前|ごぜん}（ルール・やり{方|かた}）",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s5.mp3",
+          "durationSec": 12.98,
+          "ttsHash": "d5226c6be9e0"
+        },
+        {
+          "id": "d201212_m6_s6",
+          "jaPlain": "午後：グループで試合をします。受付に13:00までに来てください。",
+          "ttsText": "午後は、グループで試合をします。受付に13時までに来てください。",
+          "jaRuby": "{午後|ごご}：グループで{試合|しあい}をします。{受付|うけつけ}に13:00までに{来|き}てください。",
+          "vi": "Buổi chiều: Chia nhóm thi đấu. Xin hãy có mặt tại quầy tiếp tân trước 13:00.",
+          "sectionTagJa": "② {午後|ごご}（{試合|しあい}）",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s6.mp3",
+          "durationSec": 5.32,
+          "ttsHash": "d0ce0aea5d69"
+        },
+        {
+          "id": "d201212_m6_s7",
+          "jaPlain": "初めてサッカーやバスケットボールをする人は、ぜひ午前の教室から来てください。",
+          "jaRuby": "{初|はじ}めてサッカーやバスケットボールをする{人|ひと}は、ぜひ{午前|ごぜん}の{教室|きょうしつ}から{来|き}てください。",
+          "vi": "Những bạn lần đầu chơi bóng đá hoặc bóng rổ thì nhất định hãy tham gia từ lớp buổi sáng nhé.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2012-12-dokkai/audio/d201212_m6_s7.mp3",
+          "durationSec": 5.48,
+          "ttsHash": "16478d0f3c84"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q34",
+          "number": 34,
+          "questionJa": "{自転車|じてんしゃ}を{借|か}りて{乗|の}りたい{人|ひと}は、いくら{払|はら}わなければなりませんか。",
+          "questionVi": "Người muốn thuê xe đạp để chạy phải trả bao nhiêu tiền?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "ただ",
+              "vi": "Miễn phí (bẫy quên đọc chú thích ※!)"
+            },
+            {
+              "label": "2",
+              "ja": "100{円|えん}",
+              "vi": "100 yên (phí Bóng đá / Bóng rổ)"
+            },
+            {
+              "label": "3",
+              "ja": "200{円|えん}",
+              "vi": "200 yên"
+            },
+            {
+              "label": "4",
+              "ja": "300{円|えん}",
+              "vi": "300 yên (phí Bơi lội)"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tra hàng 「自転車」 trong bảng thấy cột お金 ghi 「ただ※」 (miễn phí kèm dấu hoa thị ※). Đọc ngay dòng chú thích bên dưới bảng: 「※注意 自転車を借りる人は200円かかります」 (người thuê xe đạp mất 200 yên). Không bị sập bẫy số 1 (ただ) → Đáp án 3 (200円)!"
+        },
+        {
+          "id": "q35",
+          "number": 35,
+          "questionJa": "バスケットボールのルールや、やり{方|かた}を{習|なら}ってから{試合|しあい}に{出|で}たい{人|ひと}は、まずどうしなければなりませんか。",
+          "questionVi": "Người muốn học luật và cách chơi bóng rổ trước rồi mới tham gia thi đấu thì TRƯỚC TIÊN (まず) phải làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "10:00までに{受付|うけつけ}に{行|い}きます。",
+              "vi": "Đến quầy tiếp tân trước 10:00."
+            },
+            {
+              "label": "2",
+              "ja": "10:00までに{体育館|たいいくかん}に{行|い}きます。",
+              "vi": "Đến nhà thể chất trước 10:00."
+            },
+            {
+              "label": "3",
+              "ja": "13:00までに{受付|うけつけ}に{行|い}きます。",
+              "vi": "Đến quầy tiếp tân trước 13:00."
+            },
+            {
+              "label": "4",
+              "ja": "13:00までに{体育館|たいいくかん}に{行|い}きます。",
+              "vi": "Đến nhà thể chất trước 13:00."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đọc kỹ câu hỏi: muốn học luật & cách chơi TRƯỚC (習ってから) rồi mới thi đấu, hỏi bước ĐẦU TIÊN (まず)! Tra mục ② サッカー、バスケットボール: Buổi sáng (午前) dạy luật và cách chơi, với Bóng rổ phải tới NHÀ THỂ CHẤT trước 10:00 (バスケットボールは体育館に、10:00までに来てください) → Đáp án 2! Bẫy 1 & 3 lẫn sang quầy tiếp tân (受付) vốn chỉ dành cho buổi thi đấu chiều 13:00."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "やり方",
+          "reading": "やりかた",
+          "meaningVi": "cách làm, cách chơi"
+        },
+        {
+          "word": "運動場",
+          "reading": "うんどうじょう",
+          "meaningVi": "sân vận động"
+        },
+        {
+          "word": "体育館",
+          "reading": "たいいくかん",
+          "meaningVi": "nhà thể chất, nhà thi đấu"
+        },
+        {
+          "word": "ただ",
+          "reading": "ただ",
+          "meaningVi": "miễn phí (無料)"
+        },
+        {
+          "word": "試合",
+          "reading": "しあい",
+          "meaningVi": "trận thi đấu"
+        },
+        {
+          "word": "受付",
+          "reading": "うけつけ",
+          "meaningVi": "quầy tiếp tân, bàn đăng ký"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201212_m6_1",
+          "pattern": "Thời điểm + までに",
+          "titleVi": "Trước thời điểm... (hạn chót)",
+          "explanationVi": "10:00までに来てください = Hãy có mặt TRƯỚC 10:00 (khác với まで là làm liên tục cho đến 10:00).",
+          "exampleRuby": "バスケットボールは{体育館|たいいくかん}に、10:00までに{来|き}てください。"
+        },
+        {
+          "id": "g201212_m6_2",
+          "pattern": "V(thể từ điển) + ことができます",
+          "titleVi": "Có thể làm...",
+          "explanationVi": "好きな時間に始めることができます = Có thể bắt đầu vào bất cứ giờ nào bạn thích.",
+          "exampleRuby": "{好|す}きな{時間|じかん}に{始|はじ}めることができます。"
+        }
+      ]
+    }
+  ]
+}

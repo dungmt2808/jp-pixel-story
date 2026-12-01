@@ -1,0 +1,1433 @@
+{
+  "id": "jlpt-n4-2013-07-dokkai",
+  "examDate": "07/2013",
+  "level": "JLPT N4 · 07/2013",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (07/2013)",
+  "titleVi": "Đọc hiểu 07/2013 (Đủ Câu 26–35)",
+  "description": "Trọn bộ 6 bài Đọc hiểu đề thi thật JLPT N4 07/2013: 問題4 (4 bài ngắn: Sưu tầm tem thư theo nội dung thư, Giấy nhắn giao pizza của mẹ cho Shinichi kèm dòng thời gian, Khảo sát 85 du học sinh Đại học Natsukawa kèm bộ so sánh thứ hạng, Email hẹn hạn sửa bài của thầy Ishida kèm dòng thời gian), 問題5 (Kỷ niệm năm 10 tuổi tự chọn chiếc khăn tay sinh nhật tặng mẹ) và 問題6 (Thông báo Văn phòng Tư vấn Đời sống TP. Aoi kèm 2 bảng đối chiếu lịch làm việc của bạn Lee lọc điều kiện trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q26",
+      "sectionBadge": "問題4 (1) · Tản văn ngắn · Câu 26",
+      "docStyle": "essay",
+      "titleJa": "{手紙|てがみ}に{合|あ}わせて{切手|きって}を{選|えら}ぶ",
+      "titleVi": "Chọn tem thư phù hợp với nội dung bức thư",
+      "sentences": [
+        {
+          "id": "d201307_m4_1_s1",
+          "jaPlain": "私はきれいな切手をたくさん集めています。",
+          "jaRuby": "{私|わたし}はきれいな{切手|きって}をたくさん{集|あつ}めています。",
+          "vi": "Tôi sưu tầm rất nhiều con tem đẹp.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_1_s1.mp3",
+          "durationSec": 3.12,
+          "ttsHash": "85eb5fffba38"
+        },
+        {
+          "id": "d201307_m4_1_s2",
+          "jaPlain": "手紙を出すときは、書いたことに関係がある切手を選んで、封筒にはります。",
+          "jaRuby": "{手紙|てがみ}を{出|だ}すときは、{書|か}いたことに{関係|かんけい}がある{切手|きって}を{選|えら}んで、{封筒|ふうとう}にはります。",
+          "vi": "Mỗi khi gửi thư, tôi chọn con tem có liên quan đến điều mình đã viết rồi dán lên phong bì.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_1_s2.mp3",
+          "durationSec": 5.93,
+          "ttsHash": "a172cd255104"
+        },
+        {
+          "id": "d201307_m4_1_s3",
+          "jaPlain": "例えば、海で泳いだことを書いたときは、魚の切手をはります。",
+          "jaRuby": "{例|たと}えば、{海|うみ}で{泳|およ}いだことを{書|か}いたときは、{魚|さかな}の{切手|きって}をはります。",
+          "vi": "Ví dụ, khi viết về chuyện đã đi bơi ở biển, tôi sẽ dán tem hình con cá.",
+          "highlight": true,
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_1_s3.mp3",
+          "durationSec": 5.21,
+          "ttsHash": "9057488481fa"
+        },
+        {
+          "id": "d201307_m4_1_s4",
+          "jaPlain": "手紙を読む人に、切手も楽しんでもらいたいからです。",
+          "jaRuby": "{手紙|てがみ}を{読|よ}む{人|ひと}に、{切手|きって}も{楽|たの}しんでもらいたいからです。",
+          "vi": "Đó là vì tôi muốn người đọc thư cũng được thưởng thức cả những con tem nữa.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_1_s4.mp3",
+          "durationSec": 3.74,
+          "ttsHash": "b94dfbf98fc1"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "{魚|さかな}の{切手|きって}をはるのは、どうしてですか。",
+          "questionVi": "Tại sao tác giả lại dán tem hình con cá?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{手紙|てがみ}に、{海|うみ}に{関係|かんけい}があることを{書|か}いたから。",
+              "vi": "Vì trong thư đã viết chuyện có liên quan đến biển."
+            },
+            {
+              "label": "2",
+              "ja": "{魚|さかな}の{切手|きって}を{集|あつ}めることが{趣味|しゅみ}だから。",
+              "vi": "Vì sở thích là sưu tầm tem hình con cá."
+            },
+            {
+              "label": "3",
+              "ja": "{手紙|てがみ}を{読|よ}む{人|ひと}が、{海|うみ}が{好|す}きだから。",
+              "vi": "Vì người đọc thư thích biển."
+            },
+            {
+              "label": "4",
+              "ja": "{魚|さかな}の{切手|きって}はとてもきれいだから。",
+              "vi": "Vì tem hình con cá rất đẹp."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu 2 và câu 3 nêu rõ quy tắc chọn tem: 「書いたことに関係がある切手を選んで、封筒にはります。例えば、海で泳いだことを書いたときは、魚の切手をはります」 (Chọn tem liên quan đến nội dung đã viết; ví dụ viết về chuyện bơi ở biển thì dán tem cá) → Đáp án 1 (手紙に、海に関係があることを書いたから) chính xác tuyệt đối! Bẫy 2 & 4 bóp méo câu đầu (sưu tầm nhiều tem đẹp nói chung, không phải riêng tem cá); bẫy 3 không có trong bài."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "切手",
+          "reading": "きって",
+          "meaningVi": "tem thư"
+        },
+        {
+          "word": "集める",
+          "reading": "あつめる",
+          "meaningVi": "sưu tầm, thu thập"
+        },
+        {
+          "word": "関係がある",
+          "reading": "かんけいがある",
+          "meaningVi": "có liên quan"
+        },
+        {
+          "word": "封筒",
+          "reading": "ふうとう",
+          "meaningVi": "phong bì, bao thư"
+        },
+        {
+          "word": "例えば",
+          "reading": "たとえば",
+          "meaningVi": "ví dụ như"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_26_1",
+          "pattern": "V(て) + もらいたい",
+          "titleVi": "Muốn ai đó làm (hay hưởng) điều gì",
+          "explanationVi": "手紙を読む人に、切手も楽しんでもらいたい = Muốn người đọc thư cũng được thưởng thức cả con tem.",
+          "exampleRuby": "{手紙|てがみ}を{読|よ}む{人|ひと}に、{切手|きって}も{楽|たの}しんでもらいたいからです。"
+        },
+        {
+          "id": "g201307_26_2",
+          "pattern": "〜からです",
+          "titleVi": "Đó là vì... (nêu lý do cho câu trước)",
+          "explanationVi": "Thường đứng cuối đoạn giải thích nguyên nhân trực tiếp cho hành động nêu ở câu liền trước.",
+          "exampleRuby": "{切手|きって}も{楽|たの}しんでもらいたいからです。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q27",
+      "sectionBadge": "問題4 (2) · Giấy nhắn ở nhà · Câu 27",
+      "docStyle": "memo",
+      "contextIntroJa": "{真一|しんいち}さんの{家|いえ}のテーブルの{上|うえ}に、このメモと{封筒|ふうとう}があります。",
+      "contextIntroVi": "Trên bàn trong nhà của Shinichi có để tờ giấy nhắn này và một chiếc phong bì.",
+      "titleJa": "{真一|しんいち}さんへのメモ（{晩|ばん}ご{飯|はん}のピザ）",
+      "titleVi": "Giấy nhắn của mẹ dặn Shinichi nhận và ăn pizza",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "{真一|しんいち}へ"
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d201307_m4_2_s1",
+          "jaPlain": "お帰りなさい。",
+          "jaRuby": "お{帰|かえ}りなさい。",
+          "vi": "Con về rồi đấy à.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s1.mp3",
+          "durationSec": 1.32,
+          "ttsHash": "a3b68d730db4"
+        },
+        {
+          "id": "d201307_m4_2_s2",
+          "jaPlain": "今日は、おじいちゃんの家に寄ってから、家に帰ります。",
+          "jaRuby": "{今日|きょう}は、おじいちゃんの{家|いえ}に{寄|よ}ってから、{家|いえ}に{帰|かえ}ります。",
+          "vi": "Hôm nay mẹ ghé qua nhà ông rồi mới về nhà.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s2.mp3",
+          "durationSec": 5.09,
+          "ttsHash": "3465690507b2"
+        },
+        {
+          "id": "d201307_m4_2_s3",
+          "jaPlain": "8時ごろには家に着くと思います。",
+          "jaRuby": "8{時|じ}ごろには{家|いえ}に{着|つ}くと{思|おも}います。",
+          "vi": "Mẹ nghĩ khoảng 8 giờ sẽ về tới nhà.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s3.mp3",
+          "durationSec": 2.77,
+          "ttsHash": "3f96858769a6"
+        },
+        {
+          "id": "d201307_m4_2_s4",
+          "jaPlain": "晩ご飯はピザです。",
+          "jaRuby": "{晩|ばん}ご{飯|はん}はピザです。",
+          "vi": "Bữa tối nay là pizza nhé.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s4.mp3",
+          "durationSec": 1.79,
+          "ttsHash": "b2152948c027"
+        },
+        {
+          "id": "d201307_m4_2_s5",
+          "jaPlain": "7時ごろ、ピザ屋さんがピザを持ってくるので、封筒の中のお金を渡してください。",
+          "jaRuby": "7{時|じ}ごろ、ピザ{屋|や}さんがピザを{持|も}ってくるので、{封筒|ふうとう}の{中|なか}のお{金|かね}を{渡|わた}してください。",
+          "vi": "Khoảng 7 giờ tiệm pizza sẽ giao bánh tới nhà, nên con hãy đưa số tiền ở trong phong bì cho họ nhé.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s5.mp3",
+          "durationSec": 7.02,
+          "ttsHash": "c2bf50f8ef5a"
+        },
+        {
+          "id": "d201307_m4_2_s6",
+          "jaPlain": "ピザを食べて、待っていてください。",
+          "jaRuby": "ピザを{食|た}べて、{待|ま}っていてください。",
+          "vi": "Con cứ ăn pizza trước rồi đợi mẹ nhé.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_2_s6.mp3",
+          "durationSec": 2.91,
+          "ttsHash": "9a9a6934b1e9"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "帰宅後",
+          "labelJa": "{真一|しんいち}さんがテーブルのメモと{封筒|ふうとう}を{見|み}る",
+          "labelVi": "Shinichi về nhà, đọc giấy nhắn và thấy phong bì đựng tiền trên bàn"
+        },
+        {
+          "time": "19:00ごろ",
+          "labelJa": "ピザ{屋|や}さんが{来|き}たら、{封筒|ふうとう}のお{金|かね}を{渡|わた}す",
+          "labelVi": "Người giao pizza tới tận nhà → trả tiền có sẵn trong phong bì (KHÔNG phải ra tiệm!)",
+          "emphasis": true
+        },
+        {
+          "time": "19:00〜20:00",
+          "labelJa": "{家|いえ}でピザを{食|た}べて、お{母|かあ}さんを{待|ま}つ",
+          "labelVi": "Ăn pizza trước tại nhà rồi chờ mẹ về",
+          "emphasis": true
+        },
+        {
+          "time": "20:00ごろ",
+          "labelJa": "お{母|かあ}さんがおじいちゃんの{家|いえ}から{帰|かえ}ってくる",
+          "labelVi": "Mẹ ghé nhà ông xong thì về đến nhà"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "このメモを{読|よ}んで、{真一|しんいち}さんがしなければならないことは{何|なん}ですか。",
+          "questionVi": "Đọc tờ giấy nhắn này, việc Shinichi phải làm là gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "お{母|かあ}さんが{帰|かえ}る{前|まえ}に、ピザ{屋|や}でピザを{食|た}べます。",
+              "vi": "Trước khi mẹ về, ăn pizza ở tiệm pizza."
+            },
+            {
+              "label": "2",
+              "ja": "ピザ{屋|や}に{行|い}って、8{時|じ}ごろまでに{家|いえ}に{帰|かえ}ります。",
+              "vi": "Đi đến tiệm pizza rồi về nhà trước khoảng 8 giờ."
+            },
+            {
+              "label": "3",
+              "ja": "ピザ{屋|や}が{来|き}たら、{封筒|ふうとう}の{中|なか}にあるお{金|かね}を{払|はら}います。",
+              "vi": "Khi tiệm pizza giao tới, trả số tiền có sẵn trong phong bì."
+            },
+            {
+              "label": "4",
+              "ja": "お{母|かあ}さんが{帰|かえ}るまで、ピザを{食|た}べないで{待|ま}ちます。",
+              "vi": "Chờ đến khi mẹ về mà không ăn pizza trước."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Mẹ dặn rõ 2 ý: ① 「7時ごろ、ピザ屋さんがピザを持ってくるので、封筒の中のお金を渡してください」 (Tiệm pizza GIAO TỚI nhà lúc 7h, đưa tiền trong phong bì → 渡す đồng nghĩa với 払う ở Đáp án 3!). Bẫy 1 & 2 đều sai ở chỗ bảo Shinichi ra tiệm pizza; bẫy 4 ngược hoàn toàn với 「ピザを食べて、待っていてください」 (hãy ĂN trước rồi đợi)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "寄る",
+          "reading": "よる",
+          "meaningVi": "ghé qua, tạt vào"
+        },
+        {
+          "word": "着く",
+          "reading": "つく",
+          "meaningVi": "đến nơi, tới nơi"
+        },
+        {
+          "word": "晩ご飯",
+          "reading": "ばんごはん",
+          "meaningVi": "bữa tối, cơm tối"
+        },
+        {
+          "word": "持ってくる",
+          "reading": "もってくる",
+          "meaningVi": "mang tới, giao tới"
+        },
+        {
+          "word": "渡す",
+          "reading": "わたす",
+          "meaningVi": "đưa cho, trao cho"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_27_1",
+          "pattern": "V1(て)から、V2",
+          "titleVi": "Sau khi làm V1 thì làm V2",
+          "explanationVi": "おじいちゃんの家に寄ってから、家に帰ります = Sau khi ghé nhà ông xong thì mẹ mới về nhà.",
+          "exampleRuby": "{今日|きょう}は、おじいちゃんの{家|いえ}に{寄|よ}ってから、{家|いえ}に{帰|かえ}ります。"
+        },
+        {
+          "id": "g201307_27_2",
+          "pattern": "V1(て)、V2(ていてください)",
+          "titleVi": "Hãy làm V1 rồi cứ tiếp tục V2 nhé",
+          "explanationVi": "ピザを食べて、待っていてください = Hãy ăn pizza rồi cứ đợi ở nhà nhé (trái ngược hẳn với 食べないで待ちます ở đáp án bẫy 4!).",
+          "exampleRuby": "ピザを{食|た}べて、{待|ま}っていてください。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q28",
+      "sectionBadge": "問題4 (3) · Kết quả khảo sát · Câu 28",
+      "docStyle": "essay",
+      "titleJa": "{日本|にほん}で{働|はたら}きたい{理由|りゆう}アンケート（{夏川|なつかわ}{大学|だいがく}）",
+      "titleVi": "Khảo sát lý do muốn làm việc tại Nhật (85 du học sinh ĐH Natsukawa)",
+      "sentences": [
+        {
+          "id": "d201307_m4_3_s1",
+          "jaPlain": "夏川大学で、日本で働きたいという留学生85人になぜ日本で働きたいか聞きました。",
+          "jaRuby": "{夏川|なつかわ}{大学|だいがく}で、{日本|にほん}で{働|はたら}きたいという{留学生|りゅうがくせい}85{人|にん}になぜ{日本|にほん}で{働|はたら}きたいか{聞|き}きました。",
+          "vi": "Tại Đại học Natsukawa, người ta đã hỏi 85 du học sinh có nguyện vọng làm việc ở Nhật xem tại sao họ muốn làm việc tại Nhật.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_3_s1.mp3",
+          "durationSec": 6.92,
+          "ttsHash": "4213529ecdf3"
+        },
+        {
+          "id": "d201307_m4_3_s2",
+          "jaPlain": "一番多かった理由は「日本語を使う仕事がしたい」で、次は「働きながら、日本の技術を勉強したい」でした。",
+          "jaRuby": "{一番|いちばん}{多|おお}かった{理由|りゆう}は「{日本語|にほんご}を{使|つか}う{仕事|しごと}がしたい」で、{次|つぎ}は「{働|はたら}きながら、{日本|にほん}の{技術|ぎじゅつ}を{勉強|べんきょう}したい」でした。",
+          "vi": "Lý do nhiều nhất là 'Muốn làm công việc sử dụng tiếng Nhật', đứng thứ hai là 'Muốn vừa làm việc vừa học hỏi kỹ thuật của Nhật'.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_3_s2.mp3",
+          "durationSec": 10.15,
+          "ttsHash": "fb587aa1827a"
+        },
+        {
+          "id": "d201307_m4_3_s3",
+          "jaPlain": "三番目は「日本にずっと住みたい」で、「お金がたくさんもらえる」は一番少なくて、5人でした。",
+          "jaRuby": "{三番目|さんばんめ}は「{日本|にほん}にずっと{住|す}みたい」で、「お{金|かね}がたくさんもらえる」は{一番|いちばん}{少|すく}なくて、5{人|にん}でした。",
+          "vi": "Đứng thứ ba là 'Muốn sống lâu dài ở Nhật', còn 'Có thể nhận được nhiều tiền' là ít nhất, chỉ có 5 người.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_3_s3.mp3",
+          "durationSec": 8.98,
+          "ttsHash": "c60a1b20baba"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm từng thứ hạng khảo sát (1 → 4) để soi kỹ bẫy tráo đổi của Câu 28:",
+        "options": [
+          {
+            "id": "rank1",
+            "label": "🥇 Hạng 1 (一番多い)",
+            "badge": "Nhiều nhất",
+            "summaryJa": "「{日本語|にほんご}を{使|つか}う{仕事|しごと}がしたい」",
+            "summaryVi": "Muốn làm công việc DÙNG tiếng Nhật — KHÔNG phải 'muốn giỏi tiếng Nhật' (日本語が上手になりたい) → loại bẫy 1!",
+            "accent": "warn"
+          },
+          {
+            "id": "rank2",
+            "label": "🥈 Hạng 2 (次・二番目)",
+            "badge": "Nhiều thứ hai",
+            "summaryJa": "「{働|はたら}きながら、{日本|にほん}の{技術|ぎじゅつ}を{勉強|べんきょう}したい」",
+            "summaryVi": "Muốn vừa làm vừa học kỹ thuật của Nhật → khớp 100% Đáp án 2!",
+            "accent": "ok"
+          },
+          {
+            "id": "rank3",
+            "label": "🥉 Hạng 3 (三番目)",
+            "badge": "Nhiều thứ ba",
+            "summaryJa": "「{日本|にほん}にずっと{住|す}みたい」",
+            "summaryVi": "Muốn sống lâu dài ở Nhật — bài KHÔNG ghi là 5 người (5 người là hạng 4!) → loại bẫy 3!",
+            "accent": "warn"
+          },
+          {
+            "id": "rank4",
+            "label": "4️⃣ Ít nhất (一番少ない)",
+            "badge": "5 người",
+            "summaryJa": "「お{金|かね}がたくさんもらえる」（5{人|にん}）",
+            "summaryVi": "Nhận được nhiều tiền — đứng ÍT NHẤT (hạng 4), không phải hạng 3 → loại bẫy 4!",
+            "accent": "rain"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "{日本|にほん}で{働|はたら}きたい{理由|りゆう}について、どんなことがわかりますか。",
+          "questionVi": "Về lý do muốn làm việc ở Nhật, ta biết được điều nào sau đây?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{日本語|にほんご}が{上手|じょうず}になりたいから、という{人|ひと}が{一番|いちばん}{多|おお}い。",
+              "vi": "Người nói 'vì muốn giỏi tiếng Nhật hơn' là nhiều nhất."
+            },
+            {
+              "label": "2",
+              "ja": "{日本|にほん}の{技術|ぎじゅつ}を{勉強|べんきょう}したいから、という{人|ひと}が{二番目|にばんめ}に{多|おお}い。",
+              "vi": "Người nói 'vì muốn học kỹ thuật của Nhật' là nhiều thứ hai."
+            },
+            {
+              "label": "3",
+              "ja": "{日本|にほん}にずっと{住|す}みたいから、という{人|ひと}は5{人|にん}だった。",
+              "vi": "Người nói 'vì muốn sống mãi ở Nhật' có 5 người."
+            },
+            {
+              "label": "4",
+              "ja": "お{金|かね}をたくさんもらえるから、という{人|ひと}は{三番目|さんばんめ}に{多|おお}い。",
+              "vi": "Người nói 'vì nhận được nhiều tiền' là nhiều thứ ba."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "So thứ tự 4 lý do trong bài: ① Nhiều nhất = 日本語を使う仕事がしたい (cẩn thận bẫy 1 đánh tráo thành 日本語が上手になりたい!). ② Tiếp theo (次 = 二番目) = 働きながら、日本の技術を勉強したい → Đáp án 2 hoàn toàn chính xác! ③ Thứ ba = 日本にずっと住みたい (không nói 5 người → loại 3). ④ Ít nhất = お金がたくさんもらえる (5 người, không phải thứ ba → loại 4)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "留学生",
+          "reading": "りゅうがくせい",
+          "meaningVi": "du học sinh"
+        },
+        {
+          "word": "理由",
+          "reading": "りゆう",
+          "meaningVi": "lý do"
+        },
+        {
+          "word": "技術",
+          "reading": "ぎじゅつ",
+          "meaningVi": "kỹ thuật, công nghệ"
+        },
+        {
+          "word": "ずっと",
+          "reading": "ずっと",
+          "meaningVi": "suốt, mãi, lâu dài"
+        },
+        {
+          "word": "少ない",
+          "reading": "すくない",
+          "meaningVi": "ít"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_28_1",
+          "pattern": "V1(ます) + ながら + V2",
+          "titleVi": "Vừa làm V1 vừa làm V2",
+          "explanationVi": "働きながら、日本の技術を勉強したい = Muốn vừa đi làm vừa học hỏi kỹ thuật của Nhật.",
+          "exampleRuby": "{働|はたら}きながら、{日本|にほん}の{技術|ぎじゅつ}を{勉強|べんきょう}したいです。"
+        },
+        {
+          "id": "g201307_28_2",
+          "pattern": "なぜ〜か + 聞く",
+          "titleVi": "Hỏi xem tại sao...",
+          "explanationVi": "Câu hỏi có từ nghi vấn (なぜ) lồng vào mệnh đề làm tân ngữ cho động từ 聞きました.",
+          "exampleRuby": "{留学生|りゅうがくせい}85{人|にん}になぜ{日本|にほん}で{働|はたら}きたいか{聞|き}きました。"
+        }
+      ]
+    },
+    {
+      "id": "m4_4",
+      "tabLabel": "問題4 (4) · Q29",
+      "sectionBadge": "問題4 (4) · Email hạn nộp bài · Câu 29",
+      "docStyle": "email",
+      "contextIntroJa": "これが{石田|いしだ}{先生|せんせい}からチンさんに{届|とど}いたメールです。",
+      "contextIntroVi": "Đây là email từ thầy Ishida gửi đến cho bạn Chin.",
+      "titleJa": "「{留学生|りゅうがくせい}{新聞|しんぶん}」の{作文|さくぶん}について",
+      "titleVi": "Email dặn lịch gửi và sửa bài luận đăng 'Báo Du học sinh'",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "チンさん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "{石田|いしだ}{先生|せんせい}"
+        }
+      ],
+      "footerMeta": [
+        "{石田|いしだ}"
+      ],
+      "sentences": [
+        {
+          "id": "d201307_m4_4_s1",
+          "jaPlain": "私は9月3日から15日まで仕事で外国に行くことになりました。",
+          "jaRuby": "{私|わたし}は9{月|がつ}3{日|か}から15{日|にち}まで{仕事|しごと}で{外国|がいこく}に{行|い}くことになりました。",
+          "vi": "Thầy có lịch đi công tác nước ngoài từ ngày 3 đến ngày 15 tháng 9.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_4_s1.mp3",
+          "durationSec": 4.57,
+          "ttsHash": "e4646fc58a3f"
+        },
+        {
+          "id": "d201307_m4_4_s2",
+          "jaPlain": "「留学生新聞」に出す作文は、8月中に私にメールで送ってください。",
+          "jaRuby": "「{留学生|りゅうがくせい}{新聞|しんぶん}」に{出|だ}す{作文|さくぶん}は、8{月中|がつじゅう}に{私|わたし}にメールで{送|おく}ってください。",
+          "vi": "Bài văn gửi đăng 'Báo Du học sinh', em hãy gửi qua email cho thầy trong tháng 8 nhé.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_4_s2.mp3",
+          "durationSec": 6.07,
+          "ttsHash": "86099215c344"
+        },
+        {
+          "id": "d201307_m4_4_s3",
+          "jaPlain": "出発までにチェックして返しますから、私が戻るまでに直しておいてください。",
+          "jaRuby": "{出発|しゅっぱつ}までにチェックして{返|かえ}しますから、{私|わたし}が{戻|もど}るまでに{直|なお}しておいてください。",
+          "vi": "Thầy sẽ kiểm tra và gửi trả trước khi khởi hành, nên em hãy sửa sẵn xong trước khi thầy quay về nhé.",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_4_s3.mp3",
+          "durationSec": 5.27,
+          "ttsHash": "22b6105d37ee"
+        },
+        {
+          "id": "d201307_m4_4_s4",
+          "jaPlain": "「留学生新聞」には、9月20日ごろ送りましょう。",
+          "jaRuby": "「{留学生|りゅうがくせい}{新聞|しんぶん}」には、9{月|がつ}20{日|か}ごろ{送|おく}りましょう。",
+          "vi": "Chúng ta sẽ gửi bài đến tòa soạn 'Báo Du học sinh' vào khoảng ngày 20 tháng 9.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m4_4_s4.mp3",
+          "durationSec": 4.65,
+          "ttsHash": "24bffca8b6e5"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "〜8月31日",
+          "labelJa": "8{月中|がつじゅう}に{石田|いしだ}{先生|せんせい}へ{作文|さくぶん}をメールで{送|おく}る",
+          "labelVi": "Hạn 1 của Chin: gửi bài trong tháng 8 (chậm nhất 31/8!)",
+          "emphasis": true
+        },
+        {
+          "time": "〜9月3日",
+          "labelJa": "{石田|いしだ}{先生|せんせい}が{出発|しゅっぱつ}までにチェックして{返|かえ}す",
+          "labelVi": "Trước khi bay đi công tác (3/9), thầy kiểm tra và gửi trả bài"
+        },
+        {
+          "time": "9月3日〜15日",
+          "labelJa": "{先生|せんせい}が{戻|もど}る9{月|がつ}15{日|にち}までに{作文|さくぶん}を{直|なお}しておく",
+          "labelVi": "Hạn 2 của Chin: sửa xong bài trước khi thầy về nước (15/9!)",
+          "emphasis": true
+        },
+        {
+          "time": "9月20日ごろ",
+          "labelJa": "「{留学生|りゅうがくせい}{新聞|しんぶん}」に{作文|さくぶん}を{送|おく}る",
+          "labelVi": "Gửi bản hoàn chỉnh cho 'Báo Du học sinh'"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "このメールを{見|み}て、チンさんはどうしなければなりませんか。",
+          "questionVi": "Xem email này, bạn Chin phải làm như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "8{月|がつ}15{日|にち}までに{石田|いしだ}{先生|せんせい}に{作文|さくぶん}を{送|おく}って、9{月|がつ}3{日|か}までに{直|なお}しておきます。",
+              "vi": "Gửi bài văn cho thầy Ishida trước 15/8 và sửa sẵn trước 3/9."
+            },
+            {
+              "label": "2",
+              "ja": "8{月|がつ}15{日|にち}までに{石田|いしだ}{先生|せんせい}に{作文|さくぶん}を{送|おく}って、9{月|がつ}15{日|にち}までに{直|なお}しておきます。",
+              "vi": "Gửi bài văn cho thầy Ishida trước 15/8 và sửa sẵn trước 15/9."
+            },
+            {
+              "label": "3",
+              "ja": "8{月|がつ}31{日|にち}までに{石田|いしだ}{先生|せんせい}に{作文|さくぶん}を{送|おく}って、9{月|がつ}3{日|か}までに{直|なお}しておきます。",
+              "vi": "Gửi bài văn cho thầy Ishida trước 31/8 và sửa sẵn trước 3/9."
+            },
+            {
+              "label": "4",
+              "ja": "8{月|がつ}31{日|にち}までに{石田|いしだ}{先生|せんせい}に{作文|さくぶん}を{送|おく}って、9{月|がつ}15{日|にち}までに{直|なお}しておきます。",
+              "vi": "Gửi bài văn cho thầy Ishida trước 31/8 và sửa sẵn trước 15/9."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Giải mã 2 mốc thời gian ẩn cực hay của JLPT N4: ① 「8月中に送ってください」 = trong tháng 8 = hạn chót là cuối tháng 8, tức 8月31日まで (loại ngay 1 & 2!). ② 「私が戻るまでに直しておいてください」 — thầy đi nước ngoài 「9月3日から15日まで」 nên ngày thầy quay về (戻る) là 9月15日 (9月3日 là ngày 出発 khởi hành, thầy check bài trước ngày này, không phải hạn Chin sửa → loại 3!). → Đáp án 4 chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "届く",
+          "reading": "とどく",
+          "meaningVi": "được gửi tới, đến nơi (thư, email)"
+        },
+        {
+          "word": "作文",
+          "reading": "さくぶん",
+          "meaningVi": "bài văn, bài luận"
+        },
+        {
+          "word": "〜月中",
+          "reading": "〜がつじゅう",
+          "meaningVi": "trong tháng ... (chậm nhất cuối tháng)"
+        },
+        {
+          "word": "出発",
+          "reading": "しゅっぱつ",
+          "meaningVi": "khởi hành, xuất phát"
+        },
+        {
+          "word": "戻る",
+          "reading": "もどる",
+          "meaningVi": "quay trở lại, trở về"
+        },
+        {
+          "word": "直す",
+          "reading": "なおす",
+          "meaningVi": "sửa chữa, chỉnh sửa (bài viết)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_29_1",
+          "pattern": "V(る) + ことになりました",
+          "titleVi": "Đã được quyết định là... (khách quan/lịch công tác)",
+          "explanationVi": "外国に行くことになりました = Có lịch / được sắp xếp đi nước ngoài công tác.",
+          "exampleRuby": "9{月|がつ}3{日|か}から15{日|にち}まで{仕事|しごと}で{外国|がいこく}に{行|い}くことになりました。"
+        },
+        {
+          "id": "g201307_29_2",
+          "pattern": "〜までに + V",
+          "titleVi": "Trước thời hạn... (deadline)",
+          "explanationVi": "出発までに = trước lúc khởi hành (3/9); 私が戻るまでに = trước lúc tôi quay về (15/9).",
+          "exampleRuby": "{私|わたし}が{戻|もど}るまでに{直|なお}しておいてください。"
+        },
+        {
+          "id": "g201307_29_3",
+          "pattern": "V(て) + おいてください",
+          "titleVi": "Hãy làm sẵn ... trước nhé",
+          "explanationVi": "直しておいてください = hãy sửa sẵn trước (để kịp khoảng 20/9 gửi đi).",
+          "exampleRuby": "{出発|しゅっぱつ}までにチェックして{返|かえ}しますから、{直|なお}しておいてください。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q30–33",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 30–33",
+      "docStyle": "essay",
+      "titleJa": "10{歳|さい}のとき、{一人|ひとり}で{選|えら}んだ{母|はは}へのプレゼント",
+      "titleVi": "Kỷ niệm năm 10 tuổi lần đầu tự mình chọn quà sinh nhật tặng mẹ",
+      "sentences": [
+        {
+          "id": "d201307_m5_s1",
+          "jaPlain": "わたしが、初めて自分が少し大人になったと思ったのは、10歳のときでした。",
+          "jaRuby": "わたしが、{初|はじ}めて{自分|じぶん}が{少|すこ}し{大人|おとな}になったと{思|おも}ったのは、10{歳|さい}のときでした。",
+          "vi": "Lần đầu tiên tôi cảm thấy bản thân đã trưởng thành lên một chút là vào năm tôi 10 tuổi.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s1.mp3",
+          "durationSec": 6.74,
+          "ttsHash": "a245e9f19023"
+        },
+        {
+          "id": "d201307_m5_s2",
+          "jaPlain": "とてもうれしかったことを今でもよく覚えています。",
+          "jaRuby": "とてもうれしかったことを{今|いま}でもよく{覚|おぼ}えています。",
+          "vi": "Đến tận bây giờ tôi vẫn còn nhớ rất rõ lúc đó mình đã vui đến nhường nào.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s2.mp3",
+          "durationSec": 3.58,
+          "ttsHash": "d75b9b454f12"
+        },
+        {
+          "id": "d201307_m5_s3",
+          "jaPlain": "10歳になるまで、わたしは毎年、姉と一緒に両親の誕生日プレゼントを選んでいました。",
+          "jaRuby": "10{歳|さい}になるまで、わたしは{毎年|まいとし}、{姉|あね}と{一緒|いっしょ}に{両親|りょうしん}の{誕生日|たんじょうび}プレゼントを{選|えら}んでいました。",
+          "vi": "Trước khi tròn 10 tuổi, năm nào tôi cũng cùng chị gái chọn quà sinh nhật cho bố mẹ.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s3.mp3",
+          "durationSec": 7.94,
+          "ttsHash": "69db316d2f40"
+        },
+        {
+          "id": "d201307_m5_s4",
+          "jaPlain": "しかし10歳になって、母の誕生日プレゼントについて姉と話しているとき、姉が「今年は一人で選んでみる？」と言いました。",
+          "jaRuby": "しかし10{歳|さい}になって、{母|はは}の{誕生日|たんじょうび}プレゼントについて{姉|あね}と{話|はな}しているとき、{姉|あね}が「{今年|ことし}は{一人|ひとり}で{選|えら}んでみる？」と{言|い}いました。",
+          "vi": "Thế nhưng khi lên 10 tuổi, lúc đang bàn với chị về quà sinh nhật cho mẹ, chị đã bảo: 'Năm nay em thử tự chọn một mình xem sao?'.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s4.mp3",
+          "durationSec": 10.85,
+          "ttsHash": "22efe9b0eba6"
+        },
+        {
+          "id": "d201307_m5_s5",
+          "jaPlain": "わたしはびっくりしましたが、少し考えてから「うん。」と答えました。",
+          "jaRuby": "わたしはびっくりしましたが、{少|すこ}し{考|かんが}えてから「うん。」と{答|こた}えました。",
+          "vi": "Tôi hơi bất ngờ, nhưng sau khi suy nghĩ một lúc tôi đã đáp: 'Vâng ạ.'",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s5.mp3",
+          "durationSec": 6.58,
+          "ttsHash": "e6c99f2c1b50"
+        },
+        {
+          "id": "d201307_m5_s6",
+          "jaPlain": "そして、プレゼントを選びに、一人で本屋に行ったり、花屋に行ったりしました。",
+          "jaRuby": "そして、プレゼントを{選|えら}びに、{一人|ひとり}で{本屋|ほんや}に{行|い}ったり、{花屋|はなや}に{行|い}ったりしました。",
+          "vi": "Rồi để chọn quà, tôi một mình lúc thì ghé hiệu sách, lúc thì ghé tiệm hoa.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s6.mp3",
+          "durationSec": 6.96,
+          "ttsHash": "bbf2f5d645ee"
+        },
+        {
+          "id": "d201307_m5_s7",
+          "jaPlain": "母の誕生日の前の日曜日に、わたしはスーパーに行って、ハンカチを一枚買いました。",
+          "jaRuby": "{母|はは}の{誕生日|たんじょうび}の{前|まえ}の{日曜日|にちようび}に、わたしはスーパーに{行|い}って、ハンカチを{一枚|いちまい}{買|か}いました。",
+          "vi": "Vào ngày Chủ Nhật trước sinh nhật mẹ, tôi đi siêu thị và mua một chiếc khăn tay.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s7.mp3",
+          "durationSec": 7.41,
+          "ttsHash": "e62ffdc9f0ee"
+        },
+        {
+          "id": "d201307_m5_s8",
+          "jaPlain": "母の好きな花の絵がかいてあるハンカチでした。",
+          "jaRuby": "{母|はは}の{好|す}きな{花|はな}の{絵|え}がかいてあるハンカチでした。",
+          "vi": "Đó là một chiếc khăn tay có vẽ hình loài hoa mà mẹ yêu thích.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s8.mp3",
+          "durationSec": 3.47,
+          "ttsHash": "40e51578b355"
+        },
+        {
+          "id": "d201307_m5_s9",
+          "jaPlain": "母が喜んでくれるかどうか心配でしたが、母はハンカチを見て「とてもきれいね。ありがとう。」と言いました。",
+          "jaRuby": "{母|はは}が{喜|よろこ}んでくれるかどうか{心配|しんぱい}でしたが、{母|はは}はハンカチを{見|み}て「とてもきれいね。ありがとう。」と{言|い}いました。",
+          "vi": "Tôi đã lo không biết mẹ có vui hay không, nhưng nhìn chiếc khăn tay mẹ đã nói: 'Đẹp quá con ơi. Cảm ơn con nhé.'",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s9.mp3",
+          "durationSec": 9.52,
+          "ttsHash": "709e306211a4"
+        },
+        {
+          "id": "d201307_m5_s10",
+          "jaPlain": "わたしはとても安心しました。",
+          "jaRuby": "わたしはとても{安心|あんしん}しました。",
+          "vi": "Tôi đã cảm thấy vô cùng yên tâm nhẹ nhõm.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s10.mp3",
+          "durationSec": 2.43,
+          "ttsHash": "6e1f56b08a1b"
+        },
+        {
+          "id": "d201307_m5_s11",
+          "jaPlain": "姉もにこにこしながら、「よかったね。」と言ってくれました。",
+          "jaRuby": "{姉|あね}もにこにこしながら、「よかったね。」と{言|い}ってくれました。",
+          "vi": "Chị gái cũng mỉm cười rạng rỡ nói với tôi rằng: 'May quá em nhỉ.'",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s11.mp3",
+          "durationSec": 4.78,
+          "ttsHash": "c493d6c11c6d"
+        },
+        {
+          "id": "d201307_m5_s12",
+          "jaPlain": "もう子どもじゃないと思ったときの思い出です。",
+          "jaRuby": "もう{子|こ}どもじゃないと{思|おも}ったときの{思|おも}い{出|で}です。",
+          "vi": "Đó là kỷ niệm lúc tôi cảm thấy mình không còn là trẻ con nữa.",
+          "highlight": true,
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m5_s12.mp3",
+          "durationSec": 3.2,
+          "ttsHash": "724d8e2fa5d1"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q30",
+          "number": 30,
+          "questionJa": "「わたし」は10{歳|さい}のとき、{母|はは}の{誕生日|たんじょうび}プレゼントをどうやって{選|えら}びましたか。",
+          "questionVi": "Khi 10 tuổi, 'tôi' đã chọn quà sinh nhật cho mẹ bằng cách nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{自分|じぶん}{一人|ひとり}で{選|えら}びました。",
+              "vi": "Tự mình chọn một mình."
+            },
+            {
+              "label": "2",
+              "ja": "{姉|あね}と{一緒|いっしょ}に{選|えら}びました。",
+              "vi": "Chọn cùng với chị gái."
+            },
+            {
+              "label": "3",
+              "ja": "{姉|あね}に{何|なに}がいいか{聞|き}いて{選|えら}びました。",
+              "vi": "Hỏi chị gái xem món gì hay rồi chọn."
+            },
+            {
+              "label": "4",
+              "ja": "{母|はは}に{何|なに}がいいか{聞|き}いて{選|えら}びました。",
+              "vi": "Hỏi mẹ xem món gì hay rồi chọn."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Cẩn thận bẫy thời điểm: TRƯỚC 10 tuổi (10歳になるまで) mới là chọn cùng chị gái (bẫy 2!). Khi tròn 10 tuổi, chị đề nghị 「今年は一人で選んでみる？」 và nhân vật đã tự đi hiệu sách, tiệm hoa, siêu thị một mình → Đáp án 1 (自分一人で選びました) chính xác tuyệt đối!"
+        },
+        {
+          "id": "q31",
+          "number": 31,
+          "questionJa": "「わたし」は{母|はは}に{何|なに}をプレゼントしましたか。",
+          "questionVi": "'Tôi' đã tặng món quà gì cho mẹ?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{本|ほん}",
+              "vi": "Sách"
+            },
+            {
+              "label": "2",
+              "ja": "{花|はな}",
+              "vi": "Hoa"
+            },
+            {
+              "label": "3",
+              "ja": "{花|はな}の{絵|え}",
+              "vi": "Tranh vẽ hoa"
+            },
+            {
+              "label": "4",
+              "ja": "ハンカチ",
+              "vi": "Khăn tay"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Cực kỳ cẩn thận 3 bẫy gây nhiễu: tuy tác giả có ghé 本屋 (hiệu sách) và 花屋 (tiệm hoa) để xem, nhưng món đồ thực sự mua ở siêu thị là 「ハンカチを一枚買いました。母の好きな花の絵がかいてあるハンカチでした」 (chiếc khăn tay có in hình hoa mẹ thích, KHÔNG phải bức tranh vẽ hoa!) → Đáp án 4 (ハンカチ)!"
+        },
+        {
+          "id": "q32",
+          "number": 32,
+          "questionJa": "「{安心|あんしん}しました」とありますが、どうしてですか。",
+          "questionVi": "Trong bài có viết 'tôi rất yên tâm', tại sao lại như vậy?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "スーパーでハンカチが{見|み}つけられたから",
+              "vi": "Vì đã tìm thấy chiếc khăn tay ở siêu thị."
+            },
+            {
+              "label": "2",
+              "ja": "{姉|あね}がプレゼントをきれいだとほめてくれたから",
+              "vi": "Vì chị gái đã khen món quà đẹp."
+            },
+            {
+              "label": "3",
+              "ja": "{母|はは}がプレゼントを{喜|よろこ}んでくれたから",
+              "vi": "Vì mẹ đã vui thích món quà."
+            },
+            {
+              "label": "4",
+              "ja": "{姉|あね}が「よかったね。」と{言|い}ってくれたから",
+              "vi": "Vì chị gái đã nói 'May quá em nhỉ.'"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đọc ngay câu liền trước phần gạch chân 「安心しました」: 「母が喜んでくれるかどうか心配でしたが、母はハンカチを見て『とてもきれいね。ありがとう。』と言いました」 (Lo không biết mẹ có vui không, nhưng mẹ khen đẹp và cảm ơn → nỗi lo tan biến nên yên tâm!) → Đáp án 3. Bẫy 2 tráo người khen từ mẹ sang chị; bẫy 4 là câu xảy ra SAU khi tác giả đã yên tâm."
+        },
+        {
+          "id": "q33",
+          "number": 33,
+          "questionJa": "この{文章|ぶんしょう}で、「わたし」が{一番|いちばん}{言|い}いたかったことは{何|なん}ですか。",
+          "questionVi": "Trong bài văn này, điều 'tôi' muốn nói nhất là gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{初|はじ}めて{一人|ひとり}で{買|か}い{物|もの}ができて、とても{楽|たの}しかったこと",
+              "vi": "Lần đầu tự đi mua sắm một mình nên thấy rất vui vẻ."
+            },
+            {
+              "label": "2",
+              "ja": "プレゼントがなかなか{選|えら}べなくて、{困|こま}ったこと",
+              "vi": "Mãi không chọn được quà nên rất bối rối."
+            },
+            {
+              "label": "3",
+              "ja": "{自分|じぶん}が{少|すこ}し{大人|おとな}になったと{思|おも}えて、うれしかったこと",
+              "vi": "Cảm thấy mình đã trưởng thành lên một chút nên rất vui sướng."
+            },
+            {
+              "label": "4",
+              "ja": "{母|はは}がプレゼントを{喜|よろこ}んでくれるかどうか、{心配|しんぱい}だったこと",
+              "vi": "Lo lắng không biết mẹ có thích món quà hay không."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Mẹo vàng tìm ý chính bài văn (一番言いたかったこと): đọc câu MỞ BÀI và câu KẾT BÀI! Mở bài: 「初めて自分が少し大人になったと思ったのは、10歳のときでした。とてもうれしかったことを今でもよく覚えています」. Kết bài: 「もう子どもじゃないと思ったときの思い出です」 → Đáp án 3 ôm trọn thông điệp chính!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "大人",
+          "reading": "おとな",
+          "meaningVi": "người lớn, trưởng thành"
+        },
+        {
+          "word": "両親",
+          "reading": "りょうしん",
+          "meaningVi": "bố mẹ, song thân"
+        },
+        {
+          "word": "びっくりする",
+          "reading": "びっくりする",
+          "meaningVi": "giật mình, bất ngờ"
+        },
+        {
+          "word": "喜ぶ",
+          "reading": "よろこぶ",
+          "meaningVi": "vui mừng, hài lòng"
+        },
+        {
+          "word": "安心する",
+          "reading": "あんしんする",
+          "meaningVi": "yên tâm, nhẹ nhõm"
+        },
+        {
+          "word": "にこにこ",
+          "reading": "にこにこ",
+          "meaningVi": "tươi cười, mỉm cười rạng rỡ"
+        },
+        {
+          "word": "思い出",
+          "reading": "おもいで",
+          "meaningVi": "kỷ niệm, hồi ức"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_m5_1",
+          "pattern": "V(て) + みる",
+          "titleVi": "Thử làm...",
+          "explanationVi": "今年は一人で選んでみる？ = Năm nay em thử tự chọn một mình xem sao?",
+          "exampleRuby": "{今年|ことし}は{一人|ひとり}で{選|えら}んでみる？"
+        },
+        {
+          "id": "g201307_m5_2",
+          "pattern": "V1(たり)V2(たり)する",
+          "titleVi": "Làm lúc thì V1, lúc thì V2 (liệt kê hành động tiêu biểu)",
+          "explanationVi": "本屋に行ったり、花屋に行ったりしました = Lúc thì ghé hiệu sách, lúc thì ghé tiệm hoa.",
+          "exampleRuby": "{一人|ひとり}で{本屋|ほんや}に{行|い}ったり、{花屋|はなや}に{行|い}ったりしました。"
+        },
+        {
+          "id": "g201307_m5_3",
+          "pattern": "〜かどうか",
+          "titleVi": "Liệu có... hay không",
+          "explanationVi": "母が喜んでくれるかどうか心配でした = Tôi lo không biết mẹ có vui hay không.",
+          "exampleRuby": "{母|はは}が{喜|よろこ}んでくれるかどうか{心配|しんぱい}でした。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q34–35",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 34 & 35",
+      "docStyle": "info_table",
+      "titleJa": "あおい{市|し}に{住|す}んでいる{外国人|がいこくじん}のみなさんへ（{生活|せいかつ}{相談|そうだん}）",
+      "titleVi": "Thông báo Tư vấn Đời sống cho người nước ngoài TP. Aoi & Lịch của bạn Lee",
+      "footerMeta": [
+        "【{場所|ばしょ}】あおい{市|し}{生活|せいかつ}{相談|そうだん}{事務所|じむしょ}",
+        "{住所|じゅうしょ}：あおい{市|し}{中町|なかまち}2－2（あおい{駅|えき}{西|にし}{改札口|かいさつぐち}から{歩|ある}いて5{分|ふん}）",
+        "{電話|でんわ}：007－123－1122 ／ Eメール：soudan@aoi.lg.jp"
+      ],
+      "tables": [
+        {
+          "captionJa": "＜A あおい{市|し}{生活|せいかつ}{相談|そうだん}{事務所|じむしょ}・{相談|そうだん}{時間表|じかんひょう}＞",
+          "columns": [
+            "{曜日|ようび}",
+            "{午前|ごぜん} 10:00〜12:00",
+            "{午後|ごご} 14:00〜16:00",
+            "{夜|よる} 18:00〜20:00"
+          ],
+          "rows": [
+            {
+              "id": "a_mon",
+              "cells": [
+                "{月|げつ}",
+                "—",
+                "—",
+                "—"
+              ],
+              "tags": []
+            },
+            {
+              "id": "a_tue",
+              "cells": [
+                "{火|か}",
+                "{住|す}むところ・{病院|びょういん}",
+                "—",
+                "—"
+              ],
+              "tags": [
+                "housing",
+                "am"
+              ]
+            },
+            {
+              "id": "a_wed",
+              "cells": [
+                "{水|すい}",
+                "—",
+                "{子|こ}どもの{学校|がっこう}や{教育|きょういく}",
+                "—"
+              ],
+              "tags": [
+                "education",
+                "pm"
+              ]
+            },
+            {
+              "id": "a_thu",
+              "cells": [
+                "{木|もく}",
+                "—",
+                "—",
+                "{住|す}むところ・{病院|びょういん}"
+              ],
+              "tags": [
+                "housing",
+                "night"
+              ]
+            },
+            {
+              "id": "a_fri",
+              "cells": [
+                "{金|きん}",
+                "—",
+                "{国際|こくさい}{結婚|けっこん}",
+                "—"
+              ],
+              "tags": [
+                "marriage",
+                "pm"
+              ]
+            },
+            {
+              "id": "a_sat",
+              "cells": [
+                "{土|ど}",
+                "{国際|こくさい}{結婚|けっこん}",
+                "—",
+                "{子|こ}どもの{学校|がっこう}や{教育|きょういく}"
+              ],
+              "tags": [
+                "marriage",
+                "education",
+                "am",
+                "night",
+                "lee_ok"
+              ]
+            },
+            {
+              "id": "a_sun",
+              "cells": [
+                "{日|にち}",
+                "—",
+                "—",
+                "—"
+              ],
+              "tags": []
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_housing",
+              "labelJa": "{住|す}むところ・{病院|びょういん}",
+              "labelVi": "Nhà ở & Bệnh viện (Câu 34)",
+              "tag": "housing"
+            },
+            {
+              "id": "f_marriage",
+              "labelJa": "{国際|こくさい}{結婚|けっこん}",
+              "labelVi": "Kết hôn quốc tế (Câu 35)",
+              "tag": "marriage"
+            },
+            {
+              "id": "f_education",
+              "labelJa": "{子|こ}どもの{学校|がっこう}・{教育|きょういく}",
+              "labelVi": "Trường học & Giáo dục",
+              "tag": "education"
+            },
+            {
+              "id": "f_lee_ok",
+              "labelJa": "リーさんが{行|い}ける{時間|じかん}",
+              "labelVi": "Giờ Lee trống lịch (Câu 35)",
+              "tag": "lee_ok"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p34",
+              "label": "🎯 Tra lịch 住むところ・病院 (Câu 34)",
+              "tags": [
+                "housing"
+              ]
+            },
+            {
+              "id": "p35_all",
+              "label": "🎯 Tra các ngày 国際結婚 (Câu 35)",
+              "tags": [
+                "marriage"
+              ]
+            },
+            {
+              "id": "p35_match",
+              "label": "🎯 Lọc 国際結婚 + Giờ Lee rảnh (Câu 35)",
+              "tags": [
+                "marriage",
+                "lee_ok"
+              ]
+            }
+          ],
+          "footnoteJa": "※{専門|せんもん}の{相談員|そうだんいん}がいます。{相談|そうだん}は{日本語|にほんご}で{行|おこな}い、お{金|かね}はかかりません（{無料|むりょう}）。",
+          "footnoteVi": "※ Có chuyên viên tư vấn. Buổi tư vấn tiến hành bằng tiếng Nhật và hoàn toàn miễn phí (お金はかかりません)."
+        },
+        {
+          "captionJa": "＜B リーさんの{今週|こんしゅう}と{来週|らいしゅう}の{予定|よてい}＞",
+          "columns": [
+            "{日|ひ}（{今週|こんしゅう}）",
+            "{曜日|ようび}",
+            "{今週|こんしゅう}の{予定|よてい}",
+            "{日|ひ}（{来週|らいしゅう}）",
+            "{曜日|ようび}",
+            "{来週|らいしゅう}の{予定|よてい}"
+          ],
+          "rows": [
+            {
+              "id": "b_mon",
+              "cells": [
+                "5",
+                "{月|げつ}",
+                "—",
+                "12",
+                "{月|げつ}",
+                "{旅行|りょこう}"
+              ],
+              "tags": []
+            },
+            {
+              "id": "b_tue",
+              "cells": [
+                "6",
+                "{火|か}",
+                "12:00〜19:00 {仕事|しごと}",
+                "13",
+                "{火|か}",
+                "9:00〜17:00 {仕事|しごと}"
+              ],
+              "tags": [
+                "housing"
+              ]
+            },
+            {
+              "id": "b_wed",
+              "cells": [
+                "7",
+                "{水|すい}",
+                "14:00〜21:00 {仕事|しごと}",
+                "14",
+                "{水|すい}",
+                "9:00〜17:00 {仕事|しごと}"
+              ],
+              "tags": [
+                "education"
+              ]
+            },
+            {
+              "id": "b_thu",
+              "cells": [
+                "8",
+                "{木|もく}",
+                "12:00〜19:00 {仕事|しごと}",
+                "15",
+                "{木|もく}",
+                "9:00〜17:00 {仕事|しごと}"
+              ],
+              "tags": [
+                "housing"
+              ]
+            },
+            {
+              "id": "b_fri",
+              "cells": [
+                "9",
+                "{金|きん}",
+                "14:00〜21:00 {仕事|しごと}",
+                "16",
+                "{金|きん}",
+                "9:00〜17:00 {仕事|しごと}"
+              ],
+              "tags": [
+                "marriage"
+              ]
+            },
+            {
+              "id": "b_sat",
+              "cells": [
+                "10",
+                "{土|ど}",
+                "9:00〜15:00 {仕事|しごと}",
+                "17",
+                "{土|ど}",
+                "14:00〜21:00 {仕事|しごと}"
+              ],
+              "tags": [
+                "marriage",
+                "lee_ok"
+              ]
+            },
+            {
+              "id": "b_sun",
+              "cells": [
+                "11",
+                "{日|にち}",
+                "{旅行|りょこう}",
+                "18",
+                "{日|にち}",
+                "—"
+              ],
+              "tags": []
+            }
+          ],
+          "filters": [],
+          "footnoteJa": "※17{日|にち}（{土|ど}）の{仕事|しごと}は14:00からなので、{午前|ごぜん}（10:00〜12:00）は{空|あ}いています。",
+          "footnoteVi": "※ Thứ Bảy ngày 17 bạn Lee mới vào ca từ 14:00 nên buổi sáng (10:00–12:00) hoàn toàn trống lịch để đi tư vấn 国際結婚!"
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d201307_m6_s1",
+          "jaPlain": "生活の中で困っていることはありませんか。",
+          "jaRuby": "{生活|せいかつ}の{中|なか}で{困|こま}っていることはありませんか。",
+          "vi": "Bạn có đang gặp khó khăn gì trong cuộc sống hằng ngày không?",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s1.mp3",
+          "durationSec": 2.92,
+          "ttsHash": "477726dfe6e2"
+        },
+        {
+          "id": "d201307_m6_s2",
+          "jaPlain": "住むところ、病院、子どもの学校や教育、国際結婚について相談ができます。",
+          "jaRuby": "{住|す}むところ、{病院|びょういん}、{子|こ}どもの{学校|がっこう}や{教育|きょういく}、{国際|こくさい}{結婚|けっこん}について{相談|そうだん}ができます。",
+          "vi": "Bạn có thể tư vấn về chỗ ở, bệnh viện, trường học hay giáo dục của con cái và kết hôn quốc tế.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s2.mp3",
+          "durationSec": 7.12,
+          "ttsHash": "8386cd8c9245"
+        },
+        {
+          "id": "d201307_m6_s3",
+          "jaPlain": "専門の相談員がいます。相談は、日本語で行います。お金はかかりません。",
+          "jaRuby": "{専門|せんもん}の{相談員|そうだんいん}がいます。{相談|そうだん}は、{日本語|にほんご}で{行|おこな}います。お{金|かね}はかかりません。",
+          "vi": "Có chuyên viên tư vấn phụ trách. Việc tư vấn được thực hiện bằng tiếng Nhật và không mất tiền.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s3.mp3",
+          "durationSec": 6.56,
+          "ttsHash": "9cd0035d6b00"
+        },
+        {
+          "id": "d201307_m6_s4",
+          "jaPlain": "住むところ・病院の相談は、火曜日の午前10時から12時と、木曜日の夜18時から20時です。",
+          "jaRuby": "{住|す}むところ・{病院|びょういん}の{相談|そうだん}は、{火曜日|かようび}の{午前|ごぜん}10{時|じ}から12{時|じ}と、{木曜日|もくようび}の{夜|よる}18{時|じ}から20{時|じ}です。",
+          "vi": "Tư vấn về chỗ ở và bệnh viện diễn ra vào sáng Thứ Ba (10:00–12:00) và tối Thứ Năm (18:00–20:00).",
+          "sectionTagJa": "{住|す}むところ・{病院|びょういん}",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s4.mp3",
+          "durationSec": 8.22,
+          "ttsHash": "e1ae0683da64"
+        },
+        {
+          "id": "d201307_m6_s5",
+          "jaPlain": "子どもの学校や教育の相談は、水曜日の午後14時から16時と、土曜日の夜18時から20時です。",
+          "jaRuby": "{子|こ}どもの{学校|がっこう}や{教育|きょういく}の{相談|そうだん}は、{水曜日|すいようび}の{午後|ごご}14{時|じ}から16{時|じ}と、{土曜日|どようび}の{夜|よる}18{時|じ}から20{時|じ}です。",
+          "vi": "Tư vấn về trường học và giáo dục con cái diễn ra vào chiều Thứ Tư (14:00–16:00) và tối Thứ Bảy (18:00–20:00).",
+          "sectionTagJa": "{子|こ}どもの{学校|がっこう}・{教育|きょういく}",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s5.mp3",
+          "durationSec": 8.11,
+          "ttsHash": "1476c13f7b64"
+        },
+        {
+          "id": "d201307_m6_s6",
+          "jaPlain": "国際結婚の相談は、金曜日の午後14時から16時と、土曜日の午前10時から12時です。",
+          "jaRuby": "{国際|こくさい}{結婚|けっこん}の{相談|そうだん}は、{金曜日|きんようび}の{午後|ごご}14{時|じ}から16{時|じ}と、{土曜日|どようび}の{午前|ごぜん}10{時|じ}から12{時|じ}です。",
+          "vi": "Tư vấn về kết hôn quốc tế diễn ra vào chiều Thứ Sáu (14:00–16:00) và sáng Thứ Bảy (10:00–12:00).",
+          "sectionTagJa": "{国際|こくさい}{結婚|けっこん}",
+          "highlight": true,
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s6.mp3",
+          "durationSec": 7.43,
+          "ttsHash": "8c80e3b7737c"
+        },
+        {
+          "id": "d201307_m6_s7",
+          "jaPlain": "場所はあおい市生活相談事務所で、あおい駅西改札口から歩いて5分です。",
+          "jaRuby": "{場所|ばしょ}はあおい{市|し}{生活|せいかつ}{相談|そうだん}{事務所|じむしょ}で、あおい{駅|えき}{西|にし}{改札口|かいさつぐち}から{歩|ある}いて5{分|ふん}です。",
+          "vi": "Địa điểm tại Văn phòng Tư vấn Đời sống TP. Aoi, đi bộ 5 phút từ cửa soát vé phía Tây ga Aoi.",
+          "sectionTagJa": "{場所|ばしょ}・アクセス",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2013-07-dokkai/audio/d201307_m6_s7.mp3",
+          "durationSec": 5.77,
+          "ttsHash": "7488ab7e0171"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q34",
+          "number": 34,
+          "questionJa": "{住|す}むところについて{相談|そうだん}できるのはいつですか。",
+          "questionVi": "Có thể tư vấn về chỗ ở vào lúc nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{火曜日|かようび}の{午前|ごぜん}か{木曜日|もくようび}の{午前|ごぜん}",
+              "vi": "Sáng Thứ Ba hoặc sáng Thứ Năm"
+            },
+            {
+              "label": "2",
+              "ja": "{火曜日|かようび}の{午前|ごぜん}か{木曜日|もくようび}の{夜|よる}",
+              "vi": "Sáng Thứ Ba hoặc tối Thứ Năm"
+            },
+            {
+              "label": "3",
+              "ja": "{木曜日|もくようび}の{午後|ごご}か{土曜日|どようび}の{午前|ごぜん}",
+              "vi": "Chiều Thứ Năm hoặc sáng Thứ Bảy"
+            },
+            {
+              "label": "4",
+              "ja": "{木曜日|もくようび}の{午後|ごご}か{土曜日|どようび}の{夜|よる}",
+              "vi": "Chiều Thứ Năm hoặc tối Thứ Bảy"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Tra Bảng A mục 「住むところ・病院」: xuất hiện ở 2 ô là ① 火曜日・午前 (10:00–12:00) và ② 木曜日・夜 (18:00–20:00) → Đáp án 2 (火曜日の午前か木曜日の夜) chính xác tuyệt đối!"
+        },
+        {
+          "id": "q35",
+          "number": 35,
+          "questionJa": "リーさんは{国際|こくさい}{結婚|けっこん}について{相談|そうだん}をしたいと{思|おも}っています。{今週|こんしゅう}と{来週|らいしゅう}で、いつ{相談|そうだん}ができますか。",
+          "questionVi": "Bạn Lee muốn tư vấn về kết hôn quốc tế. Trong tuần này và tuần sau, bạn ấy có thể đi tư vấn vào lúc nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "9{日|か}の{午後|ごご}",
+              "vi": "Chiều ngày 9 (Thứ Sáu: làm 14:00–21:00 → trùng 14:00–16:00!)"
+            },
+            {
+              "label": "2",
+              "ja": "10{日|か}の{午前|ごぜん}",
+              "vi": "Sáng ngày 10 (Thứ Bảy: làm 9:00–15:00 → trùng 10:00–12:00!)"
+            },
+            {
+              "label": "3",
+              "ja": "16{日|にち}の{午後|ごご}",
+              "vi": "Chiều ngày 16 (Thứ Sáu: làm 9:00–17:00 → trùng 14:00–16:00!)"
+            },
+            {
+              "label": "4",
+              "ja": "17{日|にち}の{午前|ごぜん}",
+              "vi": "Sáng ngày 17 (Thứ Bảy: chỉ làm 14:00–21:00 → RẢNH 10:00–12:00!)"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đối chiếu 2 bảng cho mục 「国際結婚」: Bảng A mở vào 金・午後 (14:00–16:00) và 土・午前 (10:00–12:00). Kiểm tra 4 ngày tương ứng trên Bảng B của Lee: ① 9日(金): làm 14:00–21:00 ❌; ② 10日(土): làm 9:00–15:00 ❌; ③ 16日(金): làm 9:00–17:00 ❌; ④ 17日(土): làm 14:00–21:00 → buổi sáng 10:00–12:00 hoàn toàn rảnh ✅ → Đáp án 4 (17日の午前)!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "困る",
+          "reading": "こまる",
+          "meaningVi": "gặp khó khăn, bối rối"
+        },
+        {
+          "word": "教育",
+          "reading": "きょういく",
+          "meaningVi": "giáo dục"
+        },
+        {
+          "word": "国際結婚",
+          "reading": "こくさいけっこん",
+          "meaningVi": "kết hôn quốc tế"
+        },
+        {
+          "word": "相談",
+          "reading": "そうだん",
+          "meaningVi": "tư vấn, trao đổi"
+        },
+        {
+          "word": "専門",
+          "reading": "せんもん",
+          "meaningVi": "chuyên môn"
+        },
+        {
+          "word": "改札口",
+          "reading": "かいさつぐち",
+          "meaningVi": "cửa soát vé (nhà ga)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201307_m6_1",
+          "pattern": "N + について + V",
+          "titleVi": "Về (chủ đề) N...",
+          "explanationVi": "国際結婚について相談ができます = Có thể tư vấn về vấn đề kết hôn quốc tế.",
+          "exampleRuby": "{国際|こくさい}{結婚|けっこん}について{相談|そうだん}ができます。"
+        },
+        {
+          "id": "g201307_m6_2",
+          "pattern": "お金はかかりません",
+          "titleVi": "Không tốn tiền (miễn phí)",
+          "explanationVi": "Cách nói cực kỳ phổ biến trong các tờ rơi/bảng thông báo của 問題6, đồng nghĩa với 無料 / ただ.",
+          "exampleRuby": "{相談|そうだん}は{日本語|にほんご}で{行|おこな}います。お{金|かね}はかかりません。"
+        }
+      ]
+    }
+  ]
+}

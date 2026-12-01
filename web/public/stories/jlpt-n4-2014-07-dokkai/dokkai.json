@@ -1,0 +1,1230 @@
+{
+  "id": "jlpt-n4-2014-07-dokkai",
+  "examDate": "07/2014",
+  "level": "JLPT N4 · 07/2014",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (07/2014)",
+  "titleVi": "Đọc hiểu 07/2014 (Đủ Câu 26–35)",
+  "description": "Trọn bộ 5 bài Đọc hiểu (10 câu hỏi) đề thi thật JLPT N4 07/2014: 問題4 (Thông báo dừng thang máy kiểm tra an toàn có mô phỏng khung giờ, Cửa hàng trứng Genki Tamago, Giấy nhắn công sở của Luis gửi Yamaguchi có dòng thời gian), 問題5 (Thử thách đọc 100 cuốn sách trong 4 năm đại học) và 問題6 (Thực đơn tiệm cà ri Delhi có bảng lọc điều kiện trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q26",
+      "sectionBadge": "問題4 (1) · Thông báo tòa nhà · Câu 26",
+      "docStyle": "notice",
+      "contextIntroJa": "このお{知|し}らせがエレベーターにはってあります。",
+      "contextIntroVi": "Thông báo này được dán trong thang máy.",
+      "titleJa": "お{知|し}らせ（エレベーターの{安全|あんぜん}チェック）",
+      "titleVi": "Thông báo dừng thang máy để kiểm tra an toàn",
+      "footerMeta": [
+        "{第一|だいいち}ビルディング"
+      ],
+      "sentences": [
+        {
+          "id": "d201407_m4_1_s1",
+          "jaPlain": "7月8日（火）、安全チェックのため、エレベーターが止まります。",
+          "ttsText": "7月8日、火曜日、安全チェックのため、エレベーターが止まります。",
+          "speakerId": 13,
+          "jaRuby": "7{月|がつ}8{日|か}（{火|か}）、{安全|あんぜん}チェックのため、エレベーターが{止|と}まります。",
+          "vi": "Vào Thứ Ba ngày 8 tháng 7, thang máy sẽ tạm dừng hoạt động để kiểm tra an toàn.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_1_s1.mp3",
+          "durationSec": 5.86,
+          "ttsHash": "0b95fef75f4a"
+        },
+        {
+          "id": "d201407_m4_1_s2",
+          "jaPlain": "北側エレベーター 14時から15時15分まで",
+          "ttsText": "北側エレベーター、14時から15時15分まで。",
+          "speakerId": 13,
+          "jaRuby": "{北側|きたがわ}エレベーター 14{時|じ}から15{時|じ}15{分|ふん}まで",
+          "vi": "Thang máy phía Bắc: dừng từ 14:00 đến 15:15.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_1_s2.mp3",
+          "durationSec": 4.02,
+          "ttsHash": "f4be91b56e4b"
+        },
+        {
+          "id": "d201407_m4_1_s3",
+          "jaPlain": "南側エレベーター 14時45分から16時まで",
+          "ttsText": "南側エレベーター、14時45分から16時まで。",
+          "speakerId": 13,
+          "jaRuby": "{南側|みなみがわ}エレベーター 14{時|じ}45{分|ふん}から16{時|じ}まで",
+          "vi": "Thang máy phía Nam: dừng từ 14:45 đến 16:00.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_1_s3.mp3",
+          "durationSec": 4.41,
+          "ttsHash": "f96738c534fe"
+        },
+        {
+          "id": "d201407_m4_1_s4",
+          "jaPlain": "※14時45分から15時15分までは、両方のエレベーターが止まりますので、注意してください。",
+          "ttsText": "14時45分から15時15分までは、両方のエレベーターが止まりますので、注意してください。",
+          "speakerId": 13,
+          "jaRuby": "※14{時|じ}45{分|ふん}から15{時|じ}15{分|ふん}までは、{両方|りょうほう}のエレベーターが{止|と}まりますので、{注意|ちゅうい}してください。",
+          "vi": "※ Từ 14:45 đến 15:15, cả hai thang máy đều ngừng hoạt động, xin lưu ý.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_1_s4.mp3",
+          "durationSec": 7.29,
+          "ttsHash": "b0110a7aca94"
+        },
+        {
+          "id": "d201407_m4_1_s5",
+          "jaPlain": "よろしくお願いします。",
+          "speakerId": 13,
+          "jaRuby": "よろしくお{願|ねが}いします。",
+          "vi": "Rất mong nhận được sự thông cảm và hợp tác của quý khách.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_1_s5.mp3",
+          "durationSec": 1.7,
+          "ttsHash": "1b219d843723"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm chọn từng khung giờ ngày 7/8 để kiểm tra thang máy nào đang chạy và thang nào đang dừng:",
+        "options": [
+          {
+            "id": "t_1400_1445",
+            "label": "🕑 14:00 – 14:45",
+            "badge": "Chỉ phía Nam chạy",
+            "summaryJa": "{北側|きたがわ}は{止|と}まっています。{南側|みなみがわ}エレベーターだけ{使|つか}えます。",
+            "summaryVi": "Thang phía Bắc đã dừng (từ 14:00), thang phía Nam chưa dừng (14:45 mới dừng) → chỉ dùng được phía Nam.",
+            "accent": "warn"
+          },
+          {
+            "id": "t_1445_1515",
+            "label": "🚫 14:45 – 15:15",
+            "badge": "Cả 2 đều dừng!",
+            "summaryJa": "{北側|きたがわ}も{南側|みなみがわ}も{両方|りょうほう}{止|と}まっていて、どちらも{使|つか}えません。",
+            "summaryVi": "Khung giờ giao nhau: cả thang Bắc lẫn thang Nam đều dừng kiểm tra an toàn!",
+            "accent": "rain"
+          },
+          {
+            "id": "t_1515_1600",
+            "label": "🎯 15:15 – 16:00 (có 15:30!)",
+            "badge": "Chỉ phía Bắc chạy (Câu 26)",
+            "summaryJa": "{北側|きたがわ}は15{時|じ}15{分|ふん}に{終|お}わったので{使|つか}えます！{南側|みなみがわ}はまだ{止|と}まっています。",
+            "summaryVi": "Lúc 15:30 (15時半): thang phía Bắc đã kiểm tra xong lúc 15:15 nên DÙNG ĐƯỢC; thang phía Nam vẫn dừng tới 16:00 → Đáp án 1!",
+            "accent": "ok"
+          },
+          {
+            "id": "t_after_1600",
+            "label": "✅ Sau 16:00",
+            "badge": "Cả 2 hoạt động bình thường",
+            "summaryJa": "{安全|あんぜん}チェックが{全部|ぜんぶ}{終|お}わり、{北側|きたがわ}も{南側|みなみがわ}も{使|つか}えます。",
+            "summaryVi": "Từ 16:00 trở đi, cả thang phía Bắc và phía Nam đều hoạt động bình thường trở lại.",
+            "accent": "sunny"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "7{月|がつ}8{日|か}の15{時半|じはん}に{荷物|にもつ}を{運|はこ}ばなければなりません。どのエレベーターが{使|つか}えますか。",
+          "questionVi": "Phải vận chuyển hành lý lúc 15:30 ngày 8/7. Có thể sử dụng thang máy nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{北側|きたがわ}エレベーターだけ",
+              "vi": "Chỉ thang máy phía Bắc"
+            },
+            {
+              "label": "2",
+              "ja": "{南側|みなみがわ}エレベーターだけ",
+              "vi": "Chỉ thang máy phía Nam"
+            },
+            {
+              "label": "3",
+              "ja": "{南側|みなみがわ}エレベーターと{北側|きたがわ}エレベーター",
+              "vi": "Cả thang máy phía Nam và phía Bắc"
+            },
+            {
+              "label": "4",
+              "ja": "どちらも{使|つか}えない",
+              "vi": "Không dùng được thang nào cả"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đối chiếu mốc thời gian 15時半 (15:30) với lịch dừng: ① 北側エレベーター dừng 14:00–15:15 → đến 15:30 đã chạy lại rồi (DÙNG ĐƯỢC). ② 南側エレベーター dừng 14:45–16:00 → đến 15:30 vẫn đang dừng (KHÔNG dùng được). Vậy lúc 15:30 chỉ dùng được 北側エレベーターだけ → Đáp án 1! Cẩn thận bẫy đọc nhầm lịch dừng thành lịch chạy."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "安全チェック",
+          "reading": "あんぜんチェック",
+          "meaningVi": "kiểm tra an toàn"
+        },
+        {
+          "word": "北側 / 南側",
+          "reading": "きたがわ / みなみがわ",
+          "meaningVi": "phía Bắc / phía Nam"
+        },
+        {
+          "word": "両方",
+          "reading": "りょうほう",
+          "meaningVi": "cả hai phía, cả hai"
+        },
+        {
+          "word": "注意する",
+          "reading": "ちゅういする",
+          "meaningVi": "chú ý, lưu ý"
+        },
+        {
+          "word": "運ぶ",
+          "reading": "はこぶ",
+          "meaningVi": "mang vác, vận chuyển"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201407_26_1",
+          "pattern": "N + のため",
+          "titleVi": "Vì lý do / Để phục vụ cho N (trang trọng)",
+          "explanationVi": "安全チェックのため、エレベーターが止まります = Thang máy dừng hoạt động để phục vụ việc kiểm tra an toàn.",
+          "exampleRuby": "{安全|あんぜん}チェックのため、エレベーターが{止|と}まります。"
+        },
+        {
+          "id": "g201407_26_2",
+          "pattern": "V(て)あります",
+          "titleVi": "Đang được làm sẵn (trạng thái kết quả)",
+          "explanationVi": "お知らせがエレベーターにはってあります = Tờ thông báo đang được dán sẵn trong thang máy.",
+          "exampleRuby": "このお{知|し}らせがエレベーターにはってあります。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q27–28",
+      "sectionBadge": "問題4 (2) · Tản văn ngắn · Câu 27 & 28",
+      "docStyle": "essay",
+      "titleJa": "「{元気|げんき}たまご」という{店|みせ}",
+      "titleVi": "Cửa hàng chuyên bán trứng \"Genki Tamago\"",
+      "sentences": [
+        {
+          "id": "d201407_m4_2_s1",
+          "jaPlain": "私の家のそばに「元気たまご」という店があります。",
+          "speakerId": 46,
+          "jaRuby": "{私|わたし}の{家|いえ}のそばに「{元気|げんき}たまご」という{店|みせ}があります。",
+          "vi": "Gần nhà tôi có một cửa hàng tên là 'Genki Tamago'.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s1.mp3",
+          "durationSec": 5.04,
+          "ttsHash": "5d6bb97815cd"
+        },
+        {
+          "id": "d201407_m4_2_s2",
+          "jaPlain": "卵だけを売る店です。",
+          "speakerId": 46,
+          "jaRuby": "{卵|たまご}だけを{売|う}る{店|みせ}です。",
+          "vi": "Đó là cửa hàng chỉ bán mỗi trứng.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s2.mp3",
+          "durationSec": 2.0,
+          "ttsHash": "2bb89bdec624"
+        },
+        {
+          "id": "d201407_m4_2_s3",
+          "jaPlain": "日本のスーパーでは大きすぎたり小さすぎたりする卵は売られていません。",
+          "speakerId": 46,
+          "jaRuby": "{日本|にほん}のスーパーでは{大|おお}きすぎたり{小|ちい}さすぎたりする{卵|たまご}は{売|う}られていません。",
+          "vi": "Ở các siêu thị Nhật Bản, những quả trứng quá to hoặc quá nhỏ sẽ không được bày bán.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s3.mp3",
+          "durationSec": 5.57,
+          "ttsHash": "66fc7274da79"
+        },
+        {
+          "id": "d201407_m4_2_s4",
+          "jaPlain": "しかし、「元気たまご」では売っています。",
+          "speakerId": 46,
+          "jaRuby": "しかし、「{元気|げんき}たまご」では{売|う}っています。",
+          "vi": "Thế nhưng ở 'Genki Tamago' thì lại có bán.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s4.mp3",
+          "durationSec": 4.1,
+          "ttsHash": "c4fb9714e7e0"
+        },
+        {
+          "id": "d201407_m4_2_s5",
+          "jaPlain": "大きすぎたり小さすぎたりするので、どれでも1個10円で、スーパーより安いです。",
+          "speakerId": 46,
+          "jaRuby": "{大|おお}きすぎたり{小|ちい}さすぎたりするので、どれでも1{個|こ}10{円|えん}で、スーパーより{安|やす}いです。",
+          "vi": "Vì quá to hoặc quá nhỏ nên quả nào cũng đồng giá 10 yên một quả, rẻ hơn cả siêu thị.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s5.mp3",
+          "durationSec": 7.12,
+          "ttsHash": "35a10237346f"
+        },
+        {
+          "id": "d201407_m4_2_s6",
+          "jaPlain": "客は店で売っている紙の箱に卵を入れて、レジに持っていきます。",
+          "speakerId": 46,
+          "jaRuby": "{客|きゃく}は{店|みせ}で{売|う}っている{紙|かみ}の{箱|はこ}に{卵|たまご}を{入|い}れて、レジに{持|も}っていきます。",
+          "vi": "Khách hàng tự xếp trứng vào hộp giấy bán ở tiệm rồi mang ra quầy thu ngân.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s6.mp3",
+          "durationSec": 5.44,
+          "ttsHash": "782573a0e9c7"
+        },
+        {
+          "id": "d201407_m4_2_s7",
+          "jaPlain": "箱は10円ですが、丈夫で何回も使えます。",
+          "speakerId": 46,
+          "jaRuby": "{箱|はこ}は10{円|えん}ですが、{丈夫|じょうぶ}で{何回|なんかい}も{使|つか}えます。",
+          "vi": "Chiếc hộp giá 10 yên nhưng rất bền chắc nên có thể tái sử dụng nhiều lần.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s7.mp3",
+          "durationSec": 4.36,
+          "ttsHash": "90dc3ee1b592"
+        },
+        {
+          "id": "d201407_m4_2_s8",
+          "jaPlain": "新しくて味もいいので、「元気たまご」の卵は人気があります。",
+          "speakerId": 46,
+          "jaRuby": "{新|あたら}しくて{味|あじ}もいいので、「{元気|げんき}たまご」の{卵|たまご}は{人気|にんき}があります。",
+          "vi": "Vì vừa tươi mới lại vừa ngon vị nên trứng của 'Genki Tamago' rất được ưa chuộng.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s8.mp3",
+          "durationSec": 5.73,
+          "ttsHash": "6597d5f4f612"
+        },
+        {
+          "id": "d201407_m4_2_s9",
+          "jaPlain": "全部売れたら、店は閉まります。",
+          "speakerId": 46,
+          "jaRuby": "{全部|ぜんぶ}{売|う}れたら、{店|みせ}は{閉|し}まります。",
+          "vi": "Hễ bán hết sạch trứng là cửa hàng sẽ đóng cửa.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_2_s9.mp3",
+          "durationSec": 2.84,
+          "ttsHash": "9013f8f3e2f8"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "「{元気|げんき}たまご」で{売|う}っている{卵|たまご}について、{合|あ}っているものはどれですか。",
+          "questionVi": "Về những quả trứng bán ở 'Genki Tamago', câu nào đúng?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "スーパーでは、{売|う}っていない{大|おお}きさです。",
+              "vi": "Có kích cỡ không được bán ở siêu thị."
+            },
+            {
+              "label": "2",
+              "ja": "1{個|こ}10{円|えん}で、どれもだいたい{同|おな}じ{大|おお}きさです。",
+              "vi": "10 yên 1 quả, quả nào cũng có kích cỡ gần như giống nhau."
+            },
+            {
+              "label": "3",
+              "ja": "スーパーでも{人気|にんき}があって、おいしいです。",
+              "vi": "Ở siêu thị cũng rất được ưa chuộng và ngon."
+            },
+            {
+              "label": "4",
+              "ja": "{味|あじ}はあまりよくありませんが、とても{安|やす}いです。",
+              "vi": "Vị không ngon lắm nhưng rất rẻ."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Bài nói rõ: 「日本のスーパーでは大きすぎたり小さすぎたりする卵は売られていません。しかし、『元気たまご』では売っています」 (Trứng quá to hoặc quá nhỏ không bán ở siêu thị nhưng 'Genki Tamago' có bán) → Đáp án 1 chuẩn xác! Loại 2 vì kích cỡ không đều (quá to/quá nhỏ); loại 3 vì siêu thị KHÔNG bán; loại 4 vì bài nói 「味もいい」 (vị ngon)."
+        },
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "「{元気|げんき}たまご」では、どうやって{卵|たまご}を{買|か}いますか。",
+          "questionVi": "Ở 'Genki Tamago', khách mua trứng bằng cách nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{客|きゃく}が{箱|はこ}に{卵|たまご}を{入|い}れて、レジに{持|も}っていきます。",
+              "vi": "Khách tự cho trứng vào hộp rồi mang ra quầy thu ngân."
+            },
+            {
+              "label": "2",
+              "ja": "{客|きゃく}が{卵|たまご}の{入|はい}っている{箱|はこ}を{選|えら}んで、レジに{持|も}っていきます。",
+              "vi": "Khách chọn hộp đã đựng sẵn trứng rồi mang ra quầy thu ngân."
+            },
+            {
+              "label": "3",
+              "ja": "{客|きゃく}が{店|みせ}の{人|ひと}にお{金|かね}を{払|はら}って、{箱|はこ}に{卵|たまご}を{入|い}れてもらいます。",
+              "vi": "Khách trả tiền cho nhân viên tiệm rồi nhờ họ xếp trứng vào hộp."
+            },
+            {
+              "label": "4",
+              "ja": "{客|きゃく}が{店|みせ}に{置|お}いてある{箱|はこ}にお{金|かね}を{入|い}れて、{好|す}きな{卵|たまご}を{持|も}っていきます。",
+              "vi": "Khách bỏ tiền vào thùng tiền đặt ở tiệm rồi lấy trứng mình thích mang đi."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu 6 nêu trực tiếp quy trình mua hàng: 「客は店で売っている紙の箱に卵を入れて、レジに持っていきます」 → Đáp án 1 khớp từng chữ! Cẩn thận bẫy 2 (卵の入っている箱 = hộp đã có sẵn trứng bên trong), bẫy 3 (nhờ nhân viên xếp giúp) và bẫy 4 (bỏ tiền vào hộp kiểu quầy tự phục vụ không người bán)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "〜すぎる",
+          "reading": "〜すぎる",
+          "meaningVi": "quá... (quá to / quá nhỏ)"
+        },
+        {
+          "word": "紙の箱",
+          "reading": "かみのはこ",
+          "meaningVi": "hộp giấy"
+        },
+        {
+          "word": "丈夫",
+          "reading": "じょうぶ",
+          "meaningVi": "bền chắc, khỏe mạnh"
+        },
+        {
+          "word": "味",
+          "reading": "あじ",
+          "meaningVi": "hương vị"
+        },
+        {
+          "word": "人気がある",
+          "reading": "にんきがある",
+          "meaningVi": "được yêu thích, ăn khách"
+        },
+        {
+          "word": "売れる",
+          "reading": "うれる",
+          "meaningVi": "bán chạy, bán được"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201407_27_1",
+          "pattern": "Adj(い bỏ い / な) + すぎる",
+          "titleVi": "Quá mức...",
+          "explanationVi": "大きすぎたり小さすぎたりする卵 = những quả trứng hoặc quá to hoặc quá nhỏ (so với tiêu chuẩn siêu thị).",
+          "exampleRuby": "{大|おお}きすぎたり{小|ちい}さすぎたりする{卵|たまご}は{売|う}られていません。"
+        },
+        {
+          "id": "g201407_27_2",
+          "pattern": "V(られる) — Thể bị động (受身)",
+          "titleVi": "Được / bị bán",
+          "explanationVi": "売られていません = không được bày bán (ở siêu thị Nhật).",
+          "exampleRuby": "{日本|にほん}のスーパーでは{売|う}られていません。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q29",
+      "sectionBadge": "問題4 (3) · Giấy nhắn công sở · Câu 29",
+      "docStyle": "memo",
+      "contextIntroJa": "（{会社|かいしゃ}で）{山口|やまぐち}さんの{机|つくえ}の{上|うえ}にこのメモがあります。",
+      "contextIntroVi": "(Ở công ty) Trên bàn làm việc của anh/chị Yamaguchi có tờ giấy nhắn này.",
+      "titleJa": "{山口|やまぐち}さんへの{伝言|でんごん}メモ",
+      "titleVi": "Giấy nhắn của Luis về cuộc họp và tài liệu của Higashiyama",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "{山口|やまぐち}さん"
+        },
+        {
+          "label": "日時 (Time)",
+          "valueJa": "6{月|がつ}28{日|にち} 10:32"
+        }
+      ],
+      "footerMeta": [
+        "ルイス",
+        "6{月|がつ}28{日|にち} 10:32"
+      ],
+      "sentences": [
+        {
+          "id": "d201407_m4_3_s1",
+          "jaPlain": "東山さんから電話がありました。",
+          "speakerId": 11,
+          "jaRuby": "{東山|ひがしやま}さんから{電話|でんわ}がありました。",
+          "vi": "Có điện thoại từ anh/chị Higashiyama gọi tới.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_3_s1.mp3",
+          "durationSec": 2.24,
+          "ttsHash": "dffe0747d5e0"
+        },
+        {
+          "id": "d201407_m4_3_s2",
+          "jaPlain": "電車が止まってしまったそうです。",
+          "speakerId": 11,
+          "jaRuby": "{電車|でんしゃ}が{止|と}まってしまったそうです。",
+          "vi": "Nghe nói tàu điện bị dừng mất rồi.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_3_s2.mp3",
+          "durationSec": 1.98,
+          "ttsHash": "8355fa332ad6"
+        },
+        {
+          "id": "d201407_m4_3_s3",
+          "jaPlain": "30分ぐらい遅れますが、予定の時間になったら、会議を始めてくださいと言っていました。",
+          "speakerId": 11,
+          "jaRuby": "30{分|ぷん}ぐらい{遅|おく}れますが、{予定|よてい}の{時間|じかん}になったら、{会議|かいぎ}を{始|はじ}めてくださいと{言|い}っていました。",
+          "vi": "Anh/chị ấy nhắn rằng sẽ đến muộn khoảng 30 phút, nhưng cứ đến đúng giờ dự định thì mọi người hãy bắt đầu cuộc họp luôn nhé.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_3_s3.mp3",
+          "durationSec": 6.24,
+          "ttsHash": "407b53927f0c"
+        },
+        {
+          "id": "d201407_m4_3_s4",
+          "jaPlain": "それから、東山さんの作った会議の資料を持っていって、みなさんに渡しておいてもらいたいそうです。",
+          "speakerId": 11,
+          "jaRuby": "それから、{東山|ひがしやま}さんの{作|つく}った{会議|かいぎ}の{資料|しりょう}を{持|も}っていって、みなさんに{渡|わた}しておいてもらいたいそうです。",
+          "vi": "Ngoài ra, anh/chị ấy cũng muốn nhờ bạn mang tài liệu cuộc họp mà anh/chị Higashiyama đã soạn theo và phát sẵn cho mọi người.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m4_3_s4.mp3",
+          "durationSec": 6.51,
+          "ttsHash": "207cd30947a0"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "10:32",
+          "labelJa": "ルイスさんがメモを{置|お}く（{東山|ひがしやま}さんは30{分|ぷん}{遅|おく}れる）",
+          "labelVi": "Luis để giấy nhắn trên bàn Yamaguchi: tàu bị dừng, Higashiyama sẽ tới trễ ~30 phút."
+        },
+        {
+          "time": "会議前",
+          "labelJa": "{東山|ひがしやま}さんの{資料|しりょう}を{持|も}っていって、みなさんに{渡|わた}しておく",
+          "labelVi": "Yamaguchi mang tài liệu của Higashiyama tới phòng họp và phát sẵn cho mọi người.",
+          "emphasis": true
+        },
+        {
+          "time": "予定の時間",
+          "labelJa": "{東山|ひがしやま}さんを{待|ま}たずに、{予定|よてい}どおり{会議|かいぎ}を{始|はじ}める",
+          "labelVi": "Đến đúng giờ dự định thì bắt đầu họp ngay (KHÔNG chờ 30 phút và KHÔNG lùi giờ họp!).",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "このメモを{読|よ}んで、{山口|やまぐち}さんは{何|なに}をしなければなりませんか。",
+          "questionVi": "Đọc xong tờ giấy nhắn này, anh/chị Yamaguchi phải làm gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{資料|しりょう}を{会議|かいぎ}に{持|も}っていって、{東山|ひがしやま}さんが{来|く}るまで{待|ま}ちます。",
+              "vi": "Mang tài liệu đến cuộc họp rồi chờ cho đến khi Higashiyama tới."
+            },
+            {
+              "label": "2",
+              "ja": "{資料|しりょう}をみんなに{渡|わた}して、{予定|よてい}の{時間|じかん}になったら{会議|かいぎ}を{始|はじ}めます。",
+              "vi": "Phát tài liệu cho mọi người, rồi đến giờ dự định thì bắt đầu cuộc họp."
+            },
+            {
+              "label": "3",
+              "ja": "{会議|かいぎ}を30{分|ぷん}{遅|おそ}く{始|はじ}めることをみんなに{伝|つた}えて、{資料|しりょう}を{渡|わた}します。",
+              "vi": "Thông báo cho mọi người rằng cuộc họp bắt đầu muộn hơn 30 phút rồi phát tài liệu."
+            },
+            {
+              "label": "4",
+              "ja": "30{分|ぷん}{待|ま}って{東山|ひがしやま}さんが{来|こ}なかったら、{資料|しりょう}を{持|も}っていって、{会議|かいぎ}を{始|はじ}めます。",
+              "vi": "Chờ 30 phút nếu Higashiyama không đến thì mang tài liệu đi và bắt đầu cuộc họp."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Tách rõ 2 yêu cầu của anh/chị Higashiyama trong memo: ① 「予定の時間になったら、会議を始めてください」 (đến đúng giờ dự định thì họp luôn — KHÔNG chờ và KHÔNG lùi 30 phút → loại 1, 3, 4 ngay lập tức!). ② 「会議の資料を持っていって、みなさんに渡しておいてもらいたい」 (mang tài liệu phát sẵn cho mọi người). → Đáp án 2 chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "遅れる",
+          "reading": "おくれる",
+          "meaningVi": "đến muộn, trễ giờ"
+        },
+        {
+          "word": "予定の時間",
+          "reading": "よていのじかん",
+          "meaningVi": "giờ dự định, đúng lịch hẹn"
+        },
+        {
+          "word": "資料",
+          "reading": "しりょう",
+          "meaningVi": "tài liệu"
+        },
+        {
+          "word": "渡す",
+          "reading": "わたす",
+          "meaningVi": "trao tay, phát cho"
+        },
+        {
+          "word": "伝える",
+          "reading": "つたえる",
+          "meaningVi": "truyền đạt, báo lại"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201407_29_1",
+          "pattern": "V(て)おいてもらいたいそうです",
+          "titleVi": "Nghe nói muốn nhờ (ai đó) làm sẵn giúp",
+          "explanationVi": "Ghép 3 mẫu N4 kinh điển: Vておく (làm sẵn trước) + Vてもらいたい (muốn nhờ làm giúp) + そうです (nghe nói/truyền lời).",
+          "exampleRuby": "{資料|しりょう}をみなさんに{渡|わた}しておいてもらいたいそうです。"
+        },
+        {
+          "id": "g201407_29_2",
+          "pattern": "V(て)しまったそうです",
+          "titleVi": "Nghe nói đã lỡ... mất rồi",
+          "explanationVi": "電車が止まってしまったそうです = Nghe nói tàu điện bị dừng mất rồi (sự cố ngoài ý muốn).",
+          "exampleRuby": "{電車|でんしゃ}が{止|と}まってしまったそうです。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q30–33",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 30–33",
+      "docStyle": "essay",
+      "titleJa": "「{読|よ}んでみよう。4{年|ねん}で100{冊|さつ}！」",
+      "titleVi": "Thử thách \"Hãy thử đọc: 100 cuốn sách trong 4 năm!\"",
+      "sentences": [
+        {
+          "id": "d201407_m5_s1",
+          "jaPlain": "大学1年の冬休みに大学の本売り場で、「読んでみよう。4年で100冊！」と書いてあるポスターを見ました。",
+          "speakerId": 84,
+          "jaRuby": "{大学|だいがく}1{年|ねん}の{冬休|ふゆやす}みに{大学|だいがく}の{本|ほん}{売|う}り{場|ば}で、「{読|よ}んでみよう。4{年|ねん}で100{冊|さつ}！」と{書|か}いてあるポスターを{見|み}ました。",
+          "vi": "Vào kỳ nghỉ đông năm nhất đại học, tại quầy bán sách của trường, tôi thấy một tấm áp phích viết: 'Hãy thử đọc nhé. 100 cuốn sách trong 4 năm!'.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s1.mp3",
+          "durationSec": 8.65,
+          "ttsHash": "aaac0962907d"
+        },
+        {
+          "id": "d201407_m5_s2",
+          "jaPlain": "①本を読んで、決められた紙に本の紹介文を書いて出すと、本売り場で使えるチケットがもらえるのだそうです。",
+          "ttsText": "本を読んで、決められた紙に本の紹介文を書いて出すと、本売り場で使えるチケットがもらえるのだそうです。",
+          "speakerId": 84,
+          "jaRuby": "①{本|ほん}を{読|よ}んで、{決|き}められた{紙|かみ}に{本|ほん}の{紹介文|しょうかいぶん}を{書|か}いて{出|だ}すと、{本|ほん}{売|う}り{場|ば}で{使|つか}えるチケットがもらえるのだそうです。",
+          "vi": "Nghe nói nếu ① đọc sách rồi viết bài giới thiệu sách vào tờ giấy quy định để nộp, bạn sẽ nhận được phiếu mua hàng dùng được ở quầy sách.",
+          "sectionTagJa": "① {本|ほん}を{読|よ}んで",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s2.mp3",
+          "durationSec": 7.51,
+          "ttsHash": "512ae8228559"
+        },
+        {
+          "id": "d201407_m5_s3",
+          "jaPlain": "ポスターの周りには、学生が書いた紹介文もたくさんはってありました。",
+          "speakerId": 84,
+          "jaRuby": "ポスターの{周|まわ}りには、{学生|がくせい}が{書|か}いた{紹介文|しょうかいぶん}もたくさんはってありました。",
+          "vi": "Xung quanh tấm áp phích cũng dán rất nhiều bài giới thiệu sách do sinh viên viết.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s3.mp3",
+          "durationSec": 4.96,
+          "ttsHash": "cbd0d9fb63e7"
+        },
+        {
+          "id": "d201407_m5_s4",
+          "jaPlain": "学生はまず、レジでカードを作ります。",
+          "speakerId": 84,
+          "jaRuby": "{学生|がくせい}はまず、レジでカードを{作|つく}ります。",
+          "vi": "Trước tiên, sinh viên làm một tấm thẻ tích dấu tại quầy thu ngân.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s4.mp3",
+          "durationSec": 3.29,
+          "ttsHash": "ed89d4b848a2"
+        },
+        {
+          "id": "d201407_m5_s5",
+          "jaPlain": "そして、本を1冊読んで紹介文を1枚出すと、売り場の人がカードにはんこ1個押してくれます。",
+          "speakerId": 84,
+          "jaRuby": "そして、{本|ほん}を1{冊|さつ}{読|よ}んで{紹介文|しょうかいぶん}を1{枚|まい}{出|だ}すと、{売|う}り{場|ば}の{人|ひと}がカードにはんこ1{個|こ}{押|お}してくれます。",
+          "vi": "Sau đó, cứ đọc 1 cuốn sách và nộp 1 tờ bài giới thiệu thì nhân viên quầy sách sẽ đóng cho 1 con dấu vào thẻ.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s5.mp3",
+          "durationSec": 7.2,
+          "ttsHash": "176bf5fbcf20"
+        },
+        {
+          "id": "d201407_m5_s6",
+          "jaPlain": "本は、雑誌とマンガと授業のテキスト以外なら何でも良くて、大学の本売り場で買った本でなくてもいいそうです。",
+          "speakerId": 84,
+          "jaRuby": "{本|ほん}は、{雑誌|ざっし}とマンガと{授業|じゅぎょう}のテキスト{以外|いがい}なら{何|なん}でも{良|よ}くて、{大学|だいがく}の{本|ほん}{売|う}り{場|ば}で{買|か}った{本|ほん}でなくてもいいそうです。",
+          "vi": "Về sách thì nghe nói ngoài tạp chí, truyện tranh và giáo trình trên lớp ra thì sách nào cũng được, không nhất thiết phải là sách mua ở quầy sách trường.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s6.mp3",
+          "durationSec": 8.12,
+          "ttsHash": "e3ed8898cf6f"
+        },
+        {
+          "id": "d201407_m5_s7",
+          "jaPlain": "そして、はんこを10個集めたら500円のチケットが1枚もらえます。",
+          "speakerId": 84,
+          "jaRuby": "そして、はんこを10{個|こ}{集|あつ}めたら500{円|えん}のチケットが1{枚|まい}もらえます。",
+          "vi": "Và hễ gom đủ 10 con dấu thì sẽ nhận được 1 phiếu mua sách trị giá 500 yên.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s7.mp3",
+          "durationSec": 4.92,
+          "ttsHash": "95c07cf3bffc"
+        },
+        {
+          "id": "d201407_m5_s8",
+          "jaPlain": "学生にいろいろな本を読んでもらうために考えたアイデアだそうですが、面白そうなので、私もやってみることにしました。",
+          "speakerId": 84,
+          "jaRuby": "{学生|がくせい}にいろいろな{本|ほん}を{読|よ}んでもらうために{考|かんが}えたアイデアだそうですが、{面白|おもしろ}そうなので、{私|わたし}もやってみることにしました。",
+          "vi": "Nghe nói đây là ý tưởng được nghĩ ra để khuyến khích sinh viên đọc nhiều loại sách khác nhau; thấy có vẻ thú vị nên tôi cũng quyết định tham gia thử.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s8.mp3",
+          "durationSec": 8.16,
+          "ttsHash": "e63096a16b49"
+        },
+        {
+          "id": "d201407_m5_s9",
+          "jaPlain": "私はあまり本を読まない学生だったので、初めは、10冊の本を読むのに半年もかかったし、紹介文を書くのも大変でした。",
+          "speakerId": 84,
+          "jaRuby": "{私|わたし}はあまり{本|ほん}を{読|よ}まない{学生|がくせい}だったので、{初|はじ}めは、10{冊|さつ}の{本|ほん}を{読|よ}むのに{半年|はんとし}もかかったし、{紹介文|しょうかいぶん}を{書|か}くのも{大変|たいへん}でした。",
+          "vi": "Vì vốn là sinh viên ít đọc sách nên ban đầu tôi mất tận nửa năm mới đọc xong 10 cuốn, và việc viết bài giới thiệu cũng rất vất vả.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s9.mp3",
+          "durationSec": 9.59,
+          "ttsHash": "fd47f2c11ea9"
+        },
+        {
+          "id": "d201407_m5_s10",
+          "jaPlain": "でも、だんだん速く読めるようになって、今ではいつも本を持って歩くようになりました。",
+          "speakerId": 84,
+          "jaRuby": "でも、だんだん{速|はや}く{読|よ}めるようになって、{今|いま}ではいつも{本|ほん}を{持|も}って{歩|ある}くようになりました。",
+          "vi": "Thế nhưng dần dần tôi đã đọc nhanh hơn, và giờ đây lúc nào tôi cũng mang theo sách bên mình.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s10.mp3",
+          "durationSec": 6.43,
+          "ttsHash": "277439c7ca81"
+        },
+        {
+          "id": "d201407_m5_s11",
+          "jaPlain": "もらったチケットで新しい本を買うこともできたし、とても②いいやり方だと思いました。",
+          "ttsText": "もらったチケットで新しい本を買うこともできたし、とてもいいやり方だと思いました。",
+          "speakerId": 84,
+          "jaRuby": "もらったチケットで{新|あたら}しい{本|ほん}を{買|か}うこともできたし、とても②いいやり{方|かた}だと{思|おも}いました。",
+          "vi": "Lại còn mua được sách mới bằng phiếu thưởng nhận được nữa, nên tôi thấy đây thật sự là ② một cách làm rất hay.",
+          "sectionTagJa": "② いいやり{方|かた}",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s11.mp3",
+          "durationSec": 5.8,
+          "ttsHash": "c3f3ab27b04e"
+        },
+        {
+          "id": "d201407_m5_s12",
+          "jaPlain": "始めたのはおととしの冬でスタートは遅れましたが、まだ卒業まで2年ありますから、頑張れば③できると思っています。",
+          "ttsText": "始めたのはおととしの冬でスタートは遅れましたが、まだ卒業まで2年ありますから、頑張ればできると思っています。",
+          "speakerId": 84,
+          "jaRuby": "{始|はじ}めたのはおととしの{冬|ふゆ}でスタートは{遅|おく}れましたが、まだ{卒業|そつぎょう}まで2{年|ねん}ありますから、{頑張|がんば}れば③できると{思|おも}っています。",
+          "vi": "Dù tôi bắt đầu vào mùa đông năm kia nên xuất phát hơi muộn, nhưng vẫn còn 2 năm nữa mới tốt nghiệp nên tôi nghĩ nếu cố gắng thì ③ sẽ làm được.",
+          "sectionTagJa": "③ できる",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m5_s12.mp3",
+          "durationSec": 8.15,
+          "ttsHash": "095aaa6e1e20"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "Bước 1",
+          "labelJa": "レジでカードを{作|つく}る",
+          "labelVi": "Đăng ký làm thẻ tích dấu tại quầy thu ngân hiệu sách trường."
+        },
+        {
+          "time": "Bước 2",
+          "labelJa": "{本|ほん}1{冊|さつ}＋{紹介文|しょうかいぶん}1{枚|まい} → はんこ1{個|こ}",
+          "labelVi": "Đọc 1 cuốn sách (trừ tạp chí, manga, giáo trình) + nộp 1 tờ giới thiệu = 1 dấu.",
+          "emphasis": true
+        },
+        {
+          "time": "Bước 3",
+          "labelJa": "はんこ10{個|こ}（10{冊|さつ}＋10{枚|まい}） → 500{円|えん}チケット1{枚|まい}",
+          "labelVi": "Tích đủ 10 dấu (= 10 cuốn + 10 tờ giới thiệu) → đổi 1 phiếu mua sách 500 yên (Câu 31!).",
+          "emphasis": true
+        },
+        {
+          "time": "Mục tiêu",
+          "labelJa": "{卒業|そつぎょう}まで（4{年|ねん}）で100{冊|さつ}！",
+          "labelVi": "Mục tiêu 100 cuốn sách trong 4 năm đại học — còn 2 năm nên cố gắng sẽ đạt được ③ (Câu 33!).",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q30",
+          "number": 30,
+          "questionJa": "①{本|ほん}を{読|よ}んでとありますが、どんな{本|ほん}を{読|よ}みますか。",
+          "questionVi": "Trong bài viết ① 'đọc sách', đó là loại sách như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{大学|だいがく}の{本|ほん}{売|う}り{場|ば}で{買|か}った{本|ほん}なら、{何|なん}でもいい",
+              "vi": "Nếu là sách mua ở quầy sách của trường đại học thì cuốn nào cũng được"
+            },
+            {
+              "label": "2",
+              "ja": "{大学|だいがく}の{本|ほん}{売|う}り{場|ば}で{売|う}られている、{決|き}められた{本|ほん}",
+              "vi": "Những cuốn sách được quy định sẵn bán ở quầy sách của trường đại học"
+            },
+            {
+              "label": "3",
+              "ja": "{雑誌|ざっし}とマンガと{授業|じゅぎょう}のテキスト{以外|いがい}の、{決|き}められた{本|ほん}",
+              "vi": "Những cuốn sách quy định sẵn ngoài tạp chí, manga và giáo trình trên lớp"
+            },
+            {
+              "label": "4",
+              "ja": "{雑誌|ざっし}、マンガ、{授業|じゅぎょう}のテキスト{以外|いがい}の{本|ほん}なら、{何|なん}でもいい",
+              "vi": "Ngoài tạp chí, manga và giáo trình trên lớp ra thì cuốn sách nào cũng được"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn 2 ghi rõ: 「本は、雑誌とマンガと授業のテキスト以外なら何でも良くて、大学の本売り場で買った本でなくてもいいそうです」 (Ngoài tạp chí, manga, giáo trình ra thì sách nào cũng được, KHÔNG cần phải mua ở quầy sách trường). Loại 1 & 2 vì ép phải mua ở trường; cẩn thận bẫy 3 dùng chữ 「決められた本」 (sách quy định sẵn — trong bài chỉ có 「決められた紙」 là tờ giấy quy định, KHÔNG phải sách quy định!). → Đáp án 4 chuẩn xác!"
+        },
+        {
+          "id": "q31",
+          "number": 31,
+          "questionJa": "500{円|えん}のチケットを1{枚|まい}もらうために、{読|よ}まなければならない{本|ほん}は{何冊|なんさつ}で、{出|だ}さなければならない{紹介文|しょうかいぶん}は{何枚|なんまい}ですか。",
+          "questionVi": "Để nhận được 1 phiếu mua hàng 500 yên, phải đọc bao nhiêu cuốn sách và phải nộp bao nhiêu tờ bài giới thiệu?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "1{冊|さつ}、1{枚|まい}",
+              "vi": "1 cuốn, 1 tờ"
+            },
+            {
+              "label": "2",
+              "ja": "10{冊|さつ}、1{枚|まい}",
+              "vi": "10 cuốn, 1 tờ"
+            },
+            {
+              "label": "3",
+              "ja": "10{冊|さつ}、10{枚|まい}",
+              "vi": "10 cuốn, 10 tờ"
+            },
+            {
+              "label": "4",
+              "ja": "100{冊|さつ}、10{枚|まい}",
+              "vi": "100 cuốn, 10 tờ"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tính nhanh theo quy tắc đoạn 2: Đọc 1 cuốn + nộp 1 tờ giới thiệu = 1 con dấu (はんこ1個). Gom đủ 10 con dấu (はんこ10個) = 1 phiếu 500 yên → cần 10 cuốn sách VÀ 10 tờ bài giới thiệu → Đáp án 3 (10冊、10枚)!"
+        },
+        {
+          "id": "q32",
+          "number": 32,
+          "questionJa": "②いいやり{方|かた}だと{思|おも}いましたとありますが、どうしてですか。",
+          "questionVi": "Tại sao tác giả lại nghĩ đây là ② 'một cách làm rất hay'?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{本|ほん}をよく{読|よ}むようになったし、いろいろなプレゼントがもらえたから",
+              "vi": "Vì trở nên hay đọc sách và lại được tặng nhiều loại quà khác nhau"
+            },
+            {
+              "label": "2",
+              "ja": "{本|ほん}をよく{読|よ}むようになったし、{本|ほん}{売|う}り{場|ば}で{使|つか}えるチケットももらえたから",
+              "vi": "Vì trở nên hay đọc sách và lại nhận được cả phiếu dùng mua sách ở quầy sách"
+            },
+            {
+              "label": "3",
+              "ja": "{本|ほん}が{速|はや}く{読|よ}めるようになったし、{文章|ぶんしょう}を{書|か}くのも{上手|じょうず}になったから",
+              "vi": "Vì đọc sách nhanh hơn và viết văn cũng giỏi lên"
+            },
+            {
+              "label": "4",
+              "ja": "{本|ほん}が{速|はや}く{読|よ}めるようになったし、{本|ほん}{売|う}り{場|ば}に{紹介文|しょうかいぶん}をはってもらえたから",
+              "vi": "Vì đọc sách nhanh hơn và được dán bài giới thiệu ở quầy sách"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Xem hai câu ngay trước ② ở đoạn 3: ① 「今ではいつも本を持って歩くようになりました」 (đọc sách nhiều hơn, lúc nào cũng mang sách theo). ② 「もらったチケットで新しい本を買うこともできたし」 (lại nhận được phiếu mua sách mới ở hiệu sách). → Đáp án 2 khớp trọn vẹn! Loại 1 (không có 'nhiều loại quà', chỉ có phiếu 500 yên), loại 3 (bài không hề nói viết văn giỏi lên), loại 4 (không phải vì được dán bài giới thiệu)."
+        },
+        {
+          "id": "q33",
+          "number": 33,
+          "questionJa": "③できるとありますが、{何|なに}ができますか。",
+          "questionVi": "Trong bài viết ③ 'có thể làm được', là làm được điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{上手|じょうず}な{紹介文|しょうかいぶん}が{書|か}けるようになること",
+              "vi": "Có thể viết được bài giới thiệu sách hay"
+            },
+            {
+              "label": "2",
+              "ja": "もらったチケットを{全部|ぜんぶ}{使|つか}うこと",
+              "vi": "Dùng hết toàn bộ số phiếu đã nhận"
+            },
+            {
+              "label": "3",
+              "ja": "{本|ほん}が{速|はや}く{読|よ}めるようになること",
+              "vi": "Có thể đọc sách nhanh hơn"
+            },
+            {
+              "label": "4",
+              "ja": "100{冊|さつ}の{本|ほん}を{読|よ}むこと",
+              "vi": "Đọc được 100 cuốn sách"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Móc nối câu cuối với chủ đề đầu bài: áp phích đặt thử thách 「4年で100冊!」 (100 cuốn trong 4 năm). Câu cuối nói: dù xuất phát muộn từ mùa đông năm nhất, nhưng 「まだ卒業まで2年ありますから、頑張れば③できると思っています」 (vẫn còn 2 năm nữa mới tốt nghiệp nên nếu cố gắng sẽ hoàn thành được thử thách đọc 100 cuốn sách!) → Đáp án 4."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "本売り場",
+          "reading": "ほんうりば",
+          "meaningVi": "quầy bán sách, hiệu sách"
+        },
+        {
+          "word": "紹介文",
+          "reading": "しょうかいぶん",
+          "meaningVi": "bài viết giới thiệu (sách)"
+        },
+        {
+          "word": "はんこを押す",
+          "reading": "はんこをおす",
+          "meaningVi": "đóng con dấu"
+        },
+        {
+          "word": "〜以外",
+          "reading": "〜いがい",
+          "meaningVi": "ngoại trừ..., ngoài... ra"
+        },
+        {
+          "word": "集める",
+          "reading": "あつめる",
+          "meaningVi": "sưu tầm, gom góp"
+        },
+        {
+          "word": "卒業",
+          "reading": "そつぎょう",
+          "meaningVi": "tốt nghiệp"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201407_m5_1",
+          "pattern": "V(る) + ようになる",
+          "titleVi": "Trở nên có thể / Hình thành thói quen mới",
+          "explanationVi": "速く読めるようになって (trở nên đọc nhanh hơn) và いつも本を持って歩くようになりました (hình thành thói quen lúc nào cũng mang sách bên mình).",
+          "exampleRuby": "だんだん{速|はや}く{読|よ}めるようになって、いつも{本|ほん}を{持|も}って{歩|ある}くようになりました。"
+        },
+        {
+          "id": "g201407_m5_2",
+          "pattern": "V(る) + ことにする",
+          "titleVi": "Tự mình quyết định làm...",
+          "explanationVi": "面白そうなので、私もやってみることにしました = Thấy có vẻ hay nên tôi cũng quyết định làm thử.",
+          "exampleRuby": "{面白|おもしろ}そうなので、{私|わたし}もやってみることにしました。"
+        },
+        {
+          "id": "g201407_m5_3",
+          "pattern": "V(ば) — Thể điều kiện",
+          "titleVi": "Nếu làm V thì...",
+          "explanationVi": "頑張ればできると思っています = Tôi nghĩ nếu cố gắng thì sẽ làm được.",
+          "exampleRuby": "まだ{卒業|そつぎょう}まで2{年|ねん}ありますから、{頑張|がんば}ればできると{思|おも}っています。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q34–35",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 34 & 35",
+      "docStyle": "info_table",
+      "titleJa": "{今日|きょう}のカレー（カレーや「デリー」）",
+      "titleVi": "Thực đơn Cà ri hôm nay tại tiệm Cà ri \"Delhi\"",
+      "footerMeta": [
+        "カレーや「デリー」"
+      ],
+      "tables": [
+        {
+          "captionJa": "＜{今日|きょう}のカレー メニュー{一覧|いちらん}（A・B・C・D）＞",
+          "columns": [
+            "メニュー",
+            "{値段|ねだん}",
+            "セット{内容|ないよう}",
+            "{選|えら}べるカレー"
+          ],
+          "rows": [
+            {
+              "id": "menu_a",
+              "cells": [
+                "Aメニュー",
+                "850{円|えん}",
+                "カレー＋サラダ か {飲|の}み{物|もの}（※どちらか1つ）",
+                "①グループ（たまご・{野菜|やさい}・チキン）"
+              ],
+              "tags": [
+                "g1"
+              ]
+            },
+            {
+              "id": "menu_b",
+              "cells": [
+                "Bメニュー",
+                "950{円|えん}",
+                "カレー＋サラダ か {飲|の}み{物|もの}（※どちらか1つ）",
+                "②グループ（ハンバーグ・えび）"
+              ],
+              "tags": [
+                "g2"
+              ]
+            },
+            {
+              "id": "menu_c",
+              "cells": [
+                "Cメニュー",
+                "1,100{円|えん}",
+                "カレー＋スープ＋サラダ＋{飲|の}み{物|もの}",
+                "①グループと②グループのどちらからでも{選|えら}べる"
+              ],
+              "tags": [
+                "g1",
+                "g2",
+                "both_salad_drink",
+                "soup"
+              ]
+            },
+            {
+              "id": "menu_d",
+              "cells": [
+                "Dメニュー",
+                "1,300{円|えん}",
+                "カレー＋スープ＋サラダ＋{飲|の}み{物|もの}＋アイスクリーム",
+                "①グループと②グループのどちらからでも{選|えら}べる"
+              ],
+              "tags": [
+                "g1",
+                "g2",
+                "both_salad_drink",
+                "soup",
+                "ice"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_both",
+              "labelJa": "サラダ＋{飲|の}み{物|もの}",
+              "labelVi": "Có CẢ Salad + Đồ uống (Câu 34)",
+              "tag": "both_salad_drink"
+            },
+            {
+              "id": "f_g1",
+              "labelJa": "①グループ（チキンカレー）",
+              "labelVi": "Chọn được nhóm ① / Cà ri gà (Câu 35)",
+              "tag": "g1"
+            },
+            {
+              "id": "f_g2",
+              "labelJa": "②グループ（ハンバーグ・えび）",
+              "labelVi": "Chọn được nhóm ②",
+              "tag": "g2"
+            },
+            {
+              "id": "f_ice",
+              "labelJa": "アイスクリーム{付|つ}き",
+              "labelVi": "Có kèm kem tráng miệng",
+              "tag": "ice"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p34",
+              "label": "🎯 Điều kiện của Elena: Salad + Cà phê (Câu 34)",
+              "tags": [
+                "both_salad_drink"
+              ]
+            },
+            {
+              "id": "p35",
+              "label": "🎯 Muốn ăn Cà ri gà (Nhóm ①) (Câu 35)",
+              "tags": [
+                "g1"
+              ]
+            }
+          ],
+          "footnoteJa": "※{飲|の}み{物|もの}の{種類|しゅるい}：コーヒー、{紅茶|こうちゃ}、オレンジジュース（コーヒーと{紅茶|こうちゃ}は、{温|あたた}かいものと{冷|つめ}たいものが{用意|ようい}できます）。",
+          "footnoteVi": "※ Lưu ý bẫy cực gắt ở A & B: 「サラダ か 飲み物」 nghĩa là CHỈ chọn Salad HOẶC Đồ uống (1 trong 2). Đồ uống gồm cà phê, hồng trà (có nóng/lạnh) và nước cam."
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d201407_m6_s1",
+          "jaPlain": "メニューは、ABCDの4種類から選べます。カレーの種類は下の①、②のグループから選べます。",
+          "ttsText": "メニューは、A、B、C、Dの4種類から選べます。カレーの種類は下の1、2のグループから選べます。",
+          "speakerId": 13,
+          "jaRuby": "メニューは、ABCDの4{種類|しゅるい}から{選|えら}べます。カレーの{種類|しゅるい}は{下|した}の①、②のグループから{選|えら}べます。",
+          "vi": "Thực đơn có thể chọn từ 4 loại A, B, C, D. Loại cà ri có thể chọn từ nhóm ① và nhóm ② bên dưới.",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s1.mp3",
+          "durationSec": 10.4,
+          "ttsHash": "ac53220981a8"
+        },
+        {
+          "id": "d201407_m6_s2",
+          "jaPlain": "Aメニューは850円で、カレーにサラダか飲み物がつきます。カレーは①グループから選んでください。",
+          "ttsText": "Aメニューは850円で、カレーにサラダか飲み物がつきます。カレーは1グループから選んでください。",
+          "speakerId": 13,
+          "jaRuby": "Aメニューは850{円|えん}で、カレーにサラダか{飲|の}み{物|もの}がつきます。カレーは①グループから{選|えら}んでください。",
+          "vi": "Set A giá 850 yên gồm cà ri kèm salad HOẶC đồ uống. Cà ri vui lòng chọn từ nhóm ①.",
+          "sectionTagJa": "Aメニュー（850{円|えん}）",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s2.mp3",
+          "durationSec": 7.41,
+          "ttsHash": "ae54ed3866ac"
+        },
+        {
+          "id": "d201407_m6_s3",
+          "jaPlain": "Bメニューは950円で、カレーにサラダか飲み物がつきます。カレーは②グループから選んでください。",
+          "ttsText": "Bメニューは950円で、カレーにサラダか飲み物がつきます。カレーは2グループから選んでください。",
+          "speakerId": 13,
+          "jaRuby": "Bメニューは950{円|えん}で、カレーにサラダか{飲|の}み{物|もの}がつきます。カレーは②グループから{選|えら}んでください。",
+          "vi": "Set B giá 950 yên gồm cà ri kèm salad HOẶC đồ uống. Cà ri vui lòng chọn từ nhóm ②.",
+          "sectionTagJa": "Bメニュー（950{円|えん}）",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s3.mp3",
+          "durationSec": 7.4,
+          "ttsHash": "9f173d31e87f"
+        },
+        {
+          "id": "d201407_m6_s4",
+          "jaPlain": "Cメニューは1,100円で、カレー、スープ、サラダ、飲み物がつきます。カレーは①グループと②グループのどちらからでも選べます。",
+          "ttsText": "Cメニューは1100円で、カレー、スープ、サラダ、飲み物がつきます。カレーは1グループと2グループのどちらからでも選べます。",
+          "speakerId": 13,
+          "jaRuby": "Cメニューは1,100{円|えん}で、カレー、スープ、サラダ、{飲|の}み{物|もの}がつきます。カレーは①グループと②グループのどちらからでも{選|えら}べます。",
+          "vi": "Set C giá 1.100 yên gồm cà ri, súp, salad và đồ uống. Cà ri có thể chọn từ nhóm ① hay nhóm ② đều được.",
+          "sectionTagJa": "Cメニュー（1,100{円|えん}）",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s4.mp3",
+          "durationSec": 10.41,
+          "ttsHash": "6a790b102624"
+        },
+        {
+          "id": "d201407_m6_s5",
+          "jaPlain": "Dメニューは1,300円で、カレー、スープ、サラダ、飲み物、アイスクリームがつきます。カレーは①グループと②グループのどちらからでも選べます。",
+          "ttsText": "Dメニューは1300円で、カレー、スープ、サラダ、飲み物、アイスクリームがつきます。カレーは1グループと2グループのどちらからでも選べます。",
+          "speakerId": 13,
+          "jaRuby": "Dメニューは1,300{円|えん}で、カレー、スープ、サラダ、{飲|の}み{物|もの}、アイスクリームがつきます。カレーは①グループと②グループのどちらからでも{選|えら}べます。",
+          "vi": "Set D giá 1.300 yên gồm cà ri, súp, salad, đồ uống và kem. Cà ri có thể chọn từ nhóm ① hay nhóm ② đều được.",
+          "sectionTagJa": "Dメニュー（1,300{円|えん}）",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s5.mp3",
+          "durationSec": 11.7,
+          "ttsHash": "11bfcd989287"
+        },
+        {
+          "id": "d201407_m6_s6",
+          "jaPlain": "①グループはたまごカレー、野菜カレー、チキンカレーです。②グループはハンバーグカレー、えびカレーです。",
+          "ttsText": "1グループは、たまごカレー、野菜カレー、チキンカレーです。2グループは、ハンバーグカレー、えびカレーです。",
+          "speakerId": 13,
+          "jaRuby": "①グループはたまごカレー、{野菜|やさい}カレー、チキンカレーです。②グループはハンバーグカレー、えびカレーです。",
+          "vi": "Nhóm ① gồm cà ri trứng, cà ri rau củ, cà ri gà. Nhóm ② gồm cà ri thịt băm (hamburg), cà ri tôm.",
+          "sectionTagJa": "カレーの{種類|しゅるい}",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s6.mp3",
+          "durationSec": 9.77,
+          "ttsHash": "9170014a8358"
+        },
+        {
+          "id": "d201407_m6_s7",
+          "jaPlain": "飲み物の種類は、コーヒー、紅茶、オレンジジュースです。コーヒーと紅茶は、温かいものと冷たいものが用意できます。",
+          "speakerId": 13,
+          "jaRuby": "{飲|の}み{物|もの}の{種類|しゅるい}は、コーヒー、{紅茶|こうちゃ}、オレンジジュースです。コーヒーと{紅茶|こうちゃ}は、{温|あたた}かいものと{冷|つめ}たいものが{用意|ようい}できます。",
+          "vi": "Các loại đồ uống gồm cà phê, hồng trà và nước cam. Cà phê và hồng trà có thể chuẩn bị cả loại nóng lẫn loại lạnh.",
+          "sectionTagJa": "{飲|の}み{物|もの}の{種類|しゅるい}",
+          "audioUrl": "/stories/jlpt-n4-2014-07-dokkai/audio/d201407_m6_s7.mp3",
+          "durationSec": 9.25,
+          "ttsHash": "d2adffa96e6d"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q34",
+          "number": 34,
+          "questionJa": "エレナさんはカレーと{一緒|いっしょ}にサラダを{食|た}べて、あとでコーヒーを{飲|の}みたいと{思|おも}っています。エレナさんが{選|えら}ぶことのできるメニューはどれですか。",
+          "questionVi": "Bạn Elena muốn ăn salad cùng với cà ri rồi sau đó uống cà phê. Những thực đơn nào Elena có thể chọn?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "AとBとCとD",
+              "vi": "A, B, C và D"
+            },
+            {
+              "label": "2",
+              "ja": "AとBとC",
+              "vi": "A, B và C"
+            },
+            {
+              "label": "3",
+              "ja": "CとD",
+              "vi": "C và D"
+            },
+            {
+              "label": "4",
+              "ja": "Cだけ",
+              "vi": "Chỉ có C"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Elena muốn CÓ CẢ salad lẫn cà phê (đồ uống). Kiểm tra từng set: A và B ghi 「サラダ か 飲み物」 (chữ か = HOẶC, chỉ được chọn 1 trong 2 → loại A, B!). C và D đều ghi 「サラダ＋飲み物」 (có cả hai → hợp lệ; D có thêm kem nhưng Elena không nói là không thích kem → vẫn chọn được!). Vậy Elena chọn được CとD → Đáp án 3!"
+        },
+        {
+          "id": "q35",
+          "number": 35,
+          "questionJa": "チキンカレーを{食|た}べたい{人|ひと}が{選|えら}ぶことのできるメニューはいくつありますか。",
+          "questionVi": "Người muốn ăn cà ri gà (chicken curry) có thể chọn bao nhiêu thực đơn?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "1つ",
+              "vi": "1 thực đơn"
+            },
+            {
+              "label": "2",
+              "ja": "2つ",
+              "vi": "2 thực đơn"
+            },
+            {
+              "label": "3",
+              "ja": "3つ",
+              "vi": "3 thực đơn"
+            },
+            {
+              "label": "4",
+              "ja": "4つ",
+              "vi": "4 thực đơn"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tra mục 「カレーの種類」: チキンカレー nằm ở ①グループ. Kiểm tra xem set nào cho phép chọn nhóm ①: ① Aメニュー (chọn từ nhóm ① → ĐƯỢC); ② Bメニュー (chỉ chọn từ nhóm ② → LOẠI); ③ Cメニュー (chọn nhóm ① hay ② đều được → ĐƯỢC); ④ Dメニュー (chọn nhóm ① hay ② đều được → ĐƯỢC). Tổng cộng có 3 thực đơn (A, C, D) → Đáp án 3 (3つ)!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "種類",
+          "reading": "しゅるい",
+          "meaningVi": "chủng loại, loại"
+        },
+        {
+          "word": "選ぶ",
+          "reading": "えらぶ",
+          "meaningVi": "chọn lựa"
+        },
+        {
+          "word": "紅茶",
+          "reading": "こうちゃ",
+          "meaningVi": "hồng trà, trà đen"
+        },
+        {
+          "word": "温かい / 冷たい",
+          "reading": "あたたかい / つめたい",
+          "meaningVi": "ấm nóng / lạnh (đồ uống, đồ ăn)"
+        },
+        {
+          "word": "用意する",
+          "reading": "よういする",
+          "meaningVi": "chuẩn bị sẵn"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g201407_m6_1",
+          "pattern": "A か B",
+          "titleVi": "A hoặc B (chỉ chọn 1 trong 2)",
+          "explanationVi": "Bẫy kinh điển của 問題6: サラダ か 飲み物 = chỉ được chọn salad HOẶC đồ uống, khác hoàn toàn với サラダ＋飲み物 (có cả hai).",
+          "exampleRuby": "Aメニューは、カレーにサラダか{飲|の}み{物|もの}がつきます。"
+        },
+        {
+          "id": "g201407_m6_2",
+          "pattern": "どちらからでも + V(thể khả năng)",
+          "titleVi": "Từ bên nào cũng có thể làm...",
+          "explanationVi": "①グループと②グループのどちらからでも選べます = Có thể chọn tự do từ nhóm ① hay nhóm ② đều được.",
+          "exampleRuby": "①グループと②グループのどちらからでも{選|えら}べます。"
+        }
+      ]
+    }
+  ]
+}
