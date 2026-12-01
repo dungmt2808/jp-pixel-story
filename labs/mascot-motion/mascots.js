@@ -95,6 +95,19 @@
     const th = (0.35 + a) * side;
     return [sh[0] + Math.sin(th) * len, sh[1] + Math.cos(th) * len];
   }
+  /**
+   * The far arm: normally behind the body, swinging out to its own side. With `armFront` (0..1) it comes
+   * round to the front (shoulder moves in, it swings forward like the near arm, drawn over the body), so
+   * both hands can hold something together: weaving, eating, carrying.
+   */
+  function farArm(p) {
+    const fr = Math.max(0, Math.min(1, p.armFront || 0));
+    const a = p.armL || 0;
+    const sh0 = [-6.5, -13], sh1 = [-2.2, -12.4];
+    const h0 = arm(sh0, a, 5.2, -1), h1 = arm(sh1, a * 0.9, 5.0, 1);
+    const L = (u, v) => u + (v - u) * fr;
+    return { shF: [L(sh0[0], sh1[0]), L(sh0[1], sh1[1])], hF: [L(h0[0], h1[0] - 3), L(h0[1], h1[1])], fz: fr > 0.5 ? 9.9 : 1 };
+  }
 
   // ------------------------------------------------------------------------------------ the cast
   const DEFS = {};
@@ -111,9 +124,9 @@
       parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.1, C.tan, C.tanD));
       parts.push(K(0.5, tm[0], tm[1], tt[0], tt[1], 4.2, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
-      const shF = [-6.5, -13], shN = [6.5, -13];
-      const hF = arm(shF, p.armL || 0, 5.2, -1), hN = arm(shN, p.armR || 0, 5.2, 1);
-      parts.push(K(1, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
+      const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2, 1);
+      const { shF, hF, fz } = farArm(p);
+      parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.3, C.tan, C.tanD));
       // feet
       parts.push(E(2, -4.5 + (p.footLx || 0), -2.1 - (p.legL || 0), 3.6, 2.4, C.brown, C.brownD));
       parts.push(E(2.1, 4.5 + (p.footRx || 0), -2.1 - (p.legR || 0), 3.6, 2.4, C.brown, C.brownD));
@@ -144,7 +157,7 @@
         { t: "mouth", x: fx * 1.35, y: -16.7, f },
       ];
       const anchors = { hand: hN, handF: hF, mouth: f(fx * 1.35, -16.5), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
-      const geo = { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] };
+      const geo = { f, t, fx, shN, hN, shF, hF, fz, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] };
       return { parts, feats, anchors, geo };
     },
   };
@@ -239,7 +252,7 @@
       parts.push(P(4.3, [[-3.4 + fx, -18.5], [3.4 + fx, -18.5], [fx, -9.5]], W.sash, W.sash));
       parts.push(K(4.4, -9.6, -6.4, 9.6, -6.4, 1.5, W.obi, W.obi));
       const sl = (sh, h, k) => [sh[0], sh[1], sh[0] + (h[0] - sh[0]) * k, sh[1] + (h[1] - sh[1]) * k];
-      parts.push(K(1.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD));
+      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD));
       parts.push(K(10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD));
       const [bx, by] = f(fx * 1.2, -15.2);
       parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
@@ -305,9 +318,9 @@
           parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.2, c.fur, c.furD));
           parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
         }
-        const shF = [-6.5, -13], shN = [6.5, -13];
-        const hF = arm(shF, p.armL || 0, 5.2, -1), hN = arm(shN, p.armR || 0, 5.2, 1);
-        parts.push(K(1, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
+        const shN = [6.5, -13], hN = arm(shN, p.armR || 0, 5.2, 1);
+        const { shF, hF, fz } = farArm(p);
+        parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
         parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
         parts.push(E(2.1, 4.4 + (p.footRx || 0), -2.0 - (p.legR || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
         parts.push(E(3, 0, -10, 9.6, 8.8, c.fur, c.furD));
@@ -344,7 +357,7 @@
           feats.push({ t: "lines", f, pts: [[fx + sd * 5.6, -17.6], [fx + sd * 9.8, -17.2]] });
         }
         const anchors = { hand: hN, handF: hF, mouth: f(fx * 1.35, -16.6), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
-        return { parts, feats, anchors, geo: { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]] } };
+        return { parts, feats, anchors, geo: { f, t, fx, shN, hN, shF, hF, fz, eyes: [[-ex + fx, ey], [ex + fx, ey]] } };
       },
     };
   }
@@ -698,7 +711,7 @@
 
   // ------------------------------------------------------------------------------------ actions
   const BASE = {
-    sq: 0, lean: 0, hop: 0, roll: 0, headX: 0, headY: 0, headTilt: 0, armL: 0, armR: 0, legL: 0, legR: 0, footLx: 0, footRx: 0,
+    sq: 0, lean: 0, hop: 0, roll: 0, headX: 0, headY: 0, headTilt: 0, armL: 0, armR: 0, armFront: 0, legL: 0, legR: 0, footLx: 0, footRx: 0,
     tail: 0, leaf: 0, turn: 1, lookX: 0, lookY: 0, blush: 1, cheek: 0, eyes: "dot", mouth: "smile",
   };
   MM.BASE = BASE;
@@ -801,7 +814,7 @@
   });
   ACT.eat = (t, m) => {
     const ch = Math.floor(t / 0.2) % 2;
-    return { armR: 1.7, armL: 1.4, mouth: ch ? "chomp" : "chew", eyes: ch ? "dot" : "happy", cheek: 1 - ch * 0.4, blush: 1.3, sq: ch ? 0.04 : -0.02, headTilt: ch ? 0.04 : -0.02, turn: 0.6 };
+    return { armR: 1.7, armL: 1.4, armFront: 1, mouth: ch ? "chomp" : "chew", eyes: ch ? "dot" : "happy", cheek: 1 - ch * 0.4, blush: 1.3, sq: ch ? 0.04 : -0.02, headTilt: ch ? 0.04 : -0.02, turn: 0.6 };
   };
   ACT.sleep = (t, m) => {
     const b = Math.sin((TAU * t) / 3);
