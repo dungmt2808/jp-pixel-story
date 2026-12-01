@@ -292,8 +292,8 @@
      "ease": "out",
      "armFront": 0,
      "reachL": 0,
-     "armRY": 1.8,
-     "armRX": 2.4,
+     "armRY": 0,
+     "armRX": 0,
      "turn": 0.95,
      "armRBend": 0.2
     },
@@ -315,8 +315,8 @@
      "ease": "back",
      "emit": "hug",
      "reachL": 1,
-     "armRY": 1.8,
-     "armRX": 2.4,
+     "armRY": 0,
+     "armRX": 0,
      "turn": 1.0,
      "armRBend": 0.35
     },
@@ -342,8 +342,8 @@
      "reachR": 1,
      "sq": -0.05,
      "reachL": 1,
-     "armRY": 1.8,
-     "armRX": 2.4,
+     "armRY": 0,
+     "armRX": 0,
      "turn": 1.0,
      "armRBend": 0.35
     },
@@ -526,6 +526,6 @@
     }
    ]
   },
-  "_contact": "reachR: the near arm wraps the partner's front; reachL: the far arm goes round behind both bodies, only its hand shows at the partner's back"
+  "_contact": "reachR: the right arm (from the skeleton's right shoulder) wraps the partner's front; reachL: the left arm (mirror shoulder) goes round behind both bodies, only its hand shows at the partner's back"
  }
 }

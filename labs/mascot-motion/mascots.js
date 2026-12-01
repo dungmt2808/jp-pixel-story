@@ -115,10 +115,18 @@
     }
     return out;
   }
+  /**
+   * THE SKELETON: one shoulder point per side, the same for every action and every costume. The near
+   * (right-on-screen when facing right) arm hangs from SHOULDER, the far arm from its mirror; actions only
+   * set angles and lengths. (Before, each action placed the shoulder its own way, so an arm seemed to
+   * grow from the chin in one shot and from the side in another.)
+   */
+  MM.SHOULDER = [7.6, -12.2];
   function farArm(p) {
     const fr = Math.max(0, Math.min(1, p.armFront || 0));
     const a = p.armL || 0;
-    const sh0 = [-6.5, -13], sh1 = [-2.2, -12.4];
+    const SH = MM.SHOULDER;
+    const sh0 = [-SH[0], SH[1]], sh1 = [-2.2, SH[1] + 0.6];
     const k = p.armLLen || 1;
     const h0 = arm(sh0, a, 5.2 * k, -1), h1 = arm(sh1, a * 0.9, 5.0 * k, 1);
     const L = (u, v) => u + (v - u) * fr;
@@ -141,7 +149,7 @@
       parts.push(K(0.3, ...at(4.4), ...at(5.6), 3.8, C.brown, C.brownD, { ol: false }));
       parts.push(K(0.5, ...at(7.8), ...at(9.6), 3.8, C.brown, C.brownD));
       // far arm behind the body, near arm in front of the head
-      const shN = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
+      const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const { shF, hF, fz } = farArm(p);
       parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.4, C.brown, C.brownD));
       // feet
@@ -335,7 +343,7 @@
           parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.2, c.fur, c.furD));
           parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
         }
-        const shN = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
+        const shN = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)], hN = arm(shN, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
         const { shF, hF, fz } = farArm(p);
         parts.push(K(fz, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
         parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
@@ -970,7 +978,7 @@
     const p = m.pose, s = m.s, fc = m.facing || 1;
     const T = [((target[0] - m.x) / s) * fc, (target[1] - (m.y - (p.hop || 0) * s)) / s];
     if (which === "R") {
-      const sh = [6.5 + (p.armRX || 0), -13 + (p.armRY || 0)];
+      const sh = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)];
       const rest = arm(sh, p.armR || 0, 5.2 * (p.armRLen || 1), 1);
       const H = [rest[0] + (T[0] - rest[0]) * w, rest[1] + (T[1] - rest[1]) * w];
       const vx = H[0] - sh[0], vy = H[1] - sh[1];
