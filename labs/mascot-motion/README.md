@@ -52,3 +52,26 @@ nên ダイフク dùng bản lite với câu trần.
 3. Thiết kế nhân vật: vẽ concept bằng AI (STYLE-v2), rồi dịch sang hình khối trong `mascots.js`
    (mỗi nhân vật ~15 khối); bảng màu khoá theo `palettes.py`.
 4. Validator: kiểm tra mọi `do` có trong thư viện hành động, mascot không đè ô tương tác.
+
+## タヌ劇場 — dàn cố định đóng vai (`theater.html`)
+
+Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện": các bạn là **diễn viên**.
+
+- **Tủ đồ** (`MM.COSTUMES` trong `mascots.js`): `ojiisan` (áo hanten, râu, lông mày bạc, `{kasa: true}` nón rơm),
+  `obaasan` (khăn tenugui, kính tròn, tạp dề), `musume` (kimono đỏ, obi vàng, hoa cài). Đồ chồng lên nhân vật, nên
+  lá của タヌ vẫn nhô khỏi nón, quả dâu của ダイフク vẫn thò khỏi khăn.
+- **ぽん** (`poof` trong `theater_src.js`): khói che đúng lúc đổi đồ, hoặc đổi hẳn thân (ピヨ ⇄ chim hạc).
+- **Bộ dựng nhân vật khách** (`MM.makeBiped`, `MM.makeBird`): `neko` (mèo dẫn chương trình: tai nhọn, đuôi xoắn,
+  ria, nơ) và `tsuru` (chim hạc) là spec vài dòng, tự có mọi động tác. Động tác mới: `fly trapped weave knock
+  shiver peek sit`.
+- **Bối cảnh** (`world2.js`): cánh đồng tuyết cuộn ngang (bẫy, dấu chân, nhà tranh, ngày/đêm), trong nhà (bếp
+  irori, nồi treo, cửa gỗ trượt, fusuma mở ra phòng dệt), sân khấu (rèm nhung mở/đóng).
+- **Tương tác**: chạm bẫy 3 lần, chạm cửa, kéo fusuma để nhìn trộm, chạm để vẫy tay tiễn hạc.
+- **Giọng VOICEVOX chạy local** (`gen_voices_vv.py`): 8 giọng theo vai (ずんだもん → ちび式じい khi タヌ hoá
+  ông lão, もち子さん, 春日部つむぎ → 冥鳴ひまり, 猫使アル, 青山龍星). Khẩu hình lấy từ mora của `audio_query`
+  (`mcp-server/lipsync.py`, cùng hàm pipeline chính dùng). Bỏ dấu cách 分かち書き khỏi câu gửi TTS: VOICEVOX
+  ngắt hơi ở mỗi dấu cách (tổng 66 s → 46 s).
+- Chạy VOICEVOX: `docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-latest`.
+
+`theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
+Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).

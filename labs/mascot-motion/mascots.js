@@ -56,6 +56,7 @@
   }
   function inside(p, x, y) {
     if (p.clipY != null && y > p.clipY) return false;
+    if (p.clipTop != null && y < p.clipTop) return false;
     if (p.type === "e") return inEllipse(x, y, p.g);
     if (p.type === "c") return inCapsule(x, y, p.g);
     return inPoly(x, y, p.g);
@@ -70,7 +71,7 @@
   }
 
   // part builders --------------------------------------------------------------------------------
-  const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, hl: o.hl });
+  const E = (z, cx, cy, rx, ry, fill, shade, o = {}) => ({ type: "e", z, g: { cx, cy, rx, ry, rot: o.rot || 0, flat: o.flat }, fill, shade, ol: o.ol !== false, sd: o.sd, clipY: o.clipY, clipTop: o.clipTop, hl: o.hl });
   const K = (z, x1, y1, x2, y2, r, fill, shade, o = {}) => ({ type: "c", z, g: { x1, y1, x2, y2, r }, fill, shade, ol: o.ol !== false, sd: o.sd });
   const P = (z, pts, fill, shade, o = {}) => ({ type: "p", z, g: pts, fill, shade, ol: o.ol !== false, sd: o.sd });
 
@@ -143,7 +144,8 @@
         { t: "mouth", x: fx * 1.35, y: -16.7, f },
       ];
       const anchors = { hand: hN, mouth: f(fx * 1.35, -16.5), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
-      return { parts, feats, anchors };
+      const geo = { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] };
+      return { parts, feats, anchors, geo };
     },
   };
 
@@ -182,7 +184,8 @@
         { t: "eye", x: ex + fx * 0.8, y: -14.6, side: 1, f },
       ];
       const anchors = { hand: [10.6, -6 - (p.armR || 0) * 2.2], mouth: [bx, by + 1], top: f(0, -28), eyeL: f(-ex + fx * 0.8, -14.6), eyeR: f(ex + fx * 0.8, -14.6) };
-      return { parts, feats, anchors };
+      const geo = { f, t, fx, tb, eyes: [[-ex + fx * 0.8, -14.6], [ex + fx * 0.8, -14.6]] };
+      return { parts, feats, anchors, geo };
     },
   };
 
@@ -217,9 +220,184 @@
         { t: "seeds", pts: [[-1.6, -23.2], [1.8, -21.4], [0.2, -24.9], [2.6, -23.8], [-0.8, -20.6]].map(([a, b]) => f(a + 0.8 * t, b)) },
       ];
       const anchors = { hand: [12.4, -8 - aN * 3.4], mouth: f(fx * 1.2, -8), top: f(0, -30), eyeL: f(-ex + fx, -11.6), eyeR: f(ex + fx, -11.6) };
-      return { parts, feats, anchors };
+      const geo = { f, t, fx, eyes: [[-ex + fx, -11.6], [ex + fx, -11.6]] };
+      return { parts, feats, anchors, geo };
     },
   };
+  // ------------------------------------------------------------------------------------ wardrobe
+  // A costume adds parts over a cast member (clothes, beard, hat, glasses): the mascot stays itself
+  // underneath (the leaf still pokes out of the hat), so the same actor can play any role.
+  const W = { navy: "#3d4a78", navyD: "#2c3660", white: "#fbfbf6", whiteD: "#dcdcd2", straw: "#d9b56a", strawD: "#b08a46",
+    obi: "#8a5a34", purple: "#8b6db8", purpleD: "#6a4f94", apron: "#f4efe2", apronD: "#ddd5c2", red: "#d9445a", redD: "#a83246",
+    gold: "#f2c14e", goldD: "#cf9a2a", pinkF: "#ff9fc0", sash: "#e9d8b0" };
+  const COSTUMES = {
+    // おじいさん: hanten jacket, white beard and brows; `kasa` adds the straw hat for the snow
+    ojiisan(key, g, p, o = {}) {
+      const parts = [], feats = [];
+      const { f, fx } = g;
+      parts.push(E(4.2, 0, -10, 10.25, 9.25, W.navy, W.navyD));
+      parts.push(P(4.3, [[-3.4 + fx, -18.5], [3.4 + fx, -18.5], [fx, -9.5]], W.sash, W.sash));
+      parts.push(K(4.4, -9.6, -6.4, 9.6, -6.4, 1.5, W.obi, W.obi));
+      const sl = (sh, h, k) => [sh[0], sh[1], sh[0] + (h[0] - sh[0]) * k, sh[1] + (h[1] - sh[1]) * k];
+      parts.push(K(1.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD));
+      parts.push(K(10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD));
+      const [bx, by] = f(fx * 1.2, -15.2);
+      parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
+      parts.push(P(8.65, [f(fx * 1.2 - 3, -14), f(fx * 1.2 + 0.4, -9.6), f(fx * 1.2 + 3, -14)], W.white, W.whiteD));
+      for (const [ex, ey] of g.eyes) { const [x, y] = f(ex, ey - 3.1); parts.push(E(7.6, x, y, 2.5, 1.05, W.white, W.white, { ol: false, rot: f.rot })); }
+      if (o.kasa) {
+        parts.push(P(6.45, [f(0, -42.5), f(-17, -31.5), f(17, -31.5)], W.straw, W.strawD));
+        parts.push(K(6.46, ...f(-15, -31.7), ...f(15, -31.7), 0.8, W.strawD, W.strawD));
+      }
+      return { parts, feats };
+    },
+    // おばあさん: tenugui headscarf (the strawberry still peeks out), round glasses, apron
+    obaasan(key, g, p) {
+      const parts = [], feats = [];
+      const { f } = g;
+      const [cx, cy] = f(0, -15.6);
+      parts.push(E(4.5, cx, cy, 13.6, 7.2, W.purple, W.purpleD, { clipY: cy + 2.2, rot: f.rot }));
+      const [kx, ky] = f(-12.6, -12.2);
+      parts.push(E(4.6, kx, ky, 2.3, 1.7, W.purple, W.purpleD));
+      parts.push(E(4.6, kx - 2.2, ky + 1.6, 1.4, 2.0, W.purple, W.purpleD, { rot: 0.5 }));
+      feats.push({ t: "dots", pts: [[-6, -17.5], [-1, -19.5], [5, -18], [9, -15.5], [-9.5, -14.8], [2, -15.2]].map(([a, b]) => f(a, b)), color: "#e8dcf6" });
+      parts.push(E(3.6, 1.0 * g.t, -5.4, 8.6, 5.2, W.apron, W.apronD, { clipTop: -9.5 }));
+      for (const [ex, ey] of g.eyes) feats.push({ t: "ring", x: ex, y: ey, r: 2.6, f });
+      feats.push({ t: "lines", pts: [[g.eyes[0][0] + 2.6, g.eyes[0][1]], [g.eyes[1][0] - 2.6, g.eyes[1][1]]], f });
+      return { parts, feats };
+    },
+    // むすめ: red kimono below the face, gold obi, a flower in the tuft
+    musume(key, g, p) {
+      const parts = [], feats = [];
+      parts.push(E(4.5, 0, -11.5, 11.5, 10.9, W.red, W.redD, { clipTop: -9.2 }));
+      parts.push(P(4.6, [[-4.2 + g.fx, -9.3], [4.2 + g.fx, -9.3], [g.fx, -4.6]], W.white, W.whiteD));
+      parts.push(P(4.65, [[-2.2 + g.fx, -9.3], [2.2 + g.fx, -9.3], [g.fx, -6.6]], W.red, W.redD));
+      parts.push(K(4.7, -10.4, -5.6, 10.4, -5.6, 1.6, W.gold, W.goldD));
+      const [hx, hy] = [g.tb[0] + 3.4, g.tb[1] - 2.6];
+      parts.push(E(1.3, hx, hy, 2.2, 2.0, W.pinkF, "#e87aa0"));
+      parts.push(E(1.35, hx, hy, 0.8, 0.8, W.gold, W.gold, { ol: false }));
+      return { parts, feats };
+    },
+  };
+  MM.COSTUMES = COSTUMES;
+
+  // ------------------------------------------------------------------------------------ guest kit
+  // New characters from a spec instead of new art: a round chibi biped (ears, tail, colours, whiskers,
+  // accessory) or a tall bird. Every guest plays every action of the library (walk, bow, wave, fly...).
+  function makeBiped(spec) {
+    const c = spec.colors;
+    return {
+      name: spec.name, height: spec.height || 32, stride: 13, bounds: [-22, -44, 22, 3], eye: spec.eye || [1.1, 1.55], guest: true,
+      build(p) {
+        const t = p.turn, fx = 1.6 * t;
+        const parts = [];
+        const f = headXf(p, [0, -15]);
+        // tail
+        const ta = -2.3 + (p.tail || 0) * 0.4;
+        const tb = [-7.5, -7];
+        if (spec.tail === "curl") {
+          const pts = [];
+          for (let k = 0; k <= 6; k++) pts.push([tb[0] - 2.2 * k + Math.sin(k * 0.9 + (p.tail || 0)) * 1.2, tb[1] - 2.0 * k + (k > 4 ? (k - 4) * 1.8 : 0)]);
+          for (let k = 0; k < pts.length - 1; k++) parts.push(K(0, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 1.7, c.fur, c.furD));
+          parts.push(K(0.2, pts[5][0], pts[5][1], pts[6][0], pts[6][1], 1.8, c.dark, c.darkD));
+        } else if (spec.tail === "bushy") {
+          const tt = [tb[0] + Math.cos(ta) * 10, tb[1] + Math.sin(ta) * 10];
+          parts.push(K(0, tb[0], tb[1], tt[0], tt[1], 4.2, c.fur, c.furD));
+          parts.push(K(0.5, tb[0] + Math.cos(ta) * 8, tb[1] + Math.sin(ta) * 8, tt[0], tt[1], 3.6, c.belly, c.bellyD));
+        }
+        const shF = [-6.5, -13], shN = [6.5, -13];
+        const hF = arm(shF, p.armL || 0, 5.2, -1), hN = arm(shN, p.armR || 0, 5.2, 1);
+        parts.push(K(1, shF[0], shF[1], hF[0], hF[1], 2.2, c.fur, c.furD));
+        parts.push(E(2, -4.4 + (p.footLx || 0), -2.0 - (p.legL || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
+        parts.push(E(2.1, 4.4 + (p.footRx || 0), -2.0 - (p.legR || 0), 3.3, 2.2, c.paw || c.fur, c.furD));
+        parts.push(E(3, 0, -10, 9.6, 8.8, c.fur, c.furD));
+        parts.push(E(4, 1.5 * t, -8.6, 5.8, 5.6, c.belly, c.bellyD, { ol: false, sd: 1.2 }));
+        if (spec.ears === "pointy") {
+          for (const sd of [-1, 1]) {
+            parts.push(P(5, [f(sd * 10.8, -27), f(sd * 8.6, -36.5), f(sd * 3.2, -31.5)], c.fur, c.furD));
+            parts.push(P(5.05, [f(sd * 9.2, -28.6), f(sd * 8.2, -34), f(sd * 5.0, -31.2)], c.ear || c.belly, c.ear || c.belly));
+          }
+        } else {
+          for (const sd of [-1, 1]) parts.push(eH(f, 5, sd * 8.6, -31, 3.4, 3.4, c.dark, c.darkD));
+        }
+        parts.push(eH(f, 6, 0, -23, 12.4, 10.4, c.fur, c.furD, { hl: c.furL }));
+        if (spec.stripes) for (const [x0, y0, x1, y1] of [[-3, -33, -2, -29], [0, -33.5, 0, -29], [3, -33, 2, -29]]) parts.push(K(6.2, ...f(x0, y0), ...f(x1, y1), 0.75, c.dark, c.dark, { ol: false }));
+        parts.push(eH(f, 8, fx * 1.2, -18.4, 4.6, 3.2, c.belly, c.bellyD, { ol: false, sd: 1.1 }));
+        parts.push(eH(f, 9, fx * 1.35, -20.3, 1.3, 0.9, c.nose || OUT, c.nose || OUT, { ol: false }));
+        parts.push(K(10, shN[0], shN[1], hN[0], hN[1], 2.2, c.fur, c.furD));
+        if (spec.bowtie) {
+          const [bx, by] = f(fx * 0.8, -13.6);
+          parts.push(P(9.5, [[bx, by], [bx - 4, by - 2.2], [bx - 4, by + 2.2]], spec.bowtie, "#a8323e"));
+          parts.push(P(9.5, [[bx, by], [bx + 4, by - 2.2], [bx + 4, by + 2.2]], spec.bowtie, "#a8323e"));
+          parts.push(E(9.6, bx, by, 1.2, 1.2, spec.bowtie, "#a8323e"));
+        }
+        const ex = 4.1, ey = -23.4;
+        const feats = [
+          { t: "blush", x: -7.6 + fx * 0.6, y: -18.4, rx: 2.0, ry: 1.1, f },
+          { t: "blush", x: 7.6 + fx * 0.9, y: -18.4, rx: 2.0, ry: 1.1, f },
+          { t: "eye", x: -ex + fx, y: ey, side: -1, f },
+          { t: "eye", x: ex + fx, y: ey, side: 1, f },
+          { t: "mouth", x: fx * 1.35, y: -16.8, f },
+        ];
+        if (spec.whiskers) for (const sd of [-1, 1]) {
+          feats.push({ t: "lines", f, pts: [[fx + sd * 5.6, -18.8], [fx + sd * 9.8, -19.8]] });
+          feats.push({ t: "lines", f, pts: [[fx + sd * 5.6, -17.6], [fx + sd * 9.8, -17.2]] });
+        }
+        const anchors = { hand: hN, mouth: f(fx * 1.35, -16.6), top: f(0, -38), eyeL: f(-ex + fx, ey), eyeR: f(ex + fx, ey) };
+        return { parts, feats, anchors, geo: { f, t, fx, shN, hN, shF, hF, eyes: [[-ex + fx, ey], [ex + fx, ey]] } };
+      },
+    };
+  }
+  function makeBird(spec) {
+    const c = spec.colors;
+    return {
+      name: spec.name, height: 46, stride: 16, bounds: [-24, -52, 24, 3], eye: [0.9, 1.2], guest: true,
+      build(p) {
+        const parts = [];
+        const f = headXf(p, [6, -30]);
+        const legs = [[-2.6, p.legL || 0, p.footLx || 0, 1], [2.4, p.legR || 0, p.footRx || 0, 2.1]];
+        for (const [hx, lift, fxo, z] of legs) {
+          parts.push(K(z, hx, -17, hx + fxo * 0.8, -9 - lift * 0.6, 0.75, c.leg, c.leg));
+          parts.push(K(z, hx + fxo * 0.8, -9 - lift * 0.6, hx + fxo, -0.8 - lift, 0.75, c.leg, c.leg));
+          parts.push(K(z, hx + fxo - 1.8, -0.6 - lift, hx + fxo + 2.2, -0.6 - lift, 0.6, c.leg, c.leg));
+        }
+        parts.push(P(1.5, [[-8, -25], [-17, -19.5], [-16, -16.5], [-12.5, -17.5], [-7, -19]], c.tail, c.tail));
+        const wing = (a, z, near) => {
+          const open = Math.min(1, Math.max(0, a / 2.2));
+          const rot = (near ? -0.25 : -0.35) - open * 1.25;
+          const cx = -1 + (near ? 1 : -1) - open * 2, cy = -24 - open * 7;
+          parts.push(E(z, cx, cy, 8.4 + open * 3.4, 3.6 + open * 0.6, c.body, c.bodyD, { rot }));
+          parts.push(E(z + 0.05, cx - Math.cos(rot) * (6.6 + open * 3), cy - Math.sin(rot) * (6.6 + open * 3), 3.0, 2.4, c.tip, c.tip, { rot, ol: false }));
+        };
+        wing(p.armL || 0, 2.5, false);
+        parts.push(E(3, 0, -23, 9.2, 6.4, c.body, c.bodyD, { rot: -0.12, hl: "#ffffff" }));
+        // neck (white at the base, black above) and head with the red crown
+        const [n0x, n0y] = [5.5, -26], [n1x, n1y] = f(8.6, -37);
+        parts.push(K(4, n0x, n0y, (n0x + n1x) / 2, (n0y + n1y) / 2, 1.8, c.body, c.bodyD));
+        parts.push(K(4.1, (n0x + n1x) / 2, (n0y + n1y) / 2, n1x, n1y, 1.6, c.neck, c.neck));
+        parts.push(eH(f, 5, 9.6, -39.2, 3.3, 2.7, c.body, c.bodyD));
+        parts.push(eH(f, 5.2, 9.4, -41.4, 1.7, 1.0, c.crown, c.crown, { ol: false }));
+        parts.push(eH(f, 5.1, 11.2, -38.2, 1.6, 1.3, c.neck, c.neck, { ol: false }));
+        const open = ["open", "a", "e", "o", "grin", "chomp"].includes(p.mouth) ? 1 : 0;
+        parts.push(P(5.5, [f(12.2, -39.6), f(18.6, -38.6 + open * 0.6), f(12.2, -38.2)], c.beak, c.beakD));
+        if (open) parts.push(P(5.4, [f(12.2, -38.2), f(17.4, -36.6), f(12.2, -37.4)], c.beakD, c.beakD));
+        wing(p.armR || 0, 6, true);
+        const feats = [{ t: "eye", x: 9.6, y: -39.6, side: 1, f }];
+        const anchors = { hand: [10, -20], mouth: f(14, -38.4), top: f(9, -45), eyeL: f(9.6, -39.6), eyeR: f(9.6, -39.6) };
+        return { parts, feats, anchors, geo: { f, t: p.turn, fx: 0, eyes: [[9.6, -39.6]] } };
+      },
+    };
+  }
+  MM.makeBiped = makeBiped;
+  MM.makeBird = makeBird;
+  DEFS.neko = makeBiped({
+    name: "ネコ座長", ears: "pointy", tail: "curl", whiskers: true, stripes: true, bowtie: "#e2483d",
+    colors: { fur: "#c8ccd8", furD: "#9ea4b8", furL: "#e4e7ef", belly: "#fbfbf8", bellyD: "#e2e2dc", dark: "#6f7690", darkD: "#575d74", ear: "#f4b2c0", nose: "#e88a9a" },
+  });
+  DEFS.tsuru = makeBird({
+    name: "つる",
+    colors: { body: "#fbfcff", bodyD: "#d6deea", tail: "#2b2b36", tip: "#2b2b36", neck: "#2b2b36", crown: "#e2483d", beak: "#c9b47a", beakD: "#9e8a52", leg: "#3a3a44" },
+  });
   MM.DEFS = DEFS;
 
   // ------------------------------------------------------------------------------------ face stamps
@@ -288,7 +466,13 @@
    */
   MM.drawMascot = function drawMascot(ctx, m) {
     const pose = stablePose(m, m.pose);
-    const { parts, feats, anchors } = m.def.build(pose);
+    const built = m.def.build(pose);
+    const { parts, feats, anchors } = built;
+    if (m.costume && COSTUMES[m.costume] && built.geo) {
+      const extra = COSTUMES[m.costume](m.key, built.geo, pose, m.costumeOpts || {});
+      parts.push(...extra.parts);
+      feats.push(...extra.feats);
+    }
     parts.sort((a, b) => a.z - b.z);
     const s = m.s, fc = m.facing || 1;
     const sq = pose.sq || 0;
@@ -404,6 +588,15 @@
     const eyeMode = pose.eyes || "dot";
     const lookX = (pose.lookX || 0), lookY = (pose.lookY || 0);
     for (const ft of feats) {
+      if (ft.t === "ring") { // glasses
+        const [cx, cy] = fwd(...ft.f(ft.x, ft.y));
+        const r = ft.r * s, pts = [];
+        for (let a = 0; a <= 16; a++) pts.push([cx + Math.cos((a / 16) * Math.PI * 2) * r, cy + Math.sin((a / 16) * Math.PI * 2) * r * 0.9]);
+        line(pts, OUT, s >= 2.4 ? 2 : 1);
+        continue;
+      }
+      if (ft.t === "lines") { line(ft.pts.map(([a, b]) => fwd(...(ft.f ? ft.f(a, b) : [a, b]))), OUT, 1); continue; }
+      if (ft.t === "dots") { for (const pt of ft.pts) { const [X, Y] = fwd(pt[0], pt[1]); if (s >= 2) fillEll(X, Y, 0.45 * s, 0.45 * s, ft.color); else putF(X, Y, ft.color); } continue; }
       if (ft.t === "seeds") {
         if (!big) { const [X, Y] = fwd(...ft.pts[0]); putF(X, Y, "#ffe9a8"); const [X2, Y2] = fwd(...ft.pts[1]); putF(X2, Y2, "#ffe9a8"); continue; }
         for (const pt of ft.pts) { const [X, Y] = fwd(pt[0], pt[1]); fillEll(X, Y, 0.35 * s, 0.5 * s, "#ffe9a8"); }
@@ -628,6 +821,22 @@
   };
   ACT.lookup = (t, m) => ({ lookY: -1, lookX: 0.4, eyes: blink(t, m.seed) ? "blink" : "dot", mouth: "o", headTilt: -0.15, turn: 0.6 });
   ACT.talk = (t, m) => ({ ...ACT.idle(t, m), armR: 0.4 + Math.sin(t * 3) * 0.25, turn: 0.5 });
+  ACT.fly = (t, m) => {
+    const w = Math.sin(t * 11);
+    return { armL: 1.2 + w * 1.1, armR: 1.2 + w * 1.1, legL: 1.5, legR: 1.5, footLx: -2, footRx: -2, lean: 0.25, headTilt: -0.1, eyes: "dot", mouth: "smile", sq: -0.03 * w };
+  };
+  ACT.trapped = (t, m) => {
+    const k = Math.sin(t * 7);
+    return { lean: -0.12 + k * 0.1, armL: 0.8 + Math.max(0, k) * 1.6, armR: 0.8 + Math.max(0, -k) * 1.6, eyes: "squeeze", mouth: "open", legR: 0, legL: 1 + Math.max(0, k) * 1.5, headTilt: -0.2 + k * 0.08 };
+  };
+  ACT.weave = (t, m) => {
+    const k = Math.sin(t * 8);
+    return { armR: 1.3 + k * 0.5, armL: 1.3 - k * 0.5, headTilt: 0.22 + Math.abs(k) * 0.05, lean: 0.1, eyes: "dot", lookY: 0.6, mouth: "flat" };
+  };
+  ACT.knock = (t, m) => ({ armR: 1.5 + Math.max(0, Math.sin(t * 14)) * 0.35, armL: 0.1, lean: 0.05, eyes: "dot", mouth: "smile", turn: 1 });
+  ACT.shiver = (t, m) => ({ headX: Math.round(Math.sin(t * 45)) * 0.35, armL: 0.9, armR: 0.9, sq: 0.06, eyes: "squeeze", mouth: "wavy", blush: 0.6 });
+  ACT.peek = (t, m) => ({ lean: 0.22, headTilt: 0.12, eyes: "wide", mouth: "o", armR: 1.1, armL: 0.2, turn: 1 });
+  ACT.sit = (t, m) => ({ ...ACT.idle(t, m), sq: 0.1 + 0.03 * Math.sin((Math.PI * 2 * t) / 2.6), legL: -1, legR: -1, footLx: 2, footRx: 2 });
   MM.ACT = ACT;
 
   // ------------------------------------------------------------------------------------ lip sync
@@ -669,6 +878,12 @@
    */
   MM.mouthAt = function mouthAt(tl, t) {
     if (!tl) return null;
+    if (tl.vv) { // VOICEVOX mora timeline: exact shapes from audio_query
+      if (t < 0 || t > tl.audioDur) return null;
+      let v = "n";
+      for (const [mt, shape] of tl.vv) { if (mt <= t) v = shape; else break; }
+      return { a: "a", i: "i", u: "u", e: "e", o: "o", n: "smile" }[v];
+    }
     const end = tl.audioDur ?? tl.duration;
     if (t < 0 || t >= end) return null;
     const tm = t / (tl.scale || 1);

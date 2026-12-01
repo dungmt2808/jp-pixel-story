@@ -3,6 +3,7 @@
  * Record the demo on a fixed 30 fps clock (deterministic, like exporter/export_video.mjs).
  *   node record.cjs out.mp4                 full video
  *   node record.cjs --sample out_dir 2      one PNG every 2 s (quick visual check)
+ *   PAGE=theater.html node record.cjs ...   another page (タヌ劇場)
  */
 const { chromium } = require("playwright");
 const http = require("http");
@@ -32,7 +33,7 @@ function serve() {
   const silent = out.replace(/\.mp4$/, "") + ".silent.mp4";
   const every = sample ? Number(args[2] || 2) : 0;
   const srv = await serve();
-  const url = `http://127.0.0.1:${srv.address().port}/index.html?record=1`;
+  const url = `http://127.0.0.1:${srv.address().port}/${process.env.PAGE || "index.html"}?record=1`;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
   const errors = [];
@@ -77,7 +78,7 @@ function serve() {
     const dur = ((i + 1) / 30).toFixed(3);
     const mix = spawnSync("uv", ["run", "python", path.join(ROOT, "mix_audio.py"), evPath, dur, wav], { cwd: path.join(ROOT, "../../mcp-server"), stdio: "inherit" });
     if (mix.status !== 0) { console.error("mix failed"); process.exit(1); }
-    const mux = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", silent, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+    const mux = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", silent, "-i", wav, "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
     if (mux.status !== 0) { console.error("mux failed"); process.exit(1); }
     fs.unlinkSync(silent);
     console.log("wrote", out);

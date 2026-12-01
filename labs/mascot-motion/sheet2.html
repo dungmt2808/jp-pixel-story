@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<canvas id="c" width="320" height="200" style="width:960px;height:600px;image-rendering:pixelated"></canvas>
+<script src="mascots.js"></script>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+window.sheet = function(t, which) {
+  x.fillStyle = '#cfe0ee'; x.fillRect(0,0,320,200); x.fillStyle = '#f4f7fb'; x.fillRect(0,100,320,100);
+  const rows = which === 'big'
+    ? [[['tanu','ojiisan',{kasa:true},'idle',55,190],['daifuku','obaasan',{},'idle',160,190],['piyo','musume',{},'idle',262,190]]]
+    : [[['tanu',null,{},'idle',20,90],['tanu','ojiisan',{kasa:true},'walk',60,90],['tanu','ojiisan',{},'wave',100,90],['daifuku','obaasan',{},'idle',145,90],['piyo','musume',{},'idle',190,90],['piyo','musume',{},'bow',230,90],['neko',null,{},'wave',275,90]],
+       [['tsuru',null,{},'idle',30,185],['tsuru',null,{},'trapped',85,185],['tsuru',null,{},'fly',145,185],['tsuru',null,{},'weave',205,185],['neko',null,{},'happy',255,185],['neko',null,{},'talk',295,185]]];
+  for (const row of rows) for (const [k,cos,opts,a,px,py] of row) {
+    const m = MM.makeMascot(k, px, py, {seed:.3, s: which==='big'?3:1});
+    m.costume = cos; m.costumeOpts = opts; m.action = a; m.dist = t*30; MM.updatePose(m, t); MM.drawMascot(x, m);
+  }
+};
+</script>
