@@ -79,11 +79,15 @@ jobs:
           npm run test:e2e -- --url http://127.0.0.1:4173 --story konbini-onigiri --fps 5
           npm run test:input -- --url http://127.0.0.1:4173
 
-      - name: Add the mascot labs (episodes, Studio, reference videos) to the site
+      # the interactive episodes (+ Studio) go on the site; reference MP4s, frame sheets, the Veo comparison
+      # and the short hug test stay in the repo only (labs/mascot-motion/videos, VIDEOS.md)
+      - name: Add the interactive mascot episodes to the site
         if: github.event_name != 'pull_request'
         run: |
           mkdir -p web/dist/labs
           rsync -a --exclude '__pycache__' --exclude 'export/' --exclude 'tests/' --exclude '*.py' --exclude '*.cjs' \
+            --exclude 'videos/*.mp4' --exclude 'videos/*_sheet.jpg' --exclude 'videos/gyu_hug*' --exclude 'gallery.html' --exclude 'hug.*' \
+            --exclude 'hug_src.js' --exclude 'audio/hug.json' --exclude '*.md' \
             labs/mascot-motion/ web/dist/labs/mascot-motion/
 
       - name: Upload Pages artifact

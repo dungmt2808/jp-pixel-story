@@ -2,7 +2,12 @@
 
 Đây là **chuẩn để so** khi làm video mascot mới (người hay AI agent như Antigravity / Claude Code). Mỗi video được
 ghi từ đúng trang HTML trong thư mục này bằng `record.cjs` (đồng hồ ảo 30 fps, tất định), nên chạy lại là ra cùng
-hình. Xem trên web: `labs/mascot-motion/gallery.html` (GitHub Pages: `https://dungmt2808.github.io/jp-pixel-story/labs/mascot-motion/gallery.html`).
+hình. Các video **chỉ để tham khảo, không đưa lên web**; xem cả bộ bằng `gallery.html` qua một server tĩnh
+(`python3 -m http.server -d labs/mascot-motion 8000` → `http://127.0.0.1:8000/gallery.html`).
+
+Trên web (GitHub Pages) chỉ có **5 tập tương tác** (お月見, またね, タヌ劇場, ころころ村, 編む・釣る), ở mục
+*Tập mascot tương tác* của trang chính → `labs/mascot-motion/<tập>.html?interactive=1`. Clip Veo, bản so sánh và
+tập ngắn ぎゅっ không deploy (xem `.github/workflows/deploy-pages.yml`).
 
 AI agent không xem được MP4 thì mở ảnh `videos/<tên>_sheet.jpg`: 12 khung cắt đều theo thời gian của cả video.
 
@@ -49,6 +54,7 @@ cho bước trộn tiếng). Duyệt nhanh trước khi ghi: `PAGE=tsukimi.html 
 3. Kịch bản `<tập>_src.js` → `python3 build_theater.py <tập>`; mỗi câu là một `say(...)` viết thẳng.
 4. Giọng: `cd mcp-server && uv run python ../labs/mascot-motion/gen_voices_vv.py <tập>` (VOICEVOX ở cổng 50021).
 5. `--sample` để duyệt, rồi ghi MP4; thêm video + ảnh sheet vào `videos/` và một thẻ trong `gallery.html`.
+6. Tập có tương tác thì thêm vào `MASCOT_EPISODES` trong `web/src/components/StoryLibrary.tsx` để lên web.
 
 ## Lỗi đã gặp, đừng lặp lại
 

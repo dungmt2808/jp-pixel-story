@@ -27,6 +27,76 @@ import {
   PixelSparkleIcon,
 } from "./PixelIcons";
 
+/**
+ * Interactive mascot episodes made in labs/mascot-motion (procedural cast, VOICEVOX, drag / tap / hold).
+ * The Pages workflow copies that folder to <site>/labs/mascot-motion/, so the links work on the
+ * deployed site (not under `npm run dev`). Reference MP4s stay in the repo (labs/mascot-motion/videos).
+ */
+const MASCOT_EPISODES = [
+  { page: "tsukimi", poster: "tsukimi", ja: "お月見", vi: "Ngắm trăng · đếm bằng 〜つ", level: "N5" },
+  { page: "matane", poster: "matane", ja: "またね", vi: "Hẹn gặp lại · viết thư chia tay", level: "N4" },
+  { page: "theater", poster: "tanu_gekijo_tsuru", ja: "タヌ劇場・鶴の恩返し", vi: "Sân khấu タヌ: Hạc đền ơn", level: "N5" },
+  { page: "index", poster: "korokoro_mura", ja: "ころころ村", vi: "Một ngày ở làng ころころ", level: "N5" },
+  { page: "crafts", poster: "amu_tsuru", ja: "編む・釣る", vi: "Đan nón · Câu cá", level: "N5" },
+];
+const MASCOT_BASE = "labs/mascot-motion/";
+
+function renderMascotCard(ep: (typeof MASCOT_EPISODES)[number]) {
+  const play = resolveAssetUrl(`${MASCOT_BASE}${ep.page}.html?interactive=1`);
+  const watch = resolveAssetUrl(`${MASCOT_BASE}${ep.page}.html`);
+  return (
+    <article key={ep.page} className="washi-card">
+      <a className="washi-card-thumb" href={play}>
+        <img
+          src={resolveAssetUrl(`${MASCOT_BASE}videos/${ep.poster}.jpg`)}
+          alt={ep.ja}
+          className="library-thumb-canvas"
+          loading="lazy"
+        />
+        <span className="washi-level-tag">{ep.level}</span>
+      </a>
+      <div className="washi-card-body">
+        <a className="washi-card-text washi-plain-link" href={play}>
+          <h3 className="washi-card-ja">{ep.ja}</h3>
+          <p className="washi-card-vi">{ep.vi}</p>
+        </a>
+        <div className="washi-card-footer">
+          <a className="washi-btn-play" href={play}>
+            <PixelPlayIcon size={14} />
+            <span>Chơi</span>
+          </a>
+          <a className="washi-btn-dict" href={watch} title="Tự chạy, con trỏ ảo làm các tương tác">
+            <PixelFilmIcon size={14} />
+            <span>Xem tự chạy</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MascotShelf() {
+  return (
+    <section className="washi-section">
+      <div className="washi-sec-head">
+        <div className="washi-sec-title-row">
+          <span className="washi-sec-icon">
+            <PixelSparkleIcon size={18} />
+          </span>
+          <div>
+            <h2 className="washi-sec-title">Tập mascot tương tác · タヌ・ピヨ・ダイフク</h2>
+            <p className="washi-sec-sub">
+              Chạm, kéo, nhấn giữ để chơi cùng dàn mascot · giọng VOICEVOX · phụ đề ふりがな + tiếng Việt
+            </p>
+          </div>
+        </div>
+        <span className="washi-sec-meta">{MASCOT_EPISODES.length} tập</span>
+      </div>
+      <div className="washi-story-grid">{MASCOT_EPISODES.map(renderMascotCard)}</div>
+    </section>
+  );
+}
+
 interface StoryLibraryProps {
   stories: StoryCatalogEntry[];
   onSelectStory: (storyId: string, autoplay: boolean) => void;
@@ -533,6 +603,8 @@ export function StoryLibrary({
               </div>
             </section>
 
+            <MascotShelf />
+
             {/* Shelf 2: Grouped JLPT Exam Rooms */}
             {examGroups.length > 0 && (
               <section className="washi-section">
@@ -610,6 +682,8 @@ export function StoryLibrary({
                 {standaloneStories.map(renderStoryCard)}
               </div>
             </section>
+
+            <MascotShelf />
           </>
         )}
 

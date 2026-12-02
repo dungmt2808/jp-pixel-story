@@ -3,7 +3,7 @@
 **Nền tảng học Tiếng Nhật 2D Pixel Art tương tác & Luyện đề JLPT 4 kỹ năng — chi phí vận hành 0đ** (kết hợp **VOICEVOX** local + **Mini-PixelLab & JLPT QA MCP Server** + **HTML5 Canvas / React** + **GitHub Pages**).
 
 👉 **Dùng thử trực tuyến:** https://dungmt2808.github.io/jp-pixel-story/
-🎬 **Video mascot tham khảo + タヌ Studio:** https://dungmt2808.github.io/jp-pixel-story/labs/mascot-motion/gallery.html
+🎮 **Tập mascot tương tác** (お月見, またね, タヌ劇場, ころころ村, 編む・釣る): mục *Tập mascot tương tác* trên trang chính · video tham khảo nằm trong repo (`labs/mascot-motion/videos`, `VIDEOS.md`)
 
 ---
 
@@ -66,7 +66,7 @@ jp-pixel-story/
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...
 │   └── src/components/                # CinemaStage, ReadingView, Jlpt*View, DictationView
 ├── exporter/                          # Xuất MP4 tất định (đồng hồ ảo Playwright + FFmpeg) + E2E check
-└── labs/mascot-motion/                # Dàn mascot vẽ bằng code: タヌ Studio, 6 tập + video tham khảo (videos/, VIDEOS.md) → /labs/mascot-motion/gallery.html
+└── labs/mascot-motion/                # Dàn mascot vẽ bằng code: タヌ Studio, 6 tập (5 tập tương tác lên Pages) + video tham khảo (videos/, VIDEOS.md)
 ```
 
 ---

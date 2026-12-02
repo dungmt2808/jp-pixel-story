@@ -870,6 +870,21 @@ rt {
   transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
+a.washi-btn-play,
+a.washi-btn-dict {
+  text-decoration: none;
+}
+
+a.washi-card-thumb,
+a.washi-plain-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.washi-card-thumb {
+  display: block;
+}
+
 .washi-btn-play {
   background: #241712;
   color: #fdf9f1;
