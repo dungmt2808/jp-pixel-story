@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot Video Gallery</title>
+<meta name="description" content="Video tham khảo của dàn mascot vẽ bằng code: ころころ村, タヌ劇場, 編む・釣る, ぎゅっ, お月見, またね.">
+<style>
+  @font-face { font-family: "BeVN"; src: url("fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); }
+  @font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-Regular.ttf") format("truetype"); }
+  :root {
+    --bg: #f6f3ec; --card: #ffffff; --text: #2b2520; --mute: #6f665d; --line: #e4ddd1; --accent: #c8642a; --chip: #f1e9dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #12141c; --card: #1c1f2b; --text: #e9e7e2; --mute: #a19d96; --line: #2c3040; --accent: #f2a24a; --chip: #262a38; }
+  }
+  :root[data-theme="dark"] { --bg: #12141c; --card: #1c1f2b; --text: #e9e7e2; --mute: #a19d96; --line: #2c3040; --accent: #f2a24a; --chip: #262a38; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "BeVN", system-ui, sans-serif; }
+  header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; padding-bottom: 8px; }
+  h1 { font-family: "DotGothic16", "BeVN", sans-serif; font-weight: normal; font-size: 30px; margin: 0 0 6px; }
+  header p { color: var(--mute); margin: 0 0 10px; max-width: 760px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .links a, .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--text); text-decoration: none; font-size: 13px; }
+  .links a:hover { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; padding: 18px 0 30px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  video { width: 100%; display: block; background: #000; aspect-ratio: 4 / 3; }
+  video.wide { aspect-ratio: 2 / 1; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .body h2 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .body h2 .jp { font-family: "DotGothic16", sans-serif; font-weight: normal; }
+  .dur { color: var(--mute); font-size: 13px; font-weight: normal; }
+  .body p { margin: 0; color: var(--mute); font-size: 14px; }
+  .body ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .tags .chip { font-size: 12px; padding: 2px 8px; color: var(--mute); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 6px; font-size: 14px; }
+  .actions a { color: var(--accent); text-decoration: none; }
+  .actions a:hover { text-decoration: underline; }
+  footer { color: var(--mute); font-size: 13px; padding-bottom: 30px; }
+  code { font-size: 13px; background: var(--chip); padding: 0 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ころころ村 · video tham khảo</h1>
+  <p>Dàn mascot cố định (タヌ, ピヨ, ダイフク + khách) vẽ lại bằng code mỗi khung: nhân vật luôn chuyển động, nền sống,
+    nhiều tương tác, giọng VOICEVOX có khẩu hình theo mora, phụ đề furigana + tiếng Việt. Mỗi video ghi bằng đồng hồ ảo
+    30 fps (<code>record.cjs</code>) từ đúng trang đang chạy bên dưới.</p>
+  <div class="links">
+    <a href="studio.html">タヌ Studio (chỉnh động tác, nhân vật, cảnh)</a>
+    <a href="faces.html">Bảng biểu cảm</a>
+    <a href="https://github.com/dungmt2808/jp-pixel-story/blob/main/labs/mascot-motion/VIDEOS.md">VIDEOS.md: cách làm cho đúng</a>
+    <a href="../../">Về trang học chính</a>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Mở trang “Chơi trực tiếp” để tự tương tác (thêm <code>?interactive=1</code>); bản tự chạy có con trỏ ảo. Ảnh <em>sheet</em> là các khung cắt đều theo thời gian, dùng để duyệt nhanh hoặc đưa cho AI xem.</footer>
+<script>
+  const V = [
+    { file: "korokoro_mura", jp: "ころころ村", vi: "Làng ころころ", page: "index.html",
+      desc: "Bản thử đầu tiên: một ngày ở làng, nền parallax 8 lớp đổi từ sáng tới đêm.",
+      points: ["Chạm liên tục để rung cây hồng, kéo-thả quả cho bạn ăn, chạm từng bạn", "Người nghe quay về phía người nói, gật đầu", "Nhãn từ vựng có đường dẫn, phụ đề furigana + tiếng Việt"],
+      tags: ["parallax", "giờ trong ngày", "kéo-thả", "chạm"] },
+    { file: "tanu_gekijo_tsuru", jp: "タヌ劇場 · 鶴の恩返し", vi: "Sân khấu タヌ: Hạc đền ơn", page: "theater.html",
+      desc: "Dàn cố định đóng vai: タヌ thành ông lão, ダイフク thành bà lão, ピヨ hoá chim hạc.",
+      points: ["Tủ đồ (áo, khăn, kimono, nón rơm) chồng lên nhân vật", "ぽん! khói che lúc đổi đồ / đổi thân", "Đồng tuyết, nhà tranh có bếp irori, fusuma mở ra phòng dệt, rèm sân khấu"],
+      tags: ["trang phục", "khách mời", "VOICEVOX 8 giọng"] },
+    { file: "amu_tsuru", jp: "編む・釣る", vi: "Đan nón · Câu cá", page: "crafts.html",
+      desc: "Hành động khó = 4 lớp: thân bằng keyframe, đạo cụ gắn tay, trạng thái đạo cụ, vật lý nhỏ.",
+      points: ["Nhấn giữ để đan: nón lớn dần theo tiến độ rồi bay lên đầu", "Quăng cần, dây câu là dây verlet, phao nổi / bị cắn", "Chạm đúng lúc phao chìm, cá bật lên khỏi nước"],
+      tags: ["keyframe", "đạo cụ", "vật lý dây"] },
+    { file: "gyu_hug", jp: "ぎゅっ", vi: "Cái ôm", page: "hug.html",
+      desc: "Chuyển động lấy từ một clip Veo: khoảng cách đo bằng theo dõi màu, tư thế đọc mỗi 0,25 s → hug_duet trong motions.json.",
+      points: ["Tay chính (phải) ôm phía trước ピヨ, tay phụ (trái) vòng sau lưng", "Điểm chạm là dữ liệu (contact), vẽ tách lớp tay", "Cùng một khung xương vai cho mọi động tác"],
+      tags: ["từ clip AI", "động tác đôi", "tay chính / phụ"] },
+    { file: "gyu_hug_vs_veo", wide: true, jp: "ぎゅっ × Veo", vi: "So với clip gốc", page: "hug.html",
+      desc: "Bên trái: mascot vẽ bằng code. Bên phải: hai clip Veo dùng làm mẫu (mascot và người thật).",
+      points: ["Thời điểm tiến lại, ôm, đung đưa, buông ra khớp với clip", "Clip chỉ là mẫu chuyển động: nhân vật vẫn là pixel art của bộ"],
+      tags: ["tham chiếu chuyển động"] },
+    { file: "tsukimi", jp: "お月見", vi: "Ngắm trăng", page: "tsukimi.html",
+      desc: "Một tập mới làm trọn bằng quy trình: bối cảnh + đạo cụ mới, động tác dữ liệu, kịch bản, giọng, dàn cảnh trong Studio.",
+      points: ["Kéo dango lên khay sanbō, ピヨ đếm ひとつ…むっつ (ダイフク ăn vụng)", "Chạm mây để ピヨ thổi bay, cận cảnh thỏ giã bánh trên trăng", "Bài N5: đếm bằng 〜つ, あと, まるい, きれい"],
+      tags: ["N5", "kéo-thả", "đếm"] },
+    { file: "matane", jp: "またね", vi: "Hẹn gặp lại", page: "matane.html",
+      desc: "Truyện buồn để duyệt khuôn mặt: ピヨ chuyển đi xa.",
+      points: ["Sững sờ, nén khóc, nức nở, cười trong nước mắt (lông mày buồn, nước mắt rơi)", "Đêm mưa: nhấn giữ để タヌ viết thư dọc, giọt lệ làm nhoè mực", "Ôm chia tay (hug_duet), đêm trăng hai nơi"],
+      tags: ["N4", "cảm xúc", "giữ để viết"] },
+  ];
+  const grid = document.getElementById("grid");
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  for (const v of V) {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <video class="${v.wide ? "wide" : ""}" controls preload="metadata" playsinline poster="videos/${v.file}.jpg" src="videos/${v.file}.mp4"></video>
+      <div class="body">
+        <h2><span class="jp">${v.jp}</span> <span>${v.vi}</span> <span class="dur"></span></h2>
+        <p>${v.desc}</p>
+        <ul>${v.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+        <div class="tags">${v.tags.map((t) => `<span class="chip">${t}</span>`).join("")}</div>
+        <div class="actions">
+          <a href="${v.page}">Chơi trực tiếp</a>
+          <a href="videos/${v.file}_sheet.jpg">Ảnh các khung</a>
+          <a href="videos/${v.file}.mp4" download>Tải MP4</a>
+        </div>
+      </div>`;
+    const vid = card.querySelector("video");
+    vid.addEventListener("loadedmetadata", () => { card.querySelector(".dur").textContent = fmt(vid.duration); });
+    grid.append(card);
+  }
+</script>
+</body>
+</html>
