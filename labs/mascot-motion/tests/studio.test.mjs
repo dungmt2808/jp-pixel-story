@@ -223,4 +223,102 @@ test("real labs/mascot-motion/motions.json loads cleanly with zero errors", () =
   assert.ok(MM.MOTIONS.weave_hat, "weave_hat should be loaded");
 });
 
+test("per-channel vs hold keyframing, cubic bezier, and per-field eases", () => {
+  MM.defineMotion("p1_channel", {
+    dur: 2,
+    interp: "channel",
+    keys: [
+      { t: 0, armR: 0, lean: 0 },
+      { t: 1, armR: 2, eases: { armR: [0, 0, 1, 1] } },
+      { t: 2, armR: 2, lean: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+    ],
+  });
+  const at1 = MM.playKeys(MM.MOTIONS.p1_channel, 1);
+  // In per-channel mode, `lean` skipped t=1 and smoothly interpolated from t=0 to t=2 (linear/ease ~ 0.5 of 0.4)
+  assert.ok(Math.abs(at1.armR - 2) < 1e-6, "armR reaches 2 at t=1");
+  assert.ok(at1.lean > 0.05 && at1.lean < 0.35, `lean in channel mode interpolates across t=0..2 (got ${at1.lean})`);
+
+  MM.defineMotion("p1_hold", {
+    dur: 2,
+    interp: "hold",
+    keys: [
+      { t: 0, armR: 0, lean: 0 },
+      { t: 1, armR: 2, ease: "linear" },
+      { t: 2, armR: 2, lean: 0.4, ease: "linear" },
+    ],
+  });
+  const holdAt1 = MM.playKeys(MM.MOTIONS.p1_hold, 1);
+  assert.equal(holdAt1.lean, 0, "in hold mode lean holds 0 through t=1");
+
+  const badBezier = MM.checkMotion("bad", { dur: 1, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 1, ease: [1.2, 0, 0.5, 1] }] });
+  assert.ok(badBezier.length > 0, "x1 > 1 in cubic-bezier must be rejected");
+  const badFieldEase = MM.checkMotion("bad2", { dur: 1, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 1, eases: { unknownField: "linear" } }] });
+  assert.ok(badFieldEase.length > 0, "unknown field inside eases must be rejected");
+});
+
+test("solveTwoBoneIK, stepSprings, data-driven drawDuet, and raster cache", () => {
+  // Reachable target exactness + bendSign flip
+  const sh = [0, 0];
+  const target = [6, 2];
+  const down = MM.solveTwoBoneIK(sh, target, 5, 5, 1);
+  const up = MM.solveTwoBoneIK(sh, target, 5, 5, -1);
+  assert.ok(Math.abs(Math.hypot(down.elbow[0] - sh[0], down.elbow[1] - sh[1]) - 5) < 1e-4);
+  assert.ok(Math.abs(Math.hypot(down.hand[0] - down.elbow[0], down.hand[1] - down.elbow[1]) - 5) < 1e-4);
+  assert.ok(Math.hypot(down.hand[0] - target[0], down.hand[1] - target[1]) < 1e-4);
+  assert.ok(down.elbow[1] > up.elbow[1], "bendSign should flip elbow orientation");
+
+  // Unreachable target clamping
+  const far = MM.solveTwoBoneIK(sh, [30, 0], 4, 4, 1);
+  assert.ok(Math.abs(far.hand[0] - 8) < 1e-4 && Math.abs(far.hand[1]) < 1e-4);
+
+  // Secondary spring determinism & convergence
+  const m1 = MM.makeMascot("tanu", 100, 180, { s: 3, facing: 1 });
+  const m2 = MM.makeMascot("tanu", 100, 180, { s: 3, facing: 1 });
+  MM.stepSprings(m1, 0.016);
+  MM.stepSprings(m2, 0.016);
+  m1.x = 120; m2.x = 120;
+  m1.pose.hop = 6; m2.pose.hop = 6;
+  MM.stepSprings(m1, 0.016);
+  MM.stepSprings(m2, 0.016);
+  assert.equal(m1.pose.leaf, m2.pose.leaf, "stepSprings must be deterministic");
+  assert.ok(Math.abs(m1.springs.leaf.v) > 0, "spring deflects after impulse");
+  const peak = Math.abs(m1.springs.leaf.v);
+  for (let i = 0; i < 60; i++) MM.stepSprings(m1, 0.016);
+  assert.ok(Math.abs(m1.springs.leaf.v) < peak, "damped spring settles back toward rest");
+
+  // Data-driven duet layerOrder
+  const A = MM.makeMascot("tanu", 120, 180, { s: 2, facing: 1 });
+  const B = MM.makeMascot("piyo", 200, 180, { s: 2, facing: -1 });
+  const calls = [];
+  MM.drawDuet(A, B, (who, ex = {}) => calls.push(`${who.key}:${ex.only || (ex.skip ? `!${ex.skip}` : "all")}`), "splitA");
+  assert.deepEqual(calls, ["piyo:armN", "tanu:!armN", "piyo:!armN", "tanu:armN"]);
+  const callsBA = [];
+  MM.drawDuet(A, B, (who) => callsBA.push(who.key), "BA");
+  assert.deepEqual(callsBA, ["piyo", "tanu"]);
+
+  // Raster cache hit/miss + tear animation phase + palette invalidation
+  MM.clearRasterCache();
+  const cActor = MM.makeMascot("tanu", 160, 180, { s: 3, facing: 1 });
+  MM.updatePose(cActor, 0.1);
+  MM.drawMascot(targetCtx, cActor);
+  const s1 = MM.rasterCacheStats();
+  assert.equal(s1.misses, 1);
+  assert.equal(s1.hits, 0);
+  cActor.x = 175;
+  MM.drawMascot(targetCtx, cActor);
+  assert.equal(MM.rasterCacheStats().hits, 1, "moving x/y reuses raster cache");
+
+  cActor.pose.tears = 1.1;
+  cActor.pose._t = 0.05;
+  MM.drawMascot(targetCtx, cActor);
+  const s2 = MM.rasterCacheStats().misses;
+  cActor.pose._t = 0.45;
+  MM.drawMascot(targetCtx, cActor);
+  assert.ok(MM.rasterCacheStats().misses > s2, "animated tears advance quantized phase cache key");
+
+  MM.loadCharacters({ palette: { tan: "#e09f60" }, guests: {} });
+  assert.equal(MM.rasterCacheStats().size, 0, "loadCharacters invalidates raster cache");
+  MM.loadCharacters({ palette: {}, guests: {} });
+});
+
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

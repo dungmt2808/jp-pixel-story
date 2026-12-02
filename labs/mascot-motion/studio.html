@@ -71,6 +71,8 @@
       <label class="chk" title="Bóng mờ của key trước / sau"><input id="onion" type="checkbox"> Bóng key</label>
       <label class="chk" title="Khung xương: vai, tay chính (cam) / phụ (xám)"><input id="skel" type="checkbox" checked> Xương</label>
       <label class="chk" title="Lưới toạ độ 320×200"><input id="grid" type="checkbox"> Lưới</label>
+      <label class="chk" title="Vật lý lò xo cho lá, đuôi, đầu"><input id="springs" type="checkbox"> Lò xo</label>
+      <label class="chk" title="Phát âm thanh khi qua sự kiện emit"><input id="sfxOn" type="checkbox" checked> SFX</label>
     </div>
     <div class="toolbar" data-pane="char" hidden>
       <span class="hint">Mọi động tác của thư viện chạy trên nhân vật đang chọn. Màu đổi là thấy ngay.</span>
@@ -111,6 +113,23 @@
       <section class="card" id="motionCard"></section>
       <section class="card" id="keyCard"></section>
       <section class="card" id="checkCard"></section>
+      <section class="card" id="lipCard">
+        <h3>Giọng &amp; Khẩu hình</h3>
+        <input id="lipText" type="text" placeholder="Ví dụ: おはようございます！" style="width:100%;margin-bottom:6px">
+        <div class="row">
+          <select id="lipSpeaker" title="Giọng VOICEVOX">
+            <option value="3">3 · ずんだもん</option>
+            <option value="8">8 · 春日部つむぎ</option>
+            <option value="20">20 · もち子さん</option>
+            <option value="13">13 · 青山龍星</option>
+            <option value="42">42 · ちび式じい</option>
+          </select>
+          <span class="grow"></span>
+          <button id="lipPlay" class="mini" title="Nghe lại câu thoại" disabled>▶ Nghe</button>
+          <button id="lipGen" class="mini primary">VOICEVOX</button>
+        </div>
+        <div id="lipStatus" class="hint">Gõ tiếng Nhật (kana) để nhép ngay hoặc bấm VOICEVOX.</div>
+      </section>
       <section class="card">
         <h3>AI tạo động tác</h3>
         <textarea id="aiText" rows="3" placeholder="Ví dụ: giật mình ngã ngửa rồi lồm cồm bò dậy, khoảng 2 giây"></textarea>
@@ -133,10 +152,14 @@
       </section>
       <section class="card">
         <h3>Xuất</h3>
-        <p class="hint">Sprite sheet + <code>meta.json</code> đúng định dạng engine chính (<code>SpriteAnimator</code>), kèm GIF xem thử. Nền trong suốt.</p>
+        <p class="hint">Sprite sheet + <code>meta.json</code> (hoặc <code>rig.json</code>) đúng định dạng engine chính, kèm GIF xem thử.</p>
         <div class="row">
+          <label>kiểu <select id="exMode"><option value="clips" selected>Clips</option><option value="bust">Bust + Rig</option></select></label>
           <label>fps <select id="exFps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
           <label>cỡ <select id="exScale"><option value="1" selected>×1</option><option value="2">×2</option><option value="3">×3</option></select></label>
+        </div>
+        <div class="row">
+          <label style="width:100%"><span>bảng màu</span> <select id="exPalette" style="flex:1"><option value="">Nguyên gốc (không khóa)</option></select></label>
         </div>
         <div id="exList" class="ex-list"></div>
         <button id="export" class="primary">Xuất sprite sheet</button>

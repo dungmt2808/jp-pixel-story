@@ -100,7 +100,24 @@
    * round to the front (shoulder moves in, it swings forward like the near arm, drawn over the body), so
    * both hands can hold something together: weaving, eating, carrying.
    */
-  /** near arm: a straight capsule, or with armRBend two segments that bow (around a body) + a round paw */
+  /** Analytic 2-bone IK solver: returns { elbow, hand } in local space; +bendSign bends downward. */
+  MM.solveTwoBoneIK = function solveTwoBoneIK(sh, target, l1, l2, bendSign = 1) {
+    const vx = target[0] - sh[0], vy = target[1] - sh[1];
+    const rawD = Math.hypot(vx, vy);
+    const minD = Math.abs(l1 - l2) + 1e-4, maxD = l1 + l2 - 1e-4;
+    if (rawD < 1e-6) return { elbow: [sh[0], sh[1] + l1 * (bendSign >= 0 ? 1 : -1)], hand: [sh[0] + Math.max(0, l1 - l2), sh[1]] };
+    const nx = vx / rawD, ny = vy / rawD;
+    const d = Math.max(minD, Math.min(maxD, rawD));
+    const hand = rawD > l1 + l2 ? [sh[0] + nx * (l1 + l2), sh[1] + ny * (l1 + l2)] : [target[0], target[1]];
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    let px = -ny, py = nx;
+    if (py < 0) { px = -px; py = -py; }
+    const sgn = bendSign >= 0 ? 1 : -1;
+    const elbow = [sh[0] + nx * a + px * h * sgn, sh[1] + ny * a + py * h * sgn];
+    return { elbow, hand };
+  };
+  /** near arm: a straight capsule, or with armRBend a 2-bone IK elbow that bows (around a body) + a round paw */
   function nearArmParts(sh, h, p, r, fill, shade, paw) {
     const bend = p.armRBend || 0, out = [];
     // the near arm is the MAIN arm (in front, tag armN) unless armMain hands that role to the far arm
@@ -108,10 +125,9 @@
     if (paw) out.push(E(z0 + 0.06, h[0], h[1], r * 1.08, r * 1.0, paw[0], paw[1], { tag: tg }));
     if (Math.abs(bend) < 0.05) out.push(K(z0, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: tg }));
     else {
-      const vx = h[0] - sh[0], vy = h[1] - sh[1], L = Math.hypot(vx, vy) || 1;
-      let px = -vy / L, py = vx / L;
-      if (py < 0) { px = -px; py = -py; } // a positive bend bows downward, round the partner's belly
-      const e = [sh[0] + vx * 0.5 + px * bend * L * 0.32, sh[1] + vy * 0.5 + py * bend * L * 0.32];
+      const L = Math.hypot(h[0] - sh[0], h[1] - sh[1]) || 1;
+      const seg = Math.max(L * 0.5, 2.8) * (1 + Math.min(0.45, Math.abs(bend) * 0.35));
+      const { elbow: e } = MM.solveTwoBoneIK(sh, h, seg, seg, bend >= 0 ? 1 : -1);
       out.push(K(z0, sh[0], sh[1], e[0], e[1], r, fill, shade, { tag: tg }));
       out.push(K(z0 + 0.02, e[0], e[1], h[0], h[1], r * 0.95, fill, shade, { tag: tg }));
       if (!paw) out.push(E(z0 + 0.04, h[0], h[1], r * 1.15, r * 1.05, fill, shade, { tag: tg }));
@@ -204,10 +220,11 @@
       parts.push(K(0.8, tb[0], tb[1], tb[0] - 2.1 + tw * 0.6, tb[1] - 4.4, 0.95, C.yel, C.yelD));
       parts.push(K(0.9, tb[0], tb[1], tb[0] + 0.7 + tw, tb[1] - 5.6, 0.95, C.yel, C.yelD));
       parts.push(K(1, tb[0], tb[1], tb[0] + 3.4 + tw * 0.8, tb[1] - 3.8, 0.95, C.yel, C.yelD));
-      // far wing behind
-      // far wing; wingLX / wingLY (set by a scene, e.g. a hug) move it round a partner's back
+      // far wing behind (or main when armMain > 0.5)
+      // wingLX / wingLY (set by a scene, e.g. a hug) move it round a partner's back
+      const farMain = (p.armMain || 0) > 0.5;
       const fw = p.wingLX != null ? [p.wingLX, p.wingLY] : [-9.4 - (p.armL || 0) * 0.8, -7.6 - (p.armL || 0) * 2.4];
-      parts.push(E(1.5, fw[0], fw[1], 2.8, 4.2, C.yel, C.yelD, { rot: 0.15 + (p.armL || 0) * 1.0, tag: p.wingLX != null ? "armN" : undefined }));
+      parts.push(E(farMain ? 9.9 : 1.5, fw[0], fw[1], 2.8, 4.2, C.yel, C.yelD, { rot: 0.15 + (p.armL || 0) * 1.0, tag: p.wingLX != null || farMain ? "armN" : undefined }));
       // feet
       parts.push(K(2, -3.6 + (p.footLx || 0), -1 - (p.legL || 0), -1.2 + (p.footLx || 0), -0.6 - (p.legL || 0), 1.15, C.org, C.orgD));
       parts.push(K(2.1, 2.2 + (p.footRx || 0), -1 - (p.legR || 0), 4.6 + (p.footRx || 0), -0.6 - (p.legR || 0), 1.15, C.org, C.orgD));
@@ -219,8 +236,8 @@
       const [bx, by] = f(1.9 * t, -11.4);
       parts.push(E(8, bx + 0.2 * t, by + 1.2 + open * 1.1, 2.0 + 0.3 * t, 1.1 + open * 0.5, C.orgD, C.orgD, { rot: f.rot }));
       parts.push(E(9, bx + 0.5 * t, by, 2.7 + 0.5 * t, 1.35, C.org, C.orgD, { rot: f.rot, sd: 0.9 }));
-      // near wing in front
-      parts.push(E(10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, { rot: -0.15 - (p.armR || 0) * 1.0, tag: "armN" }));
+      // near wing in front (or behind if armMain hands main to far wing)
+      parts.push(E(farMain ? 1.5 : 10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, { rot: -0.15 - (p.armR || 0) * 1.0, tag: farMain ? undefined : "armN" }));
       const ex = 3.6;
       const feats = [
         { t: "blush", x: -5.8 + fx * 0.5, y: -9.6, rx: 2.0, ry: 1.1, f },
@@ -241,8 +258,8 @@
       const parts = [];
       const f = headXf(p, [0, -6]);
       // far nub arm
-      const aF = (p.armL || 0), aN = (p.armR || 0);
-      parts.push(E(1, -12.2 + Math.sin(aF) * 0.8, -7.5 - aF * 3.2, 2.5, 2.0, C.mochi, C.mochiD, { rot: -aF * 0.6 }));
+      const aF = (p.armL || 0), aN = (p.armR || 0), farMain = (p.armMain || 0) > 0.5;
+      parts.push(E(farMain ? 9.9 : 1, -12.2 + Math.sin(aF) * 0.8, -7.5 - aF * 3.2, 2.5, 2.0, C.mochi, C.mochiD, { rot: -aF * 0.6, tag: farMain ? "armN" : undefined }));
       // mochi body (flat bottom)
       parts.push(E(3, 0, -10.5, 13.4, 10.6, C.mochi, C.mochiD, { flat: true, hl: C.white }));
       // strawberry + crown (follow the head transform so it wobbles with tilts)
@@ -254,7 +271,7 @@
       parts.push(P(5.1, [[cr[0] + 4.4, cr[1] + 1.0], [cr[0] + 1.8 + lw, cr[1] - 2.4], [cr[0] - 0.4, cr[1] + 0.7]], C.leaf, C.leafD));
       parts.push(P(5.2, [[cr[0] - 1.2, cr[1] + 0.8], [cr[0] + 0.3 + lw, cr[1] - 3.6], [cr[0] + 1.6, cr[1] + 0.8]], C.leaf, C.leafD));
       // near nub arm in front
-      parts.push(E(10, 12.4 + Math.sin(aN) * 0.6, -7.4 - aN * 3.4, 2.5, 2.0, C.mochi, C.mochiD, { rot: aN * 0.6 }));
+      parts.push(E(farMain ? 1.1 : 10, 12.4 + Math.sin(aN) * 0.6, -7.4 - aN * 3.4, 2.5, 2.0, C.mochi, C.mochiD, { rot: aN * 0.6, tag: farMain ? undefined : "armN" }));
       const ex = 4.3;
       const feats = [
         { t: "blush", x: -8.6 + fx * 0.5, y: -8.5, rx: 2.6, ry: 1.35, f },
@@ -495,6 +512,7 @@
     }
     return errs;
   };
+  let _palVer = 1;
   MM.loadCharacters = function loadCharacters(js) {
     for (const k of Object.keys(C)) C[k] = MM.DEFAULT_COLORS[k];
     for (const k of Object.keys(DEFS)) if (!MM.BUILTIN_DEFS.includes(k) && !k.startsWith("__")) delete DEFS[k];
@@ -504,6 +522,8 @@
       if (errs.length) { console.error(errs.join("\n")); continue; }
       DEFS[key] = spec.kind === "bird" ? makeBird(spec) : makeBiped(spec);
     }
+    _palVer++;
+    if (MM.clearRasterCache) MM.clearRasterCache();
   };
 
   // ------------------------------------------------------------------------------------ face stamps
@@ -543,7 +563,50 @@
 
   // ------------------------------------------------------------------------------------ rasterizer
   const scratch = document.createElement("canvas");
+  let scratchCapW = 0, scratchCapH = 0;
   const sctx = scratch.getContext("2d");
+  let _bufCap = 0;
+  let _idxBuf = new Int16Array(0), _colBuf = new Uint32Array(0), _markBuf = new Uint8Array(0), _bodyBuf = new Uint8Array(0);
+  function ensureScratch(W, Hh) {
+    if (W > scratchCapW || Hh > scratchCapH) {
+      scratchCapW = Math.max(scratchCapW, W, 64);
+      scratchCapH = Math.max(scratchCapH, Hh, 64);
+      scratch.width = scratchCapW;
+      scratch.height = scratchCapH;
+    }
+  }
+  function ensurePools(n, needBody) {
+    if (n > _bufCap) {
+      _bufCap = Math.max(_bufCap * 2, n, 4096);
+      _idxBuf = new Int16Array(_bufCap);
+      _colBuf = new Uint32Array(_bufCap);
+      _markBuf = new Uint8Array(_bufCap);
+      _bodyBuf = new Uint8Array(_bufCap);
+    }
+    _idxBuf.fill(-1, 0, n);
+    _colBuf.fill(0, 0, n);
+    _markBuf.fill(0, 0, n);
+    if (needBody) _bodyBuf.fill(0, 0, n);
+  }
+  MM.RASTER_CACHE_MAX = 128;
+  const _rasterCache = new Map();
+  let _cacheHits = 0, _cacheMisses = 0;
+  MM.clearRasterCache = function clearRasterCache() { _rasterCache.clear(); _cacheHits = 0; _cacheMisses = 0; };
+  MM.rasterCacheStats = function rasterCacheStats() { return { size: _rasterCache.size, hits: _cacheHits, misses: _cacheMisses }; };
+  function poseCacheKey(m, pose) {
+    const keys = Object.keys(pose).filter((k) => k !== "_t").sort();
+    const parts = [m.key, m.s, m.facing || 1, m.costume || "", m.costumeOpts ? JSON.stringify(m.costumeOpts) : "", m.only || "", m.skip || "", _palVer];
+    if (m.def.guest) parts.push(JSON.stringify(m.def.spec || ""));
+    for (const k of keys) {
+      const v = pose[k];
+      parts.push(`${k}:${typeof v === "number" ? Math.round(v * 1000) / 1000 : v}`);
+    }
+    if ((pose.tears || 0) >= 0.7) {
+      const ph = Math.floor((((pose._t || 0) * 1.25 % 1) + 1) % 1 * 12);
+      parts.push(`tph:${ph}`);
+    }
+    return parts.join("|");
+  }
   const rgbCache = new Map();
   function rgb(hex) {
     let v = rgbCache.get(hex);
@@ -597,6 +660,22 @@
    */
   MM.drawMascot = function drawMascot(ctx, m) {
     const pose = stablePose(m, m.pose);
+    const { fwd, inv, rootX, rootY, sx } = poseTransform(m, pose);
+    const ckey = poseCacheKey(m, pose);
+    const hit = _rasterCache.get(ckey);
+    if (hit) {
+      _cacheHits++;
+      _rasterCache.delete(ckey);
+      _rasterCache.set(ckey, hit);
+      ensureScratch(hit.W, hit.Hh);
+      sctx.putImageData(hit.img, 0, 0);
+      ctx.drawImage(scratch, 0, 0, hit.W, hit.Hh, rootX + hit.dx, rootY + hit.dy, hit.W, hit.Hh);
+      const A = {};
+      for (const k in hit.anchorsLocal) A[k] = [rootX + hit.anchorsLocal[k][0], rootY + hit.anchorsLocal[k][1]];
+      A.feet = [rootX, Math.round(m.y)];
+      return A;
+    }
+    _cacheMisses++;
     const built = m.def.build(pose);
     const { parts, feats, anchors } = built;
     if (built.geo && built.geo.shN) { anchors.sh = built.geo.shN; anchors.shF = built.geo.shF; } // the skeleton's shoulders (studio overlay)
@@ -612,7 +691,6 @@
     else if (m.skip === "armN") { const keep = parts.filter((q) => q.tag !== "armN"); parts.length = 0; parts.push(...keep); }
     parts.sort((a, b) => a.z - b.z);
     const s = m.s, fc = m.facing || 1;
-    const { fwd, inv, rootX, sx } = poseTransform(m, pose);
     // bounds
     let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
     for (const p of parts) {
@@ -628,9 +706,9 @@
     const W = Math.ceil(bx1) + pad - X0, Hh = Math.ceil(by1) + pad - Y0;
     if (W <= 0 || Hh <= 0 || W > 900 || Hh > 900) return anchors;
     const n = W * Hh;
-    const idx = new Int16Array(n).fill(-1);
-    const col = new Uint32Array(n);
-    const bodyMask = bodyParts ? new Uint8Array(n) : null;
+    ensurePools(n, !!bodyParts);
+    const idx = _idxBuf, col = _colBuf, mark = _markBuf;
+    const bodyMask = bodyParts ? _bodyBuf : null;
     // fill: topmost part wins; shade where the light-shifted point falls outside the part
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < W; i++) {
@@ -651,7 +729,6 @@
     }
     // outlines: silhouette (outside) + where an outlined part meets a part behind it
     const outC = rgb(OUT);
-    const mark = new Uint8Array(n);
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < W; i++) {
         const o = j * W + i, a = idx[o];
@@ -863,17 +940,22 @@
       }
     }
     // blit
-    scratch.width = W;
-    scratch.height = Hh;
+    ensureScratch(W, Hh);
     const img = sctx.createImageData(W, Hh);
     const u32 = new Uint32Array(img.data.buffer);
     for (let o = 0; o < n; o++) if (idx[o] >= 0 || mark[o]) u32[o] = col[o];
     sctx.putImageData(img, 0, 0);
-    ctx.drawImage(scratch, X0, Y0);
+    ctx.drawImage(scratch, 0, 0, W, Hh, X0, Y0, W, Hh);
     // anchors in frame px
-    const A = {};
-    for (const k in anchors) { const [X, Y] = fwd(anchors[k][0], anchors[k][1]); A[k] = [X, Y]; }
+    const A = {}, anchorsLocal = {};
+    for (const k in anchors) {
+      const [X, Y] = fwd(anchors[k][0], anchors[k][1]);
+      A[k] = [X, Y];
+      anchorsLocal[k] = [X - rootX, Y - rootY];
+    }
     A.feet = [rootX, Math.round(m.y)];
+    if (_rasterCache.size >= MM.RASTER_CACHE_MAX) _rasterCache.delete(_rasterCache.keys().next().value);
+    _rasterCache.set(ckey, { img, dx: X0 - rootX, dy: Y0 - rootY, W, Hh, anchorsLocal });
     return A;
   };
 
@@ -1171,6 +1253,40 @@
     m.prevStart = m.actionStart;
     m.action = action;
     m.actionStart = time;
+  };
+  /** Secondary spring physics for leaf/tuft, tail, and headTilt based on mascot motion. */
+  MM.stepSprings = function stepSprings(m, dt) {
+    if (!m || !m.pose) return m && m.pose;
+    const hop = m.pose.hop || 0, lean = m.pose.lean || 0;
+    if (!m.springs) {
+      m.springs = {
+        leaf: { v: 0, vel: 0 },
+        tail: { v: 0, vel: 0 },
+        headTilt: { v: 0, vel: 0 },
+        prevX: m.x,
+        prevHop: hop,
+        prevLean: lean,
+      };
+      return m.pose;
+    }
+    if (!(dt > 0 && dt <= 0.1)) return m.pose;
+    const sp = m.springs;
+    const vx = ((m.x - sp.prevX) / Math.max(1e-3, dt * (m.s || 1))) * (m.facing || 1);
+    const vhop = (hop - sp.prevHop) / dt;
+    const vlean = (lean - sp.prevLean) / dt;
+    sp.prevX = m.x; sp.prevHop = hop; sp.prevLean = lean;
+
+    const k = 140, c = 14;
+    const step = (node, drive, limit) => {
+      const acc = -k * node.v - c * node.vel + drive;
+      node.vel += acc * dt;
+      node.v = Math.max(-limit, Math.min(limit, node.v + node.vel * dt));
+      return node.v;
+    };
+    m.pose.leaf = (m.pose.leaf || 0) + step(sp.leaf, -vx * 0.12 - vhop * 0.18, 0.6);
+    m.pose.tail = (m.pose.tail || 0) + step(sp.tail, -vx * 0.15 + vhop * 0.12, 0.7);
+    m.pose.headTilt = (m.pose.headTilt || 0) + step(sp.headTilt, -vlean * 0.45 - vhop * 0.04, 0.18);
+    return m.pose;
   };
   MM.makeMascot = function makeMascot(key, x, y, opts = {}) {
     return { key, def: DEFS[key], x, y, s: opts.s || 1, facing: opts.facing || 1, action: opts.action || "idle", actionStart: 0, seed: opts.seed ?? Math.random() * 3, dist: 0, pose: { ...BASE } };

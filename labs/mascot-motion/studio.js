@@ -45,11 +45,12 @@
   const ST = {
     tab: "motion", data: null, chars: null, scenes: null, server: false, ai: false,
     sel: null, role: "A", key: 0, t: 0, playing: true, speed: 1, version: 0,
-    charA: "tanu", charB: "piyo", costume: "", facing: 1, scale: 3, backdrop: "plain", onion: false, skel: true, grid: false,
+    charA: "tanu", charB: "piyo", costume: "", facing: 1, scale: 3, backdrop: "plain", onion: false, skel: true, grid: false, springs: false, sfxOn: true,
     errors: {}, undo: [], redo: [], dirty: new Set(), flashes: [], anchors: [], aiCards: [], charCards: [],
     charSel: "tanu", charCostume: "", charFacing: 1, charT: 0,
     sceneSel: null, actorSel: 0, sceneT: 0, scenePlaying: true, sceneGrid: true, drag: null,
-    _lastGifUrl: null, _loopErr: null,
+    palettes: {}, lip: null, lipPeaks: null, lipAudioUrl: null, lipAudio: null,
+    _dt: 0, _lastGifUrl: null, _loopErr: null, _springsMap: new Map(),
   };
   window.__studio = ST;
 
@@ -78,8 +79,16 @@
   function markDirty() { setStatus(ST.dirty.size ? `chưa lưu: ${[...ST.dirty].join(", ")}` : (ST.server ? "đã lưu · server" : "chế độ tĩnh (lưu = tải file)"), ST.dirty.size ? "dirty" : ""); }
   async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { /* missing */ } return fallback; }
 
+  const FALLBACK_PALETTES = {
+    jp_story_master: {
+      description: "Master 40-color palette",
+      colors: ["#101322","#1b223b","#2a3559","#41527d","#6c80ad","#a7bad9","#241712","#45281c","#6e3f27","#995f39","#c78b56","#e8bc7d","#f6eed8","#ffe38c","#f4a442","#d96934","#b8382c","#7a2024","#f2c6a0","#d4956a","#a66848","#5a8c4e","#2f5c3a","#8f56b8","#100807","#595d69","#593829","#3a485e","#3a1a12","#a09ca6","#845131","#af7e57","#62708a","#cda876","#39373c","#76cdd6","#fbe3e6","#f4b6c2","#e48aa0","#93b85a"],
+    },
+  };
   async function boot() {
     try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
+    const palRes = await getJSON("api/palettes", null);
+    ST.palettes = (palRes && palRes.palettes) || FALLBACK_PALETTES;
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
     ST.scenes = await getJSON("scenes.json", { scenes: {} });
@@ -202,6 +211,13 @@
     $("#onion").onchange = (e) => { ST.onion = e.target.checked; };
     $("#skel").onchange = (e) => { ST.skel = e.target.checked; };
     $("#grid").onchange = (e) => { ST.grid = e.target.checked; };
+    $("#springs").onchange = (e) => { ST.springs = e.target.checked; if (!ST.springs) ST._springsMap.clear(); };
+    $("#sfxOn").onchange = (e) => { ST.sfxOn = e.target.checked; };
+    const exPal = $("#exPalette");
+    for (const [k] of Object.entries(ST.palettes)) exPal.append(opt(k, k, k === "jp_story_master"));
+    $("#lipText").oninput = () => updateKanaLip();
+    $("#lipGen").onclick = generateVoicevoxLip;
+    $("#lipPlay").onclick = playLipAudio;
     const bd = $("#backdrop");
     for (const [k, v] of Object.entries(BACKDROPS)) bd.append(opt(k, v.label));
     bd.onchange = (e) => { ST.backdrop = e.target.value; };
@@ -301,7 +317,7 @@
     edit("motions.json", null, () => {
       ST.data[name] = duet
         ? { dur: 1, sep: 37.4, tracks: { A: keys(1.6), B: keys(1.2) }, main: { A: "R", B: "L" } }
-        : { dur: 1, loop: true, keys: keys(2.4) };
+        : { dur: 1, interp: "channel", loop: true, keys: keys(2.4) };
     });
     select("kf", name);
   }
@@ -346,12 +362,18 @@
         else if (v) m.main = v; else delete m.main;
       }) }, opt("", "— (tay gần trước)"), opt("R", "R: tay phải màn hình", cur === "R"), opt("L", "L: tay trái màn hình", cur === "L"));
     };
+    const interpSel = h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "hold") delete m.interp; else m.interp = e.target.value; }) },
+      opt("hold", "hold (kiểu cũ)", (m.interp || "hold") === "hold"),
+      opt("channel", "channel (mượt từng kênh)", m.interp === "channel"));
+    const layerSel = duet ? h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "auto") delete m.layerOrder; else m.layerOrder = e.target.value; }) },
+      ...(MM.DUET_LAYERS || ["auto", "AB", "BA", "splitA", "splitB"]).map((v) => opt(v, v, (m.layerOrder || "auto") === v))) : null;
     const form = h("div", { class: "form" },
       field("tên", nameIn),
       field("dài (s)", h("div", { class: "row", style: "margin:0" }, durIn, h("label", { class: "chk", title: "Giãn thời điểm các key theo độ dài mới" }, stretch, "giãn key"))),
+      field("nội suy", interpSel),
       field("lặp", loopIn),
       field("nền", baseSel),
-      ...(duet ? [...field("tay chính A", mainSel("A")), ...field("tay chính B", mainSel("B"))] : field("tay chính", mainSel())),
+      ...(duet ? [...field("tay chính A", mainSel("A")), ...field("tay chính B", mainSel("B")), ...field("lớp vẽ", layerSel)] : field("tay chính", mainSel())),
     );
     card.append(h("h3", {}, duet ? "Động tác đôi" : "Động tác", h("span", { class: "grow" }),
       h("button", { class: "mini", onclick: () => duplicateMotion(name) }, "Nhân bản"),
@@ -422,12 +444,56 @@
     const v = MM.playKeys(mo, t)[field];
     return v != null ? v : null;
   }
-  function easeCurve(name) {
-    const c = h("canvas", { width: 60, height: 30 }), x = c.getContext("2d");
-    const f = MM.EASE[name] || MM.EASE.inOut;
-    x.strokeStyle = "#f2a24a"; x.lineWidth = 1.5; x.beginPath();
-    for (let i = 0; i <= 30; i++) { const k = i / 30, y = 26 - f(k) * 22; if (i) x.lineTo(2 + k * 56, y); else x.moveTo(2, y); }
-    x.stroke();
+  function easeCurve(spec, onChangeBezier) {
+    const isBez = Array.isArray(spec);
+    const W = isBez ? 136 : 64, H = isBez ? 68 : 30, padX = 10, padY = isBez ? 16 : 4;
+    const cw = W - padX * 2, ch = H - padY * 2;
+    const c = h("canvas", { width: W, height: H, title: isBez ? "Kéo 2 chấm cam/xanh để chỉnh Cubic Bézier" : "" });
+    const draw = () => {
+      const x = c.getContext("2d");
+      x.clearRect(0, 0, W, H);
+      x.strokeStyle = "#2e3346"; x.lineWidth = 1;
+      x.strokeRect(padX, padY, cw, ch);
+      const f = MM.resolveEase ? MM.resolveEase(spec) : (MM.EASE[spec] || MM.EASE.inOut);
+      x.strokeStyle = "#f2a24a"; x.lineWidth = 1.6; x.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const k = i / 32, px = padX + k * cw, py = padY + ch - f(k) * ch;
+        if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      }
+      x.stroke();
+      if (isBez) {
+        const p0 = [padX, padY + ch], p3 = [padX + cw, padY];
+        const p1 = [padX + spec[0] * cw, padY + ch - spec[1] * ch];
+        const p2 = [padX + spec[2] * cw, padY + ch - spec[3] * ch];
+        x.strokeStyle = "#6fc3ff"; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(...p0); x.lineTo(...p1); x.moveTo(...p3); x.lineTo(...p2); x.stroke();
+        for (const [pt, col] of [[p1, "#6fc3ff"], [p2, "#7ed492"]]) {
+          x.fillStyle = col; x.beginPath(); x.arc(pt[0], pt[1], 4.5, 0, Math.PI * 2); x.fill();
+        }
+      }
+    };
+    draw();
+    if (isBez && onChangeBezier) {
+      let dragIdx = -1;
+      const toCoord = (e) => {
+        const r = c.getBoundingClientRect();
+        return [clamp(((e.clientX - r.left) - padX) / cw, 0, 1), clamp((padY + ch - (e.clientY - r.top)) / ch, -0.5, 1.5)];
+      };
+      c.addEventListener("pointerdown", (e) => {
+        const r = c.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        const p1 = [padX + spec[0] * cw, padY + ch - spec[1] * ch];
+        const p2 = [padX + spec[2] * cw, padY + ch - spec[3] * ch];
+        dragIdx = Math.hypot(mx - p1[0], my - p1[1]) <= Math.hypot(mx - p2[0], my - p2[1]) ? 0 : 2;
+        c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener("pointermove", (e) => {
+        if (dragIdx < 0) return;
+        const [bx, by] = toCoord(e);
+        onChangeBezier(dragIdx, r3(bx), r3(by));
+        draw();
+      });
+      c.addEventListener("pointerup", () => { if (dragIdx >= 0) { dragIdx = -1; renderKeyCard(); } });
+    }
     return c;
   }
   function renderKeyCard() {
@@ -441,8 +507,19 @@
     card.append(h("h3", {}, `Key ${ST.key + 1}/${keys.length}`, h("small", {}, `t = ${k.t} s`), h("span", { class: "grow" }),
       h("button", { class: "mini", onclick: () => go(-1), disabled: ST.key === 0 }, "◀"), h("button", { class: "mini", onclick: () => go(1), disabled: ST.key === keys.length - 1 }, "▶")));
     const tIn = h("input", { type: "number", step: 0.01, min: 0, max: m.dur, value: k.t, onchange: (e) => edit("motions.json", null, () => { k.t = r3(clamp(Number(e.target.value), 0, m.dur)); sortKeys(k); }) });
-    const easeSel = h("select", { disabled: ST.key === 0, onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "inOut") delete k.ease; else k.ease = e.target.value; }) });
-    for (const n of Object.keys(MM.EASE)) easeSel.append(opt(n, n, (k.ease || "inOut") === n));
+    const isBez = Array.isArray(k.ease);
+    const easeSel = h("select", { disabled: ST.key === 0, onchange: (e) => edit("motions.json", null, () => {
+      const v = e.target.value;
+      if (v === "inOut") delete k.ease;
+      else if (v === "cubic") k.ease = [0.25, 0.1, 0.25, 1];
+      else k.ease = v;
+    }) });
+    for (const n of Object.keys(MM.EASE)) easeSel.append(opt(n, n, !isBez && (k.ease || "inOut") === n));
+    easeSel.append(opt("cubic", "cubic [bezier]", isBez));
+    const curveEl = easeCurve(k.ease || "inOut", (idx, bx, by) => edit("motions.json", `bez${ST.key}`, () => {
+      if (!Array.isArray(k.ease)) k.ease = [0.25, 0.1, 0.25, 1];
+      k.ease[idx] = bx; k.ease[idx + 1] = by;
+    }, "light"));
     const emits = [...new Set(motionNames().flatMap((n) => { const mm = ST.data[n]; return (mm.tracks ? Object.values(mm.tracks).flat() : mm.keys || []).map((q) => q.emit).filter(Boolean); }))];
     const emitIn = h("input", { type: "text", value: k.emit || "", placeholder: "vd: strand, release, hug", list: "emitList", onchange: (e) => edit("motions.json", null, () => { if (e.target.value.trim()) k.emit = e.target.value.trim(); else delete k.emit; }) });
     const dl = h("datalist", { id: "emitList" }, ...emits.map((v) => opt(v)));
@@ -453,7 +530,7 @@
     };
     card.append(h("div", { class: "form" },
       field("thời điểm", tIn),
-      field("kiểu chuyển", h("div", { class: "ease-row" }, easeSel, easeCurve(k.ease || "inOut"))),
+      field("kiểu chuyển", h("div", { class: "ease-row" }, easeSel, curveEl, isBez ? h("span", { class: "mono", style: "font-size:11px;color:#9097ad" }, `[${k.ease.join(", ")}]`) : null)),
       field("sự kiện", h("div", {}, emitIn, dl)),
       field("mắt", stateSel("eyes", MM.EYES)),
       field("miệng", stateSel("mouth", MM.MOUTHS))));
@@ -467,7 +544,13 @@
       const set = (v) => edit("motions.json", `k${ST.key}${f}`, () => { k[f] = r3(clamp(Number(v), a, b)); }, "light");
       rng.oninput = (e) => { num.value = e.target.value; set(e.target.value); };
       num.onchange = (e) => { rng.value = e.target.value; set(e.target.value); };
-      kv.append(h("span", { class: "name", title: MM.FIELD_DOC[f] || f }, f), rng, num, h("button", { class: "x", title: "bỏ khỏi key này", onclick: () => edit("motions.json", null, () => { delete k[f]; }) }, "✕"));
+      const curFEase = (k.eases || {})[f] || "";
+      const fEase = h("select", { class: "kv-ease", disabled: ST.key === 0, title: `Kiểu chuyển riêng cho ${f}`, onchange: (e) => edit("motions.json", null, () => {
+        const val = e.target.value;
+        if (!val) { if (k.eases) { delete k.eases[f]; if (!Object.keys(k.eases).length) delete k.eases; } }
+        else { k.eases = k.eases || {}; k.eases[f] = val; }
+      }) }, opt("", "—"), ...Object.keys(MM.EASE).map((n) => opt(n, n, curFEase === n)));
+      kv.append(h("span", { class: "name", title: MM.FIELD_DOC[f] || f }, f), rng, num, fEase, h("button", { class: "x", title: "bỏ khỏi key này", onclick: () => edit("motions.json", null, () => { delete k[f]; if (k.eases) { delete k.eases[f]; if (!Object.keys(k.eases).length) delete k.eases; } }) }, "✕"));
     }
     card.append(kv);
     const add = h("select", { onchange: (e) => { const f = e.target.value; if (!f) return; const v = valueAt(f, k.t); const [a, b] = MM.RANGE[f]; edit("motions.json", null, () => { k[f] = r3(clamp(v != null ? v : (MM.BASE[f] ?? 0), a, b)); }); } }, opt("", "+ thêm thông số…"));
@@ -557,38 +640,112 @@
   function drawProps(c, m, A) {
     if (m.pose.rodA != null && A && A.hand) MM.drawRod(c, A.hand, m.facing, m.pose.rodA, m.pose.rodBend || 0, m.s);
   }
-  /** the motion preview at time t into context c (320x200); returns [{m, A, role}] */
+  const _sfxAudio = new Map();
+  let _audioCtx = null;
+  function playEventSfx(ev) {
+    if (!ST.sfxOn || !ev) return;
+    const fname = `audio/sfx_${ev}.wav`;
+    let el = _sfxAudio.get(fname);
+    if (!el) { el = new Audio(fname); el.volume = 0.45; _sfxAudio.set(fname, el); }
+    el.currentTime = 0;
+    el.play().catch(() => {
+      try {
+        _audioCtx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.value = 520;
+        g.gain.setValueAtTime(0.08, _audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.08);
+        osc.connect(g); g.connect(_audioCtx.destination);
+        osc.start(); osc.stop(_audioCtx.currentTime + 0.08);
+      } catch (e) { /* audio blocked */ }
+    });
+  }
+  const parseVvMouth = (s) => (s || "").split(/\s+/).filter(Boolean).map((tok) => { const [a, b] = tok.split(":"); return [Number(a), b]; });
+  function updateKanaLip() {
+    const txt = ($("#lipText") || {}).value || "";
+    if (!txt.trim()) { ST.lip = null; ST.lipPeaks = null; ST.lipAudioUrl = null; if ($("#lipPlay")) $("#lipPlay").disabled = true; $("#lipStatus").textContent = "Gõ tiếng Nhật (kana) để nhép ngay hoặc bấm VOICEVOX."; return; }
+    const tl = MM.lipTimeline(txt.replace(/\{([^|{}]+)\|([^|{}]+)\}/g, "$2").replace(/[^ぁ-んァ-ンー、。！？!?…　 ]/g, "あ"));
+    ST.lip = { ...tl, audioDur: tl.duration };
+    ST.lipPeaks = null;
+    $("#lipStatus").textContent = `Khẩu hình kana: ${tl.marks.length} mốc (${tl.duration.toFixed(2)} s)`;
+  }
+  function playLipAudio() {
+    if (!ST.lipAudioUrl) return;
+    if (ST.lipAudio) { ST.lipAudio.pause(); ST.lipAudio.currentTime = 0; }
+    ST.lipAudio = new Audio(ST.lipAudioUrl);
+    ST.lipAudio.play().catch(() => {});
+  }
+  async function generateVoicevoxLip() {
+    const txt = ($("#lipText") || {}).value.trim();
+    if (!txt) { $("#lipText").focus(); return; }
+    if (!ST.server) { $("#lipStatus").textContent = "Cần chạy studio_server.py + VOICEVOX để tạo tiếng thật (đang nhép theo kana)."; updateKanaLip(); return; }
+    $("#lipGen").disabled = true;
+    $("#lipStatus").textContent = "Đang gọi VOICEVOX…";
+    try {
+      const r = await fetch("api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: txt, speakerId: Number($("#lipSpeaker").value) || 3 }) });
+      const js = await r.json();
+      if (!r.ok) throw new Error(js.error || r.statusText);
+      ST.lip = { vv: parseVvMouth(js.mouth), audioDur: js.durationSec, marks: [], duration: js.durationSec };
+      ST.lipPeaks = js.peaks || null;
+      ST.lipAudioUrl = js.audioDataUrl;
+      $("#lipPlay").disabled = false;
+      $("#lipStatus").textContent = `VOICEVOX ✓ ${js.durationSec.toFixed(2)} s`;
+      playLipAudio();
+    } catch (e) {
+      $("#lipStatus").textContent = `VOICEVOX lỗi: ${e.message}`;
+    } finally { $("#lipGen").disabled = false; }
+  }
+  function applyOptionalLipAndSprings(m, t, role, useSprings, skipLip) {
+    if (!skipLip && role === "A" && ST.lip) {
+      const mo = MM.mouthAt(ST.lip, t % Math.max(0.1, ST.lip.audioDur || ST.lip.duration || 1));
+      if (mo) m.pose.mouth = mo;
+    }
+    if (useSprings && MM.stepSprings) {
+      let sm = ST._springsMap.get(role);
+      if (!sm || sm.key !== m.key) { sm = { key: m.key, springs: null, x: m.x, pose: m.pose }; ST._springsMap.set(role, sm); }
+      m.springs = sm.springs;
+      MM.stepSprings(m, ST._dt || 0);
+      sm.springs = m.springs;
+    }
+  }
+  /** the motion preview at time t into context c (320x200 by default, or larger for export); returns [{m, A, role}] */
   function drawMotionFrame(c, t, opts = {}) {
+    const W = opts.width ?? LW, H = opts.height ?? LH, cx = opts.centerX ?? Math.floor(W / 2);
     const bd = BACKDROPS[opts.backdrop ?? ST.backdrop], out = [];
-    if (opts.clear) c.clearRect(0, 0, LW, LH); else bd.draw(c, t, {});
+    if (opts.clear) c.clearRect(0, 0, W, H); else bd.draw(c, t, {});
     const feet = opts.feet ?? bd.feet;
     const name = opts.action ?? (ST.sel ? actionOf("A") : "idle");
-    const duet = opts.duet ?? (ST.sel && ST.sel.kind === "kf" && isDuet(ST.sel.name) ? ST.sel.name : null);
+    const duet = opts.duet !== undefined ? opts.duet : (ST.sel && ST.sel.kind === "kf" && isDuet(ST.sel.name) ? ST.sel.name : null);
     const s = opts.scale ?? ST.scale, fc = opts.facing ?? ST.facing;
+    const useSprings = opts.springs ?? ST.springs;
     if (duet && MM.DUETS[duet]) {
       const d = MM.DUETS[duet], sep = (d.sep || 37.4) * s;
       const A = makeActor(opts.charA ?? ST.charA, 0, feet, s, fc, opts.costume ?? ST.costume), B = makeActor(opts.charB ?? ST.charB, 0, feet, s, -fc, "");
-      A.baseX = 160 - (fc * sep) / 2; A.dir = fc; B.baseX = 160 + (fc * sep) / 2; B.dir = -fc;
+      A.baseX = cx - (fc * sep) / 2; A.dir = fc; B.baseX = cx + (fc * sep) / 2; B.dir = -fc;
       for (const [m, role] of [[A, "A"], [B, "B"]]) {
         m.x = m.baseX; m.dist = duetDist(`${duet}.${role}`, t);
         poseAt(m, `${duet}.${role}`, t);
+        if (opts.poseOverride && role === "A") Object.assign(m.pose, opts.poseOverride);
         m.dist = duetDist(`${duet}.${role}`, t); m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
+        applyOptionalLipAndSprings(m, t, role, !opts.clear && useSprings, !!(opts.clear || opts.poseOverride));
       }
       MM.duetContact(duet, A, B);
       if (!opts.clear) for (const m of [A, B]) MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
       const anchors = new Map();
-      MM.drawDuet(A, B, (m, extra = {}) => { const r = MM.drawMascot(c, { ...m, ...extra }); if (!extra.only) anchors.set(m, r); });
+      MM.drawDuet(A, B, (m, extra = {}) => { const r = MM.drawMascot(c, { ...m, ...extra }); if (!extra.only) anchors.set(m, r); }, duet);
       for (const [m, role] of [[A, "A"], [B, "B"]]) { drawProps(c, m, anchors.get(m)); out.push({ m, A: anchors.get(m), role }); }
     } else {
-      const m = makeActor(opts.charA ?? ST.charA, 160, feet, s, fc, opts.costume ?? ST.costume);
+      const m = makeActor(opts.charA ?? ST.charA, cx, feet, s, fc, opts.costume ?? ST.costume);
       if (opts.onion) for (const [gt, col] of opts.onion) {
         G.clearRect(0, 0, LW, LH);
-        const g = makeActor(m.key, 160, feet, s, fc, opts.costume ?? ST.costume);
+        const g = makeActor(m.key, cx, feet, s, fc, opts.costume ?? ST.costume);
         poseAt(g, name, gt); MM.drawMascot(G, g);
         G.globalCompositeOperation = "source-atop"; G.fillStyle = col; G.fillRect(0, 0, LW, LH); G.globalCompositeOperation = "source-over";
         c.globalAlpha = 0.4; c.drawImage(ghost, 0, 0); c.globalAlpha = 1;
       }
       poseAt(m, name, t);
+      if (opts.poseOverride) Object.assign(m.pose, opts.poseOverride);
+      applyOptionalLipAndSprings(m, t, "A", !opts.clear && useSprings, !!(opts.clear || opts.poseOverride));
       if (!opts.clear) MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
       const A = MM.drawMascot(c, m);
       drawProps(c, m, A);
@@ -661,7 +818,10 @@
     if (ST.skel) drawSkeleton(D, ST.anchors);
     if (ST.playing && prevT != null) {
       const roles = ST.sel.kind === "kf" && isDuet(ST.sel.name) ? ["A", "B"] : ["A"];
-      for (const role of roles) for (const ev of MM.motionEvents(actionOf(role), prevT, t)) ST.flashes.push({ text: ev, at: performance.now(), role });
+      for (const role of roles) for (const ev of MM.motionEvents(actionOf(role), prevT, t)) {
+        ST.flashes.push({ text: ev, at: performance.now(), role });
+        playEventSfx(ev);
+      }
     }
     drawFlashes(D, ST.anchors);
     $("#time").textContent = `${t.toFixed(2)} / ${dur.toFixed(2)} s`;
@@ -677,7 +837,8 @@
     if (!keys) return;
     const fields = [...new Set(keys.flatMap((k) => Object.keys(k)))];
     tlRows = [...NUMERIC().filter((f) => fields.includes(f)), ...["eyes", "mouth", "emit"].filter((f) => fields.includes(f))];
-    const cssW = tl.clientWidth || 600, cssH = TL.ruler + TL.keyRow + tlRows.length * TL.row + 6, dpr = devicePixelRatio || 1;
+    const lipH = ST.lip ? 22 : 0;
+    const cssW = tl.clientWidth || 600, cssH = TL.ruler + TL.keyRow + tlRows.length * TL.row + lipH + 6, dpr = devicePixelRatio || 1;
     if (tl.width !== Math.round(cssW * dpr) || tl.height !== Math.round(cssH * dpr)) { tl.width = Math.round(cssW * dpr); tl.height = Math.round(cssH * dpr); tl.style.height = cssH + "px"; }
     T.setTransform(dpr, 0, 0, dpr, 0, 0);
     T.fillStyle = "#1b1f2c"; T.fillRect(0, 0, cssW, cssH);
@@ -729,6 +890,30 @@
       T.beginPath(); T.moveTo(x, y - r); T.lineTo(x + r, y); T.lineTo(x, y + r); T.lineTo(x - r, y); T.closePath(); T.fill(); T.stroke();
       if (k.emit) { T.fillStyle = "#f2a24a"; T.font = "10px BeVN, sans-serif"; T.fillText("♪", x + 7, y - 2); }
     });
+    // optional audio / lip-sync waveform track
+    if (ST.lip) {
+      const ly = y0 + TL.keyRow + tlRows.length * TL.row;
+      T.fillStyle = "#161a26"; T.fillRect(0, ly, cssW, 20);
+      T.fillStyle = "#7ed492"; T.font = "11px BeVN, sans-serif"; T.fillText("♪ thoại", 12, ly + 14);
+      const lipDur = Math.max(0.1, ST.lip.audioDur || ST.lip.duration || dur);
+      if (ST.lipPeaks && ST.lipPeaks.length) {
+        const w = cssW - TL.gut - TL.pad, bw = Math.max(1.5, w / ST.lipPeaks.length);
+        T.fillStyle = "rgba(126, 212, 146, 0.55)";
+        ST.lipPeaks.forEach((pk, idx) => {
+          const x = TL.gut + ((idx / ST.lipPeaks.length) * Math.min(lipDur, dur) / dur) * w;
+          const bh = Math.max(2, pk * 16);
+          T.fillRect(x, ly + 10 - bh / 2, bw * 0.75, bh);
+        });
+      }
+      const marks = ST.lip.vv ? ST.lip.vv.map(([t, s]) => ({ t, v: s })) : (ST.lip.marks || []);
+      T.fillStyle = "#ffd166"; T.font = "9px ui-monospace, monospace";
+      let lastMx = -99;
+      for (const mk of marks) {
+        if (mk.t > dur || mk.v === "n") continue;
+        const mx = tlX(mk.t);
+        if (mx - lastMx >= 11) { T.fillText(mk.v, mx, ly + 16); lastMx = mx; }
+      }
+    }
     // playhead
     const px = tlX(ST.t);
     T.fillStyle = "#6fc3ff"; T.fillRect(Math.round(px) - 1, 0, 2, cssH);
@@ -979,58 +1164,190 @@
     const names = [...motionNames().filter((n) => !isDuet(n) || n === cur), ...Object.keys(MM.ACT).filter((n) => !n.includes(".") && !ST.data[n] && !n.startsWith("__"))];
     for (const n of names) box.append(h("label", { class: "chk" }, h("input", { type: "checkbox", value: n, checked: n === cur || ST.exPick.has(n), onchange: (e) => { if (n !== cur) { if (e.target.checked) ST.exPick.add(n); else ST.exPick.delete(n); } } }), n));
   }
+  function quantizeImageData(imgData, hexColors) {
+    if (!hexColors || !hexColors.length) return imgData;
+    const pal = hexColors.map((hx) => {
+      const s = String(hx || "").replace(/^#/, "");
+      return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+    });
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 0; continue; }
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      let best = pal[0], bestD = Infinity;
+      for (let p = 0; p < pal.length; p++) {
+        const pr = pal[p][0], pg = pal[p][1], pb = pal[p][2];
+        const dr = r - pr, dg = g - pg, db = b - pb;
+        const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+        if (dist < bestD) { bestD = dist; best = pal[p]; }
+      }
+      d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2]; d[i + 3] = 255;
+    }
+    return imgData;
+  }
   async function exportSheet() {
-    const cur = ST.sel ? ST.sel.name : null;
-    const chosen = [...$("#exList").querySelectorAll("input:checked")].map((i) => i.value).sort((a, b) => (b === cur) - (a === cur));
     const outBox = $("#exOut");
-    if (!chosen.length) { outBox.textContent = "Chọn ít nhất một động tác."; return; }
-    const fps = Number($("#exFps").value), s = Number($("#exScale").value), FX = 160, FY = 192;
+    const mode = ($("#exMode") && $("#exMode").value) || "clips";
+    const palName = ($("#exPalette") && $("#exPalette").value) || "";
+    const palColors = palName && ST.palettes && ST.palettes[palName] ? ST.palettes[palName].colors : null;
+    const fps = Number($("#exFps").value), s = Number($("#exScale").value);
+    const def = MM.DEFS[ST.charA] || MM.DEFS.tanu;
+    const BW = Math.max(LW, Math.ceil((def.bounds[2] - def.bounds[0] + 100) * s));
+    const BH = Math.max(LH, Math.ceil((-def.bounds[1] + 56) * s));
+    const FX = Math.floor(BW / 2), FY = BH - 16;
     const frames = [], clips = {};
-    const cv = document.createElement("canvas"); cv.width = LW; cv.height = LH;
+    const cv = document.createElement("canvas"); cv.width = BW; cv.height = BH;
     const c = cv.getContext("2d", { willReadFrequently: true });
-    for (const name of chosen) {
-      const kf = ST.data[name], duet = kf && kf.tracks;
-      if (kf && (ST.errors[name] || []).length) { outBox.textContent = `${name} còn lỗi, sửa trước khi xuất.`; return; }
-      // a walk / run loops on two strides (the preview walks 30 units/s), other code actions on 1.2 s
-      const stride = (MM.DEFS[ST.charA] || MM.DEFS.tanu).stride, dur = kf ? kf.dur : name === "walk" ? (2 * stride) / 30 : name === "run" ? (2 * 1.6 * stride) / 30 : 1.2, loop = kf ? !!kf.loop : true;
-      const n = Math.max(1, Math.round(dur * fps) + (loop ? 0 : 1));
-      clips[name] = { frames: [], fps, loop };
-      if (!kf && name === "walk") clips[name].stridePx = Math.max(1, Math.round(stride * s));
-      else if (!kf && name === "run") clips[name].stridePx = Math.max(1, Math.round(stride * 1.6 * s));
-      for (let i = 0; i < n; i++) {
-        const t = i / fps;
-        c.clearRect(0, 0, LW, LH);
-        drawMotionFrame(c, t, { clear: true, action: duet ? `${name}.A` : name, duet: duet ? name : null, scale: s, facing: 1, feet: FY });
-        clips[name].frames.push(frames.length);
-        frames.push(c.getImageData(0, 0, LW, LH));
+    let chosen = [];
+
+    if (mode === "bust") {
+      const specs = [
+        { eyes: "dot", mouth: "smile" },
+        { eyes: "dot", mouth: "a" },
+        { eyes: "blink", mouth: "smile" },
+        { eyes: "dot", mouth: "u" },
+      ];
+      clips.idle = { frames: [0, 0, 0, 0, 0, 2], fps: 3, loop: true };
+      clips.talk = { frames: [1, 0, 3, 0], fps: 6, loop: true };
+      for (const poseOverride of specs) {
+        c.clearRect(0, 0, BW, BH);
+        drawMotionFrame(c, 0, { clear: true, width: BW, height: BH, centerX: FX, feet: FY, action: "idle", duet: null, scale: s, facing: 1, springs: false, poseOverride });
+        frames.push(c.getImageData(0, 0, BW, BH));
+      }
+    } else {
+      const cur = ST.sel ? ST.sel.name : null;
+      chosen = [...$("#exList").querySelectorAll("input:checked")].map((i) => i.value).sort((a, b) => (b === cur) - (a === cur));
+      if (!chosen.length) { outBox.textContent = "Chọn ít nhất một động tác."; return; }
+      for (const name of chosen) {
+        const kf = ST.data[name], duet = kf && kf.tracks;
+        if (kf && (ST.errors[name] || []).length) { outBox.textContent = `${name} còn lỗi, sửa trước khi xuất.`; return; }
+        // a walk / run loops on two strides (the preview walks 30 units/s), other code actions on 1.2 s
+        const stride = def.stride, dur = kf ? kf.dur : name === "walk" ? (2 * stride) / 30 : name === "run" ? (2 * 1.6 * stride) / 30 : 1.2, loop = kf ? !!kf.loop : true;
+        const n = Math.max(1, Math.round(dur * fps) + (loop ? 0 : 1));
+        clips[name] = { frames: [], fps, loop };
+        if (!kf && name === "walk") clips[name].stridePx = Math.max(1, Math.round(stride * s));
+        else if (!kf && name === "run") clips[name].stridePx = Math.max(1, Math.round(stride * 1.6 * s));
+        for (let i = 0; i < n; i++) {
+          const t = i / fps;
+          c.clearRect(0, 0, BW, BH);
+          drawMotionFrame(c, t, { clear: true, width: BW, height: BH, centerX: FX, feet: FY, action: duet ? `${name}.A` : name, duet: duet ? name : null, scale: s, facing: 1, springs: false });
+          clips[name].frames.push(frames.length);
+          frames.push(c.getImageData(0, 0, BW, BH));
+        }
       }
     }
+
     // union box of every frame, 1 px margin
-    let x0 = LW, y0 = LH, x1 = -1, y1 = -1;
-    for (const f of frames) for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (f.data[(y * LW + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let x0 = BW, y0 = BH, x1 = -1, y1 = -1;
+    for (const f of frames) for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) if (f.data[(y * BW + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) { outBox.textContent = "Khung trống."; return; }
-    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(LW - 1, x1 + 1); y1 = Math.min(LH - 1, y1 + 1);
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(BW - 1, x1 + 1); y1 = Math.min(BH - 1, y1 + 1);
     const fw = x1 - x0 + 1, fh = y1 - y0 + 1;
     const sheet = document.createElement("canvas"); sheet.width = fw * frames.length; sheet.height = fh;
     const sc = sheet.getContext("2d");
-    const crops = frames.map((f, i) => { const tmp = new ImageData(fw, fh); for (let y = 0; y < fh; y++) tmp.data.set(f.data.subarray(((y + y0) * LW + x0) * 4, ((y + y0) * LW + x0 + fw) * 4), y * fw * 4); sc.putImageData(tmp, i * fw, 0); return tmp; });
+    const crops = frames.map((f, i) => {
+      const tmp = new ImageData(fw, fh);
+      for (let y = 0; y < fh; y++) tmp.data.set(f.data.subarray(((y + y0) * BW + x0) * 4, ((y + y0) * BW + x0 + fw) * 4), y * fw * 4);
+      if (palColors) quantizeImageData(tmp, palColors);
+      sc.putImageData(tmp, i * fw, 0);
+      return tmp;
+    });
     const who = ST.charA + (ST.costume ? `_${ST.costume.replace("+", "_")}` : "");
     const meta = {
-      spritesheet: "spritesheet.png", frameWidth: fw, frameHeight: fh, frameCount: frames.length, pivot: { x: FX - x0, y: FY - y0 }, fps, facing: "right", clips,
-      source: { tool: "mascot-studio", character: ST.charA, partner: chosen.some((n) => isDuet(n)) ? ST.charB : undefined, costume: ST.costume || undefined, scale: s },
+      spritesheet: "spritesheet.png", frameWidth: fw, frameHeight: fh, frameCount: frames.length, pivot: { x: FX - x0, y: FY - y0 },
+      fps: mode === "bust" ? 6 : fps, facing: "right", clips,
+      ...(mode === "bust" ? { mouths: { open: 1, small: 3, closed: 0 } } : {}),
+      ...(palName ? { palette: palName } : {}),
+      source: { tool: "mascot-studio", mode, character: ST.charA, partner: mode === "clips" && chosen.some((n) => isDuet(n)) ? ST.charB : undefined, costume: ST.costume || undefined, scale: s },
     };
-    const first = clips[chosen[0]].frames.map((i) => crops[i]);
-    const gif = MM.encodeGif(first, { fps, scale: Math.max(1, Math.floor(240 / Math.max(fw, fh))) });
+    const gifFrames = mode === "bust" ? [0, 1, 0, 3, 0, 2].map((i) => crops[i]) : clips[chosen[0]].frames.map((i) => crops[i]);
+    const gifFps = mode === "bust" ? 4 : fps;
+    const gif = MM.encodeGif(gifFrames, { fps: gifFps, scale: Math.max(1, Math.floor(240 / Math.max(fw, fh))) });
     if (ST._lastGifUrl) URL.revokeObjectURL(ST._lastGifUrl);
     const gifUrl = URL.createObjectURL(new Blob([gif], { type: "image/gif" }));
     ST._lastGifUrl = gifUrl;
     const pngUrl = sheet.toDataURL("image/png");
-    const bundle = `${who}_${chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
-    outBox.innerHTML = "";
-    outBox.append(h("img", { src: gifUrl, alt: "GIF xem thử" }), h("div", {}, `${frames.length} khung ${fw}×${fh} · pivot (${meta.pivot.x}, ${meta.pivot.y}) · ${chosen.length} clip`));
+    const bundle = `${who}_${mode === "bust" ? "bust" : chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
+
+    const payload = { "spritesheet.png": pngUrl, "meta.json": meta };
+    let gifData = null;
     if (ST.server) {
-      const gifData = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(new Blob([gif], { type: "image/gif" })); });
-      const r = await fetch("api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: bundle, files: { "spritesheet.png": pngUrl, "meta.json": meta, "preview.gif": gifData } }) });
+      gifData = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(new Blob([gif], { type: "image/gif" })); });
+      payload["preview.gif"] = gifData;
+    }
+
+    let extraInfo = "";
+    if (mode === "bust") {
+      // Find opaque vertical extent of frame 0 to pick clean neckRow
+      const base = crops[0];
+      let topRow = fh, botRow = -1;
+      for (let y = 0; y < fh; y++) {
+        for (let x = 0; x < fw; x++) {
+          if (base.data[(y * fw + x) * 4 + 3] > 0) { if (y < topRow) topRow = y; if (y > botRow) botRow = y; }
+        }
+      }
+      const neckRow = Math.max(2, Math.min(fh - 2, Math.round(topRow + (botRow - topRow) * 0.58)));
+      const neckExtension = Math.min(3, neckRow - 1);
+
+      const headCv = document.createElement("canvas"); headCv.width = fw * crops.length; headCv.height = neckRow;
+      const hc = headCv.getContext("2d");
+      for (let i = 0; i < crops.length; i++) {
+        const hi = new ImageData(fw, neckRow);
+        hi.data.set(crops[i].data.subarray(0, fw * neckRow * 4));
+        hc.putImageData(hi, i * fw, 0);
+      }
+
+      const bodyCv = document.createElement("canvas"); bodyCv.width = fw; bodyCv.height = fh;
+      const bc = bodyCv.getContext("2d");
+      const bodyImg = new ImageData(new Uint8ClampedArray(base.data), fw, fh);
+      for (let y = 0; y < neckRow; y++) for (let x = 0; x < fw; x++) {
+        const p = (y * fw + x) * 4;
+        bodyImg.data[p] = 0; bodyImg.data[p + 1] = 0; bodyImg.data[p + 2] = 0; bodyImg.data[p + 3] = 0;
+      }
+      // Hidden neck extension above neckRow where neckRow is opaque and all head frames cover it
+      for (let r = Math.max(0, neckRow - neckExtension); r < neckRow; r++) {
+        for (let x = 0; x < fw; x++) {
+          const np = (neckRow * fw + x) * 4;
+          if (base.data[np + 3] === 0) continue;
+          let covered = true;
+          for (let i = 0; i < crops.length; i++) if (crops[i].data[(r * fw + x) * 4 + 3] === 0) { covered = false; break; }
+          if (covered) {
+            const bp = (r * fw + x) * 4;
+            bodyImg.data[bp] = base.data[np]; bodyImg.data[bp + 1] = base.data[np + 1]; bodyImg.data[bp + 2] = base.data[np + 2]; bodyImg.data[bp + 3] = base.data[np + 3];
+          }
+        }
+      }
+      bc.putImageData(bodyImg, 0, 0);
+
+      const rigJson = {
+        version: 1,
+        frameWidth: fw,
+        frameHeight: fh,
+        neckRow,
+        neckExtension,
+        pivot: meta.pivot,
+        ...(palName ? { palette: palName } : {}),
+        body: { image: "body.png" },
+        head: { sheet: "head.png", frameHeight: neckRow, frameCount: crops.length },
+        fps: 6,
+        clips: meta.clips,
+        mouths: meta.mouths,
+      };
+      payload["rig.json"] = rigJson;
+      payload["body.png"] = bodyCv.toDataURL("image/png");
+      payload["head.png"] = headCv.toDataURL("image/png");
+      extraInfo = ` · rig neck=${neckRow}`;
+      if (!ST.server) {
+        download("rig.json", JSON.stringify(rigJson, null, 2));
+        bodyCv.toBlob((b) => download("body.png", b));
+        headCv.toBlob((b) => download("head.png", b));
+      }
+    }
+
+    outBox.innerHTML = "";
+    outBox.append(h("img", { src: gifUrl, alt: "GIF xem thử" }), h("div", {}, `${frames.length} khung ${fw}×${fh} · pivot (${meta.pivot.x}, ${meta.pivot.y}) · ${Object.keys(clips).length} clip${palName ? ` · ${palName}` : ""}${extraInfo}`));
+    if (ST.server) {
+      const r = await fetch("api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: bundle, files: payload }) });
       const js = await r.json();
       outBox.append(h("div", {}, r.ok ? `Đã ghi: ${js.written.join(", ")}` : `Lỗi: ${js.error}`));
     } else {
@@ -1330,6 +1647,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    ST._dt = dt;
     try {
       if (ST.tab === "motion") {
         const prevT = ST.t, dur = curDur(), m = curMotion();
@@ -1358,6 +1676,6 @@
     }
     requestAnimationFrame(loop);
   }
-  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, convertAct, curKeys, edit, compile };
+  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
   boot();
 })();

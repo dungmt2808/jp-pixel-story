@@ -139,3 +139,146 @@ def test_origin_host_guard_and_ai_key_status(tmp_path: Path, monkeypatch) -> Non
         srv.shutdown()
         srv.server_close()
         thread.join(timeout=5)
+
+
+def _make_pcm_wav_bytes(duration_sec: float = 0.25, rate: int = 24000) -> bytes:
+    import io
+    import math
+    import struct
+    import wave
+
+    nframes = int(duration_sec * rate)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(rate)
+        frames = bytearray()
+        for i in range(nframes):
+            val = int(12000 * math.sin(2 * math.pi * 440 * i / rate))
+            frames.extend(struct.pack("<h", val))
+        wf.writeframes(bytes(frames))
+    return buf.getvalue()
+
+
+def test_studio_server_palettes_tts_and_rig_export(tmp_path: Path, monkeypatch) -> None:
+    import base64
+    import io
+
+    mock_query = {
+        "accent_phrases": [
+            {
+                "moras": [
+                    {"consonant": "k", "consonant_length": 0.04, "vowel": "o", "vowel_length": 0.08},
+                    {"consonant": "n", "consonant_length": 0.04, "vowel": "N", "vowel_length": 0.06},
+                    {"consonant": None, "consonant_length": None, "vowel": "a", "vowel_length": 0.07},
+                ],
+                "pause_mora": None,
+            }
+        ],
+        "speedScale": 1.0,
+        "prePhonemeLength": 0.0,
+        "postPhonemeLength": 0.0,
+    }
+    wav_bytes = _make_pcm_wav_bytes()
+
+    class _FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    real_urlopen = urllib.request.urlopen
+    voicevox_down = {"flag": False}
+
+    def fake_urlopen(req, *args, **kwargs):
+        url = req.full_url if isinstance(req, urllib.request.Request) else str(req)
+        if "127.0.0.1:50021" in url:
+            if voicevox_down["flag"]:
+                raise urllib.error.URLError("connection refused")
+            if "/audio_query" in url:
+                return _FakeResp(json.dumps(mock_query).encode("utf-8"))
+            if "/synthesis" in url:
+                return _FakeResp(wav_bytes)
+        return real_urlopen(req, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    port = srv.server_port
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+
+        code, pals = _http_json(f"{base}/api/palettes")
+        assert code == 200
+        assert "jp_story_master" in pals["palettes"]
+        assert len(pals["palettes"]["jp_story_master"]["colors"]) >= 16
+
+        # POST /api/tts succeeds with mocked VOICEVOX + lipsync.py + 60 normalized peaks
+        code, tts = _http_json(
+            f"{base}/api/tts",
+            method="POST",
+            body={"text": "こんあ", "speakerId": 3, "speedScale": 1.0},
+            headers={"Origin": base},
+        )
+        assert code == 200
+        assert tts["audioDataUrl"].startswith("data:audio/wav;base64,")
+        assert tts["durationSec"] > 0.2
+        assert ":o" in tts["mouth"] or ":a" in tts["mouth"]
+        assert ":n" in tts["mouth"]
+        assert len(tts["peaks"]) == 60
+        assert all(0.0 <= p <= 1.0 for p in tts["peaks"])
+
+        # Cross-origin blocked on /api/tts
+        code, err = _http_json(
+            f"{base}/api/tts",
+            method="POST",
+            body={"text": "こんあ", "speakerId": 3},
+            headers={"Origin": "https://evil.example"},
+        )
+        assert code == 403
+        assert err["error"] == "forbidden origin"
+
+        # 503 when VOICEVOX is unreachable
+        voicevox_down["flag"] = True
+        code, err503 = _http_json(
+            f"{base}/api/tts",
+            method="POST",
+            body={"text": "こんあ", "speakerId": 3},
+            headers={"Origin": base},
+        )
+        assert code == 503
+        assert "VOICEVOX" in err503["error"]
+
+        # POST /api/export supports Bust+Rig files
+        dummy_png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n").decode("ascii")
+        code, ex = _http_json(
+            f"{base}/api/export",
+            method="POST",
+            body={
+                "name": "tanu_bust",
+                "files": {
+                    "spritesheet.png": dummy_png,
+                    "meta.json": {"frameWidth": 16, "frameHeight": 16, "frameCount": 4},
+                    "rig.json": {"version": 1, "frameWidth": 16, "frameHeight": 16, "neckRow": 9},
+                    "body.png": dummy_png,
+                    "head.png": dummy_png,
+                },
+            },
+            headers={"Origin": base},
+        )
+        assert code == 200
+        assert "export/tanu_bust/rig.json" in ex["written"]
+        assert "export/tanu_bust/body.png" in ex["written"]
+        assert "export/tanu_bust/head.png" in ex["written"]
+        assert (tmp_path / "export" / "tanu_bust" / "rig.json").exists()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)

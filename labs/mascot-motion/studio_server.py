@@ -18,24 +18,117 @@ from __future__ import annotations
 
 import argparse
 import base64
+import importlib.util
+import io
 import json
+import math
 import os
 import re
+import struct
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import wave
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
 SAVABLE = {"motions.json", "characters.json", "scenes.json"}
-EXPORT_FILES = {"spritesheet.png", "meta.json", "preview.gif"}
+EXPORT_FILES = {"spritesheet.png", "meta.json", "preview.gif", "rig.json", "body.png", "head.png"}
 MODELS = [m for m in os.environ.get("STUDIO_MODELS", "gemini-flash-latest,gemini-3.8-flash,gemini-3-flash-preview,gemini-3.5-flash,gemini-3.1-flash-lite,gemini-pro-latest").split(",") if m]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+class VoicevoxUnavailableError(RuntimeError):
+    """Raised when the local VOICEVOX engine is not reachable."""
+
+
+def _load_mcp_module(name: str):
+    path = REPO_ROOT / "mcp-server" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"studio_{name}", path)
+    if not spec or not spec.loader:
+        raise RuntimeError(f"cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_palettes() -> dict:
+    mod = _load_mcp_module("palettes")
+    return {
+        k: {"description": str(v.get("description", "")), "colors": list(v.get("colors", []))}
+        for k, v in mod.PALETTES.items()
+    }
+
+
+def strip_ruby(text: str) -> str:
+    return re.sub(r"\{([^|{}]+)\|[^|{}]+\}", r"\1", text or "").strip()
+
+
+def wav_duration_and_peaks(wav_bytes: bytes, n_peaks: int = 60) -> tuple[float, list[float]]:
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+        rate = wf.getframerate() or 24000
+        nframes = wf.getnframes()
+        sampwidth = wf.getsampwidth()
+        nchan = wf.getnchannels() or 1
+        raw = wf.readframes(nframes)
+    dur = nframes / float(rate) if rate > 0 else 0.0
+    if sampwidth != 2 or nframes == 0:
+        return round(dur, 3), [0.0] * n_peaks
+    total_samples = len(raw) // 2
+    samples = struct.unpack(f"<{total_samples}h", raw[: total_samples * 2])
+    mono = samples[::nchan] if nchan > 1 else samples
+    if not mono:
+        return round(dur, 3), [0.0] * n_peaks
+    bucket = max(1, len(mono) // n_peaks)
+    rms_list: list[float] = []
+    for i in range(n_peaks):
+        start = min(len(mono), i * bucket)
+        end = len(mono) if i == n_peaks - 1 else min(len(mono), (i + 1) * bucket)
+        if end <= start:
+            rms_list.append(0.0)
+            continue
+        acc = sum(s * s for s in mono[start:end])
+        rms_list.append(math.sqrt(acc / (end - start)) / 32768.0)
+    peak_max = max(rms_list) or 1.0
+    peaks = [round(min(1.0, v / peak_max), 3) for v in rms_list]
+    return round(dur, 3), peaks
+
+
+def synthesize_voicevox(text: str, speaker_id: int = 3, speed_scale: float = 1.0) -> dict:
+    plain = strip_ruby(text)
+    if not plain:
+        raise ValueError("empty text")
+    vv_url = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").rstrip("/")
+    q_url = f"{vv_url}/audio_query?{urllib.parse.urlencode({'text': plain, 'speaker': speaker_id})}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(q_url, data=b"", method="POST"), timeout=15) as r:
+            query = json.load(r)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise VoicevoxUnavailableError(f"VOICEVOX không chạy tại {vv_url}: {exc}") from exc
+    query["speedScale"] = float(speed_scale)
+    s_url = f"{vv_url}/synthesis?{urllib.parse.urlencode({'speaker': speaker_id})}"
+    try:
+        req = urllib.request.Request(
+            s_url,
+            data=json.dumps(query).encode("utf-8"),
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as r:
+            wav_bytes = r.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise VoicevoxUnavailableError(f"VOICEVOX synthesis lỗi tại {vv_url}: {exc}") from exc
+    dur, peaks = wav_duration_and_peaks(wav_bytes)
+    lipsync_mod = _load_mcp_module("lipsync")
+    mouth = lipsync_mod.mouth_string(query, duration=dur if dur > 0 else None)
+    data_url = "data:audio/wav;base64," + base64.b64encode(wav_bytes).decode("ascii")
+    return {"audioDataUrl": data_url, "durationSec": dur, "mouth": mouth, "peaks": peaks}
 
 
 def has_ai_credentials() -> bool:
@@ -137,8 +230,11 @@ class Handler(SimpleHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"null")
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/status":
+        route = self.path.split("?")[0]
+        if route == "/api/status":
             return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS})
+        if route == "/api/palettes":
+            return self.reply(200, {"palettes": load_palettes()})
         return super().do_GET()
 
     def do_PUT(self):
@@ -179,6 +275,16 @@ class Handler(SimpleHTTPRequestHandler):
                     (out / fname).write_bytes(data_url_bytes(content))
                 written.append(f"export/{name}/{fname}")
             return self.reply(200, {"written": written})
+        if self.path == "/api/tts":
+            text = str(req.get("text", ""))
+            speaker_id = int(req.get("speakerId", 3))
+            speed_scale = float(req.get("speedScale", 1.0))
+            try:
+                return self.reply(200, synthesize_voicevox(text, speaker_id=speaker_id, speed_scale=speed_scale))
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except VoicevoxUnavailableError as e:
+                return self.reply(503, {"error": str(e)})
         if self.path == "/api/ai":
             if not has_ai_credentials():
                 return self.reply(400, {"error": "GEMINI_API_KEY chưa được cấu hình (hoặc đặt STUDIO_AI_PROXY=1 nếu dùng proxy)"})

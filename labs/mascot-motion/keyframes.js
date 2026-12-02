@@ -21,6 +21,56 @@
     step: () => 0,
   };
   MM.EASE = EASE;
+  const _bezierCache = new Map();
+  MM.cubicBezier = function cubicBezier(x1, y1, x2, y2) {
+    const key = `${x1},${y1},${x2},${y2}`;
+    const cached = _bezierCache.get(key);
+    if (cached) return cached;
+    const ax = 3 * x1 - 3 * x2 + 1, bx = 3 * x2 - 6 * x1, cx = 3 * x1;
+    const ay = 3 * y1 - 3 * y2 + 1, by = 3 * y2 - 6 * y1, cy = 3 * y1;
+    const sampleX = (u) => ((ax * u + bx) * u + cx) * u;
+    const sampleDX = (u) => (3 * ax * u + 2 * bx) * u + cx;
+    const sampleY = (u) => ((ay * u + by) * u + cy) * u;
+    const fn = (t) => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let u = t;
+      for (let i = 0; i < 6; i++) {
+        const err = sampleX(u) - t;
+        if (Math.abs(err) < 1e-5) return sampleY(u);
+        const dx = sampleDX(u);
+        if (Math.abs(dx) < 1e-6) break;
+        u -= err / dx;
+      }
+      let lo = 0, hi = 1;
+      u = t;
+      for (let i = 0; i < 16; i++) {
+        const x = sampleX(u);
+        if (Math.abs(x - t) < 1e-5) break;
+        if (t > x) lo = u;
+        else hi = u;
+        u = 0.5 * (lo + hi);
+      }
+      return sampleY(u);
+    };
+    _bezierCache.set(key, fn);
+    return fn;
+  };
+  MM.isBezierSpec = function isBezierSpec(spec) {
+    return Array.isArray(spec) && spec.length === 4 &&
+      spec.every((n) => typeof n === "number" && Number.isFinite(n)) &&
+      spec[0] >= 0 && spec[0] <= 1 && spec[2] >= 0 && spec[2] <= 1 &&
+      spec[1] >= -2 && spec[1] <= 3 && spec[3] >= -2 && spec[3] <= 3;
+  };
+  MM.checkEaseSpec = function checkEaseSpec(spec) {
+    if (typeof spec === "string") return !!EASE[spec];
+    return MM.isBezierSpec(spec);
+  };
+  MM.resolveEase = function resolveEase(spec) {
+    if (typeof spec === "string" && EASE[spec]) return EASE[spec];
+    if (MM.isBezierSpec(spec)) return MM.cubicBezier(spec[0], spec[1], spec[2], spec[3]);
+    return EASE.inOut;
+  };
   // ranges an AI-written motion must stay inside (checked before it plays)
   const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armMain: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 4.5], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
     legL: [-2, 5], legR: [-2, 5], footLx: [-5, 5], footRx: [-5, 5], tail: [-2, 2], leaf: [-1.5, 1.5], turn: [0, 1], lookX: [-1, 1], lookY: [-1, 1], blush: [0, 2], cheek: [0, 1.5],
@@ -41,9 +91,13 @@
     blush: "cheek blush", cheek: "puffed cheeks", rodA: "fishing rod angle (prop)", rodBend: "rod bend (prop)",
     tears: "tears: 0.25 a pool on the lower lid, 0.7+ a stream down the cheek and falling drops, 1.2+ a wider stream",
     worry: "sad brows: 1 = the inner ends raised (sad / teary eyes always have them)",
-  };  MM.checkMotion = function checkMotion(name, m) {
+  };
+  const DUET_LAYERS = ["auto", "AB", "BA", "splitA", "splitB"];
+  MM.DUET_LAYERS = DUET_LAYERS;
+  MM.checkMotion = function checkMotion(name, m) {
     const errs = [];
     if (!(m.dur > 0 && m.dur <= 20)) errs.push(`${name}: dur ${m.dur} not in (0, 20]`);
+    if (m.interp != null && m.interp !== "hold" && m.interp !== "channel") errs.push(`${name}: interp must be "hold" or "channel"`);
     if (!Array.isArray(m.keys) || m.keys.length < 2) errs.push(`${name}: needs at least 2 keys`);
     let last = -1;
     for (const k of m.keys || []) {
@@ -51,7 +105,15 @@
       last = k.t;
       for (const [f, v] of Object.entries(k)) {
         if (f === "t") continue;
-        if (f === "ease") { if (!EASE[v]) errs.push(`${name}: unknown ease ${v}`); continue; }
+        if (f === "ease") { if (!MM.checkEaseSpec(v)) errs.push(`${name}: unknown ease ${JSON.stringify(v)}`); continue; }
+        if (f === "eases") {
+          if (!v || typeof v !== "object" || Array.isArray(v)) { errs.push(`${name}: eases must be an object`); continue; }
+          for (const [ef, ev] of Object.entries(v)) {
+            if (!RANGE[ef] && ef !== "eyes" && ef !== "mouth") errs.push(`${name}: eases.${ef} unknown field`);
+            else if (!MM.checkEaseSpec(ev)) errs.push(`${name}: eases.${ef} invalid ease ${JSON.stringify(ev)}`);
+          }
+          continue;
+        }
         if (f === "eyes") { if (!EYES.includes(v)) errs.push(`${name}: unknown eyes ${v}`); continue; }
         if (f === "mouth") { if (!MOUTHS.includes(v)) errs.push(`${name}: unknown mouth ${v}`); continue; }
         if (f === "emit") continue; // events: sfx / particles at this key
@@ -65,19 +127,35 @@
     return errs;
   };
   MM.MOTIONS = {};
-  /** pose fields of motion `m` at time t (fields a key leaves out carry over from the keys before it) */
+  /** pose fields of motion `m` at time t (supports both legacy "hold" and per-channel "channel" interpolation) */
   MM.playKeys = function playKeys(m, t) {
     const T = m.loop ? ((t % m.dur) + m.dur) % m.dur : Math.max(0, Math.min(t, m.dur));
+    if (m.interp === "channel" && m._channels) {
+      const out = {};
+      for (const [f, ch] of Object.entries(m._channels)) {
+        if (!ch.length) continue;
+        if (T <= ch[0].t) { out[f] = ch[0].v; continue; }
+        if (T >= ch[ch.length - 1].t) { out[f] = ch[ch.length - 1].v; continue; }
+        let i = 0;
+        while (i < ch.length - 2 && ch[i + 1].t <= T) i++;
+        const a = ch[i], b = ch[i + 1];
+        const k = b.t > a.t ? Math.max(0, Math.min(1, (T - a.t) / (b.t - a.t))) : 1;
+        const e = MM.resolveEase(b.ease)(k);
+        out[f] = typeof a.v === "number" && typeof b.v === "number" ? a.v + (b.v - a.v) * e : (k < 1 ? a.v : b.v);
+      }
+      return out;
+    }
     const keys = m._filled;
     let i = 0;
     while (i < keys.length - 2 && keys[i + 1].t <= T) i++;
     const a = keys[i], b = keys[i + 1];
     const k = b.t > a.t ? Math.max(0, Math.min(1, (T - a.t) / (b.t - a.t))) : 1;
-    const e = (EASE[b.ease] || EASE.inOut)(k);
+    const defaultEase = MM.resolveEase(b.ease);
     const out = {};
     for (const f in a) {
-      if (f === "t" || f === "ease" || f === "emit") continue;
+      if (f === "t" || f === "ease" || f === "eases" || f === "emit") continue;
       const va = a[f], vb = b[f];
+      const e = b.eases && b.eases[f] != null ? MM.resolveEase(b.eases[f])(k) : defaultEase(k);
       out[f] = typeof va === "number" && typeof vb === "number" ? va + (vb - va) * e : (k < 1 ? va : vb);
     }
     return out;
@@ -87,10 +165,18 @@
     if (errs.length) { console.error(errs.join("\n")); throw new Error(errs[0]); }
     const filled = [];
     let acc = {};
-    for (const k of m.keys) { acc = { ...acc, ...k }; filled.push({ ...acc, ease: k.ease, emit: k.emit }); }
+    for (const k of m.keys) { acc = { ...acc, ...k }; filled.push({ ...acc, ease: k.ease, eases: k.eases, emit: k.emit }); }
     // fields first named later still need a value at the start: take their first value
-    for (const k of filled) for (const f of Object.keys(acc)) if (!(f in k)) { const first = m.keys.find((q) => f in q); k[f] = first[f]; }
+    for (const k of filled) for (const f of Object.keys(acc)) if (!(f in k) && f !== "ease" && f !== "eases" && f !== "emit") { const first = m.keys.find((q) => f in q); k[f] = first[f]; }
     m._filled = filled;
+    const channels = {};
+    for (const k of m.keys) {
+      for (const [f, v] of Object.entries(k)) {
+        if (f === "t" || f === "ease" || f === "eases" || f === "emit") continue;
+        (channels[f] = channels[f] || []).push({ t: k.t, v, ease: (k.eases && k.eases[f]) ?? k.ease });
+      }
+    }
+    m._channels = channels;
     MM.MOTIONS[name] = m;
     MM.ACT[name] = (t, mascot) => {
       const k = MM.playKeys(m, t);
@@ -110,7 +196,8 @@
     const errs = [];
     if (!d.tracks || !d.tracks.A || !d.tracks.B) errs.push(`${name}: a duet needs tracks A and B`);
     if (d.sep != null && !(d.sep >= 5 && d.sep <= 120)) errs.push(`${name}: sep ${d.sep} not in [5, 120] (start distance, body units)`);
-    for (const role in d.tracks || {}) errs.push(...MM.checkMotion(`${name}.${role}`, { dur: d.dur, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] }));
+    if (d.layerOrder != null && !DUET_LAYERS.includes(d.layerOrder)) errs.push(`${name}: layerOrder must be one of ${DUET_LAYERS.join(", ")}`);
+    for (const role in d.tracks || {}) errs.push(...MM.checkMotion(`${name}.${role}`, { dur: d.dur, interp: d.interp, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] }));
     for (const [role, c] of Object.entries(d.contact || {})) {
       if (role !== "A" && role !== "B") { errs.push(`${name}: contact role ${role} (A or B)`); continue; }
       for (const [hand, v] of Object.entries(c)) {
@@ -124,7 +211,7 @@
     const errs = MM.checkDuet(name, d);
     if (errs.length) { console.error(errs.join("\n")); throw new Error(errs[0]); }
     MM.DUETS[name] = d;
-    for (const role in d.tracks) MM.defineMotion(`${name}.${role}`, { dur: d.dur, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] });
+    for (const role in d.tracks) MM.defineMotion(`${name}.${role}`, { dur: d.dur, interp: d.interp, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] });
   };
   MM.unregisterMotion = function unregisterMotion(name) {
     delete MM.MOTIONS[name];
@@ -184,9 +271,20 @@
       }
     }
   };
-  /** draw a duet in contact order: B's main arm behind A, A's body, B's body, A's main arm over B */
-  MM.drawDuet = function drawDuet(A, B, draw) {
-    if ((A.pose.reachR || 0) > 0.3) { draw(B, { only: "armN" }); draw(A, { skip: "armN" }); draw(B, { skip: "armN" }); draw(A, { only: "armN" }); }
+  /** draw a duet in contact order: data-driven layerOrder ("auto" | "AB" | "BA" | "splitA" | "splitB") */
+  MM.drawDuet = function drawDuet(A, B, draw, duetNameOrOrder) {
+    const d = duetNameOrOrder && MM.DUETS[duetNameOrOrder];
+    const mode = d ? (d.layerOrder || "auto") : (DUET_LAYERS.includes(duetNameOrOrder) ? duetNameOrOrder : "auto");
+    if (mode === "AB") { draw(A); draw(B); return; }
+    if (mode === "BA") { draw(B); draw(A); return; }
+    const splitA = () => { draw(B, { only: "armN" }); draw(A, { skip: "armN" }); draw(B, { skip: "armN" }); draw(A, { only: "armN" }); };
+    const splitB = () => { draw(A, { only: "armN" }); draw(B, { skip: "armN" }); draw(A, { skip: "armN" }); draw(B, { only: "armN" }); };
+    if (mode === "splitA") { splitA(); return; }
+    if (mode === "splitB") { splitB(); return; }
+    const aReaches = (A.pose.reachR || 0) > 0.3 || ((A.pose.reachL || 0) > 0.3 && (A.pose.armMain || 0) > 0.5);
+    const bReaches = (B.pose.reachR || 0) > 0.3 || ((B.pose.reachL || 0) > 0.3 && (B.pose.armMain || 0) > 0.5);
+    if (aReaches) splitA();
+    else if (bReaches) splitB();
     else { draw(A); draw(B); }
   };
   /** events (sfx, particles) of the keys crossed between t0 and t1 */
