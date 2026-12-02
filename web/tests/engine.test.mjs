@@ -484,7 +484,7 @@ test("route C motion: paths, movers with delay/ease/loop, visibility, rumble bea
 test("route B people: walk at a speed, face the way they go, then sit / exit; fades and hops", () => {
   const def = { kind: "dog", x: 100, y: 150, face: "left", pose: "sit" };
   const moves = [{ move: { who: "h", walkTo: 160, speed: 20, then: "sit" }, time: 2 }];
-  assert.deepEqual(people.personAt(def, moves, 1), { x: 100, y: 150, face: "left", pose: "sit", visible: true, alpha: 1, lift: 0 });
+  assert.deepEqual(people.personAt(def, moves, 1), { x: 100, y: 150, face: "left", pose: "sit", visible: true, alpha: 1, lift: 0, poseSince: 0 });
   const mid = people.personAt(def, moves, 3.5);
   assert.equal(mid.x, 130);
   assert.equal(mid.pose, "walk");
@@ -506,6 +506,38 @@ test("route B people: walk at a speed, face the way they go, then sit / exit; fa
   assert.equal(diag.pose, "run");
   assert.notEqual(people.personAt(def, [{ move: { who: "h", shiver: 1 }, time: 0 }], 0.05).x, 100);
   assert.equal(people.personAt(def, [{ move: { who: "h", bow: 1 }, time: 0 }], 0.5).lift, 2);
+});
+
+test("mascot people: a cued `do` plays from its cue, the pose before blends out, the shared studio pack is loaded", () => {
+  // walk 20 px/s from t=2 to x=160 (3 s), sit at 5; a one-shot bow cued at 7
+  const def = { kind: "mascot:tanu", x: 100, y: 150, pose: "stand" };
+  const moves = [
+    { move: { who: "tanu", walkTo: 160, speed: 20, then: "sit" }, time: 2 },
+    { move: { who: "tanu", do: "bow" }, time: 7 },
+  ];
+  const walking = people.personAt(def, moves, 3);
+  assert.equal(walking.pose, "walk");
+  assert.equal(walking.poseSince, 2);
+  assert.equal(walking.prevPose, "stand");
+  const sitting = people.personAt(def, moves, 6);
+  assert.equal(sitting.pose, "sit");
+  assert.equal(sitting.poseSince, 5, "the sit starts on arrival");
+  assert.equal(sitting.prevPose, "walk");
+  const bowing = people.personAt(def, moves, 7.2);
+  assert.equal(bowing.pose, "bow");
+  assert.equal(bowing.poseSince, 7);
+  assert.equal(bowing.prevSince, 5);
+  // the shared pack of タヌ Studio is in the default registry: its motions are mascot actions everywhere
+  for (const name of ["count_up", "sob", "write_letter", "hug_duet.A"]) {
+    assert.ok(procMascot.defaultMotionRegistry.actions[name], `${name} from labs/mascot-motion/motions.json`);
+  }
+  procMascot.installMascotPacks(procMascot.defaultMotionRegistry, procMascot.defaultMascotCast, {
+    mascotMotions: { story_wave: { dur: 1, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 2 }] } },
+  });
+  assert.ok(procMascot.defaultMotionRegistry.actions.story_wave && procMascot.defaultMotionRegistry.actions.count_up);
+  procMascot.installMascotPacks(procMascot.defaultMotionRegistry, procMascot.defaultMascotCast);
+  assert.ok(!procMascot.defaultMotionRegistry.actions.story_wave, "leaving a story drops its own motions");
+  assert.ok(procMascot.defaultMotionRegistry.actions.count_up, "...but keeps the shared pack");
 });
 
 test("actorActionOffset moves bust actors by whole pixels only", () => {

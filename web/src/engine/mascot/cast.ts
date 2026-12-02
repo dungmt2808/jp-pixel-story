@@ -4,6 +4,7 @@
  * pose-hash LRU raster cache.
  */
 import { MotionRegistry } from "./keyframes";
+import { installMascotPacks } from "./sharedPack";
 import type {
   BipedGuestSpec,
   BirdGuestSpec,
@@ -2236,6 +2237,8 @@ export class MascotCastRegistry {
 
 export const defaultMascotCast = new MascotCastRegistry();
 export const defaultMotionRegistry = new MotionRegistry(BUILTIN_ACTIONS, applyReach);
+// the default registries start with タヌ Studio's shared pack (labs/mascot-motion), see sharedPack.ts
+installMascotPacks(defaultMotionRegistry, defaultMascotCast);
 
 export const makeMascot = (
   key: string,

@@ -230,6 +230,23 @@ The same pixel StackChan as the ことば畑 Anki add-on (dungmt2808/kotoba-anki
   96 px portrait height); its mouth moves while its lines play and its mood follows the line (`mascotMood`, or the `emote`).
 - In a wide shot: `people` kind `stackchan` (full body, scale 2: stand / walk / wave / sit, steps follow the distance walked).
 
+### Procedural mascot cast: タヌ / ピヨ / ダイフク (`people` kind `mascot:<key>`, cast `mascot: "<key>"`)
+
+The code-drawn cast of `labs/mascot-motion` runs in the lessons too (`web/src/engine/mascot/`, pixel-identical to the
+lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
+`labs/mascot-motion/characters.json` or `story.mascotCast.guests`); costumes `ojiisan`, `ojiisan+kasa`, `obaasan`, `musume`.
+
+- Wide shot: `"people": { "tanu": { "kind": "mascot:tanu", "x": 120, "y": 186, "scale": 1.4, "pose": "stand" } }`;
+  a cue `{ "who": "tanu", "do": "count_up" }` plays an action **from the cue** (one-shot actions start at their first key)
+  and blends out of the pose before (0.16 s); `walkTo` walks with steps, `then` is the pose on arrival.
+- Actions = the code actions (`web/src/engine/mascot/schema.json` `actions`: idle, walk, bow, happy, surprise, cry, sit, …)
+  + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
+  sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
+  (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+- Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
+- Raster exports from タヌ Studio into `assets/` go through `mascot_export_to_story` (locks to the story palette, reports the
+  `merged` colour groups; palette `mascot_cast` keeps every cast colour).
+
 ### Route B — code-drawn worlds, full-body people, cues (`set:`, `people`, `cues`)
 
 Everything drawn in code from one style kit (`web/src/engine/proc/`), characters act in a wide shot, and

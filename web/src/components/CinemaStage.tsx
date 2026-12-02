@@ -36,7 +36,7 @@ import {
 } from "../engine/cinemaUi";
 import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/cinemaVibe";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
-import { defaultMascotCast, defaultMotionRegistry, type CharacterPack, type MotionPack } from "../engine/mascot";
+import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
 import { drawPerson, personAt, personBox, type PersonState } from "../engine/people";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
@@ -153,14 +153,10 @@ export function CinemaStage({
 
   const go = useCallback((idx: number) => goToScene(idx, "dissolve"), [goToScene]);
 
-  useEffect(() => {
-    if (story.mascotCast) defaultMascotCast.loadCharacters(story.mascotCast as CharacterPack);
-    if (story.mascotMotions) defaultMotionRegistry.loadPack(story.mascotMotions as MotionPack);
-    return () => {
-      defaultMascotCast.reset();
-      defaultMotionRegistry.clear();
-    };
-  }, [story.mascotCast, story.mascotMotions]);
+  // shared pack (タヌ Studio's motions / characters) + this story's own; back to the shared pack on leave.
+  // Installed while rendering (idempotent) so the very first frame already knows the story's motions.
+  useMemo(() => installMascotPacks(defaultMotionRegistry, defaultMascotCast, story), [story]);
+  useEffect(() => () => installMascotPacks(defaultMotionRegistry, defaultMascotCast), [story]);
 
   const anchorsRefShared = useRef({ lines: [] as number[], doneLines: [] as number[] });
 

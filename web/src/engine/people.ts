@@ -85,6 +85,12 @@ export interface PersonState {
   alpha: number;
   /** Vertical hop offset in px (negative = up). */
   lift: number;
+  /** When the current pose started (same clock as t): a mascot's action plays from here, so a one-shot
+   * `do` (bow, count_up…) cued in the middle of a scene starts at its first key instead of its end. */
+  poseSince?: number;
+  /** The pose before, and when it started: mascots blend from it for 0.16 s like the lab cast. */
+  prevPose?: Pose;
+  prevSince?: number;
 }
 
 /** State of one person at time t, after the moves that started at `moves[i].time <= t`. */
@@ -99,14 +105,22 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     lift: 0,
   };
   if (def.costume !== undefined) s.costume = def.costume;
+  let since = 0;
+  const setPose = (p: Pose, at: number) => {
+    if (p === s.pose) return;
+    s.prevPose = s.pose;
+    s.prevSince = since;
+    s.pose = p;
+    since = at;
+  };
   for (const { move, time } of [...moves].sort((a, b) => a.time - b.time)) {
     if (time > t) break;
     if (move.show !== undefined) s.visible = move.show;
     if (move.x !== undefined) s.x = move.x;
     if (move.y !== undefined) s.y = move.y;
     if (move.face) s.face = move.face;
-    if (move.pose) s.pose = move.pose;
-    if (move.do) s.pose = move.do;
+    if (move.pose) setPose(move.pose, time);
+    if (move.do) setPose(move.do, time);
     if (move.costume !== undefined) {
       if (move.costume) s.costume = move.costume;
       else delete s.costume;
@@ -124,12 +138,11 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
       s.x = fromX + (toX - fromX) * k;
       s.y = fromY + (toY - fromY) * k;
       if (toX !== fromX) s.face = toX > fromX ? "right" : "left";
-      if (k < 1) {
-        s.pose = speed > 40 ? "run" : "walk";
-      } else if (move.then === "exit") {
-        s.visible = false;
-      } else {
-        s.pose = move.then ?? "stand";
+      // the walk always happened (from `time`), so an arrival pose blends out of it, not out of the pose before
+      if (dur > 0) setPose(speed > 40 ? "run" : "walk", time);
+      if (k >= 1) {
+        if (move.then === "exit") s.visible = false;
+        else setPose(move.then ?? "stand", time + dur);
       }
     }
     if (move.fadeOut) s.alpha = 1 - clamp((t - time) / move.fadeOut, 0, 1);
@@ -151,6 +164,7 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     }
   }
   if (s.alpha <= 0) s.visible = false;
+  s.poseSince = since;
   return s;
 }
 
@@ -264,15 +278,22 @@ export function drawPerson(
     const sc = Math.max(1, def.scale ?? 1.4);
     const cosStr = s.costume ?? def.costume ?? "";
     const [cosName, extra] = cosStr.split("+");
+    const act = (p: Pose | undefined) => (!p || p === "stand" ? "idle" : p);
     const inst = defaultMascotCast.makeMascot(key, Math.round(s.x), Math.round(s.y + s.lift), {
       s: sc,
       facing: s.face === "left" ? -1 : 1,
-      action: s.pose === "stand" ? "idle" : s.pose,
+      action: act(s.pose),
       seed: def.seed ?? 0.5,
       costume: cosName || undefined,
       costumeOpts: extra === "kasa" ? { kasa: true } : {},
     });
-    inst.dist = Math.abs(s.x);
+    // the action's clock starts when the pose did; the pose before blends out over 0.16 s (as in the lab)
+    inst.actionStart = s.poseSince ?? 0;
+    if (s.prevPose !== undefined && act(s.prevPose) !== inst.action) {
+      inst.prevAction = act(s.prevPose);
+      inst.prevStart = s.prevSince ?? 0;
+    }
+    inst.dist = Math.abs(s.x); // gait phase = pixels walked, as the lab episodes count it
     defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
     groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
     defaultMascotCast.drawMascot(c, inst);
