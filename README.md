@@ -18,14 +18,16 @@
 - **📖 Câu chuyện & Đọc hiểu (`story`):** `鶴の恩返し` (Chim Hạc Trả Ơn — AI Pixel Art thống nhất bảng màu), `ハチ公の話` (Chú chó Hachikō ở ga Shibuya), `笠地蔵` (diễn xuất bằng tư thế chính), `おむすびころりん` (truyện style-v2 đầu tiên), `ごんぎつね` (N4, 12 cảnh chuyển động), `ことば村` tập 1 (dàn nhân vật dùng chung).
 
 ### 2. Trải nghiệm học Tiếng Nhật 3 trong 1 (không Romaji)
-- **`ふりがな ON/OFF`** trên toàn bộ hệ thống (cú pháp gọn `{漢字|かんじ}`).
-- **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác** (kể cả Hachikō canvas), trang Bài đọc và phòng luyện JLPT.
+- **Smart Furigana (`ふ 全` / `ふ N4+` / `ふ OFF`)**: tự động ẩn furigana trên Kanji N5 quen thuộc (`N5_KANJI`), chỉ hiện furigana cho từ N4+ (tắt hoàn toàn chỉ với 1 chạm, cú pháp gọn `{漢字|かんじ}`).
+- **Learner Controls v3 trên Video (`CinemaStage`):** **Tạm dừng / Phát (`P` / `Space`)**, **Nghe lại câu (`R`)**, **Tốc độ giọng (`0.75×` / `1×` / `1.25×`)**, ngăn kéo **Lịch sử hội thoại (`📜`)**, và bấm từ vựng gạch chân ngay trên phụ đề để lưu **Thẻ SRS (SM-2) + Xuất Anki (`.tsv`)**.
+- **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác**, trang Bài đọc và phòng luyện JLPT.
 - **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt.
 
-### 3. Local MCP Server 31 công cụ (`mcp-server/server.py`)
+### 3. Local MCP Server 35 công cụ (`mcp-server/server.py`)
 Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`) và **Claude Code** (`.mcp.json` & `.claude/skills/jp-pixel-story/`):
-- **VOICEVOX TTS (6 tools):** `voicevox_health`, `voicevox_list_speakers`, `voicevox_synthesize_line`, `voicevox_generate_story_audio`, `voicevox_generate_dokkai_audio`, `voicevox_generate_standalone_pack` — cache theo `ttsHash`, lưu tiến độ khi engine lỗi giữa chừng, gói standalone không ghi đè dữ liệu viết tay.
-- **Content QA (2 tools):** `story_validate_content`, `story_validate_catalog` — Furigana, MP3, quiz, thư mục mồ côi, asset lệch bảng màu/thiếu, `meta.json`/`rig.json` hỏng, audio cũ; cảnh báo (hoặc lỗi nếu truyện khai báo `artQuality`) về viền, nhiễu, số màu, thiếu provenance.
+- **VOICEVOX TTS (6 tools):** `voicevox_health`, `voicevox_list_speakers`, `voicevox_synthesize_line`, `voicevox_generate_story_audio`, `voicevox_generate_dokkai_audio`, `voicevox_generate_standalone_pack` — cache theo `ttsHash`, nén giọng mono mặc định `VOICEVOX_MP3_BITRATE=48k`, lưu tiến độ khi engine lỗi giữa chừng, gói standalone không ghi đè dữ liệu viết tay.
+- **Content QA (2 tools):** `story_validate_content`, `story_validate_catalog` — Furigana, MP3, quiz, thư mục mồ côi, asset lệch bảng màu/thiếu, `meta.json`/`rig.json` hỏng, audio cũ; cảnh báo (hoặc lỗi nếu truyện khai báo `artQuality`) về viền, nhiễu, số màu, thiếu provenance; kiểm tra luôn mascot thủ tục (`mascot:<key>`, `costume`).
+- **Procedural Mascot Studio (4 tools):** `mascot_validate_data`, `mascot_register_guest`, `mascot_upsert_motion`, `mascot_export_to_story` (chỉnh trong `labs/mascot-motion/` + dev workbench `?mode=studio`, port TypeScript core tại `web/src/engine/mascot/`, xuất `sprite` / `rig` tự động khóa bảng màu truyện).
 - **Mini-PixelLab — xử lý ảnh (9 tools):** `pixellab_clean_background`, `pixellab_clean_sprite`, `pixellab_slice_spritesheet` (chung tỉ lệ + điểm neo, chống trôi `centroid`/`bust`), `pixellab_detect_grid` + `pixellab_depixelize` (dò lưới pixel giả của ảnh AI → dựng lại pixel thật), `pixellab_cleanup_sprite` + `pixellab_sprite_quality` (dọn nhiễu, ép viền `#241712`, góc pixel-perfect), `pixellab_relock_palette`, `pixellab_list_palettes`.
 - **Mini-PixelLab — bảng màu, nguồn gốc & ảnh mới (5 tools):** `pixellab_extract_palette` (trích/mở rộng bảng màu theo không khí cảnh), `pixellab_repalette_story` (cho một truyện/series đã có **bảng màu riêng** bằng cách phát lại `provenance.json`: chỉ đổi bảng màu, ảnh cũ không nguồn giữ nguyên byte và giữ màu), `pixellab_reprocess` (dựng lại asset từ `provenance.json`, kiểm tra trùng khớp từng byte), `pixellab_apply_art_manifest` (thả ảnh gốc vào `art-src/<truyện>/` theo `art.json` → tự xử lý và gắn vào đúng cảnh; `palette_build` dựng **bảng màu riêng của truyện** từ chính tranh của truyện, nền không dither, mỗi sheet nhân vật một ngân sách 32 màu), kèm tách vật thể để cho chạy), `pixellab_extract_object` (tách một vật ra khỏi ảnh nền: đũa thần cho pixel art, đường viền lasso cho ảnh gốc; lấp chỗ trống).
 - **Mini-PixelLab — nhân vật (3 tools):** `pixellab_lock_expressions` (áo/tóc không rung giữa các frame), `pixellab_add_expression` (thêm biểu cảm từ mảnh mắt/miệng), `pixellab_build_rig` (tách đầu/thân → thở, gật đầu, nhún khi nói).
@@ -97,7 +99,11 @@ npm run check:all                                     # mọi truyện hoạt h�
 npm run test:e2e                                      # xuất MP4 thật rồi đo độ lệch tiếng-hình (≤ 50 ms)
 ```
 
-> Ghi chú: audio của truyện demo `hanami-first` được tạo trong môi trường cloud không có VOICEVOX (giọng tạm qua Gemini TTS, đi qua đúng code `voicevox_generate_story_audio`). Trên máy có VOICEVOX, chạy lại `voicevox_generate_story_audio(story_json_path="web/public/stories/hanami-first/story.json", force=True)` để thay bằng giọng VOICEVOX.
+- **MCP Server & Tests:** `cd mcp-server && PYTHONPATH=. uv run pytest -v` (1 tool `jlpt_clean_exam_image` + 34 tool VOICEVOX / Mini-PixelLab / Mascot / QA).
+- **Quản lý dung lượng N5–N1:**
+  - Media nặng (`stories/*/*.mp3|png|webp|mp4`) hỗ trợ tách sang CDN/R2 qua biến môi trường `VITE_MEDIA_BASE_URL` lúc build (`web/src/utils/assetUrl.ts`).
+  - Giọng nói VOICEVOX tự nén mono `48 kbps` (`VOICEVOX_MP3_BITRATE`) giảm ~50–65% dung lượng.
+  - `art-src/` (ảnh raw & clip gốc) không đóng gói deploy lên GitHub Pages và khuyến nghị track qua Git LFS hoặc lưu trữ ngoài khi mở rộng nhiều bộ N5–N1.
 
 ---
 

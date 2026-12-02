@@ -490,7 +490,7 @@ export interface QuizQuestion {
   explanationVi: string;
 }
 
-export type StageEngine = "pixel" | "procedural" | "hybrid" | "tsuru" | "depato" | "cinema";
+export type StageEngine = "cinema" | "legacy";
 
 export interface StoryData {
   id: string;

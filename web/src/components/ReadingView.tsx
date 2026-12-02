@@ -4,6 +4,8 @@ import type { ReadingSentence, StoryData } from "../types/story";
 import { resolveAssetUrl } from "../utils/assetUrl";
 import { rubyToPlain } from "../utils/ruby";
 import { chapterImage, chunkByVocab, quizScore, readingChapters, sceneIndex } from "../utils/readingText";
+import { furiganaShortLabel, type FuriganaMode } from "../utils/furigana";
+import { createSrsCard, loadSrsDeck, saveSrsDeck, srsCardId, toggleSrsCard, type SrsCard } from "../utils/srsDeck";
 import { sceneSnapshotUrl } from "../engine/sceneSnapshot";
 import { WordCard } from "./reading/WordCard";
 import {
@@ -17,7 +19,7 @@ import { RubyText } from "./RubyText";
 
 interface ReadingViewProps {
   story: StoryData;
-  showFurigana: boolean;
+  showFurigana: boolean | FuriganaMode;
   showVi: boolean;
   onToggleFurigana: () => void;
   onToggleVi: () => void;
@@ -84,6 +86,7 @@ export function ReadingView({
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const [firstPicks, setFirstPicks] = useState<Record<string, number>>({});
   const [picks, setPicks] = useState<Record<string, number>>({});
+  const [srsDeck, setSrsDeck] = useState<SrsCard[]>(() => loadSrsDeck());
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -262,8 +265,13 @@ export function ReadingView({
           </div>
         </div>
         <div className="rd-top-group">
-          <button type="button" className={`rd-chip tool ${showFurigana ? "on" : ""}`} onClick={onToggleFurigana} title="Furigana">
-            ふ
+          <button
+            type="button"
+            className={`rd-chip tool ${showFurigana !== "off" && showFurigana !== false ? "on" : ""}`}
+            onClick={onToggleFurigana}
+            title="Furigana: Tất cả / Thông minh (N4+) / Tắt"
+          >
+            {typeof showFurigana === "string" ? furiganaShortLabel(showFurigana) : "ふ"}
           </button>
           <button type="button" className={`rd-chip tool ${showVi ? "on" : ""}`} onClick={onToggleVi} title="Dịch tiếng Việt">
             VI
@@ -493,6 +501,18 @@ export function ReadingView({
               example={wordExample}
               showFurigana={showFurigana}
               showVi={showVi}
+              savedInSrs={srsDeck.some((c) => c.id === srsCardId(story.id, word.id))}
+              onToggleSrs={() => {
+                const card = createSrsCard(word, {
+                  storyId: story.id,
+                  storyTitle: story.titleJa,
+                  exampleJa: wordExample ? rubyToPlain(wordExample.jaRuby) : undefined,
+                  exampleVi: wordExample?.vi,
+                });
+                const next = toggleSrsCard(srsDeck, card).deck;
+                setSrsDeck(next);
+                saveSrsDeck(next);
+              }}
               onPlayExample={(s) => {
                 stopReadAll();
                 playSentence(s);

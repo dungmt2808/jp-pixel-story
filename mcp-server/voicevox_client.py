@@ -27,13 +27,15 @@ from tts_spec import (
 )
 
 DEFAULT_VOICEVOX_URL = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021")
+DEFAULT_MP3_BITRATE = os.environ.get("VOICEVOX_MP3_BITRATE", "48k")
 
 
-def _convert_wav_to_mp3(wav_path: Path, mp3_path: Path, bitrate: str = "96k") -> None:
-    """Compress WAV to lightweight MP3 via FFmpeg (ideal for GitHub Pages static hosting)."""
+def _convert_wav_to_mp3(wav_path: Path, mp3_path: Path, bitrate: str | None = None) -> None:
+    """Compress WAV to lightweight mono MP3 via FFmpeg (ideal for speech on GitHub Pages)."""
     ffmpeg_bin = shutil.which("ffmpeg")
     if not ffmpeg_bin:
         raise RuntimeError("ffmpeg not found; install ffmpeg or use audio_format='wav'.")
+    target_bitrate = bitrate or DEFAULT_MP3_BITRATE
     subprocess.run(
         [
             ffmpeg_bin,
@@ -42,10 +44,12 @@ def _convert_wav_to_mp3(wav_path: Path, mp3_path: Path, bitrate: str = "96k") ->
             "-y",
             "-i",
             str(wav_path),
+            "-ac",
+            "1",
             "-codec:a",
             "libmp3lame",
             "-b:a",
-            bitrate,
+            target_bitrate,
             str(mp3_path),
         ],
         check=True,

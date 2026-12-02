@@ -1,0 +1,293 @@
+import type { MutableRefObject } from "react";
+import { retroAudio } from "../../audio/chiptune";
+import type { CinemaSceneKind } from "../../engine/cinemaModel";
+import { jaClockRuby, tagEdge, toPct, type DragItemState } from "../../engine/cinemaUi";
+import { personBox, type PersonState } from "../../engine/people";
+import type { SpriteSheet } from "../../engine/spriteAnimator";
+import type {
+  LineTelop,
+  MascotTip,
+  MiniGameChoice,
+  SceneStamp,
+  StageLabel,
+  StoryData,
+  StoryScene,
+} from "../../types/story";
+import type { FuriganaMode } from "../../utils/furigana";
+import { RubyText } from "../RubyText";
+import { InfoCard } from "./InfoCard";
+import { MascotBubble, MascotCorner } from "./MascotCorner";
+import type { CinemaPhase } from "./stageActor";
+
+interface StageOverlaysProps {
+  story: StoryData;
+  sceneIdx: number;
+  currentScene: StoryScene;
+  kind: CinemaSceneKind;
+  phase: CinemaPhase;
+  furiganaMode: FuriganaMode;
+  stageHint: string | null;
+  stamp: SceneStamp | null;
+  visibleLabels: StageLabel[];
+  progress: number;
+  total: number;
+  draggingId: string | null;
+  foundIds: string[];
+  turnReadout: number | null;
+  pumpPop: number;
+  dragRef: MutableRefObject<DragItemState[]>;
+  spritesRef: MutableRefObject<Record<string, SpriteSheet>>;
+  peopleStateRef: MutableRefObject<Record<string, PersonState>>;
+  telop: LineTelop | null;
+  telopOn: boolean;
+  activeLineId?: string;
+  tip: MascotTip | null;
+  title: string;
+  subtitle: string;
+  checklistChoices: MiniGameChoice[];
+  checkedIds: string[];
+  pickOne: boolean;
+  allChecked: boolean;
+  isLast: boolean;
+  showVi: boolean;
+  showCard: boolean;
+  reachedEnd: boolean;
+  onStartMusic: () => void;
+  onGoScene: (idx: number) => void;
+  onSelectChoice: (choice: MiniGameChoice) => void;
+  onCloseCard: () => void;
+}
+
+export function StageOverlays({
+  story,
+  sceneIdx,
+  currentScene,
+  kind,
+  phase,
+  furiganaMode,
+  stageHint,
+  stamp,
+  visibleLabels,
+  progress,
+  total,
+  draggingId,
+  foundIds,
+  turnReadout,
+  pumpPop,
+  dragRef,
+  spritesRef,
+  peopleStateRef,
+  telop,
+  telopOn,
+  activeLineId,
+  tip,
+  title,
+  subtitle,
+  checklistChoices,
+  checkedIds,
+  pickOne,
+  allChecked,
+  isLast,
+  showVi,
+  showCard,
+  reachedEnd,
+  onStartMusic,
+  onGoScene,
+  onSelectChoice,
+  onCloseCard,
+}: StageOverlaysProps) {
+  const interaction = currentScene.interaction;
+
+  return (
+    <>
+      {!stageHint && <div className="cine-brand">{story.brand ?? "jp-pixel-story"}</div>}
+
+      {stamp && kind !== "intro" && !stageHint && (
+        <div className="cine-stamp" style={toPct(stamp.x ?? 160, stamp.y ?? 18)}>
+          {stamp.text}
+        </div>
+      )}
+      {stageHint && <div className="cine-hint">{stageHint}</div>}
+
+      {visibleLabels.map((l, i) => (
+        <div key={`${sceneIdx}-${i}`} className={`cine-tag ${l.style === "letter" ? "letter" : ""} ${tagEdge(l.x)}`} style={toPct(l.x, l.y)}>
+          <RubyText segments={l.text} showFurigana={furiganaMode} />
+          {l.sub && <span className="cine-tag-sub">{l.sub}</span>}
+        </div>
+      ))}
+
+      {interaction?.type === "drag" &&
+        phase === "interact" &&
+        (interaction.items ?? []).map((it, i) => {
+          if (!it.label || dragRef.current[i]?.placed || draggingId === it.id) return null;
+          const pdef = it.person ? currentScene.people?.[it.person] : undefined;
+          const lift = pdef ? personBox(pdef.kind, spritesRef.current).h + 12 : 22;
+          return (
+            <div key={it.id} className={`cine-tag ${tagEdge(it.from[0])}`} style={toPct(it.from[0], it.from[1] - lift)}>
+              <RubyText segments={it.label} showFurigana={furiganaMode} />
+              {it.labelVi && <span className="cine-tag-sub">{it.labelVi}</span>}
+            </div>
+          );
+        })}
+
+      {interaction?.type === "tap" &&
+        (interaction.spots ?? []).map((s) =>
+          foundIds.includes(s.id) && s.label ? (
+            <div key={s.id} className={`cine-tag ${tagEdge(s.x)}`} style={toPct(s.x, s.y - 18)}>
+              <RubyText segments={s.label} showFurigana={furiganaMode} />
+              {s.labelVi && <span className="cine-tag-sub">{s.labelVi}</span>}
+            </div>
+          ) : null
+        )}
+
+      {interaction?.type === "slide" && phase === "interact" && interaction.slide?.label && (
+        <div className={`cine-tag ${tagEdge(interaction.slide.from[0])}`} style={toPct(interaction.slide.from[0], interaction.slide.from[1] - 16)}>
+          <RubyText segments={interaction.slide.label} showFurigana={furiganaMode} />
+        </div>
+      )}
+
+      {interaction?.type === "turn" && phase === "interact" && interaction.turn && turnReadout !== null && (
+        <div className="cine-tag cine-readout" style={toPct(interaction.turn.x, interaction.turn.y + interaction.turn.r + 9)}>
+          {interaction.turn.label && (
+            <span className="cine-tag-sub">
+              <RubyText segments={interaction.turn.label} showFurigana={furiganaMode} />
+            </span>
+          )}
+          <RubyText
+            segments={
+              (interaction.turn.kind ?? "clock") === "clock"
+                ? jaClockRuby(turnReadout)
+                : `${Math.round(turnReadout)}${interaction.turn.unit ?? ""}`
+            }
+            showFurigana={furiganaMode}
+          />
+        </div>
+      )}
+
+      {interaction?.type === "pump" && phase === "interact" && interaction.pump?.label && pumpPop > 0 && (
+        <div
+          key={`pump-${pumpPop}`}
+          className={`cine-tag cine-pump-pop ${tagEdge(interaction.pump.x)}`}
+          style={toPct(interaction.pump.x, interaction.pump.y - interaction.pump.r - 10)}
+        >
+          <RubyText segments={interaction.pump.label} showFurigana={furiganaMode} />
+        </div>
+      )}
+
+      {interaction?.type === "hold" && phase === "interact" && interaction.hold && (
+        <div className={`cine-tag ${tagEdge(interaction.hold.x)}`} style={toPct(interaction.hold.x, interaction.hold.y - 12)}>
+          <RubyText segments={interaction.hold.label} showFurigana={furiganaMode} />
+        </div>
+      )}
+
+      {telop && telopOn && phase !== "interact" && (
+        <div
+          key={activeLineId}
+          className={`cine-telop ${telop.color ?? "shu"}`}
+          style={{ left: `${telop.x ?? 50}%`, top: `${telop.y ?? (stamp ? 32 : 24)}%` }}
+        >
+          <div className="cine-telop-t">
+            <RubyText segments={telop.text} showFurigana={furiganaMode} />
+          </div>
+          {telop.sub && showVi && <div className="cine-telop-s">{telop.sub}</div>}
+        </div>
+      )}
+
+      {tip && tip.who && peopleStateRef.current[tip.who] ? (
+        <MascotBubble
+          key={tip.text}
+          tip={tip}
+          showFurigana={furiganaMode !== "off"}
+          at={[
+            peopleStateRef.current[tip.who].x,
+            peopleStateRef.current[tip.who].y - personBox(currentScene.people?.[tip.who]?.kind ?? "", spritesRef.current).h - 6,
+          ]}
+        />
+      ) : (
+        tip && <MascotCorner key={tip.text} tip={tip} wear={story.mascot?.wear} showFurigana={furiganaMode !== "off"} />
+      )}
+
+      {interaction && phase === "interact" && total > 1 && (
+        <div className="cine-counter">
+          {progress} / {total}
+        </div>
+      )}
+
+      {kind === "intro" && (
+        <div className="cine-titlecard">
+          <h1>
+            <RubyText segments={title} showFurigana={furiganaMode} />
+          </h1>
+          <div className="sub">{subtitle}</div>
+          <button
+            type="button"
+            className="cine-btn"
+            onClick={() => {
+              onStartMusic();
+              retroAudio.playClick();
+              onGoScene(1);
+            }}
+          >
+            ▶ {currentScene.actionLabel ?? "BẮT ĐẦU"}
+          </button>
+          {currentScene.titleCard?.credit && <div className="credit">{currentScene.titleCard.credit}</div>}
+        </div>
+      )}
+
+      {currentScene.revealNote && phase === "ready" && (
+        <div className="cine-note">
+          {currentScene.revealNote.map((note, i) => (
+            <div key={i}>
+              <b style={{ color: note.color ?? "#ffd875" }}>{note.label}</b> {note.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {kind === "checklist" && phase === "ready" && (
+        <div className="cine-choices">
+          {checklistChoices.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              className={`cine-choice ${checkedIds.includes(ch.id) ? "done" : ""}`}
+              disabled={pickOne && checkedIds.length > 0 && !checkedIds.includes(ch.id)}
+              onClick={() => void onSelectChoice(ch)}
+            >
+              {checkedIds.includes(ch.id) ? "✓ " : ""}
+              {ch.labelRuby ? <RubyText segments={ch.labelRuby} showFurigana={furiganaMode} /> : ch.labelJa}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {phase === "ready" && !isLast && kind !== "intro" && (kind !== "checklist" || allChecked) && (
+        <div className="cine-stage-actions">
+          <button
+            type="button"
+            className="cine-btn"
+            onClick={() => {
+              retroAudio.playClick();
+              onGoScene(sceneIdx + 1);
+            }}
+          >
+            {currentScene.actionLabel ?? "TIẾP TỤC →"}
+          </button>
+        </div>
+      )}
+
+      {showCard && story.characterCard && (
+        <InfoCard
+          card={story.characterCard}
+          portraitUrl={story.assets?.cardPortrait}
+          unlocked={reachedEnd}
+          showFurigana={furiganaMode !== "off"}
+          onClose={() => {
+            retroAudio.playClick();
+            onCloseCard();
+          }}
+        />
+      )}
+    </>
+  );
+}

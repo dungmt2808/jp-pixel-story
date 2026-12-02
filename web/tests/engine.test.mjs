@@ -368,12 +368,14 @@ test("ditherDissolve keeps more of the old frame as amount grows, none at 0, all
 
 // --- engine routing ------------------------------------------------------------------------
 
-test("resolveStageEngine routes by story.engine, not by hard-coded story ids", () => {
-  assert.equal(engines.resolveStageEngine({ engine: "tsuru", scenes: [] }), "tsuru");
-  assert.equal(engines.resolveStageEngine({ engine: "procedural", scenes: [] }), "pixel");
-  assert.equal(engines.resolveStageEngine({ scenes: [{ type: "depato_intro" }] }), "depato");
+test("resolveStageEngine routes cinema engines cleanly and rejects legacy engines", () => {
+  assert.equal(engines.resolveStageEngine({ engine: "cinema", scenes: [] }), "cinema");
   assert.equal(engines.resolveStageEngine({ scenes: [{ type: "cinema_intro" }] }), "cinema");
-  assert.equal(engines.resolveStageEngine({ scenes: [{ type: "skyline_intro" }] }), "pixel");
+  assert.equal(engines.resolveStageEngine({ engine: "tsuru", scenes: [] }), "legacy");
+  assert.equal(engines.resolveStageEngine({ engine: "procedural", scenes: [] }), "legacy");
+  assert.equal(engines.resolveStageEngine({ scenes: [{ type: "depato_intro" }] }), "legacy");
+  assert.equal(engines.isSupportedStageEngine({ engine: "cinema", scenes: [] }), true);
+  assert.equal(engines.isSupportedStageEngine({ engine: "tsuru", scenes: [] }), false);
 });
 
 

@@ -28,6 +28,9 @@ const ruby = await loadTsModule("src/utils/ruby.ts");
 const dict = await loadTsModule("src/utils/dictation.ts");
 const rd = await loadTsModule("src/utils/readingText.ts");
 const examTerms = await loadTsModule("src/utils/examTerms.ts");
+const furigana = await loadTsModule("src/utils/furigana.ts");
+const srsDeck = await loadTsModule("src/utils/srsDeck.ts");
+const assetUrl = await loadTsModule("src/utils/assetUrl.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -219,6 +222,78 @@ test("groupJlptExams separates 2010, 2018, LĐ-01 in real catalog with zero 'Kh�
   ]);
   assert.equal(multiLevel.length, 2);
   assert.notEqual(multiLevel[0].key, multiLevel[1].key);
+});
+
+test("Smart Furigana hides N5 kanji readings while keeping N4+ kanji ruby", () => {
+  assert.equal(furigana.shouldShowRuby({ t: "先生", r: "せんせい" }, "all"), true);
+  assert.equal(furigana.shouldShowRuby({ t: "先生", r: "せんせい" }, "off"), false);
+  assert.equal(furigana.shouldShowRuby({ t: "先生", r: "せんせい" }, "smart"), false);
+  assert.equal(furigana.shouldShowRuby({ t: "時間", r: "じかん" }, "smart"), false);
+  assert.equal(furigana.shouldShowRuby({ t: "約束", r: "やくそく" }, "smart"), true);
+  assert.equal(furigana.shouldShowRuby({ t: "図書館", r: "としょかん" }, "smart"), true);
+  assert.equal(furigana.shouldShowRuby({ t: "今日", r: "きょう" }, true), true);
+  assert.equal(furigana.shouldShowRuby({ t: "は" }, "smart"), false);
+  assert.equal(furigana.nextFuriganaMode("all"), "smart");
+  assert.equal(furigana.nextFuriganaMode("smart"), "off");
+  assert.equal(furigana.nextFuriganaMode("off"), "all");
+  assert.equal(furigana.furiganaShortLabel("smart"), "ふ N4+");
+});
+
+test("SRS SM-2 deck scheduling, toggle, and Anki TSV export (zero Romaji)", () => {
+  const vocab = {
+    id: "v1",
+    word: "約束",
+    reading: "やくそく",
+    romaji: "yakusoku",
+    level: "N4",
+    partOfSpeech: "Danh từ",
+    meaningVi: "Lời hứa",
+    note: "Ghi chú",
+    hanViet: "ƯỚC THÚC",
+  };
+  const now = 1_700_000_000_000;
+  const card = srsDeck.createSrsCard(vocab, { storyId: "hanami", exampleJa: "約束した。", exampleVi: "Đã hứa." }, now);
+  assert.equal(card.id, "hanami:v1");
+  assert.equal(srsDeck.isCardDue(card, now), true);
+
+  const g1 = srsDeck.reviewSrsCard(card, "good", now);
+  assert.equal(g1.reps, 1);
+  assert.equal(g1.intervalDays, 1);
+  const g2 = srsDeck.reviewSrsCard(g1, "good", now);
+  assert.equal(g2.reps, 2);
+  assert.equal(g2.intervalDays, 6);
+  const again = srsDeck.reviewSrsCard(g2, "again", now);
+  assert.equal(again.reps, 0);
+  assert.equal(again.intervalDays, 1);
+  assert.ok(again.ease >= 1.3 && again.ease < g2.ease);
+
+  const added = srsDeck.toggleSrsCard([], card);
+  assert.equal(added.saved, true);
+  assert.equal(added.deck.length, 1);
+  const removed = srsDeck.toggleSrsCard(added.deck, card);
+  assert.equal(removed.saved, false);
+  assert.equal(removed.deck.length, 0);
+
+  const tsv = srsDeck.formatAnkiTsv([card]);
+  assert.ok(tsv.startsWith("#separator:tab\n#html:false\n"));
+  assert.ok(tsv.includes("約束\tやくそく\tƯỚC THÚC\tLời hứa\t約束した。\tĐã hứa.\tjp-pixel-story N4 hanami"));
+  assert.equal(tsv.includes("yakusoku"), false, "Anki TSV must never include Romaji");
+});
+
+test("resolveAssetUrlWithBase routes heavy story media to CDN when configured", () => {
+  assert.equal(assetUrl.resolveAssetUrlWithBase("/stories/demo/audio/l1.mp3", "/jp-pixel-story/"), "/jp-pixel-story/stories/demo/audio/l1.mp3");
+  assert.equal(
+    assetUrl.resolveAssetUrlWithBase("/stories/demo/audio/l1.mp3", "/jp-pixel-story/", "https://cdn.example.com/media"),
+    "https://cdn.example.com/media/stories/demo/audio/l1.mp3"
+  );
+  assert.equal(
+    assetUrl.resolveAssetUrlWithBase("stories/demo/story.json", "/jp-pixel-story/", "https://cdn.example.com/media/"),
+    "/jp-pixel-story/stories/demo/story.json"
+  );
+  assert.equal(
+    assetUrl.resolveAssetUrlWithBase("https://other.example/a.mp3", "/", "https://cdn.example.com"),
+    "https://other.example/a.mp3"
+  );
 });
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

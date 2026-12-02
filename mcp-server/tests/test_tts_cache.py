@@ -302,3 +302,20 @@ def test_clips_recorded_under_another_name_are_kept(tmp_path: Path, fake_engine:
     assert report["generated_count"] == 0
     story = json.loads(path.read_text(encoding="utf-8"))
     assert [Path(l["audioUrl"]).name for l in story["scenes"][0]["lines"]] == ["line_00.wav", "line_01.wav"]
+
+
+def test_convert_wav_to_mp3_uses_mono_and_48k_speech_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    recorded_cmds: list[list[str]] = []
+    monkeypatch.setattr(voicevox_client.shutil, "which", lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None)
+    monkeypatch.setattr(voicevox_client.subprocess, "run", lambda cmd, check=True: recorded_cmds.append(cmd))
+
+    wav_in = tmp_path / "in.wav"
+    mp3_out = tmp_path / "out.mp3"
+    voicevox_client._convert_wav_to_mp3(wav_in, mp3_out)
+    assert len(recorded_cmds) == 1
+    cmd = recorded_cmds[0]
+    assert "-ac" in cmd and cmd[cmd.index("-ac") + 1] == "1"
+    assert "-b:a" in cmd and cmd[cmd.index("-b:a") + 1] == voicevox_client.DEFAULT_MP3_BITRATE
+
+    voicevox_client._convert_wav_to_mp3(wav_in, mp3_out, bitrate="32k")
+    assert recorded_cmds[1][recorded_cmds[1].index("-b:a") + 1] == "32k"

@@ -54,22 +54,34 @@ export function useStageRuntime({
   story,
   muted,
   initialScene = 0,
+  playbackRate = 1,
+  paused = false,
 }: {
   story: StoryData;
   muted: boolean;
   /** Start at this scene (e.g. "watch this scene again" from the reading page). */
   initialScene?: number;
+  /** Audio & fallback timing rate (0.75..1.5; ignored and forced to 1 in recordMode). */
+  playbackRate?: number;
+  /** Interactive pause flag (ignored in recordMode). */
+  paused?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bufferRef = useRef<HTMLCanvasElement | null>(null);
   /** Camera view the stage sets every frame (vibe kit); identity = whole frame. */
   const cameraRef = useRef<CameraView>(IDENTITY_VIEW);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const audioFallbackRef = useRef<(() => void) | null>(null);
+  const replayAudioRef = useRef<HTMLAudioElement | null>(null);
   const voiceTimerRef = useRef<number | null>(null);
+  const voiceTimerMetaRef = useRef<{ deadline: number; remainingMs: number; onDone: () => void } | null>(null);
   const imagesRef = useRef<Record<string, HTMLImageElement>>({});
   const spritesRef = useRef<Record<string, SpriteSheet>>({});
   const rigsRef = useRef<Record<string, Rig>>({});
   const mutedRef = useRef(muted);
+  const recordMode = useRef(isRecordMode()).current;
+  const playbackRateRef = useRef(recordMode ? 1 : Math.max(0.5, Math.min(2, playbackRate)));
+  const pausedRef = useRef(recordMode ? false : paused);
 
   const [assetsReady, setAssetsReady] = useState(false);
   const [sceneIdx, setSceneIdx] = useState(() =>
@@ -83,7 +95,6 @@ export function useStageRuntime({
   const sceneStartRef = useRef<number>(performance.now());
   const stageStartRef = useRef<number>(performance.now());
   const speakingRef = useRef<string | null>(null);
-  const recordMode = useRef(isRecordMode()).current;
 
   // Preload every PNG + spritesheet declared in story.assets
   useEffect(() => {
@@ -149,8 +160,49 @@ export function useStageRuntime({
   useEffect(() => {
     mutedRef.current = muted;
     if (audioElRef.current) audioElRef.current.muted = muted;
+    if (replayAudioRef.current) replayAudioRef.current.muted = muted;
     retroAudio.setMuted(muted);
   }, [muted]);
+
+  useEffect(() => {
+    const rate = recordMode ? 1 : Math.max(0.5, Math.min(2, playbackRate));
+    playbackRateRef.current = rate;
+    if (audioElRef.current) audioElRef.current.playbackRate = rate;
+    if (replayAudioRef.current) replayAudioRef.current.playbackRate = rate;
+  }, [playbackRate, recordMode]);
+
+  useEffect(() => {
+    const nextPaused = recordMode ? false : paused;
+    const prevPaused = pausedRef.current;
+    pausedRef.current = nextPaused;
+    if (prevPaused === nextPaused) return;
+    if (nextPaused) {
+      if (audioElRef.current && !audioElRef.current.paused) audioElRef.current.pause();
+      if (voiceTimerRef.current !== null && voiceTimerMetaRef.current) {
+        window.clearTimeout(voiceTimerRef.current);
+        voiceTimerRef.current = null;
+        voiceTimerMetaRef.current.remainingMs = Math.max(40, voiceTimerMetaRef.current.deadline - performance.now());
+      }
+      retroAudio.setDucked(false);
+    } else {
+      if (audioElRef.current) {
+        audioElRef.current.playbackRate = playbackRateRef.current;
+        const fb = audioFallbackRef.current;
+        audioElRef.current.play().catch(() => fb?.());
+        retroAudio.setDucked(true);
+      }
+      if (voiceTimerMetaRef.current && voiceTimerRef.current === null) {
+        const meta = voiceTimerMetaRef.current;
+        const ms = meta.remainingMs;
+        meta.deadline = performance.now() + ms;
+        voiceTimerRef.current = window.setTimeout(() => {
+          voiceTimerRef.current = null;
+          voiceTimerMetaRef.current = null;
+          meta.onDone();
+        }, ms);
+      }
+    }
+  }, [paused, recordMode]);
 
   const stopVoice = useCallback(() => {
     if (audioElRef.current) {
@@ -158,13 +210,76 @@ export function useStageRuntime({
       audioElRef.current.currentTime = 0;
       audioElRef.current = null;
     }
+    audioFallbackRef.current = null;
+    if (replayAudioRef.current) {
+      replayAudioRef.current.pause();
+      replayAudioRef.current.currentTime = 0;
+      replayAudioRef.current = null;
+    }
     if (voiceTimerRef.current !== null) {
       window.clearTimeout(voiceTimerRef.current);
       voiceTimerRef.current = null;
     }
+    voiceTimerMetaRef.current = null;
     speakingRef.current = null;
     retroAudio.setDucked(false);
   }, []);
+
+  /** Play any dialogue line ad-hoc (Transcript click or Replay shortcut `R`) without disturbing timeline state. */
+  const replayAudioLine = useCallback(
+    (line: DialogueLine | null | undefined) => {
+      if (!line?.audioUrl || recordMode) return;
+      if (replayAudioRef.current) {
+        replayAudioRef.current.pause();
+        replayAudioRef.current.currentTime = 0;
+      }
+      const audio = new Audio(resolveAssetUrl(line.audioUrl));
+      audio.muted = mutedRef.current;
+      audio.playbackRate = playbackRateRef.current;
+      replayAudioRef.current = audio;
+      audio.addEventListener(
+        "ended",
+        () => {
+          if (replayAudioRef.current === audio) replayAudioRef.current = null;
+        },
+        { once: true }
+      );
+      audio.play().catch(() => {});
+    },
+    [recordMode]
+  );
+
+  /** Pause-aware sleep: deterministic single timeout in recordMode, pauseable ticker in interactive mode. */
+  const pauseableSleep = useCallback(
+    (ms: number, isCancelled?: () => boolean): Promise<void> => {
+      if (recordMode || ms <= 0) {
+        return new Promise((resolve) => {
+          window.setTimeout(resolve, Math.max(0, ms));
+        });
+      }
+      return new Promise((resolve) => {
+        let remaining = ms / playbackRateRef.current;
+        let lastTick = performance.now();
+        const step = () => {
+          if (isCancelled?.()) {
+            resolve();
+            return;
+          }
+          const now = performance.now();
+          const delta = now - lastTick;
+          lastTick = now;
+          if (!pausedRef.current) remaining -= delta;
+          if (remaining <= 0) {
+            resolve();
+            return;
+          }
+          window.setTimeout(step, Math.min(40, Math.max(12, remaining)));
+        };
+        window.setTimeout(step, Math.min(40, Math.max(12, remaining)));
+      });
+    },
+    [recordMode]
+  );
 
   /**
    * Show the subtitle and speak `line`; resolves when the line is finished.
@@ -182,47 +297,63 @@ export function useStageRuntime({
           stageStartRef.current
         );
         const finish = () => {
+          voiceTimerMetaRef.current = null;
           speakingRef.current = null;
           retroAudio.setDucked(false);
           resolve();
         };
-        const holdFor = (ms: number) => {
+        const scheduleHold = (ms: number) => {
+          const scaledMs = Math.max(50, Math.round(ms));
+          if (!recordMode && pausedRef.current) {
+            voiceTimerMetaRef.current = { deadline: performance.now() + scaledMs, remainingMs: scaledMs, onDone: finish };
+            return;
+          }
+          voiceTimerMetaRef.current = { deadline: performance.now() + scaledMs, remainingMs: scaledMs, onDone: finish };
           voiceTimerRef.current = window.setTimeout(() => {
             voiceTimerRef.current = null;
+            voiceTimerMetaRef.current = null;
             finish();
-          }, ms);
+          }, scaledMs);
         };
 
         if (!line.audioUrl) {
-          holdFor(Math.max(1800, voiceHoldMs(line.durationSec)));
+          scheduleHold(Math.max(1800, voiceHoldMs(line.durationSec)) / playbackRateRef.current);
           return;
         }
-        retroAudio.setDucked(true);
         if (recordMode) {
-          holdFor(Math.round((line.durationSec ?? 2.5) * 1000));
+          retroAudio.setDucked(true);
+          scheduleHold(Math.round((line.durationSec ?? 2.5) * 1000));
           return;
         }
         const audio = new Audio(resolveAssetUrl(line.audioUrl));
         audio.muted = mutedRef.current;
+        audio.playbackRate = playbackRateRef.current;
         audioElRef.current = audio;
         let settled = false;
         let fellBack = false;
         const done = () => {
           if (settled) return;
           settled = true;
+          audioFallbackRef.current = null;
           if (audioElRef.current === audio) audioElRef.current = null;
           finish();
         };
         const fallback = () => {
           if (fellBack || settled) return;
           fellBack = true;
-          voiceTimerRef.current = window.setTimeout(() => {
-            voiceTimerRef.current = null;
-            done();
-          }, voiceHoldMs(line.durationSec));
+          audioFallbackRef.current = null;
+          scheduleHold(voiceHoldMs(line.durationSec) / playbackRateRef.current);
+          // Override onDone so fallback settles properly
+          if (voiceTimerMetaRef.current) voiceTimerMetaRef.current.onDone = done;
         };
+        audioFallbackRef.current = fallback;
         audio.addEventListener("ended", done, { once: true });
         audio.addEventListener("error", fallback, { once: true });
+        if (pausedRef.current) {
+          // Will play when paused turns false
+          return;
+        }
+        retroAudio.setDucked(true);
         audio.play().catch(fallback);
       }),
     [recordMode, stopVoice]
@@ -270,8 +401,12 @@ export function useStageRuntime({
     let last = performance.now();
     const frame = (now: number) => {
       if (stopped) return;
-      const dt = Math.min((now - last) / 1000, 0.1);
+      const rawDt = Math.min((now - last) / 1000, 0.1);
       last = now;
+      if (pausedRef.current) {
+        sceneStartRef.current += rawDt * 1000;
+      }
+      const dt = pausedRef.current ? 0 : rawDt;
       const canvas = canvasRef.current;
       if (canvas) {
         let buffer = bufferRef.current;
@@ -341,6 +476,8 @@ export function useStageRuntime({
     speakingRef,
     recordMode,
     playVoiceLine,
+    replayAudioLine,
+    pauseableSleep,
     stopVoice,
     goToScene,
     markDone,

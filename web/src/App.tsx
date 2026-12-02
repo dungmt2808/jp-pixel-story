@@ -15,6 +15,7 @@ import type { GengoExamData } from "./types/gengo";
 import type { StoryData } from "./types/story";
 import { resolveStageEngine } from "./engine/stageEngines";
 import { resolveAssetUrl } from "./utils/assetUrl";
+import { nextFuriganaMode, type FuriganaMode } from "./utils/furigana";
 import { parseRuby, rubyToKana } from "./utils/ruby";
 
 /**
@@ -139,7 +140,13 @@ export function App() {
   const [dokkaiExam, setDokkaiExam] = useState<DokkaiExamData | null>(null);
   const [gengoExam, setGengoExam] = useState<GengoExamData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [showFurigana, setShowFurigana] = useState(true);
+  const [furiganaMode, setFuriganaMode] = useState<FuriganaMode>("all");
+  const showFurigana = furiganaMode !== "off";
+  const toggleSimpleFurigana = useCallback(
+    () => setFuriganaMode((m) => (m === "off" ? "all" : "off")),
+    []
+  );
+  const cycleFuriganaMode = useCallback(() => setFuriganaMode((m) => nextFuriganaMode(m)), []);
   const [showVi, setShowVi] = useState(true);
   const [showGengoVi, setShowGengoVi] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -495,7 +502,7 @@ export function App() {
         <JlptChoukaiView
           exam={choukaiExam}
           showFurigana={showFurigana}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onToggleFurigana={toggleSimpleFurigana}
           onOpenLibrary={handleOpenLibrary}
           onOpenDictation={() => handleOpenDictation(choukaiExam.id)}
         />
@@ -518,7 +525,7 @@ export function App() {
         <JlptDokkaiView
           exam={dokkaiExam}
           showFurigana={showFurigana}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onToggleFurigana={toggleSimpleFurigana}
           onOpenLibrary={handleOpenLibrary}
           onOpenDictation={() => handleOpenDictation(dokkaiExam.id)}
           onOpenMondai5={(storyId) => handleSelectStory(storyId, false)}
@@ -543,7 +550,7 @@ export function App() {
           exam={gengoExam}
           showFurigana={showFurigana}
           showVi={showGengoVi}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onToggleFurigana={toggleSimpleFurigana}
           onToggleVi={() => setShowGengoVi((v) => !v)}
           onOpenLibrary={handleOpenLibrary}
           onOpenDokkai={handleOpenDokkai}
@@ -575,7 +582,7 @@ export function App() {
         <DictationView
           pack={dictationPack}
           showFurigana={showFurigana}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onToggleFurigana={toggleSimpleFurigana}
           onOpenLibrary={handleOpenLibrary}
           onBackToStory={
             isChoukaiPack
@@ -611,11 +618,11 @@ export function App() {
           key={`${story.id}-${autoplay ? "auto" : "play"}-${stageStartScene}`}
           story={story}
           startScene={stageStartScene}
-          showFurigana={showFurigana}
+          furiganaMode={furiganaMode}
           showVi={showVi}
           muted={muted}
           autoplay={autoplay}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onCycleFurigana={cycleFuriganaMode}
           onToggleVi={() => setShowVi((v) => !v)}
           onToggleMute={() => setMuted((m) => !m)}
           onClose={handleOpenLibrary}
@@ -637,9 +644,9 @@ export function App() {
       ) : (
         <ReadingView
           story={story}
-          showFurigana={showFurigana}
+          showFurigana={furiganaMode}
           showVi={showVi}
-          onToggleFurigana={() => setShowFurigana((v) => !v)}
+          onToggleFurigana={cycleFuriganaMode}
           onToggleVi={() => setShowVi((v) => !v)}
           onBackToStory={(sceneIdx) => {
             setStageStartScene(sceneIdx ?? 0);

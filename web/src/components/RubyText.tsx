@@ -1,9 +1,10 @@
 import type { RubySegment } from "../types/story";
+import { shouldShowRuby, type FuriganaMode } from "../utils/furigana";
 import { parseRuby } from "../utils/ruby";
 
 interface RubyTextProps {
   segments: string | RubySegment[];
-  showFurigana: boolean;
+  showFurigana: boolean | FuriganaMode;
 }
 
 export function RubyText({ segments, showFurigana }: RubyTextProps) {
@@ -11,7 +12,7 @@ export function RubyText({ segments, showFurigana }: RubyTextProps) {
   return (
     <>
       {list.map((seg, idx) =>
-        seg.r && showFurigana ? (
+        shouldShowRuby(seg, showFurigana) ? (
           <ruby key={idx}>
             {seg.t}
             <rp>(</rp>

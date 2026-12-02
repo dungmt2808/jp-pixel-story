@@ -4296,3 +4296,247 @@ rt {
   0% { transform: scale(0.6); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+/* --- P3 Learner Controls v3, Clickable Vocab, Transcript Drawer & SRS/Anki --- */
+.cine-cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+.cine-replay-btn {
+  background: rgba(255, 248, 234, 0.08);
+  color: #e6d7bd;
+  border: 1px solid rgba(255, 248, 234, 0.2);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.cine-replay-btn:hover {
+  background: rgba(255, 248, 234, 0.16);
+}
+.cine-vocab-hit {
+  background: none;
+  border: none;
+  border-bottom: 1.5px dashed #ffd875;
+  color: inherit;
+  font: inherit;
+  padding: 0 1px;
+  margin: 0;
+  cursor: pointer;
+}
+.cine-vocab-hit.saved {
+  border-bottom-color: #7ed492;
+  color: #d7ffe1;
+}
+.cine-vocab-hit:hover {
+  background: rgba(255, 216, 117, 0.16);
+  border-radius: 3px;
+}
+.cine-word-pop {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  width: min(340px, calc(100vw - 24px));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.cine-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 14, 22, 0.65);
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+.cine-drawer {
+  width: min(440px, 100vw);
+  height: 100%;
+  background: #f9f3e5;
+  color: #241712;
+  border-left: 3px solid #241712;
+  display: flex;
+  flex-direction: column;
+}
+.cine-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #241712;
+  color: #fff8ea;
+}
+.cine-drawer-tabs {
+  display: flex;
+  gap: 6px;
+}
+.cine-drawer-tab {
+  background: rgba(255, 248, 234, 0.12);
+  color: #e6d7bd;
+  border: 1px solid rgba(255, 248, 234, 0.2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cine-drawer-tab.on {
+  background: #d96934;
+  color: #fff8ea;
+  border-color: #ffe38c;
+  font-weight: 700;
+}
+.cine-drawer-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 14px;
+}
+.cine-drawer-empty {
+  color: #6e5946;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cine-transcript-list,
+.cine-srs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cine-transcript-row {
+  background: #fff8ea;
+  border: 1px solid #d7c7a9;
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.cine-transcript-row.active {
+  border-color: #b8382c;
+  box-shadow: 0 0 0 2px rgba(184, 56, 44, 0.16);
+}
+.cine-transcript-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c4a27;
+  margin-bottom: 4px;
+}
+.cine-transcript-meta .cine-replay-btn {
+  background: #efe3cb;
+  color: #241712;
+  border-color: #c7b18e;
+}
+.cine-transcript-ja {
+  font-size: 16px;
+  line-height: 1.75;
+}
+.cine-transcript-vi {
+  font-size: 12px;
+  color: #5b4938;
+  margin-top: 3px;
+}
+.cine-srs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.cine-srs-actions {
+  display: flex;
+  gap: 6px;
+}
+.cine-btn.mini {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.cine-srs-review {
+  background: #fff8ea;
+  border: 2px solid #241712;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.cine-srs-review-word {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.cine-srs-review-read {
+  font-size: 14px;
+  color: #8c4a27;
+  margin-bottom: 4px;
+}
+.cine-srs-review-meaning {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.cine-srs-review-ex {
+  font-size: 13px;
+  color: #5b4938;
+  margin-bottom: 10px;
+}
+.cine-srs-grade-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.cine-srs-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fff8ea;
+  border: 1px solid #d7c7a9;
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.cine-srs-card .cine-replay-btn {
+  background: #efe3cb;
+  color: #241712;
+  border-color: #c7b18e;
+}
+.cine-srs-word span {
+  font-size: 12px;
+  color: #7c5c3e;
+}
+.cine-srs-word em {
+  font-style: normal;
+  font-size: 11px;
+  color: #b8382c;
+}
+.cine-srs-meaning {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.cine-srs-sub {
+  font-size: 11px;
+  color: #7c6957;
+  margin-top: 2px;
+}
+.rd-wc-srs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 8px 0 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #c78b56;
+  background: #fff3da;
+  color: #5c3520;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.rd-wc-srs-btn.saved {
+  border-color: #3e8d3a;
+  background: #e3f5df;
+  color: #245c20;
+}
