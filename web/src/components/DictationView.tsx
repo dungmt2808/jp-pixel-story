@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dictationKey } from "../utils/savedProgress";
 import { retroAudio } from "../audio/chiptune";
 import type { DictationPack } from "../types/dictation";
 import { resolveAssetUrl } from "../utils/assetUrl";
@@ -41,20 +42,9 @@ interface DictationViewProps {
 
 const SPEEDS = [0.7, 0.85, 1.0, 1.15];
 
-function storageKey(packId: string): string {
-  return `jp_pixel_dictation_done_${packId}`;
-}
+const storageKey = dictationKey;
 
-export function getSavedDictationCount(packId: string): number {
-  try {
-    const raw = localStorage.getItem(storageKey(packId));
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw) as string[];
-    return Array.isArray(parsed) ? parsed.length : 0;
-  } catch {
-    return 0;
-  }
-}
+export { getSavedDictationCount } from "../utils/savedProgress";
 
 export function DictationView({
   pack,

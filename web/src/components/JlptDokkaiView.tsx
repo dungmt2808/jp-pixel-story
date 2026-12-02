@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dokkaiKey } from "../utils/savedProgress";
 import { retroAudio } from "../audio/chiptune";
 import type {
   DokkaiExamData,
@@ -40,20 +41,9 @@ interface JlptDokkaiViewProps {
   onOpenMondai5?: (storyId: string) => void;
 }
 
-function storageKey(examId: string): string {
-  return `jp_pixel_dokkai_ans_${examId}`;
-}
+const storageKey = dokkaiKey;
 
-export function getSavedDokkaiScore(examId: string): { answered: number } {
-  try {
-    const raw = localStorage.getItem(storageKey(examId));
-    if (!raw) return { answered: 0 };
-    const parsed = JSON.parse(raw) as Record<string, number>;
-    return { answered: Object.keys(parsed).length };
-  } catch {
-    return { answered: 0 };
-  }
-}
+export { getSavedDokkaiScore } from "../utils/savedProgress";
 
 export function JlptDokkaiView({
   exam,

@@ -9,10 +9,7 @@ import {
   shortLevel,
   type ExamGroup,
 } from "../utils/examTerms";
-import { getSavedDictationCount } from "./DictationView";
-import { getSavedChoukaiScore } from "./JlptChoukaiView";
-import { getSavedDokkaiScore } from "./JlptDokkaiView";
-import { getSavedGengoScore } from "./JlptGengoView";
+import { getSavedChoukaiScore, getSavedDictationCount, getSavedDokkaiScore, getSavedGengoScore } from "../utils/savedProgress";
 import {
   PixelArrowRightIcon,
   PixelBookIcon,

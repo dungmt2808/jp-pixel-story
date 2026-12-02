@@ -1,11 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { retroAudio } from "./audio/chiptune";
-import { CinemaStage } from "./components/CinemaStage";
-import { DictationView } from "./components/DictationView";
-import { JlptChoukaiView } from "./components/JlptChoukaiView";
-import { JlptDokkaiView } from "./components/JlptDokkaiView";
-import { JlptGengoView } from "./components/JlptGengoView";
-import { ReadingView } from "./components/ReadingView";
 import { StoryLibrary } from "./components/StoryLibrary";
 import type { StoryCatalog, StoryCatalogEntry } from "./types/catalog";
 import type { ChoukaiExamData } from "./types/choukai";
@@ -104,6 +98,25 @@ function buildDictationPackFromDokkai(dokkai: DokkaiExamData): DictationPack {
   };
 }
 
+// The library is the first screen; every lesson view (and the stage engine with the mascot core) is its own chunk,
+// loaded when a lesson opens, so the first load no longer downloads all of them.
+const CinemaStage = lazy(() => import("./components/CinemaStage").then((m) => ({ default: m.CinemaStage })));
+const DictationView = lazy(() => import("./components/DictationView").then((m) => ({ default: m.DictationView })));
+const JlptChoukaiView = lazy(() => import("./components/JlptChoukaiView").then((m) => ({ default: m.JlptChoukaiView })));
+const JlptDokkaiView = lazy(() => import("./components/JlptDokkaiView").then((m) => ({ default: m.JlptDokkaiView })));
+const JlptGengoView = lazy(() => import("./components/JlptGengoView").then((m) => ({ default: m.JlptGengoView })));
+const ReadingView = lazy(() => import("./components/ReadingView").then((m) => ({ default: m.ReadingView })));
+
+function LoadingCard() {
+  return (
+    <div className="app-shell app-shell-washi">
+      <div className="study-status-card">
+        <div className="study-status-ja">読み込み中... (Đang tải...)</div>
+      </div>
+    </div>
+  );
+}
+
 const LazyMascotStudio = import.meta.env.DEV
   ? lazy(() => import("./components/MascotStudioView").then((m) => ({ default: m.MascotStudioView })))
   : null;
@@ -120,7 +133,16 @@ function parseAppMode(m: string | null): AppMode {
   return "stage";
 }
 
+/** The app: routes inside one Suspense boundary, which shows a loading card while a lesson view's chunk arrives. */
 export function App() {
+  return (
+    <Suspense fallback={<LoadingCard />}>
+      <AppRoutes />
+    </Suspense>
+  );
+}
+
+function AppRoutes() {
   const initialParams = new URLSearchParams(window.location.search);
   const initialStoryId = initialParams.get("story");
   const initialAutoplay = initialParams.get("autoplay") === "true";

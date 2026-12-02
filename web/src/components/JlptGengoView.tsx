@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { gengoKey } from "../utils/savedProgress";
 import { retroAudio } from "../audio/chiptune";
 import type {
   GengoClozePassage,
@@ -37,20 +38,9 @@ interface JlptGengoViewProps {
   onOpenChoukai?: (choukaiId: string) => void;
 }
 
-function storageKey(examId: string): string {
-  return `jp_pixel_gengo_ans_${examId}`;
-}
+const storageKey = gengoKey;
 
-export function getSavedGengoScore(examId: string): { answered: number } {
-  try {
-    const raw = localStorage.getItem(storageKey(examId));
-    if (!raw) return { answered: 0 };
-    const parsed = JSON.parse(raw) as Record<string, number>;
-    return { answered: Object.keys(parsed).length };
-  } catch {
-    return { answered: 0 };
-  }
-}
+export { getSavedGengoScore } from "../utils/savedProgress";
 
 /** Render prompt text with `[[underlined]]` spans and optional furigana masking on target words */
 function RichPrompt({
