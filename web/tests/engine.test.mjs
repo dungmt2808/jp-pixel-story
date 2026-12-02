@@ -426,13 +426,30 @@ test("lineSfx: explicit sfx wins, 'none' silences, emotes bring a default sound"
   }
 });
 
-test("BGM moods resolve to real themes; unknown names fall back to default", () => {
-  assert.equal(themes.resolveBgmTheme("happy"), "depato_sunny");
-  assert.equal(themes.resolveBgmTheme("tender"), "depato_rain");
+test("BGM moods resolve to real themes; unknown names fall back to the koto loop", () => {
+  assert.equal(themes.resolveBgmTheme("happy"), "ukulele");
+  assert.equal(themes.resolveBgmTheme("calm"), "koto");
+  assert.equal(themes.resolveBgmTheme("tender"), "musicbox");
+  assert.equal(themes.resolveBgmTheme("night"), "musicbox_night");
+  assert.equal(themes.resolveBgmTheme("sad"), "musicbox_sad");
+  assert.equal(themes.resolveBgmTheme("rain"), "rain_eaves");
+  assert.equal(themes.resolveBgmTheme("snow"), "winter");
+  assert.equal(themes.resolveBgmTheme("chiptune"), "default");
+  assert.equal(themes.resolveBgmTheme("depato_rain"), "depato_rain");
   assert.equal(themes.resolveBgmTheme("none"), "none");
-  assert.equal(themes.resolveBgmTheme("polka"), "default");
-  assert.equal(themes.resolveBgmTheme(undefined), "default");
+  assert.equal(themes.resolveBgmTheme("polka"), "koto");
+  assert.equal(themes.resolveBgmTheme(undefined), "koto");
   for (const th of Object.values(themes.BGM_THEMES)) assert.equal(th.melody.length, th.bass.length);
+  // every recorded loop ships with the site and holds two periods (the player loops the middle one)
+  for (const [name, spec] of Object.entries(themes.BGM_FILES)) {
+    const file = path.join(webRoot, "public", spec.file);
+    assert.ok(fs.existsSync(file), `${name}: ${spec.file} missing`);
+    // 64 kbps mono MP3: two periods are at least ~7.5 kB per second of loop
+    assert.ok(fs.statSync(file).size > spec.loopSec * 2 * 7500, `${name}: file too short for two loop periods`);
+    assert.ok(spec.gain > 0 && spec.gain <= 2, `${name}: gain`);
+    assert.ok(themes.isFileTheme(name));
+  }
+  assert.ok(!themes.isFileTheme("default"));
 });
 
 

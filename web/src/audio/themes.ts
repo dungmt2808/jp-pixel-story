@@ -1,5 +1,5 @@
 /**
- * Single source of the chiptune BGM themes and sound-effect names.
+ * Single source of the BGM themes (chiptune tables + recorded loops) and sound-effect names.
  * Used live by `chiptune.ts` (Web Audio) AND offline by `web/scripts/audio_synth.mjs`
  * (the MP4 exporter renders the same notes to WAV), so videos sound like the web player.
  */
@@ -71,22 +71,58 @@ export const BGM_THEMES: Record<string, BgmTheme> = {
   },
 };
 
-/** Mood names writers use in story.json -> the theme that plays. */
-const BGM_ALIASES: Record<string, string> = {
-  calm: "default",
-  night: "default",
-  happy: "depato_sunny",
-  bright: "depato_sunny",
-  sad: "depato_rain",
-  tender: "depato_rain",
-  rain: "depato_rain",
+/**
+ * Recorded loops (synthesized by labs/mascot-motion/gen_sfx.py, gen_sfx2.py, gen_bgm_sad.py; no samples, no licences).
+ * Each MP3 holds TWO periods of a seamless loop: the live player and the MP4 exporter loop the window
+ * [loopSec / 2, 1.5 x loopSec), away from the MP3 encoder padding at both ends. `gain` evens out the levels
+ * (about the same RMS for every loop).
+ */
+export interface BgmFileTheme {
+  file: string;
+  loopSec: number;
+  gain: number;
+}
+
+export const BGM_FILES: Record<string, BgmFileTheme> = {
+  // plucked ukulele, C major pentatonic, 100 BPM (daytime, happy)
+  ukulele: { file: "/audio/bgm/ukulele.mp3", loopSec: 19.2, gain: 0.8 },
+  // koto on the miyako-bushi scale, 72 BPM (folk tale, calm)
+  koto: { file: "/audio/bgm/koto.mp3", loopSec: 20, gain: 1.3 },
+  // slow music box, C major (tender)
+  musicbox: { file: "/audio/bgm/musicbox.mp3", loopSec: 641454 / 44100, gain: 0.6 },
+  // the same music box with crickets (night outdoors)
+  musicbox_night: { file: "/audio/bgm/musicbox_night.mp3", loopSec: 641454 / 44100, gain: 0.6 },
+  // music box in A minor, 64 BPM (sad, farewell)
+  musicbox_sad: { file: "/audio/bgm/musicbox_sad.mp3", loopSec: 30, gain: 0.75 },
+  // the sad tune under rain on the eaves
+  rain_eaves: { file: "/audio/bgm/rain_eaves.mp3", loopSec: 30, gain: 0.75 },
+  // snowy bells (winter)
+  winter: { file: "/audio/bgm/winter.mp3", loopSec: 16, gain: 0.6 },
 };
 
-/** `"none"` (silence) or a known theme; unknown names fall back to "default". */
+/** Mood names writers use in story.json -> the theme that plays. */
+const BGM_ALIASES: Record<string, string> = {
+  calm: "koto",
+  night: "musicbox_night",
+  happy: "ukulele",
+  bright: "ukulele",
+  sad: "musicbox_sad",
+  tender: "musicbox",
+  rain: "rain_eaves",
+  snow: "winter",
+  chiptune: "default",
+};
+
+/** What plays when a story names no music (or an unknown theme). */
+export const BGM_FALLBACK = "koto";
+
+export const isFileTheme = (key: string): boolean => key in BGM_FILES;
+
+/** `"none"` (silence), a chiptune theme or a recorded loop; unknown names fall back to `BGM_FALLBACK`. */
 export function resolveBgmTheme(name: string | undefined): string {
   if (name === "none") return "none";
-  const key = name ? BGM_ALIASES[name] ?? name : "default";
-  return BGM_THEMES[key] ? key : "default";
+  const key = name ? BGM_ALIASES[name] ?? name : BGM_FALLBACK;
+  return BGM_THEMES[key] || BGM_FILES[key] ? key : BGM_FALLBACK;
 }
 
 /** Sound effects rendered to `/audio/sfx/<name>.wav` by `npm run render:audio`. */

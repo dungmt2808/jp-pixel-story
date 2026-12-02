@@ -199,7 +199,7 @@ export function useScenePlayback({
 
   useEffect(() => {
     if (!assetsReady) return;
-    switchBgm(currentScene.bgm ?? story.bgm ?? "default");
+    switchBgm(currentScene.bgm ?? story.bgm ?? "calm");
   }, [assetsReady, currentScene, story.bgm, switchBgm]);
 
   useEffect(() => {
@@ -208,7 +208,7 @@ export function useScenePlayback({
 
   const startMusic = useCallback(() => {
     bgmStartedRef.current = true;
-    if (!recordMode) retroAudio.startBgm(bgmThemeRef.current ?? story.bgm ?? "default");
+    if (!recordMode) retroAudio.startBgm(bgmThemeRef.current ?? story.bgm ?? "calm");
   }, [recordMode, story.bgm]);
 
   useEffect(() => {

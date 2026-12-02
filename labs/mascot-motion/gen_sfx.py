@@ -4,7 +4,8 @@
     cd mcp-server && uv run python ../labs/mascot-motion/gen_sfx.py
 
 audio/sfx_<name>.wav (44.1 kHz mono) and audio/bgm_day.wav (a plucked-ukulele loop, C major pentatonic,
-100 BPM) + audio/bgm_night.wav (a slow music box with crickets).
+100 BPM) + audio/bgm_night.wav (a slow music box with crickets) + audio/bgm_musicbox.wav (the same music box
+without the crickets: the "tender" mood of the lessons).
 """
 
 from __future__ import annotations
@@ -153,7 +154,7 @@ def bgm_day() -> None:
     save("bgm_day.wav", out, 0.6)
 
 
-def bgm_night() -> None:
+def bgm_night(crickets: bool = True, name: str = "bgm_night.wav") -> None:
     bpm = 66
     beat = 60 / bpm
     total = 16 * beat
@@ -166,7 +167,7 @@ def bgm_night() -> None:
         i0 = int(k * beat * SR)
         out[i0:i0 + len(s)] += 0.3 * s[: len(out) - i0]
     # crickets: short 4.6 kHz chirp trains
-    for k in range(int(total * 1.6)):
+    for k in range(int(total * 1.6) if crickets else 0):
         t0 = rng.uniform(0, total)
         for c in range(3):
             t = t_(0.025)
@@ -174,7 +175,11 @@ def bgm_night() -> None:
             i0 = int((t0 + c * 0.045) * SR)
             if i0 + len(ch) < len(out):
                 out[i0:i0 + len(ch)] += 0.05 * ch
-    save("bgm_night.wav", out[: int(total * SR)], 0.5)
+    loop = out[: int(total * SR)].copy()
+    if not crickets:  # notes ringing past the end come back at the start: a seamless loop
+        tail = out[int(total * SR):]
+        loop[: len(tail)] += tail
+    save(name, loop, 0.5)
 
 
 if __name__ == "__main__":
@@ -182,4 +187,5 @@ if __name__ == "__main__":
     sfx()
     bgm_day()
     bgm_night()
+    bgm_night(crickets=False, name="bgm_musicbox.wav")
     print(sorted(p.name for p in OUT.glob("*.wav") if not p.name.startswith(("tanu", "piyo", "daifuku", "narr"))))

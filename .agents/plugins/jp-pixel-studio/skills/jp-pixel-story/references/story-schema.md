@@ -202,7 +202,7 @@ after one answer) — `"all"` (default) asks to try every answer. `autoPick` is 
 `prompt` is shown in the caption bar until a choice is made.
 
 Per scene: `light` (`day`, `morning`, `golden`, `dusk`, `night`, `rain`, `warm`, `dark` = lights out) — one grade over
-backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`/`sad`, `none`, or a theme name) — switches the music from this scene on.
+backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
 The MP4 exporter renders the same BGM themes and SFX into the video, with the music ducked under the voices.
 
 ### Series mascot: StackChan (`mascot`, scene `tips`, cast `mascot`, people kind `stackchan`)

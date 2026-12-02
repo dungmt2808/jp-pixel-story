@@ -1,13 +1,14 @@
 /**
  * Offline chiptune synth (Node, no dependencies besides esbuild for the shared TS tables).
  *
- *  - `renderBgm(theme, seconds)`  -> Float32Array of the same notes `chiptune.ts` plays live
+ *  - `renderBgm(theme, seconds)`  -> Float32Array of what `chiptune.ts` plays live (chiptune notes or a recorded loop)
  *  - `renderSfx(name)`           -> Float32Array of one sound effect
  *  - `encodeWav(samples)`        -> 16-bit mono WAV bytes
  *
  * Used by `npm run render:audio` (writes web/public/audio/sfx/*.wav) and by the MP4 exporter,
  * which renders BGM segments of the exact length it needs (no loop seams).
  */
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -81,12 +82,41 @@ export function addNoise(buf, { at, dur, vol = 0.3, cutoffStart = 0.05, cutoffEn
   }
 }
 
-/** BGM of exactly `seconds` (theme name or mood alias), same notes and timing as the live player. */
+/** Recorded loops sit ~1.1x louder in the MP4 than a chiptune theme (both then go through bgmVolume). */
+const FILE_EXPORT_SCALE = 1.1;
+const decoded = new Map();
+
+/** Decode a recorded loop (ffmpeg) to mono floats at SAMPLE_RATE. */
+function decodeLoop(file) {
+  if (!decoded.has(file)) {
+    const res = spawnSync("ffmpeg", ["-v", "error", "-i", file, "-f", "f32le", "-ac", "1", "-ar", String(SAMPLE_RATE), "pipe:1"], {
+      maxBuffer: 1 << 28,
+    });
+    if (res.status !== 0) throw new Error(`ffmpeg could not decode ${file}: ${res.stderr}`);
+    const bytes = res.stdout;
+    decoded.set(file, new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)));
+  }
+  return decoded.get(file);
+}
+
+/**
+ * BGM of exactly `seconds` (theme name or mood alias), as the live player plays it: chiptune notes on
+ * the same timing, or a recorded loop repeated from its middle period (the window the player loops).
+ */
 export async function renderBgm(themeName, seconds) {
   const T = await loadThemes();
   const key = T.resolveBgmTheme(themeName);
   const buf = new Float32Array(Math.max(1, Math.round(seconds * SAMPLE_RATE)));
   if (key === "none") return buf;
+  if (T.isFileTheme(key)) {
+    const spec = T.BGM_FILES[key];
+    const src = decodeLoop(path.join(__dirname, "..", "public", spec.file));
+    const L = Math.round(spec.loopSec * SAMPLE_RATE), x = Math.round(L / 2);
+    if (src.length < x + L) throw new Error(`${spec.file}: needs two loop periods (${src.length} < ${x + L} samples)`);
+    const k = spec.gain * FILE_EXPORT_SCALE;
+    for (let i = 0; i < buf.length; i++) buf[i] = src[x + ((((i - x) % L) + L) % L)] * k;
+    return buf;
+  }
   const th = T.BGM_THEMES[key];
   const stepSec = T.BGM_STEP_MS / 1000;
   const steps = Math.ceil(seconds / stepSec);

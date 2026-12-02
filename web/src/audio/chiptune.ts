@@ -1,10 +1,15 @@
 /**
- * Procedural 8-bit chiptune BGM + retro SFX powered purely by Web Audio API.
- * Zero external audio assets needed; supports automatic ducking while VOICEVOX speaks.
+ * BGM + retro SFX on the Web Audio API: procedural 8-bit chiptune themes and recorded loops
+ * (`BGM_FILES`, small MP3s), with automatic ducking while VOICEVOX speaks and crossfades between themes.
  */
 
 import { resolveAssetUrl } from "../utils/assetUrl";
-import { BGM_BASS_SEC, BGM_BASS_VOL, BGM_LEAD_SEC, BGM_STEP_MS, BGM_THEMES, resolveBgmTheme, sfxUrl } from "./themes";
+import { BGM_BASS_SEC, BGM_BASS_VOL, BGM_FILES, BGM_LEAD_SEC, BGM_STEP_MS, BGM_THEMES, isFileTheme, resolveBgmTheme, sfxUrl } from "./themes";
+
+/** Level of the recorded loops under the voices (and while a voice plays). */
+const FILE_BGM_VOL = 0.47;
+const FILE_BGM_DUCKED = 0.19;
+const FILE_FADE_SEC = 0.8;
 
 class RetroAudioEngine {
   private ctx: AudioContext | null = null;
@@ -15,6 +20,10 @@ class RetroAudioEngine {
   private muted = false;
   private ducked = false;
   private bgmTheme = "default";
+  private fileGain: GainNode | null = null;
+  private fileVoice: { theme: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private fileWanted: string | null = null;
+  private buffers = new Map<string, Promise<AudioBuffer | null>>();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -32,6 +41,10 @@ class RetroAudioEngine {
       this.bgmGain = this.ctx.createGain();
       this.bgmGain.gain.value = 0.14;
       this.bgmGain.connect(this.masterGain);
+
+      this.fileGain = this.ctx.createGain();
+      this.fileGain.gain.value = this.ducked ? FILE_BGM_DUCKED : FILE_BGM_VOL;
+      this.fileGain.connect(this.masterGain);
     }
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
@@ -60,6 +73,9 @@ class RetroAudioEngine {
       const target = ducked ? 0.045 : 0.14;
       this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
     }
+    if (this.fileGain && this.ctx) {
+      this.fileGain.gain.setTargetAtTime(ducked ? FILE_BGM_DUCKED : FILE_BGM_VOL, this.ctx.currentTime, 0.12);
+    }
   }
 
   public setBgmTheme(theme: "default" | "depato_sunny" | "depato_rain"): void {
@@ -74,6 +90,13 @@ class RetroAudioEngine {
       this.stopBgm();
       return;
     }
+    if (isFileTheme(resolved)) {
+      this.stopChiptune();
+      this.bgmTheme = resolved;
+      this.startFileTheme(resolved);
+      return;
+    }
+    this.fadeOutFile();
     if (resolved !== this.bgmTheme) this.step = 0;
     this.bgmTheme = resolved;
     const ctx = this.ensureContext();
@@ -101,11 +124,68 @@ class RetroAudioEngine {
   }
 
   public stopBgm(): void {
+    this.stopChiptune();
+    this.fadeOutFile();
+    this.bgmTheme = "default";
+  }
+
+  private stopChiptune(): void {
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer);
       this.bgmTimer = null;
     }
-    this.bgmTheme = "default";
+  }
+
+  private loadBuffer(theme: string): Promise<AudioBuffer | null> {
+    let p = this.buffers.get(theme);
+    if (!p) {
+      const ctx = this.ctx!;
+      p = fetch(resolveAssetUrl(BGM_FILES[theme].file))
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((data) => ctx.decodeAudioData(data))
+        .catch(() => null);
+      this.buffers.set(theme, p);
+    }
+    return p;
+  }
+
+  /** Recorded loop: decode once, loop the middle period of the two in the file, crossfade from what played. */
+  private startFileTheme(theme: string): void {
+    this.fileWanted = theme;
+    if (this.fileVoice && this.fileVoice.theme === theme) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.fileGain) return;
+    void this.loadBuffer(theme).then((buf) => {
+      if (!buf || this.fileWanted !== theme || !this.ctx || !this.fileGain) return;
+      if (this.fileVoice && this.fileVoice.theme === theme) return;
+      this.fadeOutFile(theme);
+      const spec = BGM_FILES[theme];
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.loopStart = spec.loopSec / 2;
+      src.loopEnd = Math.min(buf.duration, spec.loopSec * 1.5);
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(spec.gain, now + FILE_FADE_SEC);
+      src.connect(gain);
+      gain.connect(this.fileGain);
+      src.start(now);
+      this.fileVoice = { theme, src, gain };
+    });
+  }
+
+  private fadeOutFile(keepWanted?: string): void {
+    if (keepWanted === undefined) this.fileWanted = null;
+    const v = this.fileVoice;
+    if (!v || !this.ctx) return;
+    this.fileVoice = null;
+    const now = this.ctx.currentTime;
+    v.gain.gain.cancelScheduledValues(now);
+    v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+    v.gain.gain.linearRampToValueAtTime(0.0001, now + FILE_FADE_SEC);
+    v.src.stop(now + FILE_FADE_SEC + 0.05);
   }
 
   private playTone(

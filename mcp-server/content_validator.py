@@ -24,7 +24,9 @@ VIBE_ACTIONS = {"hop", "bow", "startle", "shiver", "lean", "sway"}
 VIBE_CAMERAS = {"push", "punch", "close", "shake", "pan_left", "pan_right"}
 VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart"}
 VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "moonlit", "rain", "warm", "dark"}
-VIBE_BGM = {"default", "depato_sunny", "depato_rain", "calm", "night", "happy", "bright", "sad", "tender", "rain", "none"}
+# web/src/audio/themes.ts: chiptune themes, recorded loops (BGM_FILES) and mood aliases
+VIBE_BGM = {"default", "depato_sunny", "depato_rain", "ukulele", "koto", "musicbox", "musicbox_night", "musicbox_sad",
+            "rain_eaves", "winter", "calm", "night", "happy", "bright", "sad", "tender", "rain", "snow", "chiptune", "none"}
 MOTION_TYPES = {"scroll", "sweep", "glow", "shimmer", "steam", "mover", "rumble"}
 PERSON_KINDS = {"dog", "bronze-dog", "sensei", "person", "stackchan"}
 OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", "light_rays"}  # cinemaBackdrops.ts
@@ -455,7 +457,7 @@ def validate_story_folder(
                 elif key not in actor_keys:
                     issues.append(f"[Missing Portrait] {lid}/castPortrait.{side}: '{key}' is not in assets.portraits/sprites/rigs")
             if line.get("bgm") and line["bgm"] not in VIBE_BGM:
-                warnings.append(f"[Unknown BGM] {lid}: '{line['bgm']}' falls back to 'default'")
+                warnings.append(f"[Unknown BGM] {lid}: '{line['bgm']}' falls back to the koto loop ('calm')")
             for side in line.get("castExit") or []:
                 if side not in ("left", "right"):
                     issues.append(f"[Unknown Side] {lid}/castExit: '{side}' (use 'left' or 'right')")
@@ -745,7 +747,7 @@ def validate_story_folder(
             if sc.get("light") and sc["light"] not in VIBE_LIGHTS:
                 issues.append(f"[Unknown Light] {sc.get('id')}: '{sc['light']}' (use one of {sorted(VIBE_LIGHTS)})")
             if sc.get("bgm") and sc["bgm"] not in VIBE_BGM:
-                warnings.append(f"[Unknown BGM] {sc.get('id')}: '{sc['bgm']}' falls back to 'default'")
+                warnings.append(f"[Unknown BGM] {sc.get('id')}: '{sc['bgm']}' falls back to the koto loop ('calm')")
 
         card = data.get("characterCard") or {}
         card_issues: list[str] = []

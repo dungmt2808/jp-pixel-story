@@ -98,7 +98,7 @@ detailed. Rules (the validator enforces the first one):
    emotional lines, `shake` for surprises. Leave most lines plain so the accents land.
 4. **Telop for the lesson.** `telop` (big caption) only for the key phrase / grammar of the scene
    (`うちに{来|き}ませんか`, `{約束|やくそく}！`), 1–2 per scene, with a short Vietnamese `sub`.
-5. **Sound sells it.** Each scene may set `bgm` (`calm`, `happy`, `tender`/`sad`, `none`); emotes bring a
+5. **Sound sells it.** Each scene may set `bgm` (`calm` koto, `happy` ukulele, `tender` music box, `night`, `sad`, `rain`, `snow`, `none`); emotes bring a
    default sound effect (`sfx` overrides, `"none"` silences). The MP4 exporter renders the same BGM and
    SFX, ducked under the voices.
 
