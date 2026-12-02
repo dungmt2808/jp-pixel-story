@@ -76,7 +76,10 @@
 
   // ---------------------------------------------------------------------------------- server + data
   function setStatus(text, cls) { const s = $("#status"); s.textContent = text; s.className = "status " + (cls || ""); }
-  function markDirty() { setStatus(ST.dirty.size ? `chưa lưu: ${[...ST.dirty].join(", ")}` : (ST.server ? "đã lưu · server" : "chế độ tĩnh (lưu = tải file)"), ST.dirty.size ? "dirty" : ""); }
+  function markDirty() {
+    if (!ST.server) { setStatus(ST.dirty.size ? "nháp tự lưu trong trình duyệt · Lưu = tải file JSON" : "trên web: nháp tự lưu trong trình duyệt", ST.dirty.size ? "dirty" : ""); return; }
+    setStatus(ST.dirty.size ? `chưa lưu: ${[...ST.dirty].join(", ")}` : "đã lưu · server", ST.dirty.size ? "dirty" : "");
+  }
   async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { /* missing */ } return fallback; }
 
   const FALLBACK_PALETTES = {
@@ -85,6 +88,93 @@
       colors: ["#101322","#1b223b","#2a3559","#41527d","#6c80ad","#a7bad9","#241712","#45281c","#6e3f27","#995f39","#c78b56","#e8bc7d","#f6eed8","#ffe38c","#f4a442","#d96934","#b8382c","#7a2024","#f2c6a0","#d4956a","#a66848","#5a8c4e","#2f5c3a","#8f56b8","#100807","#595d69","#593829","#3a485e","#3a1a12","#a09ca6","#845131","#af7e57","#62708a","#cda876","#39373c","#76cdd6","#fbe3e6","#f4b6c2","#e48aa0","#93b85a"],
     },
   };
+  // ---------------------------------------------------------------------------------- on the website (no server)
+  // A draft of the three files lives in this browser (localStorage), and AI calls go straight to Gemini with
+  // the viewer's own key, kept only in this browser. With studio_server.py none of this is used.
+  const DRAFT_STORE = "tanuStudio.draft.v1", KEY_STORE = "tanuStudio.geminiKey";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* blocked */ } },
+  };
+  let draftTimer = null;
+  function saveDraft() {
+    if (ST.server) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => { if (store.set(DRAFT_STORE, JSON.stringify({ at: Date.now(), d: ST.data, c: ST.chars, s: ST.scenes }))) ST.hasDraft = true; renderDraftBar(); }, 400);
+  }
+  function loadDraft() {
+    if (ST.server) return false;
+    const raw = store.get(DRAFT_STORE);
+    if (!raw) return false;
+    try {
+      const o = JSON.parse(raw);
+      if (!o || typeof o.d !== "object" || typeof o.c !== "object" || typeof o.s !== "object") return false;
+      ST.data = o.d; ST.chars = o.c; ST.scenes = o.s; ST.hasDraft = true; ST.draftAt = o.at;
+      ST.dirty.add("motions.json"); ST.dirty.add("characters.json"); ST.dirty.add("scenes.json");
+      return true;
+    } catch (e) { return false; }
+  }
+  function renderDraftBar() {
+    let b = $("#draftBar");
+    if (!b) {
+      b = h("button", { id: "draftBar", class: "mini", title: "Xoá bản nháp trong trình duyệt và mở lại dữ liệu gốc của trang", onclick: () => {
+        if (!confirm("Bỏ bản nháp trong trình duyệt này và mở lại dữ liệu gốc? (Nhớ bấm Lưu để tải file về trước nếu cần giữ.)")) return;
+        clearTimeout(draftTimer); store.del(DRAFT_STORE); ST.dirty.clear(); location.reload();
+      } }, "Bỏ nháp");
+      $("#status").after(b);
+    }
+    b.hidden = !(ST.hasDraft && !ST.server);
+  }
+  const browserKey = () => (ST.server && ST.ai ? null : store.get(KEY_STORE));
+  const aiReady = () => (ST.server && ST.ai) || !!browserKey();
+  const AI_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+  async function geminiOnce(prompt, temperature, key) {
+    let last = "no model";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      for (const model of AI_MODELS) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature } }),
+          });
+          const js = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            last = `${model}: HTTP ${r.status} ${(js.error && js.error.message) || ""}`.slice(0, 220);
+            if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error(`Khoá Gemini bị từ chối (${last})`);
+            continue; // busy / quota / model gone: next model
+          }
+          const parts = (((js.candidates || [])[0] || {}).content || {}).parts || [];
+          return { text: parts.filter((q) => !q.thought).map((q) => q.text || "").join(""), model };
+        } catch (e) { if (String(e.message).startsWith("Khoá Gemini")) throw e; last = `${model}: ${e.message}`; }
+      }
+      if (attempt === 0) await new Promise((res) => setTimeout(res, 4000));
+    }
+    throw new Error(last);
+  }
+  function keyRow(outSel) {
+    const box = h("div", { class: "ai-key" });
+    const draw = () => {
+      box.innerHTML = "";
+      if (ST.server && ST.ai) { box.hidden = true; return; }
+      box.hidden = false;
+      if (store.get(KEY_STORE)) {
+        box.append(h("span", { class: "hint" }, "✓ Đang dùng khoá Gemini của bạn (chỉ lưu trong trình duyệt này)."), h("button", { class: "mini", onclick: () => { store.del(KEY_STORE); drawAll(); } }, "Xoá khoá"));
+        return;
+      }
+      const inp = h("input", { type: "password", placeholder: "Dán khoá Gemini API (AIza…)", autocomplete: "off", style: "flex:1;min-width:0" });
+      box.append(h("div", { class: "row", style: "margin:0" }, inp, h("button", { class: "mini", onclick: () => { const v = inp.value.trim(); if (v.length < 20) { inp.focus(); return; } store.set(KEY_STORE, v); drawAll(); } }, "Dùng khoá")),
+        h("p", { class: "hint", style: "margin:4px 0 0" }, "Lấy khoá miễn phí ở ", h("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener" }, "aistudio.google.com/apikey"),
+          ". Khoá chỉ lưu trong trình duyệt này và gửi thẳng tới Google."));
+    };
+    box.draw = draw;
+    $(outSel).before(box);
+    return box;
+  }
+  const keyRows = [];
+  function drawAll() { for (const r of keyRows) r.draw(); }
+  const needAiMsg = () => h("div", { class: "ai-msg bad" }, "Dán khoá Gemini API ở trên để AI chạy ngay trên trang này (hoặc chạy studio_server.py với GEMINI_API_KEY). Không có khoá: bấm “Sao chép prompt”, dán vào chatbot bất kỳ rồi dán JSON trả về ở dưới.");
+
   async function boot() {
     try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
     const palRes = await getJSON("api/palettes", null);
@@ -92,6 +182,7 @@
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
     ST.scenes = await getJSON("scenes.json", { scenes: {} });
+    const restored = loadDraft();
     ST.chars.palette = ST.chars.palette || {}; ST.chars.guests = ST.chars.guests || {}; ST.scenes.scenes = ST.scenes.scenes || {};
     MM.loadCharacters(ST.chars);
     for (const k of motionNames()) compile(k);
@@ -99,6 +190,9 @@
     select("kf", motionNames()[0] || null);
     ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null;
     markDirty();
+    keyRows.push(keyRow("#aiOut"), keyRow("#aiCharOut")); drawAll();
+    renderDraftBar();
+    if (restored) setStatus(`đã mở bản nháp trong trình duyệt (${new Date(ST.draftAt || Date.now()).toLocaleString()})`, "dirty");
     requestAnimationFrame(loop);
     window.__studioReady = true;
   }
@@ -129,6 +223,7 @@
     fn();
     ST.dirty.add(file);
     afterChange(file, ui);
+    saveDraft();
   }
   function afterChange(file, ui) {
     if (file === "motions.json") { if (ST.sel && ST.sel.kind === "kf") compile(ST.sel.name); renderMotionList(); renderCheck(); if (ui === "full") renderInspector(); }
@@ -149,6 +244,7 @@
     if (!MM.DEFS[ST.charB]) ST.charB = "piyo";
     if (ST.sceneSel && !ST.scenes.scenes[ST.sceneSel]) ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null;
     ST.dirty.add("motions.json"); ST.dirty.add("characters.json"); ST.dirty.add("scenes.json");
+    saveDraft();
     fillCharSelects(); renderAll(); markDirty();
   }
   function undo() { if (!ST.undo.length) return; ST.redo.push(snapshot()); restore(ST.undo.pop()); lastEdit = { tag: null, at: 0 }; }
@@ -176,7 +272,7 @@
     markDirty();
     if (!bad.length) setStatus(ST.server ? "đã lưu ✓" : "đã tải file ✓");
   }
-  window.addEventListener("beforeunload", (e) => { if (ST.dirty.size) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", (e) => { if (ST.dirty.size && ST.server) { e.preventDefault(); e.returnValue = ""; } });
 
   // ---------------------------------------------------------------------------------- selection helpers
   const curMotion = () => (ST.sel && ST.sel.kind === "kf" ? ST.data[ST.sel.name] : null);
@@ -1077,6 +1173,11 @@
   }
   const checkAny = (name, m) => (m && m.tracks ? MM.checkDuet(name, m) : MM.checkMotion(name, m || {}));
   async function callAI(prompt, n) {
+    const key = browserKey();
+    if (key) {
+      const res = await Promise.all([0.7, 1.0, 1.2].slice(0, Math.max(1, Math.min(3, n))).map((t) => geminiOnce(prompt, t, key)));
+      return { texts: res.map((r) => r.text), model: res[0].model };
+    }
     const r = await fetch("api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, n }) });
     const js = await r.json();
     if (!r.ok) throw new Error(js.error || r.statusText);
@@ -1085,8 +1186,7 @@
   async function aiMotion() {
     const text = $("#aiText").value.trim(), out = $("#aiOut");
     if (!text) { $("#aiText").focus(); return; }
-    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI. Hoặc bấm “Sao chép prompt”, dán vào chatbot, rồi dán JSON trả về ở dưới.")); return; }
-    if (!ST.ai) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Chưa cấu hình GEMINI_API_KEY trên server. Đặt biến môi trường GEMINI_API_KEY rồi chạy lại, hoặc bấm “Sao chép prompt” và dán JSON ở dưới.")); return; }
+    if (!aiReady()) { out.innerHTML = ""; out.append(needAiMsg()); return; }
     const mode = document.querySelector('input[name="aiMode"]:checked').value, n = Number($("#aiN").value);
     const prompt = motionPrompt(text, mode);
     out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, `AI đang viết ${n} bản…`));
@@ -1512,8 +1612,7 @@
   async function aiCharacter() {
     const text = $("#aiCharText").value.trim(), out = $("#aiCharOut");
     if (!text) { $("#aiCharText").focus(); return; }
-    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI. Hoặc bấm “Sao chép prompt” và dán JSON trả về ở dưới.")); return; }
-    if (!ST.ai) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Chưa cấu hình GEMINI_API_KEY trên server. Đặt GEMINI_API_KEY rồi chạy lại, hoặc bấm “Sao chép prompt” và dán JSON ở dưới.")); return; }
+    if (!aiReady()) { out.innerHTML = ""; out.append(needAiMsg()); return; }
     const prompt = characterPrompt(text);
     out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, "AI đang thiết kế…"));
     $("#aiCharGo").disabled = true;

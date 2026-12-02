@@ -75,6 +75,37 @@ function renderMascotCard(ep: (typeof MASCOT_EPISODES)[number]) {
   );
 }
 
+/** タヌ Studio: the motion / character / scene editor of the mascot cast, on the site in browser mode
+ * (draft kept in this browser, Save downloads the JSON, AI with the viewer's own Gemini key). */
+function renderStudioCard() {
+  const href = resolveAssetUrl(`${MASCOT_BASE}studio.html`);
+  return (
+    <article key="studio" className="washi-card">
+      <a className="washi-card-thumb" href={href}>
+        <img
+          src={resolveAssetUrl(`${MASCOT_BASE}videos/studio.jpg`)}
+          alt="タヌ Studio"
+          className="library-thumb-canvas"
+          loading="lazy"
+        />
+        <span className="washi-level-tag">Studio</span>
+      </a>
+      <div className="washi-card-body">
+        <a className="washi-card-text washi-plain-link" href={href}>
+          <h3 className="washi-card-ja">タヌ Studio</h3>
+          <p className="washi-card-vi">Tự chỉnh động tác, nhân vật, cảnh · AI tạo động tác</p>
+        </a>
+        <div className="washi-card-footer">
+          <a className="washi-btn-play" href={href}>
+            <PixelSparkleIcon size={14} />
+            <span>Mở Studio</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function MascotShelf() {
   return (
     <section className="washi-section">
@@ -86,13 +117,16 @@ function MascotShelf() {
           <div>
             <h2 className="washi-sec-title">Tập mascot tương tác · タヌ・ピヨ・ダイフク</h2>
             <p className="washi-sec-sub">
-              Chạm, kéo, nhấn giữ để chơi cùng dàn mascot · giọng VOICEVOX · phụ đề ふりがな + tiếng Việt
+              Chạm, kéo, nhấn giữ để chơi cùng dàn mascot · giọng VOICEVOX · phụ đề ふりがな + tiếng Việt · tự làm động tác trong タヌ Studio
             </p>
           </div>
         </div>
         <span className="washi-sec-meta">{MASCOT_EPISODES.length} tập</span>
       </div>
-      <div className="washi-story-grid">{MASCOT_EPISODES.map(renderMascotCard)}</div>
+      <div className="washi-story-grid">
+        {MASCOT_EPISODES.map(renderMascotCard)}
+        {renderStudioCard()}
+      </div>
     </section>
   );
 }

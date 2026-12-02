@@ -122,3 +122,6 @@ details summary { cursor: pointer; color: var(--mute); }
   .left, .right { border: none; }
   .left { max-height: 240px; }
 }
+
+.ai-key { margin: 6px 0 2px; display: flex; flex-direction: column; gap: 4px; }
+.ai-key a { color: var(--accent2); }

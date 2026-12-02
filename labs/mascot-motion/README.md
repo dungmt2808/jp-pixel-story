@@ -135,6 +135,8 @@ nhấn giữ để タヌ viết thư dọc (縦書き), giữa chừng một gi
 - Giọng: `tanu_sad` = ずんだもん なみだめ, `daifuku_cry` = もち子さん 泣き, `piyo_sad` = 春日部つむぎ chậm và trầm hơn
   (giọng này chỉ có một sắc thái). `TTS_FIX` trong `gen_voices_vv.py`: 「雨が降りました」 bị đọc オリマシタ → gửi 「雨がふりました」.
 - Nhạc: `gen_bgm_sad.py` → `bgm_sad.wav` (hộp nhạc La thứ, 64 BPM) và `bgm_rain.wav` (cùng giai điệu + mưa trên mái).
+- Các bản nhạc này (cùng ukulele, koto, hộp nhạc, mùa đông) giờ là nhạc nền của các bài học chính: `web/public/audio/bgm/*.mp3`,
+  khai báo trong `web/src/audio/themes.ts` (`BGM_FILES`); `calm` = koto, `happy` = ukulele, `tender` = hộp nhạc, `night`, `sad`, `rain`, `snow`.
 - Đạo cụ (`world3.js`): `drawLetter` (viết dần theo tiến độ, vết nhoè), `drawLetterHeld`, `drawBundle` (tay nải
   furoshiki), `drawEngawa` với `overcast` (trời mưa, không trăng).
 
@@ -169,6 +171,11 @@ python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/st
 Server chỉ nghe ở máy mình (127.0.0.1): phục vụ thư mục này, **lưu** `motions.json` / `characters.json` /
 `scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, và chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
 Mở bằng server tĩnh bất kỳ thì vẫn chỉnh được; nút Lưu sẽ tải file về, AI thì dùng “Sao chép prompt”.
+
+**Trên web** (thẻ *タヌ Studio* ở trang chính, GitHub Pages): không có server nên mọi chỉnh sửa tự lưu thành **bản nháp trong
+trình duyệt** (mở lại vẫn còn; nút *Bỏ nháp* để về dữ liệu gốc), **Lưu** tải `motions.json` / `characters.json` / `scenes.json`
+về máy, và **AI** chạy bằng khoá Gemini của chính người dùng (dán vào ô trong thẻ AI; khoá chỉ nằm trong trình duyệt đó,
+gửi thẳng tới Google).
 
 **Chuyển động** (`motions.json`)
 - Dòng thời gian: hàng ◆ là các key (kéo để đổi thời điểm, nhấp đúp để thêm, Shift = không bám lưới 0,01 s),
