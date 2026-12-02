@@ -8,8 +8,8 @@
 
 ## ✨ Điểm nổi bật (v2.0)
 
-### 1. Thư viện 26 bài học chuẩn 3 danh mục
-- **📝 Đề thi JLPT (17 bài — trọn bộ 5 kỳ JLPT N4: 07/2021, 12/2021, 07/2024, 07/2025 & 12/2025, 425 câu thi thật):**
+### 1. Thư viện 50 bài học chuẩn 3 danh mục
+- **📝 Đề thi JLPT (41 bài — 12 kỳ JLPT N4 từ 2010 đến 07/2026 + đề luyện LĐ-01, 1.194 câu):**
   - **漢 文字・語彙・文法 (`JlptGengoView`):** Đủ 49 câu/kỳ (28 Từ vựng + 21 Ngữ pháp), tự ẩn Furigana & dịch chống lộ đáp án câu Kanji, nháp ghép 4 mảnh câu `★` tương tác (`問題2`), đoạn văn đục lỗ bấm điền trực tiếp (`問題3`).
   - **📖 読解 問題4・6 (`JlptDokkaiView`):** Khung Email / Giấy nhắn / Thông báo / Bảng tra cứu chuẩn đề thật, có **bộ lọc điều kiện đồng bộ nhiều bảng** (`問題6`), **mô phỏng thời tiết nắng/mưa** & **trục thời gian mốc giờ** (`問題4`), giọng VOICEVOX từng câu + Daily Dictation.
   - **🎬 読解 問題5 (`CinemaStage`):** Chuyển thể nguyên văn bài đọc trung văn (`デパートの雨の音楽` & `日本の生活`) thành hoạt ảnh 2D pixel tương tác + câu 25–27 thi thật.
@@ -59,7 +59,7 @@ jp-pixel-story/
 ├── .github/workflows/deploy-pages.yml # CI tự chạy pytest + npm test + npm run build → GitHub Pages
 ├── mcp-server/                        # Local Python MCP Server (31 tools + pytest)
 ├── web/                               # React + Vite + HTML5 Canvas App + unit tests (npm test)
-│   ├── public/stories/                # 26 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
+│   ├── public/stories/                # 50 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...
 │   └── src/components/                # CinemaStage, ReadingView, Jlpt*View, DictationView
 ├── exporter/                          # Xuất MP4 tất định (đồng hồ ảo Playwright + FFmpeg) + E2E check
