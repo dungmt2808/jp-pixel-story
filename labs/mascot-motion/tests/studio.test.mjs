@@ -1,0 +1,226 @@
+/**
+ * Unit tests for labs/mascot-motion (mascots.js + keyframes.js + motions.json).
+ * Runs in pure Node using a lightweight 2D canvas mock inside node:vm.
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+
+function makeCanvas() {
+  const ctx = {
+    createImageData(w, h) {
+      return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+    },
+    putImageData() {},
+    drawImage() {},
+    fillRect() {},
+    save() {},
+    restore() {},
+  };
+  return {
+    width: 320,
+    height: 200,
+    getContext() {
+      return ctx;
+    },
+  };
+}
+
+function loadStudioRuntime() {
+  const windowObj = { MM: {} };
+  const sandbox = {
+    window: windowObj,
+    document: { createElement: () => makeCanvas() },
+    console,
+    Math,
+    Object,
+    Array,
+    Number,
+    String,
+    Set,
+    Map,
+    Uint8Array,
+    Uint32Array,
+    Int16Array,
+    JSON,
+    Error,
+    fetch: async () => {
+      throw new Error("fetch not mocked");
+    },
+  };
+  vm.createContext(sandbox);
+  for (const fname of ["mascots.js", "keyframes.js"]) {
+    const code = fs.readFileSync(path.join(rootDir, fname), "utf8");
+    vm.runInContext(code, sandbox, { filename: fname });
+  }
+  return sandbox.window.MM;
+}
+
+const MM = loadStudioRuntime();
+const targetCtx = makeCanvas().getContext("2d");
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed += 1;
+  console.log(`  ✓ ${name}`);
+}
+
+console.log("Running タヌ Studio (mascot-motion) unit tests...");
+
+test("every character x every costume renders without crashing", () => {
+  const customBiped = {
+    kind: "biped",
+    name: "カエル",
+    ears: "eyes",
+    tail: "none",
+    colors: {
+      fur: "#78c870",
+      furD: "#509c48",
+      furL: "#a8e69a",
+      belly: "#f6f0c8",
+      bellyD: "#ded4a0",
+      dark: "#3b7c38",
+      darkD: "#2a5a28",
+    },
+  };
+  const customBird = {
+    kind: "bird",
+    name: "サギ",
+    colors: {
+      body: "#fbfcff",
+      bodyD: "#d6deea",
+      tail: "#2b2b36",
+      tip: "#2b2b36",
+      neck: "#2b2b36",
+      crown: "#e2483d",
+      beak: "#c9b47a",
+      beakD: "#9e8a52",
+      leg: "#3a3a44",
+    },
+  };
+  MM.loadCharacters({
+    palette: {},
+    guests: { kaeru: customBiped, sagi: customBird },
+  });
+
+  const chars = ["tanu", "piyo", "daifuku", "neko", "tsuru", "kaeru", "sagi"];
+  const costumes = ["", "ojiisan", "ojiisan+kasa", "obaasan", "musume"];
+
+  for (const who of chars) {
+    for (const cos of costumes) {
+      const m = MM.makeMascot(who, 160, 180, { s: 3, facing: 1 });
+      if (cos) {
+        const [c, extra] = cos.split("+");
+        m.costume = c;
+        m.costumeOpts = extra === "kasa" ? { kasa: true } : {};
+      }
+      MM.updatePose(m, 0.25);
+      const anchors = MM.drawMascot(targetCtx, m);
+      assert.ok(anchors && Array.isArray(anchors.feet), `${who} + ${cos || "none"} must return feet anchor`);
+    }
+  }
+});
+
+test("MM.loadCharacters evicts removed guests on undo/delete while preserving builtins", () => {
+  MM.loadCharacters({
+    palette: {},
+    guests: {
+      temp_frog: {
+        kind: "biped",
+        name: "カエル",
+        ears: "eyes",
+        tail: "none",
+        colors: {
+          fur: "#78c870",
+          furD: "#509c48",
+          furL: "#a8e69a",
+          belly: "#f6f0c8",
+          bellyD: "#ded4a0",
+          dark: "#3b7c38",
+          darkD: "#2a5a28",
+        },
+      },
+    },
+  });
+  assert.ok(MM.DEFS.temp_frog, "guest temp_frog should be registered");
+
+  MM.loadCharacters({ palette: {}, guests: {} });
+  assert.equal(MM.DEFS.temp_frog, undefined, "removed guest must be evicted from MM.DEFS");
+  for (const builtin of ["tanu", "piyo", "daifuku", "neko", "tsuru"]) {
+    assert.ok(MM.DEFS[builtin], `builtin ${builtin} must remain`);
+  }
+});
+
+test("MM.unregisterMotion and MM.clearMotions remove dynamic motions without deleting builtins", () => {
+  MM.defineMotion("temp_solo", {
+    dur: 1,
+    loop: true,
+    keys: [
+      { t: 0, armR: 0.2 },
+      { t: 1, armR: 1.5 },
+    ],
+  });
+  MM.defineDuet("temp_duet", {
+    dur: 1,
+    tracks: {
+      A: [{ t: 0, armR: 0.2 }, { t: 1, armR: 1.0 }],
+      B: [{ t: 0, armR: 0.1 }, { t: 1, armR: 0.9 }],
+    },
+  });
+  assert.ok(MM.ACT.temp_solo && MM.MOTIONS.temp_solo);
+  assert.ok(MM.DUETS.temp_duet && MM.ACT["temp_duet.A"] && MM.ACT["temp_duet.B"]);
+
+  MM.unregisterMotion("temp_solo");
+  assert.equal(MM.ACT.temp_solo, undefined);
+  assert.equal(MM.MOTIONS.temp_solo, undefined);
+
+  MM.clearMotions();
+  assert.equal(MM.DUETS.temp_duet, undefined);
+  assert.equal(MM.ACT["temp_duet.A"], undefined);
+  assert.equal(MM.ACT["temp_duet.B"], undefined);
+  for (const builtin of ["idle", "walk", "bow", "wave"]) {
+    assert.equal(typeof MM.ACT[builtin], "function", `builtin action ${builtin} must remain`);
+  }
+});
+
+test("MM.applyReach is accurate under lean and sq and handles piyo/daifuku/tsuru", () => {
+  for (const facing of [1, -1]) {
+    const m = MM.makeMascot("tanu", 160, 180, { s: 3, facing });
+    m.pose = { ...MM.BASE, lean: 0.4, sq: 0.15, reachR: 1, armR: 0.2, armRLen: 1 };
+    const target = [160 + facing * 34, 130];
+    MM.applyReach(m, target, "R", 2.8);
+    const anchors = MM.drawMascot(targetCtx, m);
+    const dist = Math.hypot(anchors.hand[0] - target[0], anchors.hand[1] - target[1]);
+    assert.ok(dist <= 1.5, `tanu facing=${facing} hand distance ${dist.toFixed(2)}px exceeded 1.5px`);
+  }
+
+  for (const [who, targetY] of [
+    ["piyo", 136],
+    ["daifuku", 132],
+    ["tsuru", 98],
+  ]) {
+    const m = MM.makeMascot(who, 160, 180, { s: 3, facing: 1 });
+    m.pose = { ...MM.BASE, reachR: 1, armR: 0.2 };
+    MM.applyReach(m, [190, targetY], "R", 2.8);
+    assert.ok(Number.isFinite(m.pose.armR), `${who} armR must remain finite`);
+    assert.ok(m.pose.armR > 0.2, `${who} armR should raise toward higher target (got ${m.pose.armR})`);
+    const anchors = MM.drawMascot(targetCtx, m);
+    assert.ok(Array.isArray(anchors.hand) && Array.isArray(anchors.handF), `${who} must expose hand and handF anchors`);
+  }
+});
+
+test("real labs/mascot-motion/motions.json loads cleanly with zero errors", () => {
+  MM.clearMotions("");
+  const js = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  MM.loadMotions(js);
+  assert.ok(MM.DUETS.hug_duet, "hug_duet should be loaded");
+  assert.ok(MM.MOTIONS.weave_hat, "weave_hat should be loaded");
+});
+
+console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

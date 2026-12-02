@@ -126,6 +126,24 @@
     MM.DUETS[name] = d;
     for (const role in d.tracks) MM.defineMotion(`${name}.${role}`, { dur: d.dur, base: d.base, main: (d.main || {})[role], keys: d.tracks[role] });
   };
+  MM.unregisterMotion = function unregisterMotion(name) {
+    delete MM.MOTIONS[name];
+    delete MM.DUETS[name];
+    const builtin = MM.BUILTIN_ACT || [];
+    if (!builtin.includes(name)) delete MM.ACT[name];
+    for (const role of ["A", "B"]) {
+      const sub = `${name}.${role}`;
+      delete MM.MOTIONS[sub];
+      if (!builtin.includes(sub)) delete MM.ACT[sub];
+    }
+  };
+  MM.clearMotions = function clearMotions(keepPrefix = "__") {
+    const names = new Set([...Object.keys(MM.MOTIONS), ...Object.keys(MM.DUETS)]);
+    for (const k of names) {
+      if (keepPrefix && k.startsWith(keepPrefix)) continue;
+      MM.unregisterMotion(k.replace(/\.[AB]$/, ""));
+    }
+  };
   MM.loadMotions = function loadMotions(js) {
     for (const k in js) { if (k.startsWith("_")) continue; if (js[k].tracks) MM.defineDuet(k, js[k]); else MM.defineMotion(k, js[k]); }
   };

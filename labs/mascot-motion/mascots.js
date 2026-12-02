@@ -141,7 +141,7 @@
   const DEFS = {};
 
   DEFS.tanu = {
-    name: "タヌ", height: 34, stride: 13, bounds: [-22, -44, 22, 3], eye: [1.15, 1.6],
+    name: "タヌ", skeleton: "biped", height: 34, stride: 13, bounds: [-22, -44, 22, 3], eye: [1.15, 1.6],
     build(p) {
       const t = p.turn, fx = 1.7 * t;
       const parts = [];
@@ -193,7 +193,7 @@
   };
 
   DEFS.piyo = {
-    name: "ピヨ", height: 27, stride: 10, bounds: [-18, -34, 18, 3], eye: [1.05, 1.45], wingReach: true,
+    name: "ピヨ", skeleton: "wing", height: 27, stride: 10, bounds: [-18, -34, 18, 3], eye: [1.05, 1.45], wingReach: true,
     build(p) {
       const t = p.turn, fx = 1.6 * t;
       const parts = [];
@@ -228,14 +228,14 @@
         { t: "eye", x: -ex + fx * 0.8, y: -14.6, side: -1, f },
         { t: "eye", x: ex + fx * 0.8, y: -14.6, side: 1, f },
       ];
-      const anchors = { hand: [10.6, -6 - (p.armR || 0) * 2.2], mouth: [bx, by + 1], top: f(0, -28), eyeL: f(-ex + fx * 0.8, -14.6), eyeR: f(ex + fx * 0.8, -14.6) };
+      const anchors = { hand: [10.6, -6 - (p.armR || 0) * 2.2], handF: fw, mouth: [bx, by + 1], top: f(0, -28), eyeL: f(-ex + fx * 0.8, -14.6), eyeR: f(ex + fx * 0.8, -14.6) };
       const geo = { f, t, fx, tb, eyes: [[-ex + fx * 0.8, -14.6], [ex + fx * 0.8, -14.6]] };
       return { parts, feats, anchors, geo };
     },
   };
 
   DEFS.daifuku = {
-    name: "ダイフク", height: 29, stride: 16, bounds: [-20, -36, 20, 3], eye: [1.1, 1.5],
+    name: "ダイフク", skeleton: "nub", height: 29, stride: 16, bounds: [-20, -36, 20, 3], eye: [1.1, 1.5],
     build(p) {
       const t = p.turn, fx = 1.5 * t;
       const parts = [];
@@ -264,7 +264,7 @@
         { t: "mouth", x: fx * 1.2, y: -8.1, f },
         { t: "seeds", pts: [[-1.6, -23.2], [1.8, -21.4], [0.2, -24.9], [2.6, -23.8], [-0.8, -20.6]].map(([a, b]) => f(a + 0.8 * t, b)) },
       ];
-      const anchors = { hand: [12.4, -8 - aN * 3.4], mouth: f(fx * 1.2, -8), top: f(0, -30), eyeL: f(-ex + fx, -11.6), eyeR: f(ex + fx, -11.6) };
+      const anchors = { hand: [12.4, -8 - aN * 3.4], handF: [-12.2 + Math.sin(aF) * 0.8, -7.5 - aF * 3.2], mouth: f(fx * 1.2, -8), top: f(0, -30), eyeL: f(-ex + fx, -11.6), eyeR: f(ex + fx, -11.6) };
       const geo = { f, t, fx, eyes: [[-ex + fx, -11.6], [ex + fx, -11.6]] };
       return { parts, feats, anchors, geo };
     },
@@ -279,18 +279,19 @@
     // おじいさん: hanten jacket, white beard and brows; `kasa` adds the straw hat for the snow
     ojiisan(key, g, p, o = {}) {
       const parts = [], feats = [];
-      const { f, fx } = g;
+      const { f } = g;
+      const fx = g.fx || 0;
       parts.push(E(4.2, 0, -10, 10.25, 9.25, W.navy, W.navyD));
       parts.push(P(4.3, [[-3.4 + fx, -18.5], [3.4 + fx, -18.5], [fx, -9.5]], W.sash, W.sash));
       parts.push(K(4.4, -9.6, -6.4, 9.6, -6.4, 1.5, W.obi, W.obi));
       const sl = (sh, h, k) => [sh[0], sh[1], sh[0] + (h[0] - sh[0]) * k, sh[1] + (h[1] - sh[1]) * k];
       const farMain = (p.armMain || 0) > 0.5;
-      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? "armN" : undefined }));
-      parts.push(K(farMain ? 1.15 : 10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? undefined : "armN" }));
+      if (g.shF && g.hF) parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? "armN" : undefined }));
+      if (g.shN && g.hN) parts.push(K(farMain ? 1.15 : 10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? undefined : "armN" }));
       const [bx, by] = f(fx * 1.2, -15.2);
       parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
       parts.push(P(8.65, [f(fx * 1.2 - 3, -14), f(fx * 1.2 + 0.4, -9.6), f(fx * 1.2 + 3, -14)], W.white, W.whiteD));
-      for (const [ex, ey] of g.eyes) { const [x, y] = f(ex, ey - 3.1); parts.push(E(7.6, x, y, 2.5, 1.05, W.white, W.white, { ol: false, rot: f.rot })); }
+      for (const [ex, ey] of g.eyes || []) { const [x, y] = f(ex, ey - 3.1); parts.push(E(7.6, x, y, 2.5, 1.05, W.white, W.white, { ol: false, rot: f.rot })); }
       if (o.kasa) {
         parts.push(P(6.45, [f(0, -42.5), f(-17, -31.5), f(17, -31.5)], W.straw, W.strawD));
         parts.push(K(6.46, ...f(-15, -31.7), ...f(15, -31.7), 0.8, W.strawD, W.strawD));
@@ -308,8 +309,9 @@
       parts.push(E(4.6, kx - 2.2, ky + 1.6, 1.4, 2.0, W.purple, W.purpleD, { rot: 0.5 }));
       feats.push({ t: "dots", pts: [[-6, -17.5], [-1, -19.5], [5, -18], [9, -15.5], [-9.5, -14.8], [2, -15.2]].map(([a, b]) => f(a, b)), color: "#e8dcf6" });
       parts.push(E(3.6, 1.0 * g.t, -5.4, 8.6, 5.2, W.apron, W.apronD, { clipTop: -9.5 }));
-      for (const [ex, ey] of g.eyes) feats.push({ t: "ring", x: ex, y: ey, r: 2.6, f });
-      feats.push({ t: "lines", pts: [[g.eyes[0][0] + 2.6, g.eyes[0][1]], [g.eyes[1][0] - 2.6, g.eyes[1][1]]], f });
+      const eyes = g.eyes || [];
+      for (const [ex, ey] of eyes) feats.push({ t: "ring", x: ex, y: ey, r: 2.6, f });
+      if (eyes.length >= 2) feats.push({ t: "lines", pts: [[eyes[0][0] + 2.6, eyes[0][1]], [eyes[1][0] - 2.6, eyes[1][1]]], f });
       return { parts, feats };
     },
     // むすめ: red kimono below the face, gold obi, a flower in the tuft
@@ -319,7 +321,11 @@
       parts.push(P(4.6, [[-4.2 + g.fx, -9.3], [4.2 + g.fx, -9.3], [g.fx, -4.6]], W.white, W.whiteD));
       parts.push(P(4.65, [[-2.2 + g.fx, -9.3], [2.2 + g.fx, -9.3], [g.fx, -6.6]], W.red, W.redD));
       parts.push(K(4.7, -10.4, -5.6, 10.4, -5.6, 1.6, W.gold, W.goldD));
-      const [hx, hy] = [g.tb[0] + 3.4, g.tb[1] - 2.6];
+      const [hx, hy] = g.tb
+        ? [g.tb[0] + 3.4, g.tb[1] - 2.6]
+        : g.f
+          ? g.f(6.2, ((g.eyes && g.eyes[0] && g.eyes[0][1]) ?? -23) - 6.5)
+          : [6.2, -29.5];
       parts.push(E(1.3, hx, hy, 2.2, 2.0, W.pinkF, "#e87aa0"));
       parts.push(E(1.35, hx, hy, 0.8, 0.8, W.gold, W.gold, { ol: false }));
       return { parts, feats };
@@ -333,7 +339,7 @@
   function makeBiped(spec) {
     const c = spec.colors;
     return {
-      name: spec.name, height: spec.height || 32, stride: 13, bounds: [-22, -44, 22, 3], eye: spec.eye || [1.1, 1.55], guest: true, spec: { kind: "biped", ...spec },
+      name: spec.name, skeleton: "biped", height: spec.height || 32, stride: 13, bounds: [-22, -44, 22, 3], eye: spec.eye || [1.1, 1.55], guest: true, spec: { kind: "biped", ...spec },
       build(p) {
         const t = p.turn, fx = 1.6 * t;
         const parts = [];
@@ -404,7 +410,7 @@
   function makeBird(spec) {
     const c = spec.colors;
     return {
-      name: spec.name, height: 46, stride: 16, bounds: [-24, -52, 24, 3], eye: [0.9, 1.2], guest: true, spec: { kind: "bird", ...spec },
+      name: spec.name, skeleton: "bird", height: 46, stride: 16, bounds: [-24, -52, 24, 3], eye: [0.9, 1.2], guest: true, spec: { kind: "bird", ...spec },
       build(p) {
         const parts = [];
         const f = headXf(p, [6, -30]);
@@ -435,8 +441,10 @@
         parts.push(P(5.5, [f(12.2, -39.6), f(18.6, -38.6 + open * 0.6), f(12.2, -38.2)], c.beak, c.beakD));
         if (open) parts.push(P(5.4, [f(12.2, -38.2), f(17.4, -36.6), f(12.2, -37.4)], c.beakD, c.beakD));
         wing(p.armR || 0, 6, true);
+        const openR = Math.min(1, Math.max(0, (p.armR || 0) / 2.2));
+        const openL = Math.min(1, Math.max(0, (p.armL || 0) / 2.2));
         const feats = [{ t: "eye", x: 9.6, y: -39.6, side: 1, f }];
-        const anchors = { hand: [10, -20], mouth: f(14, -38.4), top: f(9, -45), eyeL: f(9.6, -39.6), eyeR: f(9.6, -39.6) };
+        const anchors = { hand: [6 - openR * 2, -24 - openR * 7], handF: [-8 - openL * 2, -24 - openL * 7], mouth: f(14, -38.4), top: f(9, -45), eyeL: f(9.6, -39.6), eyeR: f(9.6, -39.6) };
         return { parts, feats, anchors, geo: { f, t: p.turn, fx: 0, eyes: [[9.6, -39.6]] } };
       },
     };
@@ -452,6 +460,7 @@
     colors: { body: "#fbfcff", bodyD: "#d6deea", tail: "#2b2b36", tip: "#2b2b36", neck: "#2b2b36", crown: "#e2483d", beak: "#c9b47a", beakD: "#9e8a52", leg: "#3a3a44" },
   });
   MM.DEFS = DEFS;
+  MM.BUILTIN_DEFS = Object.freeze(Object.keys(DEFS));
 
   // ------------------------------------------------------------------------------------ cast as data
   // characters.json (written by the studio): cast palette overrides + guests built from a spec
@@ -488,6 +497,7 @@
   };
   MM.loadCharacters = function loadCharacters(js) {
     for (const k of Object.keys(C)) C[k] = MM.DEFAULT_COLORS[k];
+    for (const k of Object.keys(DEFS)) if (!MM.BUILTIN_DEFS.includes(k) && !k.startsWith("__")) delete DEFS[k];
     for (const [k, v] of Object.entries(js.palette || {})) if (k in C && HEX.test(v)) C[k] = v;
     for (const [key, spec] of Object.entries(js.guests || {})) {
       const errs = MM.checkCharacter(key, spec);
@@ -558,6 +568,29 @@
     return out;
   }
 
+  function poseTransform(m, pose) {
+    const s = m.s, fc = m.facing || 1;
+    const sq = pose.sq || 0;
+    const sy = 1 - sq, sx = 1 + sq * 0.75;
+    const lean = (pose.lean || 0) * fc + (pose.roll || 0) * fc;
+    const ca = Math.cos(lean), sa = Math.sin(lean);
+    const rootX = Math.round(m.x), rootY = Math.round(m.y - (pose.hop || 0) * s);
+    const rollPivot = pose.roll ? -m.def.height * 0.38 : 0;
+    const fwd = (u, v) => {
+      const x = u * sx * fc, y = v * sy - rollPivot;
+      const rx = x * ca - y * sa, ry = x * sa + y * ca;
+      return [rootX + rx * s, rootY + (ry + rollPivot) * s];
+    };
+    const inv = (X, Y) => {
+      const x = (X - rootX) / s, y = (Y - rootY) / s - rollPivot;
+      const ux = x * ca + y * sa, uy = -x * sa + y * ca;
+      return [(ux / sx) * fc, (uy + rollPivot) / sy];
+    };
+    return { fwd, inv, rootX, rootY, sx, sy, lean, ca, sa };
+  }
+  MM.localToWorld = (m, pose, u, v) => poseTransform(m, stablePose(m, pose)).fwd(u, v);
+  MM.worldToLocal = (m, pose, X, Y) => poseTransform(m, stablePose(m, pose)).inv(X, Y);
+
   /**
    * Draw mascot `m` onto the 2D context `ctx` (the 320x200 frame, or any pixel buffer canvas).
    * Returns the anchors (frame px) for props, particles and emotes.
@@ -579,23 +612,7 @@
     else if (m.skip === "armN") { const keep = parts.filter((q) => q.tag !== "armN"); parts.length = 0; parts.push(...keep); }
     parts.sort((a, b) => a.z - b.z);
     const s = m.s, fc = m.facing || 1;
-    const sq = pose.sq || 0;
-    const sy = 1 - sq, sx = 1 + sq * 0.75;
-    const lean = (pose.lean || 0) * fc + (pose.roll || 0) * fc;
-    const ca = Math.cos(lean), sa = Math.sin(lean);
-    const rootX = Math.round(m.x), rootY = Math.round(m.y - (pose.hop || 0) * s);
-    const rollPivot = pose.roll ? -m.def.height * 0.38 : 0;
-    // forward: local art units -> frame px
-    const fwd = (u, v) => {
-      let x = u * sx * fc, y = v * sy - rollPivot;
-      const rx = x * ca - y * sa, ry = x * sa + y * ca;
-      return [rootX + rx * s, rootY + (ry + rollPivot) * s];
-    };
-    const inv = (X, Y) => {
-      const x = (X - rootX) / s, y = (Y - rootY) / s - rollPivot;
-      const ux = x * ca + y * sa, uy = -x * sa + y * ca;
-      return [(ux / sx) * fc, (uy + rollPivot) / sy];
-    };
+    const { fwd, inv, rootX, sx } = poseTransform(m, pose);
     // bounds
     let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
     for (const p of parts) {
@@ -1003,6 +1020,7 @@
   ACT.peek = (t, m) => ({ lean: 0.22, headTilt: 0.12, eyes: "wide", mouth: "o", armR: 1.1, armL: 0.2, turn: 1 });
   ACT.sit = (t, m) => ({ ...ACT.idle(t, m), sq: 0.1 + 0.03 * Math.sin((Math.PI * 2 * t) / 2.6), legL: -1, legR: -1, footLx: 2, footRx: 2 });
   MM.ACT = ACT;
+  MM.BUILTIN_ACT = Object.freeze(Object.keys(ACT));
 
   // ------------------------------------------------------------------------------------ lip sync
   // kana -> mouth timeline (the idea for VOICEVOX: its audio_query gives the same vowels WITH real lengths)
@@ -1096,8 +1114,40 @@
   MM.applyReach = function applyReach(m, target, which = "R", maxLen) {
     const w = Math.max(0, Math.min(1, (which === "R" ? m.pose.reachR : m.pose.reachL) || 0));
     if (!w || !target) return;
-    const p = m.pose, s = m.s, fc = m.facing || 1;
-    const T = [((target[0] - m.x) / s) * fc, (target[1] - (m.y - (p.hop || 0) * s)) / s];
+    const p = m.pose;
+    const T = MM.worldToLocal(m, p, target[0], target[1]);
+    const skel = m.def.skeleton || "biped";
+    if (skel === "wing") {
+      if (which === "R") {
+        const restY = -6 - (p.armR || 0) * 2.2;
+        const hy = restY + (T[1] - restY) * w;
+        p.armR = (-6 - hy) / 2.2;
+      } else {
+        const restY = -7.6 - (p.armL || 0) * 2.4;
+        const hy = restY + (T[1] - restY) * w;
+        p.armL = (-7.6 - hy) / 2.4;
+      }
+      return;
+    }
+    if (skel === "nub") {
+      if (which === "R") {
+        const restY = -8 - (p.armR || 0) * 3.4;
+        const hy = restY + (T[1] - restY) * w;
+        p.armR = (-8 - hy) / 3.4;
+      } else {
+        const restY = -7.5 - (p.armL || 0) * 3.2;
+        const hy = restY + (T[1] - restY) * w;
+        p.armL = (-7.5 - hy) / 3.2;
+      }
+      return;
+    }
+    if (skel === "bird") {
+      const field = which === "R" ? "armR" : "armL";
+      const restY = -24 - Math.min(1, Math.max(0, (p[field] || 0) / 2.2)) * 7;
+      const hy = restY + (T[1] - restY) * w;
+      p[field] = Math.min(2.2, Math.max(0, (-24 - hy) / 7)) * 2.2;
+      return;
+    }
     if (which === "R") {
       const sh = [MM.SHOULDER[0] + (p.armRX || 0), MM.SHOULDER[1] + (p.armRY || 0)];
       const rest = arm(sh, p.armR || 0, 5.2 * (p.armRLen || 1), 1);

@@ -21,8 +21,10 @@ import base64
 import json
 import os
 import re
+import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -33,13 +35,45 @@ SAVABLE = {"motions.json", "characters.json", "scenes.json"}
 EXPORT_FILES = {"spritesheet.png", "meta.json", "preview.gif"}
 MODELS = [m for m in os.environ.get("STUDIO_MODELS", "gemini-flash-latest,gemini-3.8-flash,gemini-3-flash-preview,gemini-3.5-flash,gemini-3.1-flash-lite,gemini-pro-latest").split(",") if m]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def has_ai_credentials() -> bool:
+    return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or os.environ.get("STUDIO_AI_PROXY"))
+
+
+def is_local_request(headers, server_port: int) -> bool:
+    host = headers.get("Host")
+    if host:
+        parsed_host = urllib.parse.urlsplit(f"//{host}")
+        if (parsed_host.hostname or "").lower() not in LOCAL_HOSTS:
+            return False
+    fetch_site = (headers.get("Sec-Fetch-Site") or "").lower()
+    if fetch_site == "cross-site":
+        return False
+    origin = headers.get("Origin")
+    if origin:
+        parsed_origin = urllib.parse.urlparse(origin)
+        if parsed_origin.scheme != "http" or (parsed_origin.hostname or "").lower() not in {"127.0.0.1", "localhost"}:
+            return False
+        if parsed_origin.port != server_port:
+            return False
+    return True
 
 
 def write_json(path: Path, obj) -> None:
     text = json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    tmp.replace(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+        os.replace(tmp_path, path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def data_url_bytes(url: str) -> bytes:
@@ -75,8 +109,10 @@ def gemini(prompt: str, temperature: float) -> tuple[str, str]:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    root: Path = HERE
+
     def __init__(self, *a, **kw):
-        super().__init__(*a, directory=str(HERE), **kw)
+        super().__init__(*a, directory=str(self.root), **kw)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -102,10 +138,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.split("?")[0] == "/api/status":
-            return self.reply(200, {"ok": True, "ai": True, "models": MODELS})
+            return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS})
         return super().do_GET()
 
     def do_PUT(self):
+        if not is_local_request(self.headers, self.server.server_port):
+            return self.reply(403, {"error": "forbidden origin"})
         m = re.fullmatch(r"/api/save/([\w.]+)", self.path)
         if not m or m.group(1) not in SAVABLE:
             return self.reply(404, {"error": "unknown file"})
@@ -113,12 +151,14 @@ class Handler(SimpleHTTPRequestHandler):
             obj = self.body()
             if not isinstance(obj, dict):
                 raise ValueError("expected a JSON object")
-            write_json(HERE / m.group(1), obj)
+            write_json(self.root / m.group(1), obj)
         except (ValueError, json.JSONDecodeError) as e:
             return self.reply(400, {"error": str(e)})
         return self.reply(200, {"saved": m.group(1)})
 
     def do_POST(self):
+        if not is_local_request(self.headers, self.server.server_port):
+            return self.reply(403, {"error": "forbidden origin"})
         try:
             req = self.body() or {}
         except (ValueError, json.JSONDecodeError) as e:
@@ -127,7 +167,7 @@ class Handler(SimpleHTTPRequestHandler):
             name = str(req.get("name", ""))
             if not re.fullmatch(r"[a-z0-9_.-]{1,64}", name):
                 return self.reply(400, {"error": "name: a-z 0-9 _ . -"})
-            out = HERE / "export" / name
+            out = self.root / "export" / name
             out.mkdir(parents=True, exist_ok=True)
             written = []
             for fname, content in (req.get("files") or {}).items():
@@ -140,6 +180,8 @@ class Handler(SimpleHTTPRequestHandler):
                 written.append(f"export/{name}/{fname}")
             return self.reply(200, {"written": written})
         if self.path == "/api/ai":
+            if not has_ai_credentials():
+                return self.reply(400, {"error": "GEMINI_API_KEY chưa được cấu hình (hoặc đặt STUDIO_AI_PROXY=1 nếu dùng proxy)"})
             prompt = str(req.get("prompt", ""))
             n = max(1, min(3, int(req.get("n", 1))))
             if not prompt:

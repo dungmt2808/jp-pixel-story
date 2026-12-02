@@ -43,12 +43,13 @@
   // ---------------------------------------------------------------------------------- state
   const CAST = ["tanu", "piyo", "daifuku"];
   const ST = {
-    tab: "motion", data: null, chars: null, scenes: null, server: false,
+    tab: "motion", data: null, chars: null, scenes: null, server: false, ai: false,
     sel: null, role: "A", key: 0, t: 0, playing: true, speed: 1, version: 0,
     charA: "tanu", charB: "piyo", costume: "", facing: 1, scale: 3, backdrop: "plain", onion: false, skel: true, grid: false,
     errors: {}, undo: [], redo: [], dirty: new Set(), flashes: [], anchors: [], aiCards: [], charCards: [],
     charSel: "tanu", charCostume: "", charFacing: 1, charT: 0,
     sceneSel: null, actorSel: 0, sceneT: 0, scenePlaying: true, sceneGrid: true, drag: null,
+    _lastGifUrl: null, _loopErr: null,
   };
   window.__studio = ST;
 
@@ -78,7 +79,7 @@
   async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { /* missing */ } return fallback; }
 
   async function boot() {
-    try { const r = await fetch("api/status", { cache: "no-store" }); ST.server = r.ok && (await r.json()).ok; } catch (e) { ST.server = false; }
+    try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
     ST.scenes = await getJSON("scenes.json", { scenes: {} });
@@ -130,8 +131,14 @@
     const o = JSON.parse(json);
     ST.data = o.d; ST.chars = o.c; ST.scenes = o.s;
     MM.loadCharacters(ST.chars);
+    if (MM.clearMotions) MM.clearMotions();
+    ST.errors = {};
     for (const k of motionNames()) compile(k);
     if (ST.sel && ST.sel.kind === "kf" && !ST.data[ST.sel.name]) ST.sel = null;
+    if (!MM.DEFS[ST.charSel]) ST.charSel = "tanu";
+    if (!MM.DEFS[ST.charA]) ST.charA = "tanu";
+    if (!MM.DEFS[ST.charB]) ST.charB = "piyo";
+    if (ST.sceneSel && !ST.scenes.scenes[ST.sceneSel]) ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null;
     ST.dirty.add("motions.json"); ST.dirty.add("characters.json"); ST.dirty.add("scenes.json");
     fillCharSelects(); renderAll(); markDirty();
   }
@@ -140,8 +147,10 @@
 
   function download(name, blobOrText, type = "application/json") {
     const blob = blobOrText instanceof Blob ? blobOrText : new Blob([blobOrText], { type });
-    const a = h("a", { href: URL.createObjectURL(blob), download: name });
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: name });
     document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function save() {
     const files = { "motions.json": ST.data, "characters.json": ST.chars, "scenes.json": ST.scenes };
@@ -212,6 +221,8 @@
     $("#export").onclick = exportSheet;
     $("#newBiped").onclick = () => newGuest("biped"); $("#newBird").onclick = () => newGuest("bird");
     $("#aiCharGo").onclick = aiCharacter;
+    $("#aiCharCopy").onclick = copyCharacterPrompt;
+    $("#aiCharImport").onclick = importPastedChar;
     $("#newScene").onclick = newScene;
     $("#scenePlay").onclick = () => { ST.scenePlaying = !ST.scenePlaying; $("#scenePlay").textContent = ST.scenePlaying ? "❚❚" : "▶"; };
     $("#sceneGrid").onchange = (e) => { ST.sceneGrid = e.target.checked; };
@@ -370,6 +381,7 @@
     const name = uniqueName(want);
     if (want === old) return;
     edit("motions.json", null, () => {
+      if (MM.unregisterMotion) MM.unregisterMotion(old);
       const out = {};
       for (const [k, v] of Object.entries(ST.data)) out[k === old ? name : k] = v;
       for (const v of Object.values(out)) if (v && v.base === old) v.base = name;
@@ -394,7 +406,10 @@
   }
   function deleteMotion(name) {
     if (!confirm(`Xoá động tác "${name}"?`)) return;
-    edit("motions.json", null, () => { delete ST.data[name]; delete ST.errors[name]; });
+    edit("motions.json", null, () => {
+      if (MM.unregisterMotion) MM.unregisterMotion(name);
+      delete ST.data[name]; delete ST.errors[name];
+    });
     select("kf", motionNames()[0] || null);
   }
 
@@ -791,9 +806,10 @@
     const probe = { ...m, pose: { ...m.pose, reachR: 1, reachL: 1 } };
     MM.applyReach(probe, [X, Y], ST.drag.hand, ST.drag.hand === "R" ? MM.RANGE.armRLen[1] : MM.RANGE.armLLen[1]);
     const fA = ST.drag.hand === "R" ? "armR" : "armL", fL = ST.drag.hand === "R" ? "armRLen" : "armLLen";
+    const isBiped = (m.def.skeleton || "biped") === "biped";
     edit("motions.json", "handdrag", () => {
-      k[fA] = r3(clamp(probe.pose[fA], ...MM.RANGE[fA]));
-      if (e.shiftKey) k[fL] = r3(clamp(probe.pose[fL], ...MM.RANGE[fL]));
+      if (Number.isFinite(probe.pose[fA])) k[fA] = r3(clamp(probe.pose[fA], ...MM.RANGE[fA]));
+      if (e.shiftKey && isBiped && Number.isFinite(probe.pose[fL])) k[fL] = r3(clamp(probe.pose[fL], ...MM.RANGE[fL]));
     }, "light");
   }
   function stageUp() { if (ST.drag && (ST.drag.kind === "hand" || ST.drag.kind === "actor")) { ST.drag = null; renderInspector(); renderSceneCards(); } }
@@ -885,6 +901,7 @@
     const text = $("#aiText").value.trim(), out = $("#aiOut");
     if (!text) { $("#aiText").focus(); return; }
     if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI. Hoặc bấm “Sao chép prompt”, dán vào chatbot, rồi dán JSON trả về ở dưới.")); return; }
+    if (!ST.ai) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Chưa cấu hình GEMINI_API_KEY trên server. Đặt biến môi trường GEMINI_API_KEY rồi chạy lại, hoặc bấm “Sao chép prompt” và dán JSON ở dưới.")); return; }
     const mode = document.querySelector('input[name="aiMode"]:checked').value, n = Number($("#aiN").value);
     const prompt = motionPrompt(text, mode);
     out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, `AI đang viết ${n} bản…`));
@@ -978,6 +995,8 @@
       const stride = (MM.DEFS[ST.charA] || MM.DEFS.tanu).stride, dur = kf ? kf.dur : name === "walk" ? (2 * stride) / 30 : name === "run" ? (2 * 1.6 * stride) / 30 : 1.2, loop = kf ? !!kf.loop : true;
       const n = Math.max(1, Math.round(dur * fps) + (loop ? 0 : 1));
       clips[name] = { frames: [], fps, loop };
+      if (!kf && name === "walk") clips[name].stridePx = Math.max(1, Math.round(stride * s));
+      else if (!kf && name === "run") clips[name].stridePx = Math.max(1, Math.round(stride * 1.6 * s));
       for (let i = 0; i < n; i++) {
         const t = i / fps;
         c.clearRect(0, 0, LW, LH);
@@ -1002,7 +1021,9 @@
     };
     const first = clips[chosen[0]].frames.map((i) => crops[i]);
     const gif = MM.encodeGif(first, { fps, scale: Math.max(1, Math.floor(240 / Math.max(fw, fh))) });
+    if (ST._lastGifUrl) URL.revokeObjectURL(ST._lastGifUrl);
     const gifUrl = URL.createObjectURL(new Blob([gif], { type: "image/gif" }));
+    ST._lastGifUrl = gifUrl;
     const pngUrl = sheet.toDataURL("image/png");
     const bundle = `${who}_${chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
     outBox.innerHTML = "";
@@ -1100,11 +1121,15 @@
     const key = uniqueGuest(want);
     if (want === old) return;
     edit("characters.json", null, () => { const out = {}; for (const [k, v] of Object.entries(ST.chars.guests)) out[k === old ? key : k] = v; ST.chars.guests = out; delete MM.DEFS[old]; });
-    ST.charSel = key; renderCharLists(); renderCharCard();
+    if (ST.charA === old) ST.charA = key;
+    if (ST.charB === old) ST.charB = key;
+    ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
   }
   function deleteGuest(k) {
     if (!confirm(`Xoá khách "${k}"?`)) return;
     edit("characters.json", null, () => { delete ST.chars.guests[k]; delete MM.DEFS[k]; });
+    if (ST.charA === k) ST.charA = "tanu";
+    if (ST.charB === k) ST.charB = "piyo";
     ST.charSel = "tanu"; fillCharSelects(); renderCharLists(); renderCharCard();
   }
   function renderChar() {
@@ -1137,31 +1162,73 @@
       `Request (may be Vietnamese or Japanese): ${text}`,
     ].join("\n");
   }
+  function parseCharacterAnswer(text) {
+    let js;
+    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
+    if (!js) throw new Error("không đọc được JSON");
+    if (Array.isArray(js)) js = js[0];
+    let key = js.key || "guest";
+    let spec = js.spec;
+    if (!spec && (js.colors || js.kind)) { spec = js; key = js.key || "guest"; }
+    if (!spec || typeof spec !== "object") throw new Error("JSON không có spec nhân vật");
+    if (!spec.kind) spec.kind = "biped";
+    return { key, spec };
+  }
+  function showCharCards(cards, model) {
+    const out = $("#aiCharOut"); out.innerHTML = "";
+    ST.charCards = [];
+    out.append(h("div", { class: "ai-msg" }, `${cards.length} bản · ${model} · bấm “Dùng” để thêm vào khách mời`));
+    cards.forEach((c, i) => {
+      const cv = h("canvas", { width: 160, height: 100 }), tmpKey = `__ai_c${i}`;
+      if (c.spec && !c.errs.length) MM.DEFS[tmpKey] = c.spec.kind === "bird" ? MM.makeBird(c.spec) : MM.makeBiped(c.spec);
+      out.append(h("div", { class: "ai-card" }, cv,
+        h("div", { class: "t" }, c.spec ? `${c.spec.name || c.key} (${c.key})${c.repaired ? " · đã sửa" : ""}` : "?"),
+        ...c.errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)),
+        h("button", { class: "primary", disabled: !c.spec || c.errs.length > 0, onclick: () => {
+          const key = uniqueGuest(c.key);
+          edit("characters.json", null, () => { ST.chars.guests[key] = clone(c.spec); });
+          ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
+        } }, "Dùng")));
+      if (c.spec && !c.errs.length) ST.charCards.push({ canvas: cv, key: tmpKey });
+    });
+  }
   async function aiCharacter() {
     const text = $("#aiCharText").value.trim(), out = $("#aiCharOut");
     if (!text) { $("#aiCharText").focus(); return; }
-    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI.")); return; }
+    if (!ST.server) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Cần chạy studio_server.py để gọi AI. Hoặc bấm “Sao chép prompt” và dán JSON trả về ở dưới.")); return; }
+    if (!ST.ai) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, "Chưa cấu hình GEMINI_API_KEY trên server. Đặt GEMINI_API_KEY rồi chạy lại, hoặc bấm “Sao chép prompt” và dán JSON ở dưới.")); return; }
+    const prompt = characterPrompt(text);
     out.innerHTML = ""; out.append(h("div", { class: "ai-msg" }, "AI đang thiết kế…"));
     $("#aiCharGo").disabled = true;
     try {
-      const res = await callAI(characterPrompt(text), 2);
-      out.innerHTML = "";
-      ST.charCards = [];
-      res.texts.forEach((txt, i) => {
-        let item, errs;
-        try { item = JSON.parse(txt); if (item.spec && !item.spec.kind) item.spec.kind = "biped"; errs = MM.checkCharacter(item.key || "guest", item.spec || {}); } catch (e) { errs = [String(e.message)]; }
-        const cv = h("canvas", { width: 160, height: 100 }), tmpKey = `__ai_c${i}`;
-        if (item && !errs.length) MM.DEFS[tmpKey] = item.spec.kind === "bird" ? MM.makeBird(item.spec) : MM.makeBiped(item.spec);
-        out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t" }, item && item.spec ? `${item.spec.name} (${item.key})` : "?"), ...errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)),
-          h("button", { class: "primary", disabled: !item || errs.length, onclick: () => {
-            const key = uniqueGuest(item.key);
-            edit("characters.json", null, () => { ST.chars.guests[key] = item.spec; });
-            ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
-          } }, "Dùng")));
-        if (item && !errs.length) ST.charCards.push({ canvas: cv, key: tmpKey });
-      });
+      const res = await callAI(prompt, 2);
+      const cards = [];
+      for (const txt of res.texts) {
+        let item;
+        try { item = parseCharacterAnswer(txt); } catch (e) { cards.push({ errs: [String(e.message)] }); continue; }
+        let errs = MM.checkCharacter(item.key, item.spec);
+        if (errs.length) {
+          try {
+            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nReturn the corrected JSON only.`, 1);
+            const again = parseCharacterAnswer(fix.texts[0]); const e2 = MM.checkCharacter(again.key, again.spec);
+            if (e2.length < errs.length) { item = again; errs = e2; item.repaired = true; }
+          } catch (e) { /* keep first answer */ }
+        }
+        cards.push({ ...item, errs });
+      }
+      showCharCards(cards, `${res.model}`);
     } catch (e) { out.innerHTML = ""; out.append(h("div", { class: "ai-msg bad" }, `Lỗi AI: ${e.message}`)); }
     finally { $("#aiCharGo").disabled = false; }
+  }
+  async function copyCharacterPrompt() {
+    const text = characterPrompt($("#aiCharText").value.trim() || "(mô tả nhân vật)");
+    try { await navigator.clipboard.writeText(text); setStatus("đã sao chép prompt nhân vật ✓"); } catch (e) { $("#aiCharPaste").value = text; setStatus("không sao chép được: prompt nằm trong ô dán"); }
+  }
+  function importPastedChar() {
+    try {
+      const item = parseCharacterAnswer($("#aiCharPaste").value);
+      showCharCards([{ ...item, errs: MM.checkCharacter(item.key, item.spec) }], "dán tay");
+    } catch (e) { $("#aiCharOut").innerHTML = ""; $("#aiCharOut").append(h("div", { class: "ai-msg bad" }, String(e.message))); }
   }
   function renderCharCards() {
     const t = performance.now() / 1000;
@@ -1263,24 +1330,34 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (ST.tab === "motion") {
-      const prevT = ST.t, dur = curDur(), m = curMotion();
-      if (ST.playing) {
-        ST.t += dt * ST.speed;
-        const loops = !m || m.loop || ST.sel.kind === "act";
-        if (loops && ST.t > dur) ST.t = ST.t % dur;
-        else if (!loops && ST.t > dur + 0.6) ST.t = 0;
+    try {
+      if (ST.tab === "motion") {
+        const prevT = ST.t, dur = curDur(), m = curMotion();
+        if (ST.playing) {
+          ST.t += dt * ST.speed;
+          const loops = !m || m.loop || (ST.sel && ST.sel.kind === "act");
+          if (loops && ST.t > dur) ST.t = ST.t % dur;
+          else if (!loops && ST.t > dur + 0.6) ST.t = 0;
+        }
+        const shown = ST.t;
+        ST.t = Math.min(ST.t, dur);
+        renderMotion(ST.t >= prevT ? prevT : null);
+        ST.t = shown;
+        if (curKeys()) drawTimeline();
+        renderAiCards();
+      } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
+      else { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+      ST._loopErr = null;
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      if (ST._loopErr !== msg) {
+        ST._loopErr = msg;
+        console.error("studio render error:", err);
+        setStatus(`lỗi vẽ: ${msg}`, "dirty");
       }
-      const shown = ST.t;
-      ST.t = Math.min(ST.t, dur);
-      renderMotion(ST.t >= prevT ? prevT : null);
-      ST.t = shown;
-      if (curKeys()) drawTimeline();
-      renderAiCards();
-    } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
-    else { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+    }
     requestAnimationFrame(loop);
   }
-  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, exportSheet, convertAct, curKeys, edit, compile };
+  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, convertAct, curKeys, edit, compile };
   boot();
 })();

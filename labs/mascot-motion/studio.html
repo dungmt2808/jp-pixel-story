@@ -148,8 +148,17 @@
       <section class="card">
         <h3>AI tạo nhân vật khách</h3>
         <textarea id="aiCharText" rows="3" placeholder="Ví dụ: chú ếch xanh lá, bụng vàng nhạt, đeo nơ đỏ"></textarea>
-        <div class="row"><span class="grow"></span><button id="aiCharGo" class="primary">Tạo</button></div>
+        <div class="row">
+          <span class="grow"></span>
+          <button id="aiCharCopy" class="mini" title="Sao chép prompt để dán vào chatbot bất kỳ">Sao chép prompt</button>
+          <button id="aiCharGo" class="primary">Tạo</button>
+        </div>
         <div id="aiCharOut" class="ai-out"></div>
+        <details>
+          <summary>Dán JSON từ chatbot khác</summary>
+          <textarea id="aiCharPaste" rows="4" placeholder='{"key": "frog", "spec": {...}}'></textarea>
+          <button id="aiCharImport" class="mini">Nhập</button>
+        </details>
       </section>
     </div>
     <div data-pane="scene" hidden>

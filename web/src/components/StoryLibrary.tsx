@@ -2,6 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { drawSkylineIntro, VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import type { StoryCatalogEntry } from "../types/catalog";
 import { resolveAssetUrl } from "../utils/assetUrl";
+import {
+  examEyebrow,
+  formatExamTermTitle,
+  groupJlptExams,
+  shortLevel,
+  type ExamGroup,
+} from "../utils/examTerms";
 import { getSavedDictationCount } from "./DictationView";
 import { getSavedChoukaiScore } from "./JlptChoukaiView";
 import { getSavedDokkaiScore } from "./JlptDokkaiView";
@@ -30,12 +37,6 @@ interface StoryLibraryProps {
 }
 
 type NavTab = "home" | "stories" | "jlpt";
-
-interface ExamGroup {
-  term: string;
-  levelLabel: string;
-  items: StoryCatalogEntry[];
-}
 
 /** Cute 320x200 pixel-art thumbnail preview for Hachikō at Shibuya Station */
 function drawHachikoThumb(ctx: CanvasRenderingContext2D, title: string): void {
@@ -117,15 +118,6 @@ function MiniPreviewCanvas({
       className="library-thumb-canvas"
     />
   );
-}
-
-function shortLevel(level: string): string {
-  return level.replace(/^JLPT\s*/i, "").split("·")[0].trim() || level;
-}
-
-function extractExamTerm(item: StoryCatalogEntry): string {
-  const m = item.level.match(/(\d{2}\/\d{4})/) ?? item.titleJa.match(/(\d{2}\/\d{4})/);
-  return m ? m[1] : "Khác";
 }
 
 function examPartMeta(item: StoryCatalogEntry): {
@@ -225,20 +217,7 @@ export function StoryLibrary({
   );
 
   const examGroups = useMemo<ExamGroup[]>(() => {
-    const map = new Map<string, ExamGroup>();
-    for (const s of stories) {
-      if (s.category !== "jlpt") continue;
-      const term = extractExamTerm(s);
-      if (!map.has(term)) {
-        map.set(term, {
-          term,
-          levelLabel: shortLevel(s.level),
-          items: [],
-        });
-      }
-      map.get(term)!.items.push(s);
-    }
-    return [...map.values()].map((g) => ({
+    return groupJlptExams(stories).map((g) => ({
       ...g,
       items: [...g.items].sort((a, b) => examPartMeta(a).order - examPartMeta(b).order),
     }));
@@ -333,12 +312,12 @@ export function StoryLibrary({
   };
 
   const renderExamCard = (group: ExamGroup, detailed: boolean) => (
-    <div key={group.term} className={`washi-exam-box ${detailed ? "detailed" : ""}`}>
+    <div key={group.key} className={`washi-exam-box ${detailed ? "detailed" : ""}`}>
       <div className="washi-exam-head">
         <div>
-          <div className="washi-eyebrow">Đề thi chính thức</div>
+          <div className="washi-eyebrow">{examEyebrow(group.term)}</div>
           <h3 className="washi-exam-title">
-            JLPT {group.levelLabel} · Kỳ tháng {group.term}
+            {formatExamTermTitle(group.levelLabel, group.term)}
           </h3>
         </div>
         <span className="washi-exam-count">{group.items.length} phần</span>

@@ -3,6 +3,7 @@
  * Uses esbuild (already bundled by Vite) to transpile TS in memory and Node's built-in assert.
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -26,6 +27,7 @@ async function loadTsModule(relPath) {
 const ruby = await loadTsModule("src/utils/ruby.ts");
 const dict = await loadTsModule("src/utils/dictation.ts");
 const rd = await loadTsModule("src/utils/readingText.ts");
+const examTerms = await loadTsModule("src/utils/examTerms.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -181,6 +183,42 @@ test("readingChapters falls back to one chapter; chapterImage resolves the scene
 test("quizScore counts only the first answer of each question", () => {
   const quiz = [{ id: "q1", correctIndex: 1 }, { id: "q2", correctIndex: 0 }, { id: "q3", correctIndex: 2 }];
   assert.deepEqual(rd.quizScore({ q1: 1, q2: 2 }, quiz), { correct: 1, answered: 2, total: 3 });
+});
+
+test("extractExamTerm and formatting handle monthly, yearly, mock, and fallback JLPT exams", () => {
+  assert.equal(examTerms.extractExamTerm({ id: "a", level: "JLPT N4 · 07/2026", titleJa: "JLPT N4 (07/2026)" }), "07/2026");
+  assert.equal(examTerms.extractExamTerm({ id: "b", level: "JLPT N4 · 2018", titleJa: "JLPT N4 (2018)" }), "2018");
+  assert.equal(examTerms.extractExamTerm({ id: "c", level: "JLPT N4 · LĐ-01", titleJa: "JLPT N4 (LĐ-01)" }), "LĐ-01");
+  assert.equal(examTerms.extractExamTerm({ id: "d", level: "JLPT N4", titleJa: "JLPT N4 模擬 (Extra-02)" }), "Extra-02");
+  assert.equal(examTerms.extractExamTerm({ id: "e", level: "JLPT N4", titleJa: "JLPT N4" }), "Khác");
+
+  assert.equal(examTerms.formatExamTermTitle("N4", "07/2026"), "JLPT N4 · Kỳ tháng 07/2026");
+  assert.equal(examTerms.formatExamTermTitle("N4", "2018"), "JLPT N4 · Đề năm 2018");
+  assert.equal(examTerms.formatExamTermTitle("N4", "LĐ-01"), "JLPT N4 · Đề luyện LĐ-01");
+  assert.equal(examTerms.examEyebrow("LĐ-01"), "Đề thi thử");
+  assert.equal(examTerms.examEyebrow("2010"), "Đề thi chính thức");
+});
+
+test("groupJlptExams separates 2010, 2018, LĐ-01 in real catalog with zero 'Khác' groups and isolates levels", () => {
+  const idx = JSON.parse(fs.readFileSync(path.join(webRoot, "public/stories/index.json"), "utf8"));
+  const jlptEntries = idx.stories.filter((s) => s.category === "jlpt");
+  const groups = examTerms.groupJlptExams(idx.stories);
+
+  assert.equal(groups.some((g) => g.term === "Khác"), false, "no JLPT entry should fall back to Khác");
+  assert.equal(groups.reduce((sum, g) => sum + g.items.length, 0), jlptEntries.length);
+
+  for (const term of ["2010", "2018", "LĐ-01"]) {
+    const g = groups.find((x) => x.term === term);
+    assert.ok(g, `expected group for ${term}`);
+    assert.equal(g.items.length, 3, `expected 3 modules for ${term}`);
+  }
+
+  const multiLevel = examTerms.groupJlptExams([
+    { id: "n4-g", category: "jlpt", level: "JLPT N4 · 07/2025", titleJa: "N4" },
+    { id: "n5-g", category: "jlpt", level: "JLPT N5 · 07/2025", titleJa: "N5" },
+  ]);
+  assert.equal(multiLevel.length, 2);
+  assert.notEqual(multiLevel[0].key, multiLevel[1].key);
 });
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);
