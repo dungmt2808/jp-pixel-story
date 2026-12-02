@@ -226,3 +226,16 @@ diễn viên trên lưới 320×200 (toạ độ hiện ở thanh dưới), gán
 Khác biệt chính: các công cụ trên chỉnh **ảnh đã vẽ** (lưới, xương gắn ảnh); ở đây nhân vật được vẽ lại từ hình khối
 mỗi khung, nên một động tác (kể cả do AI viết) chạy ngay trên mọi nhân vật, phóng to vẫn nét, và bộ kiểm tra
 biết rõ giới hạn của từng khớp.
+
+## お月見 trên engine chính — dàn mascot trong bài học
+
+Tập お月見 đã có bản **bài học** `web/public/stories/tsukimi` (dựng bằng `art-src/tsukimi/build_story.py`): cùng kịch bản,
+cùng giọng VOICEVOX (clip của `audio/tsukimi.json` → MP3, `ttsHash` theo `tts_spec`), cùng bối cảnh — `world.js` / `world3.js`
+được engine chính nạp **nguyên văn** (`web/src/engine/proc/labsWorlds.ts`), dàn nhân vật vẽ bằng lõi TypeScript giống từng
+pixel `mascots.js` (`web/tests/mascot_parity.test.mjs`) và mọi động tác của `motions.json` có sẵn trong mọi bài học.
+Vì vậy:
+
+- `world*.js` phải là hàm thuần của (thời gian, trạng thái) — không `Math.random`, không đọc đồng hồ — vì video xuất từ bài
+  học phải tất định.
+- Sửa `mascots.js` / `keyframes.js` thì sửa cùng lúc `web/src/engine/mascot/*.ts`; test parity báo ngay nếu hai bên lệch.
+- Động tác mới trong Studio (lưu vào `motions.json`) dùng được trong `story.json` bằng `{"who": "tanu", "do": "<tên>"}`.

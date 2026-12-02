@@ -37,6 +37,7 @@ const people = await loadTsModule("src/engine/people.ts");
 const cues = await loadTsModule("src/engine/cues.ts");
 const shibuya = await loadTsModule("src/engine/proc/shibuya.ts");
 const sets = await loadTsModule("src/engine/proc/sets.ts");
+const tsukimi = await loadTsModule("src/engine/proc/tsukimi.ts");
 const rig = await loadTsModule("src/engine/rigAnimator.ts");
 const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
@@ -538,6 +539,83 @@ test("mascot people: a cued `do` plays from its cue, the pose before blends out,
   procMascot.installMascotPacks(procMascot.defaultMotionRegistry, procMascot.defaultMascotCast);
   assert.ok(!procMascot.defaultMotionRegistry.actions.story_wave, "leaving a story drops its own motions");
   assert.ok(procMascot.defaultMotionRegistry.actions.count_up, "...but keeps the shared pack");
+});
+
+test("drag pools: any dango fills the next free slot of the sanbō, the pile gives the one under the finger", () => {
+  const items = [
+    { id: "a", from: [120, 184], to: [163, 168], pool: "dango" },
+    { id: "b", from: [128, 184], to: [172, 168], pool: "dango" },
+    { id: "c", from: [136, 184], to: [181, 168], pool: "dango" },
+  ];
+  let st = ui.initDrag(items);
+  // a press on the pile takes the nearest dango, not the last one listed within 18 px
+  assert.equal(ui.pickDragItem(st, [121, 184]), 0);
+  assert.equal(ui.pickDragItem(st, [135, 184]), 2);
+  // dropping c anywhere on the stand fills slot 1 (a's target); the loose ones now point at slots 2, 3
+  let r = ui.dropDragItem(st, 2, [180, 167]);
+  assert.ok(r.placed);
+  assert.deepEqual(r.items[2].pos, [163, 168]);
+  assert.deepEqual(r.items[0].target, [172, 168]);
+  assert.deepEqual(r.items[1].target, [181, 168]);
+  // far from the stand: back home
+  r = ui.dropDragItem(r.items, 0, [40, 40]);
+  assert.ok(!r.placed);
+  assert.deepEqual(r.items[0].pos, [120, 184]);
+  r = ui.dropDragItem(r.items, 0, [172, 168]);
+  st = ui.dropDragItem(r.items, 1, [163, 168]).items; // dropped on a taken slot of the stand: b goes to the free one
+  assert.deepEqual(st.map((it) => it.placed), [true, true, true]);
+  assert.deepEqual(st.map((it) => it.pos[0]).sort(), [163, 172, 181]);
+  // items without a pool keep their own target
+  const solo = ui.initDrag([{ id: "x", from: [10, 10], to: [100, 100] }]);
+  assert.ok(!ui.dropDragItem(solo, 0, [60, 60]).placed);
+  assert.ok(ui.dropDragItem(solo, 0, [101, 99]).placed);
+});
+
+test("タヌ Studio's worlds as sets: village / engawa / moon_close draw, clouds clear the moon, time of day eases", () => {
+  assert.ok(sets.PROC_SETS.village && sets.PROC_SETS.engawa && sets.PROC_SETS.moon_close);
+  assert.ok(sets.PROC_SET_LAYERS.engawa.props && sets.PROC_SET_LAYERS.engawa.castLight);
+  const st = (values, since = {}, t = 0) => ({ values, since, prev: {}, t });
+  // tod eases from `tod` toward `todTo` at `todSpeed` per second, from when todTo was set
+  assert.equal(tsukimi.todAt(st({ tod: 1, todTo: 1.8, todSpeed: 0.1 }, {}, 3)), 1.3);
+  assert.equal(tsukimi.todAt(st({ tod: 1, todTo: 1.8, todSpeed: 0.1 }, {}, 30)), 1.8);
+  // a blown cloud flies off and the moon clears a third per cloud; `clear` = all gone
+  const sky0 = tsukimi.engawaSky(st({}, {}, 5));
+  assert.equal(sky0.moonClear, 0);
+  const sky1 = tsukimi.engawaSky(st({ cloud1: true }, { cloud1: 1 }, 5));
+  assert.ok(sky1.moonClear > 0.33 && sky1.moonClear < 0.34 && sky1.clouds[0].a === 0 && sky1.clouds[1].a === 1);
+  assert.equal(tsukimi.engawaSky(st({ clear: true })).moonClear, 1);
+  // the lab's drawing runs on a 2D context (here a recorder)
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get: (_, k) => (k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : typeof k === "string" ? (...a) => calls.push(k) : undefined),
+    set: () => true,
+  });
+  for (const [name, values] of [["village", { tod: 1.5, fullMoon: true }], ["engawa", { plate: 2, tray: 4 }], ["moon_close", { rabbit: 1 }]]) {
+    calls.length = 0;
+    sets.PROC_SETS[name](ctx, st(values, {}, 2));
+    assert.ok(calls.filter((c) => c === "fillRect").length > 100, `${name} draws`);
+  }
+  const props = sets.PROC_SET_LAYERS.engawa.props(st({ plate: 2, tray: 6 }, {}, 1));
+  assert.deepEqual(props.map((pr) => pr.y), [184, 188, 187]);
+  for (const pr of props) assert.equal(pr.box.length, 4);
+  // fireflies come and go but the same time always draws the same
+  const a = [], b = [];
+  const rec = (arr) => new Proxy({}, { get: (_, k) => (k === "createRadialGradient" ? () => ({ addColorStop() {} }) : (...x) => arr.push([k, ...x])), set: () => true });
+  tsukimi.drawGardenFireflies(rec(a), 12.3, 132);
+  tsukimi.drawGardenFireflies(rec(b), 12.3, 132);
+  assert.ok(a.length > 0);
+  assert.deepEqual(a, b);
+});
+
+test("mascot people talk with the line's mora timeline and listeners glance at the speaker", () => {
+  const def = { kind: "mascot:tanu", x: 100, y: 180, scale: 1.7 };
+  const st = people.personAt(def, [], 1);
+  const mock = { fillStyle: "", globalAlpha: 1, save() {}, restore() {}, fillRect() {}, drawImage() {}, beginPath() {}, ellipse() {}, fill() {},
+    createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} };
+  // never throws, with or without a timeline; a listener looks toward x
+  people.drawPerson(mock, def, st, 1, {}, undefined, { talk: { mouth: "0.00:n 0.10:a 0.30:o", age: 0.2, dur: 0.6 } });
+  people.drawPerson(mock, def, st, 1, {}, undefined, { talk: { age: 0.2, dur: 0.6 } });
+  people.drawPerson(mock, def, st, 1, {}, undefined, { lookAtX: 260 });
 });
 
 test("actorActionOffset moves bust actors by whole pixels only", () => {

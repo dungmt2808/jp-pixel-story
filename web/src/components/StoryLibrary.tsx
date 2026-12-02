@@ -29,8 +29,9 @@ import {
  * The Pages workflow copies that folder to <site>/labs/mascot-motion/, so the links work on the
  * deployed site (not under `npm run dev`). Reference MP4s stay in the repo (labs/mascot-motion/videos).
  */
-const MASCOT_EPISODES = [
-  { page: "tsukimi", poster: "tsukimi", ja: "お月見", vi: "Ngắm trăng · đếm bằng 〜つ", level: "N5" },
+/** `lesson`: the same episode as a full lesson in the catalog (story.json on the main engine). */
+const MASCOT_EPISODES: { page: string; poster: string; ja: string; vi: string; level: string; lesson?: string }[] = [
+  { page: "tsukimi", poster: "tsukimi", ja: "お月見", vi: "Ngắm trăng · đếm bằng 〜つ", level: "N5", lesson: "tsukimi" },
   { page: "matane", poster: "matane", ja: "またね", vi: "Hẹn gặp lại · viết thư chia tay", level: "N4" },
   { page: "theater", poster: "tanu_gekijo_tsuru", ja: "タヌ劇場・鶴の恩返し", vi: "Sân khấu タヌ: Hạc đền ơn", level: "N5" },
   { page: "index", poster: "korokoro_mura", ja: "ころころ村", vi: "Một ngày ở làng ころころ", level: "N5" },
@@ -66,6 +67,11 @@ function renderMascotCard(ep: (typeof MASCOT_EPISODES)[number]) {
             <PixelFilmIcon size={14} />
             <span>Xem tự chạy</span>
           </a>
+          {ep.lesson && (
+            <a className="washi-btn-dict" href={`?story=${ep.lesson}`} title="Bản bài học: ふりがな, Dịch, đọc bài, quiz, Daily Dictation">
+              <span>📖 Bài học</span>
+            </a>
+          )}
         </div>
       </div>
     </article>

@@ -106,8 +106,11 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
   };
   if (def.costume !== undefined) s.costume = def.costume;
   let since = 0;
-  const setPose = (p: Pose, at: number) => {
-    if (p === s.pose) return;
+  const setPose = (p: Pose, at: number, restart = false) => {
+    if (p === s.pose) {
+      if (restart) since = at; // `do` the same action again: it plays from its first key (the lab's replay)
+      return;
+    }
     s.prevPose = s.pose;
     s.prevSince = since;
     s.pose = p;
@@ -120,7 +123,7 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     if (move.y !== undefined) s.y = move.y;
     if (move.face) s.face = move.face;
     if (move.pose) setPose(move.pose, time);
-    if (move.do) setPose(move.do, time);
+    if (move.do) setPose(move.do, time, true);
     if (move.costume !== undefined) {
       if (move.costume) s.costume = move.costume;
       else delete s.costume;
@@ -245,13 +248,35 @@ function drawPasserby(c: Ctx, s: PersonState, def: PersonDef, t: number): void {
  * Draw one person (sprite people use their meta clips: idle / walk / sit / run, or a key pose).
  * `frame`: an exact sheet frame (an interaction driving a key pose) instead of the clip's.
  */
+/** What a procedural mascot does with the line being spoken (lab behaviour, `labs/mascot-motion/demo.js`). */
+export interface PersonTalk {
+  /** This person is the speaker: VOICEVOX mora timeline (`"0.10:a 0.24:i …"`), seconds since the line started, length. */
+  talk?: { mouth?: string; age: number; dur: number };
+  /** Someone else is speaking at this x: an idle / sitting mascot glances that way. */
+  lookAtX?: number;
+}
+
+const parseVv = (mouth: string | undefined, dur: number): [number, string][] => {
+  const vv = (mouth ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((tok) => tok.split(":"))
+    .map(([a, b]) => [Number(a), b] as [number, string])
+    .filter(([a, b]) => Number.isFinite(a) && !!b);
+  if (vv.length) return vv;
+  const out: [number, string][] = []; // no timeline: a plain open / close every 0.13 s
+  for (let k = 0; k * 0.13 < dur; k++) out.push([k * 0.13, k % 2 ? "u" : "a"]);
+  return out;
+};
+
 export function drawPerson(
   c: Ctx,
   def: PersonDef,
   s: PersonState,
   t: number,
   sprites: Record<string, SpriteSheet>,
-  frame?: number
+  frame?: number,
+  talk?: PersonTalk
 ): void {
   if (!s.visible) return;
   c.save();
@@ -294,7 +319,15 @@ export function drawPerson(
       inst.prevStart = s.prevSince ?? 0;
     }
     inst.dist = Math.abs(s.x); // gait phase = pixels walked, as the lab episodes count it
+    if (talk?.talk) {
+      const { mouth, age, dur } = talk.talk;
+      inst.lip = { vv: parseVv(mouth, dur), audioDur: dur, marks: [], duration: dur };
+      inst.lipStart = t - age;
+    }
     defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
+    if (talk?.lookAtX !== undefined && (inst.action === "idle" || inst.action === "sit") && Math.abs(talk.lookAtX - s.x) > 2) {
+      inst.pose.lookX = Math.sign(talk.lookAtX - s.x) * inst.facing * 0.8;
+    }
     groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
     defaultMascotCast.drawMascot(c, inst);
   }

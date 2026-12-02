@@ -162,6 +162,12 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
   - A prop with STATES (a candle off / lit, a lever down / up) is a `kind: "poses"` sheet like a character (base
     painting + "change only the X" edits), shown as a `people` entry (`"prop": true`: no face, so the face
     test lets interactions touch it — the gift box whose lid you slide) and driven with `interaction.drive`.
+- Counting and piles: drag items with the same `pool` are interchangeable (a press takes the one under the finger, a
+  drop anywhere on the pool's targets fills the FIRST free one: a 3-2-1 pyramid builds in order; `[Drag Clash]` ignores
+  a pile of one pool). `interaction.stepLines`: one line per step in the order the player makes them (k-th item placed,
+  spot found, pump beat), queued so they never overlap, with a breath before the done-lines (お月見: ピヨ counts
+  ひとつ…いつつ as the dango go on the sanbō; voices `sXX_kNN`). Line `waitSec`: wait before the line (someone walks in,
+  takes a bite) — cues at `line: n` then fire when it starts.
 - Lines: `thought` `{ images: [{ item } | { sprite, frame, crop? }], who?, side?, at?, bg? }` shows a thought bubble
   (a framed picture + 3 growing dots from the thinker's head) while the line plays: what someone wishes or
   imagines (〜たい, 〜たかった; kasa-jizo market: ojiisan pictures obaasan smiling beside mochi). Thinker: `who`
@@ -244,6 +250,14 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
   (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
+- The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
+  timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
+- タヌ Studio's worlds are sets drawn by the lab's own code (`labs/mascot-motion/world*.js` via
+  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon }` (tod 0 day → 1 sunset → 2
+  night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
+  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
+  depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
+- Port of a lab episode, end to end: `art-src/tsukimi/build_story.py` (お月見: the lab's VOICEVOX clips → MP3 + `ttsHash`).
 - Raster exports from タヌ Studio into `assets/` go through `mascot_export_to_story` (locks to the story palette, reports the
   `merged` colour groups; palette `mascot_cast` keeps every cast colour).
 

@@ -34,8 +34,10 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
     audioUrl?: string;
     durationSec?: number;
   }) => {
-    if (!ln.audioUrl || seen.has(ln.id)) return;
+    // one item per clip: a reading sentence may reuse a scene line's audio (お月見), counted once
+    if (!ln.audioUrl || seen.has(ln.id) || seen.has(ln.audioUrl)) return;
     seen.add(ln.id);
+    seen.add(ln.audioUrl);
     const jaKana = rubyToKana(ln.jaRuby);
     items.push({
       id: ln.id,
@@ -56,6 +58,9 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
         if (ch.responseLine) pushLine(ch.responseLine);
       }
     }
+    // what is said around the mini-game: counted steps (ひとつ、ふたつ…) and the lines after it
+    const inter = sc.interaction;
+    for (const ln of [...(inter?.stepLines ?? []), ...(inter?.doneLine ? [inter.doneLine] : []), ...(inter?.doneLines ?? [])]) pushLine(ln);
   }
   for (const sent of story.reading.sentences) {
     pushLine({ ...sent, speakerLabel: "ナレーター (Bài đọc)" });

@@ -38,7 +38,9 @@ MASCOT_SHELLS = {"sky", "matcha", "sakura", "gold"}
 # procedural mascots (web/src/engine/mascot/): characters, costumes and actions come from the TS core's schema.json
 PROCEDURAL_MASCOTS = set(load_schema()["characters"])
 MASCOT_COSTUMES = set(load_schema()["costumes"])
-PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro"}
+PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro",
+             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts, drawn by labs/mascot-motion/world*.js)
+             "village", "engawa", "moon_close"}
 
 
 def vocab_needles(v: dict[str, Any]) -> list[str]:
@@ -354,6 +356,8 @@ def validate_story_folder(
                     (f"done{i + 1}", ln) for i, ln in enumerate(inter.get("doneLines") or [])
                 ] + [
                     (f"spot{i}", sp.get("line")) for i, sp in enumerate(inter.get("spots") or [])
+                ] + [
+                    (f"step{i + 1}", ln) for i, ln in enumerate(inter.get("stepLines") or [])
                 ]
                 for tag, ln in extra:
                     if isinstance(ln, dict):
@@ -397,8 +401,11 @@ def validate_story_folder(
                 # target the wrong item is dropped and the scene never ends; with the same target a player is fine
                 # but autoplay (export, CI) presses each home once and leaves the item underneath behind
                 drag = [it for it in inter.get("items") or [] if isinstance(it.get("from"), list) and isinstance(it.get("to"), list)]
+                # items of one `pool` are interchangeable (any of them fills the next free slot), so a pile is fine
                 for i, a in enumerate(drag):
                     for b in drag[i + 1:]:
+                        if a.get("pool") is not None and a.get("pool") == b.get("pool"):
+                            continue
                         if float(np.hypot(a["from"][0] - b["from"][0], a["from"][1] - b["from"][1])) <= 18:
                             issues.append(
                                 f"[Drag Clash] {sc['id']}: '{a.get('id')}' at {a['from']} is under '{b.get('id')}' at {b['from']} "
@@ -719,6 +726,7 @@ def validate_story_folder(
                     issues.append(f"[Bad Interaction] {sc.get('id')}: drag person '{item['person']}' is not in scene.people")
             spoken = [*(sc.get("lines") or []), *(inter.get("doneLines") or []), *([inter["doneLine"]] if inter.get("doneLine") else []),
                       *[sp["line"] for sp in inter.get("spots") or [] if sp.get("line")],
+                      *[ln for ln in inter.get("stepLines") or [] if isinstance(ln, dict)],
                       *[ch["responseLine"] for ch in (sc.get("minigame") or {}).get("choices") or [] if ch.get("responseLine")]]
             for ln in spoken:
                 th = ln.get("thought") if isinstance(ln.get("thought"), dict) else None

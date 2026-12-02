@@ -185,6 +185,18 @@ function inside(p: PartShape, x: number, y: number): boolean {
   return inPoly(x, y, p.g as PolyGeom);
 }
 
+/** A box no point inside the part can leave (the raster loop skips parts whose box misses the pixel: same
+ *  pixels, far fewer shape tests). A rotated or "flat" (superellipse) ellipse reaches its rx x ry corners. */
+function hitBox(p: PartShape): [number, number, number, number] {
+  if (p.type === "e") {
+    const g = p.g as EllipseGeom;
+    const r = g.rot || g.flat ? Math.hypot(g.rx, g.ry) : Math.max(g.rx, g.ry);
+    return [g.cx - r - 1e-6, g.cy - r - 1e-6, g.cx + r + 1e-6, g.cy + r + 1e-6];
+  }
+  const e = extent(p);
+  return [e[0] - 1e-6, e[1] - 1e-6, e[2] + 1e-6, e[3] + 1e-6];
+}
+
 function extent(p: PartShape): [number, number, number, number] {
   if (p.type === "e") {
     const g = p.g as EllipseGeom;
@@ -1812,18 +1824,23 @@ export class MascotCastRegistry {
     const mark = this.markBuf;
     const bodyMask = bodyParts ? this.bodyBuf : null;
 
+    const boxes = parts.map(hitBox);
+    const bodyBoxes = bodyParts ? bodyParts.map(hitBox) : [];
+    const out = (b: [number, number, number, number], u: number, v: number) => u < b[0] || u > b[2] || v < b[1] || v > b[3];
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < Wp; i++) {
         const [u, v] = inv(X0 + i + 0.5, Y0 + j + 0.5);
         if (bodyMask) {
-          for (const q of bodyParts!) {
-            if (inside(q, u, v)) {
+          for (let q = 0; q < bodyParts!.length; q++) {
+            if (out(bodyBoxes[q], u, v)) continue;
+            if (inside(bodyParts![q], u, v)) {
               bodyMask[j * Wp + i] = 1;
               break;
             }
           }
         }
         for (let k = parts.length - 1; k >= 0; k--) {
+          if (out(boxes[k], u, v)) continue;
           const p = parts[k];
           if (!inside(p, u, v)) continue;
           const d = p.sd ?? 1.7;
@@ -1838,30 +1855,25 @@ export class MascotCastRegistry {
     }
 
     const outC = this.rgb(OUTLINE);
+    // outline: a pixel next to (within ow px, 4-neighbourhood) the figure, or a ridge where a part meets one below
+    // it. Same tests in the same order as before, without allocating neighbour lists per pixel.
+    const DI = [-1, 1, 0, 0];
+    const DJ = [0, 0, -1, 1];
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < Wp; i++) {
         const o = j * Wp + i;
         const a = idx[o];
+        const pa = a >= 0 ? parts[a] : null;
         for (let r = 1; r <= ow; r++) {
-          const nb: [number, number][] = [
-            [i - r, j],
-            [i + r, j],
-            [i, j - r],
-            [i, j + r],
-          ];
-          for (const [ii, jj] of nb) {
+          for (let q = 0; q < 4; q++) {
+            const ii = i + DI[q] * r;
+            const jj = j + DJ[q] * r;
             if (ii < 0 || jj < 0 || ii >= Wp || jj >= Hh) continue;
             const b = idx[jj * Wp + ii];
             if (a < 0 && b >= 0 && !(bodyMask && bodyMask[o])) mark[o] = 1;
-            else if (
-              a >= 0 &&
-              b >= 0 &&
-              b !== a &&
-              parts[a].ol &&
-              parts[b].z < parts[a].z - 0.05 &&
-              !(parts[b].z >= parts[a].z - 0.6 && parts[b].fill === parts[a].fill)
-            ) {
-              mark[o] = 2;
+            else if (pa && b >= 0 && b !== a && pa.ol) {
+              const pb = parts[b];
+              if (pb.z < pa.z - 0.05 && !(pb.z >= pa.z - 0.6 && pb.fill === pa.fill)) mark[o] = 2;
             }
           }
         }

@@ -1,0 +1,1994 @@
+{
+ "id": "tsukimi",
+ "engine": "cinema",
+ "series": "タヌ劇場 · dàn mascot vẽ bằng code (bản lên engine từ labs/mascot-motion/tsukimi.html)",
+ "titleJa": "お月見",
+ "titleVi": "Ngắm trăng rằm cùng タヌ, ピヨ, ダイフク",
+ "level": "JLPT N5",
+ "author": "jp-pixel-studio",
+ "palette": "tsukimi",
+ "artQuality": {
+  "outlineColor": "#2a1a14",
+  "minOutlineCompliance": 0.9,
+  "maxOrphanRatio": 0.1
+ },
+ "bgm": "calm",
+ "brand": "jp-pixel-story.vn",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1.0,
+   "pitchScale": 0.0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1.0,
+   "pitchScale": 0.0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0.0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {
+   "dango": "/stories/tsukimi/assets/items/dango.png"
+  }
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ・ダイフク",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": [
+   {
+    "label": "タヌ",
+    "value": "たぬき · リーダー (con lửng tanuki, trưởng nhóm)"
+   },
+   {
+    "label": "ピヨ",
+    "value": "ひよこ · {数|かぞ}えるのが {好|す}き (gà con, thích đếm)"
+   },
+   {
+    "label": "ダイフク",
+    "value": "いちご{大福|だいふく} · ??? (bánh daifuku dâu · ???)",
+    "locked": true
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "village_dusk",
+   "type": "cinema_intro",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 1.0,
+    "todTo": 1.8,
+    "todSpeed": 0.085,
+    "fullMoon": true
+   },
+   "titleCard": {
+    "title": "お{月見|つきみ}",
+    "subtitle": "Ngắm trăng rằm — đếm đồ vật: ひとつ・ふたつ・みっつ…",
+    "credit": "タヌ劇場 · N5"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "stamp": "ころころ村 · 十五夜",
+   "people": {
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": -72,
+     "y": 178,
+     "scale": 1,
+     "face": "right",
+     "pose": "walk",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": -44,
+     "y": 176,
+     "scale": 1,
+     "face": "right",
+     "pose": "walk",
+     "seed": 1.1
+    },
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": -14,
+     "y": 174,
+     "scale": 1,
+     "face": "right",
+     "pose": "walk",
+     "seed": 0.2
+    }
+   },
+   "cues": [
+    {
+     "at": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "walkTo": 196,
+       "speed": 30
+      },
+      {
+       "who": "piyo",
+       "walkTo": 166,
+       "speed": 30
+      },
+      {
+       "who": "daifuku",
+       "walkTo": 136,
+       "speed": 28
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "face": "left",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 2.2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      },
+      {
+       "who": "piyo",
+       "do": "happy"
+      },
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "{満月|まんげつ}",
+     "sub": "trăng tròn",
+     "x": 96,
+     "y": 26,
+     "to": [
+      72,
+      34
+     ],
+     "afterLine": 0
+    },
+    {
+     "text": "お{月見|つきみ}",
+     "sub": "ngắm trăng",
+     "x": 196,
+     "y": 122,
+     "to": [
+      196,
+      140
+     ],
+     "afterLine": 1
+    }
+   ],
+   "lines": [
+    {
+     "id": "t01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "今夜は、十五夜です。",
+     "jaRuby": "{今夜|こんや}は、{十五夜|じゅうごや}です。",
+     "vi": "Đêm nay là đêm rằm tháng Tám.",
+     "waitSec": 3.0,
+     "audioUrl": "/stories/tsukimi/audio/t01.mp3",
+     "durationSec": 2.123,
+     "ttsHash": "1214a0496d45",
+     "mouth": "0.00:n 0.11:o 0.21:n 0.37:a 0.73:n 1.21:u 1.46:o 1.59:a 1.70:e 1.95:n"
+    },
+    {
+     "id": "t02",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "みんなでお月見をしよう！",
+     "jaRuby": "みんなで お{月見|つきみ}を しよう！",
+     "vi": "Cả nhóm cùng ngắm trăng nào!",
+     "waitSec": 1.6,
+     "emote": "note",
+     "emoteWho": "piyo",
+     "audioUrl": "/stories/tsukimi/audio/t02.mp3",
+     "durationSec": 1.931,
+     "ttsHash": "e53dcb81c27f",
+     "mouth": "0.00:n 0.14:i 0.25:n 0.38:a 0.54:e 0.61:o 0.83:u 0.96:i 1.03:n 1.11:i 1.19:o 1.39:i 1.55:o 1.81:n"
+    }
+   ],
+   "holdSec": 13
+  },
+  {
+   "id": "engawa_count",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "plate": 2,
+    "tray": 0
+   },
+   "stamp": "えんがわ · 十五夜",
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "お{団子|だんご}",
+     "sub": "bánh dango",
+     "x": 146,
+     "y": 100,
+     "to": [
+      134,
+      176
+     ],
+     "afterLine": 0
+    },
+    {
+     "text": "{三方|さんぼう}",
+     "sub": "khay sanbō",
+     "x": 196,
+     "y": 86,
+     "to": [
+      176,
+      150
+     ],
+     "afterLine": 0
+    }
+   ],
+   "lines": [
+    {
+     "id": "t03",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "お団子を並べよう！",
+     "jaRuby": "お{団子|だんご}を {並|なら}べよう！",
+     "vi": "Mình xếp bánh dango nào!",
+     "waitSec": 0.9,
+     "audioUrl": "/stories/tsukimi/audio/t03.mp3",
+     "durationSec": 1.237,
+     "ttsHash": "320fc1a93c9a",
+     "mouth": "0.00:n 0.05:o 0.17:a 0.29:n 0.39:o 0.58:a 0.75:n 0.80:e 0.92:o 1.12:n"
+    }
+   ],
+   "interaction": {
+    "type": "drag",
+    "hint": "Kéo bánh dango từ đĩa lên khay sanbō — Piyo sẽ đếm",
+    "items": [
+     {
+      "id": "dango1",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       139,
+       177.5
+      ],
+      "to": [
+       163,
+       168
+      ]
+     },
+     {
+      "id": "dango2",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       132,
+       177.5
+      ],
+      "to": [
+       172,
+       168
+      ]
+     },
+     {
+      "id": "dango3",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       125,
+       177.5
+      ],
+      "to": [
+       181,
+       168
+      ]
+     },
+     {
+      "id": "dango4",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       142.5,
+       184
+      ],
+      "to": [
+       167.5,
+       160.5
+      ]
+     },
+     {
+      "id": "dango5",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       135.5,
+       184
+      ],
+      "to": [
+       176.5,
+       160.5
+      ]
+     }
+    ],
+    "stepLines": [
+     {
+      "id": "t04_1",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "ひとつ！",
+      "jaRuby": "ひとつ！",
+      "vi": "Một cái!",
+      "telop": {
+       "text": "ひとつ",
+       "sub": "1 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t04_1.mp3",
+      "durationSec": 0.597,
+      "ttsHash": "5a3ff200d69c",
+      "mouth": "0.00:n 0.19:o 0.36:u 0.48:n"
+     },
+     {
+      "id": "t04_2",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "ふたつ！",
+      "jaRuby": "ふたつ！",
+      "vi": "Hai cái!",
+      "telop": {
+       "text": "ふたつ",
+       "sub": "2 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t04_2.mp3",
+      "durationSec": 0.597,
+      "ttsHash": "cda750daa28f",
+      "mouth": "0.00:n 0.17:a 0.36:u 0.48:n"
+     },
+     {
+      "id": "t04_3",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "みっつ！",
+      "jaRuby": "みっつ！",
+      "vi": "Ba cái!",
+      "telop": {
+       "text": "みっつ",
+       "sub": "3 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t04_3.mp3",
+      "durationSec": 0.651,
+      "ttsHash": "cb7ccf3a08d9",
+      "mouth": "0.00:n 0.11:i 0.24:n 0.37:u 0.54:n"
+     },
+     {
+      "id": "t04_4",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "よっつ！",
+      "jaRuby": "よっつ！",
+      "vi": "Bốn cái!",
+      "telop": {
+       "text": "よっつ",
+       "sub": "4 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t04_4.mp3",
+      "durationSec": 0.64,
+      "ttsHash": "c1f9de57e491",
+      "mouth": "0.00:n 0.10:o 0.22:n 0.36:u 0.52:n"
+     },
+     {
+      "id": "t04_5",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "いつつ！",
+      "jaRuby": "いつつ！",
+      "vi": "Năm cái!",
+      "telop": {
+       "text": "いつつ",
+       "sub": "5 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t04_5.mp3",
+      "durationSec": 0.64,
+      "ttsHash": "71487eb33df4",
+      "mouth": "0.00:n 0.05:i 0.21:u 0.53:n"
+     }
+    ]
+   }
+  },
+  {
+   "id": "engawa_paku",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "plate": 2,
+    "tray": 5
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "at": 1.0,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "sneak_eat"
+      }
+     ]
+    },
+    {
+     "at": 1.4,
+     "set": {
+      "tray": 4
+     }
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "surprise",
+       "hop": 0.6
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "laugh"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "delay": 1.4,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      },
+      {
+       "who": "piyo",
+       "do": "sit"
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "{食|た}べちゃった",
+     "sub": "lỡ ăn mất",
+     "x": 216,
+     "y": 104,
+     "to": [
+      216,
+      124
+     ],
+     "afterLine": 2
+    },
+    {
+     "text": "あと ふたつ",
+     "sub": "còn hai cái nữa",
+     "x": 98,
+     "y": 104,
+     "to": [
+      98,
+      124
+     ],
+     "afterLine": 3
+    }
+   ],
+   "lines": [
+    {
+     "id": "t05",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "ぱくっ！",
+     "jaRuby": "ぱくっ！",
+     "vi": "Ực!",
+     "waitSec": 1.55,
+     "sfx": "pop",
+     "emote": "heart",
+     "emoteWho": "daifuku",
+     "audioUrl": "/stories/tsukimi/audio/t05.mp3",
+     "durationSec": 0.672,
+     "ttsHash": "fa2bda3705eb",
+     "mouth": "0.00:n 0.07:a 0.32:u 0.44:n"
+    },
+    {
+     "id": "t06",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "あっ！ダイフク！",
+     "jaRuby": "あっ！ ダイフク！",
+     "vi": "Ơ kìa, Daifuku!",
+     "emote": "shock",
+     "emoteWho": "piyo",
+     "camera": "punch",
+     "audioUrl": "/stories/tsukimi/audio/t06.mp3",
+     "durationSec": 1.291,
+     "ttsHash": "d38475c569bf",
+     "mouth": "0.00:n 0.05:a 0.19:n 0.68:a 0.78:i 0.92:n 1.03:u 1.18:n"
+    },
+    {
+     "id": "t07",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "えへへ…ひとつ食べちゃった。",
+     "jaRuby": "えへへ… ひとつ {食|た}べちゃった。",
+     "vi": "Hì hì… tớ lỡ ăn mất một cái rồi.",
+     "emote": "sweat",
+     "emoteWho": "daifuku",
+     "audioUrl": "/stories/tsukimi/audio/t07.mp3",
+     "durationSec": 2.976,
+     "ttsHash": "716de62e360c",
+     "mouth": "0.00:n 0.04:e 0.78:n 1.60:o 1.81:n 1.94:a 2.03:n 2.07:e 2.28:a 2.42:n 2.60:a 2.88:n"
+    },
+    {
+     "id": "t08",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "あとふたつ！",
+     "jaRuby": "あと ふたつ！",
+     "vi": "Còn hai cái nữa!",
+     "telop": {
+      "text": "あと ふたつ",
+      "sub": "còn 2 cái",
+      "color": "shu"
+     },
+     "audioUrl": "/stories/tsukimi/audio/t08.mp3",
+     "durationSec": 1.035,
+     "ttsHash": "74f73b63a8f5",
+     "mouth": "0.00:n 0.05:a 0.25:o 0.41:u 0.53:a 0.76:u 0.91:n"
+    }
+   ]
+  },
+  {
+   "id": "engawa_count2",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "plate": 0,
+    "tray": 4
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "step": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "count_up"
+      },
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "delay": 0.9,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "done": true,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      },
+      {
+       "who": "piyo",
+       "do": "happy"
+      },
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "lines": [],
+   "holdSec": 0.6,
+   "interaction": {
+    "type": "drag",
+    "hint": "Thêm 2 cái nữa cho đủ sáu",
+    "items": [
+     {
+      "id": "dango5",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       128.5,
+       184
+      ],
+      "to": [
+       176.5,
+       160.5
+      ]
+     },
+     {
+      "id": "dango6",
+      "item": "dango",
+      "pool": "dango",
+      "from": [
+       121.5,
+       184
+      ],
+      "to": [
+       172,
+       153
+      ]
+     }
+    ],
+    "stepLines": [
+     {
+      "id": "t09_5",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "いつつ！",
+      "jaRuby": "いつつ！",
+      "vi": "Năm cái!",
+      "telop": {
+       "text": "いつつ",
+       "sub": "5 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t09_5.mp3",
+      "durationSec": 0.64,
+      "ttsHash": "71487eb33df4",
+      "mouth": "0.00:n 0.05:i 0.21:u 0.53:n"
+     },
+     {
+      "id": "t09_6",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "むっつ！",
+      "jaRuby": "むっつ！",
+      "vi": "Sáu cái!",
+      "telop": {
+       "text": "むっつ",
+       "sub": "6 cái",
+       "color": "gold",
+       "x": 54,
+       "y": 58
+      },
+      "audioUrl": "/stories/tsukimi/audio/t09_6.mp3",
+      "durationSec": 0.64,
+      "ttsHash": "ff7fb5829823",
+      "mouth": "0.00:n 0.11:u 0.20:n 0.35:u 0.53:n"
+     }
+    ],
+    "doneLine": {
+     "id": "t10",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "お団子がむっつ並びました。",
+     "jaRuby": "お{団子|だんご}が むっつ {並|なら}びました。",
+     "vi": "Sáu chiếc bánh dango đã xếp xong.",
+     "audioUrl": "/stories/tsukimi/audio/t10.mp3",
+     "durationSec": 1.717,
+     "ttsHash": "1908953945e1",
+     "mouth": "0.00:n 0.05:o 0.18:a 0.27:n 0.40:o 0.52:a 0.59:n 0.65:u 0.71:n 0.88:u 0.94:a 1.11:n 1.16:i 1.20:n 1.24:a 1.38:n 1.46:a 1.60:n"
+    }
+   }
+  },
+  {
+   "id": "engawa_clouds",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "plate": 0,
+    "tray": 6
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "moon_gaze",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "moon_gaze",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "moon_gaze",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "at": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "face": "right"
+      },
+      {
+       "who": "piyo",
+       "face": "right"
+      },
+      {
+       "who": "daifuku",
+       "face": "right"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy",
+       "hop": 0.8
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 1.4,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "spot": "cloud1",
+     "people": [
+      {
+       "who": "piyo",
+       "face": "right",
+       "do": "blow"
+      }
+     ]
+    },
+    {
+     "spot": "cloud1",
+     "delay": 0.46,
+     "set": {
+      "cloud1": true
+     }
+    },
+    {
+     "spot": "cloud2",
+     "people": [
+      {
+       "who": "piyo",
+       "face": "right",
+       "do": "blow"
+      }
+     ]
+    },
+    {
+     "spot": "cloud2",
+     "delay": 0.46,
+     "set": {
+      "cloud2": true
+     }
+    },
+    {
+     "spot": "cloud3",
+     "people": [
+      {
+       "who": "piyo",
+       "face": "right",
+       "do": "blow"
+      }
+     ]
+    },
+    {
+     "spot": "cloud3",
+     "delay": 0.46,
+     "set": {
+      "cloud3": true
+     }
+    },
+    {
+     "done": true,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "moon_gaze"
+      },
+      {
+       "who": "piyo",
+       "do": "moon_gaze"
+      },
+      {
+       "who": "daifuku",
+       "do": "moon_gaze"
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "text": "{雲|くも}",
+     "sub": "mây",
+     "x": 226,
+     "y": 22,
+     "to": [
+      262,
+      36
+     ],
+     "afterLine": 0
+    }
+   ],
+   "lines": [
+    {
+     "id": "t11",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "でも、雲で月が見えないね。",
+     "jaRuby": "でも、{雲|くも}で {月|つき}が {見|み}えないね。",
+     "vi": "Nhưng mây che mất, chẳng thấy trăng đâu.",
+     "waitSec": 0.6,
+     "audioUrl": "/stories/tsukimi/audio/t11.mp3",
+     "durationSec": 2.603,
+     "ttsHash": "49c227512c1b",
+     "mouth": "0.00:n 0.12:e 0.20:n 0.28:o 0.45:n 0.93:u 0.98:n 1.04:o 1.18:e 1.34:n 1.47:i 1.60:a 1.70:n 1.77:i 1.85:e 2.02:a 2.14:i 2.27:e 2.48:n"
+    },
+    {
+     "id": "t12",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "ピヨがふきとばす！",
+     "jaRuby": "ピヨが ふきとばす！",
+     "vi": "Để Piyo thổi bay mây đi!",
+     "emote": "sparkle",
+     "emoteWho": "piyo",
+     "audioUrl": "/stories/tsukimi/audio/t12.mp3",
+     "durationSec": 1.173,
+     "ttsHash": "50865e5d9d63",
+     "mouth": "0.00:n 0.10:i 0.23:o 0.33:a 0.45:n 0.54:i 0.66:o 0.70:n 0.75:a 0.94:u 1.06:n"
+    }
+   ],
+   "interaction": {
+    "type": "tap",
+    "hint": "Chạm vào từng đám mây — Piyo sẽ thổi bay",
+    "spots": [
+     {
+      "id": "cloud1",
+      "x": 270,
+      "y": 38,
+      "r": 16,
+      "line": {
+       "id": "t13_1",
+       "voice": "piyo",
+       "speakerLabel": "ピヨ",
+       "jaPlain": "ふーっ！",
+       "jaRuby": "ふーっ！",
+       "vi": "Phù!",
+       "sfx": "whoosh",
+       "audioUrl": "/stories/tsukimi/audio/t13_1.mp3",
+       "durationSec": 0.512,
+       "ttsHash": "ff7d319dc4cd",
+       "mouth": "0.00:n 0.14:u 0.34:n"
+      }
+     },
+     {
+      "id": "cloud2",
+      "x": 286,
+      "y": 57,
+      "r": 13,
+      "line": {
+       "id": "t13_2",
+       "voice": "piyo",
+       "speakerLabel": "ピヨ",
+       "jaPlain": "ふーっ！",
+       "jaRuby": "ふーっ！",
+       "vi": "Phù!",
+       "sfx": "whoosh",
+       "audioUrl": "/stories/tsukimi/audio/t13_2.mp3",
+       "durationSec": 0.512,
+       "ttsHash": "ff7d319dc4cd",
+       "mouth": "0.00:n 0.14:u 0.34:n"
+      }
+     },
+     {
+      "id": "cloud3",
+      "x": 254,
+      "y": 57,
+      "r": 13,
+      "line": {
+       "id": "t13_3",
+       "voice": "piyo",
+       "speakerLabel": "ピヨ",
+       "jaPlain": "ふーっ！",
+       "jaRuby": "ふーっ！",
+       "vi": "Phù!",
+       "sfx": "whoosh",
+       "audioUrl": "/stories/tsukimi/audio/t13_3.mp3",
+       "durationSec": 0.512,
+       "ttsHash": "ff7d319dc4cd",
+       "mouth": "0.00:n 0.14:u 0.34:n"
+      }
+     }
+    ],
+    "doneDelaySec": 1.0,
+    "doneLines": [
+     {
+      "id": "t14",
+      "voice": "piyo",
+      "speakerLabel": "ピヨ",
+      "jaPlain": "わあ、まるい月！",
+      "jaRuby": "わあ、まるい {月|つき}！",
+      "vi": "Oa, trăng tròn quá!",
+      "bgm": "night",
+      "telop": {
+       "text": "まるい",
+       "sub": "tròn",
+       "color": "gold"
+      },
+      "audioUrl": "/stories/tsukimi/audio/t14.mp3",
+      "durationSec": 1.771,
+      "ttsHash": "bc4a72c1a71d",
+      "mouth": "0.00:n 0.06:a 0.38:n 1.00:a 1.10:u 1.14:i 1.33:n 1.45:i 1.66:n"
+     },
+     {
+      "id": "t15",
+      "voice": "tanu",
+      "speakerLabel": "タヌ",
+      "jaPlain": "きれいですね。",
+      "jaRuby": "きれいですね。",
+      "vi": "Đẹp quá nhỉ.",
+      "telop": {
+       "text": "きれい",
+       "sub": "đẹp",
+       "color": "white"
+      },
+      "audioUrl": "/stories/tsukimi/audio/t15.mp3",
+      "durationSec": 1.12,
+      "ttsHash": "662884c86aa2",
+      "mouth": "0.00:n 0.15:i 0.26:e 0.38:i 0.51:e 0.64:n 0.77:e 1.00:n"
+     }
+    ]
+   }
+  },
+  {
+   "id": "moon_rabbit",
+   "type": "cinema_dialogue",
+   "backdrop": "set:moon_close",
+   "actors": [],
+   "set": {
+    "rabbit": 0
+   },
+   "bgm": "night",
+   "cues": [
+    {
+     "at": 1.0,
+     "set": {
+      "rabbit": 1
+     }
+    }
+   ],
+   "labels": [
+    {
+     "text": "うさぎ",
+     "sub": "con thỏ",
+     "x": 112,
+     "y": 30,
+     "to": [
+      148,
+      56
+     ],
+     "afterLine": 0
+    },
+    {
+     "text": "おもちを つく",
+     "sub": "giã bánh mochi",
+     "x": 236,
+     "y": 176,
+     "to": [
+      190,
+      143
+     ],
+     "afterLine": 1
+    }
+   ],
+   "lines": [
+    {
+     "id": "t16",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "月にうさぎがいるよ。",
+     "jaRuby": "{月|つき}に うさぎが いるよ。",
+     "vi": "Trên mặt trăng có một chú thỏ đấy.",
+     "waitSec": 1.8,
+     "audioUrl": "/stories/tsukimi/audio/t16.mp3",
+     "durationSec": 1.728,
+     "ttsHash": "5f7fe9cc1efb",
+     "mouth": "0.00:n 0.29:i 0.52:u 0.69:a 0.84:i 0.98:a 1.10:i 1.22:u 1.40:o 1.61:n"
+    },
+    {
+     "id": "t17",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "ほんとうだ！おもちをついてる！",
+     "jaRuby": "ほんとうだ！ おもちを ついてる！",
+     "vi": "Thật kìa! Nó đang giã bánh mochi!",
+     "waitSec": 0.8,
+     "audioUrl": "/stories/tsukimi/audio/t17.mp3",
+     "durationSec": 2.144,
+     "ttsHash": "48888b34f55f",
+     "mouth": "0.00:n 0.10:o 0.18:n 0.31:o 0.50:a 0.69:n 1.14:o 1.19:n 1.25:o 1.40:i 1.46:o 1.65:u 1.69:i 1.83:e 1.93:u 2.03:n"
+    }
+   ],
+   "holdSec": 9
+  },
+  {
+   "id": "engawa_eat",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "clear": true,
+    "plate": 0,
+    "tray": 6
+   },
+   "bgm": "night",
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "moon_gaze",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "sit",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "delay": 3.2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "laugh"
+      },
+      {
+       "who": "piyo",
+       "do": "laugh"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sit"
+      },
+      {
+       "who": "piyo",
+       "do": "sit"
+      },
+      {
+       "who": "daifuku",
+       "do": "sit"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      },
+      {
+       "who": "piyo",
+       "do": "happy"
+      },
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 1.3,
+     "set": {
+      "tray": 5
+     },
+     "people": [
+      {
+       "who": "tanu",
+       "do": "eat"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 1.55,
+     "set": {
+      "tray": 4
+     },
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "eat"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 1.8,
+     "set": {
+      "tray": 3
+     },
+     "people": [
+      {
+       "who": "piyo",
+       "do": "eat"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 3.0,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      },
+      {
+       "who": "piyo",
+       "do": "happy"
+      },
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "t18",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "おもち…？ぼくのこと？",
+     "jaRuby": "おもち…？ ぼくの こと？",
+     "vi": "Mochi…? Nói tớ đấy à?",
+     "waitSec": 0.6,
+     "emote": "question",
+     "emoteWho": "daifuku",
+     "audioUrl": "/stories/tsukimi/audio/t18.mp3",
+     "durationSec": 2.987,
+     "ttsHash": "c3c8826985c7",
+     "mouth": "0.00:n 0.04:o 0.15:n 0.26:o 0.55:i 0.83:n 1.74:o 1.95:u 2.07:o 2.88:n"
+    },
+    {
+     "id": "t19",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "みんなで食べよう！",
+     "jaRuby": "みんなで {食|た}べよう！",
+     "vi": "Cả nhóm cùng ăn nào!",
+     "waitSec": 1.4,
+     "emote": "sweat",
+     "emoteWho": "daifuku",
+     "audioUrl": "/stories/tsukimi/audio/t19.mp3",
+     "durationSec": 1.333,
+     "ttsHash": "c3bbbb8ea5d1",
+     "mouth": "0.00:n 0.14:i 0.25:n 0.38:a 0.52:e 0.65:a 0.73:n 0.79:e 0.96:o 1.21:n"
+    },
+    {
+     "id": "t20",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "いただきます！",
+     "jaRuby": "いただきます！",
+     "vi": "Mời cả nhà ăn!",
+     "emote": "heart",
+     "emoteWho": "tanu",
+     "audioUrl": "/stories/tsukimi/audio/t20.mp3",
+     "durationSec": 1.035,
+     "ttsHash": "0fb4d7066c3b",
+     "mouth": "0.00:n 0.05:i 0.19:a 0.50:i 0.56:n 0.62:a 0.81:n"
+    }
+   ],
+   "holdSec": 15
+  },
+  {
+   "id": "tsukimi_end",
+   "type": "cinema_outro",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "set": {
+    "clear": true,
+    "plate": 0,
+    "tray": 3
+   },
+   "bgm": "night",
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 98,
+     "y": 186,
+     "scale": 1.7,
+     "face": "right",
+     "pose": "happy",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 216,
+     "y": 187,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "happy",
+     "seed": 2.3
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 266,
+     "y": 185,
+     "scale": 1.7,
+     "face": "left",
+     "pose": "happy",
+     "seed": 1.1
+    }
+   },
+   "summary": "ひとつ・ふたつ・みっつ・よっつ・いつつ・むっつ — đếm đồ vật bằng 〜つ",
+   "outroLabels": {
+    "reading": "📖 ĐỌC BÀI & LÀM QUIZ →"
+   },
+   "lines": []
+  }
+ ],
+ "reading": {
+  "sectionTitle": "お月見の夜",
+  "subtitle": "Bài đọc · Đêm ngắm trăng rằm",
+  "sentences": [
+   {
+    "id": "r01",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "今夜は、十五夜です。",
+    "jaRuby": "{今夜|こんや}は、{十五夜|じゅうごや}です。",
+    "vi": "Đêm nay là đêm rằm tháng Tám.",
+    "audioUrl": "/stories/tsukimi/audio/t01.mp3",
+    "durationSec": 2.123,
+    "ttsHash": "1214a0496d45",
+    "mouth": "0.00:n 0.11:o 0.21:n 0.37:a 0.73:n 1.21:u 1.46:o 1.59:a 1.70:e 1.95:n",
+    "highlightVocabIds": [
+     "juugoya"
+    ]
+   },
+   {
+    "id": "r02",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "みんなでお月見をしよう！",
+    "jaRuby": "みんなで お{月見|つきみ}を しよう！",
+    "vi": "Cả nhóm cùng ngắm trăng nào!",
+    "audioUrl": "/stories/tsukimi/audio/t02.mp3",
+    "durationSec": 1.931,
+    "ttsHash": "e53dcb81c27f",
+    "mouth": "0.00:n 0.14:i 0.25:n 0.38:a 0.54:e 0.61:o 0.83:u 0.96:i 1.03:n 1.11:i 1.19:o 1.39:i 1.55:o 1.81:n",
+    "highlightVocabIds": [
+     "tsukimi"
+    ],
+    "highlightGrammarIds": [
+     "g_ou"
+    ]
+   },
+   {
+    "id": "r03",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "お団子を並べよう！",
+    "jaRuby": "お{団子|だんご}を {並|なら}べよう！",
+    "vi": "Mình xếp bánh dango nào!",
+    "audioUrl": "/stories/tsukimi/audio/t03.mp3",
+    "durationSec": 1.237,
+    "ttsHash": "320fc1a93c9a",
+    "mouth": "0.00:n 0.05:o 0.17:a 0.29:n 0.39:o 0.58:a 0.75:n 0.80:e 0.92:o 1.12:n",
+    "highlightVocabIds": [
+     "dango",
+     "naraberu"
+    ],
+    "highlightGrammarIds": [
+     "g_ou"
+    ]
+   },
+   {
+    "id": "r04",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "えへへ…ひとつ食べちゃった。",
+    "jaRuby": "えへへ… ひとつ {食|た}べちゃった。",
+    "vi": "Hì hì… tớ lỡ ăn mất một cái rồi.",
+    "audioUrl": "/stories/tsukimi/audio/t07.mp3",
+    "durationSec": 2.976,
+    "ttsHash": "716de62e360c",
+    "mouth": "0.00:n 0.04:e 0.78:n 1.60:o 1.81:n 1.94:a 2.03:n 2.07:e 2.28:a 2.42:n 2.60:a 2.88:n",
+    "highlightVocabIds": [
+     "taberu"
+    ],
+    "highlightGrammarIds": [
+     "g_tsu",
+     "g_chatta"
+    ]
+   },
+   {
+    "id": "r05",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "あとふたつ！",
+    "jaRuby": "あと ふたつ！",
+    "vi": "Còn hai cái nữa!",
+    "audioUrl": "/stories/tsukimi/audio/t08.mp3",
+    "durationSec": 1.035,
+    "ttsHash": "74f73b63a8f5",
+    "mouth": "0.00:n 0.05:a 0.25:o 0.41:u 0.53:a 0.76:u 0.91:n",
+    "highlightGrammarIds": [
+     "g_ato"
+    ]
+   },
+   {
+    "id": "r06",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "お団子がむっつ並びました。",
+    "jaRuby": "お{団子|だんご}が むっつ {並|なら}びました。",
+    "vi": "Sáu chiếc bánh dango đã xếp xong.",
+    "audioUrl": "/stories/tsukimi/audio/t10.mp3",
+    "durationSec": 1.717,
+    "ttsHash": "1908953945e1",
+    "mouth": "0.00:n 0.05:o 0.18:a 0.27:n 0.40:o 0.52:a 0.59:n 0.65:u 0.71:n 0.88:u 0.94:a 1.11:n 1.16:i 1.20:n 1.24:a 1.38:n 1.46:a 1.60:n",
+    "highlightVocabIds": [
+     "dango",
+     "naraberu"
+    ],
+    "highlightGrammarIds": [
+     "g_tsu"
+    ]
+   },
+   {
+    "id": "r07",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "でも、雲で月が見えないね。",
+    "jaRuby": "でも、{雲|くも}で {月|つき}が {見|み}えないね。",
+    "vi": "Nhưng mây che mất, chẳng thấy trăng đâu.",
+    "audioUrl": "/stories/tsukimi/audio/t11.mp3",
+    "durationSec": 2.603,
+    "ttsHash": "49c227512c1b",
+    "mouth": "0.00:n 0.12:e 0.20:n 0.28:o 0.45:n 0.93:u 0.98:n 1.04:o 1.18:e 1.34:n 1.47:i 1.60:a 1.70:n 1.77:i 1.85:e 2.02:a 2.14:i 2.27:e 2.48:n",
+    "highlightVocabIds": [
+     "kumo",
+     "mieru"
+    ]
+   },
+   {
+    "id": "r08",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "わあ、まるい月！",
+    "jaRuby": "わあ、まるい {月|つき}！",
+    "vi": "Oa, trăng tròn quá!",
+    "audioUrl": "/stories/tsukimi/audio/t14.mp3",
+    "durationSec": 1.771,
+    "ttsHash": "bc4a72c1a71d",
+    "mouth": "0.00:n 0.06:a 0.38:n 1.00:a 1.10:u 1.14:i 1.33:n 1.45:i 1.66:n",
+    "highlightVocabIds": [
+     "marui"
+    ]
+   },
+   {
+    "id": "r09",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "きれいですね。",
+    "jaRuby": "きれいですね。",
+    "vi": "Đẹp quá nhỉ.",
+    "audioUrl": "/stories/tsukimi/audio/t15.mp3",
+    "durationSec": 1.12,
+    "ttsHash": "662884c86aa2",
+    "mouth": "0.00:n 0.15:i 0.26:e 0.38:i 0.51:e 0.64:n 0.77:e 1.00:n",
+    "highlightVocabIds": [
+     "kirei"
+    ]
+   },
+   {
+    "id": "r10",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "月にうさぎがいるよ。",
+    "jaRuby": "{月|つき}に うさぎが いるよ。",
+    "vi": "Trên mặt trăng có một chú thỏ đấy.",
+    "audioUrl": "/stories/tsukimi/audio/t16.mp3",
+    "durationSec": 1.728,
+    "ttsHash": "5f7fe9cc1efb",
+    "mouth": "0.00:n 0.29:i 0.52:u 0.69:a 0.84:i 0.98:a 1.10:i 1.22:u 1.40:o 1.61:n",
+    "highlightVocabIds": [
+     "usagi"
+    ]
+   }
+  ],
+  "chapters": [
+   {
+    "id": "ch1",
+    "title": "{十五夜|じゅうごや}",
+    "titleVi": "Đêm rằm",
+    "sentenceIds": [
+     "r01",
+     "r02"
+    ],
+    "scene": "village_dusk"
+   },
+   {
+    "id": "ch2",
+    "title": "お{団子|だんご}を {数|かぞ}える",
+    "titleVi": "Đếm bánh dango",
+    "sentenceIds": [
+     "r03",
+     "r04",
+     "r05",
+     "r06"
+    ],
+    "scene": "engawa_count"
+   },
+   {
+    "id": "ch3",
+    "title": "まるい {月|つき}",
+    "titleVi": "Vầng trăng tròn",
+    "sentenceIds": [
+     "r07",
+     "r08",
+     "r09",
+     "r10"
+    ],
+    "scene": "engawa_clouds"
+   }
+  ],
+  "vocab": [
+   {
+    "id": "tsukimi",
+    "word": "お月見",
+    "reading": "おつきみ",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Ngắm trăng",
+    "hanViet": "NGUYỆT KIẾN",
+    "note": "Ngắm trăng rằm mùa thu, bày bánh dango và cỏ susuki."
+   },
+   {
+    "id": "juugoya",
+    "word": "十五夜",
+    "reading": "じゅうごや",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Đêm rằm (trung thu)",
+    "hanViet": "THẬP NGŨ DẠ",
+    "note": "Đêm 15 tháng 8 âm lịch."
+   },
+   {
+    "id": "dango",
+    "word": "団子",
+    "reading": "だんご",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Bánh dango (viên bột nếp)",
+    "hanViet": "ĐOÀN TỬ",
+    "note": "Thường nói lịch sự: お団子."
+   },
+   {
+    "id": "naraberu",
+    "word": "並べる",
+    "reading": "ならべる",
+    "level": "N4",
+    "partOfSpeech": "Động từ nhóm 2",
+    "meaningVi": "Xếp, bày thành hàng",
+    "hanViet": "TỊNH",
+    "forms": [
+     "並べよう",
+     "並びました"
+    ]
+   },
+   {
+    "id": "taberu",
+    "word": "食べる",
+    "reading": "たべる",
+    "level": "N5",
+    "partOfSpeech": "Động từ nhóm 2",
+    "meaningVi": "Ăn",
+    "hanViet": "THỰC",
+    "forms": [
+     "食べちゃった",
+     "食べよう"
+    ]
+   },
+   {
+    "id": "kumo",
+    "word": "雲",
+    "reading": "くも",
+    "level": "N5",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Mây",
+    "hanViet": "VÂN"
+   },
+   {
+    "id": "mieru",
+    "word": "見える",
+    "reading": "みえる",
+    "level": "N4",
+    "partOfSpeech": "Động từ nhóm 2",
+    "meaningVi": "Nhìn thấy được",
+    "hanViet": "KIẾN",
+    "forms": [
+     "見えない"
+    ]
+   },
+   {
+    "id": "marui",
+    "word": "まるい",
+    "reading": "まるい",
+    "level": "N5",
+    "partOfSpeech": "Tính từ い",
+    "meaningVi": "Tròn"
+   },
+   {
+    "id": "kirei",
+    "word": "きれい",
+    "reading": "きれい",
+    "level": "N5",
+    "partOfSpeech": "Tính từ な",
+    "meaningVi": "Đẹp"
+   },
+   {
+    "id": "usagi",
+    "word": "うさぎ",
+    "reading": "うさぎ",
+    "level": "N5",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Con thỏ",
+    "note": "Người Nhật thấy hình con thỏ giã bánh mochi trên mặt trăng."
+   }
+  ],
+  "grammar": [
+   {
+    "id": "g_tsu",
+    "pattern": "ひとつ・ふたつ・みっつ… (〜つ)",
+    "level": "N5",
+    "meaningVi": "Đếm đồ vật (1–9 cái)",
+    "explanation": "Số đếm chung cho đồ vật: ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ (10 = とお).",
+    "exampleJa": "お団子がむっつ並びました。",
+    "exampleRuby": "お{団子|だんご}が むっつ {並|なら}びました。",
+    "exampleVi": "Sáu chiếc bánh dango đã xếp xong."
+   },
+   {
+    "id": "g_ato",
+    "pattern": "あと + số lượng",
+    "level": "N5",
+    "meaningVi": "Còn … nữa",
+    "explanation": "あと đứng trước số lượng: phần còn thiếu để đủ.",
+    "exampleJa": "あとふたつ！",
+    "exampleRuby": "あと ふたつ！",
+    "exampleVi": "Còn hai cái nữa!"
+   },
+   {
+    "id": "g_ou",
+    "pattern": "V-よう / V-おう (ý chí)",
+    "level": "N5",
+    "meaningVi": "Rủ rê: …nào!",
+    "explanation": "Thể ý chí rủ cùng làm: しよう (する), 並べよう (並べる), 食べよう (食べる).",
+    "exampleJa": "みんなでお月見をしよう！",
+    "exampleRuby": "みんなで お{月見|つきみ}を しよう！",
+    "exampleVi": "Cả nhóm cùng ngắm trăng nào!"
+   },
+   {
+    "id": "g_chatta",
+    "pattern": "V-ちゃった (= V-てしまった)",
+    "level": "N4",
+    "meaningVi": "Lỡ … mất rồi",
+    "explanation": "Văn nói của 〜てしまった: làm xong rồi (thường là lỡ làm).",
+    "exampleJa": "ひとつ食べちゃった。",
+    "exampleRuby": "ひとつ {食|た}べちゃった。",
+    "exampleVi": "Lỡ ăn mất một cái rồi."
+   }
+  ],
+  "quiz": [
+   {
+    "id": "q1",
+    "questionJa": "{三方|さんぼう}に お{団子|だんご}を いくつ {並|なら}べましたか。",
+    "questionVi": "Cuối cùng có mấy cái bánh dango trên khay sanbō?",
+    "options": [
+     {
+      "ja": "よっつ"
+     },
+     {
+      "ja": "いつつ"
+     },
+     {
+      "ja": "むっつ"
+     }
+    ],
+    "correctIndex": 2,
+    "explanationVi": "ナレーター: 「お団子がむっつ並びました」 → sáu cái."
+   },
+   {
+    "id": "q2",
+    "questionJa": "ダイフクは なにを しましたか。",
+    "questionVi": "Daifuku đã làm gì?",
+    "options": [
+     {
+      "ja": "お{団子|だんご}を ひとつ {食|た}べちゃった。"
+     },
+     {
+      "ja": "{雲|くも}を ふきとばした。"
+     },
+     {
+      "ja": "おもちを ついた。"
+     }
+    ],
+    "correctIndex": 0,
+    "explanationVi": "「えへへ… ひとつ食べちゃった」 — lỡ ăn mất một cái."
+   },
+   {
+    "id": "q3",
+    "questionJa": "{月|つき}に なにが いますか。",
+    "questionVi": "Trên mặt trăng có gì?",
+    "options": [
+     {
+      "ja": "ねこ"
+     },
+     {
+      "ja": "うさぎ"
+     },
+     {
+      "ja": "ピヨ"
+     }
+    ],
+    "correctIndex": 1,
+    "explanationVi": "「月にうさぎがいるよ」 — một chú thỏ giã bánh mochi."
+   }
+  ]
+ }
+}

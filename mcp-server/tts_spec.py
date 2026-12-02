@@ -103,6 +103,9 @@ def iter_story_lines(story: dict[str, Any]):
             for t_idx, spot in enumerate(inter.get("spots", []) or []):
                 if isinstance(spot.get("line"), dict):
                     yield spot["line"], f"s{s_idx + 1:02d}_t{t_idx + 1:02d}"
+            for k_idx, step in enumerate(inter.get("stepLines", []) or []):
+                if isinstance(step, dict):
+                    yield step, f"s{s_idx + 1:02d}_k{k_idx + 1:02d}"
     reading = story.get("reading")
     if isinstance(reading, dict):
         for p_idx, sent in enumerate(reading.get("sentences", [])):

@@ -55,6 +55,10 @@ cho bước trộn tiếng). Duyệt nhanh trước khi ghi: `PAGE=tsukimi.html 
 4. Giọng: `cd mcp-server && uv run python ../labs/mascot-motion/gen_voices_vv.py <tập>` (VOICEVOX ở cổng 50021).
 5. `--sample` để duyệt, rồi ghi MP4; thêm video + ảnh sheet vào `videos/` và một thẻ trong `gallery.html`.
 6. Tập có tương tác thì thêm vào `MASCOT_EPISODES` trong `web/src/components/StoryLibrary.tsx` để lên web.
+7. Muốn tập thành **bài học** (ふりがな / Dịch / đọc bài / quiz / Daily Dictation / xuất MP4 bằng `exporter`): port sang
+   `story.json` như お月見 — `art-src/tsukimi/build_story.py` dựng truyện từ chính kịch bản, giọng và bối cảnh của tập
+   (`set:village` / `set:engawa` / `set:moon_close` vẽ bằng `world*.js` của thư mục này). Sửa `world*.js` / `mascots.js`
+   là sửa luôn bài học: chạy `cd web && npm test` (có test giống-từng-pixel) và `exporter` `check:all`.
 
 ## Lỗi đã gặp, đừng lặp lại
 

@@ -80,6 +80,8 @@ export interface DialogueLine {
   telop?: string | LineTelop;
   /** Vibe kit: sound effect at the start of the line (default comes from the emote; "none" = silent). */
   sfx?: string;
+  /** Wait this long before the line starts (the world acts first: someone walks in, takes a bite). */
+  waitSec?: number;
 }
 
 export interface LineTelop {
@@ -229,6 +231,9 @@ export interface DragItem {
   to: [number, number];
   label?: string;
   labelVi?: string;
+  /** Interchangeable items (six dango, three plates): any item of the pool may be picked, and a drop near ANY
+   *  free target of the pool fills the first free one in list order (a pyramid builds bottom row first). */
+  pool?: string;
 }
 
 export interface TapSpot {
@@ -338,6 +343,9 @@ export interface SceneInteraction {
   actors?: ("left" | "right")[];
   /** The player's action drives a key pose of a scene person (the reference lever: arm and lever are one painting). */
   drive?: InteractionDrive;
+  /** One line per step, in the order the player makes them (k-th item placed, k-th spot found, k-th pump
+   *  beat), queued so they never overlap: counting aloud ひとつ、ふたつ… whatever the player picks first. */
+  stepLines?: DialogueLine[];
   /** Voice line played when the interaction is completed. */
   doneLine?: DialogueLine;
   /** Several lines after completion (cues can anchor on them with `doneLine: i`). */

@@ -85,3 +85,23 @@ def test_mascot_cast_palette_is_lossless_and_merges_are_reported() -> None:
     assert mascot_tools.palette_merges([im], "mascot_cast") == []
     merged = mascot_tools.palette_merges([im], "jp_story_master")
     assert any({"#f59aa5", "#ff5a6e"} <= set(g["from"]) for g in merged), merged
+
+
+def test_step_lines_are_voiced_and_a_pool_is_no_drag_clash(tmp_path: Path) -> None:
+    from tts_spec import iter_story_lines
+
+    story = {"scenes": [{"id": "s", "lines": [], "interaction": {"type": "drag", "stepLines": [{"id": "a"}, {"id": "b"}], "doneLine": {"id": "d"}}}]}
+    assert [i for _, i in iter_story_lines(story)] == ["s01_done", "s01_k01", "s01_k02"]
+
+    def clash(items: list[dict]) -> list[str]:
+        dst = tmp_path / f"case{len(list(tmp_path.iterdir()))}" / "hanami-first"
+        shutil.copytree(STORIES / "hanami-first", dst)
+        data = json.loads((dst / "story.json").read_text(encoding="utf-8"))
+        data["scenes"][1]["interaction"] = {"type": "drag", "hint": "x", "items": items}
+        (dst / "story.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return [i for i in cv.validate_story_folder(str(dst))["issues"] if i.startswith("[Drag Clash]")]
+
+    pile = [{"id": f"d{i}", "item": "bento", "from": [120 + 7 * i, 184], "to": [160 + 9 * i, 168], "pool": "dango"} for i in range(3)]
+    assert clash(pile) == []
+    mixed = [dict(pile[0], pool="a"), dict(pile[1], pool="b")]
+    assert len(clash(mixed)) == 1

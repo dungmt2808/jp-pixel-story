@@ -646,6 +646,23 @@
       "theme": "jlpt_exam"
     },
     {
+      "id": "tsukimi",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/tsukimi/thumb.png",
+      "artBadge": "🌕 TẬP MASCOT",
+      "titleJa": "お月見",
+      "titleVi": "Ngắm trăng rằm — đếm đồ vật bằng 〜つ",
+      "level": "JLPT N5",
+      "description": "Tập mascot お月見 lên engine chính: タヌ, ピヨ, ダイフク xếp bánh dango (Piyo đếm ひとつ…むっつ), chạm mây để Piyo thổi bay, thỏ giã bánh trên mặt trăng. Giọng VOICEVOX nhép miệng theo mora, có ふりがな / Dịch, đọc bài, quiz và Daily Dictation.",
+      "sceneCount": 8,
+      "vocabCount": 10,
+      "grammarCount": 4,
+      "quizCount": 3,
+      "theme": "tsukimi"
+    },
+    {
       "id": "kasa-jizo",
       "category": "story",
       "kind": "engine",
