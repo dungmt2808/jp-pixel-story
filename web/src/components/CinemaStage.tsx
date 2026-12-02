@@ -64,6 +64,7 @@ import { useStageRuntime } from "../engine/useStageRuntime";
 import { actorActionOffset, cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW, lineSfx } from "../engine/cinemaVibe";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { BUST_H, BUST_TOP, BUST_W, drawStackChanBust, moodForEmote } from "../engine/mascot/stackchan";
+import { defaultMascotCast, defaultMotionRegistry, type CharacterPack, type MotionPack } from "../engine/mascot";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt, type CueAnchors } from "../engine/cues";
 import { drawPerson, personAt, personBox, type PersonState } from "../engine/people";
 import { PROC_SETS } from "../engine/proc/sets";
@@ -174,6 +175,47 @@ function drawActor(
       wear: actor.wear,
       lookX: side === "left" ? 1 : -1,
     });
+  } else if (actor.mascot) {
+    const k = Math.max(1, Math.floor(actor.scale ?? 3));
+    const cosStr = actor.costume ?? "";
+    const [cosName, extra] = cosStr.split("+");
+    const facing: 1 | -1 = actor.flipX ? (side === "left" ? -1 : 1) : side === "left" ? 1 : -1;
+    const inst = defaultMascotCast.makeMascot(actor.mascot, x, groundY + Math.round(k * 2), {
+      s: k,
+      facing,
+      action: actor.mascotAction ?? "idle",
+      seed: side === "left" ? 0.3 : 1.9,
+      costume: cosName || undefined,
+      costumeOpts: extra === "kasa" ? { kasa: true } : {},
+    });
+    defaultMascotCast.updatePose(inst, state.t, defaultMotionRegistry);
+    if (state.mood === "happy" || state.mood === "star" || state.mood === "kira") {
+      inst.pose.eyes = "happy";
+    } else if (state.mood === "sad") {
+      inst.pose.eyes = "sad";
+      inst.pose.worry = 1;
+      inst.pose.tears = 0.3;
+    } else if (state.mood === "cry") {
+      inst.pose.eyes = "teary";
+      inst.pose.worry = 1;
+      inst.pose.tears = 1.1;
+      if (!state.talking) inst.pose.mouth = "wail";
+    } else if (state.mood === "surprise") {
+      inst.pose.eyes = "wide";
+      if (!state.talking) inst.pose.mouth = "o";
+    } else if (state.mood === "sleep") {
+      inst.pose.eyes = "closed";
+    } else if (state.mood === "wink") {
+      inst.pose.eyes = "squeeze";
+    } else if (state.mood === "think") {
+      inst.pose.lookX = 0.6;
+      inst.pose.lookY = -0.3;
+    }
+    if (state.talking) {
+      const shape = mouthAt(parseMouth(state.mouth), state.lineAge ?? 0);
+      inst.pose.mouth = shape ? (shape === "n" ? "smile" : shape) : Math.floor(state.t * 8) % 2 === 0 ? "a" : "u";
+    }
+    defaultMascotCast.drawMascot(ctx, inst);
   } else if (rig) {
     const basePose = rigPose(state, state.t, side === "left" ? 0 : 1.3);
     const pose = { ...basePose, headDy: basePose.headDy + act.headDy };
@@ -309,6 +351,15 @@ export function CinemaStage({
   const foundRef = useRef<string[]>([]);
 
   const go = useCallback((idx: number) => goToScene(idx, "dissolve"), [goToScene]);
+
+  useEffect(() => {
+    if (story.mascotCast) defaultMascotCast.loadCharacters(story.mascotCast as CharacterPack);
+    if (story.mascotMotions) defaultMotionRegistry.loadPack(story.mascotMotions as MotionPack);
+    return () => {
+      defaultMascotCast.reset();
+      defaultMotionRegistry.clear();
+    };
+  }, [story.mascotCast, story.mascotMotions]);
 
   // Scene script runner: lines -> (interaction) -> ready
   useEffect(() => {
@@ -826,6 +877,13 @@ export function CinemaStage({
         const k = Math.max(1, Math.floor(actor.scale ?? 4));
         const mh = (BUST_TOP + BUST_H) * k;
         return { side, x: actorX(side, actor), top: VIRTUAL_H - mh, w: BUST_W * k, h: mh };
+      }
+      if (actor.mascot) {
+        const k = Math.max(1, Math.floor(actor.scale ?? 3));
+        const def = defaultMascotCast.get(actor.mascot);
+        const w = Math.round(((def?.bounds[2] ?? 22) - (def?.bounds[0] ?? -22)) * k);
+        const h = Math.round((def?.height ?? 34) * k);
+        return { side, x: actorX(side, actor), top: VIRTUAL_H - h, w, h };
       }
       const { rig, sheet } = actorAnimation(actor, { sprites: spritesRef.current, rigs: rigsRef.current });
       const im = actor.portrait ? imagesRef.current[`p:${actor.portrait}`] : undefined;

@@ -171,8 +171,12 @@ export interface CinemaActor {
   flipX?: boolean;
   /** Horizontal pivot position on the 320px stage (defaults: left 56, right 264). */
   x?: number;
-  /** The series mascot drawn in code instead of an image ("stackchan"): talks, blinks, moods. */
-  mascot?: "stackchan";
+  /** Procedural or series mascot drawn in code: "stackchan" | "tanu" | "piyo" | "daifuku" | "neko" | "tsuru" | guest key. */
+  mascot?: "stackchan" | "tanu" | "piyo" | "daifuku" | "neko" | "tsuru" | (string & {});
+  /** Costume for procedural mascots ("ojiisan", "ojiisan+kasa", "obaasan", "musume"). */
+  costume?: string;
+  /** Default action for procedural mascots ("idle", "wave", "happy", ...). */
+  mascotAction?: string;
   /** Mascot wardrobe ({ head: "nonla", neck: "scarf", shell: "sakura" }); default: story.mascot.wear. */
   wear?: MascotWear;
 }
@@ -496,6 +500,10 @@ export interface StoryData {
   cast?: { left?: CinemaActor; right?: CinemaActor };
   /** The series mascot (tips in the corner; a cast member or a `people` entry of kind "stackchan"). */
   mascot?: { kind: "stackchan"; name?: string; wear?: MascotWear };
+  /** Custom palette overrides / guest definitions for procedural mascots (taro studio pack). */
+  mascotCast?: { palette?: Record<string, string>; guests?: Record<string, unknown> };
+  /** Custom keyframe motions / duets for procedural mascots in this story. */
+  mascotMotions?: Record<string, unknown>;
   /** Strict sprite craft checks for the validator (outline colour / noise / colour count). */
   artQuality?: { outlineColor?: string; minOutlineCompliance?: number; maxOrphanRatio?: number; maxColorsPerSprite?: number };
   /** Player v2 watermark shown in the stage corner. */

@@ -40,6 +40,7 @@ const sets = await loadTsModule("src/engine/proc/sets.ts");
 const rig = await loadTsModule("src/engine/rigAnimator.ts");
 const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
+const procMascot = await loadTsModule("src/engine/mascot/index.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -773,6 +774,75 @@ test("a following glow rides on its person and mirrors its offset when the perso
   assert.deepEqual(motion.followPoint(lantern, { x: 100, y: 186 }, false), [114, 156]);
   assert.deepEqual(motion.followPoint(lantern, { x: 100, y: 186 }, true), [86, 156]);
   assert.deepEqual(motion.followPoint(lantern, { x: 100.4, y: 186, lift: -3 }, false), [114, 153]);
+});
+
+test("TypeScript procedural mascot core: cast, costumes, channel keyframes, IK, springs, cache, and people.ts integration", () => {
+  const mockCtx = {
+    fillStyle: "",
+    globalAlpha: 1,
+    save() {},
+    restore() {},
+    fillRect() {},
+    drawImage() {},
+    createImageData(w, h) {
+      return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+    },
+    putImageData() {},
+  };
+
+  procMascot.clearRasterCache();
+  for (const who of procMascot.BUILTIN_MASCOT_KEYS) {
+    for (const cos of ["", ...procMascot.MASCOT_COSTUME_KEYS]) {
+      const [cosName, extra] = cos.split("+");
+      const m = procMascot.makeMascot(who, 160, 180, {
+        s: 3,
+        facing: 1,
+        costume: cosName || undefined,
+        costumeOpts: extra === "kasa" ? { kasa: true } : {},
+      });
+      procMascot.updatePose(m, 0.25);
+      const a = procMascot.drawMascot(mockCtx, m);
+      assert.ok(Array.isArray(a.feet), `${who} + ${cos || "none"} should render and expose feet anchor`);
+    }
+  }
+  assert.ok(procMascot.rasterCacheStats().size > 0, "TS raster cache stores entries");
+
+  // MotionRegistry channel interpolation + cubic bezier
+  const reg = new procMascot.MotionRegistry(procMascot.BUILTIN_ACTIONS, procMascot.applyReach);
+  reg.defineMotion("ts_wave", {
+    dur: 1,
+    interp: "channel",
+    keys: [
+      { t: 0, armR: 0, lean: 0 },
+      { t: 0.5, armR: 2, eases: { armR: [0, 0, 1, 1] } },
+      { t: 1, armR: 2, lean: 0.3 },
+    ],
+  });
+  const mWave = procMascot.makeMascot("tanu", 160, 180, { s: 2, action: "ts_wave" });
+  procMascot.updatePose(mWave, 0.5, reg);
+  assert.ok(Math.abs(mWave.pose.armR - 2) < 1e-4);
+  assert.ok(mWave.pose.lean > 0.05 && mWave.pose.lean < 0.28);
+
+  // IK & springs
+  const ik = procMascot.solveTwoBoneIK([0, 0], [6, 2], 5, 5, 1);
+  assert.ok(Math.hypot(ik.hand[0] - 6, ik.hand[1] - 2) < 1e-4);
+  procMascot.stepSprings(mWave, 0.016);
+  mWave.x = 180;
+  procMascot.stepSprings(mWave, 0.016);
+  assert.ok(Math.abs(mWave.springs.leaf.v) > 0);
+
+  // Kana lip sync helper
+  const tl = procMascot.lipTimeline("あいうん");
+  assert.equal(procMascot.mouthAtMascot(tl, 0.02), "a");
+
+  // people.ts integration: mascot:tanu box, do/costume moves, and drawPerson
+  const box = people.personBox("mascot:tanu");
+  assert.ok(box.w > 30 && box.h > 30);
+  const pdef = { kind: "mascot:tanu", x: 100, y: 180, scale: 1.5, costume: "ojiisan" };
+  const pState = people.personAt(pdef, [{ time: 1, move: { who: "tanu", do: "wave", costume: "ojiisan+kasa" } }], 1.5);
+  assert.equal(pState.pose, "wave");
+  assert.equal(pState.costume, "ojiisan+kasa");
+  people.drawPerson(mockCtx, pdef, pState, 1.5, {});
 });
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

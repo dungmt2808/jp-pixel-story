@@ -11,6 +11,7 @@
  */
 import { clamp, mixc, R, SPRF, type Ctx } from "./proc/pixelKit";
 import { drawStackChanMini, MINI_H, MINI_W, type MascotWear } from "./mascot/stackchan";
+import { defaultMascotCast, defaultMotionRegistry, groundShadow } from "./mascot";
 import { drawSpriteFrame, frameAt, frameAtDistance, type SpriteSheet } from "./spriteAnimator";
 
 /** Built-in poses; a sprite person also takes any clip of its sheet (key poses: "weave", "bow"...). */
@@ -38,6 +39,8 @@ export interface PersonDef {
   prop?: boolean;
   /** kind "stackchan": wardrobe ({ head: "nonla", neck: "scarf", shell: "sakura" }) and pixel scale (default 2). */
   wear?: MascotWear;
+  /** kind "mascot:<key>": costume ("ojiisan", "ojiisan+kasa", "obaasan", "musume"). */
+  costume?: string;
   scale?: number;
 }
 
@@ -55,6 +58,10 @@ export interface PersonMove {
   y?: number;
   face?: Face;
   pose?: Pose;
+  /** Procedural mascot action override (alias for `pose` in mascot cues). */
+  do?: string;
+  /** Procedural mascot costume override. */
+  costume?: string;
   show?: boolean;
   /** Fade out over N seconds (a goodbye). */
   fadeOut?: number;
@@ -73,6 +80,7 @@ export interface PersonState {
   y: number;
   face: Face;
   pose: Pose;
+  costume?: string;
   visible: boolean;
   alpha: number;
   /** Vertical hop offset in px (negative = up). */
@@ -90,6 +98,7 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     alpha: 1,
     lift: 0,
   };
+  if (def.costume !== undefined) s.costume = def.costume;
   for (const { move, time } of [...moves].sort((a, b) => a.time - b.time)) {
     if (time > t) break;
     if (move.show !== undefined) s.visible = move.show;
@@ -97,6 +106,11 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     if (move.y !== undefined) s.y = move.y;
     if (move.face) s.face = move.face;
     if (move.pose) s.pose = move.pose;
+    if (move.do) s.pose = move.do;
+    if (move.costume !== undefined) {
+      if (move.costume) s.costume = move.costume;
+      else delete s.costume;
+    }
     if (move.walkTo !== undefined || move.walkToY !== undefined) {
       s.visible = true;
       const fromX = s.x;
@@ -163,6 +177,10 @@ export function personBox(kind: string, sprites?: Record<string, SpriteSheet>): 
   if (kind === "sensei") return { w: 9, h: 21 };
   if (kind === "person") return { w: 8, h: 23 };
   if (kind === "stackchan") return { w: MINI_W * 2, h: MINI_H * 2 };
+  if (kind.startsWith("mascot:")) {
+    const def = defaultMascotCast.get(kind.slice(7));
+    if (def) return { w: Math.round((def.bounds[2] - def.bounds[0]) * 1.4), h: Math.round(def.height * 1.4) };
+  }
   const sheet = kind.startsWith("sprite:") ? sprites?.[kind.slice(7)] : undefined;
   // a sprite's feet are its pivot: the figure fills the frame above it
   if (sheet) return { w: sheet.meta.frameWidth, h: sheet.meta.pivot.y };
@@ -240,6 +258,24 @@ export function drawPerson(
       flipX: s.face === "left",
       wear: def.wear,
     });
+  }
+  else if (def.kind.startsWith("mascot:")) {
+    const key = def.kind.slice(7);
+    const sc = Math.max(1, def.scale ?? 1.4);
+    const cosStr = s.costume ?? def.costume ?? "";
+    const [cosName, extra] = cosStr.split("+");
+    const inst = defaultMascotCast.makeMascot(key, Math.round(s.x), Math.round(s.y + s.lift), {
+      s: sc,
+      facing: s.face === "left" ? -1 : 1,
+      action: s.pose === "stand" ? "idle" : s.pose,
+      seed: def.seed ?? 0.5,
+      costume: cosName || undefined,
+      costumeOpts: extra === "kasa" ? { kasa: true } : {},
+    });
+    inst.dist = Math.abs(s.x);
+    defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
+    groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
+    defaultMascotCast.drawMascot(c, inst);
   }
   else if (def.kind.startsWith("sprite:")) {
     const sheet = sprites[def.kind.slice(7)];

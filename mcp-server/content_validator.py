@@ -32,6 +32,8 @@ OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", 
 MASCOT_MOODS = {"idle", "happy", "star", "sad", "think", "heart", "wink", "surprise", "cool", "cry", "kira", "pout", "sleep"}
 MASCOT_WEAR = {"leaf", "hachimaki", "catears", "straw", "santa", "nonla", "grad", "crown", "glasses", "bandaid", "bow", "scarf", "bell"}
 MASCOT_SHELLS = {"sky", "matcha", "sakura", "gold"}
+PROCEDURAL_MASCOTS = {"tanu", "piyo", "daifuku", "neko", "tsuru"}
+MASCOT_COSTUMES = {"ojiisan", "ojiisan+kasa", "obaasan", "musume"}
 PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro"}
 
 
@@ -468,6 +470,8 @@ def validate_story_folder(
                 elif item not in MASCOT_WEAR:
                     issues.append(f"[Mascot] {where}: wear '{item}' (use one of {sorted(MASCOT_WEAR)})")
 
+        known_procedural = PROCEDURAL_MASCOTS | set(((data.get("mascotCast") or {}).get("guests") or {}).keys())
+
         mascot = data.get("mascot")
         if mascot is not None:
             if mascot.get("kind") != "stackchan":
@@ -492,14 +496,27 @@ def validate_story_folder(
             for pid, pdef in (sc.get("people") or {}).items():
                 if pdef.get("kind") == "stackchan":
                     _check_wear(f"{sid}/{pid}", pdef.get("wear"))
+                elif str(pdef.get("kind", "")).startswith("mascot:") and pdef.get("costume"):
+                    if pdef["costume"] not in MASCOT_COSTUMES:
+                        issues.append(f"[Mascot] {sid}/{pid}: costume '{pdef['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
             for side, actor in (sc.get("cast") or {}).items():
                 if isinstance(actor, dict) and actor.get("mascot"):
-                    _check_wear(f"{sid}/cast.{side}", actor.get("wear"))
+                    m_kind = actor["mascot"]
+                    if m_kind == "stackchan":
+                        _check_wear(f"{sid}/cast.{side}", actor.get("wear"))
+                    elif m_kind not in known_procedural:
+                        issues.append(f"[Mascot] {sid}/cast.{side}: mascot '{m_kind}' (use 'stackchan' or {sorted(known_procedural)})")
+                    elif actor.get("costume") and actor["costume"] not in MASCOT_COSTUMES:
+                        issues.append(f"[Mascot] {sid}/cast.{side}: costume '{actor['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
         for side, actor in (data.get("cast") or {}).items():
             if isinstance(actor, dict) and actor.get("mascot"):
-                if actor["mascot"] != "stackchan":
-                    issues.append(f"[Mascot] cast.{side}: mascot '{actor['mascot']}' (only 'stackchan')")
-                _check_wear(f"cast.{side}", actor.get("wear"))
+                m_kind = actor["mascot"]
+                if m_kind == "stackchan":
+                    _check_wear(f"cast.{side}", actor.get("wear"))
+                elif m_kind not in known_procedural:
+                    issues.append(f"[Mascot] cast.{side}: mascot '{m_kind}' (use 'stackchan' or {sorted(known_procedural)})")
+                elif actor.get("costume") and actor["costume"] not in MASCOT_COSTUMES:
+                    issues.append(f"[Mascot] cast.{side}: costume '{actor['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
         for line, default_id in iter_story_lines(data):
             if line.get("mascotMood") and line["mascotMood"] not in MASCOT_MOODS:
                 issues.append(f"[Mascot] {line.get('id', default_id)}: mascotMood '{line['mascotMood']}'")
@@ -566,8 +583,12 @@ def validate_story_folder(
             sprite_meta: dict[str, dict[str, Any]] = {}
             for pid, pdef in people.items():
                 kind = str(pdef.get("kind", ""))
-                if kind not in PERSON_KINDS and not kind.startswith("sprite:"):
-                    issues.append(f"[Unknown Person] {sc.get('id')}/{pid}: kind '{kind}' (use {sorted(PERSON_KINDS)} or sprite:<key>)")
+                if kind.startswith("mascot:"):
+                    m_key = kind[7:]
+                    if m_key not in known_procedural:
+                        issues.append(f"[Unknown Mascot] {sc.get('id')}/{pid}: mascot '{m_key}' (use {sorted(known_procedural)})")
+                elif kind not in PERSON_KINDS and not kind.startswith("sprite:"):
+                    issues.append(f"[Unknown Person] {sc.get('id')}/{pid}: kind '{kind}' (use {sorted(PERSON_KINDS)}, mascot:<key>, or sprite:<key>)")
                 sprite_url = ((data.get("assets") or {}).get("sprites") or {}).get(kind[7:]) if kind.startswith("sprite:") else None
                 if kind.startswith("sprite:") and not sprite_url:
                     issues.append(f"[Missing Asset] {sc.get('id')}/{pid}: sprite '{kind[7:]}' is not in assets.sprites")
@@ -664,6 +685,8 @@ def validate_story_folder(
                 for mv in cue.get("people") or []:
                     if mv.get("who") not in people:
                         issues.append(f"[Bad Cue] {where}: person '{mv.get('who')}' is not in scene.people")
+                    if mv.get("costume") and mv["costume"] not in MASCOT_COSTUMES:
+                        issues.append(f"[Mascot] {where}: costume '{mv['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
             for item in inter.get("items") or []:
                 if item.get("person") and item["person"] not in people:
                     issues.append(f"[Bad Interaction] {sc.get('id')}: drag person '{item['person']}' is not in scene.people")

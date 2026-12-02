@@ -756,3 +756,73 @@ def test_validator_checks_step_anchors_following_glows_and_overlays(tmp_path: Pa
     assert "[Bad Motion] moon/motion[1]: follows 'hyoju', who is not in this scene's people" in issues
     assert "[Bad Anchor] moon/motion[2].endOn: step 9, but the interaction has 6 step(s)" in issues
     assert not [i for i in issues if "motion[0]" in i or "cues[0]" in i or "motion[2].startOn" in i]
+
+
+def test_validator_supports_procedural_mascots_and_rejects_invalid(tmp_path: Path) -> None:
+    pub, sdir = _setup_mock_catalog(tmp_path, "proc-mascot", category="story")
+    ok_story = {
+        "id": "proc-mascot",
+        "engine": "cinema",
+        "mascotCast": {
+            "guests": {
+                "frog": {
+                    "kind": "biped",
+                    "name": "カエル",
+                    "colors": {
+                        "fur": "#78c870",
+                        "furD": "#509c48",
+                        "furL": "#a8e69a",
+                        "belly": "#f6f0c8",
+                        "bellyD": "#ded4a0",
+                        "dark": "#3b7c38",
+                        "darkD": "#2a5a28",
+                    },
+                }
+            }
+        },
+        "cast": {
+            "left": {"voice": "v1", "mascot": "tanu", "costume": "ojiisan"},
+            "right": {"voice": "v2", "mascot": "frog"},
+        },
+        "scenes": [
+            {
+                "id": "s1",
+                "type": "cinema_dialogue",
+                "people": {
+                    "t": {"kind": "mascot:tanu", "x": 110, "costume": "ojiisan+kasa"},
+                    "f": {"kind": "mascot:frog", "x": 200},
+                },
+                "cues": [{"at": 0, "people": [{"who": "t", "do": "wave", "costume": "obaasan"}]}],
+                "lines": [],
+            }
+        ],
+        "reading": {"sentences": [], "vocab": [], "grammar": [], "quiz": []},
+    }
+    (sdir / "story.json").write_text(json.dumps(ok_story, ensure_ascii=False), encoding="utf-8")
+    res_ok = validate_story_folder(sdir, web_public_dir=pub)
+    assert res_ok["ok"] is True, f"Valid procedural mascot story failed: {res_ok['issues']}"
+
+    bad_story = {
+        "id": "proc-mascot",
+        "engine": "cinema",
+        "cast": {
+            "left": {"voice": "v1", "mascot": "unknown_fox"},
+            "right": {"voice": "v2", "mascot": "tanu", "costume": "ninja"},
+        },
+        "scenes": [
+            {
+                "id": "s1",
+                "type": "cinema_dialogue",
+                "people": {
+                    "bad": {"kind": "mascot:ghost", "x": 50, "costume": "pirate"},
+                },
+                "cues": [{"at": 0, "people": [{"who": "bad", "costume": "wizard"}]}],
+                "lines": [],
+            }
+        ],
+        "reading": {"sentences": [], "vocab": [], "grammar": [], "quiz": []},
+    }
+    (sdir / "story.json").write_text(json.dumps(bad_story, ensure_ascii=False), encoding="utf-8")
+    joined = " | ".join(validate_story_folder(sdir, web_public_dir=pub)["issues"])
+    for needle in ("mascot 'unknown_fox'", "costume 'ninja'", "costume 'pirate'", "mascot 'ghost'", "costume 'wizard'"):
+        assert needle in joined, f"Expected {needle!r} in {joined}"

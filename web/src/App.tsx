@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { retroAudio } from "./audio/chiptune";
 import { CinemaStage } from "./components/CinemaStage";
 import { DictationView } from "./components/DictationView";
@@ -103,9 +103,14 @@ function buildDictationPackFromDokkai(dokkai: DokkaiExamData): DictationPack {
   };
 }
 
-type AppMode = "stage" | "reading" | "dictation" | "choukai" | "dokkai" | "gengo";
+const LazyMascotStudio = import.meta.env.DEV
+  ? lazy(() => import("./components/MascotStudioView").then((m) => ({ default: m.MascotStudioView })))
+  : null;
+
+type AppMode = "stage" | "reading" | "dictation" | "choukai" | "dokkai" | "gengo" | "studio";
 
 function parseAppMode(m: string | null): AppMode {
+  if (m === "studio" && import.meta.env.DEV) return "studio";
   if (m === "choukai") return "choukai";
   if (m === "dokkai") return "dokkai";
   if (m === "gengo") return "gengo";
@@ -175,7 +180,7 @@ export function App() {
 
   // Load active story or dictation pack whenever selectedStoryId / mode changes
   useEffect(() => {
-    if (!selectedStoryId) {
+    if (!selectedStoryId || mode === "studio") {
       setStory(null);
       setDictationPack(null);
       setChoukaiExam(null);
@@ -430,6 +435,16 @@ export function App() {
     setAutoplay(false);
     setMode("stage");
   }, []);
+
+  if (import.meta.env.DEV && mode === "studio" && LazyMascotStudio) {
+    return (
+      <div className="app-shell app-shell-washi">
+        <Suspense fallback={<div className="study-status-card"><div className="study-status-ja">読み込み中...</div></div>}>
+          <LazyMascotStudio onBack={handleOpenLibrary} />
+        </Suspense>
+      </div>
+    );
+  }
 
   if (!selectedStoryId) {
     return (

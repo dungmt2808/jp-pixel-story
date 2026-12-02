@@ -20,6 +20,12 @@ import provenance
 from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
+from mascot_tools import (
+    export_mascot_to_story,
+    register_mascot_guest,
+    upsert_mascot_motion,
+    validate_mascot_data,
+)
 from pixel_rig import add_expression, build_rig, lock_expressions
 from pixel_video_poses import contact_sheet, from_beside, from_clip, prescale_for, stage
 from pixel_tools import cleanup_sprite, depixelize, detect_grid, extract_palette_tool, sprite_quality
@@ -540,6 +546,51 @@ def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: floa
     """A pose drawn BESIDE the reproduced master in one picture (the master is the ruler, so the pose cannot
     come back too big) -> the pose alone as a raw at the reference scale (`ref_height` = standing height)."""
     return json.dumps(from_beside(image_path, out_path, ref_height=ref_height), ensure_ascii=False, indent=2)
+
+
+# ---------------------------------------------------------------------------
+# Procedural Mascot Studio tools (mascot_tools.py)
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+def mascot_validate_data(mascot_dir: str) -> str:
+    """Validate motions.json, characters.json, and scenes.json inside a mascot studio folder (including P1 curves/ranges)."""
+    return json.dumps(validate_mascot_data(mascot_dir), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def mascot_register_guest(key: str, spec: dict[str, Any], characters_json_path: str) -> str:
+    """Validate and atomically add/update a custom biped or bird guest character in characters.json."""
+    return json.dumps(register_mascot_guest(key, spec, characters_json_path), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def mascot_upsert_motion(name: str, motion: dict[str, Any], motions_json_path: str) -> str:
+    """Validate and atomically insert/update a solo keyframe motion or duet in motions.json."""
+    return json.dumps(upsert_mascot_motion(name, motion, motions_json_path), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def mascot_export_to_story(
+    export_dir: str,
+    story_dir: str,
+    asset_key: str,
+    palette_name: str = "jp_story_master",
+    register_as: str = "sprite",
+) -> str:
+    """Palette-lock exported mascot spritesheet or rig (rig.json+body.png+head.png), copy into story assets, and register in story.json."""
+    return json.dumps(
+        export_mascot_to_story(
+            export_dir=export_dir,
+            story_dir=story_dir,
+            asset_key=asset_key,
+            palette_name=palette_name,
+            register_as=register_as,
+        ),
+        ensure_ascii=False,
+        indent=2,
+    )
 
 
 def main() -> None:
