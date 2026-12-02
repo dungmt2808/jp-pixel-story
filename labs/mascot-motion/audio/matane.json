@@ -1,0 +1,152 @@
+{
+ "narr|{夕方|ゆうがた}。ピヨは {元気|げんき}が ありません。": {
+  "file": "audio/vv_narr_82c9dd108b.wav",
+  "dur": 2.603,
+  "mouth": "0.00:n 0.11:u 0.40:a 0.71:n 1.07:i 1.15:o 1.27:a 1.43:e 1.51:n 1.67:i 1.77:a 1.97:i 2.03:n 2.08:a 2.27:e 2.37:n",
+  "hash": "82c9dd108b"
+ },
+ "tanu|ピヨ、どうしたの？": {
+  "file": "audio/vv_tanu_f57a1980c8.wav",
+  "dur": 1.867,
+  "mouth": "0.00:n 0.17:i 0.33:o 0.52:n 0.97:o 1.22:n 1.34:a 1.52:o 1.74:n",
+  "hash": "f57a1980c8"
+ },
+ "piyo_sad|あのね…": {
+  "file": "audio/vv_piyo_sad_47c19a47cf.wav",
+  "dur": 0.693,
+  "mouth": "0.00:n 0.06:a 0.20:o 0.34:e 0.56:n",
+  "hash": "47c19a47cf"
+ },
+ "piyo_sad|ピヨ、あした {遠|とお}くの {町|まち}へ {引|ひ}っ{越|こ}すの。": {
+  "file": "audio/vv_piyo_sad_29b28835b3.wav",
+  "dur": 3.125,
+  "mouth": "0.00:n 0.10:i 0.25:o 0.45:n 1.01:a 1.18:n 1.26:a 1.40:o 1.63:u 1.73:o 1.78:n 1.86:a 2.04:i 2.15:e 2.31:i 2.45:n 2.56:o 2.71:u 2.81:o 2.99:n",
+  "hash": "29b28835b3"
+ },
+ "tanu|え…？ あした？": {
+  "file": "audio/vv_tanu_3775a71d9e.wav",
+  "dur": 2.176,
+  "mouth": "0.00:n 0.06:e 0.41:n 1.38:a 1.66:n 1.82:a 2.04:n",
+  "hash": "3775a71d9e"
+ },
+ "daifuku_cry|いやだ… {行|い}かないで…！": {
+  "file": "audio/vv_daifuku_cry_90a492acb0.wav",
+  "dur": 1.963,
+  "mouth": "0.00:n 0.05:i 0.26:a 0.63:n 1.11:i 1.26:a 1.57:i 1.68:e 1.84:n",
+  "hash": "90a492acb0"
+ },
+ "piyo_sad|ピヨも… さびしいよ…": {
+  "file": "audio/vv_piyo_sad_a564db7d93.wav",
+  "dur": 2.016,
+  "mouth": "0.00:n 0.12:i 0.27:o 0.32:n 0.39:o 0.59:n 1.14:a 1.21:n 1.27:i 1.68:o 1.88:n",
+  "hash": "a564db7d93"
+ },
+ "tanu_sad|{泣|な}かないで。ずっと ともだちだよ。": {
+  "file": "audio/vv_tanu_sad_e47a35a79f.wav",
+  "dur": 3.84,
+  "mouth": "0.00:n 0.10:a 0.75:i 0.91:e 1.15:n 1.96:u 2.11:n 2.24:o 2.55:n 2.62:o 2.80:a 3.06:i 3.19:a 3.44:o 3.71:n",
+  "hash": "e47a35a79f"
+ },
+ "narr|その {夜|よる}、{雨|あめ}が {降|ふ}りました。": {
+  "file": "audio/vv_narr_cd6196e463.wav",
+  "dur": 2.283,
+  "mouth": "0.00:n 0.18:o 0.52:u 0.61:n 1.18:a 1.30:n 1.34:e 1.46:a 1.65:u 1.72:i 1.77:n 1.81:a 1.94:n 2.03:a 2.16:n",
+  "hash": "cd6196e463"
+ },
+ "tanu_sad|ピヨに {手紙|てがみ}を {書|か}こう。": {
+  "file": "audio/vv_tanu_sad_7bd474c2d2.wav",
+  "dur": 2.283,
+  "mouth": "0.00:n 0.17:i 0.39:o 0.56:i 0.73:e 0.91:a 1.06:n 1.13:i 1.23:o 1.44:a 1.68:o 2.15:n",
+  "hash": "7bd474c2d2"
+ },
+ "tanu_sad|…ぐすっ": {
+  "file": "audio/vv_tanu_sad_5640436ab6.wav",
+  "dur": 0.853,
+  "mouth": "0.00:n 0.14:u 0.56:n",
+  "hash": "5640436ab6"
+ },
+ "tanu_sad|できた。": {
+  "file": "audio/vv_tanu_sad_7e22f73015.wav",
+  "dur": 1.024,
+  "mouth": "0.00:n 0.11:e 0.33:i 0.55:a 0.90:n",
+  "hash": "7e22f73015"
+ },
+ "narr|{次|つぎ}の {朝|あさ}。": {
+  "file": "audio/vv_narr_227c8e483d.wav",
+  "dur": 0.875,
+  "mouth": "0.00:n 0.16:u 0.26:i 0.37:o 0.45:a 0.76:n",
+  "hash": "227c8e483d"
+ },
+ "piyo_sad|ありがとう。ずっと {忘|わす}れないよ。": {
+  "file": "audio/vv_piyo_sad_043f6552d8.wav",
+  "dur": 2.891,
+  "mouth": "0.00:n 0.06:a 0.20:i 0.33:a 0.51:o 0.83:n 1.59:u 1.70:n 1.81:o 1.92:a 2.12:u 2.20:e 2.33:a 2.42:i 2.57:o 2.76:n",
+  "hash": "043f6552d8"
+ },
+ "daifuku_cry|また {会|あ}えるよね？": {
+  "file": "audio/vv_daifuku_cry_7af7489a0a.wav",
+  "dur": 1.493,
+  "mouth": "0.00:n 0.13:a 0.67:e 0.80:u 0.95:o 1.14:e 1.36:n",
+  "hash": "7af7489a0a"
+ },
+ "piyo|うん。ぜったい！": {
+  "file": "audio/vv_piyo_a74011a68e.wav",
+  "dur": 1.611,
+  "mouth": "0.00:n 0.05:u 0.13:n 1.03:e 1.17:n 1.27:a 1.37:i 1.50:n",
+  "hash": "a74011a68e"
+ },
+ "tanu_sad|ピヨ…": {
+  "file": "audio/vv_tanu_sad_ef9a0b3490.wav",
+  "dur": 0.928,
+  "mouth": "0.00:n 0.19:i 0.49:o 0.80:n",
+  "hash": "ef9a0b3490"
+ },
+ "piyo_sad|タヌくん…": {
+  "file": "audio/vv_piyo_sad_9271add20b.wav",
+  "dur": 0.768,
+  "mouth": "0.00:n 0.11:a 0.23:u 0.44:n",
+  "hash": "9271add20b"
+ },
+ "piyo|またね〜！": {
+  "file": "audio/vv_piyo_581c66d8ff.wav",
+  "dur": 0.597,
+  "mouth": "0.00:n 0.09:a 0.31:e 0.48:n",
+  "hash": "581c66d8ff"
+ },
+ "tanu_sad|{元気|げんき}でね〜！": {
+  "file": "audio/vv_tanu_sad_997160e27d.wav",
+  "dur": 1.269,
+  "mouth": "0.00:n 0.10:e 0.33:n 0.45:i 0.60:e 1.14:n",
+  "hash": "997160e27d"
+ },
+ "daifuku_cry|うわーん…！": {
+  "file": "audio/vv_daifuku_cry_f61c32a161.wav",
+  "dur": 0.896,
+  "mouth": "0.00:n 0.05:u 0.24:a 0.66:n",
+  "hash": "f61c32a161"
+ },
+ "tanu_sad|…また {会|あ}えるよね。": {
+  "file": "audio/vv_tanu_sad_05869e9478.wav",
+  "dur": 1.653,
+  "mouth": "0.00:n 0.12:a 0.67:e 0.83:u 1.00:o 1.20:e 1.53:n",
+  "hash": "05869e9478"
+ },
+ "narr|ピヨの いない {夜|よる}。": {
+  "file": "audio/vv_narr_16f1e237cc.wav",
+  "dur": 1.045,
+  "mouth": "0.00:n 0.12:i 0.19:o 0.40:i 0.51:a 0.59:i 0.70:o 0.82:u 0.92:n",
+  "hash": "16f1e237cc"
+ },
+ "tanu_sad|ピヨも {同|おな}じ {月|つき}を {見|み}てるかな。": {
+  "file": "audio/vv_tanu_sad_37e7662171.wav",
+  "dur": 2.869,
+  "mouth": "0.00:n 0.17:i 0.37:o 0.48:n 0.56:o 0.84:a 1.05:i 1.24:n 1.38:i 1.49:o 1.63:n 1.70:i 1.85:e 2.02:u 2.21:a 2.74:n",
+  "hash": "37e7662171"
+ },
+ "piyo_sad|タヌくん、ダイフク… また {会|あ}おうね。": {
+  "file": "audio/vv_piyo_sad_ab19a2b165.wav",
+  "dur": 3.264,
+  "mouth": "0.00:n 0.10:a 0.23:u 0.45:n 1.25:a 1.35:i 1.51:n 1.64:u 1.83:n 2.34:a 2.65:o 2.92:e 3.13:n",
+  "hash": "ab19a2b165"
+ }
+}

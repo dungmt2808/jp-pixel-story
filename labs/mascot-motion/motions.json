@@ -545,5 +545,1139 @@
     "L": [-10.5, -10]
    }
   }
+ },
+ "count_up": {
+  "_doc": "お月見: sitting, a hand goes up on each count (ひとつ、ふたつ…); replay it per count",
+  "dur": 0.55,
+  "base": "sit",
+  "main": "R",
+  "keys": [
+   {
+    "t": 0,
+    "armR": 0.6,
+    "headTilt": 0,
+    "sq": 0.1,
+    "eyes": "dot",
+    "mouth": "smile"
+   },
+   {
+    "t": 0.18,
+    "armR": 2.85,
+    "headTilt": 0.14,
+    "sq": 0.02,
+    "eyes": "happy",
+    "mouth": "o",
+    "ease": "back"
+   },
+   {
+    "t": 0.55,
+    "armR": 2.3,
+    "headTilt": 0.06,
+    "sq": 0.1,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "inOut"
+   }
+  ]
+ },
+ "blow": {
+  "_doc": "お月見: Piyo fills its cheeks, wings up, then blows a cloud away (emit puff at the blow)",
+  "dur": 1.0,
+  "keys": [
+   {
+    "t": 0,
+    "armR": 0.4,
+    "armL": 0.4,
+    "lean": 0,
+    "sq": 0,
+    "cheek": 0,
+    "lookY": -0.6,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 1
+   },
+   {
+    "t": 0.32,
+    "armR": 2.5,
+    "armL": 2.5,
+    "lean": -0.2,
+    "sq": -0.1,
+    "cheek": 1.4,
+    "lookY": -1,
+    "eyes": "squeeze",
+    "mouth": "flat",
+    "ease": "out"
+   },
+   {
+    "t": 0.46,
+    "armR": 0.8,
+    "armL": 0.8,
+    "lean": 0.26,
+    "sq": 0.12,
+    "cheek": 0.1,
+    "eyes": "squeeze",
+    "mouth": "o",
+    "ease": "in",
+    "emit": "puff"
+   },
+   {
+    "t": 0.72,
+    "armR": 1.7,
+    "armL": 1.7,
+    "lean": 0.14,
+    "sq": 0.03,
+    "cheek": 0,
+    "lookY": -0.8,
+    "eyes": "wide",
+    "mouth": "o",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.0,
+    "armR": 0.4,
+    "armL": 0.4,
+    "lean": 0,
+    "sq": 0,
+    "lookY": -0.6,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "back"
+   }
+  ]
+ },
+ "moon_gaze": {
+  "_doc": "お月見: sitting, looking up at the moon, a slow sway, rosy cheeks (loops)",
+  "dur": 3.2,
+  "loop": true,
+  "base": "sit",
+  "keys": [
+   {
+    "t": 0,
+    "lookY": -1,
+    "lookX": 0.6,
+    "headTilt": -0.14,
+    "lean": -0.04,
+    "armR": 0.5,
+    "armL": 0.5,
+    "blush": 0.7,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 0.7
+   },
+   {
+    "t": 1.6,
+    "lookY": -0.9,
+    "lookX": 0.45,
+    "headTilt": -0.05,
+    "lean": 0.02,
+    "armR": 0.6,
+    "armL": 0.45,
+    "blush": 0.9,
+    "ease": "inOut"
+   },
+   {
+    "t": 3.2,
+    "lookY": -1,
+    "lookX": 0.6,
+    "headTilt": -0.14,
+    "lean": -0.04,
+    "armR": 0.5,
+    "armL": 0.5,
+    "blush": 0.7,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "sneak_eat": {
+  "_doc": "お月見: Daifuku leans to the stand, grabs a dango (emit grab) and chews it (emit chomp)",
+  "dur": 1.9,
+  "keys": [
+   {
+    "t": 0,
+    "lean": 0,
+    "sq": 0,
+    "lookX": 0.8,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "turn": 1
+   },
+   {
+    "t": 0.4,
+    "lean": 0.32,
+    "sq": 0.08,
+    "lookX": 1,
+    "armR": 1.6,
+    "eyes": "wide",
+    "mouth": "open",
+    "ease": "out",
+    "emit": "grab"
+   },
+   {
+    "t": 0.62,
+    "lean": -0.06,
+    "sq": -0.05,
+    "armR": 0.4,
+    "cheek": 1.3,
+    "eyes": "happy",
+    "mouth": "chomp",
+    "ease": "back",
+    "emit": "chomp"
+   },
+   {
+    "t": 0.92,
+    "sq": 0.05,
+    "mouth": "chew",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.22,
+    "sq": -0.03,
+    "mouth": "chomp",
+    "ease": "inOut",
+    "emit": "chomp"
+   },
+   {
+    "t": 1.52,
+    "sq": 0.04,
+    "mouth": "chew",
+    "ease": "inOut"
+   },
+   {
+    "t": 1.9,
+    "lean": 0,
+    "sq": 0,
+    "cheek": 0.3,
+    "lookX": 0.2,
+    "blush": 1.2,
+    "eyes": "happy",
+    "mouth": "smile",
+    "ease": "inOut"
+   }
+  ]
+ },
+ "sad_stand": {
+  "_doc": "またね: head down, sad brows and a frown, the leaf and tail droop, slow breaths (loops)",
+  "dur": 3.2,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "sad",
+    "mouth": "frown",
+    "worry": 1,
+    "blush": 0.5,
+    "leaf": 0.9,
+    "tail": -1.2,
+    "lookY": 0.8,
+    "lookX": 0.2,
+    "headTilt": 0.14,
+    "lean": 0.04,
+    "sq": 0.03,
+    "armR": 0.15,
+    "armL": 0.1,
+    "turn": 0.55
+   },
+   {
+    "t": 1.6,
+    "headTilt": 0.19,
+    "sq": 0.06,
+    "lookY": 0.9,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.5,
+    "eyes": "blink"
+   },
+   {
+    "t": 2.62,
+    "eyes": "sad"
+   },
+   {
+    "t": 3.2,
+    "headTilt": 0.14,
+    "sq": 0.03,
+    "lookY": 0.8,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "sad_sit": {
+  "_doc": "またね: head down, sad brows and a frown, the leaf and tail droop, slow breaths (loops)",
+  "dur": 3.2,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "sad",
+    "mouth": "frown",
+    "worry": 1,
+    "blush": 0.5,
+    "leaf": 0.9,
+    "tail": -1.2,
+    "lookY": 0.8,
+    "lookX": 0.2,
+    "headTilt": 0.14,
+    "lean": 0.04,
+    "armR": 0.15,
+    "armL": 0.1,
+    "turn": 0.55
+   },
+   {
+    "t": 1.6,
+    "headTilt": 0.19,
+    "lookY": 0.9,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.5,
+    "eyes": "blink"
+   },
+   {
+    "t": 2.62,
+    "eyes": "sad"
+   },
+   {
+    "t": 3.2,
+    "headTilt": 0.14,
+    "lookY": 0.8,
+    "ease": "inOut"
+   }
+  ],
+  "base": "sit"
+ },
+ "worried": {
+  "_doc": "またね: a worried look (brows up at the middle), leaning in a little (loops)",
+  "dur": 2.4,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "dot",
+    "mouth": "small",
+    "worry": 0.7,
+    "headTilt": 0.08,
+    "lean": 0.06,
+    "armR": 0.4,
+    "armL": 0.2,
+    "turn": 0.7,
+    "blush": 0.6
+   },
+   {
+    "t": 1.2,
+    "headTilt": 0.12,
+    "lean": 0.09,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.4,
+    "headTilt": 0.08,
+    "lean": 0.06,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "shock": {
+  "_doc": "またね: えっ… — frozen, eyes wide, a small step back, arms up a little (holds the last key)",
+  "dur": 1.2,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "dot",
+    "mouth": "small",
+    "worry": 0,
+    "sq": 0,
+    "lean": 0,
+    "armR": 0.2,
+    "armL": 0.2,
+    "leaf": 0,
+    "tail": 0,
+    "blush": 0.6,
+    "turn": 0.7
+   },
+   {
+    "t": 0.12,
+    "eyes": "wide",
+    "mouth": "o",
+    "worry": 0.6,
+    "sq": -0.07,
+    "lean": -0.09,
+    "armR": 0.9,
+    "armL": 0.9,
+    "leaf": -0.8,
+    "tail": 1.3,
+    "blush": 0.3,
+    "ease": "out"
+   },
+   {
+    "t": 1.2,
+    "sq": -0.03,
+    "lean": -0.05,
+    "armR": 0.7,
+    "armL": 0.7,
+    "leaf": -0.4,
+    "tail": 0.6,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "hold_tears": {
+  "_doc": "またね: がまん — teary eyes, a wobbling mouth, the head trembles; tears pool but do not fall yet (loops)",
+  "dur": 0.5,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "teary",
+    "mouth": "wavy",
+    "tears": 0.55,
+    "worry": 1,
+    "blush": 1.1,
+    "headTilt": 0.08,
+    "lookY": 0.3,
+    "leaf": 0.7,
+    "tail": -1,
+    "armR": 0.25,
+    "armL": 0.2,
+    "turn": 0.6,
+    "headX": -0.34
+   },
+   {
+    "t": 0.125,
+    "headX": 0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.25,
+    "headX": -0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.375,
+    "headX": 0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.5,
+    "headX": -0.34,
+    "ease": "linear"
+   }
+  ]
+ },
+ "hold_tears_sit": {
+  "_doc": "またね: hold_tears, sitting",
+  "dur": 0.5,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "teary",
+    "mouth": "wavy",
+    "tears": 0.55,
+    "worry": 1,
+    "blush": 1.1,
+    "headTilt": 0.08,
+    "lookY": 0.3,
+    "leaf": 0.7,
+    "tail": -1,
+    "armR": 0.25,
+    "armL": 0.2,
+    "turn": 0.6,
+    "headX": -0.34
+   },
+   {
+    "t": 0.125,
+    "headX": 0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.25,
+    "headX": -0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.375,
+    "headX": 0.34,
+    "ease": "linear"
+   },
+   {
+    "t": 0.5,
+    "headX": -0.34,
+    "ease": "linear"
+   }
+  ],
+  "base": "sit"
+ },
+ "sob": {
+  "_doc": "またね: うわーん — eyes squeezed, mouth wide open, tears streaming, the body heaves with each sob (loops)",
+  "dur": 0.9,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "squeeze",
+    "mouth": "wail",
+    "tears": 1.35,
+    "worry": 1,
+    "blush": 1.4,
+    "leaf": 1,
+    "tail": -1.3,
+    "armR": 0.7,
+    "armL": 0.7,
+    "turn": 0.5,
+    "sq": 0.07,
+    "headTilt": 0.12,
+    "hop": 0
+   },
+   {
+    "t": 0.22,
+    "sq": -0.04,
+    "headTilt": 0.02,
+    "hop": 0.8,
+    "armR": 0.85,
+    "armL": 0.55,
+    "ease": "out"
+   },
+   {
+    "t": 0.45,
+    "sq": 0.08,
+    "headTilt": 0.13,
+    "hop": 0,
+    "armR": 0.6,
+    "armL": 0.75,
+    "ease": "in"
+   },
+   {
+    "t": 0.9,
+    "sq": 0.07,
+    "headTilt": 0.12,
+    "armR": 0.7,
+    "armL": 0.7,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "sob_sit": {
+  "_doc": "またね: sob, sitting",
+  "dur": 0.9,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "squeeze",
+    "mouth": "wail",
+    "tears": 1.35,
+    "worry": 1,
+    "blush": 1.4,
+    "leaf": 1,
+    "tail": -1.3,
+    "armR": 0.7,
+    "armL": 0.7,
+    "turn": 0.5,
+    "headTilt": 0.12,
+    "hop": 0
+   },
+   {
+    "t": 0.22,
+    "headTilt": 0.02,
+    "hop": 0,
+    "armR": 0.85,
+    "armL": 0.55,
+    "ease": "out"
+   },
+   {
+    "t": 0.45,
+    "headTilt": 0.13,
+    "hop": 0,
+    "armR": 0.6,
+    "armL": 0.75,
+    "ease": "in"
+   },
+   {
+    "t": 0.9,
+    "headTilt": 0.12,
+    "armR": 0.7,
+    "armL": 0.7,
+    "ease": "inOut"
+   }
+  ],
+  "base": "sit"
+ },
+ "tearful_smile": {
+  "_doc": "またね: なきわらい — smiling with closed happy eyes while tears still run (loops)",
+  "dur": 2.6,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "happy",
+    "mouth": "smile",
+    "tears": 0.95,
+    "worry": 0.5,
+    "blush": 1.3,
+    "headTilt": 0.08,
+    "leaf": 0.3,
+    "tail": 0,
+    "armR": 0.2,
+    "armL": 0.15,
+    "turn": 0.6
+   },
+   {
+    "t": 1.3,
+    "headTilt": 0.13,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.6,
+    "headTilt": 0.08,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "tearful_smile_sit": {
+  "_doc": "またね: tearful smile, sitting",
+  "dur": 2.6,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "happy",
+    "mouth": "smile",
+    "tears": 0.95,
+    "worry": 0.5,
+    "blush": 1.3,
+    "headTilt": 0.08,
+    "leaf": 0.3,
+    "tail": 0,
+    "armR": 0.2,
+    "armL": 0.15,
+    "turn": 0.6
+   },
+   {
+    "t": 1.3,
+    "headTilt": 0.13,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.6,
+    "headTilt": 0.08,
+    "ease": "inOut"
+   }
+  ],
+  "base": "sit"
+ },
+ "wave_bye": {
+  "_doc": "またね: waving goodbye with tears (loops)",
+  "dur": 0.8,
+  "loop": true,
+  "main": "R",
+  "keys": [
+   {
+    "t": 0,
+    "armR": 2.3,
+    "armL": 0.1,
+    "eyes": "teary",
+    "mouth": "wavy",
+    "tears": 1.0,
+    "worry": 1,
+    "blush": 1.2,
+    "lean": -0.04,
+    "turn": 0.7,
+    "headTilt": 0.04
+   },
+   {
+    "t": 0.4,
+    "armR": 2.95,
+    "headTilt": 0.07,
+    "ease": "inOut"
+   },
+   {
+    "t": 0.8,
+    "armR": 2.3,
+    "headTilt": 0.04,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "write_letter": {
+  "_doc": "またね: sitting over a letter, the brush hand makes strokes (emit stroke), eyes down, a little teary (loops)",
+  "dur": 0.8,
+  "loop": true,
+  "base": "sit",
+  "main": "R",
+  "keys": [
+   {
+    "t": 0,
+    "lookY": 1,
+    "lookX": 0.4,
+    "headTilt": 0.18,
+    "lean": 0.14,
+    "eyes": "dot",
+    "mouth": "flat",
+    "worry": 0.6,
+    "tears": 0.3,
+    "armR": 1.05,
+    "armL": 0.6,
+    "turn": 0.8
+   },
+   {
+    "t": 0.2,
+    "armR": 1.3,
+    "ease": "out",
+    "emit": "stroke"
+   },
+   {
+    "t": 0.4,
+    "armR": 1.0,
+    "ease": "inOut"
+   },
+   {
+    "t": 0.6,
+    "armR": 1.25,
+    "ease": "out",
+    "emit": "stroke"
+   },
+   {
+    "t": 0.8,
+    "armR": 1.05,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "rub_eyes": {
+  "_doc": "またね: sitting, both paws rub the eyes (loops)",
+  "dur": 0.5,
+  "loop": true,
+  "base": "sit",
+  "keys": [
+   {
+    "t": 0,
+    "armR": 2.62,
+    "armL": 2.62,
+    "armFront": 1,
+    "eyes": "closed",
+    "mouth": "wavy",
+    "tears": 0.7,
+    "worry": 1,
+    "headTilt": 0.12,
+    "blush": 1.3,
+    "turn": 0.6
+   },
+   {
+    "t": 0.25,
+    "armR": 2.45,
+    "armL": 2.8,
+    "ease": "inOut"
+   },
+   {
+    "t": 0.5,
+    "armR": 2.62,
+    "armL": 2.62,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "read_letter": {
+  "_doc": "またね: holding a letter in front with both hands, reading it, teary (loops)",
+  "dur": 2.4,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "armR": 1.45,
+    "armL": 1.45,
+    "armFront": 1,
+    "lookY": 0.7,
+    "eyes": "teary",
+    "mouth": "small",
+    "tears": 0.6,
+    "worry": 0.8,
+    "headTilt": 0.12,
+    "turn": 0.8,
+    "blush": 1.1
+   },
+   {
+    "t": 1.2,
+    "headTilt": 0.16,
+    "armR": 1.5,
+    "armL": 1.4,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.4,
+    "headTilt": 0.12,
+    "armR": 1.45,
+    "armL": 1.45,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "hug_bye": {
+  "_source": "hug_duet (motions from the Veo clip) with the faces of a farewell: teary on the way in, eyes closed and tears in the hug, a tearful smile while waving",
+  "dur": 8.8,
+  "tracks": {
+   "A": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.15,
+     "armL": 0.05,
+     "reachR": 0,
+     "armRLen": 1,
+     "eyes": "teary",
+     "mouth": "wavy",
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0,
+     "turn": 0.8,
+     "armFront": 0,
+     "reachL": 0,
+     "armRX": 0,
+     "armRY": 0,
+     "armRBend": 0,
+     "tears": 0.7,
+     "worry": 1
+    },
+    {
+     "t": 1.0,
+     "eyes": "teary",
+     "mouth": "wavy"
+    },
+    {
+     "t": 1.25,
+     "x": 0,
+     "gait": 1
+    },
+    {
+     "t": 2.5,
+     "x": 5.0,
+     "gait": 1,
+     "armR": 0.9,
+     "ease": "linear",
+     "armFront": 0
+    },
+    {
+     "t": 3.2,
+     "x": 7.4,
+     "gait": 0.3,
+     "armR": 1.3,
+     "reachR": 0.4,
+     "ease": "out",
+     "armFront": 0,
+     "reachL": 0,
+     "armRY": 0,
+     "armRX": 0,
+     "turn": 0.95,
+     "armRBend": 0.2
+    },
+    {
+     "t": 3.38,
+     "reachL": 1,
+     "ease": "out"
+    },
+    {
+     "t": 3.5,
+     "x": 7.4,
+     "gait": 0,
+     "reachR": 1,
+     "sq": -0.06,
+     "headTilt": 0.14,
+     "lean": 0.03,
+     "eyes": "closed",
+     "mouth": "wavy",
+     "ease": "back",
+     "reachL": 1,
+     "armRY": 0,
+     "armRX": 0,
+     "turn": 1.0,
+     "armRBend": 0.35,
+     "tears": 1.25
+    },
+    {
+     "t": 4.2,
+     "lean": 0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 4.9,
+     "lean": -0.02,
+     "headTilt": 0.1
+    },
+    {
+     "t": 5.6,
+     "lean": 0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 6.0,
+     "lean": 0.02,
+     "headTilt": 0.12,
+     "reachR": 1,
+     "sq": -0.05,
+     "reachL": 1,
+     "armRY": 0,
+     "armRX": 0,
+     "turn": 1.0,
+     "armRBend": 0.35
+    },
+    {
+     "t": 6.12,
+     "reachL": 0,
+     "ease": "in"
+    },
+    {
+     "t": 6.3,
+     "reachR": 0,
+     "x": 6.0,
+     "gait": 1,
+     "armR": 0.6,
+     "sq": 0,
+     "headTilt": 0,
+     "lean": 0,
+     "reachL": 0,
+     "armFront": 0,
+     "armRY": 0,
+     "armRX": 0,
+     "turn": 0.8,
+     "armRBend": 0,
+     "eyes": "teary",
+     "tears": 1.0
+    },
+    {
+     "t": 6.8,
+     "x": 0,
+     "gait": 0.3
+    },
+    {
+     "t": 7.0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.2,
+     "eyes": "teary",
+     "mouth": "wavy"
+    },
+    {
+     "t": 7.4,
+     "armR": 2.4,
+     "mouth": "smile",
+     "eyes": "happy",
+     "ease": "back"
+    },
+    {
+     "t": 7.7,
+     "armR": 2.9
+    },
+    {
+     "t": 8.0,
+     "armR": 2.3
+    },
+    {
+     "t": 8.3,
+     "armR": 2.9
+    },
+    {
+     "t": 8.8,
+     "armR": 2.5,
+     "mouth": "smile"
+    }
+   ],
+   "B": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0,
+     "armL": 0,
+     "eyes": "teary",
+     "mouth": "wavy",
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0,
+     "turn": 0.8,
+     "reachL": 0,
+     "tears": 0.8,
+     "worry": 1
+    },
+    {
+     "t": 1.0,
+     "eyes": "teary"
+    },
+    {
+     "t": 1.25,
+     "gait": 1,
+     "armR": 0.4,
+     "armL": 0.4
+    },
+    {
+     "t": 2.6,
+     "x": 9.5,
+     "gait": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 3.2,
+     "x": 9.4,
+     "gait": 0.3,
+     "armR": 1.0,
+     "ease": "out",
+     "reachL": 0
+    },
+    {
+     "t": 3.5,
+     "x": 9.4,
+     "gait": 0,
+     "armR": 1.3,
+     "armL": 0.6,
+     "sq": -0.04,
+     "headTilt": 0.14,
+     "lean": -0.03,
+     "eyes": "closed",
+     "mouth": "wavy",
+     "ease": "back",
+     "reachL": 1,
+     "tears": 1.3
+    },
+    {
+     "t": 4.2,
+     "lean": -0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 4.9,
+     "lean": 0.02,
+     "headTilt": 0.1
+    },
+    {
+     "t": 5.6,
+     "lean": -0.08,
+     "headTilt": 0.2
+    },
+    {
+     "t": 6.0,
+     "lean": -0.02,
+     "headTilt": 0.12,
+     "reachL": 1
+    },
+    {
+     "t": 6.3,
+     "x": 10,
+     "gait": 1,
+     "armR": 0.4,
+     "armL": 0.4,
+     "headTilt": 0,
+     "lean": 0,
+     "sq": 0,
+     "reachL": 0,
+     "eyes": "teary",
+     "tears": 1.05
+    },
+    {
+     "t": 6.8,
+     "x": 0,
+     "gait": 0.3
+    },
+    {
+     "t": 7.0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0,
+     "armL": 0,
+     "eyes": "teary",
+     "mouth": "wavy"
+    },
+    {
+     "t": 7.5,
+     "armR": 1.6,
+     "mouth": "smile",
+     "eyes": "happy",
+     "ease": "back"
+    },
+    {
+     "t": 7.8,
+     "armR": 2.2
+    },
+    {
+     "t": 8.1,
+     "armR": 1.4
+    },
+    {
+     "t": 8.4,
+     "armR": 2.2
+    },
+    {
+     "t": 8.8,
+     "armR": 1.6,
+     "mouth": "smile"
+    }
+   ]
+  },
+  "_contact": "reachR: the right arm (from the skeleton's right shoulder) wraps the partner's front; reachL: the left arm (mirror shoulder) goes round behind both bodies, only its hand shows at the partner's back",
+  "main": {
+   "A": "R",
+   "B": "L"
+  },
+  "contact": {
+   "A": {
+    "R": [
+     0.5,
+     -6,
+     1.8
+    ],
+    "L": [
+     -13.2,
+     -8.5,
+     9
+    ]
+   },
+   "B": {
+    "L": [
+     -10.5,
+     -10
+    ]
+   }
+  }
+ },
+ "tearful_gaze": {
+  "_doc": "またね: standing, looking up at the moon with tears and a small smile (loops)",
+  "dur": 3.0,
+  "loop": true,
+  "keys": [
+   {
+    "t": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "lookY": -1,
+    "lookX": 0.5,
+    "headTilt": -0.12,
+    "tears": 0.9,
+    "worry": 0.6,
+    "blush": 1.2,
+    "armR": 0.3,
+    "armL": 0.2,
+    "turn": 0.75,
+    "leaf": 0.2
+   },
+   {
+    "t": 1.5,
+    "headTilt": -0.07,
+    "lookX": 0.35,
+    "ease": "inOut"
+   },
+   {
+    "t": 2.2,
+    "eyes": "blink"
+   },
+   {
+    "t": 2.32,
+    "eyes": "dot"
+   },
+   {
+    "t": 3.0,
+    "headTilt": -0.12,
+    "lookX": 0.5,
+    "ease": "inOut"
+   }
+  ]
  }
 }

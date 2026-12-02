@@ -663,14 +663,19 @@
       D.font = `15px ${VI}`;
       const wv = D.measureText(lb.vi).width;
       const w = wj + wv + 40, h = 50;
-      let bx = Math.round(tx - w / 2), by = Math.round(ty + lb.dy * SC - h - 10);
+      // fixed labels have no dy (it used to make `by` NaN, so they never showed)
+      let bx = Math.round(tx - w / 2), by = Math.round(ty + (lb.dy || 0) * SC - h - 10);
       bx = Math.max(8, Math.min(SW - w - 8, bx));
-      by = Math.max(96, by);
+      // a fixed label with no room above (the prompt banner, the top of the frame: the moon, a cloud) hangs below
+      // its target; a label on a character keeps the old clamp so it never covers the face
+      const below = lb.below || (lb.fixed && by < 96);
+      if (below) by = Math.min(SH - h - 8, Math.round(ty) + 22);
+      else by = Math.max(96, by);
       D.save();
       D.globalAlpha = pop * (age > lb.dur - 0.25 ? (lb.dur - age) / 0.25 : 1);
       D.strokeStyle = "#f3e3b0"; D.lineWidth = 3;
-      D.beginPath(); D.moveTo(Math.round(tx) + 0.5, by + h); D.lineTo(Math.round(tx) + 0.5, Math.round(ty) - 6); D.stroke();
-      D.fillStyle = "#f3e3b0"; D.fillRect(Math.round(tx) - 4, Math.round(ty) - 10, 9, 9);
+      D.beginPath(); D.moveTo(Math.round(tx) + 0.5, below ? by : by + h); D.lineTo(Math.round(tx) + 0.5, Math.round(ty) + (below ? 6 : -6)); D.stroke();
+      D.fillStyle = "#f3e3b0"; D.fillRect(Math.round(tx) - 4, Math.round(ty) + (below ? 1 : -10), 9, 9);
       box(D, bx, by, w, h, "#2a2034", "#f3e3b0");
       drawRuby(D, lb.ruby, bx + 14, by + 40, 22, "#fff3c4");
       D.font = `15px ${VI}`; D.fillStyle = "#e7b86a"; D.fillText(lb.vi, bx + 26 + wj, by + 38);

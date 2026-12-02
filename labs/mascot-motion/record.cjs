@@ -50,7 +50,7 @@ function serve() {
     ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "png", "-i", "-",
       "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
   } else fs.mkdirSync(out, { recursive: true });
-  const MAX = 30 * 150;
+  const MAX = 30 * Number(process.env.MAX_SEC || 300); // a longer page stops here with a warning (it used to cut silently at 150 s)
   let i = 0;
   for (; i < MAX; i++) {
     const want = !sample || i % Math.round(every * 30) === 0;
@@ -67,6 +67,7 @@ function serve() {
     if (r.done) break;
   }
   console.log(`frames: ${i + 1} (${((i + 1) / 30).toFixed(1)} s)`);
+  if (i >= MAX) console.warn(`warning: stopped at MAX_SEC=${MAX / 30} s before the page signalled the end (set MAX_SEC to record more)`);
   if (ff) {
     ff.stdin.end();
     await new Promise((res) => ff.on("close", res));

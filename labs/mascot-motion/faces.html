@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng biểu cảm — mascot</title>
+<style>
+  @font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "BeVN"; src: url("fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); }
+  html, body { margin: 0; background: #1b1f2e; color: #e8eefc; font-family: "BeVN", sans-serif; }
+  canvas { image-rendering: pixelated; display: block; }
+</style>
+</head>
+<body>
+<!--
+  Expression board: every character x every preset at the close-up scale (s = 3), a mid shot (s = 1.7)
+  and the wide-shot size (s = 1). Presets are pose overrides on top of an action (FACES below), so the
+  board shows exactly what a scene gets. `?t=1.3` picks the moment (tears fall), `?only=sad` one row set.
+-->
+<canvas id="c"></canvas>
+<script src="mascots.js"></script>
+<script src="world.js"></script>
+<script src="keyframes.js"></script>
+<script>
+(async () => {
+  const FACES = [
+    { ja: "ふつう", vi: "bình thường", act: "idle", pose: { eyes: "dot", mouth: "smile" } },
+    { ja: "しょんぼり", vi: "buồn, cúi mặt", act: "idle", pose: { eyes: "sad", mouth: "frown", lookY: 0.7, headTilt: 0.12, leaf: 0.8, worry: 1, blush: 0.4 } },
+    { ja: "えっ…", vi: "sững sờ", act: "idle", pose: { eyes: "wide", mouth: "o", worry: 0.6, blush: 0.3 } },
+    { ja: "うるうる", vi: "rưng rưng", act: "idle", pose: { eyes: "teary", mouth: "wavy", tears: 0.45, worry: 1, blush: 0.9 } },
+    { ja: "がまん", vi: "nén khóc", act: "idle", pose: { eyes: "teary", mouth: "flat", tears: 0.6, worry: 1, blush: 1.1, headTilt: 0.06 } },
+    { ja: "ぽろぽろ", vi: "khóc, nước mắt rơi", act: "idle", pose: { eyes: "sad", mouth: "frown", tears: 1.0, worry: 1, blush: 1.2 } },
+    { ja: "うわーん", vi: "nức nở", act: "idle", pose: { eyes: "squeeze", mouth: "wail", tears: 1.4, worry: 1, blush: 1.4 } },
+    { ja: "なきわらい", vi: "cười trong nước mắt", act: "idle", pose: { eyes: "happy", mouth: "smile", tears: 0.9, worry: 0.5, blush: 1.3 } },
+    { ja: "cry", vi: "hành động cry", act: "cry", pose: {} },
+  ];
+  // ?set=motions: the sad motions of motions.json (またね) as they play at ?t=
+  const MOTIONS = [
+    ["sad_stand", "しょんぼり", "buồn, cúi đầu"], ["worried", "しんぱい", "lo lắng"], ["shock", "えっ…", "sững sờ"],
+    ["hold_tears", "がまん", "nén khóc (run run)"], ["sob", "うわーん", "nức nở"], ["tearful_smile", "なきわらい", "cười trong nước mắt"],
+    ["wave_bye", "さよなら", "vẫy tay chia tay"], ["read_letter", "てがみ", "đọc thư"], ["write_letter", "かく", "viết thư (ngồi)"],
+    ["rub_eyes", "ごしごし", "dụi mắt (ngồi)"], ["sob_sit", "うわーん", "nức nở (ngồi)"],
+  ].map(([act, ja, vi]) => ({ ja, vi, act, pose: {} }));
+  const q = new URLSearchParams(location.search);
+  await MM.loadData();
+  if (q.get("set") === "motions") FACES.splice(0, FACES.length, ...MOTIONS);
+  const T = Number(q.get("t") || 1.3);
+  const KEYS = ["tanu", "piyo", "daifuku"];
+  const CW = 118, ROW3 = 132, ROW17 = 78, ROW1 = 50, HEAD = 40, LEFT = 74;
+  const W = LEFT + CW * FACES.length, H = HEAD + KEYS.length * (ROW3 + ROW17) + ROW1 + 8;
+  const SCALE = 2;
+  const c = document.getElementById("c");
+  c.width = W * SCALE; c.height = H * SCALE;
+  const D = c.getContext("2d");
+  const px = document.createElement("canvas"); px.width = W; px.height = H;
+  const P = px.getContext("2d");
+  P.imageSmoothingEnabled = false;
+  P.fillStyle = "#26304a"; P.fillRect(0, 0, W, H);
+  FACES.forEach((f, i) => { P.fillStyle = i % 2 ? "#2b3653" : "#303c5c"; P.fillRect(LEFT + i * CW, 0, CW, H); });
+  function draw(key, x, y, s, f) {
+    const m = MM.makeMascot(key, x, y, { s, seed: 0.3 });
+    m.action = f.act; m.actionStart = 0;
+    MM.updatePose(m, T);
+    Object.assign(m.pose, f.pose);
+    MM.drawMascot(P, m);
+  }
+  let y = HEAD;
+  for (const key of KEYS) {
+    FACES.forEach((f, i) => draw(key, LEFT + i * CW + CW / 2, y + ROW3 - 6, 3, f));
+    y += ROW3;
+    FACES.forEach((f, i) => draw(key, LEFT + i * CW + CW / 2, y + ROW17 - 6, 1.7, f));
+    y += ROW17;
+  }
+  FACES.forEach((f, i) => KEYS.forEach((key, k) => draw(key, LEFT + i * CW + 22 + k * 37, y + ROW1 - 8, 1, f)));
+  await document.fonts.load('16px "DotGothic16"', "あ"); await document.fonts.load('12px "BeVN"', "ă");
+  D.imageSmoothingEnabled = false;
+  D.drawImage(px, 0, 0, W * SCALE, H * SCALE);
+  D.textAlign = "center";
+  FACES.forEach((f, i) => {
+    const cx = (LEFT + i * CW + CW / 2) * SCALE;
+    D.font = '26px "DotGothic16"'; D.fillStyle = "#fff3c4"; D.fillText(f.ja, cx, 30);
+    D.font = '15px "BeVN"'; D.fillStyle = "#b9c6e6"; D.fillText(f.vi, cx, 52);
+    if (f.act !== "idle") { D.font = '13px monospace'; D.fillStyle = "#8f9cc0"; D.fillText(f.act, cx, 68); }
+  });
+  D.textAlign = "left"; D.font = '17px "BeVN"'; D.fillStyle = "#8f9cc0";
+  let yy = HEAD;
+  for (const key of KEYS) { D.fillText(`${key} ×3`, 10, (yy + 20) * SCALE); yy += ROW3; D.fillText("×1.7", 10, (yy + 20) * SCALE); yy += ROW17; }
+  D.fillText("×1", 10, (yy + 20) * SCALE);
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

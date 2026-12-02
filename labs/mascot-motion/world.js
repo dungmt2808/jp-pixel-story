@@ -179,7 +179,8 @@
       disc(c, sx, sy, r + 3, mix(P.sky[1], P.sun, 0.35));
       disc(c, sx, sy, r, P.sun);
     }
-    if (tod > 1.3) {
+    const fullMoon = tod > 1.3 && state && state.fullMoon; // 十五夜 (お月見): drawn after the clouds, below
+    if (tod > 1.3 && !fullMoon) {
       const mx = 62, my = 30;
       disc(c, mx, my, 8, "#f8f2d0");
       disc(c, mx + 4, my - 2, 7, P.sky[0]);
@@ -190,6 +191,14 @@
       let x = ((x0 + t * (2 + i * 0.6) - cam * 0.06) % span + span) % span - 45;
       cloud(c, P, x, y, r);
     });
+    if (fullMoon) { // in front of the drifting clouds so it always reads as a full moon, with a soft halo
+      const mx = 62, my = 34, a = Math.min(1, (tod - 1.3) / 0.4);
+      const g = c.createRadialGradient(mx, my, 0, mx, my, 30);
+      g.addColorStop(0, `rgba(255,244,200,${0.35 * a})`); g.addColorStop(1, "rgba(255,244,200,0)");
+      c.fillStyle = g; c.fillRect(mx - 30, my - 30, 60, 60);
+      disc(c, mx, my, 10, mix(P.sky[1], "#fbf3cf", a));
+      disc(c, mx + 2, my + 2, 8, mix(P.sky[1], "#f6ebc0", a));
+    }
     // a small flock crossing the sky now and then (day / sunset)
     if (tod < 1.5) {
       const span = 26;

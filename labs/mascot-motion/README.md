@@ -76,6 +76,68 @@ Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện
 `theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
 Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).
 
+## お月見 — một tập mới làm trọn bằng quy trình này (`tsukimi.html`)
+
+Đêm rằm (十五夜) trên hiên nhà: kéo bánh dango từ đĩa lên khay sanbō, Piyo đếm 「ひとつ、ふたつ…むっつ」
+(Daifuku lén ăn mất một cái → 「あと ふたつ！」), chạm mây để Piyo thổi bay, cận cảnh thỏ giã bánh trên trăng
+(Daifuku: 「おもち…？ ぼくの こと？」). Bài N5: đếm đồ vật bằng 〜つ, あと, まるい, きれい. 84 s, 27 câu VOICEVOX.
+
+Những gì một tập mới cần (không tốn lượt tạo ảnh hay clip nào):
+
+1. **Bối cảnh + đạo cụ** (`world3.js`): hiên nhà đêm trăng (shoji sáng đèn, vườn, đèn đá, làng xa, trăng tròn có
+   mây che theo `state.clouds` / `moonClear`), cận cảnh trăng (thỏ giã bánh: `MM.rabbitBeat` / `MM.rabbitHit` cho
+   tiếng 「ぺったん」), `drawDango`, `drawSanbo` (tháp 3-2-1 theo `TRAY_SLOTS`), `drawPlate`, `drawSusukiVase`.
+   Ánh sáng là gradient mềm, không chấm Bayer. Cảnh làng dùng lại `world.js` với `state.fullMoon` (trăng rằm vẽ
+   trước mây nên luôn tròn).
+2. **Động tác bằng dữ liệu** (`motions.json`): `count_up` (giơ tay mỗi lần đếm, phát lại cho từng số), `blow` (phồng
+   má, vỗ cánh, thổi — `emit: "puff"` làm mây bay), `moon_gaze` (ngồi ngắm trăng, lặp), `sneak_eat` (với lấy dango —
+   `emit: "grab"`, nhai — `emit: "chomp"`). Cả bốn qua `MM.checkMotion` và chạy được trên mọi nhân vật.
+3. **Kịch bản** (`tsukimi_src.js` → `python3 build_theater.py tsukimi`): mỗi câu là một `say(...)` viết thẳng (kể cả
+   các số đếm) để `gen_voices_vv.py` tìm thấy; người nói ngoài khung hình là `say(null, …, "tanu")`.
+4. **Giọng VOICEVOX + khẩu hình theo mora**: `cd mcp-server && uv run python ../labs/mascot-motion/gen_voices_vv.py tsukimi`.
+   Nghe lại cách đọc bằng `audio_query` (trường `kana`): 「今夜は十五夜です」 bị tách ジュウ/ゴヤ, thêm dấu phẩy
+   「今夜は、十五夜です」 thì đọc liền ジュウゴヤデ'ス mà vẫn giữ Kanji.
+5. **Dàn cảnh trong Studio**: bối cảnh `engawa` (núm: mây tan, số dango) và `moon` (núm: thỏ) đã có trong
+   `studio.html`; cảnh mẫu `engawa_tsukimi` trong `scenes.json`.
+6. **Duyệt rồi ghi**: `PAGE=tsukimi.html node record.cjs --sample <dir> 1.5` (xem khung trước), rồi
+   `PAGE=tsukimi.html node record.cjs out.mp4` (−16 LUFS; kiểm tra không chồng tiếng bằng `out.events.json`).
+
+Phiên cloud không có VOICEVOX sẵn: nếu có `dockerd` thì `dockerd &` rồi
+`docker run -d -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest` (image ~2 GB, kéo từ Docker Hub).
+
+## Biểu cảm buồn + またね — truyện buồn để duyệt khuôn mặt (`faces.html`, `matane.html`)
+
+**Bảng biểu cảm** `faces.html` (mở qua server tĩnh): mỗi nhân vật × mỗi biểu cảm ở cỡ cận cảnh ×3, trung cảnh ×1,7 và
+cảnh rộng ×1; `?set=motions` cho các động tác buồn của `motions.json`, `?t=1.3` chọn thời điểm (giọt lệ đang rơi).
+Dùng nó trước khi viết một tập mới có cảm xúc mạnh.
+
+Bộ biểu cảm (trong `mascots.js`, giới hạn trong `MM.RANGE` nên AI và Studio dùng được ngay):
+
+| Thông số | Ý nghĩa |
+| :-- | :-- |
+| `worry` 0–1 | lông mày buồn: **đầu trong nhướng lên**. Mắt `sad` / `teary` luôn có (trước đây mắt `sad` vẽ lông mày xếch xuống mũi, trông như *giận*) |
+| `tears` 0–1,5 | 0,25: nước đọng mi dưới · 0,7+: dòng lệ từ khoé mắt ngoài xuống má, giọt rơi (theo `pose._t`, tất định) · 1,2+: dòng to hơn |
+| `eyes: "teary"` | うるうる: mắt to hơn, điểm sáng lớn, nước dưới đáy mắt |
+| `mouth: "wail"` | うわーん: miệng mở, vòm trên, đáy phẳng, lưỡi; mỏ của ピヨ mở |
+
+`cry` giờ có nước mắt. Động tác dữ liệu: `sad_stand` / `sad_sit` (cúi đầu, lá và đuôi rũ), `worried`, `shock`
+(えっ…, giữ khung cuối), `hold_tears` / `hold_tears_sit` (nén khóc: mắt rưng rưng, miệng run, đầu run nhẹ), `sob` /
+`sob_sit` (nức nở: người nấc theo nhịp), `tearful_smile` / `tearful_smile_sit` (cười trong nước mắt), `tearful_gaze`,
+`wave_bye`, `write_letter` (`emit: "stroke"`), `rub_eyes`, `read_letter`, và `hug_bye` = `hug_duet` (chuyển động lấy
+từ clip Veo) với khuôn mặt chia tay.
+
+**またね** (113 s, N4: 引っ越す・さびしい・泣く・〜ないで・手紙・わたす・忘れない・また 会おうね・同じ): ピヨ phải chuyển
+đi xa. Chiều tà dưới cây hồng → cận cảnh báo tin (sững sờ, nén khóc, nức nở, cười trong nước mắt) → đêm mưa trên hiên,
+nhấn giữ để タヌ viết thư dọc (縦書き), giữa chừng một giọt nước mắt rơi làm nhoè mực → sáng hôm sau kéo thư trao cho
+ピヨ, cái ôm chia tay → ピヨ đi xa, chạm để vẫy tay → cận cảnh タヌ và ダイフク khóc → đêm trăng 「ピヨも 同じ 月を
+見てるかな」 → ピヨ ở thị trấn tuyết ngắm cùng vầng trăng.
+
+- Giọng: `tanu_sad` = ずんだもん なみだめ, `daifuku_cry` = もち子さん 泣き, `piyo_sad` = 春日部つむぎ chậm và trầm hơn
+  (giọng này chỉ có một sắc thái). `TTS_FIX` trong `gen_voices_vv.py`: 「雨が降りました」 bị đọc オリマシタ → gửi 「雨がふりました」.
+- Nhạc: `gen_bgm_sad.py` → `bgm_sad.wav` (hộp nhạc La thứ, 64 BPM) và `bgm_rain.wav` (cùng giai điệu + mưa trên mái).
+- Đạo cụ (`world3.js`): `drawLetter` (viết dần theo tiến độ, vết nhoè), `drawLetterHeld`, `drawBundle` (tay nải
+  furoshiki), `drawEngawa` với `overcast` (trời mưa, không trăng).
+
 ## 編む・釣る — hành động khó = 4 lớp (`crafts.html`)
 
 1. **Thân người bằng dữ liệu keyframe** (`motions.json`, chạy bằng `keyframes.js`): `weave_hat`, `hat_up`, `cast`,

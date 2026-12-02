@@ -63,6 +63,13 @@
     stage: { label: "Sân khấu", feet: 192, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
     pond: { label: "Ao câu", feet: 151, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
     closeup: { label: "Cận cảnh", feet: 196, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
+    engawa: { label: "Hiên nhà đêm trăng", feet: 186, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
+        const clear = p.clear ?? 1, E = MM.ENGAWA;
+        MM.drawEngawa(c, t, { moonClear: clear, clouds: MM.TSUKI_CLOUDS.map((_, i) => ({ off: clear * 120, a: 1 - clear })) });
+        MM.drawSusukiVase(c, E.vase[0], E.vase[1], t); MM.drawPlate(c, E.plate[0], E.plate[1], Math.round(p.plate ?? 1)); MM.drawSanbo(c, E.tray[0], E.tray[1], Math.round(p.dango ?? 6));
+      },
+      knobs: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] } },
+    moon: { label: "Trăng (cận cảnh)", feet: 196, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] } },
   };
 
   // ---------------------------------------------------------------------------------- server + data

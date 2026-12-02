@@ -33,8 +33,12 @@ VOICES = {
     "musume": (14, 1.0, 0.0, 1.0),    # 冥鳴ひまり
     "tsuru": (14, 0.95, 0.0, 0.95),   # the crane is the same girl
     "narr": (84, 1.0, 0.0, 1.05),     # 青山龍星 しっとり
+    "tanu_sad": (76, 0.95, -0.01, 0.95),   # ずんだもん なみだめ (またね)
+    "daifuku_cry": (77, 1.0, 0.0, 1.0),    # もち子さん 泣き
+    "piyo_sad": (8, 0.9, -0.04, 0.85),     # 春日部つむぎ has one style: slower, lower, flatter
 }
-TTS_FIX = [("戸", "と")]
+# what OpenJTalk misreads -> what to send instead (captions keep the kanji): 戸を read as へ, 降り as おり (降りる)
+TTS_FIX = [("戸を", "とを"), ("雨が降り", "雨がふり")]
 SAY = re.compile(r'sayW?\([^,]+,\s*"([^"]+)",\s*"[^"]*",\s*"(\w+)"')
 
 
@@ -56,7 +60,7 @@ async def main() -> None:
         sid, speed, pitch, inton = VOICES[role]
         text = plain(ruby).replace(" ", "")  # 分かち書き spaces are for the captions; VOICEVOX would pause at each
         for a, b in TTS_FIX:
-            text = text.replace(a, b) if a + "を" in text else text
+            text = text.replace(a, b)
         h = hashlib.sha1(f"{sid}|{speed}|{pitch}|{inton}|{text}".encode()).hexdigest()[:10]
         f = out / f"vv_{role}_{h}.wav"  # shared between pages: the same line in the same voice is one clip
         if key in manifest and manifest[key].get("hash") == h and f.exists():

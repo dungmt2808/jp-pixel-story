@@ -215,7 +215,7 @@
       parts.push(E(3, 0, -11.5, 11.2, 10.6, C.yel, C.yelD, { hl: C.yelL }));
       parts.push(E(4, 1.8 * t, -8, 6.8, 5.2, C.yelL, C.yel, { ol: false, sd: 1.0 }));
       // beak: a small orange bill between the eyes; the lower half drops when talking
-      const open = p.mouth === "open" || p.mouth === "a" || p.mouth === "e" || p.mouth === "grin" || p.mouth === "chomp" ? 1 : p.mouth === "o" || p.mouth === "u" ? 0.6 : 0;
+      const open = p.mouth === "open" || p.mouth === "a" || p.mouth === "e" || p.mouth === "grin" || p.mouth === "chomp" || p.mouth === "wail" ? 1 : p.mouth === "o" || p.mouth === "u" ? 0.6 : 0;
       const [bx, by] = f(1.9 * t, -11.4);
       parts.push(E(8, bx + 0.2 * t, by + 1.2 + open * 1.1, 2.0 + 0.3 * t, 1.1 + open * 0.5, C.orgD, C.orgD, { rot: f.rot }));
       parts.push(E(9, bx + 0.5 * t, by, 2.7 + 0.5 * t, 1.35, C.org, C.orgD, { rot: f.rot, sd: 0.9 }));
@@ -507,6 +507,7 @@
     squeeze_l: ["#..", ".##", "#.."],
     squeeze_r: ["..#", "##.", "..#"],
     sad: ["w#", "##", "##"],
+    teary: ["w#", "#w", "bb"], // うるうる: wet highlight + a tear pool on the lower lid
     spiral: ["##", "##"],
     star: [".w.", "www", ".w."],
   };
@@ -527,6 +528,7 @@
     chomp: [".rr.", "rrrr", ".rr."],
     chew: ["#.#.#", ".#.#."],
     small: ["##"],
+    wail: [".r.", "rrr"], // うわーん: open, the corners pulled down
   };
 
   // ------------------------------------------------------------------------------------ rasterizer
@@ -687,7 +689,8 @@
         if (ch !== "." && ch !== " ") putF(x0 + i, y0 + j, pal[ch]);
       }
     };
-    const PAL = { "#": C.eye, w: C.white, r: C.mouth, p: C.tongue };
+    const PAL = { "#": C.eye, w: C.white, r: C.mouth, p: C.tongue, b: C.tear };
+    const eyeSpots = []; // where each eye is (no look offset): brows and tears are drawn after every feature
     const big = s >= 2;
     const eyeMode = pose.eyes || "dot";
     const lookX = (pose.lookX || 0), lookY = (pose.lookY || 0);
@@ -718,10 +721,10 @@
       if (ft.t === "eye") {
         const [X, Y] = fwd(lx + lookX * 0.7, ly + lookY * 0.7);
         const mode = eyeMode === "squeeze" ? (ft.side * fc < 0 ? "squeeze_l" : "squeeze_r") : eyeMode;
+        eyeSpots.push({ at: fwd(lx, ly), side: ft.side, mode });
         if (!big) {
           const rows = EYE_ST[mode] || EYE_ST.dot;
           stamp(rows, X, Y, fc < 0 && rows[0].includes("w"), PAL);
-          if (mode === "sad") line([[X - 2 * ft.side * fc, Y - 3], [X + 0.5 * ft.side * fc, Y - 4]], C.eye, 1);
           continue;
         }
         const [erx, ery] = m.def.eye;
@@ -734,7 +737,17 @@
           fillEll(cx, cy, rx, ry, C.eye);
           fillEll(cx - rx * 0.35 * fc, cy - ry * 0.42, rx * 0.42, ry * 0.32, C.white);
           fillEll(cx + rx * 0.35 * fc, cy + ry * 0.45, rx * 0.18, ry * 0.14, C.white);
-          if (mode === "sad") line([[cx - rx * 2.2 * ft.side * fc, cy - ry * 1.9], [cx + rx * 0.5 * ft.side * fc, cy - ry * 2.6]], C.eye, w);
+        } else if (mode === "teary") { // うるうる: a bigger eye, big wet highlights, water along the bottom
+          const [rx, ry] = R(1.12);
+          const cx = Math.round(X), cy = Math.round(Y);
+          fillEll(cx, cy, rx, ry, C.eye);
+          for (let yy = Math.floor(cy + ry * 0.35); yy <= cy + ry; yy++) for (let xx = Math.floor(cx - rx); xx <= cx + rx; xx++) {
+            const dx = (xx + 0.5 - cx) / rx, dy = (yy + 0.5 - cy) / ry;
+            if (dx * dx + dy * dy <= 1) putF(xx, yy, C.tearD);
+          }
+          fillEll(cx - rx * 0.3 * fc, cy - ry * 0.36, rx * 0.5, ry * 0.36, C.white);
+          fillEll(cx + rx * 0.36 * fc, cy + ry * 0.2, rx * 0.24, ry * 0.18, C.white);
+          fillEll(cx - rx * 0.05 * fc, cy + ry * 0.62, rx * 0.5, ry * 0.12, C.tear);
         } else if (mode === "blink") {
           const [rx] = R(1.1);
           line([[X - rx, Y + 1], [X + rx, Y + 1]], C.eye, w);
@@ -775,6 +788,13 @@
           line([[X - 1.5 * u, Y + 0.6 * u], [X, Y - 0.3 * u], [X + 1.5 * u, Y + 0.6 * u]], C.eye, w);
         } else if (mode === "wavy") {
           line([[X - 2 * u, Y], [X - 1 * u, Y - 0.6 * u], [X, Y], [X + 1 * u, Y - 0.6 * u], [X + 2 * u, Y]], C.eye, w);
+        } else if (mode === "wail") { // うわーん: open, arched on top, flat at the bottom
+          const rx = 2.0 * u, ry = 1.9 * u, cy = Y + 1.3 * u;
+          const inW = (x, y, g) => { const dx = (x + 0.5 - X) / (rx + g), dy = (y + 0.5 - cy) / (ry + g); return dx * dx + dy * dy <= 1 && y + 0.5 <= cy + ry * 0.38 + g; };
+          for (let yy = Math.floor(cy - ry - w - 1); yy <= cy + ry + w; yy++) for (let xx = Math.floor(X - rx - w - 1); xx <= X + rx + w; xx++) {
+            if (inW(xx, yy, 0)) putF(xx, yy, yy + 0.5 > cy + ry * 0.38 - 1.1 * u ? C.tongue : C.mouth);
+            else if (inW(xx, yy, w)) putF(xx, yy, OUT);
+          }
         } else {
           const dims = { open: [1.8, 1.5], a: [1.8, 1.6], e: [1.7, 1.1], o: [1.1, 1.3], u: [0.8, 0.9], grin: [2.4, 1.6], chomp: [1.9, 1.6] }[mode] || [1.5, 1.2];
           const rx = dims[0] * u, ry = dims[1] * u;
@@ -783,6 +803,46 @@
           fillEll(X, cy, rx, ry, C.mouth);
           if (rx > 3 && ry > 3) fillEll(X, cy + ry * 0.45, rx * 0.62, ry * 0.42, C.tongue);
         }
+      }
+    }
+    // brows (worry / sad / teary eyes): raised at the inner end. Then tears: a pool on the lower lid,
+    // a stream down the cheek from the outer corner, and a drop that falls (pose._t keeps it deterministic)
+    const worry = Math.max(pose.worry || 0, eyeMode === "sad" || eyeMode === "teary" ? 1 : 0);
+    const tears = pose.tears || 0;
+    const [erx, ery] = m.def.eye;
+    for (const e of eyeSpots) {
+      const [X, Y] = e.at, so = e.side * fc; // so > 0: the outer side of this eye is +x
+      if (e.mode === "happy" && worry < 0.3) continue;
+      if (worry >= 0.3) {
+        const k = Math.min(1, worry);
+        if (!big) line([[X + so * 1.5, Y - 3], [X - so * 0.5, Y - 3 - Math.round(k)]], C.eye, 1);
+        else {
+          const rx = erx * s, ry = ery * s, lift = ry * (0.25 + 0.6 * k);
+          line([[X + so * rx * 1.5, Y - ry * 1.8], [X - so * rx * 0.7, Y - ry * 1.8 - lift]], C.eye, s >= 2.4 ? 2 : 1);
+        }
+      }
+      if (tears < 0.25) continue;
+      const ph = (((pose._t || 0) * 1.25 + (e.side > 0 ? 0.5 : 0)) % 1 + 1) % 1;
+      if (!big) {
+        if (e.mode !== "teary") { putF(X - 1, Y + 2, C.tear); putF(X, Y + 2, C.tear); }
+        if (tears >= 0.7) {
+          const x = Math.floor(X + so * 1.2), n = tears > 1.1 ? 3 : 2;
+          for (let j = 0; j < n; j++) putF(x, Y + 3 + j, C.tear);
+          if (ph < 0.8) putF(x, Y + 4 + n + Math.floor(ph * 3), C.tearD);
+        }
+        continue;
+      }
+      const rx = erx * s, ry = ery * s, w = s >= 2.4 ? 2 : 1;
+      if (e.mode !== "teary") line([[X - rx * 0.9, Y + ry + w * 0.5], [X + rx * 0.9, Y + ry + w * 0.5]], C.tear, w);
+      if (tears >= 0.7) {
+        const x0 = X + so * rx * 0.75, y0 = Y + ry * 0.8, L = s * (2.6 + (tears - 0.7) * 8);
+        const ww = w + (tears > 1.2 ? 1 : 0), pts = [];
+        for (let k = 0; k <= 6; k++) { const u = k / 6; pts.push([x0 + so * u * u * s * 0.9, y0 + u * L]); }
+        line(pts.map(([x, y]) => [x + so * ww * 0.6, y]), C.tearD, ww);
+        line(pts, C.tear, ww);
+        putF(pts[1][0] - so * 0.4, pts[1][1], C.white);
+        const end = pts[6];
+        if (ph < 0.85) { const dy = ph * s * 5; fillEll(end[0] + so * 0.5, end[1] + s * 1.2 + dy, s * 0.55 + 0.4, s * 0.7 + 0.4, C.tear); putF(end[0], end[1] + s * 1.2 + dy - s * 0.3, C.white); }
       }
     }
     // blit
@@ -804,6 +864,7 @@
   const BASE = {
     sq: 0, lean: 0, hop: 0, roll: 0, headX: 0, headY: 0, headTilt: 0, armL: 0, armR: 0, armFront: 0, legL: 0, legR: 0, footLx: 0, footRx: 0,
     tail: 0, leaf: 0, turn: 1, lookX: 0, lookY: 0, blush: 1, cheek: 0, eyes: "dot", mouth: "smile",
+    tears: 0, worry: 0, // 0.25 a pool on the lower lid, 0.7+ a stream and falling drops; worry raises the brows' inner ends
   };
   MM.BASE = BASE;
   const TAU = Math.PI * 2;
@@ -897,7 +958,7 @@
     return { ...j, eyes: "wide", mouth: "o", armL: 2.4, armR: 2.4, leaf: -0.8, tail: 1.5, blush: 0.6, turn: 0.3 };
   };
   ACT.cry = (t, m) => ({
-    eyes: "squeeze", mouth: "wavy", sq: 0.06, headX: Math.round(Math.sin(t * 40)) * 0.4, armL: 0.6, armR: 0.6, blush: 1.3, leaf: 0.5, tail: -1, turn: 0.3,
+    eyes: "squeeze", mouth: "wavy", tears: 1.1, worry: 1, sq: 0.06, headX: Math.round(Math.sin(t * 40)) * 0.4, armL: 0.6, armR: 0.6, blush: 1.3, leaf: 0.5, tail: -1, turn: 0.3,
   });
   ACT.laugh = (t, m) => ({
     eyes: "happy", mouth: "grin", hop: Math.abs(Math.sin(t * 13)) * 1.4, lean: -0.08, sq: -0.02 * Math.abs(Math.sin(t * 13)),
@@ -1021,6 +1082,7 @@
       else m.lip = null;
     }
     if (m.eyesOverride) pose.eyes = m.eyesOverride;
+    pose._t = time; // falling tear drops
     m.pose = pose;
     return pose;
   };
