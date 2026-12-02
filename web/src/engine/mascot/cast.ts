@@ -1188,15 +1188,8 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
     return { mouth: k > 0.4 ? "o" : "small", eyes: k > 0.3 ? "closed" : "dot", armL: 2.0 * k, armR: 2.0 * k, sq: -0.08 * k, lean: -0.08 * k, turn: 0.4 };
   },
   lookup: (t, m) => ({ lookY: -1, lookX: 0.4, eyes: blink(t, m.seed) ? "blink" : "dot", mouth: "o", headTilt: -0.15, turn: 0.6 }),
-  talk: (t, m) => ({
-    sq: 0.035 * Math.sin((TAU * t) / 2.4),
-    tail: Math.sin(t * 2.3),
-    leaf: Math.sin(t * 1.9) * 0.12,
-    armL: 0.05 * Math.sin(t * 2.4),
-    armR: 0.4 + Math.sin(t * 3) * 0.25,
-    eyes: blink(t, m.seed) ? "blink" : "dot",
-    turn: 0.5,
-  }),
+  // as labs/mascot-motion/mascots.js: idle (with its glances) + the near arm gesturing, half turned
+  talk: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), armR: 0.4 + Math.sin(t * 3) * 0.25, turn: 0.5 }),
   fly: (t) => {
     const w = Math.sin(t * 11);
     return { armL: 1.2 + w * 1.1, armR: 1.2 + w * 1.1, legL: 1.5, legR: 1.5, footLx: -2, footRx: -2, lean: 0.25, headTilt: -0.1, eyes: "dot", mouth: "smile", sq: -0.03 * w };
@@ -1221,18 +1214,8 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
   knock: (t) => ({ armR: 1.5 + Math.max(0, Math.sin(t * 14)) * 0.35, armL: 0.1, lean: 0.05, eyes: "dot", mouth: "smile", turn: 1 }),
   shiver: (t) => ({ headX: Math.round(Math.sin(t * 45)) * 0.35, armL: 0.9, armR: 0.9, sq: 0.06, eyes: "squeeze", mouth: "wavy", blush: 0.6 }),
   peek: () => ({ lean: 0.22, headTilt: 0.12, eyes: "wide", mouth: "o", armR: 1.1, armL: 0.2, turn: 1 }),
-  sit: (t, m) => ({
-    sq: 0.1 + 0.035 * Math.sin((TAU * t) / 2.4) + 0.03 * Math.sin((TAU * t) / 2.6),
-    tail: Math.sin(t * 2.3),
-    leaf: Math.sin(t * 1.9) * 0.12,
-    armL: 0.05 * Math.sin(t * 2.4),
-    armR: 0.05 * Math.sin(t * 2.4 + 1),
-    eyes: blink(t, m.seed) ? "blink" : "dot",
-    legL: -1,
-    legR: -1,
-    footLx: 2,
-    footRx: 2,
-  }),
+  // as labs/mascot-motion/mascots.js: idle (breath, glances, blinks) with its own slower squash and folded legs
+  sit: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), sq: 0.1 + 0.03 * Math.sin((TAU * t) / 2.6), legL: -1, legR: -1, footLx: 2, footRx: 2 }),
 };
 
 // ------------------------------------------------------------------------------------ lip sync

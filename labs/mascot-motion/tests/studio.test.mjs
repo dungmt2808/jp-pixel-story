@@ -321,4 +321,17 @@ test("solveTwoBoneIK, stepSprings, data-driven drawDuet, and raster cache", () =
   MM.loadCharacters({ palette: {}, guests: {} });
 });
 
+test("the lab core speaks the generated schema (web/src/engine/mascot/schema.json): ranges, eyes, mouths, eases, cast", () => {
+  const schema = JSON.parse(fs.readFileSync(path.resolve(rootDir, "../../web/src/engine/mascot/schema.json"), "utf8"));
+  assert.deepEqual(JSON.parse(JSON.stringify(MM.RANGE)), schema.ranges, "MM.RANGE (keyframes.js) != TS RANGE");
+  assert.deepEqual([...MM.EYES], schema.eyes);
+  assert.deepEqual([...MM.MOUTHS], schema.mouths);
+  assert.deepEqual(Object.keys(MM.EASE), schema.eases);
+  assert.deepEqual(Object.keys(MM.COSTUMES).sort(), schema.costumes.filter((c) => !c.includes("+")).sort());
+  for (const k of schema.characters) assert.ok(MM.DEFS[k], `labs has no character ${k}`);
+  // code actions = everything in MM.ACT that is not a data motion (motions.json or one an earlier test defined)
+  const codeActs = Object.keys(MM.ACT).filter((k) => !k.includes(".") && !k.startsWith("__") && !(k in (MM.MOTIONS || {})));
+  assert.deepEqual(codeActs.sort(), [...schema.actions].sort(), "code actions differ between labs and TS");
+});
+
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);
