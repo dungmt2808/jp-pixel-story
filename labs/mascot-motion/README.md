@@ -73,7 +73,10 @@ Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện
   ngắt hơi ở mỗi dấu cách (tổng 66 s → 46 s).
 - Chạy VOICEVOX: `docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-latest`.
 
-`theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
+`theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`
+(`python3 build_theater.py --check` — pytest chạy nó — báo khi một `<tập>.js` cũ hơn nguồn). Chân trang ghi tên tập lấy từ
+`<title>` của trang. `episode_chrome.js` thêm thanh *← Thư viện · Tự chơi / Xem tự chạy · Toàn màn hình* và co canvas vừa
+màn hình (không áp dụng khi `?record=1`, nên video ghi không đổi).
 Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).
 
 ## お月見 — một tập mới làm trọn bằng quy trình này (`tsukimi.html`)
@@ -174,8 +177,15 @@ Mở bằng server tĩnh bất kỳ thì vẫn chỉnh được; nút Lưu sẽ 
 
 **Trên web** (thẻ *タヌ Studio* ở trang chính, GitHub Pages): không có server nên mọi chỉnh sửa tự lưu thành **bản nháp trong
 trình duyệt** (mở lại vẫn còn; nút *Bỏ nháp* để về dữ liệu gốc), **Lưu** tải `motions.json` / `characters.json` / `scenes.json`
-về máy, và **AI** chạy bằng khoá Gemini của chính người dùng (dán vào ô trong thẻ AI; khoá chỉ nằm trong trình duyệt đó,
-gửi thẳng tới Google).
+về máy, và **AI** chạy bằng khoá Gemini của chính người dùng (dán vào ô trong thẻ AI, gửi thẳng tới Google). Khoá mặc định
+**chỉ nằm trong tab đó** (`sessionStorage`); chỉ khi tick *Nhớ trên trình duyệt này* mới vào `localStorage` — mọi trang
+GitHub Pages của cùng một tài khoản dùng chung bộ nhớ này. Nên giới hạn khoá theo HTTP referrer trong Google Cloud Console.
+Bảng màu trên web lấy từ `palettes.json` (sinh từ `mcp-server/palettes.py`: `python3 studio_server.py --write-palettes`).
+
+**An toàn dữ liệu:** xoá / đổi tên một động tác thì Studio liệt kê nơi đang dùng nó (`base` của động tác khác, `scenes.json`,
+kịch bản các tập `*_src.js`, `story.json` của bài học) và hỏi lại; validator báo `[Mascot Action]` khi một bài học gọi
+động tác không tồn tại. **Khoá bảng màu** khi xuất dùng OKLab giống hệt `mascot_export_to_story`, và báo các nhóm màu bị gộp
+(vd. má hồng + dâu + lưỡi); bảng `mascot_cast` (mọi màu renderer vẽ, sinh vào `web/src/engine/mascot/schema.json`) giữ đủ màu.
 
 **Chuyển động** (`motions.json`)
 - Dòng thời gian: hàng ◆ là các key (kéo để đổi thời điểm, nhấp đúp để thêm, Shift = không bám lưới 0,01 s),

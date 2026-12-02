@@ -698,7 +698,7 @@
     D.fillStyle = "#2a3148"; D.fillRect(0, y0, SW, 3);
     const cp = S.caption;
     // brand chip
-    D.font = `16px ${JA}`; D.fillStyle = "#5d6788"; D.fillText("タヌ劇場 · demo", SW - 160, y0 + CAP - 12);
+    D.font = `16px ${JA}`; D.fillStyle = "#5d6788"; D.fillText("タヌ劇場", SW - 160, y0 + CAP - 12);
     if (!cp) return;
     const age = S.t - cp.start;
     const a = Math.min(1, age / 0.15);

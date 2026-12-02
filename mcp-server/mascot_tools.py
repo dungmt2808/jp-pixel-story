@@ -11,73 +11,38 @@ from typing import Any
 
 from PIL import Image
 
-from palettes import PALETTES
-from pixel_processor import quantize_to_palette
+import numpy as np
 
-BUILTIN_MASCOTS = {"tanu", "piyo", "daifuku", "neko", "tsuru"}
-MASCOT_COSTUMES = {"ojiisan", "ojiisan+kasa", "obaasan", "musume"}
+from palettes import PALETTES, get_palette_rgb
+from pixel_processor import nearest_palette_indices, quantize_to_palette
+
+from mascot_schema import load_schema
+
+# all of these come from the TypeScript core (web/src/engine/mascot/schema.json): one schema for TS, Studio and Python
+_SCHEMA = load_schema()
+BUILTIN_MASCOTS = set(_SCHEMA["characters"])
+MASCOT_COSTUMES = set(_SCHEMA["costumes"])
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 GUEST_KEY_RE = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
-EASE_NAMES = {"linear", "in", "out", "inOut", "back", "bounce", "step"}
-DUET_LAYERS = {"auto", "AB", "BA", "splitA", "splitB"}
-VALID_EYES = {"dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star", "teary"}
-VALID_MOUTHS = {
-    "smile", "w", "open", "a", "e", "i", "o", "u", "flat", "wavy", "frown", "grin", "chomp", "chew", "small", "wail",
-}
-BUILTIN_ACTIONS = {
-    "idle", "walk", "run", "roll", "hop", "happy", "wave", "bow", "surprise", "cry", "laugh",
-    "eat", "sleep", "think", "catch", "point", "nod", "yawn", "lookup", "talk", "fly",
-    "trapped", "weave", "knock", "shiver", "peek", "sit",
-}
-SCENE_SETS = {"plain", "village", "snow", "house", "stage", "pond", "closeup", "engawa", "moon"}
+EASE_NAMES = set(_SCHEMA["eases"])
+DUET_LAYERS = set(_SCHEMA["duetLayers"])
+VALID_EYES = set(_SCHEMA["eyes"])
+VALID_MOUTHS = set(_SCHEMA["mouths"])
+BUILTIN_ACTIONS = set(_SCHEMA["actions"])
+SCENE_SETS = {"plain", "village", "snow", "house", "stage", "pond", "closeup", "engawa", "moon"}  # studio.js BACKDROPS
 
-POSE_RANGES: dict[str, tuple[float, float]] = {
-    "armL": (-1.2, 3.2),
-    "armR": (-1.2, 3.2),
-    "armFront": (0.0, 1.0),
-    "armMain": (0.0, 1.0),
-    "armRLen": (0.6, 2.8),
-    "armLLen": (0.6, 6.0),
-    "reachR": (0.0, 1.0),
-    "reachL": (0.0, 1.0),
-    "armRX": (-3.0, 4.5),
-    "armRY": (-3.0, 4.0),
-    "armRBend": (-1.0, 1.0),
-    "x": (-80.0, 80.0),
-    "gait": (0.0, 1.0),
-    "lean": (-0.8, 0.8),
-    "sq": (-0.3, 0.3),
-    "hop": (0.0, 30.0),
-    "headTilt": (-0.5, 0.5),
-    "headX": (-3.0, 3.0),
-    "headY": (-4.0, 4.0),
-    "legL": (-2.0, 5.0),
-    "legR": (-2.0, 5.0),
-    "footLx": (-5.0, 5.0),
-    "footRx": (-5.0, 5.0),
-    "tail": (-2.0, 2.0),
-    "leaf": (-1.5, 1.5),
-    "turn": (0.0, 1.0),
-    "lookX": (-1.0, 1.0),
-    "lookY": (-1.0, 1.0),
-    "blush": (0.0, 2.0),
-    "cheek": (0.0, 1.5),
-    "rodA": (-3.2, 1.2),
-    "rodBend": (0.0, 1.2),
-    "tears": (0.0, 1.5),
-    "worry": (0.0, 1.0),
-}
+POSE_RANGES: dict[str, tuple[float, float]] = {k: (float(v[0]), float(v[1])) for k, v in _SCHEMA["ranges"].items()}
 
 GUEST_SCHEMA: dict[str, dict[str, Any]] = {
     "biped": {
-        "ears": {"round", "pointy", "long", "eyes", "none"},
-        "tail": {"bushy", "curl", "none"},
-        "colors": ["fur", "furD", "furL", "belly", "bellyD", "dark", "darkD", "ear", "nose", "paw"],
-        "optional": {"ear", "nose", "paw"},
+        "ears": set(_SCHEMA["guest"]["biped"]["ears"]),
+        "tail": set(_SCHEMA["guest"]["biped"]["tail"]),
+        "colors": list(_SCHEMA["guest"]["biped"]["colors"]),
+        "optional": set(_SCHEMA["guest"]["biped"]["optional"]),
     },
     "bird": {
-        "colors": ["body", "bodyD", "tail", "tip", "neck", "crown", "beak", "beakD", "leg"],
-        "optional": set(),
+        "colors": list(_SCHEMA["guest"]["bird"]["colors"]),
+        "optional": set(_SCHEMA["guest"]["bird"]["optional"]),
     },
 }
 
@@ -346,14 +311,39 @@ def upsert_mascot_motion(name: str, motion: dict[str, Any], motions_json_path: s
     return {"ok": True, "name": name, "kind": "duet" if is_duet else "motion", "path": str(mpath)}
 
 
+def palette_merges(images: list[Image.Image], palette_name: str) -> list[dict[str, Any]]:
+    """Colours that a palette lock would paint the same (OKLab nearest, as quantize_to_palette): each group is one
+    palette colour reached from 2+ distinct source colours, e.g. blush + strawberry + tongue -> one pink."""
+    srcs: set[tuple[int, int, int]] = set()
+    for im in images:
+        arr = np.asarray(im.convert("RGBA"))
+        vis = arr[..., 3] > 0
+        srcs.update(map(tuple, np.unique(arr[..., :3][vis].reshape(-1, 3), axis=0).tolist()))
+    if not srcs:
+        return []
+    src = np.array(sorted(srcs), dtype=np.uint8)
+    pal = np.array(get_palette_rgb(palette_name), dtype=np.uint8)
+    idx = nearest_palette_indices(src, pal)
+    hexs = lambda c: "#%02x%02x%02x" % tuple(int(v) for v in c)  # noqa: E731
+    groups: dict[int, list[str]] = {}
+    for c, i in zip(src, idx):
+        groups.setdefault(int(i), []).append(hexs(c))
+    return [{"to": hexs(pal[i]), "from": sorted(v)} for i, v in sorted(groups.items()) if len(v) > 1]
+
+
 def export_mascot_to_story(
     export_dir: str | Path,
     story_dir: str | Path,
     asset_key: str,
-    palette_name: str = "jp_story_master",
+    palette_name: str = "",
     register_as: str = "sprite",
 ) -> dict[str, Any]:
-    """Quantize exported mascot spritesheet or rig to story palette, copy into story assets, and register in story.json."""
+    """Quantize exported mascot spritesheet or rig to story palette, copy into story assets, and register in story.json.
+    palette_name "" = the story's own `palette` (what the validator checks), else jp_story_master."""
+    sdir_probe = Path(story_dir).expanduser().resolve() / "story.json"
+    if not palette_name:
+        declared = json.loads(sdir_probe.read_text(encoding="utf-8")).get("palette") if sdir_probe.exists() else None
+        palette_name = declared if declared and declared != "none" else "jp_story_master"
     if palette_name not in PALETTES:
         raise ValueError(f"Unknown palette '{palette_name}'. Available: {sorted(PALETTES)}")
     if register_as not in ("sprite", "rig"):
@@ -379,6 +369,7 @@ def export_mascot_to_story(
         dest_dir = sdir / "assets" / "sprites" / asset_key
         dest_dir.mkdir(parents=True, exist_ok=True)
         with Image.open(sheet_src) as im:
+            merges = palette_merges([im], palette_name)
             locked = quantize_to_palette(im, palette_name)
             sheet_dst = dest_dir / sheet_name
             locked.save(sheet_dst, format="PNG")
@@ -402,6 +393,8 @@ def export_mascot_to_story(
             raise FileNotFoundError(f"body/head images not found in {edir}")
         dest_dir = sdir / "assets" / "rigs" / asset_key
         dest_dir.mkdir(parents=True, exist_ok=True)
+        with Image.open(body_src) as b_im, Image.open(head_src) as h_im:
+            merges = palette_merges([b_im, h_im], palette_name)
         for fname, src in ((body_name, body_src), (head_name, head_src)):
             with Image.open(src) as im:
                 locked = quantize_to_palette(im, palette_name)
@@ -423,4 +416,6 @@ def export_mascot_to_story(
         "palette": palette_name,
         "asset_url": rel_url,
         "written": written,
+        # colours the lock made identical; use palette "mascot_cast" in the story to keep them all
+        "merged": merges,
     }

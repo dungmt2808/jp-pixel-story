@@ -282,3 +282,43 @@ def test_studio_server_palettes_tts_and_rig_export(tmp_path: Path, monkeypatch) 
         srv.shutdown()
         srv.server_close()
         thread.join(timeout=5)
+
+
+def test_missing_files_get_a_real_404_and_bad_fields_a_400(tmp_path: Path) -> None:
+    """A 404 used to crash log_message (args[0] is an HTTPStatus there) and the browser got an empty response."""
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    (tmp_path / "studio.html").write_text("<!doctype html>", encoding="utf-8")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    port = srv.server_port
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        for missing in ("/favicon.ico", "/audio/sfx_nope.wav"):
+            try:
+                urllib.request.urlopen(base + missing, timeout=5)
+                raise AssertionError("expected a 404")
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 404
+        with urllib.request.urlopen(base + "/studio.html", timeout=5) as resp:
+            assert resp.status == 200
+
+        code, err = _http_json(f"{base}/api/tts", method="POST", body={"text": "あ", "speakerId": "zunda"}, headers={"Origin": base})
+        assert code == 400 and "speakerId" in err["error"]
+        code, err = _http_json(f"{base}/api/tts", method="POST", body={"text": "あ", "speedScale": 9}, headers={"Origin": base})
+        assert code == 400 and "speedScale" in err["error"]
+        code, err = _http_json(f"{base}/api/ai", method="POST", body={"prompt": "x", "n": "many"}, headers={"Origin": base})
+        assert code == 400
+        code, err = _http_json(f"{base}/api/export", method="POST", body=[1, 2], headers={"Origin": base})
+        assert code == 400
+        code, err = _http_json(
+            f"{base}/api/export", method="POST",
+            body={"name": "bad", "files": {"spritesheet.png": 42}}, headers={"Origin": base},
+        )
+        assert code == 400 and "data URL" in err["error"]
+    finally:
+        srv.shutdown()
+        srv.server_close()

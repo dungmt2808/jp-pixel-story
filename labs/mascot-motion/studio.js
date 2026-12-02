@@ -126,7 +126,17 @@
     }
     b.hidden = !(ST.hasDraft && !ST.server);
   }
-  const browserKey = () => (ST.server && ST.ai ? null : store.get(KEY_STORE));
+  // The Gemini key stays in this tab (sessionStorage) unless the viewer ticks "remember": every GitHub Pages site of
+  // one account shares a single origin, so a key left in localStorage is readable by the owner's other Pages sites.
+  const keyStore = {
+    get() { try { return sessionStorage.getItem(KEY_STORE) || localStorage.getItem(KEY_STORE); } catch (e) { return null; } },
+    remembered() { try { return !!localStorage.getItem(KEY_STORE); } catch (e) { return false; } },
+    set(v, remember) {
+      try { sessionStorage.setItem(KEY_STORE, v); if (remember) localStorage.setItem(KEY_STORE, v); else localStorage.removeItem(KEY_STORE); return true; } catch (e) { return false; }
+    },
+    del() { try { sessionStorage.removeItem(KEY_STORE); localStorage.removeItem(KEY_STORE); } catch (e) { /* blocked */ } },
+  };
+  const browserKey = () => (ST.server && ST.ai ? null : keyStore.get());
   const aiReady = () => (ST.server && ST.ai) || !!browserKey();
   const AI_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
   async function geminiOnce(prompt, temperature, key) {
@@ -158,14 +168,17 @@
       box.innerHTML = "";
       if (ST.server && ST.ai) { box.hidden = true; return; }
       box.hidden = false;
-      if (store.get(KEY_STORE)) {
-        box.append(h("span", { class: "hint" }, "✓ Đang dùng khoá Gemini của bạn (chỉ lưu trong trình duyệt này)."), h("button", { class: "mini", onclick: () => { store.del(KEY_STORE); drawAll(); } }, "Xoá khoá"));
+      if (keyStore.get()) {
+        box.append(h("span", { class: "hint" }, keyStore.remembered() ? "✓ Đang dùng khoá Gemini của bạn (nhớ trên trình duyệt này)." : "✓ Đang dùng khoá Gemini của bạn (chỉ trong tab này, đóng tab là quên)."),
+          h("button", { class: "mini", onclick: () => { keyStore.del(); drawAll(); } }, "Xoá khoá"));
         return;
       }
       const inp = h("input", { type: "password", placeholder: "Dán khoá Gemini API (AIza…)", autocomplete: "off", style: "flex:1;min-width:0" });
-      box.append(h("div", { class: "row", style: "margin:0" }, inp, h("button", { class: "mini", onclick: () => { const v = inp.value.trim(); if (v.length < 20) { inp.focus(); return; } store.set(KEY_STORE, v); drawAll(); } }, "Dùng khoá")),
+      const remember = h("input", { type: "checkbox" });
+      box.append(h("div", { class: "row", style: "margin:0" }, inp, h("button", { class: "mini", onclick: () => { const v = inp.value.trim(); if (v.length < 20) { inp.focus(); return; } keyStore.set(v, remember.checked); drawAll(); } }, "Dùng khoá")),
+        h("label", { class: "chk hint", title: "Mọi trang GitHub Pages của cùng một tài khoản dùng chung bộ nhớ này" }, remember, "Nhớ trên trình duyệt này (không nên trên máy dùng chung)"),
         h("p", { class: "hint", style: "margin:4px 0 0" }, "Lấy khoá miễn phí ở ", h("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener" }, "aistudio.google.com/apikey"),
-          ". Khoá chỉ lưu trong trình duyệt này và gửi thẳng tới Google."));
+          ". Khoá gửi thẳng tới Google, mặc định chỉ giữ trong tab này. Nên giới hạn khoá theo trang web (HTTP referrer) trong Google Cloud Console."));
     };
     box.draw = draw;
     $(outSel).before(box);
@@ -177,7 +190,8 @@
 
   async function boot() {
     try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
-    const palRes = await getJSON("api/palettes", null);
+    // palettes: the server reads mcp-server/palettes.py; on the website palettes.json is its generated copy
+    const palRes = (await getJSON("api/palettes", null)) || (await getJSON("palettes.json", null));
     ST.palettes = (palRes && palRes.palettes) || FALLBACK_PALETTES;
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
@@ -310,7 +324,8 @@
     $("#springs").onchange = (e) => { ST.springs = e.target.checked; if (!ST.springs) ST._springsMap.clear(); };
     $("#sfxOn").onchange = (e) => { ST.sfxOn = e.target.checked; };
     const exPal = $("#exPalette");
-    for (const [k] of Object.entries(ST.palettes)) exPal.append(opt(k, k, k === "jp_story_master"));
+    const defPal = ST.palettes.mascot_cast ? "mascot_cast" : "jp_story_master"; // mascot_cast: a lossless lock
+    for (const [k] of Object.entries(ST.palettes)) exPal.append(opt(k, k, k === defPal));
     $("#lipText").oninput = () => updateKanaLip();
     $("#lipGen").onclick = generateVoicevoxLip;
     $("#lipPlay").onclick = playLipAudio;
@@ -495,9 +510,43 @@
       card.append(grid);
     }
   }
-  function renameMotion(old, want) {
-    const name = uniqueName(want);
+  // ---- who uses a motion: other motions (base), scenes.json actors, the episode scripts, the lessons' story.json
+  const EPISODE_SOURCES = ["demo.js", "theater_src.js", "crafts_src.js", "hug_src.js", "tsukimi_src.js", "matane_src.js"];
+  let _srcTexts = null;
+  async function sourceTexts() {
+    if (_srcTexts) return _srcTexts;
+    const out = {};
+    const text = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
+    for (const f of EPISODE_SOURCES) { const t = await text(f); if (t) out[f] = t; }
+    // on the website the lessons sit two folders up (…/labs/mascot-motion/ → …/stories/)
+    try {
+      const idx = JSON.parse((await text("../../stories/index.json")) || "null");
+      for (const st of (idx && idx.stories) || []) {
+        if (!/^engine$|cinema/.test(String(st.kind || ""))) continue;
+        const t = await text(`../../stories/${st.id}/story.json`); if (t) out[`stories/${st.id}`] = t;
+      }
+    } catch (e) { /* not on the website */ }
+    return (_srcTexts = out);
+  }
+  async function usagesOf(name) {
+    const hits = [];
+    for (const [k, v] of Object.entries(ST.data)) if (!k.startsWith("_") && v && v.base === name) hits.push(`motions.json: ${k}.base`);
+    for (const [sn, sc] of Object.entries(ST.scenes.scenes || {})) for (const a of sc.actors || []) if (a.action === name || String(a.action || "").startsWith(name + ".")) hits.push(`scenes.json: ${sn}`);
+    const pat = new RegExp(`["']${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.[AB])?["']`);
+    if (ST.server) {
+      try { const r = await fetch(`api/usage?name=${encodeURIComponent(name)}`, { cache: "no-store" }); if (r.ok) hits.push(...(await r.json()).usedBy); } catch (e) { /* offline */ }
+    } else {
+      for (const [f, t] of Object.entries(await sourceTexts())) if (pat.test(t)) hits.push(f);
+    }
+    return [...new Set(hits)];
+  }
+  window.__studioUsages = usagesOf;
+
+  async function renameMotion(old, want) {
     if (want === old) return;
+    const name = uniqueName(want);
+    const used = (await usagesOf(old)).filter((u) => !u.startsWith("motions.json") && !u.startsWith("scenes.json"));
+    if (used.length && !confirm(`"${old}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nCác kịch bản / bài học này KHÔNG tự đổi theo tên mới "${name}" — chỗ đó sẽ thành đứng yên. Vẫn đổi tên?`)) { renderMotionCard(); return; }
     edit("motions.json", null, () => {
       if (MM.unregisterMotion) MM.unregisterMotion(old);
       const out = {};
@@ -506,6 +555,13 @@
       ST.data = out;
       delete ST.errors[old];
     });
+    // scenes that cast this motion follow the new name too
+    let sceneHit = false;
+    for (const sc of Object.values(ST.scenes.scenes || {})) for (const a of sc.actors || []) {
+      if (a.action === old) { a.action = name; sceneHit = true; }
+      else if (String(a.action || "").startsWith(old + ".")) { a.action = name + a.action.slice(old.length); sceneHit = true; }
+    }
+    if (sceneHit) { ST.dirty.add("scenes.json"); saveDraft(); markDirty(); }
     ST.sel = { kind: "kf", name }; compile(name); renderAll();
   }
   function setDur(dur) {
@@ -522,11 +578,16 @@
     edit("motions.json", null, () => { ST.data[n] = clone(ST.data[name]); });
     compile(n); select("kf", n);
   }
-  function deleteMotion(name) {
-    if (!confirm(`Xoá động tác "${name}"?`)) return;
+  async function deleteMotion(name) {
+    const used = await usagesOf(name);
+    const msg = used.length
+      ? `"${name}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nXoá thì những chỗ đó sẽ đứng yên (idle). Vẫn xoá?`
+      : `Xoá động tác "${name}"?`;
+    if (!confirm(msg)) return;
     edit("motions.json", null, () => {
       if (MM.unregisterMotion) MM.unregisterMotion(name);
       delete ST.data[name]; delete ST.errors[name];
+      for (const v of Object.values(ST.data)) if (v && v.base === name) delete v.base;
     });
     select("kf", motionNames()[0] || null);
   }
@@ -1264,26 +1325,51 @@
     const names = [...motionNames().filter((n) => !isDuet(n) || n === cur), ...Object.keys(MM.ACT).filter((n) => !n.includes(".") && !ST.data[n] && !n.startsWith("__"))];
     for (const n of names) box.append(h("label", { class: "chk" }, h("input", { type: "checkbox", value: n, checked: n === cur || ST.exPick.has(n), onchange: (e) => { if (n !== cur) { if (e.target.checked) ST.exPick.add(n); else ST.exPick.delete(n); } } }), n));
   }
-  function quantizeImageData(imgData, hexColors) {
+  // the same lock as mcp-server (pixel_processor.nearest_palette_indices): nearest colour in OKLab, so what the
+  // studio shows is what mascot_export_to_story ships (weighted RGB used to differ on 4 of the cast's 26 colours)
+  function srgbToOklab(r, g, b) {
+    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const R = lin(r), G = lin(g), B = lin(b);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  const hex2 = (r, g, b) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  /** lock imgData to the palette in place; `seen` (Map src hex -> palette hex) collects what went where */
+  function quantizeImageData(imgData, hexColors, seen = new Map()) {
     if (!hexColors || !hexColors.length) return imgData;
     const pal = hexColors.map((hx) => {
       const s = String(hx || "").replace(/^#/, "");
-      return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+      const rgb = [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+      return { rgb, lab: srgbToOklab(...rgb), hex: hex2(...rgb) };
     });
+    const memo = new Map();
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] < 128) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 0; continue; }
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      let best = pal[0], bestD = Infinity;
-      for (let p = 0; p < pal.length; p++) {
-        const pr = pal[p][0], pg = pal[p][1], pb = pal[p][2];
-        const dr = r - pr, dg = g - pg, db = b - pb;
-        const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
-        if (dist < bestD) { bestD = dist; best = pal[p]; }
+      if (d[i + 3] === 0) continue; // like the server: only fully transparent pixels are left alone
+      const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      let best = memo.get(key);
+      if (!best) {
+        const [L, A, B] = srgbToOklab(d[i], d[i + 1], d[i + 2]);
+        let bestD = Infinity;
+        for (const p of pal) {
+          const dl = L - p.lab[0], da = A - p.lab[1], db = B - p.lab[2], dist = dl * dl + da * da + db * db;
+          if (dist < bestD) { bestD = dist; best = p; }
+        }
+        memo.set(key, best);
+        seen.set(hex2(d[i], d[i + 1], d[i + 2]), best.hex);
       }
-      d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2]; d[i + 3] = 255;
+      d[i] = best.rgb[0]; d[i + 1] = best.rgb[1]; d[i + 2] = best.rgb[2];
     }
     return imgData;
+  }
+  /** groups of 2+ source colours the lock painted the same, with the cast's colour names when known */
+  function lockMerges(seen) {
+    const names = new Map(Object.entries(MM.COLORS || {}).map(([k, v]) => [String(v).toLowerCase(), k]));
+    const by = new Map();
+    for (const [src, dst] of seen) { if (!by.has(dst)) by.set(dst, []); by.get(dst).push(src); }
+    return [...by.entries()].filter(([, v]) => v.length > 1).map(([to, from]) => ({ to, from: from.sort().map((c) => (names.has(c) ? `${names.get(c)} ${c}` : c)) }));
   }
   async function exportSheet() {
     const outBox = $("#exOut");
@@ -1345,10 +1431,11 @@
     const fw = x1 - x0 + 1, fh = y1 - y0 + 1;
     const sheet = document.createElement("canvas"); sheet.width = fw * frames.length; sheet.height = fh;
     const sc = sheet.getContext("2d");
+    const lockSeen = new Map();
     const crops = frames.map((f, i) => {
       const tmp = new ImageData(fw, fh);
       for (let y = 0; y < fh; y++) tmp.data.set(f.data.subarray(((y + y0) * BW + x0) * 4, ((y + y0) * BW + x0 + fw) * 4), y * fw * 4);
-      if (palColors) quantizeImageData(tmp, palColors);
+      if (palColors) quantizeImageData(tmp, palColors, lockSeen);
       sc.putImageData(tmp, i * fw, 0);
       return tmp;
     });
@@ -1446,6 +1533,13 @@
 
     outBox.innerHTML = "";
     outBox.append(h("img", { src: gifUrl, alt: "GIF xem thử" }), h("div", {}, `${frames.length} khung ${fw}×${fh} · pivot (${meta.pivot.x}, ${meta.pivot.y}) · ${Object.keys(clips).length} clip${palName ? ` · ${palName}` : ""}${extraInfo}`));
+    const merges = palColors ? lockMerges(lockSeen) : [];
+    if (merges.length) {
+      outBox.append(h("div", { class: "ai-msg bad" }, `Khoá bảng màu ${palName} gộp ${merges.length} nhóm màu (mất phân biệt, ví dụ má hồng / dâu / lưỡi):`,
+        h("ul", {}, merges.map((g) => h("li", {}, `${g.from.join(" + ")} → ${g.to}`))),
+        palName !== "mascot_cast" && ST.palettes.mascot_cast ? "Bảng mascot_cast giữ đủ mọi màu của dàn nhân vật." : ""));
+    }
+    meta.lockMerged = merges.length || undefined;
     if (ST.server) {
       const r = await fetch("api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: bundle, files: payload }) });
       const js = await r.json();

@@ -576,10 +576,12 @@ def mascot_export_to_story(
     export_dir: str,
     story_dir: str,
     asset_key: str,
-    palette_name: str = "jp_story_master",
+    palette_name: str = "",
     register_as: str = "sprite",
 ) -> str:
-    """Palette-lock exported mascot spritesheet or rig (rig.json+body.png+head.png), copy into story assets, and register in story.json."""
+    """Palette-lock exported mascot spritesheet or rig (rig.json+body.png+head.png), copy into story assets, and register in story.json.
+    palette_name "" locks to the story's own palette; the result lists `merged` colour groups (e.g. blush and
+    strawberry painted the same). "mascot_cast" is lossless for the procedural cast."""
     return json.dumps(
         export_mascot_to_story(
             export_dir=export_dir,
