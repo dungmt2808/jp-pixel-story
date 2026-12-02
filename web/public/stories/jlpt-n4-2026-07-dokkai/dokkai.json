@@ -1,0 +1,1321 @@
+{
+  "id": "jlpt-n4-2026-07-dokkai",
+  "examDate": "07/2026",
+  "level": "JLPT N4 · 07/2026",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (07/2026)",
+  "titleVi": "Đọc hiểu 07/2026 (Đủ Câu 22–29)",
+  "description": "Trọn bộ 5 bài Đọc hiểu đề thi JLPT N4 07/2026: 問題4 (Email của Thu hẹn Park bàn bài thuyết trình lễ hội Tokyo có dòng thời gian, Tản văn tiếc nuối khi chỉ đường tới trạm xe buýt, Giấy nhắn công sở của Kida nhờ Ron gửi bưu kiện có trình tự các bước), 問題5 (Bài văn của Lin về lời mẹ dặn tự nấu ăn và tình bạn với Yamamura) và 問題6 (Hướng dẫn & Bảng giá Khách sạn Yama no Mori có bộ lọc điều kiện & mô phỏng giá trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q22",
+      "sectionBadge": "問題4 (1) · Email · Câu 22",
+      "docStyle": "email",
+      "contextIntroJa": "これは、トゥーさんがクラスメートのパクさんに{書|か}いたメールです。",
+      "contextIntroVi": "Đây là email mà bạn Thu viết cho bạn cùng lớp là bạn Park.",
+      "titleJa": "{東京|とうきょう}の{祭|まつ}りの{発表|はっぴょう}についての{相談|そうだん}",
+      "titleVi": "Email hẹn bàn bạc về bài thuyết trình lễ hội Tokyo",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "パクさん"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "トゥー"
+        }
+      ],
+      "footerMeta": [
+        "トゥー"
+      ],
+      "sentences": [
+        {
+          "id": "d202607_m4_1_s1",
+          "jaPlain": "熱が下がって、よかったですね。",
+          "jaRuby": "{熱|ねつ}が{下|さ}がって、よかったですね。",
+          "vi": "Bạn hạ sốt rồi, may quá nhỉ.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s1.mp3",
+          "durationSec": 3.06,
+          "ttsHash": "c77a8374e691"
+        },
+        {
+          "id": "d202607_m4_1_s2",
+          "jaPlain": "今日の授業は、日本の祭りについてでした。",
+          "jaRuby": "{今日|きょう}の{授業|じゅぎょう}は、{日本|にほん}の{祭|まつ}りについてでした。",
+          "vi": "Tiết học hôm nay là về lễ hội của Nhật Bản.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s2.mp3",
+          "durationSec": 3.82,
+          "ttsHash": "264329cf09de"
+        },
+        {
+          "id": "d202607_m4_1_s3",
+          "jaPlain": "再来週の授業では、グループで、日本のいろいろな場所の祭りを調べて紹介しなければなりません。",
+          "jaRuby": "{再来週|さらいしゅう}の{授業|じゅぎょう}では、グループで、{日本|にほん}のいろいろな{場所|ばしょ}の{祭|まつ}りを{調|しら}べて{紹介|しょうかい}しなければなりません。",
+          "vi": "Trong tiết học tuần sau nữa, các nhóm phải tìm hiểu và giới thiệu về lễ hội ở nhiều nơi khác nhau của Nhật Bản.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s3.mp3",
+          "durationSec": 8.29,
+          "ttsHash": "f8ac53af3e60"
+        },
+        {
+          "id": "d202607_m4_1_s4",
+          "jaPlain": "パクさんとメリーさんと私の3人は、東京の祭りについて話すことになりました。",
+          "jaRuby": "パクさんとメリーさんと{私|わたし}の3{人|にん}は、{東京|とうきょう}の{祭|まつ}りについて{話|はな}すことになりました。",
+          "vi": "Ba người gồm bạn Park, bạn Mary và tôi đã được phân công nói về lễ hội của Tokyo.",
+          "speakerId": 46,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s4.mp3",
+          "durationSec": 6.72,
+          "ttsHash": "f763981d2d40"
+        },
+        {
+          "id": "d202607_m4_1_s5",
+          "jaPlain": "明日の昼休みに相談しましょう。",
+          "jaRuby": "{明日|あした}の{昼休|ひるやす}みに{相談|そうだん}しましょう。",
+          "vi": "Giờ nghỉ trưa ngày mai chúng ta cùng bàn bạc nhé.",
+          "speakerId": 46,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s5.mp3",
+          "durationSec": 2.76,
+          "ttsHash": "fc1e369c59ba"
+        },
+        {
+          "id": "d202607_m4_1_s6",
+          "jaPlain": "お大事に。",
+          "jaRuby": "お{大事|だいじ}に。",
+          "vi": "Chúc bạn mau khỏe nhé.",
+          "speakerId": 46,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_1_s6.mp3",
+          "durationSec": 1.13,
+          "ttsHash": "ca39d252ae03"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "今日",
+          "labelJa": "{授業|じゅぎょう}でメンバー（3{人|にん}）・{日程|にってい}・テーマ「{東京|とうきょう}の{祭|まつ}り」が{決|き}まった",
+          "labelVi": "Hôm nay đã chốt xong 3 thứ: KHI NÀO (tuần sau nữa), VỚI AI (Park, Mary, Thu) và Ở ĐÂU (lễ hội Tokyo)"
+        },
+        {
+          "time": "明日の昼休み",
+          "labelJa": "{東京|とうきょう}の{祭|まつ}りについて、どんなことを{紹介|しょうかい}するか{相談|そうだん}する",
+          "labelVi": "Trưa mai họp nhóm bàn xem sẽ giới thiệu NHỮNG NỘI DUNG GÌ về lễ hội Tokyo!",
+          "emphasis": true
+        },
+        {
+          "time": "再来週の授業",
+          "labelJa": "グループで{調|しら}べた{祭|まつ}りを{紹介|しょうかい}する",
+          "labelVi": "Thuyết trình giới thiệu về lễ hội theo nhóm trên lớp"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q22",
+          "number": 22,
+          "questionJa": "「{相談|そうだん}しましょう」とありますが、{何|なに}を{相談|そうだん}しますか。",
+          "questionVi": "Trong bài có viết \"hãy cùng bàn bạc nhé\", vậy họ sẽ bàn bạc về điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{日本|にほん}の{祭|まつ}りについて、いつの{授業|じゅぎょう}で{紹介|しょうかい}したいか。",
+              "vi": "Muốn giới thiệu về lễ hội Nhật Bản vào tiết học khi nào."
+            },
+            {
+              "label": "2",
+              "ja": "{日本|にほん}の{祭|まつ}りについて、どこの{祭|まつ}りを{紹介|しょうかい}するか。",
+              "vi": "Sẽ giới thiệu lễ hội ở nơi nào của Nhật Bản."
+            },
+            {
+              "label": "3",
+              "ja": "{東京|とうきょう}の{祭|まつ}りについて、どんなことを{紹介|しょうかい}するか。",
+              "vi": "Sẽ giới thiệu những nội dung gì về lễ hội của Tokyo."
+            },
+            {
+              "label": "4",
+              "ja": "{東京|とうきょう}の{祭|まつ}りについて、だれと{一緒|いっしょ}に{紹介|しょうかい}したいか。",
+              "vi": "Muốn giới thiệu về lễ hội Tokyo cùng với ai."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Dùng phương pháp loại trừ các thông tin ĐÃ ĐƯỢC QUYẾT ĐỊNH sẵn trong email: ① Thời gian đã chốt là 「再来週の授業」 (tuần sau nữa → loại 1). ② Địa điểm đã chốt là 「東京の祭り」 (lễ hội Tokyo → loại 2). ③ Thành viên nhóm đã chốt là 「パクさんとメリーさんと私の3人」 (→ loại 4). Do đó, việc cần bàn vào giờ nghỉ trưa ngày mai chỉ còn là sẽ tìm hiểu và giới thiệu NỘI DUNG GÌ về lễ hội Tokyo → Đáp án 3 chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "熱が下がる",
+          "reading": "ねつがさがる",
+          "meaningVi": "hạ sốt"
+        },
+        {
+          "word": "再来週",
+          "reading": "さらいしゅう",
+          "meaningVi": "tuần sau nữa"
+        },
+        {
+          "word": "祭り",
+          "reading": "まつり",
+          "meaningVi": "lễ hội"
+        },
+        {
+          "word": "紹介する",
+          "reading": "しょうかいする",
+          "meaningVi": "giới thiệu"
+        },
+        {
+          "word": "相談する",
+          "reading": "そうだんする",
+          "meaningVi": "bàn bạc, trao đổi"
+        },
+        {
+          "word": "お大事に",
+          "reading": "おだいじに",
+          "meaningVi": "chúc mau khỏe (lời hỏi thăm người ốm)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g202607_22_1",
+          "pattern": "V(る) + ことになりました",
+          "titleVi": "Đã được quyết định là... (quyết định khách quan / phân công)",
+          "explanationVi": "東京の祭りについて話すことになりました = Nhóm 3 người đã được quyết định (phân công) nói về lễ hội Tokyo.",
+          "exampleRuby": "パクさんとメリーさんと{私|わたし}の3{人|にん}は、{東京|とうきょう}の{祭|まつ}りについて{話|はな}すことになりました。"
+        },
+        {
+          "id": "g202607_22_2",
+          "pattern": "V(なければ)なりません",
+          "titleVi": "Phải làm... (nghĩa vụ, yêu cầu bài tập)",
+          "explanationVi": "調べて紹介しなければなりません = Phải tìm hiểu rồi giới thiệu (trước lớp).",
+          "exampleRuby": "{再来週|さらいしゅう}の{授業|じゅぎょう}では、{祭|まつ}りを{調|しら}べて{紹介|しょうかい}しなければなりません。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q23",
+      "sectionBadge": "問題4 (2) · Tản văn ngắn · Câu 23",
+      "docStyle": "essay",
+      "titleJa": "バス{停|てい}への{道|みち}を{聞|き}かれた{日|ひ}",
+      "titleVi": "Ngày được hỏi đường đến trạm xe buýt",
+      "sentences": [
+        {
+          "id": "d202607_m4_2_s1",
+          "jaPlain": "昨日、道でおじいさんにバス停へ行く道を聞かれました。",
+          "jaRuby": "{昨日|きのう}、{道|みち}でおじいさんにバス{停|てい}へ{行|い}く{道|みち}を{聞|き}かれました。",
+          "vi": "Hôm qua, trên đường tôi được một ông lão hỏi đường đi tới trạm xe buýt.",
+          "speakerId": 23,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_2_s1.mp3",
+          "durationSec": 4.63,
+          "ttsHash": "290e65c4878e"
+        },
+        {
+          "id": "d202607_m4_2_s2",
+          "jaPlain": "私は、道は知っていましたが、日本語でうまく言えなかったので、一緒にバス停まで行きました。",
+          "jaRuby": "{私|わたし}は、{道|みち}は{知|し}っていましたが、{日本語|にほんご}でうまく{言|い}えなかったので、{一緒|いっしょ}にバス{停|てい}まで{行|い}きました。",
+          "vi": "Tôi biết đường, nhưng vì không thể diễn đạt trôi chảy bằng tiếng Nhật nên tôi đã đi cùng ông đến tận trạm xe buýt.",
+          "speakerId": 23,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_2_s2.mp3",
+          "durationSec": 7.68,
+          "ttsHash": "52600fa80c1c"
+        },
+        {
+          "id": "d202607_m4_2_s3",
+          "jaPlain": "おじいさんは喜んでくれましたが、私は少し残念でした。",
+          "jaRuby": "おじいさんは{喜|よろこ}んでくれましたが、{私|わたし}は{少|すこ}し{残念|ざんねん}でした。",
+          "vi": "Ông lão đã rất vui, thế nhưng tôi lại cảm thấy hơi tiếc nuối.",
+          "speakerId": 23,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_2_s3.mp3",
+          "durationSec": 4.8,
+          "ttsHash": "3a8236fc3cf0"
+        },
+        {
+          "id": "d202607_m4_2_s4",
+          "jaPlain": "本当は日本語で説明したかったのです。",
+          "jaRuby": "{本当|ほんとう}は{日本語|にほんご}で{説明|せつめい}したかったのです。",
+          "vi": "Thật ra tôi đã muốn giải thích bằng tiếng Nhật.",
+          "speakerId": 23,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_2_s4.mp3",
+          "durationSec": 3.23,
+          "ttsHash": "b9cb2823e60b"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q23",
+          "number": 23,
+          "questionJa": "「{少|すこ}し{残念|ざんねん}でした」とありますが、どうしてですか。",
+          "questionVi": "Trong bài có viết \"tôi thấy hơi tiếc nuối\", tại sao lại như vậy?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "バス{停|てい}へ{行|い}く{道|みち}を{日本語|にほんご}で{伝|つた}えられなかったから",
+              "vi": "Vì đã không thể truyền đạt đường đi đến trạm xe buýt bằng tiếng Nhật."
+            },
+            {
+              "label": "2",
+              "ja": "バス{停|てい}へ{行|い}く{道|みち}がわからなかったから",
+              "vi": "Vì đã không biết đường đi đến trạm xe buýt."
+            },
+            {
+              "label": "3",
+              "ja": "おじいさんが{喜|よろこ}んでくれなかったから",
+              "vi": "Vì ông lão đã không vui lòng."
+            },
+            {
+              "label": "4",
+              "ja": "おじいさんの{日本語|にほんご}がわからなかったから",
+              "vi": "Vì đã không hiểu tiếng Nhật của ông lão."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Lý do được nêu trực tiếp ngay câu trước và câu sau cụm gạch chân: 「日本語でうまく言えなかった」 (không nói tốt bằng tiếng Nhật được) + 「本当は日本語で説明したかったのです」 (thực ra đã muốn giải thích bằng tiếng Nhật). Trong đáp án, 「説明できなかった／うまく言えなかった」 được diễn đạt lại đồng nghĩa thành 「伝えられなかった」 (không thể truyền đạt được) → Đáp án 1! Bẫy 2 sai vì bài nói rõ 「道は知っていました」; bẫy 3 trái nghĩa với 「喜んでくれました」; bẫy 4 sai vì tác giả hiểu câu hỏi của ông lão."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "バス停",
+          "reading": "バスてい",
+          "meaningVi": "trạm dừng xe buýt"
+        },
+        {
+          "word": "うまく",
+          "reading": "うまく",
+          "meaningVi": "khéo léo, trôi chảy, tốt"
+        },
+        {
+          "word": "喜ぶ",
+          "reading": "よろこぶ",
+          "meaningVi": "vui mừng"
+        },
+        {
+          "word": "残念",
+          "reading": "ざんねん",
+          "meaningVi": "đáng tiếc, tiếc nuối"
+        },
+        {
+          "word": "説明する",
+          "reading": "せつめいする",
+          "meaningVi": "giải thích"
+        },
+        {
+          "word": "伝える",
+          "reading": "つたえる",
+          "meaningVi": "truyền đạt, nói lại cho biết"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g202607_23_1",
+          "pattern": "〜に + V(thể bị động)",
+          "titleVi": "Được / Bị ai đó làm gì (thể bị động N4)",
+          "explanationVi": "おじいさんに道を聞かれました = Được ông lão hỏi đường.",
+          "exampleRuby": "{昨日|きのう}、{道|みち}でおじいさんにバス{停|てい}へ{行|い}く{道|みち}を{聞|き}かれました。"
+        },
+        {
+          "id": "g202607_23_2",
+          "pattern": "V(て) + くれる",
+          "titleVi": "Ai đó làm gì cho mình (mang sắc thái biết ơn)",
+          "explanationVi": "おじいさんは喜んでくれました = Ông lão đã vui mừng (vì sự giúp đỡ của tôi).",
+          "exampleRuby": "おじいさんは{喜|よろこ}んでくれましたが、{私|わたし}は{少|すこ}し{残念|ざんねん}でした。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q24",
+      "sectionBadge": "問題4 (3) · Giấy nhắn công sở · Câu 24",
+      "docStyle": "memo",
+      "contextIntroJa": "（{会社|かいしゃ}で）ロンさんの{机|つくえ}の{上|うえ}に、このメモと{荷物|にもつ}が{置|お}いてあります。",
+      "contextIntroVi": "(Ở công ty) Trên bàn làm việc của anh Ron có đặt tờ giấy nhắn này cùng với kiện hàng.",
+      "titleJa": "ロンさんへの{伝言|でんごん}メモ（{荷物|にもつ}の{発送|はっそう}）",
+      "titleVi": "Giấy nhắn của Kida nhờ Ron đi gửi bưu kiện",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "ロンさん"
+        },
+        {
+          "label": "日時 (Time)",
+          "valueJa": "2{月|がつ}15{日|にち} 10:30"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "{木田|きだ}"
+        }
+      ],
+      "footerMeta": [
+        "2{月|がつ}15{日|にち} 10:30",
+        "{木田|きだ}"
+      ],
+      "sentences": [
+        {
+          "id": "d202607_m4_3_s1",
+          "jaPlain": "郵便局に行って、この荷物を出してきてください。",
+          "jaRuby": "{郵便局|ゆうびんきょく}に{行|い}って、この{荷物|にもつ}を{出|だ}してきてください。",
+          "vi": "Anh hãy ra bưu điện gửi giúp tôi kiện hàng này nhé.",
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_3_s1.mp3",
+          "durationSec": 3.37,
+          "ttsHash": "a4203262f7b9"
+        },
+        {
+          "id": "d202607_m4_3_s2",
+          "jaPlain": "料金は1,500円ぐらいです。",
+          "jaRuby": "{料金|りょうきん}は1,500{円|えん}ぐらいです。",
+          "vi": "Cước phí khoảng 1.500 yên.",
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_3_s2.mp3",
+          "durationSec": 2.17,
+          "ttsHash": "ae18efc7ea9c"
+        },
+        {
+          "id": "d202607_m4_3_s3",
+          "jaPlain": "中村さんに、「ロンさんに2,000円渡してください。」と言ってあるので、もらってから行ってください。",
+          "jaRuby": "{中村|なかむら}さんに、「ロンさんに2,000{円|えん}{渡|わた}してください。」と{言|い}ってあるので、もらってから{行|い}ってください。",
+          "vi": "Tôi đã dặn sẵn chị Nakamura là \"Hãy đưa cho Ron 2.000 yên\" rồi, nên anh hãy nhận tiền trước rồi mới đi nhé.",
+          "speakerId": 11,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_3_s3.mp3",
+          "durationSec": 6.51,
+          "ttsHash": "e0ab7c94816a"
+        },
+        {
+          "id": "d202607_m4_3_s4",
+          "jaPlain": "おつりとレシートは中村さんに渡してください。",
+          "jaRuby": "おつりとレシートは{中村|なかむら}さんに{渡|わた}してください。",
+          "vi": "Tiền thừa và hóa đơn thì anh đưa lại cho chị Nakamura nhé.",
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_3_s4.mp3",
+          "durationSec": 2.85,
+          "ttsHash": "18e57eea1ddc"
+        },
+        {
+          "id": "d202607_m4_3_s5",
+          "jaPlain": "よろしくお願いします。",
+          "jaRuby": "よろしくお{願|ねが}いします。",
+          "vi": "Rất mong anh giúp đỡ.",
+          "speakerId": 11,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m4_3_s5.mp3",
+          "durationSec": 1.48,
+          "ttsHash": "82aced9e85d7"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "Bước 1 (まず)",
+          "labelJa": "{中村|なかむら}さんから2,000{円|えん}をもらう",
+          "labelVi": "ĐẦU TIÊN: Đến chỗ chị Nakamura nhận 2.000 yên (「もらってから行ってください」!)",
+          "emphasis": true
+        },
+        {
+          "time": "Bước 2",
+          "labelJa": "{郵便局|ゆうびんきょく}に{行|い}って{荷物|にもつ}を{出|だ}す（{約|やく}1,500{円|えん}）",
+          "labelVi": "Ra bưu điện gửi kiện hàng (phí khoảng 1.500 yên)"
+        },
+        {
+          "time": "Bước 3",
+          "labelJa": "おつりとレシートを{中村|なかむら}さんに{渡|わた}す",
+          "labelVi": "Quay về đưa lại tiền thừa và hóa đơn cho chị Nakamura"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q24",
+          "number": 24,
+          "questionJa": "このメモを{読|よ}んで、ロンさんは、まず{何|なに}をしなければなりませんか。",
+          "questionVi": "Sau khi đọc tờ giấy nhắn này, anh Ron phải làm việc gì ĐẦU TIÊN?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{荷物|にもつ}の{料金|りょうきん}がいくらか{調|しら}べます。",
+              "vi": "Tìm hiểu xem cước phí kiện hàng là bao nhiêu."
+            },
+            {
+              "label": "2",
+              "ja": "{中村|なかむら}さんにお{金|かね}をもらいます。",
+              "vi": "Nhận tiền từ chị Nakamura."
+            },
+            {
+              "label": "3",
+              "ja": "{郵便局|ゆうびんきょく}に{荷物|にもつ}を{出|だ}しに{行|い}きます。",
+              "vi": "Đi ra bưu điện để gửi kiện hàng."
+            },
+            {
+              "label": "4",
+              "ja": "{中村|なかむら}さんにおつりとレシートを{渡|わた}します。",
+              "vi": "Đưa tiền thừa và hóa đơn cho chị Nakamura."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Cực kỳ chú ý từ khóa 「まず」 (đầu tiên) trong câu hỏi và mẫu ngữ pháp trình tự 「もらってから行ってください」 (hãy NHẬN TIỀN RỒI MỚI ĐI)! Dù câu đầu tiên viết đi bưu điện gửi đồ (bẫy 3), nhưng câu thứ 3 chỉ rõ thứ tự thực tế: Bước 1 = nhận 2.000 yên từ chị Nakamura → Bước 2 = ra bưu điện gửi hàng (loại 3) → Bước 3 = trả tiền thừa và hóa đơn cho chị Nakamura (loại 4). Bẫy 1 cũng sai vì Kida đã báo sẵn giá ước tính ~1.500 yên. → Đáp án 2 chính xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "郵便局",
+          "reading": "ゆうびんきょく",
+          "meaningVi": "bưu điện"
+        },
+        {
+          "word": "荷物",
+          "reading": "にもつ",
+          "meaningVi": "hành lý, bưu kiện"
+        },
+        {
+          "word": "料金",
+          "reading": "りょうきん",
+          "meaningVi": "cước phí, lệ phí"
+        },
+        {
+          "word": "渡す",
+          "reading": "わたす",
+          "meaningVi": "trao, đưa cho"
+        },
+        {
+          "word": "おつり",
+          "reading": "おつり",
+          "meaningVi": "tiền thừa, tiền thối lại"
+        },
+        {
+          "word": "レシート",
+          "reading": "レシート",
+          "meaningVi": "hóa đơn, biên lai"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g202607_24_1",
+          "pattern": "V1(て)から、V2",
+          "titleVi": "Sau khi làm V1 rồi mới làm V2",
+          "explanationVi": "もらってから行ってください = Hãy nhận tiền xong xuôi rồi mới đi bưu điện (manh mối quyết định đáp án câu hỏi まず!).",
+          "exampleRuby": "{中村|なかむら}さんにお{金|かね}をもらってから{行|い}ってください。"
+        },
+        {
+          "id": "g202607_24_2",
+          "pattern": "V(て)あります",
+          "titleVi": "Đã làm sẵn từ trước rồi",
+          "explanationVi": "「2,000円渡してください。」と言ってあるので = Vì tôi đã dặn sẵn chị Nakamura trước rồi.",
+          "exampleRuby": "{中村|なかむら}さんに2,000{円|えん}{渡|わた}してくださいと{言|い}ってあります。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q25–27",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 25–27",
+      "docStyle": "essay",
+      "contextIntroJa": "これはリンさんが{書|か}いた{作文|さくぶん}です。",
+      "contextIntroVi": "Đây là bài văn do bạn Lin viết.",
+      "titleJa": "{母|はは}が{言|い}ってくれたこと",
+      "titleVi": "Điều mẹ đã nói với tôi",
+      "headerMeta": [
+        {
+          "label": "作者 (Tác giả)",
+          "valueJa": "リン・ジーホン"
+        }
+      ],
+      "footerMeta": [
+        "リン・ジーホン"
+      ],
+      "sentences": [
+        {
+          "id": "d202607_m5_s1",
+          "jaPlain": "私は今、日本の大学で勉強しています。",
+          "jaRuby": "{私|わたし}は{今|いま}、{日本|にほん}の{大学|だいがく}で{勉強|べんきょう}しています。",
+          "vi": "Hiện tại tôi đang theo học tại một trường đại học ở Nhật Bản.",
+          "sectionTagJa": "① {日本|にほん}に{来|く}る{前|まえ}",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s1.mp3",
+          "durationSec": 3.67,
+          "ttsHash": "3191881c67fe"
+        },
+        {
+          "id": "d202607_m5_s2",
+          "jaPlain": "日本に来る前、母に「これからは、料理ができたほうがいいよ。日本でいつも店で買った物を食べていると、お金がかかるからね。」と言われました。",
+          "jaRuby": "{日本|にほん}に{来|く}る{前|まえ}、{母|はは}に「これからは、{料理|りょうり}ができたほうがいいよ。{日本|にほん}でいつも{店|みせ}で{買|か}った{物|もの}を{食|た}べていると、お{金|かね}がかかるからね。」と{言|い}われました。",
+          "vi": "Trước khi sang Nhật, mẹ đã bảo tôi: \"Từ giờ con nên biết nấu ăn nhé. Ở Nhật mà lúc nào cũng ăn đồ mua ngoài tiệm thì tốn tiền lắm đấy.\"",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s2.mp3",
+          "durationSec": 10.92,
+          "ttsHash": "97c6d7e3f672"
+        },
+        {
+          "id": "d202607_m5_s3",
+          "jaPlain": "私は、料理が全然できなかったのです。",
+          "jaRuby": "{私|わたし}は、{料理|りょうり}が{全然|ぜんぜん}できなかったのです。",
+          "vi": "Lúc đó tôi hoàn toàn không biết nấu ăn chút nào.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s3.mp3",
+          "durationSec": 3.31,
+          "ttsHash": "1c4d67661bf8"
+        },
+        {
+          "id": "d202607_m5_s4",
+          "jaPlain": "それで、母に習って、簡単な料理なら作れるようになりました。",
+          "jaRuby": "それで、{母|はは}に{習|なら}って、{簡単|かんたん}な{料理|りょうり}なら{作|つく}れるようになりました。",
+          "vi": "Vì vậy tôi đã học mẹ và trở nên có thể nấu được những món ăn đơn giản.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s4.mp3",
+          "durationSec": 4.92,
+          "ttsHash": "456aac9705cf"
+        },
+        {
+          "id": "d202607_m5_s5",
+          "jaPlain": "今年の春から、日本でアパートに住んでいます。",
+          "jaRuby": "{今年|ことし}の{春|はる}から、{日本|にほん}でアパートに{住|す}んでいます。",
+          "vi": "Từ mùa xuân năm nay, tôi sống trong một căn hộ ở Nhật.",
+          "sectionTagJa": "② {日本|にほん}での{生活|せいかつ}",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s5.mp3",
+          "durationSec": 3.52,
+          "ttsHash": "e24281b99020"
+        },
+        {
+          "id": "d202607_m5_s6",
+          "jaPlain": "日本のコンビニの食べ物は種類も多くておいしいので、最初は毎日買って食べていました。",
+          "jaRuby": "{日本|にほん}のコンビニの{食|た}べ{物|もの}は{種類|しゅるい}も{多|おお}くておいしいので、{最初|さいしょ}は{毎日|まいにち}{買|か}って{食|た}べていました。",
+          "vi": "Đồ ăn ở cửa hàng tiện lợi Nhật vừa nhiều loại lại vừa ngon, nên ban đầu ngày nào tôi cũng mua về ăn.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s6.mp3",
+          "durationSec": 6.17,
+          "ttsHash": "71d419e04a0b"
+        },
+        {
+          "id": "d202607_m5_s7",
+          "jaPlain": "それで、2か月で本当にお金が足りなくなってしまいました。",
+          "jaRuby": "それで、2か{月|げつ}で{本当|ほんとう}にお{金|かね}が{足|た}りなくなってしまいました。",
+          "vi": "Thế là chỉ trong 2 tháng, tôi thực sự bị thiếu tiền mất.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s7.mp3",
+          "durationSec": 4.26,
+          "ttsHash": "0b696aff56f5"
+        },
+        {
+          "id": "d202607_m5_s8",
+          "jaPlain": "私は①母に言われたことを忘れていたのです。",
+          "ttsText": "私は、母に言われたことを忘れていたのです。",
+          "jaRuby": "{私|わたし}は①{母|はは}に{言|い}われたことを{忘|わす}れていたのです。",
+          "vi": "Tôi đã quên mất ① điều mà mẹ dặn.",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s8.mp3",
+          "durationSec": 3.52,
+          "ttsHash": "2e08ceeeac58"
+        },
+        {
+          "id": "d202607_m5_s9",
+          "jaPlain": "3か月目からは、毎日料理をしています。",
+          "jaRuby": "3か{月|げつ}{目|め}からは、{毎日|まいにち}{料理|りょうり}をしています。",
+          "vi": "Từ tháng thứ 3 trở đi, ngày nào tôi cũng tự nấu ăn.",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s9.mp3",
+          "durationSec": 3.46,
+          "ttsHash": "00fbd599a784"
+        },
+        {
+          "id": "d202607_m5_s10",
+          "jaPlain": "先月、教室で一人で弁当を食べていたとき、日本人の学生に「いいにおいですね。何を食べているんですか。」と聞かれました。",
+          "jaRuby": "{先月|せんげつ}、{教室|きょうしつ}で{一人|ひとり}で{弁当|べんとう}を{食|た}べていたとき、{日本人|にほんじん}の{学生|がくせい}に「いいにおいですね。{何|なに}を{食|た}べているんですか。」と{聞|き}かれました。",
+          "vi": "Tháng trước, khi tôi đang ăn cơm hộp một mình trong lớp học, một sinh viên người Nhật đã hỏi: \"Thơm quá nhỉ. Bạn đang ăn món gì thế?\"",
+          "sectionTagJa": "③ {山村|やまむら}さんとの{出会|であ}い",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s10.mp3",
+          "durationSec": 10.4,
+          "ttsHash": "0da332cecf32"
+        },
+        {
+          "id": "d202607_m5_s11",
+          "jaPlain": "それで、弁当に入れていた国の料理の説明をして、一緒に楽しく話をしました。",
+          "jaRuby": "それで、{弁当|べんとう}に{入|い}れていた{国|くに}の{料理|りょうり}の{説明|せつめい}をして、{一緒|いっしょ}に{楽|たの}しく{話|はな}をしました。",
+          "vi": "Thế là tôi giải thích về món ăn quê hương đựng trong hộp cơm, rồi cùng nhau trò chuyện rất vui vẻ.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s11.mp3",
+          "durationSec": 6.35,
+          "ttsHash": "75ea4b4c2b28"
+        },
+        {
+          "id": "d202607_m5_s12",
+          "jaPlain": "山村さんという学生でした。",
+          "jaRuby": "{山村|やまむら}さんという{学生|がくせい}でした。",
+          "vi": "Đó là một bạn sinh viên tên là Yamamura.",
+          "speakerId": 84,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s12.mp3",
+          "durationSec": 2.26,
+          "ttsHash": "471f9498d5ea"
+        },
+        {
+          "id": "d202607_m5_s13",
+          "jaPlain": "今は、昼休みにはいつも山村さんとおしゃべりをしながら、弁当を食べています。",
+          "jaRuby": "{今|いま}は、{昼休|ひるやす}みにはいつも{山村|やまむら}さんとおしゃべりをしながら、{弁当|べんとう}を{食|た}べています。",
+          "vi": "Bây giờ, vào giờ nghỉ trưa lúc nào tôi cũng vừa trò chuyện với bạn Yamamura vừa ăn cơm hộp.",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s13.mp3",
+          "durationSec": 6.13,
+          "ttsHash": "f5e66d143219"
+        },
+        {
+          "id": "d202607_m5_s14",
+          "jaPlain": "初めてできた日本人の友達です。",
+          "jaRuby": "{初|はじ}めてできた{日本人|にほんじん}の{友達|ともだち}です。",
+          "vi": "Đó là người bạn Nhật Bản đầu tiên mà tôi kết bạn được.",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s14.mp3",
+          "durationSec": 2.62,
+          "ttsHash": "6bd93a6ff9c0"
+        },
+        {
+          "id": "d202607_m5_s15",
+          "jaPlain": "友達になれたのは、料理ができたからだと思います。",
+          "jaRuby": "{友達|ともだち}になれたのは、{料理|りょうり}ができたからだと{思|おも}います。",
+          "vi": "Tôi nghĩ mình có thể trở thành bạn với cậu ấy chính là nhờ biết nấu ăn.",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s15.mp3",
+          "durationSec": 3.75,
+          "ttsHash": "c31a80f85662"
+        },
+        {
+          "id": "d202607_m5_s16",
+          "jaPlain": "母は、料理ができるとお金がかからなくていいと言いましたが、私には②ほかにもいいことがあったのです。",
+          "ttsText": "母は、料理ができるとお金がかからなくていいと言いましたが、私にはほかにもいいことがあったのです。",
+          "jaRuby": "{母|はは}は、{料理|りょうり}ができるとお{金|かね}がかからなくていいと{言|い}いましたが、{私|わたし}には②ほかにもいいことがあったのです。",
+          "vi": "Mẹ nói rằng biết nấu ăn thì đỡ tốn tiền nên tốt, nhưng với tôi thì ② còn có thêm một điều tốt đẹp khác nữa.",
+          "sectionTagJa": "④ まとめ",
+          "speakerId": 84,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m5_s16.mp3",
+          "durationSec": 7.0,
+          "ttsHash": "9be07b73209f"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "来日前",
+          "labelJa": "{母|はは}から「{店|みせ}で{買|か}って{食|た}べるとお{金|かね}がかかる」と{言|い}われ、{料理|りょうり}を{習|なら}う",
+          "labelVi": "Trước khi sang Nhật: Mẹ dặn ăn ngoài tốn tiền nên Lin học mẹ nấu các món đơn giản (Câu 25)"
+        },
+        {
+          "time": "1〜2か月目",
+          "labelJa": "コンビニで{毎日|まいにち}{買|か}って{食|た}べ、お{金|かね}が{足|た}りなくなる",
+          "labelVi": "2 tháng đầu: Mua đồ konbini ăn mỗi ngày → bị thiếu tiền, nhớ ra lời mẹ dặn"
+        },
+        {
+          "time": "3か月目〜",
+          "labelJa": "{毎日|まいにち}{自分|じぶん}で{料理|りょうり}をして{弁当|べんとう}を{作|つく}る",
+          "labelVi": "Từ tháng thứ 3: Tự nấu ăn và làm cơm hộp mỗi ngày"
+        },
+        {
+          "time": "先月〜今",
+          "labelJa": "{山村|やまむら}さんと{友達|ともだち}になり、{昼休|ひるやす}みは{話|はな}しながら{自作|じさく}{弁当|べんとう}を{食|た}べる",
+          "labelVi": "Gần đây: Vừa nói chuyện với Yamamura vừa ăn bento tự làm (Câu 26) & có người bạn Nhật đầu tiên (Câu 27)!",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q25",
+          "number": 25,
+          "questionJa": "①{母|はは}に{言|い}われたこととありますが、どんなことを{言|い}われましたか。",
+          "questionVi": "Trong bài có viết \"① điều mẹ đã nói\", vậy mẹ đã nói điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{日本|にほん}でいつも{店|みせ}で{買|か}って{食|た}べていると、お{金|かね}がかかること。",
+              "vi": "Ở Nhật mà lúc nào cũng mua đồ ở tiệm ăn thì sẽ tốn tiền."
+            },
+            {
+              "label": "2",
+              "ja": "{日本|にほん}に{行|い}ったら、{料理|りょうり}を{習|なら}ったほうがいいこと。",
+              "vi": "Sau khi sang Nhật rồi thì nên học nấu ăn."
+            },
+            {
+              "label": "3",
+              "ja": "{日本|にほん}では、{安|やす}いアパートに{住|す}んだほうがいいこと。",
+              "vi": "Ở Nhật thì nên sống trong căn hộ giá rẻ."
+            },
+            {
+              "label": "4",
+              "ja": "{日本|にほん}のコンビニの{食|た}べ{物|もの}は、{種類|しゅるい}も{多|おお}くておいしいこと。",
+              "vi": "Đồ ăn ở cửa hàng tiện lợi Nhật vừa nhiều loại lại vừa ngon."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tra ngay đoạn 1 lời thoại trực tiếp của mẹ: 「日本でいつも店で買った物を食べていると、お金がかかるからね。」 (Ở Nhật mà cứ ăn đồ mua ở tiệm thì tốn tiền lắm đấy) — và ở đoạn 2 Lin quên lời này nên ăn đồ konbini suốt 2 tháng và bị thiếu tiền → Đáp án 1 khớp nguyên văn! Bẫy 2 sai thời điểm (Lin học nấu ăn với mẹ TRƯỚC khi sang Nhật, không phải sang Nhật mới học); bẫy 3 không có trong bài; bẫy 4 là cảm nhận của Lin chứ không phải lời mẹ."
+        },
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "{最近|さいきん}、「{私|わたし}」は{昼休|ひるやす}みにどうしていますか。",
+          "questionVi": "Gần đây, \"tôi\" làm gì vào giờ nghỉ trưa?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{一人|ひとり}で、コンビニで{買|か}った{弁当|べんとう}を{食|た}べています。",
+              "vi": "Ăn một mình hộp cơm mua ở cửa hàng tiện lợi."
+            },
+            {
+              "label": "2",
+              "ja": "{一人|ひとり}で、{自分|じぶん}で{作|つく}った{弁当|べんとう}を{食|た}べています。",
+              "vi": "Ăn một mình hộp cơm do bản thân tự làm."
+            },
+            {
+              "label": "3",
+              "ja": "{山村|やまむら}さんと{話|はな}しながら、コンビニで{買|か}った{弁当|べんとう}を{食|た}べています。",
+              "vi": "Vừa nói chuyện với Yamamura vừa ăn hộp cơm mua ở cửa hàng tiện lợi."
+            },
+            {
+              "label": "4",
+              "ja": "{山村|やまむら}さんと{話|はな}しながら、{自分|じぶん}で{作|つく}った{弁当|べんとう}を{食|た}べています。",
+              "vi": "Vừa nói chuyện với Yamamura vừa ăn hộp cơm do bản thân tự làm."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Ghép 2 mốc thời gian hiện tại (最近／今): ① Đoạn 2: 「3か月目からは、毎日料理をしています」 + đoạn 3: hộp cơm có món quê hương tự nấu (KHÔNG còn mua konbini nữa → loại 1 và 3!). ② Đoạn 3: 「今は、昼休みにはいつも山村さんとおしゃべりをしながら、弁当を食べています」 (ăn cùng Yamamura, KHÔNG còn ăn một mình như tháng trước → loại 2!). → Đáp án 4 chính xác 100%!"
+        },
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "②ほかにもいいことがあったとありますが、どんなことですか。",
+          "questionVi": "Trong bài có viết \"② còn có thêm điều tốt khác nữa\", đó là điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{料理|りょうり}が{上手|じょうず}になったこと。",
+              "vi": "Việc nấu ăn đã trở nên giỏi hơn."
+            },
+            {
+              "label": "2",
+              "ja": "{日本人|にほんじん}の{友達|ともだち}ができたこと。",
+              "vi": "Việc kết giao được với bạn người Nhật."
+            },
+            {
+              "label": "3",
+              "ja": "お{金|かね}をあまり{使|つか}わなくなったこと。",
+              "vi": "Việc không còn tiêu nhiều tiền nữa."
+            },
+            {
+              "label": "4",
+              "ja": "{国|くに}の{料理|りょうり}が{日本|にほん}でも{食|た}べられること。",
+              "vi": "Việc có thể ăn món ăn quê hương ngay cả ở Nhật Bản."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đọc liền 2 câu cuối đoạn 3 và câu kết đoạn 4: 「初めてできた日本人の友達です。友達になれたのは、料理ができたからだと思います。母は、料理ができるとお金がかからなくていいと言いましたが、私には②ほかにもいいことがあったのです。」 → Ngoài lợi ích tiết kiệm tiền mà mẹ đã nói (loại bẫy 3!), lợi ích THÊM NỮA (ほかにも) nhờ biết nấu ăn chính là kết giao được với người bạn Nhật đầu tiên (Yamamura) → Đáp án 2!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "お金がかかる",
+          "reading": "おかねがかかる",
+          "meaningVi": "tốn tiền, tốn chi phí"
+        },
+        {
+          "word": "種類",
+          "reading": "しゅるい",
+          "meaningVi": "chủng loại, loại"
+        },
+        {
+          "word": "足りなくなる",
+          "reading": "たりなくなる",
+          "meaningVi": "trở nên không đủ, bị thiếu"
+        },
+        {
+          "word": "におい",
+          "reading": "におい",
+          "meaningVi": "mùi, mùi hương"
+        },
+        {
+          "word": "おしゃべり",
+          "reading": "おしゃべり",
+          "meaningVi": "trò chuyện, tán gẫu"
+        },
+        {
+          "word": "ほかにも",
+          "reading": "ほかにも",
+          "meaningVi": "ngoài ra còn, thêm nữa"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g202607_m5_1",
+          "pattern": "V(khả năng) + ようになる",
+          "titleVi": "Trở nên có thể làm được... (biến đổi năng lực)",
+          "explanationVi": "簡単な料理なら作れるようになりました = Từ chỗ không biết nấu gì, đã trở nên nấu được các món đơn giản.",
+          "exampleRuby": "{母|はは}に{習|なら}って、{簡単|かんたん}な{料理|りょうり}なら{作|つく}れるようになりました。"
+        },
+        {
+          "id": "g202607_m5_2",
+          "pattern": "V1(ます) + ながら、V2",
+          "titleVi": "Vừa làm V1 vừa làm V2 (song song)",
+          "explanationVi": "おしゃべりをしながら、弁当を食べています = Vừa trò chuyện với Yamamura vừa ăn cơm hộp.",
+          "exampleRuby": "{今|いま}は、{山村|やまむら}さんとおしゃべりをしながら、{弁当|べんとう}を{食|た}べています。"
+        },
+        {
+          "id": "g202607_m5_3",
+          "pattern": "〜のは、〜からです",
+          "titleVi": "Sở dĩ... là vì... (nhấn mạnh nguyên nhân)",
+          "explanationVi": "友達になれたのは、料理ができたからだと思います = Tôi nghĩ việc kết bạn được là nhờ biết nấu ăn.",
+          "exampleRuby": "{友達|ともだち}になれたのは、{料理|りょうり}ができたからだと{思|おも}います。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q28–29",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 28 & 29",
+      "docStyle": "info_table",
+      "titleJa": "「{山|やま}の{森|もり}ホテル」のご{案内|あんない}",
+      "titleVi": "Hướng dẫn & Bảng giá Khách sạn \"Yama no Mori Hotel\"",
+      "footerMeta": [
+        "{上田市|うえだし}{前田町|まえたまち}1-23（{前田駅|まえだえき}から{歩|ある}いて2{分|ふん}）",
+        "{電話|でんわ}：012-345-6789 ／ ファックス：012-345-6790"
+      ],
+      "tables": [
+        {
+          "captionJa": "① インターネットで{予約|よやく}すること",
+          "columns": [
+            "{部屋|へや}の{種類|しゅるい}",
+            "{泊|と}まる{曜日|ようび}：{日曜日|にちようび}〜{木曜日|もくようび}",
+            "{泊|と}まる{曜日|ようび}：{金曜日|きんようび}・{土曜日|どようび}"
+          ],
+          "rows": [
+            {
+              "id": "web_single",
+              "cells": [
+                "シングル",
+                "8,000{円|えん}",
+                "10,000{円|えん}"
+              ],
+              "tags": [
+                "web",
+                "single"
+              ]
+            },
+            {
+              "id": "web_twin",
+              "cells": [
+                "ツイン",
+                "14,000{円|えん}",
+                "16,000{円|えん}"
+              ],
+              "tags": [
+                "web",
+                "twin"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_web",
+              "labelJa": "インターネット{予約|よやく}",
+              "labelVi": "Đặt qua mạng (Câu 28)",
+              "tag": "web"
+            },
+            {
+              "id": "f_phone",
+              "labelJa": "{電話|でんわ}{予約|よやく}",
+              "labelVi": "Đặt qua điện thoại",
+              "tag": "phone"
+            },
+            {
+              "id": "f_single",
+              "labelJa": "シングル（{1人|ひとり}）",
+              "labelVi": "Phòng đơn / 1 người (Câu 28)",
+              "tag": "single"
+            },
+            {
+              "id": "f_twin",
+              "labelJa": "ツイン（2〜3{人|にん}）",
+              "labelVi": "Phòng đôi",
+              "tag": "twin"
+            },
+            {
+              "id": "f_free",
+              "labelJa": "ただ（{無料|むりょう}）",
+              "labelVi": "Miễn phí cho khách ở (Câu 29)",
+              "tag": "free_stay"
+            },
+            {
+              "id": "f_paid",
+              "labelJa": "{有料|ゆうりょう}",
+              "labelVi": "Có tính phí",
+              "tag": "paid"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p28",
+              "label": "🎯 Lọc điều kiện của Mai: Đặt qua mạng + Phòng Single (Câu 28)",
+              "tags": [
+                "web",
+                "single"
+              ]
+            },
+            {
+              "id": "p29",
+              "label": "🎯 Lọc dịch vụ MIỄN PHÍ cho khách ở khách sạn (Câu 29)",
+              "tags": [
+                "free_stay"
+              ]
+            }
+          ]
+        },
+        {
+          "captionJa": "② {電話|でんわ}で{予約|よやく}すること",
+          "columns": [
+            "{部屋|へや}の{種類|しゅるい}",
+            "{泊|と}まる{曜日|ようび}：{日曜日|にちようび}〜{木曜日|もくようび}",
+            "{泊|と}まる{曜日|ようび}：{金曜日|きんようび}・{土曜日|どようび}"
+          ],
+          "rows": [
+            {
+              "id": "phone_single",
+              "cells": [
+                "シングル",
+                "8,500{円|えん}",
+                "10,500{円|えん}"
+              ],
+              "tags": [
+                "phone",
+                "single"
+              ]
+            },
+            {
+              "id": "phone_twin",
+              "cells": [
+                "ツイン",
+                "14,500{円|えん}",
+                "16,500{円|えん}"
+              ],
+              "tags": [
+                "phone",
+                "twin"
+              ]
+            }
+          ],
+          "filters": []
+        },
+        {
+          "captionJa": "③ ホテルのサービス・{追加|ついか}{料金|りょうきん}（{案内|あんない}まとめ）",
+          "columns": [
+            "サービス・{施設|しせつ}",
+            "{内容|ないよう}",
+            "{泊|と}まる{人|ひと}の{料金|りょうきん}"
+          ],
+          "rows": [
+            {
+              "id": "svc_bed",
+              "cells": [
+                "ツインの{追加|ついか}ベッド",
+                "もう1{台|だい}ベッドを{入|い}れて、3{人|にん}で{泊|と}まれる",
+                "{1晩|ひとばん} 3,000{円|えん}"
+              ],
+              "tags": [
+                "twin",
+                "paid"
+              ]
+            },
+            {
+              "id": "svc_breakfast",
+              "cells": [
+                "{食堂|しょくどう}の{朝|あさ}ご{飯|はん}",
+                "{和食|わしょく}と{洋食|ようしょく}が{選|えら}べる",
+                "{1人|ひとり} 1,000{円|えん}"
+              ],
+              "tags": [
+                "paid"
+              ]
+            },
+            {
+              "id": "svc_internet",
+              "cells": [
+                "{全部|ぜんぶ}の{部屋|へや}のインターネット",
+                "{客室|きゃくしつ}でインターネットを{利用|りよう}できる",
+                "ただ（{無料|むりょう}）"
+              ],
+              "tags": [
+                "free_stay"
+              ]
+            },
+            {
+              "id": "svc_pc",
+              "cells": [
+                "{受付|うけつけ}のパソコン{貸|か}し{出|だ}し",
+                "{受付|うけつけ}でパソコンを{借|か}りられる",
+                "12{時間|じかん} 1,000{円|えん}"
+              ],
+              "tags": [
+                "paid"
+              ]
+            },
+            {
+              "id": "svc_pool",
+              "cells": [
+                "ホテルのプール",
+                "{泊|と}まっていない{人|ひと}は{1日|いちにち}2,000{円|えん}",
+                "ただ（{無料|むりょう}）"
+              ],
+              "tags": [
+                "free_stay"
+              ]
+            }
+          ],
+          "filters": [],
+          "footnoteJa": "※「ただ」は「{無料|むりょう}（お{金|かね}を{払|はら}わないでいい）」という{意味|いみ}です。インターネットはただですが、パソコンを{借|か}りるのは12{時間|じかん}1,000{円|えん}かかります！",
+          "footnoteVi": "※ Lưu ý bẫy kinh điển: Internet trong phòng miễn phí (ただ), nhưng MƯỢN MÁY TÍNH (パソコンを借りる) ở quầy lễ tân lại tốn 1.000 yên / 12 tiếng! Trong 4 đáp án Câu 29, chỉ có BỂ BƠI (プール) là miễn phí cho khách lưu trú."
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm chọn từng phương án đặt phòng Single (Câu 28) để so sánh nhanh giá phòng:",
+        "options": [
+          {
+            "id": "web_fri",
+            "label": "💻 Đặt qua mạng + Thứ Sáu (Điều kiện của Mai)",
+            "badge": "10,000円 · Đáp án Câu 28",
+            "summaryJa": "インターネット{予約|よやく}・シングル・{金曜日|きんようび}は 10,000{円|えん}です。",
+            "summaryVi": "Đặt phòng Single qua Internet vào Thứ Sáu (cột 金曜日・土曜日) có giá chính xác 10.000 yên → Đáp án 3!",
+            "accent": "ok"
+          },
+          {
+            "id": "web_weekday",
+            "label": "💻 Đặt qua mạng + Chủ Nhật – Thứ Năm",
+            "badge": "8,000円 · Bẫy 1",
+            "summaryJa": "インターネット{予約|よやく}・シングル・{日曜日|にちようび}から{木曜日|もくようび}は 8,000{円|えん}です。",
+            "summaryVi": "Đây là giá ngày thường CN–Thứ Năm; chị Mai ở Thứ Sáu nên không áp dụng mức này!",
+            "accent": "warn"
+          },
+          {
+            "id": "phone_fri",
+            "label": "📞 Đặt qua điện thoại + Thứ Sáu",
+            "badge": "10,500円 · Bẫy 4",
+            "summaryJa": "{電話|でんわ}{予約|よやく}・シングル・{金曜日|きんようび}は 10,500{円|えん}です。",
+            "summaryVi": "Đặt qua điện thoại đắt hơn 500 yên so với đặt qua Internet!",
+            "accent": "warn"
+          },
+          {
+            "id": "phone_weekday",
+            "label": "📞 Đặt qua điện thoại + Chủ Nhật – Thứ Năm",
+            "badge": "8,500円 · Bẫy 2",
+            "summaryJa": "{電話|でんわ}{予約|よやく}・シングル・{日曜日|にちようび}から{木曜日|もくようび}は 8,500{円|えん}です。",
+            "summaryVi": "Sai cả 2 điều kiện (vừa là đặt qua điện thoại vừa là CN–Thứ Năm).",
+            "accent": "warn"
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "id": "d202607_m6_s1",
+          "jaPlain": "インターネットで予約する場合、シングルは日曜日から木曜日が8,000円、金曜日と土曜日が10,000円です。",
+          "jaRuby": "インターネットで{予約|よやく}する{場合|ばあい}、シングルは{日曜日|にちようび}から{木曜日|もくようび}が8,000{円|えん}、{金曜日|きんようび}と{土曜日|どようび}が10,000{円|えん}です。",
+          "vi": "Khi đặt qua Internet, phòng đơn (Single) từ Chủ Nhật đến Thứ Năm là 8.000 yên, Thứ Sáu và Thứ Bảy là 10.000 yên.",
+          "sectionTagJa": "① インターネット{予約|よやく}",
+          "speakerId": 13,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s1.mp3",
+          "durationSec": 8.01,
+          "ttsHash": "1d6fc571fb9d"
+        },
+        {
+          "id": "d202607_m6_s2",
+          "jaPlain": "インターネット予約のツインは、日曜日から木曜日が14,000円、金曜日と土曜日が16,000円です。",
+          "jaRuby": "インターネット{予約|よやく}のツインは、{日曜日|にちようび}から{木曜日|もくようび}が14,000{円|えん}、{金曜日|きんようび}と{土曜日|どようび}が16,000{円|えん}です。",
+          "vi": "Phòng đôi (Twin) đặt qua Internet từ Chủ Nhật đến Thứ Năm là 14.000 yên, Thứ Sáu và Thứ Bảy là 16.000 yên.",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s2.mp3",
+          "durationSec": 8.24,
+          "ttsHash": "1a61d7f47489"
+        },
+        {
+          "id": "d202607_m6_s3",
+          "jaPlain": "電話で予約する場合、シングルは日曜日から木曜日が8,500円、金曜日と土曜日が10,500円、ツインは14,500円と16,500円です。",
+          "jaRuby": "{電話|でんわ}で{予約|よやく}する{場合|ばあい}、シングルは{日曜日|にちようび}から{木曜日|もくようび}が8,500{円|えん}、{金曜日|きんようび}と{土曜日|どようび}が10,500{円|えん}、ツインは14,500{円|えん}と16,500{円|えん}です。",
+          "vi": "Khi đặt qua điện thoại, phòng Single từ Chủ Nhật đến Thứ Năm là 8.500 yên, Thứ Sáu và Thứ Bảy là 10.500 yên; phòng Twin lần lượt là 14.500 yên và 16.500 yên.",
+          "sectionTagJa": "② {電話|でんわ}{予約|よやく}",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s3.mp3",
+          "durationSec": 12.59,
+          "ttsHash": "d20f865e28d4"
+        },
+        {
+          "id": "d202607_m6_s4",
+          "jaPlain": "ツインの部屋にもう1台ベッドを入れて、3人で泊まれます。ベッド1台の料金は1晩3,000円です。",
+          "ttsText": "ツインの部屋にもう1台ベッドを入れて、3人で泊まれます。ベッド1台の料金は一晩3,000円です。",
+          "jaRuby": "ツインの{部屋|へや}にもう1{台|だい}ベッドを{入|い}れて、3{人|にん}で{泊|と}まれます。ベッド1{台|だい}の{料金|りょうきん}は{1晩|ひとばん}3,000{円|えん}です。",
+          "vi": "Có thể kê thêm 1 chiếc giường vào phòng Twin để ở 3 người. Phí thuê thêm 1 chiếc giường là 3.000 yên / 1 đêm.",
+          "sectionTagJa": "③ {追加|ついか}ベッド",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s4.mp3",
+          "durationSec": 7.69,
+          "ttsHash": "0e64d27b5f2a"
+        },
+        {
+          "id": "d202607_m6_s5",
+          "jaPlain": "ホテルの食堂で朝ご飯が食べられます。1人1,000円で、和食と洋食が選べます。",
+          "ttsText": "ホテルの食堂で朝ご飯が食べられます。一人1,000円で、和食と洋食が選べます。",
+          "jaRuby": "ホテルの{食堂|しょくどう}で{朝|あさ}ご{飯|はん}が{食|た}べられます。{1人|ひとり}1,000{円|えん}で、{和食|わしょく}と{洋食|ようしょく}が{選|えら}べます。",
+          "vi": "Có thể ăn sáng tại nhà ăn của khách sạn. Giá 1.000 yên / 1 người, có thể chọn món Nhật hoặc món Âu.",
+          "sectionTagJa": "④ {朝|あさ}ご{飯|はん}",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s5.mp3",
+          "durationSec": 6.36,
+          "ttsHash": "58f5a7af823a"
+        },
+        {
+          "id": "d202607_m6_s6",
+          "jaPlain": "全部の部屋で、インターネットをただで利用できます。パソコンは受付で借りられます。12時間1,000円です。",
+          "jaRuby": "{全部|ぜんぶ}の{部屋|へや}で、インターネットをただで{利用|りよう}できます。パソコンは{受付|うけつけ}で{借|か}りられます。12{時間|じかん}1,000{円|えん}です。",
+          "vi": "Tất cả các phòng đều sử dụng Internet miễn phí. Có thể mượn máy tính ở quầy lễ tân với giá 1.000 yên / 12 tiếng.",
+          "sectionTagJa": "⑤ ネット・パソコン",
+          "speakerId": 13,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s6.mp3",
+          "durationSec": 7.94,
+          "ttsHash": "2fbc8f034494"
+        },
+        {
+          "id": "d202607_m6_s7",
+          "jaPlain": "ホテルにはプールがあります。ホテルに泊まっている人は、ただで利用できます。泊まっていない人も1日2,000円で利用できます。",
+          "ttsText": "ホテルにはプールがあります。ホテルに泊まっている人は、ただで利用できます。泊まっていない人も一日2,000円で利用できます。",
+          "jaRuby": "ホテルにはプールがあります。ホテルに{泊|と}まっている{人|ひと}は、ただで{利用|りよう}できます。{泊|と}まっていない{人|ひと}も{1日|いちにち}2,000{円|えん}で{利用|りよう}できます。",
+          "vi": "Khách sạn có bể bơi. Khách đang lưu trú tại khách sạn được sử dụng miễn phí. Người không lưu trú cũng có thể dùng với giá 2.000 yên / 1 ngày.",
+          "sectionTagJa": "⑥ プール",
+          "speakerId": 13,
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s7.mp3",
+          "durationSec": 8.91,
+          "ttsHash": "b86efdb60ad9"
+        },
+        {
+          "id": "d202607_m6_s8",
+          "jaPlain": "上田市前田町1-23、前田駅から歩いて2分です。",
+          "ttsText": "上田市まえたまち、いちのにじゅうさん、前田駅から歩いて2分です。",
+          "jaRuby": "{上田市|うえだし}{前田町|まえたまち}1-23、{前田駅|まえだえき}から{歩|ある}いて2{分|ふん}です。",
+          "vi": "Địa chỉ: 1-23 Maeta-machi, TP. Ueda (đi bộ 2 phút từ ga Maeda).",
+          "sectionTagJa": "⑦ アクセス",
+          "speakerId": 13,
+          "audioUrl": "/stories/jlpt-n4-2026-07-dokkai/audio/d202607_m6_s8.mp3",
+          "durationSec": 5.41,
+          "ttsHash": "6c0f6ec34d6c"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "マイさんは{今週|こんしゅう}の{金曜日|きんようび}に、{山|やま}の{森|もり}ホテルに{一人|ひとり}で{泊|と}まろうと{思|おも}います。インターネットでシングルの{部屋|へや}を{予約|よやく}したら、いくらですか。",
+          "questionVi": "Chị Mai định ở một mình tại Khách sạn Yama no Mori vào Thứ Sáu tuần này. Nếu đặt phòng đơn (Single) qua Internet thì giá bao nhiêu?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "8,000{円|えん}",
+              "vi": "8.000 yên (giá CN–Thứ Năm đặt qua mạng)"
+            },
+            {
+              "label": "2",
+              "ja": "8,500{円|えん}",
+              "vi": "8.500 yên (giá CN–Thứ Năm đặt qua điện thoại)"
+            },
+            {
+              "label": "3",
+              "ja": "10,000{円|えん}",
+              "vi": "10.000 yên (giá Thứ Sáu–Thứ Bảy đặt qua mạng)"
+            },
+            {
+              "label": "4",
+              "ja": "10,500{円|えん}",
+              "vi": "10.500 yên (giá Thứ Sáu–Thứ Bảy đặt qua điện thoại)"
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tra lần lượt 3 điều kiện của chị Mai trên bảng giá: ① Cách đặt: インターネットで予約 (chọn Bảng 1, loại Bảng 2 của điện thoại → loại 2 và 4). ② Loại phòng: シングル (dòng đầu tiên). ③ Ngày ở: 金曜日 (cột 「金曜日・土曜日」) → Giao điểm là 10,000円! → Đáp án 3 chính xác 100%."
+        },
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "{山|やま}の{森|もり}ホテルに{泊|と}まる{人|ひと}が、お{金|かね}を{払|はら}わないでできることは、どれですか。",
+          "questionVi": "Người ở lại Khách sạn Yama no Mori có thể làm việc nào sau đây mà KHÔNG phải trả tiền?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "ツインの{部屋|へや}でもう{一|ひと}つベッドを{借|か}りること",
+              "vi": "Mượn thêm một chiếc giường ở phòng Twin (tốn 3.000 yên/đêm)"
+            },
+            {
+              "label": "2",
+              "ja": "ホテルの{食堂|しょくどう}で{朝|あさ}ご{飯|はん}を{食|た}べること",
+              "vi": "Ăn sáng tại nhà ăn khách sạn (tốn 1.000 yên/người)"
+            },
+            {
+              "label": "3",
+              "ja": "ホテルでパソコンを{借|か}りること",
+              "vi": "Mượn máy tính ở khách sạn (tốn 1.000 yên/12 tiếng — bẫy cực dễ nhầm với Internet miễn phí!)"
+            },
+            {
+              "label": "4",
+              "ja": "ホテルのプールで{泳|およ}ぐこと",
+              "vi": "Bơi tại bể bơi của khách sạn (miễn phí ただ cho khách đang lưu trú!)"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Kiểm tra từng dịch vụ trong 4 gạch đầu dòng: ① Thêm giường ở phòng Twin: 1晩 3,000円 (mất tiền → loại 1). ② Ăn sáng ở nhà ăn: 1人 1,000円 (mất tiền → loại 2). ③ Bẫy rất tinh vi ở đáp án 3: Internet thì miễn phí (ただ), nhưng MƯỢN MÁY TÍNH (パソコンは受付で借りられます) lại mất 12時間 1,000円 (→ loại 3!). ④ Bể bơi (プール): 「ホテルに泊まっている人は、ただで利用できます」 (khách đang ở khách sạn được dùng MIỄN PHÍ ただ) → Đáp án 4 chính xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "泊まる",
+          "reading": "とまる",
+          "meaningVi": "trọ lại, nghỉ qua đêm"
+        },
+        {
+          "word": "予約する",
+          "reading": "よやくする",
+          "meaningVi": "đặt trước (phòng, vé)"
+        },
+        {
+          "word": "和食・洋食",
+          "reading": "わしょく・ようしょく",
+          "meaningVi": "món ăn kiểu Nhật · món ăn kiểu Âu"
+        },
+        {
+          "word": "ただ",
+          "reading": "ただ",
+          "meaningVi": "miễn phí (無料)"
+        },
+        {
+          "word": "利用する",
+          "reading": "りようする",
+          "meaningVi": "sử dụng (dịch vụ, cơ sở vật chất)"
+        },
+        {
+          "word": "受付",
+          "reading": "うけつけ",
+          "meaningVi": "quầy lễ tân, bàn tiếp đón"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g202607_m6_1",
+          "pattern": "V(ない)で + V2",
+          "titleVi": "Làm V2 mà KHÔNG làm V1",
+          "explanationVi": "お金を払わないでできること = Việc có thể làm mà không cần trả tiền (= miễn phí ただ).",
+          "exampleRuby": "ホテルに{泊|と}まる{人|ひと}が、お{金|かね}を{払|はら}わないでできることはどれですか。"
+        },
+        {
+          "id": "g202607_m6_2",
+          "pattern": "V(thể ý chí よう)と思います",
+          "titleVi": "Định sẽ làm... (ý định của bản thân)",
+          "explanationVi": "一人で泊まろうと思います = Dự định sẽ nghỉ trọ một mình.",
+          "exampleRuby": "マイさんは{今週|こんしゅう}の{金曜日|きんようび}に、{一人|ひとり}で{泊|と}まろうと{思|おも}います。"
+        }
+      ]
+    }
+  ]
+}

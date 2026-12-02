@@ -1,0 +1,1321 @@
+{
+  "id": "jlpt-n4-2018-dokkai",
+  "examDate": "2018",
+  "level": "JLPT N4 · 2018",
+  "titleJa": "JLPT N4 読解 問題4・5・6 (2018)",
+  "titleVi": "Đọc hiểu 2018 (Đủ Câu 26–35)",
+  "description": "Trọn bộ 6 bài Đọc hiểu đề thi thật JLPT N4 2018: 問題4 (Thông báo đồ bỏ quên ở Trường Nhật ngữ Ohnishi có mô phỏng ngày thi, Tản văn ăn kem mùa đông có bảng so sánh 2 mùa, Giấy nhắn lịch tham quan nhà máy tương miso của Himaru có dòng thời gian, Tản văn mua cục tẩy màu đen), 問題5 (Bài văn 'Người tôi gặp ở ga Tokyo' của Katie Wang có dòng thời gian hành trình) và 問題6 (Bản tin Thành phố Aono 'Cùng tận hưởng mùa xuân' có bảng lọc sự kiện trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q26",
+      "sectionBadge": "問題4 (1) · Thông báo trường học · Câu 26",
+      "docStyle": "notice",
+      "contextIntroJa": "このお{知|し}らせが{日本語|にほんご}{学校|がっこう}の{教室|きょうしつ}にあります。",
+      "contextIntroVi": "Thông báo này được dán trong phòng học của trường tiếng Nhật.",
+      "titleJa": "{忘|わす}れ{物|もの}がありました",
+      "titleVi": "Thông báo có đồ bỏ quên (Trường Nhật ngữ Ohnishi)",
+      "footerMeta": [
+        "2016{年|ねん}12{月|がつ}{1日|ついたち}（{木|もく}） {大西|おおにし}{日本語|にほんご}{学校|がっこう}"
+      ],
+      "sentences": [
+        {
+          "id": "d2018_m4_1_s1",
+          "jaPlain": "忘れた人は、先生たちの部屋へ取りに来てください。",
+          "speakerId": 13,
+          "jaRuby": "{忘|わす}れた{人|ひと}は、{先生|せんせい}たちの{部屋|へや}へ{取|と}りに{来|き}てください。",
+          "vi": "Người nào bỏ quên đồ thì hãy đến phòng của các thầy cô để lấy.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_1_s1.mp3",
+          "durationSec": 3.71,
+          "ttsHash": "304b1df2bef1"
+        },
+        {
+          "id": "d2018_m4_1_s2",
+          "jaPlain": "1) 辞書（103教室にありました）",
+          "ttsText": "1番、辞書、103教室にありました。",
+          "speakerId": 13,
+          "jaRuby": "1) {辞書|じしょ}（103{教室|きょうしつ}にありました）",
+          "vi": "1) Từ điển (được tìm thấy ở phòng học 103)",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_1_s2.mp3",
+          "durationSec": 4.0,
+          "ttsHash": "eb052e8c0f4e"
+        },
+        {
+          "id": "d2018_m4_1_s3",
+          "jaPlain": "2) 帽子（食堂にありました）",
+          "ttsText": "2番、帽子、食堂にありました。",
+          "speakerId": 13,
+          "jaRuby": "2) {帽子|ぼうし}（{食堂|しょくどう}にありました）",
+          "vi": "2) Chiếc mũ (được tìm thấy ở nhà ăn)",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_1_s3.mp3",
+          "durationSec": 3.33,
+          "ttsHash": "4b86ad90fb2d"
+        },
+        {
+          "id": "d2018_m4_1_s4",
+          "jaPlain": "12月5日（月）から7日（水）までは、試験中ですから、先生たちの部屋には入れません。",
+          "ttsText": "12月5日、月曜日から7日、水曜日までは、試験中ですから、先生たちの部屋には入れません。",
+          "speakerId": 13,
+          "jaRuby": "12{月|がつ}{5日|いつか}（{月|げつ}）から{7日|なのか}（{水|すい}）までは、{試験中|しけんちゅう}ですから、{先生|せんせい}たちの{部屋|へや}には{入|はい}れません。",
+          "vi": "Từ Thứ Hai ngày 5/12 đến Thứ Tư ngày 7/12 là trong thời gian thi nên không được vào phòng của các thầy cô.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_1_s4.mp3",
+          "durationSec": 8.2,
+          "ttsHash": "7d058e5fbee3"
+        },
+        {
+          "id": "d2018_m4_1_s5",
+          "jaPlain": "教室でクラスの先生に言ってください。",
+          "speakerId": 13,
+          "jaRuby": "{教室|きょうしつ}でクラスの{先生|せんせい}に{言|い}ってください。",
+          "vi": "Hãy nói với giáo viên phụ trách lớp của mình ngay tại phòng học.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_1_s5.mp3",
+          "durationSec": 2.62,
+          "ttsHash": "254eb245c1db"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm chọn thời điểm đi lấy đồ bỏ quên để xem quy định tương ứng:",
+        "options": [
+          {
+            "id": "normal",
+            "label": "📅 Ngày thường (trước 5/12 hoặc từ 8/12)",
+            "badge": "Được vào phòng giáo viên",
+            "summaryJa": "{先生|せんせい}たちの{部屋|へや}へ{取|と}りに{行|い}くことができます。",
+            "summaryVi": "Ngoài những ngày thi, học sinh đến thẳng phòng giáo viên để lấy đồ (đây là bẫy Đáp án 4!).",
+            "accent": "ok"
+          },
+          {
+            "id": "exam",
+            "label": "📝 Trong thời gian thi (5/12 T2 – 7/12 T4)",
+            "badge": "Cấm vào phòng giáo viên!",
+            "summaryJa": "{先生|せんせい}たちの{部屋|へや}には{入|はい}れないので、{教室|きょうしつ}でクラスの{先生|せんせい}に{言|い}います。",
+            "summaryVi": "Trong kỳ thi không được vào phòng giáo viên → phải báo với giáo viên lớp mình ở phòng học (khớp 100% Đáp án 2!).",
+            "accent": "warn"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "{試験中|しけんちゅう}の{日間|にちかん}に{忘|わす}れ{物|もの}を{取|と}りに{行|い}きたい{人|ひと}は、どうしなければなりませんか。",
+          "questionVi": "Người muốn đi lấy đồ bỏ quên trong những ngày đang thi thì phải làm thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{忘|わす}れ{物|もの}があった{場所|ばしょ}へ{取|と}りに{行|い}きます。",
+              "vi": "Đi tới nơi đã để quên đồ để lấy."
+            },
+            {
+              "label": "2",
+              "ja": "{教室|きょうしつ}で、{自分|じぶん}のクラスの{先生|せんせい}に{話|はな}します。",
+              "vi": "Nói chuyện với giáo viên lớp mình ở phòng học."
+            },
+            {
+              "label": "3",
+              "ja": "{試験|しけん}が{終|お}わるまで{待|ま}ちます。",
+              "vi": "Chờ cho đến khi kỳ thi kết thúc."
+            },
+            {
+              "label": "4",
+              "ja": "{先生|せんせい}たちの{部屋|へや}へ{取|と}りに{行|い}きます。",
+              "vi": "Đi đến phòng của các thầy cô để lấy."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đọc kỹ 2 câu cuối thông báo: từ 5/12 (T2) đến 7/12 (T4) là 「試験中ですから、先生たちの部屋には入れません。教室でクラスの先生に言ってください。」 (Vì đang thi nên không được vào phòng giáo viên → loại đáp án 4; không yêu cầu phải chờ thi xong → loại 3; đồ đã được giữ ở phòng giáo viên chứ không còn ở phòng 103 hay nhà ăn → loại 1). Đáp án 2 diễn đạt lại 「言ってください」 thành 「話します」 → Đáp án 2 chính xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "忘れ物",
+          "reading": "わすれもの",
+          "meaningVi": "đồ bỏ quên, đồ thất lạc"
+        },
+        {
+          "word": "辞書",
+          "reading": "じしょ",
+          "meaningVi": "từ điển"
+        },
+        {
+          "word": "帽子",
+          "reading": "ぼうし",
+          "meaningVi": "cái mũ, nón"
+        },
+        {
+          "word": "食堂",
+          "reading": "しょくどう",
+          "meaningVi": "nhà ăn, căng tin"
+        },
+        {
+          "word": "試験中",
+          "reading": "しけんちゅう",
+          "meaningVi": "đang trong thời gian thi"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_26_1",
+          "pattern": "V(khả năng phủ định) 入れません",
+          "titleVi": "Không thể / Không được phép vào",
+          "explanationVi": "先生たちの部屋には入れません = Không được vào phòng của các thầy cô (trợ từ に/には chỉ nơi vào).",
+          "exampleRuby": "{試験中|しけんちゅう}ですから、{先生|せんせい}たちの{部屋|へや}には{入|はい}れません。"
+        },
+        {
+          "id": "g2018_26_2",
+          "pattern": "〜なければなりませんか",
+          "titleVi": "Phải làm gì?",
+          "explanationVi": "Mẫu câu hỏi cực quen thuộc trong 問題4: どうしなければなりませんか = Phải làm thế nào?",
+          "exampleRuby": "{忘|わす}れ{物|もの}を{取|と}りに{行|い}きたい{人|ひと}は、どうしなければなりませんか。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q27",
+      "sectionBadge": "問題4 (2) · Tản văn ngắn · Câu 27",
+      "docStyle": "essay",
+      "titleJa": "{冬|ふゆ}のアイスクリームの{楽|たの}しみ",
+      "titleVi": "Niềm vui thưởng thức kem vào mùa đông",
+      "sentences": [
+        {
+          "id": "d2018_m4_2_s1",
+          "jaPlain": "アイスクリームは、夏に食べるととてもおいしいですが、私は寒い冬でも時々食べます。",
+          "speakerId": 46,
+          "jaRuby": "アイスクリームは、{夏|なつ}に{食|た}べるととてもおいしいですが、{私|わたし}は{寒|さむ}い{冬|ふゆ}でも{時々|ときどき}{食|た}べます。",
+          "vi": "Kem ăn vào mùa hè thì rất ngon, nhưng ngay cả vào mùa đông lạnh giá tôi cũng thỉnh thoảng ăn.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_2_s1.mp3",
+          "durationSec": 7.33,
+          "ttsHash": "728461910180"
+        },
+        {
+          "id": "d2018_m4_2_s2",
+          "jaPlain": "夏は毎日食べるので安いものしか買いませんが、冬は高いものを買います。",
+          "speakerId": 46,
+          "jaRuby": "{夏|なつ}は{毎日|まいにち}{食|た}べるので{安|やす}いものしか{買|か}いませんが、{冬|ふゆ}は{高|たか}いものを{買|か}います。",
+          "vi": "Mùa hè vì ngày nào cũng ăn nên tôi chỉ mua loại rẻ thôi, nhưng mùa đông tôi mua loại đắt tiền.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_2_s2.mp3",
+          "durationSec": 6.08,
+          "ttsHash": "c9b0d34410d7"
+        },
+        {
+          "id": "d2018_m4_2_s3",
+          "jaPlain": "暖かい部屋でいいアイスクリームを食べるのが、私の楽しみなのです。",
+          "speakerId": 46,
+          "jaRuby": "{暖|あたた}かい{部屋|へや}でいいアイスクリームを{食|た}べるのが、{私|わたし}の{楽|たの}しみなのです。",
+          "vi": "Được ăn loại kem ngon/xịn trong căn phòng ấm áp chính là niềm vui của tôi.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_2_s3.mp3",
+          "durationSec": 5.49,
+          "ttsHash": "7f44907a8d09"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "So sánh thói quen ăn kem của tác giả vào Mùa hè và Mùa đông để né bẫy Câu 27:",
+        "options": [
+          {
+            "id": "summer",
+            "label": "☀️ Mùa hè (夏)",
+            "badge": "Ăn mỗi ngày · Loại rẻ",
+            "summaryJa": "{毎日|まいにち}{食|た}べるので、{安|やす}いアイスクリームしか{買|か}いません。",
+            "summaryVi": "Mùa hè ăn mỗi ngày (毎日) và chỉ mua kem rẻ (安いもの) → bẫy loại đáp án 1, 2 và bẫy chữ 毎日 trong đáp án 3!",
+            "accent": "sunny"
+          },
+          {
+            "id": "winter",
+            "label": "❄️ Mùa đông (冬)",
+            "badge": "Thỉnh thoảng ăn · Loại đắt tiền",
+            "summaryJa": "{時々|ときどき}{暖|あたた}かい{部屋|へや}で{高|たか}い（いい）アイスクリームを{食|た}べます。",
+            "summaryVi": "Mùa đông chỉ ăn thỉnh thoảng (時々), nhưng mua loại đắt/xịn (高い/いい) để thưởng thức trong phòng ấm → Đáp án 4!",
+            "accent": "ok"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "{私|わたし}の{楽|たの}しみは{何|なん}ですか。",
+          "questionVi": "Niềm vui của 'tôi' là gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{夏|なつ}にアイスクリームを{食|た}べること",
+              "vi": "Ăn kem vào mùa hè"
+            },
+            {
+              "label": "2",
+              "ja": "{夏|なつ}に{毎日|まいにち}アイスクリームを{食|た}べること",
+              "vi": "Ngày nào cũng ăn kem vào mùa hè"
+            },
+            {
+              "label": "3",
+              "ja": "{冬|ふゆ}に{暖|あたた}かい{部屋|へや}で{毎日|まいにち}アイスクリームを{食|た}べること",
+              "vi": "Ngày nào cũng ăn kem trong phòng ấm vào mùa đông"
+            },
+            {
+              "label": "4",
+              "ja": "{冬|ふゆ}に{暖|あたた}かい{部屋|へや}で{高|たか}いアイスクリームを{食|た}べること",
+              "vi": "Ăn kem đắt tiền trong phòng ấm vào mùa đông"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối nêu thẳng: 「暖かい部屋でいいアイスクリームを食べるのが、私の楽しみなのです。」 (Ăn kem xịn trong phòng ấm). Kết hợp câu 2: 「冬は高いものを買います」 (mùa đông mua loại đắt → 「いいアイスクリーム」 = 「高いアイスクリーム」). Rất cẩn thận bẫy Đáp án 3: mùa đông tác giả chỉ ăn 「時々」 (thỉnh thoảng), còn 「毎日」 (mỗi ngày) là mùa hè! → Đáp án 4 chính xác 100%!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "時々",
+          "reading": "ときどき",
+          "meaningVi": "thỉnh thoảng"
+        },
+        {
+          "word": "安い",
+          "reading": "やすい",
+          "meaningVi": "rẻ"
+        },
+        {
+          "word": "高い",
+          "reading": "たかい",
+          "meaningVi": "đắt tiền, cao"
+        },
+        {
+          "word": "暖かい",
+          "reading": "あたたかい",
+          "meaningVi": "ấm áp (nhiệt độ, căn phòng)"
+        },
+        {
+          "word": "楽しみ",
+          "reading": "たのしみ",
+          "meaningVi": "niềm vui, thú vui mong đợi"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_27_1",
+          "pattern": "〜しか + V(phủ định)",
+          "titleVi": "Chỉ ... thôi (nhấn mạnh giới hạn)",
+          "explanationVi": "安いものしか買いません = Chỉ mua những thứ rẻ thôi (luôn đi với thể phủ định).",
+          "exampleRuby": "{夏|なつ}は{毎日|まいにち}{食|た}べるので{安|やす}いものしか{買|か}いません。"
+        },
+        {
+          "id": "g2018_27_2",
+          "pattern": "V(thể thông thường) + のが〜なのです",
+          "titleVi": "Việc làm V chính là... (nhấn mạnh giải thích)",
+          "explanationVi": "Biến cụm động từ thành danh từ bằng の rồi giải thích bằng なのです.",
+          "exampleRuby": "{暖|あたた}かい{部屋|へや}でいいアイスクリームを{食|た}べるのが、{私|わたし}の{楽|たの}しみなのです。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q28",
+      "sectionBadge": "問題4 (3) · Giấy nhắn trường học · Câu 28",
+      "docStyle": "memo",
+      "contextIntroJa": "（{日本語|にほんご}{学校|がっこう}で）{高田|たかだ}{先生|せんせい}の{机|つくえ}の{上|うえ}に、このメモがあります。",
+      "contextIntroVi": "(Ở trường tiếng Nhật) Trên bàn làm việc của thầy/cô Takada có tờ giấy nhắn này.",
+      "titleJa": "{高田|たかだ}{先生|せんせい}への{伝言|でんごん}メモ（みそ{工場|こうじょう}{見学|けんがく}）",
+      "titleVi": "Giấy nhắn của Himaru về lịch tham quan nhà máy tương miso",
+      "headerMeta": [
+        {
+          "label": "宛先 (Người nhận)",
+          "valueJa": "{高田|たかだ}{先生|せんせい}"
+        },
+        {
+          "label": "日時 (Thời gian)",
+          "valueJa": "12{月|がつ}{1日|ついたち} 10:20"
+        }
+      ],
+      "footerMeta": [
+        "12{月|がつ}{1日|ついたち} 10:20",
+        "ヒマル"
+      ],
+      "sentences": [
+        {
+          "id": "d2018_m4_3_s1",
+          "jaPlain": "みそ工場の林さんから電話がありました。",
+          "speakerId": 23,
+          "jaRuby": "みそ{工場|こうじょう}の{林|はやし}さんから{電話|でんわ}がありました。",
+          "vi": "Anh/chị Hayashi bên nhà máy tương miso vừa gọi điện thoại đến.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_3_s1.mp3",
+          "durationSec": 3.34,
+          "ttsHash": "e686aaa7b22c"
+        },
+        {
+          "id": "d2018_m4_3_s2",
+          "jaPlain": "1月に工場見学ができるのは、19日（木）10時、11時と26日（木）14時、15時だそうです。",
+          "ttsText": "1月に工場見学ができるのは、19日、木曜日の10時、11時と、26日、木曜日の14時、15時だそうです。",
+          "speakerId": 23,
+          "jaRuby": "1{月|がつ}に{工場|こうじょう}{見学|けんがく}ができるのは、19{日|にち}（{木|もく}）10{時|じ}、11{時|じ}と26{日|にち}（{木|もく}）14{時|じ}、15{時|じ}だそうです。",
+          "vi": "Nghe nói trong tháng 1, thời gian có thể tham quan nhà máy là 10:00, 11:00 Thứ Năm ngày 19 và 14:00, 15:00 Thứ Năm ngày 26.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_3_s2.mp3",
+          "durationSec": 12.37,
+          "ttsHash": "5118723a6151"
+        },
+        {
+          "id": "d2018_m4_3_s3",
+          "jaPlain": "見学の日と時間が決まったら、電話がほしいと言っていました。",
+          "speakerId": 23,
+          "jaRuby": "{見学|けんがく}の{日|ひ}と{時間|じかん}が{決|き}まったら、{電話|でんわ}がほしいと{言|い}っていました。",
+          "vi": "Anh/chị ấy nói rằng khi nào chốt được ngày và giờ tham quan thì hãy gọi điện báo.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_3_s3.mp3",
+          "durationSec": 4.63,
+          "ttsHash": "c9cd8c97bd07"
+        },
+        {
+          "id": "d2018_m4_3_s4",
+          "jaPlain": "行く人の数も教えてもらいたいです。",
+          "speakerId": 23,
+          "jaRuby": "{行|い}く{人|ひと}の{数|かず}も{教|おし}えてもらいたいです。",
+          "vi": "Và anh/chị ấy cũng muốn được cho biết cả số lượng người sẽ đi nữa.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_3_s4.mp3",
+          "durationSec": 2.78,
+          "ttsHash": "8fe683895605"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "12/1 10:20",
+          "labelJa": "ヒマルさんが{林|はやし}さんから{電話|でんわ}を{受|う}けてメモを{置|お}く",
+          "labelVi": "Himaru nhận điện thoại từ anh/chị Hayashi (nhà máy miso) và để lại giấy nhắn"
+        },
+        {
+          "time": "決まったら",
+          "labelJa": "{高田|たかだ}{先生|せんせい}が{林|はやし}さんへ{電話|でんわ}：①{日|ひ}と{時間|じかん} ＋ ②{行|い}く{人|ひと}の{数|かず}",
+          "labelVi": "Thầy/cô Takada gọi báo Hayashi ĐỦ 2 thông tin: Ngày giờ tham quan + Số lượng người đi!",
+          "emphasis": true
+        },
+        {
+          "time": "1/19（木）",
+          "labelJa": "{見学|けんがく}{可能|かのう}：10{時|じ}・11{時|じ}",
+          "labelVi": "Khung giờ tham quan đợt 1: Thứ Năm 19/1 lúc 10:00 hoặc 11:00"
+        },
+        {
+          "time": "1/26（木）",
+          "labelJa": "{見学|けんがく}{可能|かのう}：14{時|じ}・15{時|じ}",
+          "labelVi": "Khung giờ tham quan đợt 2: Thứ Năm 26/1 lúc 14:00 hoặc 15:00"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "このメモを{読|よ}んで、{高田|たかだ}{先生|せんせい}は{林|はやし}さんに{何|なに}を{知|し}らせなければなりませんか。",
+          "questionVi": "Đọc giấy nhắn này, thầy/cô Takada phải thông báo cho anh/chị Hayashi điều gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{工場|こうじょう}{見学|けんがく}に{行|い}く{日|ひ}と{時間|じかん}が、いつごろ{決|き}まるか",
+              "vi": "Khoảng bao giờ thì chốt xong ngày và giờ đi tham quan nhà máy"
+            },
+            {
+              "label": "2",
+              "ja": "{工場|こうじょう}{見学|けんがく}に{行|い}く{日|ひ}と{時間|じかん}と、{行|い}く{人|ひと}の{数|かず}",
+              "vi": "Ngày và giờ đi tham quan nhà máy, cùng với số lượng người đi"
+            },
+            {
+              "label": "3",
+              "ja": "{工場|こうじょう}{見学|けんがく}に{行|い}く{日|ひ}と{時間|じかん}だけ",
+              "vi": "Chỉ ngày và giờ đi tham quan nhà máy thôi"
+            },
+            {
+              "label": "4",
+              "ja": "{工場|こうじょう}{見学|けんがく}に{行|い}く{人|ひと}の{数|かず}だけ",
+              "vi": "Chỉ số lượng người đi tham quan nhà máy thôi"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Hai câu cuối giấy nhắn nêu rõ ĐỦ 2 nội dung cần báo khi gọi điện: ① 「見学の日と時間が決まったら、電話がほしい」 (khi chốt được ngày và giờ thì gọi báo — không phải báo 'khoảng bao giờ chốt' nên loại 1!) ② 「行く人の数も教えてもらいたいです」 (báo CẢ số lượng người đi nữa → trợ từ 「も」 loại ngay đáp án 3 và 4 vì chỉ có 「だけ」). → Đáp án 2 hoàn toàn chính xác!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "工場見学",
+          "reading": "こうじょうけんがく",
+          "meaningVi": "tham quan nhà máy"
+        },
+        {
+          "word": "決まる",
+          "reading": "きまる",
+          "meaningVi": "được quyết định, được chốt"
+        },
+        {
+          "word": "数",
+          "reading": "かず",
+          "meaningVi": "số lượng"
+        },
+        {
+          "word": "知らせる",
+          "reading": "しらせる",
+          "meaningVi": "thông báo, báo cho biết"
+        },
+        {
+          "word": "いつごろ",
+          "reading": "いつごろ",
+          "meaningVi": "khoảng bao giờ"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_28_1",
+          "pattern": "〜だそうです",
+          "titleVi": "Nghe nói là... (truyền đạt lại lời từ điện thoại)",
+          "explanationVi": "Dùng khi ghi lại tin nhắn truyền đạt lời của người gọi điện: 19日と26日だそうです.",
+          "exampleRuby": "1{月|がつ}に{工場|こうじょう}{見学|けんがく}ができるのは、19{日|にち}と26{日|にち}だそうです。"
+        },
+        {
+          "id": "g2018_28_2",
+          "pattern": "V(て) + もらいたいです",
+          "titleVi": "Muốn đối phương làm giúp...",
+          "explanationVi": "教えてもらいたいです = muốn được cho biết (diễn đạt yêu cầu lịch sự từ phía Hayashi).",
+          "exampleRuby": "{行|い}く{人|ひと}の{数|かず}も{教|おし}えてもらいたいです。"
+        }
+      ]
+    },
+    {
+      "id": "m4_4",
+      "tabLabel": "問題4 (4) · Q29",
+      "sectionBadge": "問題4 (4) · Tản văn ngắn · Câu 29",
+      "docStyle": "essay",
+      "titleJa": "{黒|くろ}い{消|け}しゴムを{買|か}った{理由|りゆう}",
+      "titleVi": "Lý do tôi mua cục tẩy màu đen",
+      "sentences": [
+        {
+          "id": "d2018_m4_4_s1",
+          "jaPlain": "昨日初めて黒い消しゴムを買いました。",
+          "speakerId": 11,
+          "jaRuby": "{昨日|きのう}{初|はじ}めて{黒|くろ}い{消|け}しゴムを{買|か}いました。",
+          "vi": "Hôm qua lần đầu tiên tôi đã mua một cục tẩy màu đen.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_4_s1.mp3",
+          "durationSec": 2.43,
+          "ttsHash": "1322c6f79a58"
+        },
+        {
+          "id": "d2018_m4_4_s2",
+          "jaPlain": "レジの人が「白いのは、使うと消しゴムが黒く汚れて嫌だと言う人が多いから、黒いのを作ったそうですよ。」と教えてくれました。",
+          "speakerId": 11,
+          "jaRuby": "レジの{人|ひと}が「{白|しろ}いのは、{使|つか}うと{消|け}しゴムが{黒|くろ}く{汚|よご}れて{嫌|いや}だと{言|い}う{人|ひと}が{多|おお}いから、{黒|くろ}いのを{作|つく}ったそうですよ。」と{教|おし}えてくれました。",
+          "vi": "Nhân viên thu ngân kể cho tôi biết: 'Nghe nói vì nhiều người bảo tẩy màu trắng dùng rồi bị bẩn đen trông khó chịu nên người ta mới sản xuất loại màu đen đấy'.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_4_s2.mp3",
+          "durationSec": 9.04,
+          "ttsHash": "40a2c9b54813"
+        },
+        {
+          "id": "d2018_m4_4_s3",
+          "jaPlain": "私は色がかっこいいから買ったので、理由を聞いて面白いなと思いました。",
+          "speakerId": 11,
+          "jaRuby": "{私|わたし}は{色|いろ}がかっこいいから{買|か}ったので、{理由|りゆう}を{聞|き}いて{面白|おもしろ}いなと{思|おも}いました。",
+          "vi": "Còn tôi thì mua vì thấy màu sắc ngầu/đẹp mắt, nên khi nghe lý do đó tôi thấy thật thú vị.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m4_4_s3.mp3",
+          "durationSec": 4.86,
+          "ttsHash": "a581b683936f"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "「{私|わたし}」はどうして{黒|くろ}い{消|け}しゴムを{買|か}いましたか。",
+          "questionVi": "Tại sao 'tôi' lại mua cục tẩy màu đen?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{黒|くろ}い{消|け}しゴムは、{色|いろ}がかっこいいと{思|おも}ったから",
+              "vi": "Vì thấy cục tẩy màu đen có màu sắc ngầu/đẹp mắt"
+            },
+            {
+              "label": "2",
+              "ja": "{黒|くろ}い{消|け}しゴムは、{使|つか}った{後|あと}で{消|け}しゴムが{黒|くろ}く{汚|よご}れないから",
+              "vi": "Vì cục tẩy màu đen sau khi dùng không bị bẩn đen"
+            },
+            {
+              "label": "3",
+              "ja": "{黒|くろ}い{消|け}しゴムのほうが{字|じ}をきれいに{消|け}せるから",
+              "vi": "Vì cục tẩy màu đen tẩy chữ sạch hơn"
+            },
+            {
+              "label": "4",
+              "ja": "{黒|くろ}い{消|け}しゴムを{買|か}う{人|ひと}が{多|おお}いと{店|みせ}の{人|ひと}に{聞|き}いたから",
+              "vi": "Vì nghe nhân viên cửa hàng nói có nhiều người mua tẩy màu đen"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu cuối khẳng định trực tiếp lý do mua của bản thân tác giả: 「私は色がかっこいいから買ったので」 (Tôi mua vì thấy màu nó ngầu/đẹp) → Đáp án 1! Bẫy lớn nhất là Đáp án 2: tránh bị bẩn đen là lý do NHÀ SẢN XUẤT tạo ra tẩy màu đen (thu ngân mới kể lúc thanh toán), không phải lý do tác giả chọn mua!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "消しゴム",
+          "reading": "けしごむ",
+          "meaningVi": "cục tẩy, gôm"
+        },
+        {
+          "word": "レジ",
+          "reading": "れじ",
+          "meaningVi": "quầy thu ngân, máy tính tiền"
+        },
+        {
+          "word": "汚れる",
+          "reading": "よごれる",
+          "meaningVi": "bị bẩn, bị vấy bẩn"
+        },
+        {
+          "word": "かっこいい",
+          "reading": "かっこいい",
+          "meaningVi": "ngầu, đẹp mắt, bảnh bao"
+        },
+        {
+          "word": "理由",
+          "reading": "りゆう",
+          "meaningVi": "lý do"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_29_1",
+          "pattern": "V(て) + くれました",
+          "titleVi": "Ai đó làm điều tốt cho mình",
+          "explanationVi": "レジの人が教えてくれました = Nhân viên thu ngân đã vui vẻ chỉ/kể cho tôi biết.",
+          "exampleRuby": "レジの{人|ひと}が{理由|りゆう}を{教|おし}えてくれました。"
+        },
+        {
+          "id": "g2018_29_2",
+          "pattern": "〜から〜ので",
+          "titleVi": "Phân tầng nguyên nhân trong câu dài",
+          "explanationVi": "色がかっこいいから買った (mua vì màu đẹp) → ので (nên khi nghe lý do thật lại thấy thú vị).",
+          "exampleRuby": "{私|わたし}は{色|いろ}がかっこいいから{買|か}ったので、{理由|りゆう}を{聞|き}いて{面白|おもしろ}いなと{思|おも}いました。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q30–33",
+      "sectionBadge": "問題5 · Đọc hiểu trung văn · Câu 30–33",
+      "docStyle": "essay",
+      "contextIntroJa": "これはケイティさんが{書|か}いた{作文|さくぶん}です。",
+      "contextIntroVi": "Đây là bài văn do bạn Katie viết.",
+      "titleJa": "{東京駅|とうきょうえき}で{会|あ}った{人|ひと}",
+      "titleVi": "Người tôi đã gặp ở ga Tokyo (Bài văn của Katie Wang)",
+      "headerMeta": [
+        {
+          "label": "作者 (Tác giả)",
+          "valueJa": "ケイティ・ワン"
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d2018_m5_s1",
+          "jaPlain": "先週、私は友達の家に遊びに行きました。",
+          "speakerId": 46,
+          "jaRuby": "{先週|せんしゅう}、{私|わたし}は{友達|ともだち}の{家|いえ}に{遊|あそ}びに{行|い}きました。",
+          "vi": "Tuần trước, tôi đã đến nhà bạn chơi.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s1.mp3",
+          "durationSec": 4.34,
+          "ttsHash": "66a89d8cc53a"
+        },
+        {
+          "id": "d2018_m5_s2",
+          "jaPlain": "行くときに、東京駅で電車を乗り換えなければならなかったのですが、東京駅は広すぎて、乗り換える電車の場所がわかりませんでした。",
+          "speakerId": 46,
+          "jaRuby": "{行|い}くときに、{東京駅|とうきょうえき}で{電車|でんしゃ}を{乗|の}り{換|か}えなければならなかったのですが、{東京駅|とうきょうえき}は{広|ひろ}すぎて、{乗|の}り{換|か}える{電車|でんしゃ}の{場所|ばしょ}がわかりませんでした。",
+          "vi": "Trên đường đi, tôi phải chuyển tàu ở ga Tokyo, nhưng ga Tokyo rộng quá nên tôi không biết vị trí chuyến tàu cần chuyển ở đâu.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s2.mp3",
+          "durationSec": 11.05,
+          "ttsHash": "12e199af507f"
+        },
+        {
+          "id": "d2018_m5_s3",
+          "jaPlain": "それで、メモを持って駅の中を行ったり来たりしていました。",
+          "speakerId": 46,
+          "jaRuby": "それで、メモを{持|も}って{駅|えき}の{中|なか}を{行|い}ったり{来|き}たりしていました。",
+          "vi": "Vì thế, tôi cứ cầm tờ giấy ghi chú đi đi lại lại trong nhà ga.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s3.mp3",
+          "durationSec": 4.57,
+          "ttsHash": "73f97adc04e2"
+        },
+        {
+          "id": "d2018_m5_s4",
+          "jaPlain": "①「どうしよう。」と思って困っていたとき、山田さんという女の人が声をかけてくれました。",
+          "ttsText": "「どうしよう。」と思って困っていたとき、山田さんという女の人が声をかけてくれました。",
+          "speakerId": 46,
+          "jaRuby": "①「どうしよう。」と{思|おも}って{困|こま}っていたとき、{山田|やまだ}さんという{女|おんな}の{人|ひと}が{声|こえ}をかけてくれました。",
+          "vi": "Lúc tôi đang lúng túng nghĩ ① 'Làm sao đây?', thì có một người phụ nữ tên Yamada đã bắt chuyện với tôi.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s4.mp3",
+          "durationSec": 7.1,
+          "ttsHash": "7cfee3b91c7d"
+        },
+        {
+          "id": "d2018_m5_s5",
+          "jaPlain": "山田さんは駅の中にある喫茶店でお茶を飲みながら、私が行ったり来たりしているのを見ていたそうです。",
+          "speakerId": 46,
+          "jaRuby": "{山田|やまだ}さんは{駅|えき}の{中|なか}にある{喫茶店|きっさてん}でお{茶|ちゃ}を{飲|の}みながら、{私|わたし}が{行|い}ったり{来|き}たりしているのを{見|み}ていたそうです。",
+          "vi": "Nghe nói cô Yamada trong lúc uống trà ở quán cà phê trong ga đã nhìn thấy tôi cứ đi đi lại lại.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s5.mp3",
+          "durationSec": 7.76,
+          "ttsHash": "bb5f88aff4b5"
+        },
+        {
+          "id": "d2018_m5_s6",
+          "jaPlain": "「どうしたんですか。」と聞かれたので、「電車の場所がわからないんです。」と答えました。",
+          "speakerId": 46,
+          "jaRuby": "「どうしたんですか。」と{聞|き}かれたので、「{電車|でんしゃ}の{場所|ばしょ}がわからないんです。」と{答|こた}えました。",
+          "vi": "Vì cô hỏi 'Có chuyện gì thế?', tôi trả lời 'Tôi không biết chỗ tàu đỗ ở đâu cả'.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s6.mp3",
+          "durationSec": 7.12,
+          "ttsHash": "1a713344d9ad"
+        },
+        {
+          "id": "d2018_m5_s7",
+          "jaPlain": "山田さんは私が乗る電車のところまで一緒に行ってくれました。",
+          "speakerId": 46,
+          "jaRuby": "{山田|やまだ}さんは{私|わたし}が{乗|の}る{電車|でんしゃ}のところまで{一緒|いっしょ}に{行|い}ってくれました。",
+          "vi": "Cô Yamada đã đi cùng dẫn tôi đến tận chỗ chuyến tàu tôi cần lên.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s7.mp3",
+          "durationSec": 4.7,
+          "ttsHash": "2267ef9ba048"
+        },
+        {
+          "id": "d2018_m5_s8",
+          "jaPlain": "山田さんは仕事で東京に来ていて、今から京都に帰ると言いました。",
+          "speakerId": 46,
+          "jaRuby": "{山田|やまだ}さんは{仕事|しごと}で{東京|とうきょう}に{来|き}ていて、{今|いま}から{京都|きょうと}に{帰|かえ}ると{言|い}いました。",
+          "vi": "Cô Yamada nói rằng cô đến Tokyo công tác và bây giờ đang trên đường về Kyoto.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s8.mp3",
+          "durationSec": 5.97,
+          "ttsHash": "e339b75c6a7f"
+        },
+        {
+          "id": "d2018_m5_s9",
+          "jaPlain": "私は「時間は大丈夫ですか。」と聞きました。",
+          "speakerId": 46,
+          "jaRuby": "{私|わたし}は「{時間|じかん}は{大丈夫|だいじょうぶ}ですか。」と{聞|き}きました。",
+          "vi": "Tôi hỏi lại: 'Thời gian của cô có ổn không ạ?'.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s9.mp3",
+          "durationSec": 4.7,
+          "ttsHash": "e827157f684f"
+        },
+        {
+          "id": "d2018_m5_s10",
+          "jaPlain": "山田さんは「京都に行く新幹線はたくさんあるから、次のでも大丈夫です。私も、外国に住んでいたとき、いろいろな人に親切にしてもらいましたから。」と言いました。",
+          "speakerId": 46,
+          "jaRuby": "{山田|やまだ}さんは「{京都|きょうと}に{行|い}く{新幹線|しんかんせん}はたくさんあるから、{次|つぎ}のでも{大丈夫|だいじょうぶ}です。{私|わたし}も、{外国|がいこく}に{住|す}んでいたとき、いろいろな{人|ひと}に{親切|しんせつ}にしてもらいましたから。」と{言|い}いました。",
+          "vi": "Cô Yamada bảo: 'Tàu Shinkansen đi Kyoto có nhiều chuyến lắm, nên tôi đi chuyến sau cũng không sao đâu. Ngày trước lúc sống ở nước ngoài, tôi cũng đã được rất nhiều người đối xử tử tế mà'.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s10.mp3",
+          "durationSec": 14.89,
+          "ttsHash": "740416e0fc5f"
+        },
+        {
+          "id": "d2018_m5_s11",
+          "jaPlain": "私は「本当にありがとうございます。」と②お礼を言いました。",
+          "ttsText": "私は「本当にありがとうございます。」とお礼を言いました。",
+          "speakerId": 46,
+          "jaRuby": "{私|わたし}は「{本当|ほんとう}にありがとうございます。」と②お{礼|れい}を{言|い}いました。",
+          "vi": "Tôi đã nói ② lời cảm ơn: 'Thật sự cảm ơn cô rất nhiều ạ'.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s11.mp3",
+          "durationSec": 5.41,
+          "ttsHash": "294f1f2e3cd6"
+        },
+        {
+          "id": "d2018_m5_s12",
+          "jaPlain": "電車に乗って、一人になった私は、山田さんの言葉を思い出して、心が温かくなりました。",
+          "speakerId": 46,
+          "jaRuby": "{電車|でんしゃ}に{乗|の}って、{一人|ひとり}になった{私|わたし}は、{山田|やまだ}さんの{言葉|ことば}を{思|おも}い{出|だ}して、{心|こころ}が{温|あたた}かくなりました。",
+          "vi": "Lên tàu còn lại một mình, tôi nhớ lại lời cô Yamada và thấy lòng ấm áp hẳn lên.",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s12.mp3",
+          "durationSec": 8.47,
+          "ttsHash": "d3a3751d546e"
+        },
+        {
+          "id": "d2018_m5_s13",
+          "jaPlain": "そして、私も山田さんみたいに（　　）と思いました。",
+          "ttsText": "そして、私も山田さんみたいに、と思いました。",
+          "speakerId": 46,
+          "jaRuby": "そして、{私|わたし}も{山田|やまだ}さんみたいに（　　）と{思|おも}いました。",
+          "vi": "Và tôi cũng nghĩ rằng mình muốn giống như cô Yamada, (　　).",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m5_s13.mp3",
+          "durationSec": 4.65,
+          "ttsHash": "820efaf6e31f"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "乗り換え",
+          "labelJa": "{東京駅|とうきょうえき}で{電車|でんしゃ}の{場所|ばしょ}がわからず、{行|い}ったり{来|き}たりして{困|こま}る",
+          "labelVi": "Katie lạc đường khi chuyển tàu ở ga Tokyo, đi đi lại lại đầy lúng túng (Câu 30)"
+        },
+        {
+          "time": "声かけ",
+          "labelJa": "{喫茶店|きっさてん}から{見|み}ていた{山田|やまだ}さんが{声|こえ}をかけ、{電車|でんしゃ}まで{案内|あんない}",
+          "labelVi": "Cô Yamada nhìn thấy từ quán cà phê nên ra bắt chuyện và dẫn tới tận tàu (Câu 31)",
+          "emphasis": true
+        },
+        {
+          "time": "お礼",
+          "labelJa": "{京都|きょうと}に{行|い}く{新幹線|しんかんせん}が{次|つぎ}になっても{案内|あんない}してくれ、お{礼|れい}を{言|い}う",
+          "labelVi": "Cô Yamada sẵn sàng đi chuyến Shinkansen sau để giúp → Katie hết lòng cảm ơn (Câu 32)",
+          "emphasis": true
+        },
+        {
+          "time": "決意",
+          "labelJa": "{心|こころ}が{温|あたた}かくなり、「{困|こま}っている{人|ひと}に{親切|しんせつ}にしよう」と{思|おも}う",
+          "labelVi": "Lòng ấm áp, Katie tự nhủ sẽ đối xử tử tế với người gặp khó khăn giống cô Yamada (Câu 33)"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q30",
+          "number": 30,
+          "questionJa": "なぜ ①「どうしよう」と{思|おも}いましたか。",
+          "questionVi": "Tại sao tác giả lại nghĩ ① 'Làm sao đây?'?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{知|し}らない{女|おんな}の{人|ひと}に{声|こえ}をかけられたから",
+              "vi": "Vì bị một người phụ nữ lạ mặt bắt chuyện"
+            },
+            {
+              "label": "2",
+              "ja": "{間違|まちが}えて{東京駅|とうきょうえき}で{電車|でんしゃ}を{降|お}りてしまったから",
+              "vi": "Vì lỡ xuống nhầm tàu ở ga Tokyo"
+            },
+            {
+              "label": "3",
+              "ja": "{友達|ともだち}が{見|み}つからないから",
+              "vi": "Vì không tìm thấy bạn"
+            },
+            {
+              "label": "4",
+              "ja": "{乗|の}りたい{電車|でんしゃ}の{場所|ばしょ}がわからないから",
+              "vi": "Vì không biết vị trí chuyến tàu mình muốn lên"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn 1 nêu rõ nguyên nhân ngay trước ①: 「東京駅は広すぎて、乗り換える電車の場所がわかりませんでした。」 (Ga Tokyo quá rộng nên không biết chỗ chuyến tàu cần chuyển → cầm giấy đi đi lại lại và lo lắng 「どうしよう」). → Đáp án 4 chính xác!"
+        },
+        {
+          "id": "q31",
+          "number": 31,
+          "questionJa": "なぜ{山田|やまだ}さんは「{私|わたし}」に{声|こえ}をかけましたか。",
+          "questionVi": "Tại sao cô Yamada lại bắt chuyện với 'tôi'?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "「{私|わたし}」が{落|お}としたメモを{拾|ひろ}ったから",
+              "vi": "Vì nhặt được tờ giấy ghi chú 'tôi' đánh rơi"
+            },
+            {
+              "label": "2",
+              "ja": "「{私|わたし}」が{行|い}ったり{来|き}たりしているのを{見|み}たから",
+              "vi": "Vì nhìn thấy 'tôi' đang đi đi lại lại"
+            },
+            {
+              "label": "3",
+              "ja": "「{私|わたし}」を{山田|やまだ}さんの{友達|ともだち}と{間違|まちが}えたから",
+              "vi": "Vì nhầm 'tôi' với bạn của cô Yamada"
+            },
+            {
+              "label": "4",
+              "ja": "「{私|わたし}」と{一緒|いっしょ}にお{茶|ちゃ}を{飲|の}みたいと{思|おも}ったから",
+              "vi": "Vì muốn cùng 'tôi' uống trà"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu thứ hai đoạn 2 viết rõ: 「山田さんは駅の中にある喫茶店でお茶を飲みながら、私が行ったり来たりしているのを見ていたそうです。」 (Ngồi trong quán cà phê thấy tác giả cứ đi đi lại lại nên mới ra hỏi thăm giúp đỡ) → Đáp án 2 khớp nguyên văn!"
+        },
+        {
+          "id": "q32",
+          "number": 32,
+          "questionJa": "なぜ ②お{礼|れい}を{言|い}いましたか。",
+          "questionVi": "Tại sao tác giả lại nói ② lời cảm ơn?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{山田|やまだ}さんが、{京都|きょうと}に{行|い}く{新幹線|しんかんせん}がたくさんあると「{私|わたし}」に{教|おし}えてくれたから",
+              "vi": "Vì cô Yamada cho 'tôi' biết có nhiều tàu Shinkansen đi Kyoto"
+            },
+            {
+              "label": "2",
+              "ja": "{山田|やまだ}さんが、{帰|かえ}りが{遅|おそ}くなるかもしれないのに、「{私|わたし}」を{案内|あんない}してくれたから",
+              "vi": "Vì dù có thể về muộn hơn, cô Yamada vẫn dẫn đường cho 'tôi'"
+            },
+            {
+              "label": "3",
+              "ja": "{山田|やまだ}さんが、「{私|わたし}」の{国|くに}のいろいろな{人|ひと}に{親切|しんせつ}にしてくれたと{聞|き}いたから",
+              "vi": "Vì nghe nói cô Yamada đã giúp đỡ nhiều người ở nước của 'tôi'"
+            },
+            {
+              "label": "4",
+              "ja": "{山田|やまだ}さんが、「{私|わたし}」が{乗|の}る{予定|よてい}の{電車|でんしゃ}の{時間|じかん}のことを{心配|しんぱい}してくれたから",
+              "vi": "Vì cô Yamada lo lắng cho giờ tàu mà 'tôi' dự định đi"
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Cô Yamada đang chuẩn bị lên tàu Shinkansen về Kyoto, vậy mà vẫn dẫn Katie tới tận tàu và bảo 「次のでも大丈夫です」 (đi chuyến sau cũng được — nghĩa là chấp nhận có thể về muộn hơn!). Bẫy 3 đảo ngược chủ thể (cô Yamada ĐƯỢC người nước ngoài đối xử tử tế); bẫy 4 đảo người lo lắng (Katie lo giờ tàu của cô Yamada). → Đáp án 2 chính xác!"
+        },
+        {
+          "id": "q33",
+          "number": 33,
+          "questionJa": "（　）に{入|い}れるのに、いちばんいい{文|ぶん}はどれですか。",
+          "questionVi": "Câu nào thích hợp nhất để điền vào chỗ trống （　）?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{困|こま}っている{人|ひと}に{親切|しんせつ}にしよう",
+              "vi": "Mình cũng sẽ đối xử tử tế với người đang gặp khó khăn"
+            },
+            {
+              "label": "2",
+              "ja": "{外国|がいこく}に{住|す}んでみたい",
+              "vi": "Mình muốn thử sống ở nước ngoài"
+            },
+            {
+              "label": "3",
+              "ja": "{仕事|しごと}を{頑張|がんば}ろう",
+              "vi": "Mình sẽ cố gắng làm việc"
+            },
+            {
+              "label": "4",
+              "ja": "{東京駅|とうきょうえき}のことをよく{知|し}りたい",
+              "vi": "Mình muốn tìm hiểu kỹ về ga Tokyo"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Thông điệp xuyên suốt bài văn là sự tiếp nối lòng tốt: cô Yamada từng được giúp ở nước ngoài → giúp Katie lúc đang lúng túng (困っていたとき) → Katie thấy ấm lòng và tự nhủ 「私も山田さんみたいに（困っている人に親切にしよう）」 (sẽ tử tế với người gặp khó khăn giống như cô Yamada) → Đáp án 1!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "乗り換える",
+          "reading": "のりかえる",
+          "meaningVi": "chuyển tàu, đổi chuyến xe"
+        },
+        {
+          "word": "行ったり来たりする",
+          "reading": "いったりきたりする",
+          "meaningVi": "đi đi lại lại"
+        },
+        {
+          "word": "声をかける",
+          "reading": "こえをかける",
+          "meaningVi": "bắt chuyện, gọi hỏi thăm"
+        },
+        {
+          "word": "喫茶店",
+          "reading": "きっさてん",
+          "meaningVi": "quán cà phê, tiệm giải khát"
+        },
+        {
+          "word": "親切",
+          "reading": "しんせつ",
+          "meaningVi": "tử tế, tốt bụng"
+        },
+        {
+          "word": "お礼を言う",
+          "reading": "おれいをいう",
+          "meaningVi": "nói lời cảm ơn"
+        },
+        {
+          "word": "案内する",
+          "reading": "あんないする",
+          "meaningVi": "hướng dẫn, dẫn đường"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_m5_1",
+          "pattern": "Adj(bỏ い) / V(ます) + すぎる",
+          "titleVi": "Quá mức...",
+          "explanationVi": "東京駅は広すぎて = Ga Tokyo rộng quá mức (nên không tìm thấy chỗ chuyển tàu).",
+          "exampleRuby": "{東京駅|とうきょうえき}は{広|ひろ}すぎて、{乗|の}り{換|か}える{電車|でんしゃ}の{場所|ばしょ}がわかりませんでした。"
+        },
+        {
+          "id": "g2018_m5_2",
+          "pattern": "V(て) + くれる / もらう",
+          "titleVi": "Ai đó làm cho mình / Mình được ai đó làm cho",
+          "explanationVi": "声をかけてくれました (cô Yamada chủ động bắt chuyện giúp tôi); 親切にしてもらいました (tôi đã nhận được sự tử tế từ nhiều người).",
+          "exampleRuby": "{山田|やまだ}さんは{私|わたし}が{乗|の}る{電車|でんしゃ}のところまで{一緒|いっしょ}に{行|い}ってくれました。"
+        },
+        {
+          "id": "g2018_m5_3",
+          "pattern": "N + みたいに",
+          "titleVi": "Giống như... (văn nói thân mật của ように)",
+          "explanationVi": "山田さんみたいに = giống như cô Yamada.",
+          "exampleRuby": "{私|わたし}も{山田|やまだ}さんみたいに{困|こま}っている{人|ひと}に{親切|しんせつ}にしようと{思|おも}いました。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q34–35",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 34 & 35",
+      "docStyle": "info_table",
+      "contextIntroJa": "{青野市|あおのし}では、{毎月|まいつき}、{食事会|しょくじかい}や{音楽会|おんがくかい}などを{開|ひら}いています。",
+      "contextIntroVi": "Tại thành phố Aono, hằng tháng đều tổ chức các buổi tiệc ẩm thực, hòa nhạc v.v.",
+      "titleJa": "{青野市|あおのし}ニュース「{春|はる}を{楽|たの}しもう」",
+      "titleVi": "Bản tin Thành phố Aono — Sự kiện 'Cùng tận hưởng mùa xuân'",
+      "footerMeta": [
+        "{青野市|あおのし}「{春|はる}を{楽|たの}しもう」{係|かかり}"
+      ],
+      "tables": [
+        {
+          "captionJa": "3{月|がつ}と4{月|がつ}の{予定|よてい}",
+          "columns": [
+            "{名前|なまえ}（{料金|りょうきん}）",
+            "{月|つき}・{日|ひ}",
+            "{場所|ばしょ}・{時間|じかん}",
+            "{集|あつ}まる{時間|じかん}"
+          ],
+          "rows": [
+            {
+              "id": "ev1",
+              "cells": [
+                "① {食事会|しょくじかい}（500{円|えん}） {青野市|あおのし}の{有名|ゆうめい}な{料理|りょうり}を{一緒|いっしょ}に{作|つく}って、{食|た}べます。",
+                "3/5（{日|にち}）",
+                "{花村|はなむら}{小学校|しょうがっこう} 11{時|じ}〜14{時|じ}",
+                "11{時|じ}"
+              ],
+              "tags": [
+                "mar",
+                "sun",
+                "meal",
+                "le1000"
+              ]
+            },
+            {
+              "id": "ev2",
+              "cells": [
+                "② {音楽会|おんがくかい}（800{円|えん}） お{茶|ちゃ}とお{菓子|かし}を{楽|たの}しみながら、{音楽|おんがく}を{聞|き}きます。",
+                "3/11（{土|ど}）",
+                "さくら{寺|でら} 14{時|じ}〜16{時|じ}",
+                "13{時|じ}50{分|ぷん}"
+              ],
+              "tags": [
+                "mar",
+                "sat",
+                "music",
+                "le1000",
+                "after13"
+              ]
+            },
+            {
+              "id": "ev3",
+              "cells": [
+                "③ {音楽会|おんがくかい}（950{円|えん}） ピアノやバイオリンのコンサートです。",
+                "4/8（{土|ど}）",
+                "{市民|しみん}{体育館|たいいくかん} 17{時|じ}〜19{時|じ}",
+                "16{時|じ}50{分|ぷん}"
+              ],
+              "tags": [
+                "apr",
+                "sat",
+                "music",
+                "le1000",
+                "after13"
+              ]
+            },
+            {
+              "id": "ev4",
+              "cells": [
+                "④ バス{旅行|りょこう}（800{円|えん}） バスで{東川|ひがしかわ}{海岸|かいがん}に{行|い}って、{海|うみ}を{見|み}ながらお{弁当|べんとう}を{食|た}べます。",
+                "4/15（{土|ど}）",
+                "{東川|ひがしかわ}{海岸|かいがん} 8{時|じ}〜14{時|じ}",
+                "{市民|しみん}{体育館|たいいくかん}に8{時|じ}"
+              ],
+              "tags": [
+                "apr",
+                "sat",
+                "meal",
+                "le1000"
+              ]
+            },
+            {
+              "id": "ev5",
+              "cells": [
+                "⑤ お{祭|まつ}り（お{金|かね}はかかりません） {毎年|まいとし}{行|おこな}われているお{祭|まつ}りです。{歌|うた}や{踊|おど}りを{楽|たの}しみましょう。",
+                "4/23（{日|にち}）",
+                "{東|ひがし}{公園|こうえん} 17{時|じ}〜21{時|じ}",
+                "17{時|じ}より{後|あと}の{好|す}きなとき"
+              ],
+              "tags": [
+                "apr",
+                "sun",
+                "music",
+                "le1000",
+                "after13"
+              ]
+            },
+            {
+              "id": "ev6",
+              "cells": [
+                "⑥ {音楽会|おんがくかい}（1,200{円|えん}） レストランで{食事|しょくじ}をしながら、ピアノを{楽|たの}しみましょう。",
+                "4/29（{土|ど}）",
+                "レストラン「{黒川|くろかわ}」 12{時|じ}〜14{時|じ}",
+                "11{時|じ}50{分|ぷん}"
+              ],
+              "tags": [
+                "apr",
+                "sat",
+                "music",
+                "meal",
+                "shop_lunch"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_apr",
+              "labelJa": "4{月|がつ}",
+              "labelVi": "Tháng 4 (Câu 34)",
+              "tag": "apr"
+            },
+            {
+              "id": "f_shop_lunch",
+              "labelJa": "お{店|みせ}・{昼|ひる}{食事|しょくじ}・{音楽|おんがく}",
+              "labelVi": "Ăn trưa + nghe nhạc trong quán (Câu 34)",
+              "tag": "shop_lunch"
+            },
+            {
+              "id": "f_sat",
+              "labelJa": "{土曜日|どようび}（{土|ど}）",
+              "labelVi": "Thứ Bảy (Câu 35)",
+              "tag": "sat"
+            },
+            {
+              "id": "f_after13",
+              "labelJa": "{集|あつ}まる{時間|じかん}13{時|じ}{以降|いこう}",
+              "labelVi": "Tập trung từ 13:00 trở đi (Câu 35)",
+              "tag": "after13"
+            },
+            {
+              "id": "f_le1000",
+              "labelJa": "1,000{円|えん}{以下|いか}",
+              "labelVi": "Phí ≤ 1.000 yên (Câu 35)",
+              "tag": "le1000"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p34",
+              "label": "🎯 Lọc điều kiện James & Maria: Tháng 4 + Ăn trưa nghe nhạc trong quán (Câu 34)",
+              "tags": [
+                "apr",
+                "shop_lunch"
+              ]
+            },
+            {
+              "id": "p35",
+              "label": "🎯 Lọc điều kiện Gina: Thứ Bảy + Tập trung ≥ 13:00 + Phí ≤ 1.000 yên (Câu 35)",
+              "tags": [
+                "sat",
+                "after13",
+                "le1000"
+              ]
+            }
+          ],
+          "footnoteJa": "※「{集|あつ}まる{時間|じかん}」と{曜日|ようび}（{土|ど}・{日|にち}）の{違|ちが}いに{注意|ちゅうい}しましょう。",
+          "footnoteVi": "※ Chú ý kiểm tra kỹ cột 「集まる時間」 (giờ tập trung) và phân biệt Thứ Bảy （土） với Chủ Nhật （日） khi làm Câu 35!"
+        }
+      ],
+      "sentences": [
+        {
+          "id": "d2018_m6_s1",
+          "jaPlain": "食事会、料金は500円。3月5日（日）、花村小学校で11時〜14時、集まる時間は11時です。青野市の有名な料理を一緒に作って、食べます。",
+          "ttsText": "食事会、料金は500円。3月5日、日曜日、花村小学校で11時から14時、集まる時間は11時です。青野市の有名な料理を一緒に作って、食べます。",
+          "speakerId": 13,
+          "jaRuby": "{食事会|しょくじかい}、{料金|りょうきん}は500{円|えん}。3{月|がつ}{5日|いつか}（{日|にち}）、{花村|はなむら}{小学校|しょうがっこう}で11{時|じ}〜14{時|じ}、{集|あつ}まる{時間|じかん}は11{時|じ}です。{青野市|あおのし}の{有名|ゆうめい}な{料理|りょうり}を{一緒|いっしょ}に{作|つく}って、{食|た}べます。",
+          "vi": "Tiệc ẩm thực, lệ phí 500 yên. Chủ Nhật 5/3 tại Trường Tiểu học Hanamura từ 11:00–14:00, tập trung lúc 11:00. Cùng nhau nấu và ăn món nổi tiếng của thành phố Aono.",
+          "sectionTagJa": "① {食事会|しょくじかい}",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s1.mp3",
+          "durationSec": 14.79,
+          "ttsHash": "7bfd4cfa9f4a"
+        },
+        {
+          "id": "d2018_m6_s2",
+          "jaPlain": "音楽会、料金は800円。3月11日（土）、さくら寺で14時〜16時、集まる時間は13時50分です。お茶とお菓子を楽しみながら、音楽を聞きます。",
+          "ttsText": "音楽会、料金は800円。3月11日、土曜日、さくら寺で14時から16時、集まる時間は13時50分です。お茶とお菓子を楽しみながら、音楽を聞きます。",
+          "speakerId": 13,
+          "jaRuby": "{音楽会|おんがくかい}、{料金|りょうきん}は800{円|えん}。3{月|がつ}11{日|にち}（{土|ど}）、さくら{寺|でら}で14{時|じ}〜16{時|じ}、{集|あつ}まる{時間|じかん}は13{時|じ}50{分|ぷん}です。お{茶|ちゃ}とお{菓子|かし}を{楽|たの}しみながら、{音楽|おんがく}を{聞|き}きます。",
+          "vi": "Hòa nhạc, lệ phí 800 yên. Thứ Bảy 11/3 tại Chùa Sakura từ 14:00–16:00, tập trung lúc 13:50. Vừa thưởng thức trà bánh vừa nghe nhạc.",
+          "sectionTagJa": "② {音楽会|おんがくかい}",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s2.mp3",
+          "durationSec": 15.02,
+          "ttsHash": "e682dfdf2cf5"
+        },
+        {
+          "id": "d2018_m6_s3",
+          "jaPlain": "音楽会、料金は950円。4月8日（土）、市民体育館で17時〜19時、集まる時間は16時50分です。ピアノやバイオリンのコンサートです。",
+          "ttsText": "音楽会、料金は950円。4月8日、土曜日、市民体育館で17時から19時、集まる時間は16時50分です。ピアノやバイオリンのコンサートです。",
+          "speakerId": 13,
+          "jaRuby": "{音楽会|おんがくかい}、{料金|りょうきん}は950{円|えん}。4{月|がつ}{8日|ようか}（{土|ど}）、{市民|しみん}{体育館|たいいくかん}で17{時|じ}〜19{時|じ}、{集|あつ}まる{時間|じかん}は16{時|じ}50{分|ぷん}です。ピアノやバイオリンのコンサートです。",
+          "vi": "Hòa nhạc, lệ phí 950 yên. Thứ Bảy 8/4 tại Nhà thi đấu thành phố từ 17:00–19:00, tập trung lúc 16:50. Buổi hòa nhạc piano và violin.",
+          "sectionTagJa": "③ {音楽会|おんがくかい}",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s3.mp3",
+          "durationSec": 14.09,
+          "ttsHash": "59cac8f2c9b8"
+        },
+        {
+          "id": "d2018_m6_s4",
+          "jaPlain": "バス旅行、料金は800円。4月15日（土）、東川海岸で8時〜14時、市民体育館に8時集合です。バスで東川海岸に行って、海を見ながらお弁当を食べます。",
+          "ttsText": "バス旅行、料金は800円。4月15日、土曜日、東川海岸で8時から14時、市民体育館に8時集合です。バスで東川海岸に行って、海を見ながらお弁当を食べます。",
+          "speakerId": 13,
+          "jaRuby": "バス{旅行|りょこう}、{料金|りょうきん}は800{円|えん}。4{月|がつ}15{日|にち}（{土|ど}）、{東川|ひがしかわ}{海岸|かいがん}で8{時|じ}〜14{時|じ}、{市民|しみん}{体育館|たいいくかん}に8{時|じ}{集合|しゅうごう}です。バスで{東川|ひがしかわ}{海岸|かいがん}に{行|い}って、{海|うみ}を{見|み}ながらお{弁当|べんとう}を{食|た}べます。",
+          "vi": "Du lịch xe buýt, lệ phí 800 yên. Thứ Bảy 15/4 tại Bờ biển Higashikawa từ 8:00–14:00, tập trung lúc 8:00 tại Nhà thi đấu thành phố. Đi xe buýt ra bờ biển, vừa ngắm biển vừa ăn cơm hộp.",
+          "sectionTagJa": "④ バス{旅行|りょこう}",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s4.mp3",
+          "durationSec": 16.02,
+          "ttsHash": "b055fdd8f4ae"
+        },
+        {
+          "id": "d2018_m6_s5",
+          "jaPlain": "お祭り、お金はかかりません。4月23日（日）、東公園で17時〜21時、集まる時間は17時より後の好きなときです。毎年行われているお祭りです。歌や踊りを楽しみましょう。",
+          "ttsText": "お祭り、お金はかかりません。4月23日、日曜日、東公園で17時から21時、集まる時間は17時より後の好きなときです。毎年行われているお祭りです。歌や踊りを楽しみましょう。",
+          "speakerId": 13,
+          "jaRuby": "お{祭|まつ}り、お{金|かね}はかかりません。4{月|がつ}23{日|にち}（{日|にち}）、{東|ひがし}{公園|こうえん}で17{時|じ}〜21{時|じ}、{集|あつ}まる{時間|じかん}は17{時|じ}より{後|あと}の{好|す}きなときです。{毎年|まいとし}{行|おこな}われているお{祭|まつ}りです。{歌|うた}や{踊|おど}りを{楽|たの}しみましょう。",
+          "vi": "Lễ hội, hoàn toàn miễn phí. Chủ Nhật 23/4 tại Công viên Higashi từ 17:00–21:00, đến vào bất kỳ lúc nào sau 17:00. Lễ hội tổ chức hằng năm, hãy cùng thưởng thức ca hát và nhảy múa.",
+          "sectionTagJa": "⑤ お{祭|まつ}り",
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s5.mp3",
+          "durationSec": 16.55,
+          "ttsHash": "ddb3bc0bc06c"
+        },
+        {
+          "id": "d2018_m6_s6",
+          "jaPlain": "音楽会、料金は1,200円。4月29日（土）、レストラン「黒川」で12時〜14時、集まる時間は11時50分です。レストランで食事をしながら、ピアノを楽しみましょう。",
+          "ttsText": "音楽会、料金は1200円。4月29日、土曜日、レストラン「黒川」で12時から14時、集まる時間は11時50分です。レストランで食事をしながら、ピアノを楽しみましょう。",
+          "speakerId": 13,
+          "jaRuby": "{音楽会|おんがくかい}、{料金|りょうきん}は1,200{円|えん}。4{月|がつ}29{日|にち}（{土|ど}）、レストラン「{黒川|くろかわ}」で12{時|じ}〜14{時|じ}、{集|あつ}まる{時間|じかん}は11{時|じ}50{分|ぷん}です。レストランで{食事|しょくじ}をしながら、ピアノを{楽|たの}しみましょう。",
+          "vi": "Hòa nhạc, lệ phí 1.200 yên. Thứ Bảy 29/4 tại Nhà hàng 'Kurokawa' từ 12:00–14:00, tập trung lúc 11:50. Hãy vừa dùng bữa tại nhà hàng vừa thưởng thức tiếng đàn piano.",
+          "sectionTagJa": "⑥ {音楽会|おんがくかい}",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-2018-dokkai/audio/d2018_m6_s6.mp3",
+          "durationSec": 16.57,
+          "ttsHash": "97401a63ff06"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q34",
+          "number": 34,
+          "questionJa": "ハメスさんとマリアさんは、「{春|はる}を{楽|たの}しもう」に{行|い}きたいと{思|おも}っています。4{月|がつ}に{行|おこな}われるもので、お{店|みせ}の{中|なか}で{音楽|おんがく}を{聞|き}きながら、お{昼|ひる}に{食事|しょくじ}ができるものがいいです。ハメスさんたちが{選|えら}べるのは、どれですか。",
+          "questionVi": "Anh James và chị Maria muốn tham gia 'Cùng tận hưởng mùa xuân'. Hai người muốn sự kiện diễn ra vào tháng 4, có thể vừa nghe nhạc vừa ăn trưa trong quán. Họ có thể chọn sự kiện nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "②",
+              "vi": "② Hòa nhạc tại Chùa Sakura (3/11 → tháng 3 và không phải quán ăn)"
+            },
+            {
+              "label": "2",
+              "ja": "③",
+              "vi": "③ Hòa nhạc tại Nhà thi đấu (4/8 · 17:00–19:00 → buổi tối, không ăn trưa)"
+            },
+            {
+              "label": "3",
+              "ja": "⑤",
+              "vi": "⑤ Lễ hội tại Công viên Higashi (4/23 · 17:00–21:00 → ngoài trời buổi tối)"
+            },
+            {
+              "label": "4",
+              "ja": "⑥",
+              "vi": "⑥ Hòa nhạc tại Nhà hàng Kurokawa (4/29 · 12:00–14:00 → đủ mọi điều kiện!)"
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Lọc đủ 4 điều kiện của James & Maria trên bảng: ① Diễn ra tháng 4 → loại ② (3/11). ② Trong quán (お店の中) + ③ Vừa nghe nhạc (音楽を聞きながら) + ④ Ăn trưa (お昼に食事) → chỉ duy nhất ⑥ (Nhà hàng Kurokawa, 12:00–14:00, vừa ăn bữa trưa vừa thưởng thức piano) thỏa mãn hoàn toàn! ③ và ⑤ đều tổ chức buổi tối 17:00 và không ăn trong quán. → Đáp án 4!"
+        },
+        {
+          "id": "q35",
+          "number": 35,
+          "questionJa": "ジーナさんは、「{春|はる}を{楽|たの}しもう」に{行|い}こうと{思|おも}っています。{土曜日|どようび}に{行|い}きたいですが、{集|あつ}まる{時間|じかん}が13{時|じ}より{早|はや}いものには{行|い}けません。{料金|りょうきん}は1000{円|えん}{以下|いか}がいいです。ジーナさんが{選|えら}べるのは、どれですか。",
+          "questionVi": "Bạn Gina định tham gia 'Cùng tận hưởng mùa xuân'. Bạn ấy muốn đi vào Thứ Bảy, nhưng không thể đi những buổi có giờ tập trung sớm hơn 13:00. Lệ phí muốn từ 1.000 yên trở xuống. Gina có thể chọn những sự kiện nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "②と③",
+              "vi": "② (T7 · tập trung 13:50 · 800 yên) và ③ (T7 · tập trung 16:50 · 950 yên)"
+            },
+            {
+              "label": "2",
+              "ja": "②と③と④",
+              "vi": "②, ③ và ④ (loại ④ vì tập trung lúc 8:00 sớm hơn 13:00!)"
+            },
+            {
+              "label": "3",
+              "ja": "②と③と⑤",
+              "vi": "②, ③ và ⑤ (loại ⑤ vì diễn ra vào Chủ Nhật 4/23!)"
+            },
+            {
+              "label": "4",
+              "ja": "③と⑤",
+              "vi": "③ và ⑤ (thiếu ② và sai ⑤ là Chủ Nhật!)"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Lọc 3 điều kiện của Gina trên bảng: ① Thứ Bảy （土） → giữ ②, ③, ④, ⑥ (loại ngay ① và ⑤ vì là Chủ Nhật 「日」 → loại đáp án 3 & 4!). ② Giờ tập trung KHÔNG sớm hơn 13:00 (từ 13:00 trở đi) → loại ④ (tập trung 8:00 → loại đáp án 2!) và loại ⑥ (tập trung 11:50). ③ Lệ phí ≤ 1.000 yên → ② (800 yên) và ③ (950 yên) đều đạt chuẩn! (⑥ cũng vượt quá 1.000 yên). → Chỉ còn ②と③ = Đáp án 1!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "料金",
+          "reading": "りょうきん",
+          "meaningVi": "lệ phí, chi phí"
+        },
+        {
+          "word": "集まる",
+          "reading": "あつまる",
+          "meaningVi": "tập trung, tụ họp"
+        },
+        {
+          "word": "海岸",
+          "reading": "かいがん",
+          "meaningVi": "bờ biển"
+        },
+        {
+          "word": "行われる",
+          "reading": "おこなわれる",
+          "meaningVi": "được tổ chức, được tiến hành"
+        },
+        {
+          "word": "踊り",
+          "reading": "おどり",
+          "meaningVi": "điệu múa, nhảy múa"
+        },
+        {
+          "word": "以下",
+          "reading": "いか",
+          "meaningVi": "trở xuống (bao gồm mốc đó)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "g2018_m6_1",
+          "pattern": "V1(ます) + ながら + V2",
+          "titleVi": "Vừa làm V1 vừa làm V2 (song song)",
+          "explanationVi": "食事をしながらピアノを楽しみましょう = Vừa dùng bữa vừa thưởng thức tiếng đàn piano.",
+          "exampleRuby": "レストランで{食事|しょくじ}をしながら、ピアノを{楽|たの}しみましょう。"
+        },
+        {
+          "id": "g2018_m6_2",
+          "pattern": "〜より早い / 〜以下",
+          "titleVi": "So sánh mốc giờ và mức giá trong 問題6",
+          "explanationVi": "13時より早いものには行けません = Không đi được sự kiện nào sớm hơn 13:00; 1000円以下 = từ 1.000 yên trở xuống.",
+          "exampleRuby": "{集|あつ}まる{時間|じかん}が13{時|じ}より{早|はや}いものには{行|い}けません。"
+        }
+      ]
+    }
+  ]
+}

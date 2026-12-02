@@ -1,0 +1,1223 @@
+{
+  "id": "jlpt-n4-ld-01-gengo",
+  "examDate": "LĐ-01",
+  "level": "JLPT N4 · LĐ-01",
+  "titleJa": "JLPT N4 模擬試験 文字・語彙・文法 (LĐ-01)",
+  "titleVi": "Từ vựng & Ngữ pháp luyện đề LĐ-01 (60 câu)",
+  "description": "Trọn bộ 35 câu Từ vựng/Kanji và 25 câu Ngữ pháp đề luyện thi JLPT N4 LĐ-01 kèm nháp ghép câu ★, bài nhật ký đục lỗ 「ヤンさんの日記」 tương tác và giải thích chi tiết từng câu.",
+  "dokkaiId": "jlpt-n4-ld-01-dokkai",
+  "choukaiId": "jlpt-n4-ld-01-choukai",
+  "sections": [
+    {
+      "id": "v_m1",
+      "part": "vocab",
+      "shortLabel": "語彙 問題1 · Đọc Kanji",
+      "titleJa": "問題1（漢字読み）",
+      "instructionVi": "Chọn cách đọc Hiragana đúng cho từ gạch chân.",
+      "kind": "kanji_read"
+    },
+    {
+      "id": "v_m2",
+      "part": "vocab",
+      "shortLabel": "語彙 問題2 · Viết Kanji",
+      "titleJa": "問題2（表記）",
+      "instructionVi": "Chọn chữ Hán (Kanji) viết đúng cho từ gạch chân.",
+      "kind": "kanji_write"
+    },
+    {
+      "id": "v_m3",
+      "part": "vocab",
+      "shortLabel": "語彙 問題3 · Ngữ cảnh",
+      "titleJa": "問題3（文脈規定）",
+      "instructionVi": "Chọn từ vựng phù hợp nhất điền vào chỗ trống （　）.",
+      "kind": "cloze"
+    },
+    {
+      "id": "v_m4",
+      "part": "vocab",
+      "shortLabel": "語彙 問題4 · Đồng nghĩa",
+      "titleJa": "問題4（言い換え類義）",
+      "instructionVi": "Chọn câu có nghĩa gần giống nhất với câu gạch chân.",
+      "kind": "synonym"
+    },
+    {
+      "id": "v_m5",
+      "part": "vocab",
+      "shortLabel": "語彙 問題5 · Cách dùng",
+      "titleJa": "問題5（用法）",
+      "instructionVi": "Chọn câu sử dụng từ cho sẵn đúng ngữ cảnh nhất.",
+      "kind": "usage"
+    },
+    {
+      "id": "g_m1",
+      "part": "grammar",
+      "shortLabel": "文法 問題1 · Ngữ pháp",
+      "titleJa": "問題1（文の文法1）",
+      "instructionVi": "Chọn trợ từ / mẫu ngữ pháp đúng nhất điền vào （　）.",
+      "kind": "cloze"
+    },
+    {
+      "id": "g_m2",
+      "part": "grammar",
+      "shortLabel": "文法 問題2 · Sắp xếp ★",
+      "titleJa": "問題2（文の文法2・★）",
+      "instructionVi": "Sắp xếp 4 mảnh thành câu đúng và chọn mảnh nằm ở vị trí ★.",
+      "kind": "star_order"
+    },
+    {
+      "id": "g_m3",
+      "part": "grammar",
+      "shortLabel": "文法 問題3 · Đục lỗ",
+      "titleJa": "問題3（文章の文法）",
+      "instructionVi": "Đọc toàn bài văn và chọn ngữ pháp phù hợp nhất điền vào chỗ trống (21)–(25).",
+      "kind": "passage_cloze"
+    }
+  ],
+  "passages": [
+    {
+      "id": "gld01_m3_nikki",
+      "sectionId": "g_m3",
+      "contextIntroJa": "つぎの {文章|ぶんしょう}は ヤンさんが {書|か}いた {日記|にっき}です。",
+      "contextIntroVi": "Đoạn văn bên dưới là bài nhật ký do bạn Yang viết.",
+      "titleJa": "ヤンさんの{日記|にっき}",
+      "authorJa": "ヤン",
+      "paragraphs": [
+        "{朝|あさ} すこし おなかが いたかったのですが、そのまま {会社|かいしゃ}へ {行|い}きました。{会社|かいしゃ}に {着|つ}いて {仕事|しごと}を して いる うちに、だんだん おなかが いたく なって [[21]]。{会社|かいしゃ}の すぐ {近|ちか}くに {病院|びょういん}が ありますが、{一度|いちど}も [[22]]が ありませんでした。はじめて [[23]] しんぱいしました。{先|せん}ぱいの{田中|たなか}さんに そうだんしたら「いっしょに {行|い}って あげるから {病院|びょういん}に {行|い}ったほうが いいよ。」と [[24]]。{田中|たなか}さんは とても {親切|しんせつ}な {人|ひと}です。{病院|びょういん}で、お{医者|いしゃ}さんや かんごふさんの {話|はなし}が むずかしい とき、わたしは {田中|たなか}さんに いろいろ せつめいして もらいました。くすりを {飲|の}んだら、だいぶ よく なりました。{今度|こんど}、もし {田中|たなか}さんが こまって [[25]]、わたしが {田中|たなか}さんの やくに {立|た}ちたいと {思|おも}います。"
+      ],
+      "paragraphsVi": [
+        "Buổi sáng bụng tôi hơi đau một chút nhưng tôi vẫn cứ thế đến công ty. Sau khi đến công ty và trong lúc đang làm việc, bụng tôi dần dần (21) đau lên. Ngay gần công ty có một bệnh viện nhưng tôi chưa một lần nào (22). Vì là lần đầu tiên (23) nên tôi đã rất lo lắng. Khi tôi trao đổi với anh tiền bối Tanaka, anh ấy đã (24) rằng: 'Anh sẽ đi cùng em nên em đi bệnh viện thì hơn đấy.' Anh Tanaka là người rất tốt bụng. Ở bệnh viện, những lúc lời bác sĩ hay y tá nói khó hiểu, tôi đã được anh Tanaka giải thích cho rất nhiều. Sau khi uống thuốc, tôi đã đỡ hơn nhiều. Lần tới, nếu anh Tanaka có đang gặp khó khăn (25), tôi muốn mình có thể giúp ích cho anh ấy."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "v1",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 1,
+      "maskTargetRuby": true,
+      "promptJa": "{外|そと}は まだ [[{風|かぜ}]]が つよいですか。",
+      "promptVi": "Bên ngoài gió vẫn còn thổi mạnh phải không?",
+      "options": [
+        { "label": "1", "ja": "かせ" },
+        { "label": "2", "ja": "かぜ" },
+        { "label": "3", "ja": "がせ" },
+        { "label": "4", "ja": "がぜ" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "風（かぜ）= gió. Chú ý dấu đục âm (濁点): đọc là かぜ, không phải かせ hay がぜ."
+    },
+    {
+      "id": "v2",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 2,
+      "maskTargetRuby": true,
+      "promptJa": "ちょっと [[{味|あじ}]]を みて ください。どうですか。",
+      "promptVi": "Xin hãy nếm thử vị một chút. Bạn thấy thế nào?",
+      "options": [
+        { "label": "1", "ja": "あじ" },
+        { "label": "2", "ja": "しお" },
+        { "label": "3", "ja": "なか" },
+        { "label": "4", "ja": "くち" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "味（あじ）= hương vị; 味をみる = nếm thử vị. Phân biệt: 塩（しお - muối）, 中（なか - bên trong）, 口（くち - miệng）."
+    },
+    {
+      "id": "v3",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 3,
+      "maskTargetRuby": true,
+      "promptJa": "この へんは {高|たか}い [[{建物|たてもの}]]が おおいですね。",
+      "promptVi": "Quanh khu vực này có nhiều tòa nhà cao tầng nhỉ.",
+      "options": [
+        { "label": "1", "ja": "けんぶつ" },
+        { "label": "2", "ja": "けんもつ" },
+        { "label": "3", "ja": "たてもの" },
+        { "label": "4", "ja": "たてぶつ" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "建物（たてもの）= tòa nhà, công trình kiến trúc (đọc theo âm Kun: 建てる + 物). Bẫy hay gặp: 見物（けんぶつ - ngắm cảnh）."
+    },
+    {
+      "id": "v4",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 4,
+      "maskTargetRuby": true,
+      "promptJa": "きのう おとうとに {本|ほん}を [[{送|おく}りました]]。",
+      "promptVi": "Hôm qua tôi đã gửi sách cho em trai.",
+      "options": [
+        { "label": "1", "ja": "やりました" },
+        { "label": "2", "ja": "のりました" },
+        { "label": "3", "ja": "おくりました" },
+        { "label": "4", "ja": "うりました" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "送る（おくる）= gửi (thư, đồ đạc) hoặc tiễn ai đó. Phân biệt: 乗る（のる - lên xe）, 売る（うる - bán）."
+    },
+    {
+      "id": "v5",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 5,
+      "maskTargetRuby": true,
+      "promptJa": "りょこうの [[{計画|けいかく}]]を かんがえました。",
+      "promptVi": "Tôi đã suy nghĩ kế hoạch cho chuyến du lịch.",
+      "options": [
+        { "label": "1", "ja": "けいかく" },
+        { "label": "2", "ja": "けっかく" },
+        { "label": "3", "ja": "けっか" },
+        { "label": "4", "ja": "けかく" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "計画（けいかく）= Kế Hoạch. Chú ý có trường âm けい (không phải けかく hay xúc âm けっかく; けっか là 結果 = kết quả)."
+    },
+    {
+      "id": "v6",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 6,
+      "maskTargetRuby": true,
+      "promptJa": "ご[[{家族|かぞく}]]は いらっしゃいますか。",
+      "promptVi": "Gia đình anh/chị có khỏe không (hoặc có ở đây không)?",
+      "options": [
+        { "label": "1", "ja": "かぞく" },
+        { "label": "2", "ja": "かない" },
+        { "label": "3", "ja": "けらい" },
+        { "label": "4", "ja": "しゅじん" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "家族（かぞく）= gia đình (kính ngữ gọi gia đình người khác là ご家族). Phân biệt: 家内（かない - vợ tôi）, 主人（しゅじん - chồng tôi）."
+    },
+    {
+      "id": "v7",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 7,
+      "maskTargetRuby": true,
+      "promptJa": "{水|みず}を たいせつに [[{使|つか}います]]。",
+      "promptVi": "Tôi sử dụng nước một cách trân trọng / tiết kiệm.",
+      "options": [
+        { "label": "1", "ja": "おもいます" },
+        { "label": "2", "ja": "あらいます" },
+        { "label": "3", "ja": "しまいます" },
+        { "label": "4", "ja": "つかいます" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "使う（つかう）= sử dụng, dùng. Phân biệt: 思う（おもう - nghĩ）, 洗う（あらう - rửa）."
+    },
+    {
+      "id": "v8",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 8,
+      "maskTargetRuby": true,
+      "promptJa": "あぶないですから [[{注意|ちゅうい}]]して ください。",
+      "promptVi": "Vì nguy hiểm nên xin hãy chú ý cẩn thận.",
+      "options": [
+        { "label": "1", "ja": "しゅい" },
+        { "label": "2", "ja": "ちゅい" },
+        { "label": "3", "ja": "しゅうい" },
+        { "label": "4", "ja": "ちゅうい" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "注意（ちゅうい）= Chú Ý (có trường âm う ở chữ 注: ちゅう). Cẩn thận nhầm với 周囲（しゅうい - xung quanh）."
+    },
+    {
+      "id": "v9",
+      "sectionId": "v_m1",
+      "part": "vocab",
+      "kind": "kanji_read",
+      "number": 9,
+      "maskTargetRuby": true,
+      "promptJa": "[[{去年|きょねん}]]の 3{月|がつ}に {高校|こうこう}を そつぎょうしました。",
+      "promptVi": "Tôi đã tốt nghiệp trường cấp 3 vào tháng 3 năm ngoái.",
+      "options": [
+        { "label": "1", "ja": "ことし" },
+        { "label": "2", "ja": "きょねん" },
+        { "label": "3", "ja": "らいねん" },
+        { "label": "4", "ja": "いくとし" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "去年（きょねん）= năm ngoái. Bộ từ chỉ năm quen thuộc: 今年（ことし - năm nay）, 来年（らいねん - năm sau）."
+    },
+    {
+      "id": "v10",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 10,
+      "promptJa": "[[みち]]で あそんでは いけません。",
+      "promptVi": "Không được chơi đùa ở ngoài đường.",
+      "options": [
+        { "label": "1", "ja": "進", "vi": "すすむ = tiến lên" },
+        { "label": "2", "ja": "通", "vi": "とおる / かよう = đi qua / đi lại" },
+        { "label": "3", "ja": "道", "vi": "đúng — みち = con đường" },
+        { "label": "4", "ja": "返", "vi": "かえす = trả lại" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "道（みち）= Đạo = con đường (bộ Sước 辶 + chữ Thủ 首). Cả 4 phương án đều dùng bộ 辶 nên cần nhớ kỹ phần bên trong."
+    },
+    {
+      "id": "v11",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 11,
+      "promptJa": "なつは 5{時|じ}ごろ [[あかるく]] なります。",
+      "promptVi": "Mùa hè khoảng 5 giờ là trời đã sáng.",
+      "options": [
+        { "label": "1", "ja": "明るく", "vi": "đúng — あかるく = sáng sủa (明 = 日 + 月)" },
+        { "label": "2", "ja": "暗るく", "vi": "sai — 暗い（くらい）= tối" },
+        { "label": "3", "ja": "朋るく", "vi": "sai — 朋 = bạn bè (月 + 月)" },
+        { "label": "4", "ja": "旦るく", "vi": "sai — 旦 = bình minh (nhiễu mặt chữ)" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "明るい（あかるい）= sáng sủa (chữ Minh 明 ghép từ mặt trời 日 và mặt trăng 月). Trái nghĩa là 暗い（くらい）."
+    },
+    {
+      "id": "v12",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 12,
+      "promptJa": "{友|とも}だちに {本|ほん}を [[かりました]]。",
+      "promptVi": "Tôi đã mượn sách của bạn.",
+      "options": [
+        { "label": "1", "ja": "買りました", "vi": "sai — 買う（かう）= mua" },
+        { "label": "2", "ja": "貸りました", "vi": "sai — 貸す（かす）= cho mượn" },
+        { "label": "3", "ja": "借りました", "vi": "đúng — 借りる（かりる）= mượn" },
+        { "label": "4", "ja": "書りました", "vi": "sai — 書く（かく）= viết" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "借りる（かりる）= đi mượn (có bộ Nhân đứng 亻). Phân biệt thật kỹ với 貸す（かす - cho mượn, có bộ Bối 貝 ở dưới）."
+    },
+    {
+      "id": "v13",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 13,
+      "promptJa": "にもつを おく [[ばしょ]]が ありません。",
+      "promptVi": "Không có chỗ để đặt hành lý.",
+      "options": [
+        { "label": "1", "ja": "便所", "vi": "べんじょ = nhà vệ sinh" },
+        { "label": "2", "ja": "地所", "vi": "じしょ = đất đai, mảnh đất" },
+        { "label": "3", "ja": "場所", "vi": "đúng — ばしょ = địa điểm, chỗ" },
+        { "label": "4", "ja": "都所", "vi": "sai — không có từ này" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "場所（ばしょ）= Trường Sở = địa điểm, nơi chốn, chỗ để."
+    },
+    {
+      "id": "v14",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 14,
+      "promptJa": "10{人|にん}[[いじょう]]なら やすく なります。",
+      "promptVi": "Nếu từ 10 người trở lên thì sẽ được giảm giá.",
+      "options": [
+        { "label": "1", "ja": "以下", "vi": "いか = trở xuống" },
+        { "label": "2", "ja": "以上", "vi": "đúng — いじょう = trở lên" },
+        { "label": "3", "ja": "似上", "vi": "sai — 似る = giống (nhiễu nét thêm bộ 亻)" },
+        { "label": "4", "ja": "似下", "vi": "sai — nhiễu mặt chữ" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "以上（いじょう）= Dĩ Thượng = từ ... trở lên (trái nghĩa là 以下 いか). Cẩn thận bẫy chữ 似 thêm bộ Nhân đứng 亻."
+    },
+    {
+      "id": "v15",
+      "sectionId": "v_m2",
+      "part": "vocab",
+      "kind": "kanji_write",
+      "number": 15,
+      "promptJa": "[[ゆうめい]]な {人|ひと}に あいました。",
+      "promptVi": "Tôi đã gặp một người nổi tiếng.",
+      "options": [
+        { "label": "1", "ja": "右名", "vi": "sai — 右 = bên phải (nhiễu với 有)" },
+        { "label": "2", "ja": "右各", "vi": "sai" },
+        { "label": "3", "ja": "有各", "vi": "sai — 各 = mỗi (nhiễu với 名)" },
+        { "label": "4", "ja": "有名", "vi": "đúng — ゆうめい = nổi tiếng" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "有名（ゆうめい）= Hữu Danh = nổi tiếng. Cẩn thận cặp nhiễu mặt chữ rất dễ nhầm: 有 vs 右 và 名 vs 各."
+    },
+    {
+      "id": "v16",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 16,
+      "promptJa": "ねる {前|まえ}に かならず（　）を みがいて ください。",
+      "promptVi": "Trước khi đi ngủ nhất định hãy đánh (răng).",
+      "options": [
+        { "label": "1", "ja": "て", "vi": "tay (手)" },
+        { "label": "2", "ja": "は", "vi": "răng (歯)" },
+        { "label": "3", "ja": "かお", "vi": "mặt (顔)" },
+        { "label": "4", "ja": "かみ", "vi": "tóc (髪)" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Cụm từ cố định: 歯を磨く（はをみがく）= đánh răng. Còn 手・顔・髪 thì đi với động từ 洗う（あらう - rửa/gội）."
+    },
+    {
+      "id": "v17",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 17,
+      "promptJa": "{友|とも}だちが びょうきに なったので（　）に {行|い}きました。",
+      "promptVi": "Vì bạn bị ốm nên tôi đã đi (thăm bệnh).",
+      "options": [
+        { "label": "1", "ja": "あいさつ", "vi": "chào hỏi (挨拶)" },
+        { "label": "2", "ja": "おいわい", "vi": "chúc mừng (お祝い)" },
+        { "label": "3", "ja": "おみまい", "vi": "thăm hỏi người ốm (お見舞い)" },
+        { "label": "4", "ja": "おれい", "vi": "cảm ơn, lễ tạ (お礼)" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "お見舞いに行く（おみまいにいく）= đi thăm người ốm/bệnh. Phân biệt: お祝い (mừng cưới/sinh nhật), お礼 (cảm ơn), 挨拶 (chào hỏi)."
+    },
+    {
+      "id": "v18",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 18,
+      "promptJa": "{車|くるま}に（　）を いれなければ なりません。",
+      "promptVi": "Phải đổ (xăng) cho xe ô tô.",
+      "options": [
+        { "label": "1", "ja": "アルコール", "vi": "cồn, rượu" },
+        { "label": "2", "ja": "ガソリン", "vi": "xăng" },
+        { "label": "3", "ja": "バス", "vi": "xe buýt" },
+        { "label": "4", "ja": "セーター", "vi": "áo len" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "車にガソリンを入れる = đổ xăng cho xe ô tô."
+    },
+    {
+      "id": "v19",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 19,
+      "promptJa": "きのう はいた（　）を せんたくしました。",
+      "promptVi": "Tôi đã giặt chiếc (váy) mặc hôm qua.",
+      "options": [
+        { "label": "1", "ja": "スカート", "vi": "chân váy" },
+        { "label": "2", "ja": "シャツ", "vi": "áo sơ mi" },
+        { "label": "3", "ja": "セーター", "vi": "áo len" },
+        { "label": "4", "ja": "スーツケース", "vi": "va li" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Động từ はく（履く）chỉ dùng cho trang phục mặc từ thắt lưng trở xuống (quần, chân váy, tất, giày) → スカート! Còn シャツ・セーター dùng 着る（きる）."
+    },
+    {
+      "id": "v20",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 20,
+      "promptJa": "へやを {出|で}る ときは かぎを（　） ください。",
+      "promptVi": "Khi ra khỏi phòng xin hãy (khóa) cửa.",
+      "options": [
+        { "label": "1", "ja": "つけて", "vi": "bật, gắn vào" },
+        { "label": "2", "ja": "かいて", "vi": "viết, vẽ" },
+        { "label": "3", "ja": "かけて", "vi": "khóa (鍵をかける)" },
+        { "label": "4", "ja": "うけて", "vi": "nhận, thi" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Cụm từ cố định cực hay thi N4: 鍵をかける（かぎをかける）= khóa cửa."
+    },
+    {
+      "id": "v21",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 21,
+      "promptJa": "あさは ひどい {雨|あめ}でしたが、ひるごろ（　）。",
+      "promptVi": "Buổi sáng trời mưa rất to nhưng đến khoảng trưa thì (đã tạnh).",
+      "options": [
+        { "label": "1", "ja": "やみました", "vi": "đã tạnh (止む)" },
+        { "label": "2", "ja": "すみました", "vi": "đã xong xuôi (済む)" },
+        { "label": "3", "ja": "おわりました", "vi": "đã kết thúc (終わる)" },
+        { "label": "4", "ja": "とまりました", "vi": "đã dừng lại (止まる)" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Với mưa, tuyết, gió dừng/tạnh thì dùng động từ 止む（やむ）→ 雨がやみました. Không dùng 止まる hay 終わる cho mưa."
+    },
+    {
+      "id": "v22",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 22,
+      "promptJa": "とても {長|なが}い しょうせつでしたが、きのう（　） {読|よ}みおわりました。",
+      "promptVi": "Đó là một cuốn tiểu thuyết rất dài, nhưng hôm qua tôi (cuối cùng cũng) đã đọc xong.",
+      "options": [
+        { "label": "1", "ja": "なかなか", "vi": "mãi mà không (+ phủ định) / khá là" },
+        { "label": "2", "ja": "だいぶ", "vi": "khá nhiều, tương đối" },
+        { "label": "3", "ja": "やはり", "vi": "quả nhiên, đúng như dự đoán" },
+        { "label": "4", "ja": "やっと", "vi": "cuối cùng cũng (sau nhiều công sức)" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "やっと diễn tả cảm giác nhẹ nhõm khi cuối cùng cũng hoàn thành một việc mất nhiều thời gian/công sức (đọc xong cuốn tiểu thuyết rất dài)."
+    },
+    {
+      "id": "v23",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 23,
+      "promptJa": "（　） 10ぷん まっても {来|こ}なかったら、{先|さき}に {行|い}って ください。",
+      "promptVi": "(Nếu như) đợi 10 phút mà vẫn chưa đến thì xin hãy đi trước nhé.",
+      "options": [
+        { "label": "1", "ja": "やはり", "vi": "quả nhiên" },
+        { "label": "2", "ja": "もし", "vi": "nếu như (đi kèm 〜たら / 〜ば)" },
+        { "label": "3", "ja": "どうも", "vi": "rất / dường như" },
+        { "label": "4", "ja": "すこし", "vi": "một chút" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Cặp phó từ - điều kiện cố định: もし〜たら (nếu như... thì...)."
+    },
+    {
+      "id": "v24",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 24,
+      "promptJa": "にちようびは（　） うちに います。",
+      "promptVi": "Chủ nhật tôi (thông thường / hầu hết) đều ở nhà.",
+      "options": [
+        { "label": "1", "ja": "ぜんぶ", "vi": "toàn bộ, tất cả (全部)" },
+        { "label": "2", "ja": "ぜんぜん", "vi": "hoàn toàn không (+ phủ định)" },
+        { "label": "3", "ja": "たいてい", "vi": "thông thường, phần lớn" },
+        { "label": "4", "ja": "あまり", "vi": "không ... lắm (+ phủ định)" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "たいてい = thông thường, phần lớn (dùng trong câu khẳng định chỉ thói quen). ぜんぜん và あまり phải đi với dạng phủ định."
+    },
+    {
+      "id": "v25",
+      "sectionId": "v_m3",
+      "part": "vocab",
+      "kind": "cloze",
+      "number": 25,
+      "promptJa": "この バスは えきを（　）か。",
+      "promptVi": "Chuyến xe buýt này có (đi qua) nhà ga không?",
+      "options": [
+        { "label": "1", "ja": "{行|い}きます", "vi": "đi (dùng trợ từ に/へ)" },
+        { "label": "2", "ja": "{来|き}ます", "vi": "đến (dùng trợ từ に/へ)" },
+        { "label": "3", "ja": "とまります", "vi": "dừng lại (dùng trợ từ に)" },
+        { "label": "4", "ja": "とおります", "vi": "đi qua, chạy ngang qua (通る - dùng を)" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Chú ý trợ từ 「えきを」! Động từ di chuyển xuyên qua/ngang qua địa điểm dùng trợ từ を → 駅を通ります（えきをとおります）. Còn 行く・来る・止まる đều đi với に/へ."
+    },
+    {
+      "id": "v26",
+      "sectionId": "v_m4",
+      "part": "vocab",
+      "kind": "synonym",
+      "number": 26,
+      "promptJa": "[[ここで しょくじを します]]。",
+      "promptVi": "Chúng tôi dùng bữa ở đây.",
+      "options": [
+        { "label": "1", "ja": "ここは うけつけです。", "vi": "Đây là quầy lễ tân." },
+        { "label": "2", "ja": "ここは きょうしつです。", "vi": "Đây là phòng học." },
+        { "label": "3", "ja": "ここは じむしつです。", "vi": "Đây là văn phòng." },
+        { "label": "4", "ja": "ここは しょくどうです。", "vi": "Đây là nhà ăn / căn-tin." }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "食事をする（しょくじをする = ăn uống, dùng bữa）→ nơi dùng bữa là 食堂（しょくどう = nhà ăn）."
+    },
+    {
+      "id": "v27",
+      "sectionId": "v_m4",
+      "part": "vocab",
+      "kind": "synonym",
+      "number": 27,
+      "promptJa": "[[おみまいを いいます]]。",
+      "promptVi": "Nói lời hỏi thăm sức khỏe (người bị ốm).",
+      "options": [
+        { "label": "1", "ja": "「どうも すみませんでした」と いいます。", "vi": "Nói 'Thành thật xin lỗi' (lời xin lỗi)." },
+        { "label": "2", "ja": "「どうぞ おだいじに」と いいます。", "vi": "Nói 'Xin hãy giữ gìn sức khỏe / mau khỏe nhé' (lời thăm ốm)." },
+        { "label": "3", "ja": "「おはようございます」と いいます。", "vi": "Nói 'Chào buổi sáng' (lời chào)." },
+        { "label": "4", "ja": "「おめでとうございます」と いいます。", "vi": "Nói 'Xin chúc mừng' (lời chúc mừng)." }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "お見舞い（おみまい）là lời/quà thăm hỏi người bệnh, đi liền với câu chúc kinh điển 「どうぞ お大事に（おだいじに）」(chúc mau khỏe lại)."
+    },
+    {
+      "id": "v28",
+      "sectionId": "v_m4",
+      "part": "vocab",
+      "kind": "synonym",
+      "number": 28,
+      "promptJa": "[[やまださんは でかけて います]]。",
+      "promptVi": "Anh Yamada hiện đang đi ra ngoài.",
+      "options": [
+        { "label": "1", "ja": "やまださんは ひっこしました。", "vi": "Anh Yamada đã chuyển nhà." },
+        { "label": "2", "ja": "やまださんは うちに います。", "vi": "Anh Yamada đang ở nhà." },
+        { "label": "3", "ja": "やまださんは るすです。", "vi": "Anh Yamada đang vắng nhà." },
+        { "label": "4", "ja": "やまださんは やすみです。", "vi": "Anh Yamada đang nghỉ (phép/học)." }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "出かけている（でかけている = đang đi ra ngoài, không có ở nhà）đồng nghĩa với 留守です（るすです = vắng nhà）."
+    },
+    {
+      "id": "v29",
+      "sectionId": "v_m4",
+      "part": "vocab",
+      "kind": "synonym",
+      "number": 29,
+      "promptJa": "[[きょうは はやく かえる つもりです]]。",
+      "promptVi": "Hôm nay tôi dự định sẽ về sớm.",
+      "options": [
+        { "label": "1", "ja": "きょうは はやく かえろうと おもいます。", "vi": "Hôm nay tôi định sẽ về sớm." },
+        { "label": "2", "ja": "きょうは はやく かえらなければ なりません。", "vi": "Hôm nay tôi phải về sớm." },
+        { "label": "3", "ja": "きょうは はやく かえらないでしょう。", "vi": "Hôm nay có lẽ sẽ không về sớm." },
+        { "label": "4", "ja": "きょうは はやく かえりたがって います。", "vi": "Đang tỏ vẻ muốn về sớm (ngôi thứ 3)." }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "「V-る つもりです」(dự định làm gì) tương đương nghĩa với mẫu thể ý chí 「V(ý chí)と 思います」→ 帰ろうと思います."
+    },
+    {
+      "id": "v30",
+      "sectionId": "v_m4",
+      "part": "vocab",
+      "kind": "synonym",
+      "number": 30,
+      "promptJa": "[[たなかさんの おたくへ うかがおうと おもいます]]。",
+      "promptVi": "Tôi định sẽ đến thăm tư gia của anh Tanaka.",
+      "options": [
+        { "label": "1", "ja": "たなかさんの かいしゃへ いこうと おもいます。", "vi": "Tôi định đến công ty của anh Tanaka." },
+        { "label": "2", "ja": "たなかさんの うちへ いこうと おもいます。", "vi": "Tôi định đến nhà của anh Tanaka." },
+        { "label": "3", "ja": "たなかさんの おくさんに きこうと おもいます。", "vi": "Tôi định hỏi vợ anh Tanaka." },
+        { "label": "4", "ja": "たなかさんの おとうさんに きこうと おもいます。", "vi": "Tôi định hỏi bố anh Tanaka." }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "お宅（おたく）là cách gọi lịch sự cho nhà người khác (= うち), và 伺う（うかがう）khi đi với へ là khiêm nhường ngữ của 行く / 訪問する (đến thăm). Chú ý: 伺う đi với に mới mang nghĩa 聞く (hỏi)."
+    },
+    {
+      "id": "v31",
+      "sectionId": "v_m5",
+      "part": "vocab",
+      "kind": "usage",
+      "number": 31,
+      "headwordJa": "よごれる",
+      "promptJa": "つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。",
+      "promptVi": "Chọn câu dùng động từ 'よごれる' (bị bẩn, bị vấy bẩn) đúng ngữ cảnh nhất.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "しょくじが [[よごれた]]ので おなかが いっぱいです。",
+          "vi": "Sai — bữa ăn bị bẩn không liên quan đến no bụng."
+        },
+        {
+          "label": "2",
+          "ja": "{目|め}が [[よごれた]]ので びょういんへ {行|い}きました。",
+          "vi": "Sai — mắt không dùng よごれる (nếu đau/mỏi dùng 痛い/疲れる)."
+        },
+        {
+          "label": "3",
+          "ja": "しごとが [[よごれた]]ので つかれました。",
+          "vi": "Sai — công việc không dùng よごれる."
+        },
+        {
+          "label": "4",
+          "ja": "ふくが [[よごれた]]ので {新|あたら}しい ふくに かえました。",
+          "vi": "Đúng — vì quần áo bị bẩn nên tôi đã thay sang bộ quần áo mới."
+        }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "汚れる（よごれる）= bị bẩn (thường dùng cho quần áo, tay chân, phòng ốc: 服が汚れる, 手が汚れる)."
+    },
+    {
+      "id": "v32",
+      "sectionId": "v_m5",
+      "part": "vocab",
+      "kind": "usage",
+      "number": 32,
+      "headwordJa": "ばかり",
+      "promptJa": "つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。",
+      "promptVi": "Chọn câu dùng trợ từ 'ばかり' (chỉ toàn là...) đúng ngữ cảnh nhất.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{毎日|まいにち} おなじ もの[[ばかり]] たべて いると いやに なります。",
+          "vi": "Đúng — ngày nào cũng chỉ toàn ăn cùng một món thì sẽ thấy ngán."
+        },
+        {
+          "label": "2",
+          "ja": "こんなに むずかしい {本|ほん}が {読|よ}めるのは {田中|たなか}{先生|せんせい}[[ばかり]]です。",
+          "vi": "Sai — chỉ duy nhất 1 người (thầy Tanaka) phải dùng だけ, không dùng ばかり."
+        },
+        {
+          "label": "3",
+          "ja": "パーティーが おわったのは、10{時|じ}[[ばかり]]でした。",
+          "vi": "Sai — mốc thời điểm (khoảng 10 giờ) phải dùng ごろ, không dùng ばかり."
+        },
+        {
+          "label": "4",
+          "ja": "おとうとは まんがが すきで、まんが[[ばかり]] {読|よ}みません。",
+          "vi": "Sai — thích truyện tranh thì phải là まんがばかり 読んでいます (khẳng định)."
+        }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "N + ばかり nhấn mạnh sự lặp đi lặp lại toàn một thứ (thường kèm sắc thái phàn nàn/chán ngán): 同じものばかり食べている (chỉ toàn ăn một món giống nhau). Phân biệt: duy nhất một đối tượng dùng だけ, thời điểm 'khoảng mấy giờ' dùng ごろ."
+    },
+    {
+      "id": "v33",
+      "sectionId": "v_m5",
+      "part": "vocab",
+      "kind": "usage",
+      "number": 33,
+      "headwordJa": "こしょう",
+      "promptJa": "つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。",
+      "promptVi": "Chọn câu dùng từ 'こしょう' (hỏng hóc máy móc, xe cộ) đúng ngữ cảnh nhất.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "{車|くるま}が [[こしょう]]したので、こうじょうで なおして もらいました。",
+          "vi": "Đúng — xe ô tô bị hỏng nên tôi đã nhờ xưởng sửa cho."
+        },
+        {
+          "label": "2",
+          "ja": "あたまが [[こしょう]]したら、はやく びょういんに {行|い}って ください。",
+          "vi": "Sai — bộ phận cơ thể không dùng こしょう (dùng 痛い)."
+        },
+        {
+          "label": "3",
+          "ja": "つよい かぜで かさが [[こしょう]]して、おれて しまいました。",
+          "vi": "Sai — ô dù không phải máy móc, dùng 壊れる（こわれる）."
+        },
+        {
+          "label": "4",
+          "ja": "かいだんが [[こしょう]]して いるので、2かいに {上|あ}がれません。",
+          "vi": "Sai — cầu thang là công trình vật lý, dùng 壊れる (còn thang máy エレベーター mới dùng 故障)."
+        }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "故障（こしょう）chỉ dùng cho máy móc, thiết bị điện, xe cộ (車, パソコン, エレベーター). Đồ vật thường như ô dù hay cầu thang phải dùng 壊れる（こわれる）."
+    },
+    {
+      "id": "v34",
+      "sectionId": "v_m5",
+      "part": "vocab",
+      "kind": "usage",
+      "number": 34,
+      "headwordJa": "しょうかい",
+      "promptJa": "つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。",
+      "promptVi": "Chọn câu dùng từ 'しょうかい' (giới thiệu) đúng ngữ cảnh nhất.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "こんど すきな じょせいを しょくじに [[しょうかい]]します。",
+          "vi": "Sai — mời đi ăn dùng 誘う（さそう）hoặc 招待する（しょうたいする）."
+        },
+        {
+          "label": "2",
+          "ja": "{友|とも}だちが コンサートに わたしを [[しょうかい]]して くれました。",
+          "vi": "Sai — mời đi buổi hòa nhạc dùng 招待する（しょうたいする）."
+        },
+        {
+          "label": "3",
+          "ja": "{先生|せんせい}が あたらしい {学生|がくせい}を みんなに [[しょうかい]]しました。",
+          "vi": "Đúng — thầy/cô giáo đã giới thiệu học sinh mới cho mọi người."
+        },
+        {
+          "label": "4",
+          "ja": "おきゃくさんを 3かいの へやまで [[しょうかい]]して ください。",
+          "vi": "Sai — dẫn khách đến phòng dùng 案内する（あんないする）."
+        }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "紹介（しょうかい）= giới thiệu (người, địa điểm, sách...). Bẫy kinh điển: nhầm 紹介（しょうかい - giới thiệu）với 招待（しょうたい - mời ở câu 1, 2）và 案内（あんない - dẫn đường ở câu 4）."
+    },
+    {
+      "id": "v35",
+      "sectionId": "v_m5",
+      "part": "vocab",
+      "kind": "usage",
+      "number": 35,
+      "headwordJa": "ぬれる",
+      "promptJa": "つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。",
+      "promptVi": "Chọn câu dùng động từ 'ぬれる' (bị ướt) đúng ngữ cảnh nhất.",
+      "options": [
+        {
+          "label": "1",
+          "ja": "つかれて いて よく [[ぬれました]]。",
+          "vi": "Sai — bẫy nhầm với ねれました / ねむれました (ngủ ngon)."
+        },
+        {
+          "label": "2",
+          "ja": "{雨|あめ}が ひどくて [[ぬれました]]。",
+          "vi": "Đúng — vì mưa to quá nên tôi đã bị ướt."
+        },
+        {
+          "label": "3",
+          "ja": "さむい よるなので [[ぬれました]]。",
+          "vi": "Sai — đêm lạnh không làm bị ướt."
+        },
+        {
+          "label": "4",
+          "ja": "とても さびしくて [[ぬれました]]。",
+          "vi": "Sai — cô đơn không dùng ぬれる (bẫy nhầm với 泣きました - khóc)."
+        }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "濡れる（ぬれる）= bị ướt (do mưa, nước bắn...). Mưa to quá nên bị ướt: 雨がひどくてぬれました!"
+    },
+    {
+      "id": "g1",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 1,
+      "promptJa": "{日本|にほん}の れきし（　） きょうみを もって います。",
+      "promptVi": "Tôi có hứng thú (với) lịch sử Nhật Bản.",
+      "options": [
+        { "label": "1", "ja": "が" },
+        { "label": "2", "ja": "を" },
+        { "label": "3", "ja": "に" },
+        { "label": "4", "ja": "と" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Cụm từ cố định: 「N に 興味（きょうみ）を持つ / がある」= có hứng thú, quan tâm đến N."
+    },
+    {
+      "id": "g2",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 2,
+      "promptJa": "よく {勉強|べんきょう}した（　）、{試験|しけん}は かんたんでした。",
+      "promptVi": "(Vì) đã học bài kỹ nên kỳ thi rất dễ.",
+      "options": [
+        { "label": "1", "ja": "ので" },
+        { "label": "2", "ja": "だから" },
+        { "label": "3", "ja": "のに" },
+        { "label": "4", "ja": "なら" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Quan hệ nguyên nhân – kết quả xuôi chiều (học kỹ → thi dễ) dùng 「V-た + ので」. Loại 2 vì だから không nối trực tiếp sau động từ thể た (nếu muốn dùng phải là 勉強したから); loại 3 (のに = mặc dù, ngược nghĩa)."
+    },
+    {
+      "id": "g3",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 3,
+      "promptJa": "いくら はたらい（　）、{給料|きゅうりょう}は {上|あ}がりません。",
+      "promptVi": "Cho dù làm việc bao nhiêu đi nữa thì tiền lương cũng không tăng.",
+      "options": [
+        { "label": "1", "ja": "たら" },
+        { "label": "2", "ja": "のに" },
+        { "label": "3", "ja": "ては" },
+        { "label": "4", "ja": "ても" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Mẫu câu nhượng bộ cố định: 「いくら 〜ても」(cho dù ... bao nhiêu đi nữa cũng...). 働く → 働いても."
+    },
+    {
+      "id": "g4",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 4,
+      "promptJa": "そんなに いそいで {食|た}べる（　）、{体|からだ}に よくないですよ。",
+      "promptVi": "Nếu cứ ăn vội vàng như vậy thì không tốt cho cơ thể đâu đấy.",
+      "options": [
+        { "label": "1", "ja": "し" },
+        { "label": "2", "ja": "か" },
+        { "label": "3", "ja": "は" },
+        { "label": "4", "ja": "と" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "「V-る + と」diễn tả kết quả tất yếu / quy luật tự nhiên: hễ ăn vội như thế thì không tốt cho sức khỏe."
+    },
+    {
+      "id": "g5",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 5,
+      "promptJa": "A「{駅前|えきまえ}の ケーキの おいしい きっさ{店|てん}で {会|あ}いましょうか。」\nB「はい、その {店|みせ}なら わたしも（　）。」",
+      "promptVi": "A: 'Chúng ta gặp nhau ở quán cà phê có bánh ngọt ngon trước nhà ga nhé?'\nB: 'Vâng, nếu là quán đó thì tôi cũng (biết).'",
+      "options": [
+        { "label": "1", "ja": "{知|し}って います" },
+        { "label": "2", "ja": "{知|し}ります" },
+        { "label": "3", "ja": "{知|し}りません" },
+        { "label": "4", "ja": "{知|し}りました" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Để nói trạng thái 'biết (sẵn từ trước)' luôn dùng 「知っています」 (không dùng 知ります). Phía trước B nói 「はい」 nên phải chọn khẳng định 知っています!"
+    },
+    {
+      "id": "g6",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 6,
+      "promptJa": "A「{田中|たなか}さんは どの {人|ひと}ですか。」\nB「{田中|たなか}さんですか。あそこで テレビを（　）{人|ひと}です。」",
+      "promptVi": "A: 'Anh Tanaka là người nào vậy?'\nB: 'Anh Tanaka ấy à? Là người (đang xem) TV ở đằng kia kìa.'",
+      "options": [
+        { "label": "1", "ja": "{見|み}ていた" },
+        { "label": "2", "ja": "{見|み}ている" },
+        { "label": "3", "ja": "{見|み}ていない" },
+        { "label": "4", "ja": "{見|み}ていなかった" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Chỉ người đang thực hiện hành động ngay trước mắt (あそこで) dùng mệnh đề định ngữ thể tiếp diễn hiện tại 「テレビを見ている人」."
+    },
+    {
+      "id": "g7",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 7,
+      "promptJa": "A「もう 8{月|がつ}も {終|お}わりますね。」\nB「ええ、{朝|あさ}や {夜|よる}は ずいぶん すずしく（　）。」",
+      "promptVi": "A: 'Tháng 8 cũng sắp hết rồi nhỉ.'\nB: 'Ừ, buổi sáng và buổi tối (đã dần trở nên) mát mẻ hẳn lên rồi.'",
+      "options": [
+        { "label": "1", "ja": "なってきません" },
+        { "label": "2", "ja": "なってきます" },
+        { "label": "3", "ja": "なってきませんでした" },
+        { "label": "4", "ja": "なってきました" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "「〜てきました」(ở đây là すずしくなってきました) diễn tả sự biến đổi kéo dài từ quá khứ cho đến hiện tại (đến bây giờ đã thấy mát hơn hẳn). Dùng quá khứ きました vì sự thay đổi đã diễn ra rõ rệt."
+    },
+    {
+      "id": "g8",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 8,
+      "promptJa": "（{病院|びょういん}で）\nA「すみません。10{時|じ}の よやくの リーですが。」\nB「リーさんですね。お{名前|なまえ}が（　）、{中|なか}に お{入|はい}りください。」",
+      "promptVi": "(Ở bệnh viện)\nA: 'Xin lỗi, tôi là Lee có lịch hẹn lúc 10 giờ.'\nB: 'Anh/Chị Lee phải không ạ. Khi tên (được gọi), xin mời vào trong ạ.'",
+      "options": [
+        { "label": "1", "ja": "よびます" },
+        { "label": "2", "ja": "よばれなかったら" },
+        { "label": "3", "ja": "よばれたら" },
+        { "label": "4", "ja": "よびません" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Chủ ngữ là 「お名前が」 → phải dùng thể bị động 「呼ばれる」(được gọi) kết hợp điều kiện 「〜たら」→ 「お名前が呼ばれたら」(khi nào được gọi tên thì...)."
+    },
+    {
+      "id": "g9",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 9,
+      "promptJa": "A「いらっしゃい、リーさん。すぐ わかりましたか。」\nB「はい。{駅|えき}で（　）から。」",
+      "promptVi": "A: 'Chào mừng Lee đến chơi. Bạn có tìm thấy ngay không?'\nB: 'Vâng, vì tôi (đã được chỉ đường) ở nhà ga rồi.'",
+      "options": [
+        { "label": "1", "ja": "{教|おし}えてもらいます" },
+        { "label": "2", "ja": "{教|おし}えてもらいませんでした" },
+        { "label": "3", "ja": "{教|おし}えてもらいました" },
+        { "label": "4", "ja": "{教|おし}えてもらいません" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Lee đã đến nơi rồi và giải thích lý do tìm ra ngay là nhờ trước đó ở ga đã được ai đó chỉ đường → thì quá khứ khẳng định 「教えてもらいました」."
+    },
+    {
+      "id": "g10",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 10,
+      "promptJa": "（{病院|びょういん}で）\nA「どうしましたか。」\nB「のどが（　）、すこし ねつが あります。」",
+      "promptVi": "(Ở bệnh viện)\nA: 'Bạn bị làm sao vậy?'\nB: 'Họng tôi (bị đau và) có hơi sốt một chút.'",
+      "options": [
+        { "label": "1", "ja": "いたくて" },
+        { "label": "2", "ja": "いたい" },
+        { "label": "3", "ja": "いたくなくて" },
+        { "label": "4", "ja": "いたいと" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Nối hai mệnh đề liệt kê triệu chứng bệnh bằng thể て của tính từ đuôi い: 痛い（いたい）→ 痛くて（いたくて）."
+    },
+    {
+      "id": "g11",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 11,
+      "promptJa": "A「タバコを すっても いいですか。」\nB「あれ、まだ すって いたんですか。からだに（　）ですよ。」",
+      "promptVi": "A: 'Tôi hút thuốc có được không?'\nB: 'Ủa, anh vẫn còn hút thuốc à? (Không tốt) cho cơ thể đâu đấy.'",
+      "options": [
+        { "label": "1", "ja": "よかった" },
+        { "label": "2", "ja": "よい" },
+        { "label": "3", "ja": "よくない" },
+        { "label": "4", "ja": "よくなかった" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "B tỏ vẻ bất ngờ khi thấy A vẫn hút thuốc và khuyên răn bằng sự thật hiện tại: 「体に よくないですよ」(không tốt cho sức khỏe đâu). Chú ý cách chia phủ định của いい/よい là よくない."
+    },
+    {
+      "id": "g12",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 12,
+      "promptJa": "A「リンさん、その じしょ、いくらでしたか。」\nB「ええと、1{万円|まんえん} くらいだったかしら。とても（　）よ。」",
+      "promptVi": "A: 'Chị Lin ơi, cuốn từ điển đó giá bao nhiêu vậy?'\nB: 'Ừm, hình như khoảng 1 man yên thì phải. Nó rất (tiện lợi) đấy.'",
+      "options": [
+        { "label": "1", "ja": "べんりではないです" },
+        { "label": "2", "ja": "べんりに" },
+        { "label": "3", "ja": "べんりな" },
+        { "label": "4", "ja": "べんりです" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Phó từ 「とても」 đi với tính từ khẳng định 「べんりです」 + trợ từ cuối câu 「よ」 → 「とても べんりですよ」(rất tiện lợi đấy!). Loại 2 và 3 vì không đứng trước よ; loại 1 vì とても không đi với phủ định."
+    },
+    {
+      "id": "g13",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 13,
+      "promptJa": "A「{今年|ことし}の {夏|なつ} {海|うみ}へ いきましたか。」\nB「およぐのは（　）ので、{海|うみ}には {行|い}きませんでした。」",
+      "promptVi": "A: 'Mùa hè năm nay bạn có đi biển không?'\nB: 'Vì tôi (ghét) bơi nên đã không đi biển.'",
+      "options": [
+        { "label": "1", "ja": "きらい" },
+        { "label": "2", "ja": "きらいな" },
+        { "label": "3", "ja": "きらいではない" },
+        { "label": "4", "ja": "きらいだった" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "きらい（嫌い）là tính từ đuôi な (không phải đuôi い!), nên khi nối trước 「ので」 BẮT BUỘC phải có 「な」→ 「きらいなので」!"
+    },
+    {
+      "id": "g14",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 14,
+      "promptJa": "（デパートで）\nA「これ、すてきじゃありませんか。」\nB「そうね。もう すこし（　） {買|か}うんだけど。」",
+      "promptVi": "(Ở trung tâm thương mại)\nA: 'Cái này đẹp quá phải không?'\nB: 'Ừ nhỉ. (Nếu rẻ hơn) một chút thì mình mua đấy, nhưng mà...'",
+      "options": [
+        { "label": "1", "ja": "{安|やす}かったら" },
+        { "label": "2", "ja": "{安|やす}い" },
+        { "label": "3", "ja": "{安|やす}くないなら" },
+        { "label": "4", "ja": "{安|やす}くなくても" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Câu điều kiện giả định trái với thực tế (hiện tại đắt quá nên chưa mua): 「もう少し 安かったら 買うんだけど」(Giá mà rẻ hơn chút nữa thì mình mua rồi đấy)."
+    },
+    {
+      "id": "g15",
+      "sectionId": "g_m1",
+      "part": "grammar",
+      "kind": "cloze",
+      "number": 15,
+      "promptJa": "A「この ビール、れいぞうこに {入|い}れますか。」\nB「ええ、（　） おいしく ありませんからね。」",
+      "promptVi": "A: 'Bia này cho vào tủ lạnh nhé?'\nB: 'Ừ, vì (nếu không lạnh thì) uống không ngon đâu.'",
+      "options": [
+        { "label": "1", "ja": "つめたいたと" },
+        { "label": "2", "ja": "つめたかったら" },
+        { "label": "3", "ja": "つめたすぎて" },
+        { "label": "4", "ja": "つめたくなければ" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Bia phải lạnh mới ngon → nếu không lạnh thì không ngon: thể điều kiện phủ định của tính từ đuôi い 「つめたい → つめたくない → つめたくなければ」!"
+    },
+    {
+      "id": "g16",
+      "sectionId": "g_m2",
+      "part": "grammar",
+      "kind": "star_order",
+      "number": 16,
+      "promptJa": "わたしは {日本語|にほんご}で [[STAR_SLOTS]] です。",
+      "promptVi": "Tôi muốn trở nên có thể viết thư bằng tiếng Nhật.",
+      "starSlotIndex": 2,
+      "starOrder": [0, 3, 2, 1],
+      "options": [
+        { "label": "1", "ja": "{手紙|てがみ}" },
+        { "label": "2", "ja": "なりたい" },
+        { "label": "3", "ja": "{書|か}ける ように" },
+        { "label": "4", "ja": "が" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Câu hoàn chỉnh: 「わたしは 日本語で [1 手紙] [4 が] [★ 3 書ける ように] [2 なりたい] です。」 (Động từ khả năng 書ける đi với trợ từ が; mẫu 「V(khả năng) + ようになる」 = trở nên có thể làm gì)."
+    },
+    {
+      "id": "g17",
+      "sectionId": "g_m2",
+      "part": "grammar",
+      "kind": "star_order",
+      "number": 17,
+      "promptJa": "この {本|ほん}は [[STAR_SLOTS]] います。",
+      "promptVi": "Cuốn sách này đang được mọi người trên khắp thế giới đọc.",
+      "starSlotIndex": 2,
+      "starOrder": [0, 3, 2, 1],
+      "options": [
+        { "label": "1", "ja": "{世界中|せかいじゅう}の" },
+        { "label": "2", "ja": "{読|よ}まれて" },
+        { "label": "3", "ja": "に" },
+        { "label": "4", "ja": "{人|ひと}" }
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Câu hoàn chỉnh: 「この 本は [1 世界中の] [4 人] [★ 3 に] [2 読まれて] います。」 (Câu bị động: 「〜は N に V(bị động)ています」 = được đọc bởi mọi người trên toàn thế giới)."
+    },
+    {
+      "id": "g18",
+      "sectionId": "g_m2",
+      "part": "grammar",
+      "kind": "star_order",
+      "number": 18,
+      "promptJa": "A「だれか いますか。」\nB「いいえ、[[STAR_SLOTS]] です。」",
+      "promptVi": "A: 'Có ai ở đó không?'\nB: 'Không, có vẻ như không có ai cả.'",
+      "starSlotIndex": 2,
+      "starOrder": [1, 3, 0, 2],
+      "options": [
+        { "label": "1", "ja": "いない" },
+        { "label": "2", "ja": "だれ" },
+        { "label": "3", "ja": "よう" },
+        { "label": "4", "ja": "も" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Câu hoàn chỉnh: 「いいえ、[2 だれ] [4 も] [★ 1 いない] [3 よう] です。」 (だれもいない = không có ai; 〜ようです = dường như, có vẻ như)."
+    },
+    {
+      "id": "g19",
+      "sectionId": "g_m2",
+      "part": "grammar",
+      "kind": "star_order",
+      "number": 19,
+      "promptJa": "{山田|やまだ}さんは [[STAR_SLOTS]] {行|い}けなく なりました。",
+      "promptVi": "Anh Yamada đã định đi du lịch, nhưng vì bị cảm nên không thể đi được nữa.",
+      "starSlotIndex": 1,
+      "starOrder": [0, 1, 3, 2],
+      "options": [
+        { "label": "1", "ja": "{旅行|りょこう}する" },
+        { "label": "2", "ja": "つもり" },
+        { "label": "3", "ja": "かぜで" },
+        { "label": "4", "ja": "でしたが" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Câu hoàn chỉnh: 「山田さんは [1 旅行する] [★ 2 つもり] [4 でしたが] [3 かぜで] 行けなく なりました。」 (Chú ý ★ nằm ở vị trí thứ 2! V-るつもりでしたが = đã định làm gì nhưng mà...; かぜで = vì bị cảm)."
+    },
+    {
+      "id": "g20",
+      "sectionId": "g_m2",
+      "part": "grammar",
+      "kind": "star_order",
+      "number": 20,
+      "promptJa": "{何|なに}か [[STAR_SLOTS]] ください。",
+      "promptVi": "Xin hãy cho tôi mượn thứ gì đó để viết.",
+      "starSlotIndex": 0,
+      "starOrder": [3, 2, 1, 0],
+      "options": [
+        { "label": "1", "ja": "{貸|か}して" },
+        { "label": "2", "ja": "を" },
+        { "label": "3", "ja": "もの" },
+        { "label": "4", "ja": "{書|か}く" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Câu hoàn chỉnh: 「何か [★ 4 書く] [3 もの] [2 を] [1 貸して] ください。」 (Chú ý ★ nằm ở ngay vị trí đầu tiên! 書くもの = thứ để viết, ví dụ cái bút)."
+    },
+    {
+      "id": "g21",
+      "sectionId": "g_m3",
+      "part": "grammar",
+      "kind": "passage_cloze",
+      "number": 21,
+      "passageId": "gld01_m3_nikki",
+      "promptJa": "（21）に {入|はい}る ものは どれですか。",
+      "promptVi": "Chọn đuôi động từ phù hợp cho chỗ trống (21): 'Trong lúc làm việc, bụng tôi dần dần (trở nên đau lên).'",
+      "options": [
+        { "label": "1", "ja": "いました" },
+        { "label": "2", "ja": "きました" },
+        { "label": "3", "ja": "しました" },
+        { "label": "4", "ja": "みました" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Từ khóa 「だんだん」(dần dần) + 「いたくなって」diễn tả sự thay đổi tăng tiến dần → mẫu 「〜てきました」(だんだん おなかが いたくなって きました)!"
+    },
+    {
+      "id": "g22",
+      "sectionId": "g_m3",
+      "part": "grammar",
+      "kind": "passage_cloze",
+      "number": 22,
+      "passageId": "gld01_m3_nikki",
+      "promptJa": "（22）に {入|はい}る ものは どれですか。",
+      "promptVi": "Chọn cụm từ phù hợp cho chỗ trống (22): 'Ngay gần công ty có bệnh viện nhưng tôi chưa một lần nào (từng đi).'",
+      "options": [
+        { "label": "1", "ja": "{行|い}くはず", "vi": "chắc chắn sẽ đi" },
+        { "label": "2", "ja": "{行|い}ったこと", "vi": "từng đi (V-たことがある)" },
+        { "label": "3", "ja": "{行|い}きそう", "vi": "có vẻ sắp đi" },
+        { "label": "4", "ja": "{行|い}きかた", "vi": "cách đi" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Cấu trúc kinh nghiệm kinh điển: 「一度も V-たこと が ありませんでした」(chưa từng đi lần nào cả) → 行ったこと!"
+    },
+    {
+      "id": "g23",
+      "sectionId": "g_m3",
+      "part": "grammar",
+      "kind": "passage_cloze",
+      "number": 23,
+      "passageId": "gld01_m3_nikki",
+      "promptJa": "（23）に {入|はい}る ものは どれですか。",
+      "promptVi": "Chọn từ nối phù hợp cho chỗ trống (23): '(Vì là) lần đầu tiên nên tôi đã lo lắng.'",
+      "options": [
+        { "label": "1", "ja": "なので", "vi": "vì là... nên (N + なので)" },
+        { "label": "2", "ja": "なのに", "vi": "mặc dù là... nhưng" },
+        { "label": "3", "ja": "のようで", "vi": "giống như là..." },
+        { "label": "4", "ja": "のような", "vi": "giống như (+ danh từ)" }
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Quan hệ nguyên nhân – kết quả: vì là lần đầu tiên đi bệnh viện ở Nhật nên thấy lo lắng. Danh từ 「はじめて」 nối với 「ので」 cần thêm 「な」→ 「はじめて なので」!"
+    },
+    {
+      "id": "g24",
+      "sectionId": "g_m3",
+      "part": "grammar",
+      "kind": "passage_cloze",
+      "number": 24,
+      "passageId": "gld01_m3_nikki",
+      "promptJa": "（24）に {入|はい}る ものは どれですか。",
+      "promptVi": "Chọn dạng cho nhận đúng cho chỗ trống (24): 'Anh Tanaka đã (nói với tôi / khuyên tôi) rằng...'",
+      "options": [
+        { "label": "1", "ja": "{言|い}ったかもしれません", "vi": "có lẽ đã nói" },
+        { "label": "2", "ja": "{言|い}ってほしかったです", "vi": "đã muốn anh ấy nói" },
+        { "label": "3", "ja": "{言|い}ってあげました", "vi": "tôi đã nói giúp cho" },
+        { "label": "4", "ja": "{言|い}ってくれました", "vi": "anh ấy đã ân cần nói cho tôi" }
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Anh Tanaka (người khác) đã nhiệt tình nói lời tốt bụng cho người viết (tôi) → dùng 「〜てくれました」(言ってくれました)! Không dùng あげました vì chủ ngữ câu trích dẫn là anh Tanaka."
+    },
+    {
+      "id": "g25",
+      "sectionId": "g_m3",
+      "part": "grammar",
+      "kind": "passage_cloze",
+      "number": 25,
+      "passageId": "gld01_m3_nikki",
+      "promptJa": "（25）に {入|はい}る ものは どれですか。",
+      "promptVi": "Chọn thể điều kiện phù hợp cho chỗ trống (25): 'Lần tới, nếu anh Tanaka có (đang gặp khó khăn thì), tôi muốn giúp ích cho anh ấy.'",
+      "options": [
+        { "label": "1", "ja": "いると", "vi": "hễ... thì (không đi với câu ý chí 〜たい)" },
+        { "label": "2", "ja": "いたら", "vi": "nếu (đang)... thì (phù hợp với もし và 〜たいと思います)" },
+        { "label": "3", "ja": "いたから", "vi": "vì đã... (không đi với giả định もし)" },
+        { "label": "4", "ja": "いたなら", "vi": "nếu như đã... (không tự nhiên bằng いたら ở ngữ cảnh tương lai)" }
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Phía trước có 「今度、もし」(lần tới, nếu như...) và vế sau là mong muốn/ý chí 「やくに立ちたいと思います」→ mẫu giả định tương lai tự nhiên và chuẩn xác nhất là 「もし〜V-ていたら」(こまっていたら)!"
+    }
+  ]
+}

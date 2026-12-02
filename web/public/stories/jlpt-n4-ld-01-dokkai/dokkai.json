@@ -1,0 +1,1493 @@
+{
+  "id": "jlpt-n4-ld-01-dokkai",
+  "examDate": "LĐ-01",
+  "level": "JLPT N4 · LĐ-01",
+  "titleJa": "JLPT N4 模擬試験 読解 問題4・5・6 (LĐ-01)",
+  "titleVi": "Đọc hiểu LĐ-01 (Đủ Câu 26–35)",
+  "description": "Trọn bộ 6 bài Đọc hiểu đề luyện thi JLPT N4 LĐ-01: 問題4 (Nhà ở Nhật Bản xưa và nay có mô phỏng so sánh, Bưu thiếp du lịch của Lin gửi thầy Tanaka, Tour tham quan sở thú ban đêm, Dự báo thời tiết kèm trục mốc giờ & mô phỏng), 問題5 (Thực trạng giới trẻ bỏ bữa sáng & bữa sáng học đường kèm dòng thời gian sinh hoạt) và 問題6 (Bảng hướng dẫn xử lý sự cố máy tính A kèm màn hình B・C và bộ lọc tra cứu trực tiếp).",
+  "passages": [
+    {
+      "id": "m4_1",
+      "tabLabel": "問題4 (1) · Q26",
+      "sectionBadge": "問題4 (1) · Văn giải thích ngắn · Câu 26",
+      "docStyle": "essay",
+      "titleJa": "{日本|にほん}の{家|いえ}の{変化|へんか}",
+      "titleVi": "Sự thay đổi của những ngôi nhà Nhật Bản",
+      "sentences": [
+        {
+          "id": "dld01_m4_1_s1",
+          "speakerId": 84,
+          "jaPlain": "日本の家は、まどや入り口が大きくつくられていました。",
+          "jaRuby": "{日本|にほん}の{家|いえ}は、まどや{入|い}り{口|ぐち}が{大|おお}きくつくられていました。",
+          "vi": "Nhà ở Nhật Bản trước đây được xây với cửa sổ và lối ra vào rất rộng lớn.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s1.mp3",
+          "durationSec": 3.97,
+          "ttsHash": "206d80f8fb1e"
+        },
+        {
+          "id": "dld01_m4_1_s2",
+          "speakerId": 84,
+          "jaPlain": "日本の夏はあついので、すずしく生活できる家が必要だったからです。",
+          "jaRuby": "{日本|にほん}の{夏|なつ}はあついので、すずしく{生活|せいかつ}できる{家|いえ}が{必要|ひつよう}だったからです。",
+          "vi": "Đó là bởi vì mùa hè Nhật Bản rất nóng nên cần những ngôi nhà có thể sinh hoạt mát mẻ.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s2.mp3",
+          "durationSec": 5.21,
+          "ttsHash": "61a92382e7b2"
+        },
+        {
+          "id": "dld01_m4_1_s3",
+          "speakerId": 84,
+          "jaPlain": "まどや入り口が大きいと、夏は風がたくさん入ってすずしいですが、冬は寒いので、たいへんです。",
+          "jaRuby": "まどや{入|い}り{口|ぐち}が{大|おお}きいと、{夏|なつ}は{風|かぜ}がたくさん{入|はい}ってすずしいですが、{冬|ふゆ}は{寒|さむ}いので、たいへんです。",
+          "vi": "Khi cửa sổ và lối vào lớn thì mùa hè gió lùa vào nhiều nên mát mẻ, nhưng mùa đông lại lạnh nên rất vất vả.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s3.mp3",
+          "durationSec": 7.9,
+          "ttsHash": "6030db9df0a8"
+        },
+        {
+          "id": "dld01_m4_1_s4",
+          "speakerId": 84,
+          "jaPlain": "しかし、新しくたてられた家は、だいぶ変わりました。",
+          "jaRuby": "しかし、{新|あたら}しくたてられた{家|いえ}は、だいぶ{変|か}わりました。",
+          "vi": "Thế nhưng, những ngôi nhà mới được xây dựng gần đây đã thay đổi khá nhiều.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s4.mp3",
+          "durationSec": 4.31,
+          "ttsHash": "bd5ddf9ab01f"
+        },
+        {
+          "id": "dld01_m4_1_s5",
+          "speakerId": 84,
+          "jaPlain": "まどが大きくてたくさんある家は少なくなりました。",
+          "jaRuby": "まどが{大|おお}きくてたくさんある{家|いえ}は{少|すく}なくなりました。",
+          "vi": "Những ngôi nhà có cửa sổ to và nhiều cửa sổ đã trở nên ít đi.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s5.mp3",
+          "durationSec": 3.24,
+          "ttsHash": "02df2cab7d7c"
+        },
+        {
+          "id": "dld01_m4_1_s6",
+          "speakerId": 84,
+          "jaPlain": "電気製品を使って、夏はすずしく、冬はあたたかく生活することができるようになりました。",
+          "jaRuby": "{電気|でんき}{製品|せいひん}を{使|つか}って、{夏|なつ}はすずしく、{冬|ふゆ}はあたたかく{生活|せいかつ}することができるようになりました。",
+          "vi": "Nhờ sử dụng các thiết bị điện gia dụng, người ta đã có thể sinh hoạt mát mẻ vào mùa hè và ấm áp vào mùa đông.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_1_s6.mp3",
+          "durationSec": 6.96,
+          "ttsHash": "fd21e90df132"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm so sánh thiết kế nhà Nhật Bản XƯA và MỚI XÂY để tránh chọn ngược đáp án:",
+        "options": [
+          {
+            "id": "old_house",
+            "label": "🏯 Nhà truyền thống trước đây",
+            "badge": "Cửa sổ & lối vào LỚN",
+            "summaryJa": "まどや{入|い}り{口|ぐち}が{大|おお}きく、{夏|なつ}は{風|かぜ}が{入|はい}ってすずしいが、{冬|ふゆ}は{寒|さむ}くてたいへん。",
+            "summaryVi": "Cửa sổ và lối vào to để đón gió mát mùa hè, nhưng mùa đông rất lạnh.",
+            "accent": "warn"
+          },
+          {
+            "id": "new_house",
+            "label": "🏠 Nhà mới xây (新しくたてられた家)",
+            "badge": "Ít cửa sổ to · Dùng đồ điện",
+            "summaryJa": "まどが{大|おお}きくてたくさんある{家|いえ}が{少|すく}なくなり、{電気|でんき}{製品|せいひん}で{夏|なつ}も{冬|ふゆ}も{快適|かいてき}に。",
+            "summaryVi": "Nhà có cửa sổ lớn và nhiều đã giảm đi rõ rệt; dùng thiết bị điện nên hè mát, đông ấm.",
+            "accent": "ok"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q26",
+          "number": 26,
+          "questionJa": "{日本|にほん}の{家|いえ}は、どうかわりましたか。",
+          "questionVi": "Nhà ở Nhật Bản đã thay đổi như thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "まどが{大|おお}きくなりました。",
+              "vi": "Cửa sổ trở nên to hơn."
+            },
+            {
+              "label": "2",
+              "ja": "まどが{少|すく}なくなりました。",
+              "vi": "Cửa sổ trở nên ít đi."
+            },
+            {
+              "label": "3",
+              "ja": "{入|い}り{口|ぐち}が{大|おお}きくなりました。",
+              "vi": "Lối ra vào trở nên to hơn."
+            },
+            {
+              "label": "4",
+              "ja": "{入|い}り{口|ぐち}が{多|おお}くなりました。",
+              "vi": "Lối ra vào trở nên nhiều hơn."
+            }
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đọc kỹ câu sau từ chuyển ý 「しかし」: 「新しくたてられた家は、だいぶ変わりました。まどが大きくてたくさんある家は少なくなりました。」 (Nhà mới xây đã thay đổi nhiều: những ngôi nhà có nhiều cửa sổ lớn đã ít đi). → Đáp án 2 (まどが少なくなりました) chính xác! Bẫy 1 và 3 là đặc điểm của nhà XƯA (つくられていました), còn 4 không được nhắc tới."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "入り口",
+          "reading": "いりぐち",
+          "meaningVi": "lối vào, cửa ra vào"
+        },
+        {
+          "word": "生活する",
+          "reading": "せいかつする",
+          "meaningVi": "sinh hoạt, sinh sống"
+        },
+        {
+          "word": "必要",
+          "reading": "ひつよう",
+          "meaningVi": "cần thiết"
+        },
+        {
+          "word": "だいぶ",
+          "reading": "だいぶ",
+          "meaningVi": "khá, tương đối nhiều"
+        },
+        {
+          "word": "電気製品",
+          "reading": "でんきせいひん",
+          "meaningVi": "thiết bị điện gia dụng"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_26_1",
+          "pattern": "V(thể bị động) + ていました",
+          "titleVi": "Trước đây từng được làm...",
+          "explanationVi": "大きくつくられていました = trước đây được làm to lớn (mô tả đặc trưng kiến trúc xưa).",
+          "exampleRuby": "{日本|にほん}の{家|いえ}は、まどや{入|い}り{口|ぐち}が{大|おお}きくつくられていました。"
+        },
+        {
+          "id": "gld01_26_2",
+          "pattern": "V(khả năng) + ようになりました",
+          "titleVi": "Đã trở nên có thể làm...",
+          "explanationVi": "Diễn tả sự biến đổi trạng thái từ không thể sang có thể: 生活することができるようになりました = đã có thể sinh hoạt thoải mái.",
+          "exampleRuby": "{電気|でんき}{製品|せいひん}を{使|つか}って、{夏|なつ}はすずしく{生活|せいかつ}することができるようになりました。"
+        }
+      ]
+    },
+    {
+      "id": "m4_2",
+      "tabLabel": "問題4 (2) · Q27",
+      "sectionBadge": "問題4 (2) · Bưu thiếp · Câu 27",
+      "docStyle": "email",
+      "contextIntroJa": "これはリンさんが{日本語|にほんご}クラスの{先生|せんせい}に{出|だ}した{絵|え}はがきです。",
+      "contextIntroVi": "Đây là tấm bưu thiếp có hình mà bạn Lin đã gửi cho thầy/cô giáo lớp tiếng Nhật.",
+      "titleJa": "{田中|たなか}{先生|せんせい}への{絵|え}はがき",
+      "titleVi": "Bưu thiếp du lịch của Lin gửi thầy Tanaka",
+      "headerMeta": [
+        {
+          "label": "宛先 (To)",
+          "valueJa": "{田中|たなか}{先生|せんせい}"
+        },
+        {
+          "label": "差出人 (From)",
+          "valueJa": "リン"
+        },
+        {
+          "label": "日付 (Date)",
+          "valueJa": "2011{年|ねん}5{月|がつ}{4日|よっか}"
+        }
+      ],
+      "footerMeta": [
+        "2011{年|ねん}5{月|がつ}{4日|よっか}",
+        "リン"
+      ],
+      "sentences": [
+        {
+          "id": "dld01_m4_2_s1",
+          "speakerId": 46,
+          "jaPlain": "お元気ですか。",
+          "jaRuby": "お{元気|げんき}ですか。",
+          "vi": "Thầy có khỏe không ạ?",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s1.mp3",
+          "durationSec": 1.4,
+          "ttsHash": "a64b1726f4bb"
+        },
+        {
+          "id": "dld01_m4_2_s2",
+          "speakerId": 46,
+          "jaPlain": "わたしは今、旅行しています。",
+          "jaRuby": "わたしは{今|いま}、{旅行|りょこう}しています。",
+          "vi": "Hiện tại em đang đi du lịch ạ.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s2.mp3",
+          "durationSec": 2.77,
+          "ttsHash": "69ba2fa04281"
+        },
+        {
+          "id": "dld01_m4_2_s3",
+          "speakerId": 46,
+          "jaPlain": "この町には、大学で日本のれきしを勉強している友だちが住んでいます。",
+          "jaRuby": "この{町|まち}には、{大学|だいがく}で{日本|にほん}のれきしを{勉強|べんきょう}している{友|とも}だちが{住|す}んでいます。",
+          "vi": "Ở thị trấn này có một người bạn đang học lịch sử Nhật Bản ở đại học sinh sống.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s3.mp3",
+          "durationSec": 5.96,
+          "ttsHash": "fcb25136c3a1"
+        },
+        {
+          "id": "dld01_m4_2_s4",
+          "speakerId": 46,
+          "jaPlain": "友だちは東京よりこの町がすきです。",
+          "jaRuby": "{友|とも}だちは{東京|とうきょう}よりこの{町|まち}がすきです。",
+          "vi": "Bạn em thích thị trấn này hơn là Tokyo.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s4.mp3",
+          "durationSec": 3.16,
+          "ttsHash": "404fdac8dee3"
+        },
+        {
+          "id": "dld01_m4_2_s5",
+          "speakerId": 46,
+          "jaPlain": "古いものが大切にされているからだそうです。",
+          "jaRuby": "{古|ふる}いものが{大切|たいせつ}にされているからだそうです。",
+          "vi": "Bạn ấy bảo là vì những thứ cổ xưa được trân trọng giữ gìn.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s5.mp3",
+          "durationSec": 3.44,
+          "ttsHash": "b145f84775f7"
+        },
+        {
+          "id": "dld01_m4_2_s6",
+          "speakerId": 46,
+          "jaPlain": "わたしは東京のほうがすきです。",
+          "jaRuby": "わたしは{東京|とうきょう}のほうがすきです。",
+          "vi": "Còn em thì thích Tokyo hơn.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s6.mp3",
+          "durationSec": 2.61,
+          "ttsHash": "f88cb75d3fd4"
+        },
+        {
+          "id": "dld01_m4_2_s7",
+          "speakerId": 46,
+          "jaPlain": "新しくて、おもしろいものがたくさんあるからです。",
+          "jaRuby": "{新|あたら}しくて、おもしろいものがたくさんあるからです。",
+          "vi": "Bởi vì ở đó có rất nhiều thứ mới mẻ và thú vị.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s7.mp3",
+          "durationSec": 4.3,
+          "ttsHash": "0bccd14ac990"
+        },
+        {
+          "id": "dld01_m4_2_s8",
+          "speakerId": 46,
+          "jaPlain": "先生に小さいおみやげを買いました。",
+          "jaRuby": "{先生|せんせい}に{小|ちい}さいおみやげを{買|か}いました。",
+          "vi": "Em có mua một món quà lưu niệm nhỏ tặng thầy.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s8.mp3",
+          "durationSec": 2.92,
+          "ttsHash": "de66b817d959"
+        },
+        {
+          "id": "dld01_m4_2_s9",
+          "speakerId": 46,
+          "jaPlain": "たのしみにしていてください。",
+          "jaRuby": "たのしみにしていてください。",
+          "vi": "Thầy hãy mong chờ nhé ạ!",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_2_s9.mp3",
+          "durationSec": 2.09,
+          "ttsHash": "fe16e6c317dd"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q27",
+          "number": 27,
+          "questionJa": "リンさんの{友|とも}だちは、なぜこの{町|まち}がすきだといっていますか。",
+          "questionVi": "Tại sao bạn của Lin nói rằng mình thích thị trấn này?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{日本|にほん}のれきしを、{勉強|べんきょう}しているから。",
+              "vi": "Vì đang học lịch sử Nhật Bản."
+            },
+            {
+              "label": "2",
+              "ja": "{新|あたら}しくておもしろいものが、あるから。",
+              "vi": "Vì có những thứ mới mẻ và thú vị."
+            },
+            {
+              "label": "3",
+              "ja": "{古|ふる}いものが、{大切|たいせつ}にされているから。",
+              "vi": "Vì những thứ cổ xưa được trân trọng giữ gìn."
+            },
+            {
+              "label": "4",
+              "ja": "おみやげを{買|か}うのが、たのしみだから。",
+              "vi": "Vì thích thú với việc mua quà lưu niệm."
+            }
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Chú ý câu hỏi hỏi lý do của 「リンさんの友だち」 (bạn của Lin): ngay sau câu 「友だちは東京よりこの町がすきです」 là câu 「古いものが大切にされているからだそうです」 (Nghe bạn nói là vì đồ cổ xưa được giữ gìn cẩn thận). → Đáp án 3 chính xác 100%! Bẫy 1 chỉ là ngành học ở đại học của người bạn; bẫy 2 là lý do của chính LIN thích Tokyo; bẫy 4 là chi tiết mua quà tặng thầy."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "絵はがき",
+          "reading": "えはがき",
+          "meaningVi": "bưu thiếp có tranh ảnh"
+        },
+        {
+          "word": "れきし（歴史）",
+          "reading": "れきし",
+          "meaningVi": "lịch sử"
+        },
+        {
+          "word": "大切にする",
+          "reading": "たいせつにする",
+          "meaningVi": "trân trọng, giữ gìn cẩn thận"
+        },
+        {
+          "word": "おみやげ",
+          "reading": "おみやげ",
+          "meaningVi": "quà lưu niệm, quà du lịch"
+        },
+        {
+          "word": "たのしみにする",
+          "reading": "たのしみにする",
+          "meaningVi": "mong chờ, hào hứng đón đợi"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_27_1",
+          "pattern": "〜からだそうです",
+          "titleVi": "Nghe nói là vì... (trích dẫn lý do của người khác)",
+          "explanationVi": "Dùng để tường thuật lại lý do mà người thứ ba đã nói: 古いものが大切にされているからだそうです.",
+          "exampleRuby": "{古|ふる}いものが{大切|たいせつ}にされているからだそうです。"
+        },
+        {
+          "id": "gld01_27_2",
+          "pattern": "A より B がすきです / B のほうがすきです",
+          "titleVi": "Thích B hơn A (so sánh 2 đối tượng)",
+          "explanationVi": "Tác giả dùng cặp câu đối chiếu rõ rệt giữa sở thích của bạn (東京よりこの町がすき) và của mình (東京のほうがすき).",
+          "exampleRuby": "{友|とも}だちは{東京|とうきょう}よりこの{町|まち}がすきです。"
+        }
+      ]
+    },
+    {
+      "id": "m4_3",
+      "tabLabel": "問題4 (3) · Q28",
+      "sectionBadge": "問題4 (3) · Tản văn trải nghiệm · Câu 28",
+      "docStyle": "essay",
+      "titleJa": "「{夜|よる}の{動物園|どうぶつえん}ツアー」",
+      "titleVi": "Chuyến đi 'Tour sở thú ban đêm'",
+      "sentences": [
+        {
+          "id": "dld01_m4_3_s1",
+          "speakerId": 11,
+          "jaPlain": "このあいだ「夜の動物園ツアー」に行ってきました。",
+          "jaRuby": "このあいだ「{夜|よる}の{動物園|どうぶつえん}ツアー」に{行|い}ってきました。",
+          "vi": "Gần đây tôi đã đi tham gia 'Tour sở thú ban đêm'.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_3_s1.mp3",
+          "durationSec": 3.88,
+          "ttsHash": "a0d71c3669aa"
+        },
+        {
+          "id": "dld01_m4_3_s2",
+          "speakerId": 11,
+          "jaPlain": "日がくれてから動物たちを見るのです。",
+          "jaRuby": "{日|ひ}がくれてから{動物|どうぶつ}たちを{見|み}るのです。",
+          "vi": "Đó là tour ngắm các loài động vật sau khi mặt trời lặn.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_3_s2.mp3",
+          "durationSec": 2.37,
+          "ttsHash": "bd1d196a4af2"
+        },
+        {
+          "id": "dld01_m4_3_s3",
+          "speakerId": 11,
+          "jaPlain": "昼間、動物園に行っても、動物がねていたり、見えるところに出てこなくて、ざんねんなことがあります。",
+          "jaRuby": "{昼間|ひるま}、{動物園|どうぶつえん}に{行|い}っても、{動物|どうぶつ}がねていたり、{見|み}えるところに{出|で}てこなくて、ざんねんなことがあります。",
+          "vi": "Dù đi sở thú vào ban ngày, cũng có lúc tiếc nuối vì các con vật đang ngủ hoặc không chui ra chỗ có thể nhìn thấy được.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_3_s3.mp3",
+          "durationSec": 7.57,
+          "ttsHash": "b1f486465579"
+        },
+        {
+          "id": "dld01_m4_3_s4",
+          "speakerId": 11,
+          "jaPlain": "動物のなかには昼よりも夜よく動く動物がいます。",
+          "jaRuby": "{動物|どうぶつ}のなかには{昼|ひる}よりも{夜|よる}よく{動|うご}く{動物|どうぶつ}がいます。",
+          "vi": "Trong số các loài động vật có những loài hoạt động tích cực vào ban đêm hơn là ban ngày.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_3_s4.mp3",
+          "durationSec": 3.44,
+          "ttsHash": "ce3c8d1ab8e5"
+        },
+        {
+          "id": "dld01_m4_3_s5",
+          "speakerId": 11,
+          "jaPlain": "そういう動物を見るには、日がくれてから動物園に行ったほうがいいのです。",
+          "jaRuby": "そういう{動物|どうぶつ}を{見|み}るには、{日|ひ}がくれてから{動物園|どうぶつえん}に{行|い}ったほうがいいのです。",
+          "vi": "Để ngắm được những loài động vật như vậy, tốt hơn hết là nên đi sở thú sau khi trời tối.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_3_s5.mp3",
+          "durationSec": 4.75,
+          "ttsHash": "79445ddab424"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm so sánh trải nghiệm đi sở thú BAN NGÀY và BAN ĐÊM theo lời tác giả:",
+        "options": [
+          {
+            "id": "day_zoo",
+            "label": "☀️ Ban ngày (昼間)",
+            "badge": "Dễ thấy thú ngủ / trốn kỹ",
+            "summaryJa": "{動物|どうぶつ}がねていたり、{見|み}えるところに{出|で}てこなくて、ざんねんなことがある。",
+            "summaryVi": "Nhiều loài đang ngủ hoặc nấp ở nơi khuất tầm nhìn nên có lúc thấy tiếc.",
+            "accent": "warn"
+          },
+          {
+            "id": "night_zoo",
+            "label": "🌙 Ban đêm (日がくれてから)",
+            "badge": "Ngắm thú hoạt động mạnh",
+            "summaryJa": "{昼|ひる}よりも{夜|よる}よく{動|うご}く{動物|どうぶつ}を{見|み}るのにちょうどいい。",
+            "summaryVi": "Có những loài hoạt động sôi nổi vào ban đêm hơn ban ngày nên đi sau khi trời tối rất lý tưởng.",
+            "accent": "ok"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q28",
+          "number": 28,
+          "questionJa": "どうして{夜|よる}、{動物園|どうぶつえん}に{行|い}くといいのですか。",
+          "questionVi": "Tại sao đi sở thú vào ban đêm thì lại tốt?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "すずしいから。",
+              "vi": "Vì trời mát mẻ."
+            },
+            {
+              "label": "2",
+              "ja": "{人|ひと}が{少|すく}ないから。",
+              "vi": "Vì ít người."
+            },
+            {
+              "label": "3",
+              "ja": "ねている{動物|どうぶつ}がかわいいから。",
+              "vi": "Vì động vật lúc đang ngủ rất dễ thương."
+            },
+            {
+              "label": "4",
+              "ja": "{夜|よる}、よく{動|うご}く{動物|どうぶつ}がいるから。",
+              "vi": "Vì có những loài động vật hoạt động tích cực vào ban đêm."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Hai câu cuối nêu rõ lý do: 「動物のなかには昼よりも夜よく動く動物がいます。そういう動物を見るには、日がくれてから動物園に行ったほうがいいのです。」 → Đáp án 4 (夜、よく動く動物がいるから) khớp nguyên văn! Các lựa chọn 1 (mát mẻ), 2 (ít người) hoàn toàn không xuất hiện trong bài; lựa chọn 3 sai vì bài nói ban ngày thú ngủ làm mình thấy tiếc (ざんねん)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "このあいだ",
+          "reading": "このあいだ",
+          "meaningVi": "hôm nọ, dạo gần đây"
+        },
+        {
+          "word": "日がくれる",
+          "reading": "ひがくれる",
+          "meaningVi": "mặt trời lặn, trời sẩm tối"
+        },
+        {
+          "word": "昼間",
+          "reading": "ひるま",
+          "meaningVi": "ban ngày"
+        },
+        {
+          "word": "ざんねん（残念）",
+          "reading": "ざんねん",
+          "meaningVi": "đáng tiếc, tiếc nuối"
+        },
+        {
+          "word": "動く",
+          "reading": "うごく",
+          "meaningVi": "di chuyển, hoạt động"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_28_1",
+          "pattern": "V(て)から",
+          "titleVi": "Sau khi làm V...",
+          "explanationVi": "日がくれてから = sau khi mặt trời lặn / sau khi trời tối.",
+          "exampleRuby": "{日|ひ}がくれてから{動物|どうぶつ}たちを{見|み}るのです。"
+        },
+        {
+          "id": "gld01_28_2",
+          "pattern": "V(る)には、〜たほうがいい",
+          "titleVi": "Để làm V thì nên...",
+          "explanationVi": "Diễn đạt mục đích và lời khuyên: そういう動物を見るには、日がくれてから行ったほうがいい = Để xem những loài đó thì nên đi sau khi trời tối.",
+          "exampleRuby": "そういう{動物|どうぶつ}を{見|み}るには、{日|ひ}がくれてから{動物園|どうぶつえん}に{行|い}ったほうがいいのです。"
+        }
+      ]
+    },
+    {
+      "id": "m4_4",
+      "tabLabel": "問題4 (4) · Q29",
+      "sectionBadge": "問題4 (4) · Dự báo thời tiết · Câu 29",
+      "docStyle": "notice",
+      "titleJa": "《{天気|てんき}よほう》",
+      "titleVi": "Dự báo thời tiết (Ngày mai & Ngày kia)",
+      "sentences": [
+        {
+          "id": "dld01_m4_4_s1",
+          "speakerId": 13,
+          "jaPlain": "あしたは、一日中はっきりしない天気で、せんたくしても、かわきにくいでしょう。",
+          "jaRuby": "あしたは、{一日中|いちにちじゅう}はっきりしない{天気|てんき}で、せんたくしても、かわきにくいでしょう。",
+          "vi": "Ngày mai cả ngày thời tiết sẽ âm u không rõ rệt, nên dù có giặt đồ thì cũng khó khô.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_4_s1.mp3",
+          "durationSec": 6.2,
+          "ttsHash": "c6fe4eee6d16"
+        },
+        {
+          "id": "dld01_m4_4_s2",
+          "speakerId": 13,
+          "jaPlain": "昼間は、雨のしんぱいはありませんが、夜おそく雨がふりはじめ、さむくなるでしょう。",
+          "jaRuby": "{昼間|ひるま}は、{雨|あめ}のしんぱいはありませんが、{夜|よる}おそく{雨|あめ}がふりはじめ、さむくなるでしょう。",
+          "vi": "Ban ngày không phải lo lắng chuyện mưa, nhưng đêm muộn trời sẽ bắt đầu mưa và trở lạnh.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_4_s2.mp3",
+          "durationSec": 6.57,
+          "ttsHash": "5118707a4998"
+        },
+        {
+          "id": "dld01_m4_4_s3",
+          "speakerId": 13,
+          "jaPlain": "あさっては、日が出て、せんたくものもよくかわきそうです。",
+          "jaRuby": "あさっては、{日|ひ}が{出|で}て、せんたくものもよくかわきそうです。",
+          "vi": "Ngày kia trời sẽ hửng nắng, quần áo giặt xong có vẻ cũng sẽ rất nhanh khô.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m4_4_s3.mp3",
+          "durationSec": 4.31,
+          "ttsHash": "e2753a2378f5"
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm từng khung giờ trong bản tin dự báo để ghép biểu tượng thời tiết (☁️ / ☂️ / ☀️):",
+        "options": [
+          {
+            "id": "tmrw_day",
+            "label": "☁️ Ngày mai ban ngày (6h · 12h · 18h)",
+            "badge": "Âm u · Không mưa",
+            "summaryJa": "はっきりしない{天気|てんき}（くもり）。{昼間|ひるま}は{雨|あめ}のしんぱいなし。",
+            "summaryVi": "Trời âm u nhiều mây (☁️), ban ngày chưa có mưa → loại ngay các bảng có ☂️ lúc 12h và 18h!",
+            "accent": "warn"
+          },
+          {
+            "id": "tmrw_night",
+            "label": "☂️ Ngày mai đêm muộn (24h)",
+            "badge": "Bắt đầu mưa & lạnh",
+            "summaryJa": "{夜|よる}おそく{雨|あめ}がふりはじめ、さむくなるでしょう。",
+            "summaryVi": "Đêm muộn (24時) trời bắt đầu đổ mưa (☂️) và trở lạnh.",
+            "accent": "rain"
+          },
+          {
+            "id": "day_after",
+            "label": "☀️ Ngày kia (あさって)",
+            "badge": "Nắng đẹp · Quần áo nhanh khô",
+            "summaryJa": "{日|ひ}が{出|で}て、せんたくものもよくかわきそうです。",
+            "summaryVi": "Mặt trời ló rạng (☀️), nắng đẹp nên đồ giặt phơi nhanh khô → loại bảng có ☂️ ở cột あさって!",
+            "accent": "sunny"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "time": "あした 6時〜18時",
+          "labelJa": "☁️ {一日中|いちにちじゅう}はっきりしない{天気|てんき}（{昼間|ひるま}は{雨|あめ}なし）",
+          "labelVi": "Nhiều mây suốt ban ngày (6h, 12h, 18h đều ☁️ — không lo mưa)",
+          "emphasis": true
+        },
+        {
+          "time": "あした 24時",
+          "labelJa": "☂️ {夜|よる}おそく{雨|あめ}がふりはじめ、さむくなる",
+          "labelVi": "Đêm muộn bắt đầu mưa (24h: ☂️) và lạnh dần",
+          "emphasis": true
+        },
+        {
+          "time": "あさって",
+          "labelJa": "☀️ {日|ひ}が{出|で}て、せんたくものもよくかわく",
+          "labelVi": "Trời hửng nắng (☀️), phơi đồ rất nhanh khô",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q29",
+          "number": 29,
+          "questionJa": "あしたとあさっては、どんな{天気|てんき}ですか。",
+          "questionVi": "Thời tiết ngày mai và ngày kia như thế nào? (Đối chiếu bảng biểu tượng 6h / 12h / 18h / 24h / Ngày kia)",
+          "options": [
+            {
+              "label": "1",
+              "ja": "あした：6{時|じ}☁️ → 12{時|じ}☁️ → 18{時|じ}☁️ → 24{時|じ}☂️ ／ あさって：☀️",
+              "vi": "Mai: 6h Mây → 12h Mây → 18h Mây → 24h Mưa ／ Ngày kia: Nắng"
+            },
+            {
+              "label": "2",
+              "ja": "あした：6{時|じ}☁️ → 12{時|じ}☂️ → 18{時|じ}☂️ → 24{時|じ}☂️ ／ あさって：☀️",
+              "vi": "Mai: 6h Mây → 12h Mưa → 18h Mưa → 24h Mưa ／ Ngày kia: Nắng"
+            },
+            {
+              "label": "3",
+              "ja": "あした：6{時|じ}☁️ → 12{時|じ}☁️ → 18{時|じ}☁️ → 24{時|じ}☂️ ／ あさって：☂️",
+              "vi": "Mai: 6h Mây → 12h Mây → 18h Mây → 24h Mưa ／ Ngày kia: Mưa"
+            },
+            {
+              "label": "4",
+              "ja": "あした：6{時|じ}☁️ → 12{時|じ}☂️ → 18{時|じ}☂️ → 24{時|じ}☂️ ／ あさって：☂️",
+              "vi": "Mai: 6h Mây → 12h Mưa → 18h Mưa → 24h Mưa ／ Ngày kia: Mưa"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Phân tích từng mốc thời gian trên bảng biểu tượng của đề thi: ① 「昼間は、雨のしんぱいはありません」 → ban ngày 6h, 12h, 18h KHÔNG mưa (☁️☁️☁️), loại ngay 2 và 4 (có ☂️ từ 12h!). ② 「夜おそく雨がふりはじめ」 → đêm muộn 24h bắt đầu mưa (☂️). ③ 「あさっては、日が出て」 → ngày kia có nắng (☀️), loại 3 (☂️). → Đáp án 1 chuẩn xác tuyệt đối!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "一日中",
+          "reading": "いちにちじゅう",
+          "meaningVi": "suốt cả ngày"
+        },
+        {
+          "word": "はっきりしない天気",
+          "reading": "はっきりしないてんき",
+          "meaningVi": "thời tiết âm u, không rõ nắng hay mưa"
+        },
+        {
+          "word": "かわきにくい",
+          "reading": "かわきにくい",
+          "meaningVi": "khó khô (quần áo)"
+        },
+        {
+          "word": "ふりはじめ（降り始め）",
+          "reading": "ふりはじめ",
+          "meaningVi": "bắt đầu rơi (mưa/tuyết)"
+        },
+        {
+          "word": "日が出る",
+          "reading": "ひがでる",
+          "meaningVi": "mặt trời ló ra, trời nắng lên"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_29_1",
+          "pattern": "V(ます) + にくい",
+          "titleVi": "Khó làm V...",
+          "explanationVi": "かわきにくい = khó khô (do trời âm u không có nắng).",
+          "exampleRuby": "せんたくしても、かわきにくいでしょう。"
+        },
+        {
+          "id": "gld01_29_2",
+          "pattern": "V(ます) + はじめる",
+          "titleVi": "Bắt đầu làm V...",
+          "explanationVi": "雨がふりはじめ = trời bắt đầu đổ mưa (thể nối bỏ ます dùng trong văn viết/bản tin).",
+          "exampleRuby": "{夜|よる}おそく{雨|あめ}がふりはじめ、さむくなるでしょう。"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "tabLabel": "問題5 · Q30–33",
+      "sectionBadge": "問題5 · Trung văn · Câu 30–33",
+      "docStyle": "essay",
+      "titleJa": "{朝食|ちょうしょく}を{食|た}べない{人|ひと}と{学校|がっこう}の{取|と}り{組|く}み",
+      "titleVi": "Người bỏ bữa sáng và chương trình bữa sáng ở trường cấp 2",
+      "sentences": [
+        {
+          "id": "dld01_m5_s1",
+          "speakerId": 23,
+          "jaPlain": "朝食を食べない人がふえています。",
+          "jaRuby": "{朝食|ちょうしょく}を{食|た}べない{人|ひと}がふえています。",
+          "vi": "Số người không ăn bữa sáng đang ngày càng tăng lên.",
+          "sectionTagJa": "【{第|だい}1{段落|だんらく}】{若者|わかもの}の{朝食|ちょうしょく}{離|ばな}れ",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s1.mp3",
+          "durationSec": 2.72,
+          "ttsHash": "d027ba89a797"
+        },
+        {
+          "id": "dld01_m5_s2",
+          "speakerId": 23,
+          "jaPlain": "とくに20才代（20〜29才）の若い人たちにふえています。",
+          "ttsText": "とくに20才代、20才から29才の若い人たちにふえています。",
+          "jaRuby": "とくに20{才代|さいだい}（20〜29{才|さい}）の{若|わか}い{人|ひと}たちにふえています。",
+          "vi": "Đặc biệt là tăng mạnh ở những người trẻ trong độ tuổi 20 (từ 20 đến 29 tuổi).",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s2.mp3",
+          "durationSec": 6.02,
+          "ttsHash": "a75b6d559b4b"
+        },
+        {
+          "id": "dld01_m5_s3",
+          "speakerId": 23,
+          "jaPlain": "20才代の男の人では3人に1人が、女の人では5人に1人が、朝食を食べていないそうです。",
+          "jaRuby": "20{才代|さいだい}の{男|おとこ}の{人|ひと}では3{人|にん}に{1人|ひとり}が、{女|おんな}の{人|ひと}では5{人|にん}に{1人|ひとり}が、{朝食|ちょうしょく}を{食|た}べていないそうです。",
+          "vi": "Nghe nói ở độ tuổi 20, cứ 3 nam giới thì có 1 người, và cứ 5 nữ giới thì có 1 người không ăn sáng.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s3.mp3",
+          "durationSec": 8.29,
+          "ttsHash": "a3ad52d6372e"
+        },
+        {
+          "id": "dld01_m5_s4",
+          "speakerId": 23,
+          "jaPlain": "どうして朝食を食べないのでしょうか。",
+          "jaRuby": "どうして{朝食|ちょうしょく}を{食|た}べないのでしょうか。",
+          "vi": "Tại sao họ lại không ăn sáng nhỉ?",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s4.mp3",
+          "durationSec": 2.73,
+          "ttsHash": "ad73818811f0"
+        },
+        {
+          "id": "dld01_m5_s5",
+          "speakerId": 23,
+          "jaPlain": "それは、夜おそくまで起きている人が多くなったからです。",
+          "jaRuby": "それは、{夜|よる}おそくまで{起|お}きている{人|ひと}が{多|おお}くなったからです。",
+          "vi": "Đó là vì số người thức khuya đến tận đêm muộn đã trở nên nhiều hơn.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s5.mp3",
+          "durationSec": 4.26,
+          "ttsHash": "58a491b73365"
+        },
+        {
+          "id": "dld01_m5_s6",
+          "speakerId": 23,
+          "jaPlain": "夜おそくまで起きていると、朝おきてもおなかがすかないのです。",
+          "jaRuby": "{夜|よる}おそくまで{起|お}きていると、{朝|あさ}おきてもおなかがすかないのです。",
+          "vi": "Khi thức khuya thì sáng thức dậy cũng không cảm thấy đói bụng.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s6.mp3",
+          "durationSec": 4.79,
+          "ttsHash": "6603ebd4aa2a"
+        },
+        {
+          "id": "dld01_m5_s7",
+          "speakerId": 23,
+          "jaPlain": "夜は8時までに晩ごはんを食べて12時までにねるといいそうです。",
+          "jaRuby": "{夜|よる}は8{時|じ}までに{晩|ばん}ごはんを{食|た}べて12{時|じ}までにねるといいそうです。",
+          "vi": "Nghe nói buổi tối nên ăn cơm trước 8 giờ và đi ngủ trước 12 giờ thì sẽ tốt.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s7.mp3",
+          "durationSec": 4.92,
+          "ttsHash": "e37db292d72b"
+        },
+        {
+          "id": "dld01_m5_s8",
+          "speakerId": 23,
+          "jaPlain": "朝ご飯を食べないと午前中のしごとや勉強がよくできない人も多いようです。",
+          "jaRuby": "{朝|あさ}ご{飯|はん}を{食|た}べないと{午前中|ごぜんちゅう}のしごとや{勉強|べんきょう}がよくできない{人|ひと}も{多|おお}いようです。",
+          "vi": "Nếu không ăn sáng thì có vẻ cũng có nhiều người không thể làm việc hay học tập tốt trong buổi sáng.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s8.mp3",
+          "durationSec": 5.78,
+          "ttsHash": "63a20dd0f1cd"
+        },
+        {
+          "id": "dld01_m5_s9",
+          "speakerId": 23,
+          "jaPlain": "また、病気になる人も多いのです。",
+          "jaRuby": "また、{病気|びょうき}になる{人|ひと}も{多|おお}いのです。",
+          "vi": "Ngoài ra, số người bị ốm bệnh cũng rất nhiều.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s9.mp3",
+          "durationSec": 3.07,
+          "ttsHash": "810d9b8d371c"
+        },
+        {
+          "id": "dld01_m5_s10",
+          "speakerId": 23,
+          "jaPlain": "ある中学校では、朝ごはんを食べない中学生がふえているので、週1回、学校で食事を用意することにしました。",
+          "jaRuby": "ある{中学校|ちゅうがっこう}では、{朝|あさ}ごはんを{食|た}べない{中学生|ちゅうがくせい}がふえているので、{週|しゅう}1{回|かい}、{学校|がっこう}で{食事|しょくじ}を{用意|ようい}することにしました。",
+          "vi": "Tại một trường trung học cơ sở nọ, vì số học sinh không ăn sáng đang tăng lên nên trường đã quyết định mỗi tuần 1 lần chuẩn bị bữa ăn tại trường.",
+          "sectionTagJa": "【{第|だい}2{段落|だんらく}】ある{中学校|ちゅうがっこう}の{取|と}り{組|く}み",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s10.mp3",
+          "durationSec": 10.23,
+          "ttsHash": "80d212169429"
+        },
+        {
+          "id": "dld01_m5_s11",
+          "speakerId": 23,
+          "jaPlain": "朝はやく学校に来て運動する中学生や、朝ご飯を食べる時間がない中学生が、りようしているそうです。",
+          "jaRuby": "{朝|あさ}はやく{学校|がっこう}に{来|き}て{運動|うんどう}する{中学生|ちゅうがくせい}や、{朝|あさ}ご{飯|はん}を{食|た}べる{時間|じかん}がない{中学生|ちゅうがくせい}が、りようしているそうです。",
+          "vi": "Nghe nói các học sinh đến trường sớm tập thể thao hoặc học sinh không có thời gian ăn sáng đều đang sử dụng dịch vụ này.",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s11.mp3",
+          "durationSec": 8.53,
+          "ttsHash": "812096e90e0a"
+        },
+        {
+          "id": "dld01_m5_s12",
+          "speakerId": 23,
+          "jaPlain": "子どもたちはよろこんでいますが、親の中には「朝ごはんは、家で食べさせるようにしたい」という意見もあるそうです。",
+          "jaRuby": "{子|こ}どもたちはよろこんでいますが、{親|おや}の{中|なか}には「{朝|あさ}ごはんは、{家|いえ}で{食|た}べさせるようにしたい」という{意見|いけん}もあるそうです。",
+          "vi": "Các em học sinh rất vui, nhưng nghe nói trong số các bậc phụ huynh cũng có ý kiến rằng 'Tôi muốn cố gắng cho con ăn sáng ở nhà'.",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m5_s12.mp3",
+          "durationSec": 9.36,
+          "ttsHash": "f0ea42fef380"
+        }
+      ],
+      "timeline": [
+        {
+          "time": "夜 20:00まで",
+          "labelJa": "{晩|ばん}ごはんを{食|た}べる（おすすめ）",
+          "labelVi": "Ăn bữa tối trước 8 giờ tối"
+        },
+        {
+          "time": "夜 24:00まで",
+          "labelJa": "ねる（{夜|よる}おそくまで{起|お}きない！）",
+          "labelVi": "Đi ngủ trước 12 giờ đêm để sáng dậy thấy đói (Q30)",
+          "emphasis": true
+        },
+        {
+          "time": "午前中",
+          "labelJa": "{朝食|ちょうしょく}を{抜|ぬ}くとしごとや{勉強|べんきょう}がよくできない",
+          "labelVi": "Nếu bỏ bữa sáng thì buổi sáng không thể học/làm tốt (Q31)",
+          "emphasis": true
+        },
+        {
+          "time": "週1回（中学校）",
+          "labelJa": "{学校|がっこう}で{朝|あさ}ごはんを{用意|ようい}（{親|おや}の{意見|いけん}もあり）",
+          "labelVi": "Trường cấp 2 chuẩn bị bữa sáng 1 lần/tuần — phụ huynh có ý kiến muốn cho ăn ở nhà (Q32 & Q33)",
+          "emphasis": true
+        }
+      ],
+      "questions": [
+        {
+          "id": "q30",
+          "number": 30,
+          "questionJa": "{若|わか}い{人|ひと}たちが、{朝|あさ}ごはんを{食|た}べないのは、どうしてですか。",
+          "questionVi": "Tại sao những người trẻ lại không ăn bữa sáng?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{夜|よる}おそくまで{起|お}きているから。",
+              "vi": "Vì thức đến đêm khuya."
+            },
+            {
+              "label": "2",
+              "ja": "{運動|うんどう}しないから。",
+              "vi": "Vì không vận động."
+            },
+            {
+              "label": "3",
+              "ja": "{若|わか}くて{元気|げんき}だから。",
+              "vi": "Vì còn trẻ và khỏe mạnh."
+            },
+            {
+              "label": "4",
+              "ja": "おなかがいたいから。",
+              "vi": "Vì bị đau bụng."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tìm ngay câu hỏi tu từ trong đoạn 1: 「どうして朝食を食べないのでしょうか。それは、夜おそくまで起きている人が多くなったからです。」 (Đó là vì nhiều người thức khuya, nên sáng dậy không thấy đói). → Đáp án 1 chính xác tuyệt đối!"
+        },
+        {
+          "id": "q31",
+          "number": 31,
+          "questionJa": "{朝|あさ}ごはんを{食|た}べないとどうなりますか。",
+          "questionVi": "Nếu không ăn sáng thì sẽ ra sao?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{朝|あさ}ねてしまいます。",
+              "vi": "Sẽ ngủ gật vào buổi sáng."
+            },
+            {
+              "label": "2",
+              "ja": "しごとや{勉強|べんきょう}をします。",
+              "vi": "Sẽ làm việc và học tập."
+            },
+            {
+              "label": "3",
+              "ja": "{病院|びょういん}へ{行|い}きます。",
+              "vi": "Sẽ đi bệnh viện."
+            },
+            {
+              "label": "4",
+              "ja": "{午前中|ごぜんちゅう}しごとや{勉強|べんきょう}ができなくなります。",
+              "vi": "Trong buổi sáng không thể làm việc hay học tập được."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn 1 ghi rõ: 「朝ご飯を食べないと午前中のしごとや勉強がよくできない人も多いようです。」 → Khớp trực tiếp Đáp án 4! Cẩn thận bẫy 3: bài chỉ nói 「病気になる人も多い」 (nhiều người bị bệnh), chứ không nói 「病院へ行きます」."
+        },
+        {
+          "id": "q32",
+          "number": 32,
+          "questionJa": "ある{中学校|ちゅうがっこう}がはじめたことは、{何|なん}ですか。",
+          "questionVi": "Điều mà một trường cấp 2 nọ đã bắt đầu thực hiện là gì?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{毎日|まいにち}{食事|しょくじ}を{用意|ようい}すること",
+              "vi": "Chuẩn bị bữa ăn mỗi ngày."
+            },
+            {
+              "label": "2",
+              "ja": "{朝|あさ}はやく{勉強|べんきょう}すること",
+              "vi": "Học bài từ sáng sớm."
+            },
+            {
+              "label": "3",
+              "ja": "{朝|あさ}はやく{運動|うんどう}すること",
+              "vi": "Tập thể thao từ sáng sớm."
+            },
+            {
+              "label": "4",
+              "ja": "{週|しゅう}1{回|かい}、{朝|あさ}ごはんを{用意|ようい}すること",
+              "vi": "Mỗi tuần 1 lần chuẩn bị bữa sáng."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu đầu đoạn 2: 「ある中学校では、朝ごはんを食べない中学生がふえているので、週1回、学校で食事を用意することにしました。」 Rất cẩn thận bẫy số 1 đổi 「週1回」 (1 lần/tuần) thành 「毎日」 (mỗi ngày)! → Đáp án 4 chính xác."
+        },
+        {
+          "id": "q33",
+          "number": 33,
+          "questionJa": "「{朝|あさ}ごはんは、{家|いえ}で{食|た}べさせるようにしたい」は、だれの{意見|いけん}ですか。",
+          "questionVi": "Câu 'Muốn cố gắng cho ăn sáng ở nhà' là ý kiến của ai?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "{中学生|ちゅうがくせい}の{親|おや}",
+              "vi": "Phụ huynh của học sinh cấp 2"
+            },
+            {
+              "label": "2",
+              "ja": "{中学生|ちゅうがくせい}",
+              "vi": "Học sinh cấp 2"
+            },
+            {
+              "label": "3",
+              "ja": "{若|わか}い{人|ひと}たち",
+              "vi": "Những người trẻ tuổi"
+            },
+            {
+              "label": "4",
+              "ja": "{中学校|ちゅうがっこう}",
+              "vi": "Trường cấp 2"
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu cuối bài viết rõ: 「子どもたちはよろこんでいますが、親の中には『朝ごはんは、家で食べさせるようにしたい』という意見もあるそうです。」 Hơn nữa, động từ thể sai khiến 「食べさせる」 (cho ai ăn) cũng khẳng định chủ thể là cha mẹ nói về con cái. → Đáp án 1 (中学生の親)!"
+        }
+      ],
+      "vocab": [
+        {
+          "word": "朝食",
+          "reading": "ちょうしょく",
+          "meaningVi": "bữa sáng (cách nói trang trọng của 朝ごはん)"
+        },
+        {
+          "word": "20才代",
+          "reading": "にじっさいだい",
+          "meaningVi": "độ tuổi 20 (từ 20–29 tuổi)"
+        },
+        {
+          "word": "おなかがすく",
+          "reading": "おなかがすく",
+          "meaningVi": "đói bụng"
+        },
+        {
+          "word": "用意する",
+          "reading": "よういする",
+          "meaningVi": "chuẩn bị, sắp xếp"
+        },
+        {
+          "word": "りようする（利用する）",
+          "reading": "りようする",
+          "meaningVi": "sử dụng, tận dụng (dịch vụ)"
+        },
+        {
+          "word": "意見",
+          "reading": "いけん",
+          "meaningVi": "ý kiến, quan điểm"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_m5_1",
+          "pattern": "V(る) + ことにしました",
+          "titleVi": "Đã quyết định làm...",
+          "explanationVi": "Biểu thị quyết định chủ động của nhà trường: 週1回、学校で食事を用意することにしました.",
+          "exampleRuby": "{週|しゅう}1{回|かい}、{学校|がっこう}で{食事|しょくじ}を{用意|ようい}することにしました。"
+        },
+        {
+          "id": "gld01_m5_2",
+          "pattern": "V(sai khiến: させる) + ようにしたい",
+          "titleVi": "Muốn cố gắng để cho (ai đó) làm...",
+          "explanationVi": "食べさせる = cho (con) ăn; ようにしたい = muốn cố gắng duy trì thói quen đó.",
+          "exampleRuby": "{朝|あさ}ごはんは、{家|いえ}で{食|た}べさせるようにしたいです。"
+        },
+        {
+          "id": "gld01_m5_3",
+          "pattern": "〜ないで / 〜ないと",
+          "titleVi": "Nếu không làm... thì...",
+          "explanationVi": "朝ご飯を食べないと…よくできない = Nếu không ăn sáng thì buổi sáng không thể học/làm tốt được.",
+          "exampleRuby": "{朝|あさ}ご{飯|はん}を{食|た}べないと{午前中|ごぜんちゅう}のしごとや{勉強|べんきょう}がよくできない{人|ひと}も{多|おお}いようです。"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "tabLabel": "問題6 · Q34–35",
+      "sectionBadge": "問題6 · Tra cứu thông tin · Câu 34 & 35",
+      "docStyle": "info_table",
+      "contextIntroJa": "{右|みぎ}のページの A「{故障|こしょう}かな？……と{思|おも}ったら」と、B と C を{見|み}て、{質問|しつもん}に{答|こた}えてください。",
+      "contextIntroVi": "Xem hướng dẫn A 'Khi nghĩ rằng: Có phải máy bị hỏng không?...' cùng hai màn hình minh họa B và C để trả lời câu hỏi.",
+      "titleJa": "A「{故障|こしょう}かな？……と{思|おも}ったら」（パソコン{操作|そうさ}ガイド）",
+      "titleVi": "Hướng dẫn xử lý sự cố máy tính A & Hai màn hình B・C",
+      "footerMeta": [
+        "キーボード{上部|じょうぶ}の4ボタン：[＋ ア −]  [＋ イ −]  [＋ ウ −]  [← エ →]"
+      ],
+      "tables": [
+        {
+          "captionJa": "A：＜{故障|こしょう}かな？……と{思|おも}ったら＞",
+          "columns": [
+            "{項目|こうもく}（ボタン）",
+            "{困|こま}ったとき（{症状|しょうじょう}）",
+            "{直|なお}し{方|かた}（おすボタン）"
+          ],
+          "rows": [
+            {
+              "id": "r_scr_dark",
+              "cells": [
+                "スクリーン（ア）",
+                "くらすぎる",
+                "「ア」の「＋」のほうをおす"
+              ],
+              "tags": [
+                "screen",
+                "btn_a"
+              ]
+            },
+            {
+              "id": "r_scr_bright",
+              "cells": [
+                "スクリーン（ア）",
+                "{明|あか}るすぎる",
+                "「ア」の「−」のほうをおす"
+              ],
+              "tags": [
+                "screen",
+                "btn_a"
+              ]
+            },
+            {
+              "id": "r_scr_flip",
+              "cells": [
+                "スクリーン（ア）",
+                "{上|うえ}と{下|した}がはんたい",
+                "「ア」の「＋」と「−」をいっしょにおす"
+              ],
+              "tags": [
+                "screen",
+                "btn_a",
+                "both_pm"
+              ]
+            },
+            {
+              "id": "r_font_small",
+              "cells": [
+                "{字|じ}（イ）",
+                "{小|ちい}さすぎる",
+                "「イ」の「＋」のほうをおす"
+              ],
+              "tags": [
+                "font",
+                "btn_i"
+              ]
+            },
+            {
+              "id": "r_font_big",
+              "cells": [
+                "{字|じ}（イ）",
+                "{大|おお}きすぎる",
+                "「イ」の「−」のほうをおす"
+              ],
+              "tags": [
+                "font",
+                "btn_i"
+              ]
+            },
+            {
+              "id": "r_snd_mute",
+              "cells": [
+                "{音|おと}（ウ）",
+                "{聞|き}こえない",
+                "「ウ」の「＋」と「−」をいっしょにおす"
+              ],
+              "tags": [
+                "sound",
+                "btn_u",
+                "both_pm"
+              ]
+            },
+            {
+              "id": "r_snd_small",
+              "cells": [
+                "{音|おと}（ウ）",
+                "{小|ちい}さすぎる",
+                "「ウ」の「＋」のほうをおす"
+              ],
+              "tags": [
+                "sound",
+                "btn_u"
+              ]
+            },
+            {
+              "id": "r_snd_big",
+              "cells": [
+                "{音|おと}（ウ）",
+                "{大|おお}きすぎる",
+                "「ウ」の「−」のほうをおす"
+              ],
+              "tags": [
+                "sound",
+                "btn_u"
+              ]
+            },
+            {
+              "id": "r_snd_weird",
+              "cells": [
+                "{音|おと}（ウ）",
+                "へんな{音|おと}になる",
+                "「ウ」のまん{中|なか}をおすとスクリーンに{説明|せつめい}が{出|で}る"
+              ],
+              "tags": [
+                "sound",
+                "btn_u",
+                "center"
+              ]
+            },
+            {
+              "id": "r_mail_send",
+              "cells": [
+                "Eメール（エ）",
+                "{送|おく}れない",
+                "「エ」の「→」をおすとスクリーンに{説明|せつめい}が{出|で}る"
+              ],
+              "tags": [
+                "email",
+                "btn_e"
+              ]
+            },
+            {
+              "id": "r_mail_recv",
+              "cells": [
+                "Eメール（エ）",
+                "うけとれない",
+                "「エ」の「←」をおすとスクリーンに{説明|せつめい}が{出|で}る"
+              ],
+              "tags": [
+                "email",
+                "btn_e"
+              ]
+            },
+            {
+              "id": "r_mail_weird",
+              "cells": [
+                "Eメール（エ）",
+                "へんな{字|じ}になる",
+                "「エ」のまん{中|なか}をおすとスクリーンに{説明|せつめい}が{出|で}る"
+              ],
+              "tags": [
+                "email",
+                "btn_e",
+                "center"
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "id": "f_screen",
+              "labelJa": "スクリーン（ア）",
+              "labelVi": "Màn hình",
+              "tag": "screen"
+            },
+            {
+              "id": "f_font",
+              "labelJa": "{字|じ}（イ）",
+              "labelVi": "Cỡ chữ",
+              "tag": "font"
+            },
+            {
+              "id": "f_sound",
+              "labelJa": "{音|おと}（ウ）",
+              "labelVi": "Âm thanh",
+              "tag": "sound"
+            },
+            {
+              "id": "f_email",
+              "labelJa": "Eメール（エ）",
+              "labelVi": "E-mail",
+              "tag": "email"
+            },
+            {
+              "id": "f_both",
+              "labelJa": "「＋」と「−」いっしょ",
+              "labelVi": "Bấm cả ＋ và −",
+              "tag": "both_pm"
+            },
+            {
+              "id": "f_center",
+              "labelJa": "まん{中|なか}をおす",
+              "labelVi": "Bấm chính giữa",
+              "tag": "center"
+            }
+          ],
+          "presets": [
+            {
+              "id": "p34",
+              "label": "🎯 Lọc nhóm Màn hình ア (Hình B · Câu 34)",
+              "tags": [
+                "screen"
+              ]
+            },
+            {
+              "id": "p35",
+              "label": "🎯 Lọc nhóm E-mail エ (Hình C · Câu 35)",
+              "tags": [
+                "email"
+              ]
+            }
+          ],
+          "footnoteJa": "※ パソコンのキーボードの{上|うえ}に、［＋ ア −］［＋ イ −］［＋ ウ −］［← エ →］の4つのボタンがあります。",
+          "footnoteVi": "※ Trên hàng trên cùng của bàn phím laptop có 4 cụm nút: [＋ ア −], [＋ イ −], [＋ ウ −] và [← エ →]."
+        },
+        {
+          "captionJa": "＜{問題|もんだい}のイラスト：B と C のパソコン{画面|がめん}＞",
+          "columns": [
+            "{図|ず}",
+            "パソコンの{画面|がめん}に{映|うつ}っているもの"
+          ],
+          "rows": [
+            {
+              "id": "fig_b",
+              "cells": [
+                "【B】（{問|とい}34）",
+                "{人|ひと}の{顔|かお}の{絵|え}が、{頭|あたま}が{下|した}・あごが{上|うえ}にひっくり{返|かえ}って{映|うつ}っている（{上下|じょうげ}がさかさま）。"
+              ],
+              "tags": [
+                "screen",
+                "btn_a",
+                "both_pm"
+              ]
+            },
+            {
+              "id": "fig_c",
+              "cells": [
+                "【C】（{問|とい}35）",
+                "「…XY*▽*あんPQ93… {印|いん}{受|じゅ}じじzzacb98… !?ZQ＋÷ ¥¥¥%＠912… ♪□△×**3…」のように、{読|よ}めない{記号|きごう}や{変|へん}な{文字|もじ}ばかりが{並|なら}んでいる。"
+              ],
+              "tags": [
+                "email",
+                "btn_e",
+                "center"
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "conditionSimulator": {
+        "promptVi": "Bấm xem mô tả bố cục 4 nút trên laptop và 2 hình minh họa màn hình B・C của đề thi:",
+        "options": [
+          {
+            "id": "kb_layout",
+            "label": "⌨️ 4 nút trên bàn phím (A)",
+            "badge": "[＋ア−] [＋イ−] [＋ウ−] [←エ→]",
+            "summaryJa": "ア＝スクリーン、イ＝{字|じ}、ウ＝{音|おと}、エ＝Eメールの4つのボタンです。",
+            "summaryVi": "Hàng phím chức năng gồm 4 cụm nút: ア (Màn hình), イ (Cỡ chữ), ウ (Âm thanh), エ (E-mail).",
+            "accent": "ok"
+          },
+          {
+            "id": "img_b",
+            "label": "💻 Màn hình hình B (Câu 34)",
+            "badge": "Hình mặt người bị lộn ngược",
+            "summaryJa": "スクリーンに{映|うつ}った{顔|かお}のイラストの{上|うえ}と{下|した}がさかさまになっています。",
+            "summaryVi": "Trong hình vẽ B của đề thi, khuôn mặt người hiển thị trên màn hình đang bị đảo ngược đầu xuống dưới → hãy tra mục スクリーン（ア）!",
+            "accent": "warn"
+          },
+          {
+            "id": "img_c",
+            "label": "📧 Màn hình hình C (Câu 35)",
+            "badge": "Toàn ký tự lạ / lỗi font",
+            "summaryJa": "「XY*▽*あんPQ93…」「!?ZQ＋÷」「¥¥¥%＠912…」のようにへんな{字|じ}ばかり{並|なら}んでいます。",
+            "summaryVi": "Trong hình vẽ C của đề thi, màn hình tin nhắn hiển thị toàn ký tự lạ bị lỗi mã chữ → hãy tra mục Eメール（エ）!",
+            "accent": "rain"
+          }
+        ]
+      },
+      "sentences": [
+        {
+          "id": "dld01_m6_s1",
+          "speakerId": 13,
+          "jaPlain": "スクリーンがくらすぎるときは「ア」の「＋」を、明るすぎるときは「−」を、上と下がはんたいのときは「＋」と「−」をいっしょにおします。",
+          "ttsText": "スクリーンが暗すぎるときはアのプラスを、明るすぎるときはマイナスを、上と下が反対のときはプラスとマイナスをいっしょにおします。",
+          "jaRuby": "スクリーンがくらすぎるときは「ア」の「＋」を、{明|あか}るすぎるときは「−」を、{上|うえ}と{下|した}がはんたいのときは「＋」と「−」をいっしょにおします。",
+          "vi": "Khi màn hình quá tối thì bấm nút '+' của 'ア', khi quá sáng thì bấm '−', còn khi trên dưới bị lộn ngược thì bấm cùng lúc cả '+' và '−'.",
+          "sectionTagJa": "① スクリーン（ボタン「ア」）",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m6_s1.mp3",
+          "durationSec": 8.61,
+          "ttsHash": "c824039159f4"
+        },
+        {
+          "id": "dld01_m6_s2",
+          "speakerId": 13,
+          "jaPlain": "字が小さすぎるときは「イ」の「＋」のほうを、大きすぎるときは「イ」の「−」のほうをおします。",
+          "ttsText": "字が小さすぎるときはイのプラスのほうを、大きすぎるときはイのマイナスのほうをおします。",
+          "jaRuby": "{字|じ}が{小|ちい}さすぎるときは「イ」の「＋」のほうを、{大|おお}きすぎるときは「イ」の「−」のほうをおします。",
+          "vi": "Khi chữ quá nhỏ thì bấm phía '+' của 'イ', còn khi chữ quá to thì bấm phía '−' của 'イ'.",
+          "sectionTagJa": "② {字|じ}（ボタン「イ」）",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m6_s2.mp3",
+          "durationSec": 5.59,
+          "ttsHash": "a976592efae1"
+        },
+        {
+          "id": "dld01_m6_s3",
+          "speakerId": 13,
+          "jaPlain": "音が聞こえないときは「ウ」の「＋」と「−」をいっしょにおし、小さすぎるときは「＋」、大きすぎるときは「−」、へんな音になるときはまん中をおします。",
+          "ttsText": "音が聞こえないときはウのプラスとマイナスをいっしょにおし、小さすぎるときはプラス、大きすぎるときはマイナス、へんな音になるときはまん中をおします。",
+          "jaRuby": "{音|おと}が{聞|き}こえないときは「ウ」の「＋」と「−」をいっしょにおし、{小|ちい}さすぎるときは「＋」、{大|おお}きすぎるときは「−」、へんな{音|おと}になるときはまん{中|なか}をおします。",
+          "vi": "Khi không nghe thấy tiếng thì bấm cùng lúc '+' và '−' của 'ウ', quá nhỏ bấm '+', quá to bấm '−', còn khi âm thanh bị rè/lạ thì bấm vào chính giữa.",
+          "sectionTagJa": "③ {音|おと}（ボタン「ウ」）",
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m6_s3.mp3",
+          "durationSec": 10.21,
+          "ttsHash": "930388836e24"
+        },
+        {
+          "id": "dld01_m6_s4",
+          "speakerId": 13,
+          "jaPlain": "Eメールが送れないときは「エ」の「→」、うけとれないときは「←」、へんな字になるときは「エ」のまん中をおすとスクリーンに説明が出ます。",
+          "ttsText": "イーメールが送れないときはエの右矢印、うけとれないときは左矢印、へんな字になるときはエのまん中をおすとスクリーンに説明が出ます。",
+          "jaRuby": "Eメールが{送|おく}れないときは「エ」の「→」、うけとれないときは「←」、へんな{字|じ}になるときは「エ」のまん{中|なか}をおすとスクリーンに{説明|せつめい}が{出|で}ます。",
+          "vi": "Khi E-mail không gửi được thì bấm '→' của 'エ', không nhận được thì bấm '←', còn khi hiện ra chữ lạ thì bấm chính giữa nút 'エ' để hiện hướng dẫn lên màn hình.",
+          "sectionTagJa": "④ Eメール（ボタン「エ」）",
+          "highlight": true,
+          "audioUrl": "/stories/jlpt-n4-ld-01-dokkai/audio/dld01_m6_s4.mp3",
+          "durationSec": 9.44,
+          "ttsHash": "0f5ca3664f73"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q34",
+          "number": 34,
+          "questionJa": "B のときは、どうしますか。",
+          "questionVi": "Khi gặp tình trạng như hình B (màn hình hiển thị ngược đầu xuống dưới) thì phải làm thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "「ア」の「＋」と「−」をいっしょにおします。",
+              "vi": "Bấm cùng lúc cả '＋' và '−' của nút 'ア'."
+            },
+            {
+              "label": "2",
+              "ja": "「イ」の「＋」と「−」をいっしょにおします。",
+              "vi": "Bấm cùng lúc cả '＋' và '−' của nút 'イ'."
+            },
+            {
+              "label": "3",
+              "ja": "まず「ウ」のまん{中|なか}をおします。",
+              "vi": "Trước tiên bấm vào chính giữa nút 'ウ'."
+            },
+            {
+              "label": "4",
+              "ja": "まず「エ」のまん{中|なか}をおします。",
+              "vi": "Trước tiên bấm vào chính giữa nút 'エ'."
+            }
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Quan sát hình B: khuôn mặt người trên màn hình bị lộn ngược trên dưới = 「スクリーンが、上と下がはんたい」. Tra đúng dòng 3 bảng A: 「『ア』の『＋』と『−』をいっしょにおす」. → Đáp án 1 chuẩn xác 100%! (Bẫy 2 dùng nút イ của cỡ chữ là sai)."
+        },
+        {
+          "id": "q35",
+          "number": 35,
+          "questionJa": "C のときは、どうしますか。",
+          "questionVi": "Khi gặp tình trạng như hình C (màn hình hiện toàn ký tự lạ bị lỗi font) thì phải làm thế nào?",
+          "options": [
+            {
+              "label": "1",
+              "ja": "「ア」の「＋」と「−」をいっしょにおします。",
+              "vi": "Bấm cùng lúc cả '＋' và '−' của nút 'ア'."
+            },
+            {
+              "label": "2",
+              "ja": "「イ」の「＋」と「−」をいっしょにおします。",
+              "vi": "Bấm cùng lúc cả '＋' và '−' của nút 'イ'."
+            },
+            {
+              "label": "3",
+              "ja": "まず「ウ」のまん{中|なか}をおします。",
+              "vi": "Trước tiên bấm vào chính giữa nút 'ウ'."
+            },
+            {
+              "label": "4",
+              "ja": "まず「エ」のまん{中|なか}をおします。",
+              "vi": "Trước tiên bấm vào chính giữa nút 'エ'."
+            }
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Quan sát hình C: màn hình hiển thị chuỗi ký tự rối loạn không đọc nổi (XY*▽*あんPQ93… !?ZQ＋÷ ¥¥¥%＠912…) = 「Eメールが、へんな字になる」. Tra dòng cuối cùng của bảng A: 「『エ』のまん中をおすとスクリーンに説明が出る」 (Trước hết bấm chính giữa nút エ để hiện hướng dẫn xử lý!). → Đáp án 4 chính xác! (Cẩn thận bẫy 2: nút イ chỉ chỉnh cỡ chữ to/nhỏ chứ không xử lý lỗi chữ lạ)."
+        }
+      ],
+      "vocab": [
+        {
+          "word": "故障",
+          "reading": "こしょう",
+          "meaningVi": "hỏng hóc, sự cố (máy móc)"
+        },
+        {
+          "word": "はんたい（反対）",
+          "reading": "はんたい",
+          "meaningVi": "ngược lại, đảo ngược"
+        },
+        {
+          "word": "いっしょにおす",
+          "reading": "いっしょにおす",
+          "meaningVi": "nhấn cùng lúc"
+        },
+        {
+          "word": "まん中",
+          "reading": "まんなか",
+          "meaningVi": "chính giữa, trung tâm"
+        },
+        {
+          "word": "説明",
+          "reading": "せつめい",
+          "meaningVi": "giải thích, hướng dẫn"
+        },
+        {
+          "word": "うけとる（受け取る）",
+          "reading": "うけとる",
+          "meaningVi": "nhận được (E-mail, bưu phẩm)"
+        }
+      ],
+      "grammar": [
+        {
+          "id": "gld01_m6_1",
+          "pattern": "Adj(bỏ い/な) + すぎる",
+          "titleVi": "Quá... (vượt mức bình thường)",
+          "explanationVi": "Dùng dày đặc trong bảng sự cố: くらすぎる (quá tối), 明るすぎる (quá sáng), 小さすぎる (quá nhỏ), 大きすぎる (quá to).",
+          "exampleRuby": "スクリーンが、くらすぎるときは「ア」の「＋」をおします。"
+        },
+        {
+          "id": "gld01_m6_2",
+          "pattern": "V(る) + と、〜",
+          "titleVi": "Hễ làm V thì tự động xảy ra kết quả...",
+          "explanationVi": "Dùng trong hướng dẫn sử dụng máy móc: まん中をおすとスクリーンに説明が出る = Hễ bấm vào chính giữa thì hướng dẫn sẽ hiện ra trên màn hình.",
+          "exampleRuby": "「エ」のまん{中|なか}をおすとスクリーンに{説明|せつめい}が{出|で}ます。"
+        }
+      ]
+    }
+  ]
+}
