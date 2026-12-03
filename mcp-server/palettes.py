@@ -167,6 +167,20 @@ PALETTES: dict[str, dict[str, object]] = {
 
 
 CUSTOM_PALETTES_FILE = Path(__file__).with_name("palettes_custom.json")
+MASCOT_SCHEMA_FILE = Path(__file__).resolve().parents[1] / "web" / "src" / "engine" / "mascot" / "schema.json"
+
+
+def _load_mascot_cast() -> None:
+    """`mascot_cast`: every colour the procedural mascot renderer paints (generated into the TS core's schema.json),
+    so a タヌ Studio export locked to it is lossless — blush, strawberry, tongue and eye highlights stay apart."""
+    if MASCOT_SCHEMA_FILE.exists():
+        colors = json.loads(MASCOT_SCHEMA_FILE.read_text(encoding="utf-8")).get("colors") or []
+        if colors:
+            PALETTES["mascot_cast"] = {
+                "description": f"The {len(colors)} colours of the procedural mascot cast (タヌ / ピヨ / ダイフク, guests, "
+                "costumes), most used first. Lossless lock for タヌ Studio exports.",
+                "colors": list(colors),
+            }
 
 
 def _load_custom() -> None:
@@ -207,4 +221,5 @@ def get_palette_rgb(name: str) -> list[tuple[int, int, int]]:
     return [hex_to_rgb(c) for c in colors]
 
 
+_load_mascot_cast()
 _load_custom()

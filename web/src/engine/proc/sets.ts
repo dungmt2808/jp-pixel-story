@@ -3,8 +3,16 @@ import type { SetState } from "../cues";
 import { KONBINI_SETS } from "./konbini";
 import type { Ctx } from "./pixelKit";
 import { SHIBUYA_SETS } from "./shibuya";
+import { TSUKIMI_LAYERS, TSUKIMI_SETS, type SetLayers } from "./tsukimi";
 
 export const PROC_SETS: Record<string, (c: Ctx, st: SetState) => void> = {
   ...SHIBUYA_SETS,
   ...KONBINI_SETS,
+  ...TSUKIMI_SETS,
 };
+
+/** What a set draws WITH its people: props sorted among them by depth, the light on them (tsukimi.ts). */
+export const PROC_SET_LAYERS: Record<string, SetLayers> = {
+  ...TSUKIMI_LAYERS,
+};
+export type { CastLight, SetLayers, SetProp } from "./tsukimi";

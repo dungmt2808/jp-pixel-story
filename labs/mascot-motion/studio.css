@@ -80,10 +80,12 @@ small { color: var(--mute); font-weight: normal; }
 .card h3 .grow + * { font-weight: normal; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .row > label { display: inline-flex; align-items: center; gap: 4px; }
-.kv { display: grid; grid-template-columns: 64px minmax(0, 1fr) 54px 58px 18px; align-items: center; gap: 4px 4px; }
+.kv { display: grid; grid-template-columns: 58px minmax(0, 1fr) 62px 58px 18px; align-items: center; gap: 4px 4px; }
 .kv .name { color: var(--mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv input[type="range"] { width: 100%; }
-.kv input[type="number"] { width: 54px; }
+/* values reach 3 decimals with a sign (-1.125): no spin buttons, so the whole number shows */
+.kv input[type="number"] { width: 62px; padding: 3px 4px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.kv input[type="number"]::-webkit-inner-spin-button, .kv input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .kv .kv-ease { padding: 1px 2px; font-size: 11px; width: 58px; }
 .kv.contact input[type="number"] { width: 100%; }
 .kv .x { background: none; border: none; color: var(--mute); padding: 0; }
@@ -125,3 +127,23 @@ details summary { cursor: pointer; color: var(--mute); }
 
 .ai-key { margin: 6px 0 2px; display: flex; flex-direction: column; gap: 4px; }
 .ai-key a { color: var(--accent2); }
+
+/* motion cards */
+.file-btn { display: inline-block; background: #2b3043; border: 1px solid #3a4058; border-radius: 6px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+.card-out ul { margin: 6px 0; padding-left: 18px; }
+.card-out li { margin: 2px 0; font-size: 12px; }
+.card-out .ok { color: var(--ok); }
+.card-out .bad { color: var(--bad); }
+.card-out .diff li { color: var(--mute); font-family: ui-monospace, monospace; font-size: 11px; }
+.check-list li.ok { color: var(--ok); }
+.check-list li.bad { color: var(--bad); }
+
+/* lesson tab: story.json editor + the main app in a frame */
+.lesson-view { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+#lessonFrame { width: 100%; flex: 1; min-height: 480px; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+#lessonApp { width: min(22em, 40vw); }
+#lessonJson { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 11.5px; line-height: 1.4; min-height: 360px; white-space: pre; overflow: auto; }
+.bad-text { color: var(--bad) !important; }
+.warn-text { color: var(--key); }
+#lessonOut li { cursor: pointer; word-break: break-word; }
+#lessonScenes li .mono { color: var(--mute); min-width: 1.4em; }

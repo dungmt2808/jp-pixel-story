@@ -4,6 +4,7 @@
  * pose-hash LRU raster cache.
  */
 import { MotionRegistry } from "./keyframes";
+import { installMascotPacks } from "./sharedPack";
 import type {
   BipedGuestSpec,
   BirdGuestSpec,
@@ -182,6 +183,18 @@ function inside(p: PartShape, x: number, y: number): boolean {
   if (p.type === "e") return inEllipse(x, y, p.g as EllipseGeom);
   if (p.type === "c") return inCapsule(x, y, p.g as CapsuleGeom);
   return inPoly(x, y, p.g as PolyGeom);
+}
+
+/** A box no point inside the part can leave (the raster loop skips parts whose box misses the pixel: same
+ *  pixels, far fewer shape tests). A rotated or "flat" (superellipse) ellipse reaches its rx x ry corners. */
+function hitBox(p: PartShape): [number, number, number, number] {
+  if (p.type === "e") {
+    const g = p.g as EllipseGeom;
+    const r = g.rot || g.flat ? Math.hypot(g.rx, g.ry) : Math.max(g.rx, g.ry);
+    return [g.cx - r - 1e-6, g.cy - r - 1e-6, g.cx + r + 1e-6, g.cy + r + 1e-6];
+  }
+  const e = extent(p);
+  return [e[0] - 1e-6, e[1] - 1e-6, e[2] + 1e-6, e[3] + 1e-6];
 }
 
 function extent(p: PartShape): [number, number, number, number] {
@@ -1188,15 +1201,8 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
     return { mouth: k > 0.4 ? "o" : "small", eyes: k > 0.3 ? "closed" : "dot", armL: 2.0 * k, armR: 2.0 * k, sq: -0.08 * k, lean: -0.08 * k, turn: 0.4 };
   },
   lookup: (t, m) => ({ lookY: -1, lookX: 0.4, eyes: blink(t, m.seed) ? "blink" : "dot", mouth: "o", headTilt: -0.15, turn: 0.6 }),
-  talk: (t, m) => ({
-    sq: 0.035 * Math.sin((TAU * t) / 2.4),
-    tail: Math.sin(t * 2.3),
-    leaf: Math.sin(t * 1.9) * 0.12,
-    armL: 0.05 * Math.sin(t * 2.4),
-    armR: 0.4 + Math.sin(t * 3) * 0.25,
-    eyes: blink(t, m.seed) ? "blink" : "dot",
-    turn: 0.5,
-  }),
+  // as labs/mascot-motion/mascots.js: idle (with its glances) + the near arm gesturing, half turned
+  talk: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), armR: 0.4 + Math.sin(t * 3) * 0.25, turn: 0.5 }),
   fly: (t) => {
     const w = Math.sin(t * 11);
     return { armL: 1.2 + w * 1.1, armR: 1.2 + w * 1.1, legL: 1.5, legR: 1.5, footLx: -2, footRx: -2, lean: 0.25, headTilt: -0.1, eyes: "dot", mouth: "smile", sq: -0.03 * w };
@@ -1221,18 +1227,8 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
   knock: (t) => ({ armR: 1.5 + Math.max(0, Math.sin(t * 14)) * 0.35, armL: 0.1, lean: 0.05, eyes: "dot", mouth: "smile", turn: 1 }),
   shiver: (t) => ({ headX: Math.round(Math.sin(t * 45)) * 0.35, armL: 0.9, armR: 0.9, sq: 0.06, eyes: "squeeze", mouth: "wavy", blush: 0.6 }),
   peek: () => ({ lean: 0.22, headTilt: 0.12, eyes: "wide", mouth: "o", armR: 1.1, armL: 0.2, turn: 1 }),
-  sit: (t, m) => ({
-    sq: 0.1 + 0.035 * Math.sin((TAU * t) / 2.4) + 0.03 * Math.sin((TAU * t) / 2.6),
-    tail: Math.sin(t * 2.3),
-    leaf: Math.sin(t * 1.9) * 0.12,
-    armL: 0.05 * Math.sin(t * 2.4),
-    armR: 0.05 * Math.sin(t * 2.4 + 1),
-    eyes: blink(t, m.seed) ? "blink" : "dot",
-    legL: -1,
-    legR: -1,
-    footLx: 2,
-    footRx: 2,
-  }),
+  // as labs/mascot-motion/mascots.js: idle (breath, glances, blinks) with its own slower squash and folded legs
+  sit: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), sq: 0.1 + 0.03 * Math.sin((TAU * t) / 2.6), legL: -1, legR: -1, footLx: 2, footRx: 2 }),
 };
 
 // ------------------------------------------------------------------------------------ lip sync
@@ -1828,18 +1824,23 @@ export class MascotCastRegistry {
     const mark = this.markBuf;
     const bodyMask = bodyParts ? this.bodyBuf : null;
 
+    const boxes = parts.map(hitBox);
+    const bodyBoxes = bodyParts ? bodyParts.map(hitBox) : [];
+    const out = (b: [number, number, number, number], u: number, v: number) => u < b[0] || u > b[2] || v < b[1] || v > b[3];
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < Wp; i++) {
         const [u, v] = inv(X0 + i + 0.5, Y0 + j + 0.5);
         if (bodyMask) {
-          for (const q of bodyParts!) {
-            if (inside(q, u, v)) {
+          for (let q = 0; q < bodyParts!.length; q++) {
+            if (out(bodyBoxes[q], u, v)) continue;
+            if (inside(bodyParts![q], u, v)) {
               bodyMask[j * Wp + i] = 1;
               break;
             }
           }
         }
         for (let k = parts.length - 1; k >= 0; k--) {
+          if (out(boxes[k], u, v)) continue;
           const p = parts[k];
           if (!inside(p, u, v)) continue;
           const d = p.sd ?? 1.7;
@@ -1854,30 +1855,25 @@ export class MascotCastRegistry {
     }
 
     const outC = this.rgb(OUTLINE);
+    // outline: a pixel next to (within ow px, 4-neighbourhood) the figure, or a ridge where a part meets one below
+    // it. Same tests in the same order as before, without allocating neighbour lists per pixel.
+    const DI = [-1, 1, 0, 0];
+    const DJ = [0, 0, -1, 1];
     for (let j = 0; j < Hh; j++) {
       for (let i = 0; i < Wp; i++) {
         const o = j * Wp + i;
         const a = idx[o];
+        const pa = a >= 0 ? parts[a] : null;
         for (let r = 1; r <= ow; r++) {
-          const nb: [number, number][] = [
-            [i - r, j],
-            [i + r, j],
-            [i, j - r],
-            [i, j + r],
-          ];
-          for (const [ii, jj] of nb) {
+          for (let q = 0; q < 4; q++) {
+            const ii = i + DI[q] * r;
+            const jj = j + DJ[q] * r;
             if (ii < 0 || jj < 0 || ii >= Wp || jj >= Hh) continue;
             const b = idx[jj * Wp + ii];
             if (a < 0 && b >= 0 && !(bodyMask && bodyMask[o])) mark[o] = 1;
-            else if (
-              a >= 0 &&
-              b >= 0 &&
-              b !== a &&
-              parts[a].ol &&
-              parts[b].z < parts[a].z - 0.05 &&
-              !(parts[b].z >= parts[a].z - 0.6 && parts[b].fill === parts[a].fill)
-            ) {
-              mark[o] = 2;
+            else if (pa && b >= 0 && b !== a && pa.ol) {
+              const pb = parts[b];
+              if (pb.z < pa.z - 0.05 && !(pb.z >= pa.z - 0.6 && pb.fill === pa.fill)) mark[o] = 2;
             }
           }
         }
@@ -2253,6 +2249,8 @@ export class MascotCastRegistry {
 
 export const defaultMascotCast = new MascotCastRegistry();
 export const defaultMotionRegistry = new MotionRegistry(BUILTIN_ACTIONS, applyReach);
+// the default registries start with タヌ Studio's shared pack (labs/mascot-motion), see sharedPack.ts
+installMascotPacks(defaultMotionRegistry, defaultMascotCast);
 
 export const makeMascot = (
   key: string,

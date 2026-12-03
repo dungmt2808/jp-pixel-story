@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { choukaiKey } from "../utils/savedProgress";
 import { retroAudio } from "../audio/chiptune";
 import type { ChoukaiExamData, ChoukaiQuestion } from "../types/choukai";
 import { resolveAssetUrl } from "../utils/assetUrl";
@@ -32,20 +33,9 @@ interface JlptChoukaiViewProps {
 
 const SPEEDS = [0.75, 0.85, 1.0, 1.15];
 
-function storageKey(examId: string): string {
-  return `jp_pixel_choukai_ans_${examId}`;
-}
+const storageKey = choukaiKey;
 
-export function getSavedChoukaiScore(examId: string): { answered: number } {
-  try {
-    const raw = localStorage.getItem(storageKey(examId));
-    if (!raw) return { answered: 0 };
-    const parsed = JSON.parse(raw) as Record<string, number>;
-    return { answered: Object.keys(parsed).length };
-  } catch {
-    return { answered: 0 };
-  }
-}
+export { getSavedChoukaiScore } from "../utils/savedProgress";
 
 function fmtSec(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";

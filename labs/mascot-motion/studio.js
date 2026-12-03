@@ -126,7 +126,17 @@
     }
     b.hidden = !(ST.hasDraft && !ST.server);
   }
-  const browserKey = () => (ST.server && ST.ai ? null : store.get(KEY_STORE));
+  // The Gemini key stays in this tab (sessionStorage) unless the viewer ticks "remember": every GitHub Pages site of
+  // one account shares a single origin, so a key left in localStorage is readable by the owner's other Pages sites.
+  const keyStore = {
+    get() { try { return sessionStorage.getItem(KEY_STORE) || localStorage.getItem(KEY_STORE); } catch (e) { return null; } },
+    remembered() { try { return !!localStorage.getItem(KEY_STORE); } catch (e) { return false; } },
+    set(v, remember) {
+      try { sessionStorage.setItem(KEY_STORE, v); if (remember) localStorage.setItem(KEY_STORE, v); else localStorage.removeItem(KEY_STORE); return true; } catch (e) { return false; }
+    },
+    del() { try { sessionStorage.removeItem(KEY_STORE); localStorage.removeItem(KEY_STORE); } catch (e) { /* blocked */ } },
+  };
+  const browserKey = () => (ST.server && ST.ai ? null : keyStore.get());
   const aiReady = () => (ST.server && ST.ai) || !!browserKey();
   const AI_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
   async function geminiOnce(prompt, temperature, key) {
@@ -158,14 +168,17 @@
       box.innerHTML = "";
       if (ST.server && ST.ai) { box.hidden = true; return; }
       box.hidden = false;
-      if (store.get(KEY_STORE)) {
-        box.append(h("span", { class: "hint" }, "✓ Đang dùng khoá Gemini của bạn (chỉ lưu trong trình duyệt này)."), h("button", { class: "mini", onclick: () => { store.del(KEY_STORE); drawAll(); } }, "Xoá khoá"));
+      if (keyStore.get()) {
+        box.append(h("span", { class: "hint" }, keyStore.remembered() ? "✓ Đang dùng khoá Gemini của bạn (nhớ trên trình duyệt này)." : "✓ Đang dùng khoá Gemini của bạn (chỉ trong tab này, đóng tab là quên)."),
+          h("button", { class: "mini", onclick: () => { keyStore.del(); drawAll(); } }, "Xoá khoá"));
         return;
       }
       const inp = h("input", { type: "password", placeholder: "Dán khoá Gemini API (AIza…)", autocomplete: "off", style: "flex:1;min-width:0" });
-      box.append(h("div", { class: "row", style: "margin:0" }, inp, h("button", { class: "mini", onclick: () => { const v = inp.value.trim(); if (v.length < 20) { inp.focus(); return; } store.set(KEY_STORE, v); drawAll(); } }, "Dùng khoá")),
+      const remember = h("input", { type: "checkbox" });
+      box.append(h("div", { class: "row", style: "margin:0" }, inp, h("button", { class: "mini", onclick: () => { const v = inp.value.trim(); if (v.length < 20) { inp.focus(); return; } keyStore.set(v, remember.checked); drawAll(); } }, "Dùng khoá")),
+        h("label", { class: "chk hint", title: "Mọi trang GitHub Pages của cùng một tài khoản dùng chung bộ nhớ này" }, remember, "Nhớ trên trình duyệt này (không nên trên máy dùng chung)"),
         h("p", { class: "hint", style: "margin:4px 0 0" }, "Lấy khoá miễn phí ở ", h("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener" }, "aistudio.google.com/apikey"),
-          ". Khoá chỉ lưu trong trình duyệt này và gửi thẳng tới Google."));
+          ". Khoá gửi thẳng tới Google, mặc định chỉ giữ trong tab này. Nên giới hạn khoá theo trang web (HTTP referrer) trong Google Cloud Console."));
     };
     box.draw = draw;
     $(outSel).before(box);
@@ -177,7 +190,8 @@
 
   async function boot() {
     try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
-    const palRes = await getJSON("api/palettes", null);
+    // palettes: the server reads mcp-server/palettes.py; on the website palettes.json is its generated copy
+    const palRes = (await getJSON("api/palettes", null)) || (await getJSON("palettes.json", null));
     ST.palettes = (palRes && palRes.palettes) || FALLBACK_PALETTES;
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
@@ -257,6 +271,30 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  /** a .zip (stored, no compression: PNG / GIF are compressed already) — one download instead of five */
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data)), crc = crc32(data);
+      const head = new DataView(new ArrayBuffer(30));
+      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true); head.setUint16(8, 0, true); head.setUint16(12, 0x21, true); // 1980-01-01
+      head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true); head.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(head.buffer), name, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true); cen.setUint16(14, 0x21, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true); cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, a) => n + a.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+  const dataUrlBytes = (url) => { const b = atob(url.split(",")[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   async function save() {
     const files = { "motions.json": ST.data, "characters.json": ST.chars, "scenes.json": ST.scenes };
     const bad = motionNames().filter((n) => (ST.errors[n] || []).length);
@@ -296,7 +334,8 @@
   // ---------------------------------------------------------------------------------- static UI
   function fillStaticUI() {
     for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
-    $("#undo").onclick = undo; $("#redo").onclick = redo; $("#save").onclick = save;
+    $("#undo").onclick = undo; $("#redo").onclick = redo; $("#save").onclick = () => (ST.tab === "lesson" ? saveLesson() : save());
+    initLessonUI();
     $("#search").oninput = renderMotionList;
     $("#newMotion").onclick = () => newMotion(false);
     $("#newDuet").onclick = () => newMotion(true);
@@ -310,7 +349,8 @@
     $("#springs").onchange = (e) => { ST.springs = e.target.checked; if (!ST.springs) ST._springsMap.clear(); };
     $("#sfxOn").onchange = (e) => { ST.sfxOn = e.target.checked; };
     const exPal = $("#exPalette");
-    for (const [k] of Object.entries(ST.palettes)) exPal.append(opt(k, k, k === "jp_story_master"));
+    const defPal = ST.palettes.mascot_cast ? "mascot_cast" : "jp_story_master"; // mascot_cast: a lossless lock
+    for (const [k] of Object.entries(ST.palettes)) exPal.append(opt(k, k, k === defPal));
     $("#lipText").oninput = () => updateKanaLip();
     $("#lipGen").onclick = generateVoicevoxLip;
     $("#lipPlay").onclick = playLipAudio;
@@ -330,6 +370,9 @@
     $("#addKey").onclick = addKeyAtPlayhead; $("#dupKey").onclick = dupKey; $("#delKey").onclick = delKey;
     $("#convert").onclick = convertAct;
     $("#aiGo").onclick = () => aiMotion(); $("#aiCopy").onclick = copyPrompt; $("#aiImport").onclick = importPasted;
+    $("#cardExport").onclick = exportCard;
+    $("#cardCheck").onclick = () => checkCard($("#cardPaste").value);
+    $("#cardFile").onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const text = await f.text(); $("#cardPaste").value = text; checkCard(text); e.target.value = ""; };
     $("#export").onclick = exportSheet;
     $("#newBiped").onclick = () => newGuest("biped"); $("#newBird").onclick = () => newGuest("bird");
     $("#aiCharGo").onclick = aiCharacter;
@@ -362,6 +405,8 @@
     ST.tab = tab;
     for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
     for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab;
+    $(".stage-wrap").hidden = tab === "lesson";
+    if (tab === "lesson") { loadLessons(); if (LS.story) { LS.quick = lessonQuick(); renderLesson(false); } }
     if (tab === "char") { renderCharLists(); renderCharCard(); }
     if (tab === "scene") { renderSceneList(); renderSceneCards(); }
   }
@@ -373,7 +418,8 @@
   function onKey(e) {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (ST.tab === "lesson") saveLesson(); else save(); return; }
+    if (ST.tab === "lesson") return; // the JSON editor keeps its own undo
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
     if (typing || ST.tab !== "motion") return;
@@ -495,9 +541,43 @@
       card.append(grid);
     }
   }
-  function renameMotion(old, want) {
-    const name = uniqueName(want);
+  // ---- who uses a motion: other motions (base), scenes.json actors, the episode scripts, the lessons' story.json
+  const EPISODE_SOURCES = ["demo.js", "theater_src.js", "crafts_src.js", "hug_src.js", "tsukimi_src.js", "matane_src.js"];
+  let _srcTexts = null;
+  async function sourceTexts() {
+    if (_srcTexts) return _srcTexts;
+    const out = {};
+    const text = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
+    for (const f of EPISODE_SOURCES) { const t = await text(f); if (t) out[f] = t; }
+    // on the website the lessons sit two folders up (…/labs/mascot-motion/ → …/stories/)
+    try {
+      const idx = JSON.parse((await text("../../stories/index.json")) || "null");
+      for (const st of (idx && idx.stories) || []) {
+        if (!/^engine$|cinema/.test(String(st.kind || ""))) continue;
+        const t = await text(`../../stories/${st.id}/story.json`); if (t) out[`stories/${st.id}`] = t;
+      }
+    } catch (e) { /* not on the website */ }
+    return (_srcTexts = out);
+  }
+  async function usagesOf(name) {
+    const hits = [];
+    for (const [k, v] of Object.entries(ST.data)) if (!k.startsWith("_") && v && v.base === name) hits.push(`motions.json: ${k}.base`);
+    for (const [sn, sc] of Object.entries(ST.scenes.scenes || {})) for (const a of sc.actors || []) if (a.action === name || String(a.action || "").startsWith(name + ".")) hits.push(`scenes.json: ${sn}`);
+    const pat = new RegExp(`["']${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.[AB])?["']`);
+    if (ST.server) {
+      try { const r = await fetch(`api/usage?name=${encodeURIComponent(name)}`, { cache: "no-store" }); if (r.ok) hits.push(...(await r.json()).usedBy); } catch (e) { /* offline */ }
+    } else {
+      for (const [f, t] of Object.entries(await sourceTexts())) if (pat.test(t)) hits.push(f);
+    }
+    return [...new Set(hits)];
+  }
+  window.__studioUsages = usagesOf;
+
+  async function renameMotion(old, want) {
     if (want === old) return;
+    const name = uniqueName(want);
+    const used = (await usagesOf(old)).filter((u) => !u.startsWith("motions.json") && !u.startsWith("scenes.json"));
+    if (used.length && !confirm(`"${old}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nCác kịch bản / bài học này KHÔNG tự đổi theo tên mới "${name}" — chỗ đó sẽ thành đứng yên. Vẫn đổi tên?`)) { renderMotionCard(); return; }
     edit("motions.json", null, () => {
       if (MM.unregisterMotion) MM.unregisterMotion(old);
       const out = {};
@@ -506,6 +586,13 @@
       ST.data = out;
       delete ST.errors[old];
     });
+    // scenes that cast this motion follow the new name too
+    let sceneHit = false;
+    for (const sc of Object.values(ST.scenes.scenes || {})) for (const a of sc.actors || []) {
+      if (a.action === old) { a.action = name; sceneHit = true; }
+      else if (String(a.action || "").startsWith(old + ".")) { a.action = name + a.action.slice(old.length); sceneHit = true; }
+    }
+    if (sceneHit) { ST.dirty.add("scenes.json"); saveDraft(); markDirty(); }
     ST.sel = { kind: "kf", name }; compile(name); renderAll();
   }
   function setDur(dur) {
@@ -522,11 +609,16 @@
     edit("motions.json", null, () => { ST.data[n] = clone(ST.data[name]); });
     compile(n); select("kf", n);
   }
-  function deleteMotion(name) {
-    if (!confirm(`Xoá động tác "${name}"?`)) return;
+  async function deleteMotion(name) {
+    const used = await usagesOf(name);
+    const msg = used.length
+      ? `"${name}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nXoá thì những chỗ đó sẽ đứng yên (idle). Vẫn xoá?`
+      : `Xoá động tác "${name}"?`;
+    if (!confirm(msg)) return;
     edit("motions.json", null, () => {
       if (MM.unregisterMotion) MM.unregisterMotion(name);
       delete ST.data[name]; delete ST.errors[name];
+      for (const v of Object.values(ST.data)) if (v && v.base === name) delete v.base;
     });
     select("kf", motionNames()[0] || null);
   }
@@ -712,6 +804,20 @@
     if (!errs.length) card.append(h("div", { class: "check-ok" }, "✓ Hợp lệ: chạy được trong mọi cảnh"));
     else card.append(h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))));
     if (warn.length) card.append(h("ul", { class: "check-bad", style: "color:#f2c14e" }, ...warn.map((e) => h("li", {}, e))));
+    // the motion's own checks (motion.checks: what it must DO, verified on the drawn character)
+    const m = ST.data[ST.sel.name];
+    if (!errs.length && m && Array.isArray(m.checks) && m.checks.length) {
+      const key = `${ST.sel.name}|${ST.version}|${ST.charA}|${ST.charB}`;
+      if (!ST._checkMemo || ST._checkMemo.key !== key) {
+        let v;
+        try { v = MM.MotionCard.validate(ST.sel.name, m, { charA: ST.charA, charB: ST.charB }); } catch (e) { v = { errors: [String(e.message)], checks: [] }; }
+        ST._checkMemo = { key, v };
+      }
+      const v = ST._checkMemo.v;
+      card.append(h("div", { class: "hint", style: "margin-top:6px" }, `checks (${MM.DEFS[ST.charA] ? MM.DEFS[ST.charA].name : ST.charA}):`),
+        h("ul", { class: "check-list" }, ...v.errors.map((e) => h("li", { class: "bad" }, e)),
+          ...v.checks.map((c) => h("li", { class: c.ok ? "ok" : "bad", title: c.detail }, `${c.ok ? "✓" : "✗"} ${c.expect}${c.why ? ` — ${c.why}` : ""} · ${c.detail}`))));
+    }
   }
 
   // ---------------------------------------------------------------------------------- posing + drawing
@@ -1151,6 +1257,12 @@
       '- main: the arm that does the work ("R" or "L" = screen side), drawn in front of the body; the other arm supports from behind.',
       '- base: a library action the keys are layered on (e.g. "sit" for work on the floor); keys override only what they name.',
       "- duets: x = body units walked toward the partner with gait 1 while walking; reachR / reachL = 1 when that hand is on the partner at its contact point.",
+      "",
+      'Also write "checks" inside MOTION: 2-5 statements of what the motion must DO, verified on the drawn character (your answer comes back to you if one fails).',
+      'CHECK = {"at": seconds | "start" | "end" | "all" | [from, to], "any": optional true, "who": "A"|"B" (duets), "expect": "a op b", "why": "..."}',
+      `Operands: ${MM.MotionCard.CHECK_GUIDE.anchors}. Units: ${MM.MotionCard.CHECK_GUIDE.units}.`,
+      `Expressions: ${MM.MotionCard.CHECK_GUIDE.expect}. Example: ${JSON.stringify(MM.MotionCard.CHECK_GUIDE.examples[0])}`,
+      `Body (standing still, and with armR 2.9): ${JSON.stringify(ST._bodyRef || (ST._bodyRef = MM.MotionCard.make("x", { dur: 1, keys: [{ t: 0 }, { t: 1 }] }).guide.body))}`,
       `Library actions: ${acts}`,
       "",
       "Examples from the library:",
@@ -1160,18 +1272,12 @@
       `Request (it may be Vietnamese or Japanese): ${text}`,
     ].join("\n");
   }
-  function parseAnswer(text) {
-    let js;
-    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
-    if (!js) throw new Error("không đọc được JSON");
-    if (Array.isArray(js)) js = js[0];
-    if (js.motion) return { name: js.name || "ai_motion", motion: js.motion };
-    if (js.keys || js.tracks) return { name: "ai_motion", motion: js };
-    const k = Object.keys(js).find((q) => js[q] && (js[q].keys || js[q].tracks));
-    if (k) return { name: k, motion: js[k] };
-    throw new Error("JSON không có motion");
+  // answers and cards: the same reader as the CLI (motioncard.js) — a card, {name, motion}, {"name": motion} or a motion
+  const parseAnswer = (text) => MM.MotionCard.parse(text, "ai_motion");
+  /** structure, the loop check and the motion's own checks on the drawn character: one list of problems */
+  function checkAny(name, m) {
+    try { return MM.MotionCard.problems(MM.MotionCard.validate(name, m || {}, { charA: ST.charA, charB: ST.charB })); } catch (e) { return [String(e.message)]; }
   }
-  const checkAny = (name, m) => (m && m.tracks ? MM.checkDuet(name, m) : MM.checkMotion(name, m || {}));
   async function callAI(prompt, n) {
     const key = browserKey();
     if (key) {
@@ -1198,12 +1304,14 @@
         let item;
         try { item = parseAnswer(txt); } catch (e) { cards.push({ errs: [String(e.message)] }); continue; }
         let errs = checkAny(item.name, item.motion);
-        if (errs.length) { // one repair round: the checker's errors go back to the model
+        // up to 3 repair rounds (MoVer): what failed — structure, the loop, its own checks — goes back to the model
+        for (let round = 1; errs.length && round <= 3; round++) {
           try {
-            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nReturn the corrected JSON only.`, 1);
+            if (out.firstChild) out.firstChild.textContent = `AI đang sửa (vòng ${round}/3): ${errs.length} lỗi…`;
+            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nFix the motion (or a check that asks for something the body cannot do, e.g. short arms) and return the corrected JSON only.`, 1);
             const again = parseAnswer(fix.texts[0]); const e2 = checkAny(again.name, again.motion);
-            if (e2.length < errs.length) { item = again; errs = e2; item.repaired = true; }
-          } catch (e) { /* keep the first answer */ }
+            if (e2.length <= errs.length) { item = again; errs = e2; item.repaired = round; }
+          } catch (e) { break; /* keep the best answer so far */ }
         }
         cards.push({ ...item, errs });
       }
@@ -1219,14 +1327,16 @@
     cards.forEach((c, i) => {
       const cv = h("canvas", { width: 160, height: 100 });
       const tmp = `__ai_${i}`;
-      if (c.motion && !c.errs.length) {
+      // a preview plays when the structure is sound (a failed `check` still shows what the motion does)
+      const structural = c.motion ? (c.motion.tracks ? MM.checkDuet(tmp, clone(c.motion)) : MM.checkMotion(tmp, clone(c.motion))) : ["no motion"];
+      if (c.motion && !structural.length) {
         try { if (c.motion.tracks) MM.defineDuet(tmp, clone(c.motion)); else MM.defineMotion(tmp, clone(c.motion)); } catch (e) { c.errs = [String(e.message)]; }
       }
       const use = h("button", { class: "primary", disabled: !c.motion, onclick: () => acceptAi(c, mode) }, c.errs.length ? "Dùng (còn lỗi)" : "Dùng");
-      out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t", title: c.name }, `${c.name || "?"}${c.repaired ? " · đã sửa" : ""}`),
+      out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t", title: c.name }, `${c.name || "?"}${c.repaired ? ` · sửa ${c.repaired} vòng` : ""}`),
         c.motion ? h("div", { class: "hint", style: "margin:0 2px" }, `${c.motion.dur}s · ${(c.motion.keys || Object.values(c.motion.tracks || {})[0] || []).length} key${c.motion.loop ? " · lặp" : ""}`) : null,
         ...c.errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)), use));
-      ST.aiCards.push({ canvas: cv, name: tmp, duet: !!(c.motion && c.motion.tracks), ok: !c.errs.length, dur: c.motion ? c.motion.dur : 1 });
+      ST.aiCards.push({ canvas: cv, name: tmp, duet: !!(c.motion && c.motion.tracks), ok: !!c.motion && !structural.length, dur: c.motion ? c.motion.dur : 1 });
     });
   }
   function acceptAi(c, mode) {
@@ -1255,6 +1365,74 @@
     } catch (e) { $("#aiOut").innerHTML = ""; $("#aiOut").append(h("div", { class: "ai-msg bad" }, String(e.message))); }
   }
 
+  // ---------------------------------------------------------------------------------- motion cards (another AI edits)
+  /** the frames a model that reads images will look at: the motion at each key time, side by side, labelled */
+  function cardFrames(name, motion, times) {
+    const duet = !!motion.tracks, CW = duet ? 200 : 120, CH = 130, sheet = document.createElement("canvas");
+    sheet.width = CW * times.length; sheet.height = CH;
+    const c = sheet.getContext("2d");
+    c.fillStyle = "#f0ece0"; c.fillRect(0, 0, sheet.width, sheet.height);
+    const tmp = "__card_sheet", cell = document.createElement("canvas");
+    cell.width = CW; cell.height = CH;
+    const cc = cell.getContext("2d");
+    if (duet) MM.defineDuet(tmp, clone(motion)); else MM.defineMotion(tmp, clone(motion));
+    try {
+      times.forEach((t, i) => {
+        cc.clearRect(0, 0, CW, CH);
+        drawMotionFrame(cc, t, { clear: true, width: CW, height: CH, centerX: CW / 2, feet: CH - 14, action: duet ? `${tmp}.A` : tmp, duet: duet ? tmp : null, scale: 2, facing: 1, springs: false });
+        c.fillStyle = "#beb4a0"; c.fillRect(i * CW, CH - 13, CW, 1);
+        c.drawImage(cell, i * CW, 0);
+        c.fillStyle = "#968c78"; c.fillRect(i * CW, 0, 1, CH);
+        c.fillStyle = "#3c281e"; c.font = "12px ui-monospace, monospace"; c.fillText(`t=${t.toFixed(2)}s`, i * CW + 6, 14);
+      });
+    } finally { MM.unregisterMotion(tmp); }
+    return sheet;
+  }
+  function cardTimes(motion, n = 8) {
+    const keys = motion.tracks ? Object.values(motion.tracks).flat() : motion.keys || [];
+    const set = new Set(keys.map((k) => Math.round(k.t * 100) / 100));
+    for (let i = 0; set.size < n && i <= n; i++) set.add(Math.round(((i / n) * motion.dur) * 100) / 100);
+    return [...set].filter((t) => t >= 0 && t <= motion.dur).sort((a, b) => a - b).slice(0, 12);
+  }
+  async function exportCard() {
+    const out = $("#cardOut"); out.innerHTML = "";
+    if (!ST.sel || ST.sel.kind !== "kf") { out.append(h("div", { class: "ai-msg bad" }, "Chọn một động tác keyframe (danh sách motions.json) trước.")); return; }
+    const name = ST.sel.name, m = ST.data[name], times = cardTimes(m);
+    const card = MM.MotionCard.make(name, m, { preview: { frames: `${name}.frames.png`, times, character: ST.charA } });
+    const promptText = MM.MotionCard.prompt(card, ($("#cardRequest").value || "").trim());
+    download(`${name}.motion.json`, JSON.stringify(card, null, 1) + "\n");
+    cardFrames(name, m, times).toBlob((b) => download(`${name}.frames.png`, b, "image/png"));
+    download(`${name}.prompt.md`, promptText + "\n", "text/markdown");
+    let copied = false;
+    try { await navigator.clipboard.writeText(promptText); copied = true; } catch (e) { /* no clipboard: the file is there */ }
+    out.append(h("div", { class: "ai-msg" }, `Đã tải ${name}.motion.json, .frames.png, .prompt.md${copied ? " và chép prompt" : ""}. Gửi prompt (kèm ảnh khung nếu AI đọc được ảnh) rồi dán thẻ AI trả về vào ô dưới.`));
+    window.__lastCard = card;
+  }
+  function checkCard(text) {
+    const out = $("#cardOut"); out.innerHTML = "";
+    let item;
+    try { item = parseAnswer(text); } catch (e) { out.append(h("div", { class: "ai-msg bad" }, String(e.message))); return; }
+    // a card names its motion; a bare motion pasted while one is selected edits the selected one
+    const editing = ST.sel && ST.sel.kind === "kf" && ST.data[ST.sel.name] && !ST.data[item.name] && item.name === "ai_motion" ? ST.sel.name : null;
+    const name = editing || item.name;
+    let v;
+    try { v = MM.MotionCard.validate(name, item.motion, { charA: ST.charA, charB: ST.charB }); } catch (e) { v = { ok: false, errors: [String(e.message)], checks: [] }; }
+    const changes = MM.MotionCard.diff(ST.data[name], item.motion);
+    out.append(
+      h("div", { class: v.ok ? "ai-msg" : "ai-msg bad" }, v.ok ? `✓ "${name}" đạt mọi kiểm tra` : `✗ "${name}" còn ${MM.MotionCard.problems(v).length} lỗi`),
+      h("ul", {}, ...v.errors.map((e) => h("li", { class: "bad" }, e)), ...v.checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, `${c.ok ? "✓" : "✗"} ${c.expect}${c.why ? ` — ${c.why}` : ""} · ${c.detail}`))),
+      h("div", { class: "hint" }, ST.data[name] ? `Khác với "${name}" hiện tại:` : "Động tác mới:"),
+      h("ul", { class: "diff" }, ...changes.map((d) => h("li", {}, d))),
+      h("div", { class: "row" }, h("span", { class: "grow" }),
+        h("button", { id: "cardApply", class: v.ok ? "mini primary" : "mini danger", onclick: () => {
+          if (!v.ok && !confirm("Thẻ còn lỗi. Vẫn áp dụng?")) return;
+          edit("motions.json", null, () => { ST.data[name] = clone(item.motion); });
+          compile(name); select("kf", name);
+          out.prepend(h("div", { class: "ai-msg" }, `đã áp dụng vào "${name}" — Lưu để ghi motions.json`));
+        } }, v.ok ? "Áp dụng" : "Áp dụng dù còn lỗi")));
+    window.__lastCardCheck = { name, ok: v.ok, problems: MM.MotionCard.problems(v), diff: changes };
+  }
+
   // ---------------------------------------------------------------------------------- export: sprite sheet + meta.json + GIF
   function renderExportList() {
     const box = $("#exList"); if (!box) return;
@@ -1264,26 +1442,51 @@
     const names = [...motionNames().filter((n) => !isDuet(n) || n === cur), ...Object.keys(MM.ACT).filter((n) => !n.includes(".") && !ST.data[n] && !n.startsWith("__"))];
     for (const n of names) box.append(h("label", { class: "chk" }, h("input", { type: "checkbox", value: n, checked: n === cur || ST.exPick.has(n), onchange: (e) => { if (n !== cur) { if (e.target.checked) ST.exPick.add(n); else ST.exPick.delete(n); } } }), n));
   }
-  function quantizeImageData(imgData, hexColors) {
+  // the same lock as mcp-server (pixel_processor.nearest_palette_indices): nearest colour in OKLab, so what the
+  // studio shows is what mascot_export_to_story ships (weighted RGB used to differ on 4 of the cast's 26 colours)
+  function srgbToOklab(r, g, b) {
+    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const R = lin(r), G = lin(g), B = lin(b);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  const hex2 = (r, g, b) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  /** lock imgData to the palette in place; `seen` (Map src hex -> palette hex) collects what went where */
+  function quantizeImageData(imgData, hexColors, seen = new Map()) {
     if (!hexColors || !hexColors.length) return imgData;
     const pal = hexColors.map((hx) => {
       const s = String(hx || "").replace(/^#/, "");
-      return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+      const rgb = [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+      return { rgb, lab: srgbToOklab(...rgb), hex: hex2(...rgb) };
     });
+    const memo = new Map();
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] < 128) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 0; continue; }
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      let best = pal[0], bestD = Infinity;
-      for (let p = 0; p < pal.length; p++) {
-        const pr = pal[p][0], pg = pal[p][1], pb = pal[p][2];
-        const dr = r - pr, dg = g - pg, db = b - pb;
-        const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
-        if (dist < bestD) { bestD = dist; best = pal[p]; }
+      if (d[i + 3] === 0) continue; // like the server: only fully transparent pixels are left alone
+      const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      let best = memo.get(key);
+      if (!best) {
+        const [L, A, B] = srgbToOklab(d[i], d[i + 1], d[i + 2]);
+        let bestD = Infinity;
+        for (const p of pal) {
+          const dl = L - p.lab[0], da = A - p.lab[1], db = B - p.lab[2], dist = dl * dl + da * da + db * db;
+          if (dist < bestD) { bestD = dist; best = p; }
+        }
+        memo.set(key, best);
+        seen.set(hex2(d[i], d[i + 1], d[i + 2]), best.hex);
       }
-      d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2]; d[i + 3] = 255;
+      d[i] = best.rgb[0]; d[i + 1] = best.rgb[1]; d[i + 2] = best.rgb[2];
     }
     return imgData;
+  }
+  /** groups of 2+ source colours the lock painted the same, with the cast's colour names when known */
+  function lockMerges(seen) {
+    const names = new Map(Object.entries(MM.COLORS || {}).map(([k, v]) => [String(v).toLowerCase(), k]));
+    const by = new Map();
+    for (const [src, dst] of seen) { if (!by.has(dst)) by.set(dst, []); by.get(dst).push(src); }
+    return [...by.entries()].filter(([, v]) => v.length > 1).map(([to, from]) => ({ to, from: from.sort().map((c) => (names.has(c) ? `${names.get(c)} ${c}` : c)) }));
   }
   async function exportSheet() {
     const outBox = $("#exOut");
@@ -1345,10 +1548,11 @@
     const fw = x1 - x0 + 1, fh = y1 - y0 + 1;
     const sheet = document.createElement("canvas"); sheet.width = fw * frames.length; sheet.height = fh;
     const sc = sheet.getContext("2d");
+    const lockSeen = new Map();
     const crops = frames.map((f, i) => {
       const tmp = new ImageData(fw, fh);
       for (let y = 0; y < fh; y++) tmp.data.set(f.data.subarray(((y + y0) * BW + x0) * 4, ((y + y0) * BW + x0 + fw) * 4), y * fw * 4);
-      if (palColors) quantizeImageData(tmp, palColors);
+      if (palColors) quantizeImageData(tmp, palColors, lockSeen);
       sc.putImageData(tmp, i * fw, 0);
       return tmp;
     });
@@ -1369,7 +1573,22 @@
     const pngUrl = sheet.toDataURL("image/png");
     const bundle = `${who}_${mode === "bust" ? "bust" : chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
 
-    const payload = { "spritesheet.png": pngUrl, "meta.json": meta };
+    // the same sheet for other tools: Aseprite's JSON (frames array + meta.frameTags), read by Phaser, Godot importers…
+    const tagFrames = mode === "bust" ? { expressions: [0, crops.length - 1] } : Object.fromEntries(Object.entries(clips).map(([n, c]) => [n, [Math.min(...c.frames), Math.max(...c.frames)]]));
+    const frameMs = (i) => { for (const [n, c] of Object.entries(clips)) if (c.frames.includes(i)) return Math.round(1000 / (c.fps || fps)); return Math.round(1000 / fps); };
+    const aseprite = {
+      frames: crops.map((_, i) => ({
+        filename: `${bundle} ${i}.png`, frame: { x: i * fw, y: 0, w: fw, h: fh }, rotated: false, trimmed: false,
+        spriteSourceSize: { x: 0, y: 0, w: fw, h: fh }, sourceSize: { w: fw, h: fh }, duration: frameMs(i),
+      })),
+      meta: {
+        app: "tanu-studio (labs/mascot-motion)", version: "1", image: "spritesheet.png", format: "RGBA8888",
+        size: { w: fw * crops.length, h: fh }, scale: "1",
+        frameTags: Object.entries(tagFrames).map(([name, [from, to]]) => ({ name, from, to, direction: "forward" })),
+        pivot: meta.pivot,
+      },
+    };
+    const payload = { "spritesheet.png": pngUrl, "meta.json": meta, "aseprite.json": aseprite };
     let gifData = null;
     if (ST.server) {
       gifData = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(new Blob([gif], { type: "image/gif" })); });
@@ -1437,25 +1656,38 @@
       payload["body.png"] = bodyCv.toDataURL("image/png");
       payload["head.png"] = headCv.toDataURL("image/png");
       extraInfo = ` · rig neck=${neckRow}`;
-      if (!ST.server) {
-        download("rig.json", JSON.stringify(rigJson, null, 2));
-        bodyCv.toBlob((b) => download("body.png", b));
-        headCv.toBlob((b) => download("head.png", b));
-      }
+      // (on the website these go into the zip below)
     }
 
     outBox.innerHTML = "";
     outBox.append(h("img", { src: gifUrl, alt: "GIF xem thử" }), h("div", {}, `${frames.length} khung ${fw}×${fh} · pivot (${meta.pivot.x}, ${meta.pivot.y}) · ${Object.keys(clips).length} clip${palName ? ` · ${palName}` : ""}${extraInfo}`));
+    const merges = palColors ? lockMerges(lockSeen) : [];
+    if (merges.length) {
+      outBox.append(h("div", { class: "ai-msg bad" }, `Khoá bảng màu ${palName} gộp ${merges.length} nhóm màu (mất phân biệt, ví dụ má hồng / dâu / lưỡi):`,
+        h("ul", {}, merges.map((g) => h("li", {}, `${g.from.join(" + ")} → ${g.to}`))),
+        palName !== "mascot_cast" && ST.palettes.mascot_cast ? "Bảng mascot_cast giữ đủ mọi màu của dàn nhân vật." : ""));
+    }
+    meta.lockMerged = merges.length || undefined;
     if (ST.server) {
       const r = await fetch("api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: bundle, files: payload }) });
       const js = await r.json();
       outBox.append(h("div", {}, r.ok ? `Đã ghi: ${js.written.join(", ")}` : `Lỗi: ${js.error}`));
     } else {
-      download("meta.json", JSON.stringify(meta, null, 1));
-      sheet.toBlob((b) => download("spritesheet.png", b));
-      download("preview.gif", new Blob([gif], { type: "image/gif" }));
+      // the website: one zip with everything (several downloads at once get blocked by browsers)
+      const files = [
+        { name: "spritesheet.png", data: dataUrlBytes(pngUrl) },
+        { name: "meta.json", data: JSON.stringify(meta, null, 1) + "\n" },
+        { name: "aseprite.json", data: JSON.stringify(aseprite, null, 1) + "\n" },
+        { name: "preview.gif", data: gif instanceof Uint8Array ? gif : new Uint8Array(gif) },
+      ];
+      if (payload["rig.json"]) {
+        files.push({ name: "rig.json", data: JSON.stringify(payload["rig.json"], null, 2) + "\n" },
+          { name: "body.png", data: dataUrlBytes(payload["body.png"]) }, { name: "head.png", data: dataUrlBytes(payload["head.png"]) });
+      }
+      download(`${bundle}.zip`, zipStore(files));
+      outBox.append(h("div", {}, `Đã tải ${bundle}.zip (${files.map((f) => f.name).join(", ")})`));
     }
-    window.__lastExport = { meta, bundle };
+    window.__lastExport = { meta, bundle, aseprite };
   }
 
   // ---------------------------------------------------------------------------------- characters tab
@@ -1742,6 +1974,198 @@
     edit("scenes.json", "actordrag", () => { a.x = Math.round(X + ST.drag.dx); a.y = Math.round(Y + ST.drag.dy); }, "light");
   }
 
+
+  // ---------------------------------------------------------------------------------- lesson tab (story.json)
+  // Open a lesson of the main app, edit it scene by scene as JSON, check it (MM.Lesson.quickCheck here, the
+  // real content_validator through studio_server.py) and play the UNSAVED edit in the app (iframe ?preview=studio,
+  // web/src/utils/studioPreview.ts). Mascot actions are checked against the motions as they are in the Studio now.
+  const LS = { list: null, id: null, story: null, saved: null, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
+  const APP_KEY = "studio.appUrl";
+  let lessonTimer = 0;
+  function defaultAppUrl() {
+    // on the website the studio is <site>/labs/mascot-motion/studio.html; on this machine the app is `npm run dev`
+    return /\/labs\/mascot-motion\//.test(location.pathname) ? new URL("../../", location.href).toString() : "http://127.0.0.1:5173/";
+  }
+  const appUrl = () => ($("#lessonApp").value || "").trim() || defaultAppUrl();
+  const lessonDirty = () => !!LS.story && JSON.stringify(LS.story) !== LS.saved;
+  function lessonQuick() {
+    if (!LS.story) return null;
+    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data });
+  }
+  const indentOf = (text) => { const l = String(text).split("\n", 2)[1] || ""; return (l.length - l.trimStart().length) || 2; };
+  async function loadLessons(force) {
+    if (LS.list && !force) return renderLessonList();
+    LS.list = [];
+    if (ST.server) LS.list = (await getJSON("api/stories", { stories: [] })).stories || [];
+    else {
+      let cat = null;
+      try { cat = await getJSON(new URL("stories/index.json", appUrl()).toString(), null); } catch (e) { cat = null; }
+      LS.list = ((cat && cat.stories) || []).filter((x) => x.kind === "engine").map((x) => ({ id: x.id, titleJa: x.titleJa, titleVi: x.titleVi, scenes: x.sceneCount }));
+    }
+    renderLessonList();
+  }
+  async function openLesson(id) {
+    if (LS.id && LS.id !== id && lessonDirty() && !confirm(`Bài ${LS.id} có sửa đổi chưa lưu. Bỏ và mở ${id}?`)) return;
+    let res = null;
+    if (ST.server) res = await getJSON(`api/story?id=${encodeURIComponent(id)}`, null);
+    else {
+      try {
+        const r = await fetch(new URL(`stories/${id}/story.json`, appUrl()).toString(), { cache: "no-store" });
+        if (r.ok) { const text = await r.text(); res = { story: JSON.parse(text), indent: indentOf(text), generator: null }; }
+      } catch (e) { res = null; }
+    }
+    if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return; }
+    Object.assign(LS, { id, story: res.story, saved: JSON.stringify(res.story), indent: res.indent || 1, generator: res.generator || null, scene: 0, full: null, fullFor: null, parseErr: null });
+    LS.quick = lessonQuick();
+    renderLesson(true);
+  }
+  function renderLessonList() {
+    const ul = $("#lessonList"); ul.innerHTML = "";
+    if (!LS.list || !LS.list.length) ul.append(h("li", { class: "hint" }, ST.server ? "không thấy bài cinema nào" : "không tải được stories/index.json — kiểm tra ô App"));
+    for (const x of LS.list || []) ul.append(h("li", { class: x.id === LS.id ? "on" : "", title: `${x.id}${x.titleVi ? " · " + x.titleVi : ""}`, onclick: () => openLesson(x.id) },
+      h("span", { class: "grow" }, x.titleJa || x.id), x.generator ? h("span", { class: "tag", title: x.generator }, "script") : null, h("span", { class: "tag" }, `${x.scenes ?? "?"}`)));
+  }
+  function renderLessonScenes() {
+    const ul = $("#lessonScenes"); ul.innerHTML = "";
+    if (!LS.story) return;
+    const msgs = [...((LS.quick && LS.quick.issues) || []), ...((LS.full && LS.full.issues) || [])];
+    LS.story.scenes.forEach((sc, i) => {
+      const bad = msgs.some((m) => MM.Lesson.sceneOf(m, LS.story) === i);
+      ul.append(h("li", { class: i === LS.scene ? "on" : "", title: MM.Lesson.sceneInfo(sc), onclick: () => selectLessonScene(i) },
+        h("span", { class: "mono" }, String(i)), h("span", { class: "grow" }, (sc && sc.id) || "?"), bad ? h("span", { class: "tag bad" }, "lỗi") : null));
+    });
+  }
+  function selectLessonScene(i) {
+    applyLessonEditor();
+    if (LS.parseErr && !confirm("JSON của cảnh này đang lỗi; chuyển cảnh sẽ bỏ phần đang gõ. Tiếp tục?")) return;
+    LS.scene = i; LS.parseErr = null; renderLesson(true);
+  }
+  function renderLesson(fillEditor) {
+    renderLessonList(); renderLessonScenes();
+    const sc = LS.story && LS.story.scenes[LS.scene];
+    $("#lessonSceneName").textContent = sc ? `${LS.scene} · ${sc.id || "?"}` : "—";
+    $("#lessonDirty").textContent = lessonDirty() ? "● chưa lưu" : "";
+    const gen = $("#lessonGen");
+    gen.hidden = !LS.generator;
+    if (LS.generator) gen.textContent = `story.json này sinh từ ${LS.generator}: thử ở đây được, nhưng nhớ chép thay đổi vào script — lần chạy script sau sẽ ghi đè file.`;
+    if (fillEditor) $("#lessonJson").value = sc ? JSON.stringify(sc, null, 1) : "";
+    $("#lessonJson").disabled = !sc;
+    $("#lessonParse").textContent = LS.parseErr || (sc ? MM.Lesson.sceneInfo(sc) : "Chọn một bài ở cột trái.");
+    $("#lessonParse").className = LS.parseErr ? "hint bad-text" : "hint";
+    renderLessonCheck();
+  }
+  function renderLessonCheck() {
+    const out = $("#lessonOut"); out.innerHTML = "";
+    $("#lessonCheckWho").textContent = ST.server ? "trình duyệt + content_validator" : "trình duyệt";
+    if (!LS.story) return;
+    const goto = (m) => { const i = MM.Lesson.sceneOf(m, LS.story); if (i >= 0 && i !== LS.scene) selectLessonScene(i); };
+    const list = (items, cls) => h("ul", {}, items.slice(0, 60).map((m) => h("li", { class: cls, title: "bấm để tới cảnh", onclick: () => goto(m) }, m)), items.length > 60 ? h("li", {}, `… và ${items.length - 60} nữa`) : null);
+    const q = LS.quick || { issues: [], warnings: [] };
+    out.append(h("div", { class: q.issues.length ? "bad" : "ok" }, q.issues.length ? `✗ Kiểm tra nhanh: ${q.issues.length} lỗi` : "✓ Kiểm tra nhanh (trong trình duyệt): không lỗi"));
+    if (q.issues.length) out.append(list(q.issues, "bad"));
+    if (LS.full) {
+      const stale = LS.fullFor !== JSON.stringify(LS.story);
+      out.append(h("div", { class: LS.full.issues.length ? "bad" : "ok" }, `${LS.full.issues.length ? `✗ content_validator: ${LS.full.issues.length} lỗi` : "✓ content_validator: không lỗi"}${stale ? " (trước lần sửa cuối — bấm Kiểm tra)" : ""}`));
+      if (LS.full.issues.length) out.append(list(LS.full.issues, "bad"));
+      if (LS.full.warnings.length) out.append(h("div", { class: "hint" }, `${LS.full.warnings.length} cảnh báo`), list(LS.full.warnings, ""));
+    } else if (!ST.server) out.append(h("p", { class: "hint" }, "Kiểm tra đầy đủ (content_validator: audio, ttsHash, asset, bảng màu…) chạy khi mở Studio bằng studio_server.py."));
+    if (q.warnings.length) out.append(h("div", { class: "hint" }, `${q.warnings.length} lưu ý`), list(q.warnings, ""));
+  }
+  /** the editor's JSON into the story (now, not after the typing pause) */
+  function applyLessonEditor() {
+    if (!lessonTimer || !LS.story) return;
+    clearTimeout(lessonTimer); lessonTimer = 0;
+    const r = MM.Lesson.parseScene($("#lessonJson").value);
+    if (r.error) { LS.parseErr = r.error; return; }
+    LS.parseErr = null;
+    LS.story.scenes[LS.scene] = r.scene;
+    LS.quick = lessonQuick();
+  }
+  function onLessonInput() {
+    clearTimeout(lessonTimer);
+    lessonTimer = setTimeout(() => { lessonTimer = -1; applyLessonEditor(); renderLesson(false); }, 300);
+  }
+  async function checkLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    LS.quick = lessonQuick();
+    if (ST.server && !LS.parseErr) {
+      try {
+        const r = await fetch("api/validate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: LS.id, story: LS.story }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
+      } catch (e) { setStatus(`không kiểm tra được: ${e.message || e}`, "dirty"); }
+    }
+    renderLesson(false);
+    window.__lastLessonCheck = { quick: LS.quick, full: LS.full, parseErr: LS.parseErr };
+  }
+  async function saveLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi lưu", "dirty"); renderLesson(false); return; }
+    if (!ST.server) { download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); setStatus(`đã tải story.json — chép vào web/public/stories/${LS.id}/`); return; }
+    const put = async (force) => {
+      const r = await fetch(`api/story?id=${encodeURIComponent(LS.id)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: LS.story, force }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+    };
+    try {
+      let res = await put(false);
+      if (!res.saved && confirm(`content_validator báo ${res.issues.length} lỗi:\n\n${res.issues.slice(0, 8).join("\n")}\n\nVẫn lưu?`)) res = await put(true);
+      LS.full = { issues: res.issues || [], warnings: res.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
+      if (res.saved) { LS.saved = JSON.stringify(LS.story); setStatus(`đã lưu ${res.path} ✓${res.issues.length ? " (còn lỗi)" : ""}`); }
+      else setStatus("chưa lưu bài: content_validator còn báo lỗi", "dirty");
+      window.__lastLessonSave = res;
+    } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
+    renderLesson(false);
+  }
+  function previewLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    let url;
+    try { url = MM.Lesson.previewUrl(appUrl(), LS.id, LS.scene); } catch (e) { setStatus("địa chỉ App không hợp lệ", "dirty"); return; }
+    LS.previewOrigin = new URL(url).origin;
+    $("#lessonFrame").removeAttribute("srcdoc"); // srcdoc wins over src
+    $("#lessonFrame").src = url;
+    $("#lessonPreviewNote").textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}…`;
+  }
+  // the app in the frame asks for the story it should play (studioPreview.ts): answer with the edited one
+  window.addEventListener("message", (e) => {
+    const frame = $("#lessonFrame");
+    if (!frame || e.source !== frame.contentWindow || !LS.story || e.origin !== LS.previewOrigin) return;
+    const d = e.data || {};
+    if (d.type !== MM.Lesson.PREVIEW_READY || d.id !== LS.id) return;
+    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: LS.story }, LS.previewOrigin);
+    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}`;
+    window.__lessonPreviewSent = (window.__lessonPreviewSent || 0) + 1;
+  });
+  function initLessonUI() {
+    let saved = "";
+    try { saved = localStorage.getItem(APP_KEY) || ""; } catch (e) { saved = ""; }
+    $("#lessonApp").value = saved || defaultAppUrl();
+    $("#lessonApp").onchange = () => {
+      try { localStorage.setItem(APP_KEY, $("#lessonApp").value.trim()); } catch (e) { /* private mode */ }
+      if (!ST.server) loadLessons(true);
+    };
+    $("#lessonFrame").srcdoc = `<body style="margin:0;display:grid;place-items:center;height:100vh;background:#12141c;color:#9097ad;font:14px/1.6 system-ui,sans-serif;text-align:center;padding:0 24px">
+      <div>Chọn bài và cảnh, bấm <b style="color:#f2a24a">▶ Xem thử cảnh này</b>: app chính phát cảnh đó với bản đang sửa (chưa cần lưu).<br>
+      Ở máy: chạy <code>cd web &amp;&amp; npm run dev</code> rồi để ô App là http://127.0.0.1:5173/</div></body>`;
+    $("#lessonJson").addEventListener("input", onLessonInput);
+    $("#lessonCheck").onclick = checkLesson;
+    $("#lessonSave").onclick = saveLesson;
+    $("#lessonPlay").onclick = previewLesson;
+    $("#lessonDownload").onclick = () => { applyLessonEditor(); if (LS.story) download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); };
+    $("#lessonRevert").onclick = () => {
+      if (!LS.story || !lessonDirty() || !confirm(`Bỏ mọi sửa đổi chưa lưu của ${LS.id}?`)) return;
+      clearTimeout(lessonTimer); lessonTimer = 0;
+      LS.story = JSON.parse(LS.saved); LS.parseErr = null; LS.full = null; LS.quick = lessonQuick();
+      if (LS.scene >= LS.story.scenes.length) LS.scene = 0;
+      renderLesson(true);
+    };
+    window.addEventListener("beforeunload", (e) => { if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
+    window.__lesson = LS;
+  }
+
   // ---------------------------------------------------------------------------------- loop
   let last = performance.now();
   function loop(now) {
@@ -1763,7 +2187,7 @@
         if (curKeys()) drawTimeline();
         renderAiCards();
       } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
-      else { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+      else if (ST.tab === "scene") { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
       ST._loopErr = null;
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);
@@ -1775,6 +2199,6 @@
     }
     requestAnimationFrame(loop);
   }
-  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
+  window.__studioApi = { openLesson, checkLesson, saveLesson, previewLesson, select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
   boot();
 })();

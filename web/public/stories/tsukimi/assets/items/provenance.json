@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "assets": {
+    "dango.png": {
+      "steps": [
+        {
+          "op": "render_proc_item",
+          "params": {
+            "script": "web/scripts/render_proc_items.mjs",
+            "draw": "LABS.drawDango(ctx, 32, 32, 4.5);"
+          },
+          "input": null,
+          "source": {
+            "kind": "code",
+            "note": "drawn by labs/mascot-motion/world3.js (drawDango)"
+          }
+        }
+      ],
+      "output": {
+        "sha": "9f595368f6894f72"
+      }
+    }
+  }
+}

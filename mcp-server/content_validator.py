@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
 from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, standalone_spec, story_line_spec
@@ -34,9 +35,12 @@ OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", 
 MASCOT_MOODS = {"idle", "happy", "star", "sad", "think", "heart", "wink", "surprise", "cool", "cry", "kira", "pout", "sleep"}
 MASCOT_WEAR = {"leaf", "hachimaki", "catears", "straw", "santa", "nonla", "grad", "crown", "glasses", "bandaid", "bow", "scarf", "bell"}
 MASCOT_SHELLS = {"sky", "matcha", "sakura", "gold"}
-PROCEDURAL_MASCOTS = {"tanu", "piyo", "daifuku", "neko", "tsuru"}
-MASCOT_COSTUMES = {"ojiisan", "ojiisan+kasa", "obaasan", "musume"}
-PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro"}
+# procedural mascots (web/src/engine/mascot/): characters, costumes and actions come from the TS core's schema.json
+PROCEDURAL_MASCOTS = set(load_schema()["characters"])
+MASCOT_COSTUMES = set(load_schema()["costumes"])
+PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro",
+             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts, drawn by labs/mascot-motion/world*.js)
+             "village", "engawa", "moon_close"}
 
 
 def vocab_needles(v: dict[str, Any]) -> list[str]:
@@ -346,12 +350,21 @@ def validate_story_folder(
                 stats["kanji_blocks_checked"] += 1
                 _check_ruby_segments(f"{sc['id']}/{ln['id']}", ln.get("jaRuby", []), issues)
                 check_audio_ref(f"{sc['id']}/{ln['id']}", ln.get("audioUrl"))
+            # a voiced reaction when the player taps someone (people `onTap.line`)
+            for pid, pd in (sc.get("people") or {}).items():
+                ln = (pd.get("onTap") or {}).get("line") if isinstance(pd, dict) else None
+                if isinstance(ln, dict):
+                    stats["kanji_blocks_checked"] += 1
+                    _check_ruby_segments(f"{sc['id']}/tap:{pid}", ln.get("jaRuby", []), issues)
+                    check_audio_ref(f"{sc['id']}/tap:{pid}", ln.get("audioUrl"))
             inter = sc.get("interaction")
             if isinstance(inter, dict):
                 extra = [("done", inter.get("doneLine"))] + [
                     (f"done{i + 1}", ln) for i, ln in enumerate(inter.get("doneLines") or [])
                 ] + [
                     (f"spot{i}", sp.get("line")) for i, sp in enumerate(inter.get("spots") or [])
+                ] + [
+                    (f"step{i + 1}", ln) for i, ln in enumerate(inter.get("stepLines") or [])
                 ]
                 for tag, ln in extra:
                     if isinstance(ln, dict):
@@ -395,8 +408,11 @@ def validate_story_folder(
                 # target the wrong item is dropped and the scene never ends; with the same target a player is fine
                 # but autoplay (export, CI) presses each home once and leaves the item underneath behind
                 drag = [it for it in inter.get("items") or [] if isinstance(it.get("from"), list) and isinstance(it.get("to"), list)]
+                # items of one `pool` are interchangeable (any of them fills the next free slot), so a pile is fine
                 for i, a in enumerate(drag):
                     for b in drag[i + 1:]:
+                        if a.get("pool") is not None and a.get("pool") == b.get("pool"):
+                            continue
                         if float(np.hypot(a["from"][0] - b["from"][0], a["from"][1] - b["from"][1])) <= 18:
                             issues.append(
                                 f"[Drag Clash] {sc['id']}: '{a.get('id')}' at {a['from']} is under '{b.get('id')}' at {b['from']} "
@@ -472,7 +488,18 @@ def validate_story_folder(
                 elif item not in MASCOT_WEAR:
                     issues.append(f"[Mascot] {where}: wear '{item}' (use one of {sorted(MASCOT_WEAR)})")
 
-        known_procedural = PROCEDURAL_MASCOTS | set(((data.get("mascotCast") or {}).get("guests") or {}).keys())
+        known_procedural = PROCEDURAL_MASCOTS | shared_guest_keys() | set(((data.get("mascotCast") or {}).get("guests") or {}).keys())
+        # a typo in an action used to play `idle` without a word: every mascot action must exist somewhere
+        mascot_actions = known_mascot_actions(data.get("mascotMotions"))
+
+        def _check_mascot_action(where: str, action: Any, *, person: bool) -> None:
+            if not action:
+                return
+            ok = action in mascot_actions or (person and action in PERSON_POSES)
+            if not ok:
+                near = sorted(a for a in mascot_actions if a.split(".")[0][:3] == str(action)[:3])[:6]
+                issues.append(f"[Mascot Action] {where}: '{action}' is not a mascot action (code actions, "
+                              f"labs/mascot-motion/motions.json or story.mascotMotions){'; close: ' + ', '.join(near) if near else ''}")
 
         mascot = data.get("mascot")
         if mascot is not None:
@@ -498,9 +525,20 @@ def validate_story_folder(
             for pid, pdef in (sc.get("people") or {}).items():
                 if pdef.get("kind") == "stackchan":
                     _check_wear(f"{sid}/{pid}", pdef.get("wear"))
-                elif str(pdef.get("kind", "")).startswith("mascot:") and pdef.get("costume"):
-                    if pdef["costume"] not in MASCOT_COSTUMES:
+                elif str(pdef.get("kind", "")).startswith("mascot:"):
+                    if pdef.get("costume") and pdef["costume"] not in MASCOT_COSTUMES:
                         issues.append(f"[Mascot] {sid}/{pid}: costume '{pdef['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
+                    _check_mascot_action(f"{sid}/{pid}.pose", pdef.get("pose"), person=True)
+                    tap = pdef.get("onTap") or {}
+                    for fld in ("do", "over"):
+                        _check_mascot_action(f"{sid}/{pid}.onTap.{fld}", tap.get(fld), person=True)
+                    for ci, cue in enumerate(sc.get("cues") or []):
+                        for mv in cue.get("people") or []:
+                            if mv.get("who") == pid:
+                                for fld in ("do", "pose", "then", "over"):
+                                    if fld == "then" and mv.get(fld) == "exit":
+                                        continue
+                                    _check_mascot_action(f"{sid}/cues[{ci}] {pid}.{fld}", mv.get(fld), person=True)
             for side, actor in (sc.get("cast") or {}).items():
                 if isinstance(actor, dict) and actor.get("mascot"):
                     m_kind = actor["mascot"]
@@ -510,6 +548,8 @@ def validate_story_folder(
                         issues.append(f"[Mascot] {sid}/cast.{side}: mascot '{m_kind}' (use 'stackchan' or {sorted(known_procedural)})")
                     elif actor.get("costume") and actor["costume"] not in MASCOT_COSTUMES:
                         issues.append(f"[Mascot] {sid}/cast.{side}: costume '{actor['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
+                    if m_kind != "stackchan":
+                        _check_mascot_action(f"{sid}/cast.{side}.mascotAction", actor.get("mascotAction"), person=False)
         for side, actor in (data.get("cast") or {}).items():
             if isinstance(actor, dict) and actor.get("mascot"):
                 m_kind = actor["mascot"]
@@ -519,6 +559,8 @@ def validate_story_folder(
                     issues.append(f"[Mascot] cast.{side}: mascot '{m_kind}' (use 'stackchan' or {sorted(known_procedural)})")
                 elif actor.get("costume") and actor["costume"] not in MASCOT_COSTUMES:
                     issues.append(f"[Mascot] cast.{side}: costume '{actor['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
+                if m_kind != "stackchan":
+                    _check_mascot_action(f"cast.{side}.mascotAction", actor.get("mascotAction"), person=False)
         for line, default_id in iter_story_lines(data):
             if line.get("mascotMood") and line["mascotMood"] not in MASCOT_MOODS:
                 issues.append(f"[Mascot] {line.get('id', default_id)}: mascotMood '{line['mascotMood']}'")
@@ -694,6 +736,8 @@ def validate_story_folder(
                     issues.append(f"[Bad Interaction] {sc.get('id')}: drag person '{item['person']}' is not in scene.people")
             spoken = [*(sc.get("lines") or []), *(inter.get("doneLines") or []), *([inter["doneLine"]] if inter.get("doneLine") else []),
                       *[sp["line"] for sp in inter.get("spots") or [] if sp.get("line")],
+                      *[ln for ln in inter.get("stepLines") or [] if isinstance(ln, dict)],
+                      *[pd["onTap"]["line"] for pd in people.values() if isinstance(pd, dict) and isinstance((pd.get("onTap") or {}).get("line"), dict)],
                       *[ch["responseLine"] for ch in (sc.get("minigame") or {}).get("choices") or [] if ch.get("responseLine")]]
             for ln in spoken:
                 th = ln.get("thought") if isinstance(ln.get("thought"), dict) else None

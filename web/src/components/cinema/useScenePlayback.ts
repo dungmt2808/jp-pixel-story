@@ -133,6 +133,11 @@ export function useScenePlayback({
       await showTips(-1);
       for (let i = 0; i < currentScene.lines.length; i++) {
         if (cancelled) return;
+        const wait = currentScene.lines[i].waitSec ?? 0;
+        if (wait > 0) {
+          await pauseableSleep(wait * 1000, isCancelled);
+          if (cancelled) return;
+        }
         setLineIdx(i);
         anchorsRef.current.lines[i] = (performance.now() - sceneStartRef.current) / 1000;
         await playVoiceLine(currentScene.lines[i]);
@@ -274,10 +279,22 @@ export function useScenePlayback({
       if (phase === "interact" && interaction) {
         c.visible = true;
         await pauseableSleep(500, isCancelled);
+        // a step's line (counting aloud) is heard before the cursor makes the next step
+        const waitStepLine = async (k: number) => {
+          const ln = interaction.stepLines?.[k - 1];
+          if (ln) await pauseableSleep((ln.durationSec ?? 1.2) * 1000 + 350, isCancelled);
+        };
         if (interaction.type === "drag") {
-          for (let i = 0; i < dragRef.current.length; i++) {
-            const it = dragRef.current[i];
+          // items in list order, once; pooled (interchangeable) items: always the top of the pile (the item a
+          // press there picks) until every slot is filled
+          const pooled = dragRef.current.some((it) => it.pool !== undefined);
+          const rounds = pooled ? dragRef.current.length * 2 : dragRef.current.length;
+          for (let r = 0; r < rounds; r++) {
             if (cancelled) return;
+            const loose = dragRef.current.map((d, j) => (d.placed ? -1 : j)).filter((j) => j >= 0);
+            const i = pooled ? loose[loose.length - 1] : r;
+            if (i === undefined) break;
+            const it = dragRef.current[i];
             if (it.placed) continue;
             await moveCursor(it.pos, 450, false);
             if (cancelled) return;
@@ -287,6 +304,7 @@ export function useScenePlayback({
             releaseAt(it.target);
             c.down = false;
             await pauseableSleep(450, isCancelled);
+            await waitStepLine(dragRef.current.filter((d) => d.placed).length);
           }
         } else if (interaction.type === "tap") {
           for (const s of interaction.spots ?? []) {
@@ -299,6 +317,7 @@ export function useScenePlayback({
             c.down = false;
             if (s.line) await pauseableSleep((s.line.durationSec ?? 2.5) * 1000 + 600, isCancelled);
             else await pauseableSleep(350, isCancelled);
+            await waitStepLine(interactionCtrl.foundRef.current.length);
           }
         } else if (interaction.type === "slide" && interaction.slide) {
           const sl = interaction.slide;

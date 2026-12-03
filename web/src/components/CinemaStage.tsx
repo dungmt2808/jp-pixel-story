@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { retroAudio } from "../audio/chiptune";
+import { sfxUrl } from "../audio/themes";
+import { logStoryEvent } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -36,12 +38,12 @@ import {
 } from "../engine/cinemaUi";
 import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/cinemaVibe";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
-import { defaultMascotCast, defaultMotionRegistry, type CharacterPack, type MotionPack } from "../engine/mascot";
+import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
-import { drawPerson, personAt, personBox, type PersonState } from "../engine/people";
+import { drawPerson, personAt, personBox, type PersonMove, type PersonState } from "../engine/people";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
-import { PROC_SETS } from "../engine/proc/sets";
+import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { poseFrames } from "../engine/spriteAnimator";
 import { useStageRuntime } from "../engine/useStageRuntime";
@@ -153,15 +155,26 @@ export function CinemaStage({
 
   const go = useCallback((idx: number) => goToScene(idx, "dissolve"), [goToScene]);
 
-  useEffect(() => {
-    if (story.mascotCast) defaultMascotCast.loadCharacters(story.mascotCast as CharacterPack);
-    if (story.mascotMotions) defaultMotionRegistry.loadPack(story.mascotMotions as MotionPack);
-    return () => {
-      defaultMascotCast.reset();
-      defaultMotionRegistry.clear();
-    };
-  }, [story.mascotCast, story.mascotMotions]);
+  // shared pack (タヌ Studio's motions / characters) + this story's own; back to the shared pack on leave.
+  // Installed while rendering (idempotent) so the very first frame already knows the story's motions.
+  useMemo(() => installMascotPacks(defaultMotionRegistry, defaultMascotCast, story), [story]);
+  useEffect(() => () => installMascotPacks(defaultMotionRegistry, defaultMascotCast), [story]);
 
+  /** what the player's taps on people started in this scene (people `onTap`), on the scene clock */
+  const tapReactionsRef = useRef<{ move: PersonMove; time: number }[]>([]);
+  const lastTapRef = useRef<Record<string, number>>({});
+  useEffect(() => {
+    tapReactionsRef.current = [];
+    lastTapRef.current = {};
+  }, [sceneIdx]);
+  const castLayerRef = useRef<HTMLCanvasElement | null>(null);
+  const worldCacheRef = useRef<{ canvas: HTMLCanvasElement | null; at: number; key: string; costMs: number }>({
+    canvas: null,
+    at: -1e9,
+    key: "",
+    costMs: 0,
+  });
+  const castMaskRef = useRef<HTMLCanvasElement | null>(null);
   const anchorsRefShared = useRef({ lines: [] as number[], doneLines: [] as number[] });
 
   const interactionCtrl = useInteractionController({
@@ -349,8 +362,22 @@ export function CinemaStage({
       ctx.save();
       if (bump) ctx.translate(0, bump);
       const setName = backdropRef.startsWith("set:") ? backdropRef.slice(4) : "";
-      if (setName && PROC_SETS[setName]) {
-        PROC_SETS[setName](ctx, setStateAt(currentScene.set, currentScene.cues, anchors, elapsed));
+      const setState = setName && PROC_SETS[setName] ? setStateAt(currentScene.set, currentScene.cues, anchors, elapsed) : null;
+      // Live play of a code-drawn world with a cast (タヌ Studio's sets, procedural mascots): the world (set, people,
+      // props, their light) is redrawn 30 times a second — 20 when one redraw costs over 4 ms (a slow phone) — and
+      // reused on the frames between; the UI, cursor and emotes still run every frame. Recording draws every frame
+      // (the exporter steps at 30 fps), so videos are unchanged.
+      const wc = worldCacheRef.current;
+      const worldInterval = wc.costMs > 4 ? 1000 / 20 : 1000 / 30;
+      const worldCacheable =
+        !recordMode && !!setState && !!PROC_SET_LAYERS[setName] && !motion.length && !overlayNames.length && !bump && inter?.type !== "slide";
+      const reuseWorld =
+        worldCacheable && wc.canvas !== null && now - wc.at < worldInterval - 2 && now >= wc.at && wc.key === `${currentScene.id}|${backdropRef}`;
+      const worldStart = worldCacheable && !reuseWorld ? performance.now() : 0;
+      if (reuseWorld) {
+        ctx.drawImage(wc.canvas!, 0, 0);
+      } else if (setName && setState) {
+        PROC_SETS[setName](ctx, setState);
       } else if (!drawBackdrop(ctx, backdropRef, t, imgs)) {
         ctx.fillStyle = "#101322";
         ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
@@ -412,10 +439,38 @@ export function CinemaStage({
         else OVERLAYS[name]?.(ctx, t);
       }
 
-      if (currentScene.people) {
-        const moves = cueMoves(currentScene.cues, anchors);
+      // a set's props stand among the people by depth, and the set's light colours them (never the painted set)
+      const layers = setState && !reuseWorld ? PROC_SET_LAYERS[setName] : undefined;
+      const setProps = setState && layers?.props ? layers.props(setState) : [];
+      const castLight: CastLight | null = setState && layers?.castLight ? layers.castLight(setState) : null;
+      let castCtx: CanvasRenderingContext2D = ctx;
+      if (castLight) {
+        const layer = (castLayerRef.current ??= Object.assign(document.createElement("canvas"), { width: VIRTUAL_W, height: VIRTUAL_H }));
+        castCtx = layer.getContext("2d")!;
+        castCtx.imageSmoothingEnabled = false;
+        castCtx.clearRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+      }
+      const depthQueue: { y: number; draw: () => void }[] = setProps.map((pr) => ({ y: pr.y, draw: () => pr.draw(castCtx) }));
+      // the light is applied only where the cast and props can be (generous: hops, raised arms)
+      const lightBox = [VIRTUAL_W, VIRTUAL_H, 0, 0];
+      const growLight = (x0: number, y0: number, x1: number, y1: number) => {
+        lightBox[0] = Math.min(lightBox[0], x0);
+        lightBox[1] = Math.min(lightBox[1], y0);
+        lightBox[2] = Math.max(lightBox[2], x1);
+        lightBox[3] = Math.max(lightBox[3], y1);
+      };
+      for (const pr of setProps) growLight(...pr.box);
+      // who is speaking among the people: a mascot whose id is the line's voice talks, the others glance at it
+      const speakerId = vLine && currentScene.people?.[vLine.voice] ? vLine.voice : undefined;
+      const lineAge = Math.max(0, (now - playback.vibeRef.current.start) / 1000);
+
+      if (currentScene.people && !reuseWorld) {
+        const moves = [...cueMoves(currentScene.cues, anchors), ...tapReactionsRef.current];
+        const states = Object.fromEntries(
+          Object.entries(currentScene.people).map(([id, def]) => [id, personAt(def, moves.filter((m) => m.move.who === id), elapsed)])
+        );
         for (const [id, def] of Object.entries(currentScene.people)) {
-          const st = personAt(def, moves.filter((m) => m.move.who === id), elapsed);
+          const st = states[id];
           peopleStateRef.current[id] = st;
           if (def.hideWhileInteract && phaseNow === "interact") continue;
           if (def.onlyWhileInteract && phaseNow !== "interact") continue;
@@ -465,8 +520,61 @@ export function CinemaStage({
             }
             interactionCtrl.driveFrameRef.current = frame;
           }
-          drawPerson(ctx, def, drv ? { ...saying, pose: drv.pose } : saying, t, spritesRef.current, frame);
+          const talk =
+            def.kind.startsWith("mascot:") && vLine
+              ? id === speakerId
+                ? { talk: { mouth: vLine.mouth, age: lineAge, dur: vLine.durationSec ?? 1.5 } }
+                : speakerId && states[speakerId]?.visible
+                  ? { lookAtX: states[speakerId].x }
+                  : undefined
+              : undefined;
+          const shown = drv ? { ...saying, pose: drv.pose } : saying;
+          if (castLight && st.visible) {
+            const box = personBox(def.kind, spritesRef.current);
+            const f = Math.max(1, (def.scale ?? 1.4) / 1.4);
+            growLight(st.x - (box.w * f) / 2 - 28, st.y - box.h * f - 64, st.x + (box.w * f) / 2 + 28, st.y + 10);
+          }
+          depthQueue.push({ y: st.y, draw: () => drawPerson(castCtx, def, shown, t, spritesRef.current, frame, talk) });
         }
+      }
+      // by depth only where a set brings props (other stories keep their people in the order they list them)
+      (setProps.length ? depthQueue.sort((a, b) => a.y - b.y) : depthQueue).forEach((d) => d.draw());
+      if (castLight && castLayerRef.current) {
+        // the lab's grade: multiply the cast layer by the light colour, keep its alpha, add the warm lamplight on top
+        const layer = castLayerRef.current;
+        const mask = (castMaskRef.current ??= Object.assign(document.createElement("canvas"), { width: VIRTUAL_W, height: VIRTUAL_H }));
+        const mk = mask.getContext("2d")!;
+        const lx = Math.max(0, Math.floor(lightBox[0])), ly = Math.max(0, Math.floor(lightBox[1]));
+        const lw = Math.min(VIRTUAL_W, Math.ceil(lightBox[2])) - lx, lh = Math.min(VIRTUAL_H, Math.ceil(lightBox[3])) - ly;
+        if (lw > 0 && lh > 0) {
+          mk.clearRect(lx, ly, lw, lh);
+          mk.drawImage(layer, lx, ly, lw, lh, lx, ly, lw, lh);
+          castCtx.globalCompositeOperation = "multiply";
+          castCtx.fillStyle = `rgb(${castLight.rgb.map((v) => Math.round(v)).join(",")})`;
+          castCtx.fillRect(lx, ly, lw, lh);
+          castCtx.globalCompositeOperation = "destination-in";
+          castCtx.drawImage(mask, lx, ly, lw, lh, lx, ly, lw, lh);
+        }
+        if (castLight.warm && lw > 0 && lh > 0) {
+          const [wx, wy, wr, rgb, a] = castLight.warm;
+          const g = castCtx.createRadialGradient(wx, wy, 0, wx, wy, wr);
+          g.addColorStop(0, `rgba(${rgb},${a})`);
+          g.addColorStop(1, `rgba(${rgb},0)`);
+          castCtx.globalCompositeOperation = "source-atop";
+          castCtx.fillStyle = g;
+          castCtx.fillRect(Math.floor(wx - wr), Math.floor(wy - wr), Math.ceil(2 * wr), Math.ceil(2 * wr));
+        }
+        castCtx.globalCompositeOperation = "source-over";
+        if (lw > 0 && lh > 0) ctx.drawImage(layer, lx, ly, lw, lh, lx, ly, lw, lh);
+      }
+      if (worldCacheable && !reuseWorld) {
+        const cache = (wc.canvas ??= Object.assign(document.createElement("canvas"), { width: VIRTUAL_W, height: VIRTUAL_H }));
+        const cc = cache.getContext("2d")!;
+        cc.clearRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+        cc.drawImage(ctx.canvas, 0, 0);
+        wc.at = now;
+        wc.key = `${currentScene.id}|${backdropRef}`;
+        wc.costMs = wc.costMs * 0.8 + (performance.now() - worldStart) * 0.2; // smoothed cost of one redraw
       }
 
       if (kind !== "intro") {
@@ -703,6 +811,35 @@ export function CinemaStage({
     setPlaybackRate(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
   };
 
+  /** a tap on a person with `onTap`, outside a mini-game: it reacts (the living cast of the lab episodes) */
+  const tapPerson = (p: [number, number]): boolean => {
+    const people = currentScene.people ?? {};
+    const elapsed = (performance.now() - sceneStartRef.current) / 1000;
+    for (const [id, def] of Object.entries(people)) {
+      const tap = def.onTap;
+      const st = peopleStateRef.current[id];
+      if (!tap || !st?.visible) continue;
+      const box = personBox(def.kind, spritesRef.current);
+      const f = def.kind.startsWith("mascot:") ? Math.max(1, (def.scale ?? 1.4) / 1.4) : 1;
+      const w = (box.w * f) / 2 + 4, h = box.h * f + 4;
+      if (Math.abs(p[0] - st.x) > w || p[1] > st.y + 4 || p[1] < st.y - h) continue;
+      if (elapsed - (lastTapRef.current[id] ?? -9) < 0.8) return true; // one reaction at a time
+      lastTapRef.current[id] = elapsed;
+      tapReactionsRef.current = [
+        ...tapReactionsRef.current,
+        { move: { who: id, ...(tap.do ? { do: tap.do } : {}), ...(tap.over ? { over: tap.over } : {}), ...(tap.hop ? { hop: tap.hop } : {}) }, time: elapsed },
+      ];
+      const sfx = tap.sfx ?? "pop";
+      const url = sfxUrl(sfx);
+      if (url) logStoryEvent({ type: "sfx", audioUrl: url, lineId: `tap:${id}` }, stageStartRef.current); // like a pump beat
+      retroAudio.playSfx(sfx);
+      spawnBurst(particlesRef.current, [st.x, st.y - h * 0.7], ["#ffe38c", "#f6eed8", "#f4b6c2"], 8, 30);
+      if (tap.line && speakingRef.current === null) void playVoiceLine(tap.line as unknown as DialogueLine);
+      return true;
+    }
+    return false;
+  };
+
   return (
     <div className={`cine-player ${showVi ? "" : "hide-vi"}`}>
       <div className="cine-topbar">
@@ -775,7 +912,9 @@ export function CinemaStage({
           className="pixel-canvas"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            interactionCtrl.pressAt(interactionCtrl.toVirtual(e));
+            const p = interactionCtrl.toVirtual(e);
+            if (phaseRef.current !== "interact" && tapPerson(p)) return;
+            interactionCtrl.pressAt(p);
           }}
           onPointerMove={(e) => interactionCtrl.moveTo(interactionCtrl.toVirtual(e))}
           onPointerUp={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}

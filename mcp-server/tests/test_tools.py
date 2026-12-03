@@ -450,7 +450,7 @@ def test_done_lines_are_voiced_and_route_b_is_validated(tmp_path: Path) -> None:
 
     web = Path(__file__).resolve().parents[2] / "web" / "src" / "engine"
     names: set[str] = set()
-    for f in ("shibuya.ts", "konbini.ts"):
+    for f in ("shibuya.ts", "konbini.ts", "tsukimi.ts"):
         src = (web / "proc" / f).read_text(encoding="utf-8")
         names |= set(re.findall(r"^  (\w+): (?:draw\w+,|\(c, st\))", src, re.M))
     assert names == cv.PROC_SETS

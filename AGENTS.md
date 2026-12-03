@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 31 tools)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 38 tools)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -12,11 +12,13 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
 - Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url>`
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle:
   `cd web && npm run build`
+- Media size budget of the built site + tracked files (CI fails over `media-budget.json` failMB; `--since origin/main` lists what a branch adds):
+  `python3 mcp-server/media_budget.py --site web/dist --repo`
 
 ## Workflow Skill & Schema References
 Always follow the `jp-pixel-story` skill (`.agents/plugins/jp-pixel-studio/skills/jp-pixel-story/SKILL.md`, mirrored to `.claude/skills/jp-pixel-story/`) whenever creating new stories, JLPT exam packs, pixel assets, or VOICEVOX audio.
@@ -37,4 +39,4 @@ Always verify these checks on every new story, sprite sheet, and background befo
 10. **Conversations are dialogue shots, not walkers talking:** when characters start a real exchange (two or more lines between them), cut to a scene with their busts (`actors`) — never leave the talk as the `doneLine` of a scene whose people are still walking (ごんぎつね: 兵十's "このごろ、ふしぎなことが…" played over the moonlit walk; it now opens the bust scene `god_talk`). One short reaction in the shot is fine, with `emoteWho` + `camera` on the speaker.
 11. **Drag items stay > 18 px apart:** a press grabs the LAST unplaced item within 18 px (`pickDragItem`), so stacked items pick up the wrong one and autoplay / CI never finishes the scene (the validator's `[Drag Clash]`). Plain-text fields (scene `stamp`, `titleCard.subtitle` / `credit`) have no ruby renderer: write `新美南吉`, never `{新美南吉|にいみなんきち}` (`[Raw Ruby]`).
 12. **Clip poses keep their faces, and every scene moves:** after taking poses from a Veo clip, zoom the faces (eyes, mouth, blush — `colour_lock` once merged the cheeks into the skin) and use the clip's first frame (t=0) for a standing pose (Veo blinks at 0.5 s). Every scene gets an atmosphere (`overlays`) and a living layer; a night on a painted day background is `light: "moonlit"` with `lit` glows (`night` is too light for a blue sky), and no light effect is drawn with Bayer dots (`light_rays` is a soft gradient now). `web` preview serves `web/dist`: `npm run build` before any E2E or screenshot after a story change.
-13. **Mascot videos match the reference renders:** before making or porting a mascot episode (`labs/mascot-motion/`, `web/src/engine/mascot/`), read `labs/mascot-motion/VIDEOS.md` and look at the reference videos in `labs/mascot-motion/videos/` (each has a 12-frame `*_sheet.jpg` for agents that cannot play MP4). Keep what the owner approved there: a fixed procedural cast that never stops moving, living parallax backgrounds, many interactions, one shoulder skeleton with the main arm in front and the support arm behind (`"main"` in `motions.json`), hard actions as keyframes + props + prop state + small physics, VOICEVOX with mora lip sync. Review frames with `record.cjs --sample` against the sheets before recording.
+13. **Mascot videos match the reference renders:** before making or porting a mascot episode (`labs/mascot-motion/`, `web/src/engine/mascot/`), read `labs/mascot-motion/VIDEOS.md` and look at the reference videos in `labs/mascot-motion/videos/` (each has a 12-frame `*_sheet.jpg` for agents that cannot play MP4). Keep what the owner approved there: a fixed procedural cast that never stops moving, living parallax backgrounds, many interactions, one shoulder skeleton with the main arm in front and the support arm behind (`"main"` in `motions.json`), hard actions as keyframes + props + prop state + small physics, VOICEVOX with mora lip sync. Review frames with `record.cjs --sample` against the sheets before recording. The lessons draw with the SAME lab code (`labs/mascot-motion/world*.js` via `web/src/engine/proc/labsWorlds.ts`, the cast pixel-identical to `mascots.js`: `web/tests/mascot_parity.test.mjs`): keep the worlds pure functions of (time, state), and after editing a lab file run `cd web && npm test` and `exporter` `check:all`. A lesson port of an episode is `art-src/tsukimi/build_story.py` (お月見).

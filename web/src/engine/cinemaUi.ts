@@ -81,25 +81,66 @@ export interface DragItemState {
   target: Vec;
   pos: Vec;
   placed: boolean;
+  /** Interchangeable items share a pool: their targets are slots any of them may fill. */
+  pool?: string;
+  /** Order of the target among the pool's slots (the first free slot is filled first). */
+  slot: number;
 }
 
-export function initDrag(items: { id: string; from: Vec; to: Vec }[]): DragItemState[] {
-  return items.map((it) => ({ id: it.id, home: it.from, target: it.to, pos: [...it.from] as Vec, placed: false }));
+export function initDrag(items: { id: string; from: Vec; to: Vec; pool?: string }[]): DragItemState[] {
+  return items.map((it, i) => ({ id: it.id, home: it.from, target: it.to, pos: [...it.from] as Vec, placed: false, pool: it.pool, slot: i }));
 }
 
 /** Index of the unplaced item under the pointer (item centre within `radius`), topmost last. */
 export function pickDragItem(items: DragItemState[], p: Vec, radius = 18): number {
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
-    if (!it.placed && Math.hypot(it.pos[0] - p[0], it.pos[1] - p[1]) <= radius) return i;
+    if (!it.placed && Math.hypot(it.pos[0] - p[0], it.pos[1] - p[1]) <= radius) {
+      if (it.pool === undefined) return i;
+      // a pile of interchangeable items: the one under the finger
+      let best = i;
+      for (let j = 0; j < items.length; j++) {
+        const o = items[j];
+        if (o.placed || o.pool !== it.pool) continue;
+        if (Math.hypot(o.pos[0] - p[0], o.pos[1] - p[1]) < Math.hypot(items[best].pos[0] - p[0], items[best].pos[1] - p[1])) best = j;
+      }
+      return best;
+    }
   }
   return -1;
 }
 
-/** Drop item `i` at `p`: snaps onto its target when close enough, otherwise returns home. */
+/** Drop item `i` at `p`: snaps onto its target when close enough, otherwise returns home.
+ *  A pooled item dropped near any slot of its pool takes the FIRST free slot; the pool's other loose
+ *  items then hold the remaining free slots in order (so the hint always points at the next slot). */
 export function dropDragItem(items: DragItemState[], i: number, p: Vec, snap = 16): { items: DragItemState[]; placed: boolean } {
   const next = items.map((it) => ({ ...it, pos: [...it.pos] as Vec }));
   const it = next[i];
+  if (it.pool !== undefined) {
+    const same = next.filter((o) => o.pool === it.pool);
+    const taken = new Set(same.filter((o) => o.placed).map((o) => o.slot));
+    const free = same
+      .filter((o) => !taken.has(o.slot))
+      .map((o) => ({ slot: o.slot, target: o.target }))
+      .sort((a, b) => a.slot - b.slot);
+    // dropped on the stand (near any of its slots, taken or free) and there is room: it goes in
+    if (!free.length || !same.some((o) => Math.hypot(o.target[0] - p[0], o.target[1] - p[1]) <= snap)) {
+      it.pos = [...it.home] as Vec;
+      return { items: next, placed: false };
+    }
+    it.slot = free[0].slot;
+    it.target = free[0].target;
+    it.pos = [...it.target] as Vec;
+    it.placed = true;
+    let k = 1;
+    for (const o of same) {
+      if (o.placed) continue;
+      o.slot = free[k].slot;
+      o.target = free[k].target;
+      k++;
+    }
+    return { items: next, placed: true };
+  }
   const ok = Math.hypot(it.target[0] - p[0], it.target[1] - p[1]) <= snap;
   it.pos = ok ? ([...it.target] as Vec) : ([...it.home] as Vec);
   it.placed = ok;

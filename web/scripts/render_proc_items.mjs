@@ -14,10 +14,12 @@ import { build } from "esbuild";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const ITEMS = [
-  { out: "konbini-onigiri/assets/items/onigiri.png", code: "drawOnigiri(ctx, 32, 32, 2, false, 0);" },
+  { out: "konbini-onigiri/assets/items/onigiri.png", code: "drawOnigiri(ctx, 32, 32, 2, false, 0);", note: "drawn by web/src/engine/pixelRenderer.ts" },
+  // the dango the player carries to the sanbō: the same drawDango as the set's plate and stand (タヌ Studio's world3.js)
+  { out: "tsukimi/assets/items/dango.png", code: "LABS.drawDango(ctx, 32, 32, 4.5);", note: "drawn by labs/mascot-motion/world3.js (drawDango)" },
 ];
 
-const entry = `import { drawOnigiri } from "./src/engine/pixelRenderer.ts"; window.__draw = { drawOnigiri };`;
+const entry = `import { drawOnigiri } from "./src/engine/pixelRenderer.ts"; import { LABS } from "./src/engine/proc/labsWorlds.ts"; window.__draw = { drawOnigiri, LABS };`;
 const res = await build({ stdin: { contents: entry, resolveDir: path.join(__dirname, ".."), loader: "ts" }, bundle: true, format: "iife", write: false });
 const { chromium } = require("playwright");
 const browser = await chromium.launch();
@@ -31,8 +33,8 @@ for (const it of ITEMS) {
     c.height = 64;
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    const { drawOnigiri } = window.__draw;
-    new Function("ctx", "drawOnigiri", code)(ctx, drawOnigiri);
+    const { drawOnigiri, LABS } = window.__draw;
+    new Function("ctx", "drawOnigiri", "LABS", code)(ctx, drawOnigiri, LABS);
     // trim to the opaque bounds
     const d = ctx.getImageData(0, 0, 64, 64).data;
     let x0 = 64, y0 = 64, x1 = -1, y1 = -1;
@@ -54,7 +56,7 @@ for (const it of ITEMS) {
   const data = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : { version: 1, assets: {} };
   data.assets[path.basename(file)] = {
     steps: [{ op: "render_proc_item", params: { script: "web/scripts/render_proc_items.mjs", draw: it.code }, input: null,
-              source: { kind: "code", note: "drawn by web/src/engine/pixelRenderer.ts" } }],
+              source: { kind: "code", note: it.note } }],
     output: { sha: crypto.createHash("sha256").update(png).digest("hex").slice(0, 16) },
   };
   fs.writeFileSync(manifest, JSON.stringify(data, null, 2) + "\n");

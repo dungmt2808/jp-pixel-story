@@ -11,7 +11,7 @@
  */
 import { clamp, mixc, R, SPRF, type Ctx } from "./proc/pixelKit";
 import { drawStackChanMini, MINI_H, MINI_W, type MascotWear } from "./mascot/stackchan";
-import { defaultMascotCast, defaultMotionRegistry, groundShadow } from "./mascot";
+import { defaultMascotCast, defaultMotionRegistry, groundShadow, playKeys } from "./mascot";
 import { drawSpriteFrame, frameAt, frameAtDistance, type SpriteSheet } from "./spriteAnimator";
 
 /** Built-in poses; a sprite person also takes any clip of its sheet (key poses: "weave", "bow"...). */
@@ -42,6 +42,17 @@ export interface PersonDef {
   /** kind "mascot:<key>": costume ("ojiisan", "ojiisan+kasa", "obaasan", "musume"). */
   costume?: string;
   scale?: number;
+  /** Tap this person outside a mini-game and it reacts: an action (`do`), an action layered on what it is doing
+   *  (`over`), a hop, a sound, a voiced line (`line`, a story line object; skipped while someone is speaking). */
+  onTap?: PersonTap;
+}
+
+export interface PersonTap {
+  do?: string;
+  over?: string;
+  hop?: number;
+  sfx?: string;
+  line?: Record<string, unknown>;
 }
 
 export interface PersonMove {
@@ -62,6 +73,11 @@ export interface PersonMove {
   do?: string;
   /** Procedural mascot costume override. */
   costume?: string;
+  /** Mascots: play this action ON TOP of what the person is doing (wave while walking): a keyframe motion
+   *  overrides only the fields its keys name, a code action only the upper body; it blends in and out. */
+  over?: string;
+  /** How long `over` lasts (default: the motion's own length, 1.2 s for a code action). */
+  overSec?: number;
   show?: boolean;
   /** Fade out over N seconds (a goodbye). */
   fadeOut?: number;
@@ -85,6 +101,16 @@ export interface PersonState {
   alpha: number;
   /** Vertical hop offset in px (negative = up). */
   lift: number;
+  /** When the current pose started (same clock as t): a mascot's action plays from here, so a one-shot
+   * `do` (bow, count_up…) cued in the middle of a scene starts at its first key instead of its end. */
+  poseSince?: number;
+  /** The pose before, and when it started: mascots blend from it for 0.16 s like the lab cast. */
+  prevPose?: Pose;
+  prevSince?: number;
+  /** An action layered on top (PersonMove.over), since when and for how long. */
+  over?: string;
+  overSince?: number;
+  overSec?: number;
 }
 
 /** State of one person at time t, after the moves that started at `moves[i].time <= t`. */
@@ -99,14 +125,30 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     lift: 0,
   };
   if (def.costume !== undefined) s.costume = def.costume;
+  let since = 0;
+  const setPose = (p: Pose, at: number, restart = false) => {
+    if (p === s.pose) {
+      if (restart) since = at; // `do` the same action again: it plays from its first key (the lab's replay)
+      return;
+    }
+    s.prevPose = s.pose;
+    s.prevSince = since;
+    s.pose = p;
+    since = at;
+  };
   for (const { move, time } of [...moves].sort((a, b) => a.time - b.time)) {
     if (time > t) break;
     if (move.show !== undefined) s.visible = move.show;
     if (move.x !== undefined) s.x = move.x;
     if (move.y !== undefined) s.y = move.y;
     if (move.face) s.face = move.face;
-    if (move.pose) s.pose = move.pose;
-    if (move.do) s.pose = move.do;
+    if (move.pose) setPose(move.pose, time);
+    if (move.do) setPose(move.do, time, true);
+    if (move.over) {
+      s.over = move.over;
+      s.overSince = time;
+      s.overSec = move.overSec;
+    }
     if (move.costume !== undefined) {
       if (move.costume) s.costume = move.costume;
       else delete s.costume;
@@ -124,12 +166,11 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
       s.x = fromX + (toX - fromX) * k;
       s.y = fromY + (toY - fromY) * k;
       if (toX !== fromX) s.face = toX > fromX ? "right" : "left";
-      if (k < 1) {
-        s.pose = speed > 40 ? "run" : "walk";
-      } else if (move.then === "exit") {
-        s.visible = false;
-      } else {
-        s.pose = move.then ?? "stand";
+      // the walk always happened (from `time`), so an arrival pose blends out of it, not out of the pose before
+      if (dur > 0) setPose(speed > 40 ? "run" : "walk", time);
+      if (k >= 1) {
+        if (move.then === "exit") s.visible = false;
+        else setPose(move.then ?? "stand", time + dur);
       }
     }
     if (move.fadeOut) s.alpha = 1 - clamp((t - time) / move.fadeOut, 0, 1);
@@ -151,6 +192,7 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
     }
   }
   if (s.alpha <= 0) s.visible = false;
+  s.poseSince = since;
   return s;
 }
 
@@ -231,13 +273,64 @@ function drawPasserby(c: Ctx, s: PersonState, def: PersonDef, t: number): void {
  * Draw one person (sprite people use their meta clips: idle / walk / sit / run, or a key pose).
  * `frame`: an exact sheet frame (an interaction driving a key pose) instead of the clip's.
  */
+/** Upper body: what a code action layered with `over` may change (the feet keep walking / sitting). */
+const UPPER = ["armR", "armL", "armFront", "armMain", "armRLen", "armLLen", "armRX", "armRY", "armRBend", "headTilt", "headX", "headY", "lookX", "lookY", "blush", "cheek", "tears", "worry", "eyes", "mouth"];
+const smooth = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+
+/** Layer `over` on the mascot's pose at `age` seconds into it, blending in and out over 0.16 s. */
+export function layerOver(inst: { pose: Record<string, unknown>; facing: 1 | -1 }, name: string, age: number, overSec?: number): void {
+  const motion = defaultMotionRegistry.getMotion(name);
+  const dur = overSec ?? motion?.dur ?? 1.2;
+  if (!(age >= 0 && age <= dur)) return;
+  let fields: Record<string, unknown>;
+  if (motion) {
+    fields = { ...playKeys(motion, age) };
+    delete fields.x;
+    delete fields.gait;
+    if (motion.main) fields.armMain = (motion.main === "R") === (inst.facing === 1) ? 0 : 1;
+  } else {
+    const fn = defaultMotionRegistry.actions[name];
+    if (!fn) return;
+    const full = fn(age, inst as never) as Record<string, unknown>;
+    fields = Object.fromEntries(UPPER.filter((f) => f in full).map((f) => [f, full[f]]));
+  }
+  const k = smooth(Math.min(age, dur - age) / 0.16);
+  for (const [f, v] of Object.entries(fields)) {
+    const base = inst.pose[f];
+    if (typeof v === "number" && typeof base === "number") inst.pose[f] = base + (v - base) * k;
+    else if (v !== undefined && k > 0.5) inst.pose[f] = v;
+  }
+}
+
+/** What a procedural mascot does with the line being spoken (lab behaviour, `labs/mascot-motion/demo.js`). */
+export interface PersonTalk {
+  /** This person is the speaker: VOICEVOX mora timeline (`"0.10:a 0.24:i …"`), seconds since the line started, length. */
+  talk?: { mouth?: string; age: number; dur: number };
+  /** Someone else is speaking at this x: an idle / sitting mascot glances that way. */
+  lookAtX?: number;
+}
+
+const parseVv = (mouth: string | undefined, dur: number): [number, string][] => {
+  const vv = (mouth ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((tok) => tok.split(":"))
+    .map(([a, b]) => [Number(a), b] as [number, string])
+    .filter(([a, b]) => Number.isFinite(a) && !!b);
+  if (vv.length) return vv;
+  const out: [number, string][] = []; // no timeline: a plain open / close every 0.13 s
+  for (let k = 0; k * 0.13 < dur; k++) out.push([k * 0.13, k % 2 ? "u" : "a"]);
+  return out;
+};
+
 export function drawPerson(
   c: Ctx,
   def: PersonDef,
   s: PersonState,
   t: number,
   sprites: Record<string, SpriteSheet>,
-  frame?: number
+  frame?: number,
+  talk?: PersonTalk
 ): void {
   if (!s.visible) return;
   c.save();
@@ -264,16 +357,32 @@ export function drawPerson(
     const sc = Math.max(1, def.scale ?? 1.4);
     const cosStr = s.costume ?? def.costume ?? "";
     const [cosName, extra] = cosStr.split("+");
+    const act = (p: Pose | undefined) => (!p || p === "stand" ? "idle" : p);
     const inst = defaultMascotCast.makeMascot(key, Math.round(s.x), Math.round(s.y + s.lift), {
       s: sc,
       facing: s.face === "left" ? -1 : 1,
-      action: s.pose === "stand" ? "idle" : s.pose,
+      action: act(s.pose),
       seed: def.seed ?? 0.5,
       costume: cosName || undefined,
       costumeOpts: extra === "kasa" ? { kasa: true } : {},
     });
-    inst.dist = Math.abs(s.x);
+    // the action's clock starts when the pose did; the pose before blends out over 0.16 s (as in the lab)
+    inst.actionStart = s.poseSince ?? 0;
+    if (s.prevPose !== undefined && act(s.prevPose) !== inst.action) {
+      inst.prevAction = act(s.prevPose);
+      inst.prevStart = s.prevSince ?? 0;
+    }
+    inst.dist = Math.abs(s.x); // gait phase = pixels walked, as the lab episodes count it
+    if (talk?.talk) {
+      const { mouth, age, dur } = talk.talk;
+      inst.lip = { vv: parseVv(mouth, dur), audioDur: dur, marks: [], duration: dur };
+      inst.lipStart = t - age;
+    }
     defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
+    if (talk?.lookAtX !== undefined && (inst.action === "idle" || inst.action === "sit") && Math.abs(talk.lookAtX - s.x) > 2) {
+      inst.pose.lookX = Math.sign(talk.lookAtX - s.x) * inst.facing * 0.8;
+    }
+    if (s.over) layerOver(inst, s.over, t - (s.overSince ?? 0), s.overSec);
     groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
     defaultMascotCast.drawMascot(c, inst);
   }

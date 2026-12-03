@@ -101,7 +101,7 @@ Full example: `web/public/stories/hanami-first/story.json`.
 - `actors`: which sides are on stage (default: none in intro, both in dialogue/checklist, left only in outro).
 - Scene `cast`: `{ "right": { "voice": "kitamura", "portrait": "kitamura" } }` replaces the story cast for that side in
   this scene only (a new character in a new place). Line `bgm` switches the music when that line starts (the store's rain song).
-- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id.
+- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
 - `reading`: `{ sectionTitle, subtitle, sentences, vocab, grammar, quiz }`. Daily Dictation is built automatically from all voiced lines.
 
 ### Cinematic player v2 (Classmate-style chrome, labels & mini-games)
@@ -162,6 +162,12 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
   - A prop with STATES (a candle off / lit, a lever down / up) is a `kind: "poses"` sheet like a character (base
     painting + "change only the X" edits), shown as a `people` entry (`"prop": true`: no face, so the face
     test lets interactions touch it — the gift box whose lid you slide) and driven with `interaction.drive`.
+- Counting and piles: drag items with the same `pool` are interchangeable (a press takes the one under the finger, a
+  drop anywhere on the pool's targets fills the FIRST free one: a 3-2-1 pyramid builds in order; `[Drag Clash]` ignores
+  a pile of one pool). `interaction.stepLines`: one line per step in the order the player makes them (k-th item placed,
+  spot found, pump beat), queued so they never overlap, with a breath before the done-lines (お月見: ピヨ counts
+  ひとつ…いつつ as the dango go on the sanbō; voices `sXX_kNN`). Line `waitSec`: wait before the line (someone walks in,
+  takes a bite) — cues at `line: n` then fire when it starts.
 - Lines: `thought` `{ images: [{ item } | { sprite, frame, crop? }], who?, side?, at?, bg? }` shows a thought bubble
   (a framed picture + 3 growing dots from the thinker's head) while the line plays: what someone wishes or
   imagines (〜たい, 〜たかった; kasa-jizo market: ojiisan pictures obaasan smiling beside mochi). Thinker: `who`
@@ -229,6 +235,37 @@ The same pixel StackChan as the ことば畑 Anki add-on (dungmt2808/kotoba-anki
 - As a speaking cast member: `"cast": { "right": { "voice": "stackchan", "mascot": "stackchan" } }` (bust, scale 4 = the
   96 px portrait height); its mouth moves while its lines play and its mood follows the line (`mascotMood`, or the `emote`).
 - In a wide shot: `people` kind `stackchan` (full body, scale 2: stand / walk / wave / sit, steps follow the distance walked).
+
+### Procedural mascot cast: タヌ / ピヨ / ダイフク (`people` kind `mascot:<key>`, cast `mascot: "<key>"`)
+
+The code-drawn cast of `labs/mascot-motion` runs in the lessons too (`web/src/engine/mascot/`, pixel-identical to the
+lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
+`labs/mascot-motion/characters.json` or `story.mascotCast.guests`); costumes `ojiisan`, `ojiisan+kasa`, `obaasan`, `musume`.
+
+- Wide shot: `"people": { "tanu": { "kind": "mascot:tanu", "x": 120, "y": 186, "scale": 1.4, "pose": "stand" } }`;
+  a cue `{ "who": "tanu", "do": "count_up" }` plays an action **from the cue** (one-shot actions start at their first key)
+  and blends out of the pose before (0.16 s); `walkTo` walks with steps, `then` is the pose on arrival.
+- Actions = the code actions (`web/src/engine/mascot/schema.json` `actions`: idle, walk, bow, happy, surprise, cry, sit, …)
+  + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
+  sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
+  (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+- Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
+- The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
+  timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
+- タヌ Studio's worlds are sets drawn by the lab's own code (`labs/mascot-motion/world*.js` via
+  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon }` (tod 0 day → 1 sunset → 2
+  night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
+  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
+  depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
+- Layers: a cue move `{ "who": "tanu", "over": "wave", "overSec"?: 1.2 }` plays an action ON TOP of what the mascot is
+  doing (wave while walking or sitting): a keyframe motion overrides only the fields its keys name, a code action only the
+  upper body; it blends in and out over 0.16 s.
+- Reactions: people `onTap` `{ do?, over?, hop?, sfx?, line? }` — a tap on that person outside a mini-game makes it react
+  (お月見: タヌ waves, ピヨ hops, ダイフク laughs); `line` is a voiced story line (`sXX_tap_<id>`), skipped while someone
+  speaks. Validated like cue actions; logged as an sfx event `tap:<id>`.
+- Port of a lab episode, end to end: `art-src/tsukimi/build_story.py` (お月見: the lab's VOICEVOX clips → MP3 + `ttsHash`).
+- Raster exports from タヌ Studio into `assets/` go through `mascot_export_to_story` (locks to the story palette, reports the
+  `merged` colour groups; palette `mascot_cast` keeps every cast colour).
 
 ### Route B — code-drawn worlds, full-body people, cues (`set:`, `people`, `cues`)
 

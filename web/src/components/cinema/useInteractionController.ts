@@ -75,6 +75,8 @@ export function useInteractionController({
   const stepAtRef = useRef<number | null>(null);
   const driveFrameRef = useRef<number | null>(null);
   const foundRef = useRef<string[]>([]);
+  /** step lines play one after another (a fast player queues them, never two voices at once) */
+  const voiceChainRef = useRef<Promise<void>>(Promise.resolve());
   const completingRef = useRef(false);
   const cancelledRef = useRef(false);
 
@@ -96,6 +98,7 @@ export function useInteractionController({
     stepCountRef.current = 0;
     stepAtRef.current = null;
     driveFrameRef.current = null;
+    voiceChainRef.current = Promise.resolve();
   }, []);
 
   const cancelInteraction = useCallback(() => {
@@ -108,6 +111,12 @@ export function useInteractionController({
       completingRef.current = true;
       setPhase("doneLine");
       const isDead = () => cancelledRef.current;
+      await voiceChainRef.current; // the last counted step finishes before the fanfare and the done-lines
+      if (isDead()) return;
+      if (scene.interaction?.stepLines?.length) {
+        await pauseableSleep(700, isDead); // a breath after the last count (the lab waits 1 s before going on)
+        if (isDead()) return;
+      }
       if (leadLine) {
         await playVoiceLine(leadLine);
         if (isDead()) return;
@@ -141,14 +150,22 @@ export function useInteractionController({
         stepAtRef.current = performance.now();
         const at = (stepAtRef.current - sceneStartRef.current) / 1000;
         const steps = [...(anchorsRef.current.steps ?? [])];
-        for (let k = stepCountRef.current; k < n; k++) steps[k] = at;
+        for (let k = stepCountRef.current; k < n; k++) {
+          steps[k] = at;
+          const line = scene.interaction?.stepLines?.[k];
+          if (line) {
+            const prev = voiceChainRef.current;
+            // a failed clip must not stop the lines queued after it
+            voiceChainRef.current = prev.then(() => (cancelledRef.current ? undefined : playVoiceLine(line))).catch(() => undefined);
+          }
+        }
         anchorsRef.current.steps = steps;
       }
       stepCountRef.current = n;
       setProgress(n);
       if (n >= total) void completeInteraction(leadLine);
     },
-    [anchorsRef, completeInteraction, sceneStartRef, total]
+    [anchorsRef, completeInteraction, playVoiceLine, scene.interaction, sceneStartRef, total]
   );
 
   const registerProgressRef = useRef(registerProgress);

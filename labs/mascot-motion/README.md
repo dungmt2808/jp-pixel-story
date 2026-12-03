@@ -73,7 +73,10 @@ Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện
   ngắt hơi ở mỗi dấu cách (tổng 66 s → 46 s).
 - Chạy VOICEVOX: `docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-latest`.
 
-`theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`.
+`theater.js` được dựng từ `theater_src.js` + các phần chung của `demo.js`: sửa hai file đó rồi `python3 build_theater.py`
+(`python3 build_theater.py --check` — pytest chạy nó — báo khi một `<tập>.js` cũ hơn nguồn). Chân trang ghi tên tập lấy từ
+`<title>` của trang. `episode_chrome.js` thêm thanh *← Thư viện · Tự chơi / Xem tự chạy · Toàn màn hình* và co canvas vừa
+màn hình (không áp dụng khi `?record=1`, nên video ghi không đổi).
 Ghi hình: `PAGE=theater.html node record.cjs tanu.mp4` (tiếng tự chuẩn hoá -16 LUFS).
 
 ## お月見 — một tập mới làm trọn bằng quy trình này (`tsukimi.html`)
@@ -169,13 +172,21 @@ python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/st
 ```
 
 Server chỉ nghe ở máy mình (127.0.0.1): phục vụ thư mục này, **lưu** `motions.json` / `characters.json` /
-`scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, và chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
+`scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, mở / kiểm tra / lưu `story.json` của bài học (tab Bài học), và
+chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
 Mở bằng server tĩnh bất kỳ thì vẫn chỉnh được; nút Lưu sẽ tải file về, AI thì dùng “Sao chép prompt”.
 
 **Trên web** (thẻ *タヌ Studio* ở trang chính, GitHub Pages): không có server nên mọi chỉnh sửa tự lưu thành **bản nháp trong
 trình duyệt** (mở lại vẫn còn; nút *Bỏ nháp* để về dữ liệu gốc), **Lưu** tải `motions.json` / `characters.json` / `scenes.json`
-về máy, và **AI** chạy bằng khoá Gemini của chính người dùng (dán vào ô trong thẻ AI; khoá chỉ nằm trong trình duyệt đó,
-gửi thẳng tới Google).
+về máy, và **AI** chạy bằng khoá Gemini của chính người dùng (dán vào ô trong thẻ AI, gửi thẳng tới Google). Khoá mặc định
+**chỉ nằm trong tab đó** (`sessionStorage`); chỉ khi tick *Nhớ trên trình duyệt này* mới vào `localStorage` — mọi trang
+GitHub Pages của cùng một tài khoản dùng chung bộ nhớ này. Nên giới hạn khoá theo HTTP referrer trong Google Cloud Console.
+Bảng màu trên web lấy từ `palettes.json` (sinh từ `mcp-server/palettes.py`: `python3 studio_server.py --write-palettes`).
+
+**An toàn dữ liệu:** xoá / đổi tên một động tác thì Studio liệt kê nơi đang dùng nó (`base` của động tác khác, `scenes.json`,
+kịch bản các tập `*_src.js`, `story.json` của bài học) và hỏi lại; validator báo `[Mascot Action]` khi một bài học gọi
+động tác không tồn tại. **Khoá bảng màu** khi xuất dùng OKLab giống hệt `mascot_export_to_story`, và báo các nhóm màu bị gộp
+(vd. má hồng + dâu + lưỡi); bảng `mascot_cast` (mọi màu renderer vẽ, sinh vào `web/src/engine/mascot/schema.json`) giữ đủ màu.
 
 **Chuyển động** (`motions.json`)
 - Dòng thời gian: hàng ◆ là các key (kéo để đổi thời điểm, nhấp đúp để thêm, Shift = không bám lưới 0,01 s),
@@ -202,6 +213,20 @@ Khách: tai (`round`, `pointy`, `long` thỏ, `eyes` ếch, `none`), đuôi, ria
 **Cảnh** (`scenes.json`): chọn bối cảnh và núm của nó (giờ trong ngày, máy quay, đêm, mở fusuma, mở rèm), kéo
 diễn viên trên lưới 320×200 (toạ độ hiện ở thanh dưới), gán động tác / trang phục / hướng, xuất ảnh PNG.
 
+**Bài học** (`web/public/stories/<bài>/story.json`, `lesson.js`): mở một bài cinema của app chính, sửa **từng cảnh** dưới
+dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem thử cảnh này** ngay trong Studio.
+- Kiểm tra nhanh chạy trong trình duyệt (`MM.Lesson.quickCheck`, cả trên web): id cảnh/câu trùng, kanji thiếu furigana,
+  `{…|…}` trong trường chữ thường (`stamp`, `titleCard.subtitle/credit`), cue gọi người không có trong cảnh, và mọi động tác
+  mascot (`pose`, `do`, `over`, `then`, `onTap`, `mascotAction`) so với thư viện **đang mở trong Studio** — đổi tên / xoá một
+  động tác ở tab Chuyển động thì bài nào dùng nó báo đỏ đúng cảnh trước khi lưu. Có `studio_server.py` thì chạy thêm
+  `content_validator` thật (audio, ttsHash, asset, bảng màu…) trên **bản sao tạm** (`POST /api/validate`, không ghi gì).
+- Xem thử: app chính mở trong khung với `?preview=studio&scene=N` và nhận **bản đang sửa chưa lưu** qua `postMessage`
+  (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
+  chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
+- **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
+  trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
+  đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.
+
 ### Tham khảo các công cụ tương tự
 
 | Công cụ | Lấy ý gì |
@@ -216,3 +241,46 @@ diễn viên trên lưới 320×200 (toạ độ hiện ở thanh dưới), gán
 Khác biệt chính: các công cụ trên chỉnh **ảnh đã vẽ** (lưới, xương gắn ảnh); ở đây nhân vật được vẽ lại từ hình khối
 mỗi khung, nên một động tác (kể cả do AI viết) chạy ngay trên mọi nhân vật, phóng to vẫn nét, và bộ kiểm tra
 biết rõ giới hạn của từng khớp.
+
+## お月見 trên engine chính — dàn mascot trong bài học
+
+Tập お月見 đã có bản **bài học** `web/public/stories/tsukimi` (dựng bằng `art-src/tsukimi/build_story.py`): cùng kịch bản,
+cùng giọng VOICEVOX (clip của `audio/tsukimi.json` → MP3, `ttsHash` theo `tts_spec`), cùng bối cảnh — `world.js` / `world3.js`
+được engine chính nạp **nguyên văn** (`web/src/engine/proc/labsWorlds.ts`), dàn nhân vật vẽ bằng lõi TypeScript giống từng
+pixel `mascots.js` (`web/tests/mascot_parity.test.mjs`) và mọi động tác của `motions.json` có sẵn trong mọi bài học.
+Vì vậy:
+
+- `world*.js` phải là hàm thuần của (thời gian, trạng thái) — không `Math.random`, không đọc đồng hồ — vì video xuất từ bài
+  học phải tất định.
+- Sửa `mascots.js` / `keyframes.js` thì sửa cùng lúc `web/src/engine/mascot/*.ts`; test parity báo ngay nếu hai bên lệch.
+- Động tác mới trong Studio (lưu vào `motions.json`) dùng được trong `story.json` bằng `{"who": "tanu", "do": "<tên>"}`.
+
+
+## Trao đổi động tác với AI khác — thẻ động tác (`tanu-motion/1`)
+
+Một động tác của `motions.json` có thể đưa cho **bất kỳ AI nào** (ChatGPT, Claude, Gemini…) hoặc một người sửa, rồi nhập lại
+có kiểm tra. Thẻ là một JSON tự giải thích: `motion` (đúng mục của motions.json), `timeline` (từng key bằng lời: "t=0.18 ·
+ease back · R arm 2.85 (straight up)…"), `guide` (mọi thông số kèm giới hạn và ý nghĩa, mắt / miệng / ease / động tác nền,
+quy tắc, số đo cơ thể từng nhân vật), và `motion.checks` — **điều động tác phải làm**, kiểm trên nhân vật đã vẽ:
+
+```json
+{ "at": [0.4, 0.6], "expect": "handR.y > mouth.y", "why": "giơ tay qua miệng" }
+{ "at": "end", "expect": "hop == 0" }      { "at": "all", "any": true, "expect": "eyes == happy" }
+```
+Toạ độ theo đơn vị thân tính từ bàn chân (x về phía nhìn, y lên trên; nhân vật cao ~34). Mốc: `handR handL top mouth eyeL
+eyeR shR shL feet`, mọi thông số tư thế, `gap` (động tác đôi). Tay rất ngắn: giơ cao nhất cũng chỉ tới ngang mắt.
+
+- **Studio** (thẻ *Trao đổi với AI khác*): *Xuất thẻ cho AI* tải `<tên>.motion.json`, `<tên>.frames.png` (nhân vật ở các mốc
+  thời gian, cho AI đọc ảnh) và `<tên>.prompt.md` (đã chép sẵn); dán thẻ AI trả về → *Kiểm tra & so sánh* (giới hạn, vòng lặp
+  không giật, từng `check`, khác biệt từng key) → *Áp dụng*. Các `checks` của động tác đang chọn hiện ở thẻ *Kiểm tra*.
+- **AI trong Studio** cũng viết `checks` cho động tác nó tạo; cái gì không đạt được gửi lại cho AI sửa, tối đa 3 vòng.
+- **Dòng lệnh** (cùng mã `motioncard.js`):
+  ```bash
+  node labs/mascot-motion/motion_card.mjs export count_up --out /tmp/cards --request "giơ tay cao hơn"
+  node labs/mascot-motion/motion_card.mjs check  /tmp/cards/count_up.motion.json
+  node labs/mascot-motion/motion_card.mjs import /tmp/cards/count_up.motion.json     # từ chối khi còn ✗ (trừ --force)
+  ```
+- **MCP** cho agent: `mascot_export_motion` / `mascot_import_motion`.
+
+Xuất sprite sheet giờ kèm `aseprite.json` (mảng `frames` + `meta.frameTags`, đọc được bằng Aseprite / Phaser / Godot); trên
+web mọi file nằm trong **một** `.zip`.

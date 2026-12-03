@@ -45,6 +45,7 @@ function loadStudioRuntime() {
     Set,
     Map,
     Uint8Array,
+    URL,
     Uint32Array,
     Int16Array,
     JSON,
@@ -54,7 +55,7 @@ function loadStudioRuntime() {
     },
   };
   vm.createContext(sandbox);
-  for (const fname of ["mascots.js", "keyframes.js"]) {
+  for (const fname of ["mascots.js", "keyframes.js", "motioncard.js", "lesson.js"]) {
     const code = fs.readFileSync(path.join(rootDir, fname), "utf8");
     vm.runInContext(code, sandbox, { filename: fname });
   }
@@ -319,6 +320,96 @@ test("solveTwoBoneIK, stepSprings, data-driven drawDuet, and raster cache", () =
   MM.loadCharacters({ palette: { tan: "#e09f60" }, guests: {} });
   assert.equal(MM.rasterCacheStats().size, 0, "loadCharacters invalidates raster cache");
   MM.loadCharacters({ palette: {}, guests: {} });
+});
+
+test("the lab core speaks the generated schema (web/src/engine/mascot/schema.json): ranges, eyes, mouths, eases, cast", () => {
+  const schema = JSON.parse(fs.readFileSync(path.resolve(rootDir, "../../web/src/engine/mascot/schema.json"), "utf8"));
+  assert.deepEqual(JSON.parse(JSON.stringify(MM.RANGE)), schema.ranges, "MM.RANGE (keyframes.js) != TS RANGE");
+  assert.deepEqual([...MM.EYES], schema.eyes);
+  assert.deepEqual([...MM.MOUTHS], schema.mouths);
+  assert.deepEqual(Object.keys(MM.EASE), schema.eases);
+  assert.deepEqual(Object.keys(MM.COSTUMES).sort(), schema.costumes.filter((c) => !c.includes("+")).sort());
+  for (const k of schema.characters) assert.ok(MM.DEFS[k], `labs has no character ${k}`);
+  // code actions = everything in MM.ACT that is not a data motion (motions.json or one an earlier test defined)
+  const codeActs = Object.keys(MM.ACT).filter((k) => !k.includes(".") && !k.startsWith("__") && !(k in (MM.MOTIONS || {})));
+  assert.deepEqual(codeActs.sort(), [...schema.actions].sort(), "code actions differ between labs and TS");
+});
+
+test("motion cards: parse any answer shape, diff, the loop check and the check language", () => {
+  const C = MM.MotionCard;
+  const m = { dur: 1, keys: [{ t: 0, armR: 0.2, eyes: "dot" }, { t: 0.5, armR: 2.9, ease: "back" }, { t: 1, armR: 0.2 }] };
+  // a card, {name, motion}, {"name": motion}, a bare motion, an answer with prose around it
+  assert.equal(C.parse(JSON.stringify(C.make("wave_hi", m))).name, "wave_hi");
+  assert.equal(C.parse({ name: "Big Wave!", motion: m }).name, "big_wave");
+  assert.equal(C.parse({ jump_a: m }).name, "jump_a");
+  assert.equal(C.parse(m, "fallback").name, "fallback");
+  assert.deepEqual(C.parse("Sure! Here it is:\n" + JSON.stringify({ name: "x1", motion: m }) + "\nEnjoy.").motion.keys.length, 3);
+  assert.throws(() => C.parse({ format: "other/2", motion: m }));
+  assert.throws(() => C.parse("not json at all"));
+  // diff
+  const m2 = JSON.parse(JSON.stringify(m));
+  m2.keys[1].armR = 3.1; m2.dur = 1.2; m2.keys[2].t = 1.2; m2.keys.push({ t: 1.2, sq: 0.1 });
+  const d = C.diff(m, m2);
+  assert.ok(d.includes("dur: 1 → 1.2") && d.some((x) => x.includes("armR 2.9 → 3.1")) && d.some((x) => x.startsWith("+ key 4")), d.join(" | "));
+  assert.deepEqual([...C.diff(m, m)], ["(không đổi)"]); // arrays from the vm realm: copy before deepEqual
+  // the loop check and checks on the drawn character
+  const loop = { dur: 1, loop: true, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 1 }] };
+  assert.ok(C.validate("l", loop).errors.some((e) => e.includes("loop pops")));
+  const checked = { ...m, checks: [
+    { at: 0.5, expect: "handR.y > mouth.y" },
+    { at: "start", expect: "eyes == dot" },
+    { at: [0, 1], expect: "hop == 0" },
+    { at: "all", any: true, expect: "armR >= 2.8" },
+    { at: 0.5, expect: "handR.y - 2 > shR.y + 1" },
+    { at: 0.5, expect: "handR.y > top.y" },
+    { at: 0.5, expect: "nonsense.y > 1" },
+    { at: 0.5, expect: "no operator" },
+  ] };
+  const v = C.validate("c", checked);
+  assert.deepEqual([...v.checks.map((c) => c.ok)], [true, true, true, true, true, false, false, false], JSON.stringify(v.checks));
+  assert.ok(v.checks[6].detail.includes("không biết") && v.checks[7].detail.includes("thiếu phép so sánh"));
+  assert.equal(C.problems(v).length, 3);
+  // the probe motion never stays in the library
+  assert.ok(!MM.ACT.__card_probe && !MM.MOTIONS.__card_probe);
+});
+
+test("lesson tab: the quick check passes the real lessons and catches a renamed motion, bad furigana, raw ruby", () => {
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  const codeActions = Object.keys(MM.ACT).filter((n) => !n.startsWith("__") && !(n in MM.MOTIONS));
+  const storiesDir = path.resolve(rootDir, "../../web/public/stories");
+  const catalog = JSON.parse(fs.readFileSync(path.join(storiesDir, "index.json"), "utf8")).stories.filter((x) => x.kind === "engine");
+  assert.ok(catalog.length >= 5);
+  for (const entry of catalog) {
+    const story = JSON.parse(fs.readFileSync(path.join(storiesDir, entry.id, "story.json"), "utf8"));
+    const res = MM.Lesson.quickCheck(story, { codeActions, motions });
+    assert.deepEqual([...res.issues], [], `${entry.id}: ${res.issues.join(" | ")}`);
+  }
+  const story = JSON.parse(fs.readFileSync(path.join(storiesDir, "tsukimi", "story.json"), "utf8"));
+  // the studio renames count_up: the lesson that counts dango lights up, with the scene to go to
+  const renamed = { ...motions, count_one: motions.count_up };
+  delete renamed.count_up;
+  const used = story.scenes.some((sc) => JSON.stringify(sc).includes('"count_up"'));
+  const res = MM.Lesson.quickCheck(story, { codeActions, motions: renamed });
+  if (used) {
+    const hit = res.issues.find((m) => m.includes("'count_up'"));
+    assert.ok(hit, res.issues.join(" | "));
+    assert.ok(MM.Lesson.sceneOf(hit, story) >= 0, hit);
+  }
+  story.scenes[0].lines[0].jaRuby = "{今夜|こんや}は十五夜です。";
+  story.scenes[0].stamp = "{十五夜|じゅうごや}";
+  story.scenes[1].cues = [...(story.scenes[1].cues || []), { at: 0, people: [{ who: "nobody", do: "wave" }] }];
+  const bad = MM.Lesson.quickCheck(story, { codeActions, motions });
+  assert.ok(bad.issues.some((m) => m.startsWith("[Furigana]") && m.endsWith(": 十五夜")), bad.issues.join(" | "));
+  assert.ok(bad.issues.some((m) => m.startsWith("[Raw Ruby]")));
+  assert.ok(bad.issues.some((m) => m.startsWith("[Cue]") && m.includes("nobody")));
+  assert.equal(MM.Lesson.sceneOf(bad.issues.find((m) => m.startsWith("[Raw Ruby]")), story), 0);
+  // the editor's JSON errors say where
+  assert.match(MM.Lesson.parseScene('{"id": "a",\n "lines": [}').error, /dòng 2/);
+  assert.equal(MM.Lesson.parseScene("[1]").error, "một cảnh là một object { … }");
+  const url = new URL(MM.Lesson.previewUrl("https://x.example/app/", "tsukimi", 3));
+  assert.equal(url.pathname, "/app/");
+  assert.equal(url.searchParams.get("preview"), "studio");
+  assert.equal(url.searchParams.get("scene"), "3");
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);
