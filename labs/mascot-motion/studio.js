@@ -199,7 +199,7 @@
     const restored = loadDraft();
     ST.chars.palette = ST.chars.palette || {}; ST.chars.guests = ST.chars.guests || {}; ST.scenes.scenes = ST.scenes.scenes || {};
     MM.loadCharacters(ST.chars);
-    for (const k of motionNames()) compile(k);
+    compileAll();
     fillStaticUI();
     select("kf", motionNames()[0] || null);
     ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null;
@@ -214,6 +214,12 @@
   const isDuet = (name) => !!(ST.data[name] && ST.data[name].tracks);
 
   /** check + register one motion of the data (a copy: the data itself stays clean JSON) */
+  /** every motion, bases before the motions built on them (the key order of motions.json does not matter) */
+  function compileAll() {
+    const { order, errors } = MM.packOrder(ST.data, (n) => !!MM.ACT[n] && !(n in ST.data));
+    for (const k of order) compile(k);
+    for (const k of motionNames()) if (!order.includes(k)) ST.errors[k] = errors.filter((e) => e.startsWith(`${k}:`));
+  }
   function compile(name) {
     const m = ST.data[name];
     if (!m) return [];
@@ -251,7 +257,7 @@
     MM.loadCharacters(ST.chars);
     if (MM.clearMotions) MM.clearMotions();
     ST.errors = {};
-    for (const k of motionNames()) compile(k);
+    compileAll();
     if (ST.sel && ST.sel.kind === "kf" && !ST.data[ST.sel.name]) ST.sel = null;
     if (!MM.DEFS[ST.charSel]) ST.charSel = "tanu";
     if (!MM.DEFS[ST.charA]) ST.charA = "tanu";
@@ -1979,7 +1985,9 @@
   // Open a lesson of the main app, edit it scene by scene as JSON, check it (MM.Lesson.quickCheck here, the
   // real content_validator through studio_server.py) and play the UNSAVED edit in the app (iframe ?preview=studio,
   // web/src/utils/studioPreview.ts). Mascot actions are checked against the motions as they are in the Studio now.
-  const LS = { list: null, id: null, story: null, saved: null, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
+  // saved: story.json as last read from / written to disk (JSON string); version: its hash on the server (a save
+  // from an older version is refused with 409); downloaded: what the website last handed out as story.json
+  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
   function defaultAppUrl() {
@@ -1987,7 +1995,24 @@
     return /\/labs\/mascot-motion\//.test(location.pathname) ? new URL("../../", location.href).toString() : "http://127.0.0.1:5173/";
   }
   const appUrl = () => ($("#lessonApp").value || "").trim() || defaultAppUrl();
-  const lessonDirty = () => !!LS.story && JSON.stringify(LS.story) !== LS.saved;
+  // text in the editor that is not valid JSON yet is an unsaved change too
+  const lessonDirty = () => !!LS.story && (JSON.stringify(LS.story) !== LS.saved || !!LS.parseErr);
+
+  // Drafts: every unsaved lesson edit (raw editor text included) is kept in this browser per lesson, until it is saved
+  // or explicitly thrown away, so a reload, a closed tab or opening another lesson never loses it.
+  const LESSON_DRAFT = (id) => `studio.lessonDraft.${id}`;
+  let lessonDraftTimer = 0;
+  function saveLessonDraft() { clearTimeout(lessonDraftTimer); lessonDraftTimer = setTimeout(writeLessonDraft, 300); }
+  function writeLessonDraft() {
+    clearTimeout(lessonDraftTimer); lessonDraftTimer = 0;
+    if (!LS.id || !LS.story) return;
+    if (!lessonDirty()) { store.del(LESSON_DRAFT(LS.id)); return; }
+    const draft = { at: Date.now(), base: MM.Lesson.hashText(LS.saved), version: LS.version, story: LS.story, scene: LS.scene, editor: LS.parseErr ? $("#lessonJson").value : null };
+    if (!store.set(LESSON_DRAFT(LS.id), JSON.stringify(draft))) setStatus("không giữ được nháp bài học trong trình duyệt (bộ nhớ đầy hoặc bị chặn) — nhớ Lưu", "dirty");
+  }
+  function readLessonDraft(id) {
+    try { const o = JSON.parse(store.get(LESSON_DRAFT(id)) || "null"); return o && o.story && Array.isArray(o.story.scenes) ? o : null; } catch (e) { return null; }
+  }
   function lessonQuick() {
     if (!LS.story) return null;
     return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data });
@@ -2005,7 +2030,11 @@
     renderLessonList();
   }
   async function openLesson(id) {
-    if (LS.id && LS.id !== id && lessonDirty() && !confirm(`Bài ${LS.id} có sửa đổi chưa lưu. Bỏ và mở ${id}?`)) return;
+    if (LS.story) applyLessonEditor();
+    const reload = LS.id === id;
+    // clicking the open lesson reloads it from disk: only after asking when that would throw edits away
+    if (reload && lessonDirty() && !confirm(`Bài ${id} có sửa đổi chưa lưu. Tải lại bản trên đĩa và BỎ các sửa đổi đó?`)) return;
+    if (LS.id && !reload) writeLessonDraft(); // the lesson we leave keeps its draft in this browser
     let res = null;
     if (ST.server) res = await getJSON(`api/story?id=${encodeURIComponent(id)}`, null);
     else {
@@ -2015,9 +2044,23 @@
       } catch (e) { res = null; }
     }
     if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return; }
-    Object.assign(LS, { id, story: res.story, saved: JSON.stringify(res.story), indent: res.indent || 1, generator: res.generator || null, scene: 0, full: null, fullFor: null, parseErr: null });
+    const savedText = JSON.stringify(res.story);
+    let story = res.story, scene = 0, editor = null, version = res.version || null;
+    if (reload) store.del(LESSON_DRAFT(id)); // asked above: the edits are thrown away
+    const draft = reload ? null : readLessonDraft(id);
+    if (draft && JSON.stringify(draft.story) === savedText && draft.editor == null) store.del(LESSON_DRAFT(id));
+    else if (draft) {
+      const moved = draft.base !== MM.Lesson.hashText(savedText);
+      const when = new Date(draft.at).toLocaleString();
+      if (confirm(`Có bản nháp chưa lưu của bài ${id} (${when}). Khôi phục?${moved ? "\n\nstory.json trên đĩa đã đổi từ lúc đó: khi Lưu, Studio sẽ cho xem chỗ khác và hỏi trước khi ghi đè." : ""}\n\n(Huỷ = bỏ nháp, mở bản trên đĩa)`)) {
+        story = draft.story; scene = draft.scene | 0; editor = typeof draft.editor === "string" ? draft.editor : null;
+        if (moved) version = draft.version || version; // saving checks against the version the draft started from
+      } else store.del(LESSON_DRAFT(id));
+    }
+    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
     LS.quick = lessonQuick();
     renderLesson(true);
+    if (editor != null) { $("#lessonJson").value = editor; lessonTimer = -1; applyLessonEditor(); renderLesson(false); }
   }
   function renderLessonList() {
     const ul = $("#lessonList"); ul.innerHTML = "";
@@ -2044,7 +2087,7 @@
     renderLessonList(); renderLessonScenes();
     const sc = LS.story && LS.story.scenes[LS.scene];
     $("#lessonSceneName").textContent = sc ? `${LS.scene} · ${sc.id || "?"}` : "—";
-    $("#lessonDirty").textContent = lessonDirty() ? "● chưa lưu" : "";
+    $("#lessonDirty").textContent = !lessonDirty() ? "" : LS.downloaded && LS.downloaded === JSON.stringify(LS.story) && !LS.parseErr ? "↓ đã tải story.json (chưa ghi vào repo)" : "● chưa lưu";
     const gen = $("#lessonGen");
     gen.hidden = !LS.generator;
     if (LS.generator) gen.textContent = `story.json này sinh từ ${LS.generator}: thử ở đây được, nhưng nhớ chép thay đổi vào script — lần chạy script sau sẽ ghi đè file.`;
@@ -2083,7 +2126,7 @@
   }
   function onLessonInput() {
     clearTimeout(lessonTimer);
-    lessonTimer = setTimeout(() => { lessonTimer = -1; applyLessonEditor(); renderLesson(false); }, 300);
+    lessonTimer = setTimeout(() => { lessonTimer = -1; applyLessonEditor(); renderLesson(false); saveLessonDraft(); }, 300);
   }
   async function checkLesson() {
     if (!LS.story) return;
@@ -2101,23 +2144,63 @@
     window.__lastLessonCheck = { quick: LS.quick, full: LS.full, parseErr: LS.parseErr };
   }
   async function saveLesson() {
-    if (!LS.story) return;
+    if (!LS.story || LS.saving) return;
     applyLessonEditor();
     if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi lưu", "dirty"); renderLesson(false); return; }
-    if (!ST.server) { download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); setStatus(`đã tải story.json — chép vào web/public/stories/${LS.id}/`); return; }
-    const put = async (force) => {
-      const r = await fetch(`api/story?id=${encodeURIComponent(LS.id)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: LS.story, force }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+    // what is saved is the story as it is NOW; edits typed while the request runs stay unsaved (and in the draft)
+    const sent = JSON.stringify(LS.story);
+    const id = LS.id;
+    if (!ST.server) {
+      const issues = (LS.quick && LS.quick.issues) || [];
+      if (issues.length && !confirm(`Kiểm tra nhanh còn ${issues.length} lỗi:\n\n${issues.slice(0, 8).join("\n")}\n\nVẫn tải story.json?`)) return;
+      download("story.json", JSON.stringify(JSON.parse(sent), null, LS.indent) + "\n");
+      LS.downloaded = sent; renderLesson(false); writeLessonDraft();
+      setStatus(`đã tải story.json — chép vào web/public/stories/${id}/ (nháp vẫn giữ trong trình duyệt tới khi bài trên site đổi theo)`);
+      return;
+    }
+    const put = async (opts) => {
+      const body = `{"story":${sent},"force":${!!opts.force},"overwrite":${!!opts.overwrite},"baseVersion":${JSON.stringify(LS.version)}}`;
+      const r = await fetch(`api/story?id=${encodeURIComponent(id)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409 && j.conflict) return j;
+      if (!r.ok) throw new Error(j.error || r.status);
+      return j;
     };
+    LS.saving = true;
     try {
-      let res = await put(false);
-      if (!res.saved && confirm(`content_validator báo ${res.issues.length} lỗi:\n\n${res.issues.slice(0, 8).join("\n")}\n\nVẫn lưu?`)) res = await put(true);
-      LS.full = { issues: res.issues || [], warnings: res.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
-      if (res.saved) { LS.saved = JSON.stringify(LS.story); setStatus(`đã lưu ${res.path} ✓${res.issues.length ? " (còn lỗi)" : ""}`); }
-      else setStatus("chưa lưu bài: content_validator còn báo lỗi", "dirty");
+      let overwrite = false;
+      let res = await put({});
+      if (res.conflict) {
+        // story.json changed on disk since it was opened (build_story.py, git, another window)
+        const disk = res.story;
+        const onDisk = MM.Lesson.diffPaths(JSON.parse(LS.saved), disk);
+        const differs = MM.Lesson.diffPaths(disk, JSON.parse(sent));
+        window.__lastLessonConflict = { onDisk, differs };
+        if (!differs.length) res = { ...res, saved: true, issues: [], warnings: [], path: `stories/${id}/story.json` }; // disk already has this edit
+        else if (confirm(`story.json trên đĩa đã đổi từ lúc mở bài (script, git hay cửa sổ khác). Chỗ đổi trên đĩa:\n  ${onDisk.join("\n  ") || "(định dạng)"}\n\nOK = ghi đè bằng bản trong Studio · Huỷ = chưa lưu`)) { overwrite = true; res = await put({ overwrite }); }
+        else {
+          if (confirm(`Mở bản trên đĩa thay cho bản trong Studio? (bỏ sửa đổi của bạn ở: ${differs.slice(0, 6).join(", ")})`)) {
+            Object.assign(LS, { story: disk, saved: JSON.stringify(disk), version: res.version, downloaded: null, parseErr: null, full: null });
+            if (LS.scene >= disk.scenes.length) LS.scene = 0;
+            LS.quick = lessonQuick(); store.del(LESSON_DRAFT(id)); renderLesson(true);
+            setStatus(`đã mở bản trên đĩa của ${id}`);
+          } else setStatus(`chưa lưu: story.json trên đĩa đã đổi (${onDisk.slice(0, 3).join(", ")}) — bấm Lưu lại để chọn ghi đè`, "dirty");
+          window.__lastLessonSave = res;
+          return;
+        }
+      }
+      if (!res.saved && !res.conflict && confirm(`content_validator báo ${res.issues.length} lỗi:\n\n${res.issues.slice(0, 8).join("\n")}\n\nVẫn lưu?`)) res = await put({ force: true, overwrite });
+      if (LS.id !== id) return; // another lesson was opened meanwhile
+      LS.full = { issues: res.issues || [], warnings: res.warnings || [] }; LS.fullFor = sent;
+      if (res.saved) {
+        LS.saved = sent; LS.version = res.version || LS.version; LS.downloaded = null;
+        writeLessonDraft(); // drops the draft unless something was typed during the save
+        const newer = lessonDirty() ? " · còn sửa đổi gõ sau khi bấm Lưu, chưa lưu" : "";
+        setStatus(`đã lưu ${res.path} ✓${(res.issues || []).length ? " (còn lỗi)" : ""}${newer}`, newer ? "dirty" : "");
+      } else setStatus("chưa lưu bài: content_validator còn báo lỗi", "dirty");
       window.__lastLessonSave = res;
     } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
-    renderLesson(false);
+    finally { LS.saving = false; if (LS.id === id) renderLesson(false); }
   }
   function previewLesson() {
     if (!LS.story) return;
@@ -2135,8 +2218,11 @@
     if (!frame || e.source !== frame.contentWindow || !LS.story || e.origin !== LS.previewOrigin) return;
     const d = e.data || {};
     if (d.type !== MM.Lesson.PREVIEW_READY || d.id !== LS.id) return;
-    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: LS.story }, LS.previewOrigin);
-    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}`;
+    // + the studio's motions / characters as they are now (unsaved edits included): the preview plays THESE, not the
+    // motions.json the app was built with
+    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: LS.story, motions: ST.data, characters: ST.chars }, LS.previewOrigin);
+    const pending = ST.dirty && ST.dirty.size ? ` · động tác/nhân vật chưa lưu: ${[...ST.dirty].join(", ")}` : "";
+    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}${pending}`;
     window.__lessonPreviewSent = (window.__lessonPreviewSent || 0) + 1;
   });
   function initLessonUI() {
@@ -2160,9 +2246,13 @@
       clearTimeout(lessonTimer); lessonTimer = 0;
       LS.story = JSON.parse(LS.saved); LS.parseErr = null; LS.full = null; LS.quick = lessonQuick();
       if (LS.scene >= LS.story.scenes.length) LS.scene = 0;
+      store.del(LESSON_DRAFT(LS.id));
       renderLesson(true);
     };
-    window.addEventListener("beforeunload", (e) => { if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
+    // the draft is written now (not after the typing pause) when the page goes away
+    const flushLessonDraft = () => { if (!LS.story) return; if (lessonTimer) applyLessonEditor(); writeLessonDraft(); };
+    window.addEventListener("pagehide", flushLessonDraft);
+    window.addEventListener("beforeunload", (e) => { flushLessonDraft(); if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
     window.__lesson = LS;
   }
 

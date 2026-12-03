@@ -1536,6 +1536,16 @@ const EYE_DIMS_FALLBACK: [number, number] = [1.1, 1.5];
 /**
  * Registry of built-in & custom guest procedural mascots, palette state, and shared LRU raster cache.
  */
+const warnedActions = new Set<string>();
+/** an action no pack defines plays idle, and says so once (a renamed / deleted motion, a pack that failed to load) */
+function unknownAction(name: string): MascotActionFn {
+  if (name && !warnedActions.has(name)) {
+    warnedActions.add(name);
+    console.warn(`[mascot] unknown action '${name}': playing idle (check motions.json / story.mascotMotions)`);
+  }
+  return BUILTIN_ACTIONS.idle;
+}
+
 export class MascotCastRegistry {
   readonly colors: Record<string, string> = { ...DEFAULT_COLORS };
   readonly defs: Record<string, MascotDef>;
@@ -1633,7 +1643,7 @@ export class MascotCastRegistry {
 
   updatePose(m: MascotInstance, time: number, motionReg?: MotionRegistry): MascotPose {
     const actMap = motionReg ? motionReg.actions : BUILTIN_ACTIONS;
-    const cur = actMap[m.action] || BUILTIN_ACTIONS[m.action] || BUILTIN_ACTIONS.idle;
+    const cur = actMap[m.action] || BUILTIN_ACTIONS[m.action] || unknownAction(m.action);
     const tA = time - (m.actionStart || 0);
     const pose: MascotPose = { ...BASE_POSE, ...cur(tA, m) };
     if (m.prevAction && tA < 0.16) {

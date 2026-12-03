@@ -375,6 +375,27 @@ def test_lesson_tab_lists_opens_validates_and_saves_a_story(tmp_path: Path, monk
         assert text.startswith('{\n "id"') and "(sửa trong Studio)" in text
         assert text.count("\n") == original.count("\n")  # one value changed, same layout
 
+        # conflicts: a save from the version the studio opened is refused once the file changed on disk (409 + the
+        # disk version), written with overwrite; a save from the current version goes through
+        code, res = _http_json(f"{base}/api/story?id=tsukimi")
+        v1 = res["version"]
+        assert v1 == studio_server.file_version(text)
+        disk = json.loads(text)
+        disk["scenes"][0]["lines"][0]["vi"] = "Sửa bằng build_story.py"
+        (stories / "tsukimi" / "story.json").write_text(json.dumps(disk, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        story["scenes"][0]["lines"][0]["vi"] = "Sửa trong Studio lần hai"
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v1}, headers=hdr)
+        assert code == 409 and res["conflict"] and not res["saved"], res
+        assert res["story"]["scenes"][0]["lines"][0]["vi"] == "Sửa bằng build_story.py" and res["version"] != v1
+        assert "build_story.py" in (stories / "tsukimi" / "story.json").read_text(encoding="utf-8")  # untouched
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v1, "overwrite": True}, headers=hdr)
+        assert code == 200 and res["saved"], res
+        v2 = res["version"]
+        assert v2 == studio_server.file_version((stories / "tsukimi" / "story.json").read_text(encoding="utf-8"))
+        story["scenes"][0]["lines"][0]["vi"] = "Sửa lần ba"
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v2}, headers=hdr)
+        assert code == 200 and res["saved"] and res["version"] != v2
+
         # another site cannot write
         code, _ = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story}, headers={"Origin": "https://evil.example"})
         assert code == 403

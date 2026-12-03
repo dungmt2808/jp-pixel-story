@@ -63,6 +63,12 @@ function loadStudioRuntime() {
 }
 
 const MM = loadStudioRuntime();
+function sandboxConsoleWarn() {
+  const c = MM.__console || console;
+  const prev = c.warn;
+  c.warn = () => {};
+  return { restore: () => { c.warn = prev; } };
+}
 const targetCtx = makeCanvas().getContext("2d");
 
 let passed = 0;
@@ -410,6 +416,41 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   assert.equal(url.pathname, "/app/");
   assert.equal(url.searchParams.get("preview"), "studio");
   assert.equal(url.searchParams.get("scene"), "3");
+});
+
+test("lesson tab: draft hash and conflict paths (what changed on disk, by scene id)", () => {
+  const a = { id: "x", scenes: [{ id: "intro", lines: [{ id: "l1", vi: "a" }] }, { id: "talk", lines: [] }] };
+  const b = JSON.parse(JSON.stringify(a));
+  const diff = (x, y, n) => [...MM.Lesson.diffPaths(x, y, n)]; // an array of the vm sandbox's realm → this one
+  assert.deepEqual(diff(a, b), []);
+  b.scenes[0].lines[0].vi = "b";
+  b.scenes[1].stamp = "十五夜";
+  b.scenes.push({ id: "new" });
+  assert.deepEqual(diff(a, b), ["scenes[0 intro].lines[0].vi", "scenes[1 talk].stamp", "scenes[2 new]"]);
+  assert.equal(diff(a, b, 1).length, 1, "capped");
+  assert.equal(MM.Lesson.hashText("abc"), MM.Lesson.hashText("abc"));
+  assert.notEqual(MM.Lesson.hashText(JSON.stringify(a)), MM.Lesson.hashText(JSON.stringify(b)));
+  assert.match(MM.Lesson.hashText(""), /^[0-9a-f]{8}$/);
+});
+
+test("MM.loadMotions: the key order of motions.json does not matter; cycles / missing bases are left out, not thrown", () => {
+  const base = { dur: 1, keys: [{ t: 0, armR: 1.2 }, { t: 1, armR: 1.2 }] };
+  const child = { dur: 1, base: "zz_base", keys: [{ t: 0, hop: 2 }, { t: 1, hop: 2 }] };
+  const warn = sandboxConsoleWarn();
+  try {
+    assert.deepEqual([...MM.loadMotions({ zz_child: child, zz_base: base })], []);
+    const pose = MM.ACT.zz_child(0.5, { facing: 1 });
+    assert.equal(pose.armR, 1.2);
+    assert.equal(pose.hop, 2);
+    const errs = [...MM.loadMotions({ zz_a: { ...child, base: "zz_b" }, zz_b: { ...child, base: "zz_a" }, zz_d: { ...child, base: "nope" } })];
+    assert.ok(errs.some((e) => e.includes("base cycle")) && errs.includes("zz_d: unknown base nope"), errs.join(" | "));
+    assert.ok(!MM.ACT.zz_a && !MM.ACT.zz_b && !MM.ACT.zz_d);
+    // same order as the engine (web/src/engine/mascot/keyframes.ts packOrder)
+    assert.deepEqual([...MM.packOrder({ on_a: { ...child, base: "pair.A" }, pair: { dur: 1, tracks: { A: [], B: [] } } }, () => false).order], ["pair", "on_a"]);
+  } finally {
+    warn.restore();
+    for (const n of ["zz_child", "zz_base"]) MM.unregisterMotion(n);
+  }
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

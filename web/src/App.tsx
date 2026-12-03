@@ -12,12 +12,24 @@ import { resolveAssetUrl } from "./utils/assetUrl";
 import { nextFuriganaMode, type FuriganaMode } from "./utils/furigana";
 import { parseRuby, rubyToKana } from "./utils/ruby";
 import { isStudioPreview, waitForStudioStory } from "./utils/studioPreview";
+import { defaultMotionRegistry, makeMascot, setSharedMascotPack } from "./engine/mascot";
 
 /**
  * Catalog and lesson data (index.json, story.json, exam / dictation JSON): always revalidated with the
  * server, so a story published a minute ago shows up on the next load instead of after the browser's
  * cache expires (an unchanged file costs a 304). Images and audio keep the normal cache.
  */
+/**
+ * Studio preview only: `window.__JP_MASCOT_PROBE__(action, t)` is the pose the app's motion registry gives `action`
+ * at `t` seconds (null when it does not know it), so the Studio E2E can check the preview plays the Studio's motions.
+ */
+function exposeMascotProbe(): void {
+  (window as unknown as { __JP_MASCOT_PROBE__?: unknown }).__JP_MASCOT_PROBE__ = (action: string, t: number) => {
+    const fn = defaultMotionRegistry.actions[action];
+    return fn ? { ...fn(t, makeMascot("tanu", 0, 0, { action })) } : null;
+  };
+}
+
 function fetchData(url: string): Promise<Response> {
   return fetch(url, { cache: "no-cache" });
 }
@@ -366,7 +378,12 @@ function AppRoutes() {
         if (isStudioPreview(window.location.search, window.parent !== window)) {
           const edited = await waitForStudioStory(selectedStoryId);
           if (edited) {
-            if (!cancelled) setStory(edited as unknown as StoryData);
+            if (!cancelled) {
+              // the studio's unsaved motions / characters stand in for the bundled ones (before the stage installs)
+              setSharedMascotPack(edited.motions, edited.characters);
+              exposeMascotProbe();
+              setStory(edited.story as unknown as StoryData);
+            }
             return;
           }
         }

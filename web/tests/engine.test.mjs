@@ -999,4 +999,66 @@ test("TypeScript procedural mascot core: cast, costumes, channel keyframes, IK, 
   people.drawPerson(mockCtx, pdef, pState, 1.5, {});
 });
 
+test("motion packs load the same whatever the key order: bases first, cycles and missing bases left out", () => {
+  const { MotionRegistry, packOrder, BUILTIN_ACTIONS } = procMascot;
+  const base = { dur: 1, keys: [{ t: 0, armR: 1.2 }, { t: 1, armR: 1.2 }] };
+  const child = { dur: 1, base: "my_base", keys: [{ t: 0, hop: 2 }, { t: 1, hop: 2 }] };
+  const childFirst = { my_child: child, my_base: base };
+  const baseFirst = { my_base: base, my_child: child };
+  const poses = [];
+  for (const pack of [childFirst, baseFirst]) {
+    const reg = new MotionRegistry(BUILTIN_ACTIONS);
+    assert.deepEqual(reg.loadPack(pack), [], "no errors in either order");
+    poses.push(reg.actions.my_child(0.5, { facing: 1 }));
+  }
+  assert.deepEqual(poses[0], poses[1]);
+  assert.equal(poses[0].armR, 1.2);
+  assert.equal(poses[0].hop, 2);
+  // a duet track as a base: "<duet>.A" waits for the duet
+  const duet = { dur: 1, tracks: { A: [{ t: 0, armR: 0.5 }, { t: 1, armR: 0.5 }], B: [{ t: 0, armL: 0.5 }, { t: 1, armL: 0.5 }] } };
+  assert.deepEqual(packOrder({ on_a: { ...child, base: "pair.A" }, pair: duet }, () => false).order, ["pair", "on_a"]);
+  // a cycle and a missing base: reported, left out with what is built on them, the rest still loads
+  const reg = new MotionRegistry(BUILTIN_ACTIONS);
+  const warn = console.warn; console.warn = () => {};
+  const errs = reg.loadPack({ a: { ...child, base: "b" }, b: { ...child, base: "a" }, c: { ...child, base: "a" }, d: { ...child, base: "nope" }, ok: base, broken: { dur: 1, keys: [{ t: 0, armR: 99 }] } });
+  console.warn = warn;
+  assert.ok(errs.some((e) => /base cycle a → b → a|base cycle b → a → b/.test(e)), errs.join(" | "));
+  assert.ok(errs.some((e) => e.startsWith("c:")) && errs.some((e) => e === "d: unknown base nope"), errs.join(" | "));
+  assert.ok(errs.some((e) => e.startsWith("broken:")), `a bad motion is reported, not thrown: ${errs.join(" | ")}`);
+  assert.ok(reg.actions.ok && !reg.actions.a && !reg.actions.b && !reg.actions.c && !reg.actions.d && !reg.actions.broken);
+});
+
+test("studio preview: the studio's unsaved motions stand in for the bundled pack; the story pack survives StrictMode", () => {
+  const { defaultMotionRegistry: reg, defaultMascotCast: cast, installMascotPacks, setSharedMascotPack } = procMascot;
+  const story = { mascotMotions: { story_wave: { dur: 1, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 2 }] } } };
+  // React StrictMode on mount: render (useMemo) → effect → cleanup → effect. The effect body must reinstall the story.
+  installMascotPacks(reg, cast, story); // useMemo
+  installMascotPacks(reg, cast, story); // effect
+  installMascotPacks(reg, cast); // cleanup
+  installMascotPacks(reg, cast, story); // effect again
+  assert.ok(reg.actions.story_wave, "the story's own motion is installed after StrictMode's double effect");
+  // the studio edits count_up (a motion of the shared pack), adds a new one and deletes sob — not saved yet
+  const studio = { count_up: { dur: 1, keys: [{ t: 0, armR: 2.5 }, { t: 1, armR: 2.5 }] }, studio_new: { dur: 1, base: "count_up", keys: [{ t: 0, hop: 3 }, { t: 1, hop: 3 }] } };
+  setSharedMascotPack(studio, { palette: { tan: "#c08850" }, guests: [] }); // characters.json writes [] for no guests
+  installMascotPacks(reg, cast, story);
+  try {
+    assert.equal(reg.actions.count_up(0.5, { facing: 1 }).armR, 2.5, "the studio's edited count_up plays, not the bundled one");
+    assert.equal(reg.actions.studio_new(0.5, { facing: 1 }).hop, 3);
+    assert.ok(!reg.actions.sob, "a motion deleted in the studio is gone from the preview");
+    assert.ok(reg.actions.story_wave, "the story's own motions still load on top");
+  } finally {
+    setSharedMascotPack();
+    installMascotPacks(reg, cast);
+  }
+  assert.ok(reg.actions.sob && !reg.actions.studio_new, "without the studio, the bundled pack is back");
+  // an action no pack knows plays idle and warns once
+  const seen = [];
+  const warn = console.warn; console.warn = (m) => seen.push(String(m));
+  const m = cast.makeMascot("tanu", 0, 0, { action: "no_such_motion" });
+  cast.updatePose(m, 0.3, reg);
+  cast.updatePose(m, 0.6, reg);
+  console.warn = warn;
+  assert.equal(seen.filter((x) => x.includes("no_such_motion")).length, 1, seen.join(" | "));
+});
+
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

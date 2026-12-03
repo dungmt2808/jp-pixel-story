@@ -8,7 +8,8 @@
  *   - AI: a Gemini answer that fails a check goes back to the model and the repaired one is kept (Gemini is mocked);
  *   - sprite export writes the engine's meta.json and an Aseprite-style sheet JSON in one .zip;
  *   - lesson tab (needs web/dist): open a lesson, a missing mascot action is flagged, the unsaved edit plays in the
- *     app (iframe ?preview=studio), story.json downloads with the file's own layout.
+ *     app (iframe ?preview=studio) with the studio's unsaved motions (same pose at the same time), story.json downloads
+ *     with the file's own layout.
  *
  * Usage: node tests/studio.e2e.mjs        (PW_EXECUTABLE=/path/to/chromium for a browser of another Playwright)
  */
@@ -49,7 +50,10 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) errors.push(m.text()); });
-  page.on("dialog", (d) => d.accept());
+  // confirm() answers: yes unless a step says otherwise (dialogs lists every question asked)
+  let answer = () => true;
+  const dialogs = [];
+  page.on("dialog", (d) => { dialogs.push(d.message()); return answer(d.message()) ? d.accept() : d.dismiss(); });
   const downloads = [];
   page.on("download", (d) => downloads.push(d));
 
@@ -176,6 +180,18 @@ try {
     assert.ok(chk.quick.issues.some((m) => m.includes("'wavee'")), JSON.stringify(chk));
     assert.ok(await page.isVisible('#lessonScenes li.on .tag.bad'), "the scene is marked");
     if (pose0 === undefined) delete scene.people[mascot].pose; else scene.people[mascot].pose = pose0;
+    // a motion edited (count_up, which piyo plays on line 0) and one added (e2e_hop) in the studio, NOT saved:
+    // the lesson check knows the new one and the preview plays both as they are in the studio now
+    await page.evaluate(() => {
+      const api = window.__studioApi, ST = window.__studio;
+      api.edit("motions.json", null, () => {
+        ST.data.count_up.keys[2].armR = -1.1;
+        ST.data.e2e_hop = { dur: 0.6, base: "sit", keys: [{ t: 0, hop: 0, armL: 0.4 }, { t: 0.3, hop: 5, armL: 2.2 }, { t: 0.6, hop: 0, armL: 0.4 }] };
+      });
+      api.compile("count_up");
+      api.compile("e2e_hop");
+    });
+    scene.cues[0].people[0].do = "e2e_hop";
     scene.lines[0].jaRuby = "お{団子|だんご}をスタジオで{並|なら}べよう！";
     scene.lines[0].jaPlain = "お団子をスタジオで並べよう！";
     await page.fill("#lessonJson", JSON.stringify(scene, null, 1));
@@ -189,6 +205,19 @@ try {
     const app = page.frameLocator("#lessonFrame");
     await app.getByText("スタジオ").first().waitFor({ timeout: 20000 });
     ok("lesson tab: the unsaved edit plays in the app (iframe ?preview=studio)");
+    // the app's registry plays the studio's motions (not the motions.json it was built with): same pose at the same time
+    const frame = page.frames().find((f) => f.url().includes("preview=studio"));
+    await frame.waitForFunction(() => typeof window.__JP_MASCOT_PROBE__ === "function");
+    const studioPose = await page.evaluate(() => {
+      const pose = (a, t) => { const m = MM.makeMascot("tanu", 0, 0, { action: a }); return { ...MM.ACT[a](t, m) }; };
+      return { count: pose("count_up", 0.5), hop: pose("e2e_hop", 0.3) };
+    });
+    const appPose = await frame.evaluate(() => ({ count: window.__JP_MASCOT_PROBE__("count_up", 0.5), hop: window.__JP_MASCOT_PROBE__("e2e_hop", 0.3) }));
+    assert.ok(appPose.hop, "the motion added in the studio is known to the preview");
+    for (const k of ["armR", "headTilt", "sq"]) assert.ok(Math.abs(appPose.count[k] - studioPose.count[k]) < 1e-6, `count_up.${k}: app ${appPose.count[k]} vs studio ${studioPose.count[k]}`);
+    assert.ok(appPose.count.armR < 0.5, `the edited count_up (armR → -1.1) plays, not the bundled one: ${appPose.count.armR}`);
+    for (const k of ["hop", "armL"]) assert.ok(Math.abs(appPose.hop[k] - studioPose.hop[k]) < 1e-6, `e2e_hop.${k}: app ${appPose.hop[k]} vs studio ${studioPose.hop[k]}`);
+    ok("lesson tab: the preview plays the studio's unsaved motions (edited count_up, new e2e_hop) pose for pose");
 
     downloads.length = 0;
     await page.click("#lessonSave");
@@ -198,7 +227,106 @@ try {
     const saved = fs.readFileSync(await downloads[0].path(), "utf8");
     assert.ok(saved.startsWith('{\n "id": "tsukimi"'), "keeps the file's 1-space indent");
     assert.equal(JSON.parse(saved).scenes[1].lines[0].jaPlain, "お団子をスタジオで並べよう！");
+    assert.match(await page.textContent("#lessonDirty"), /đã tải story\.json/, "downloaded, not claimed saved to the repository");
     ok("lesson tab (website): Lưu bài downloads story.json with the edit, same layout");
+
+    // drafts: an edit survives clicking the open lesson (kept when the reload is refused) and a page reload
+    const editScene = async (p, marker, fn) => {
+      const sc = JSON.parse(await p.inputValue("#lessonJson"));
+      fn(sc);
+      await p.fill("#lessonJson", JSON.stringify(sc, null, 1));
+      await p.waitForFunction((m) => JSON.stringify(window.__lesson.story).includes(m), marker);
+    };
+    await editScene(page, "nháp còn đây", (sc) => { sc.lines[0].vi = "nháp còn đây"; });
+    answer = (m) => !m.includes("Tải lại bản trên đĩa");
+    await page.click('#lessonList li:has-text("お月見")');
+    await page.waitForTimeout(300);
+    assert.ok(dialogs.some((m) => m.includes("Tải lại bản trên đĩa")), "clicking the open lesson asks before throwing edits away");
+    assert.ok(await page.evaluate(() => JSON.stringify(window.__lesson.story).includes("nháp còn đây")), "the edit is still there");
+    answer = () => true;
+    await page.waitForFunction(() => Object.keys(localStorage).includes("studio.lessonDraft.tsukimi"));
+    await page.reload();
+    await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+    await page.click('.tabs button[data-tab="lesson"]');
+    await page.waitForSelector('#lessonList li:has-text("お月見")', { timeout: 10000 });
+    dialogs.length = 0;
+    await page.click('#lessonList li:has-text("お月見")');
+    await page.waitForFunction(() => window.__lesson && window.__lesson.id === "tsukimi");
+    assert.ok(dialogs.some((m) => m.includes("bản nháp chưa lưu")), dialogs.join(" | "));
+    const back = await page.evaluate(() => ({ scene: window.__lesson.scene, vi: window.__lesson.story.scenes[1].lines[0].vi, dirty: document.querySelector("#lessonDirty").textContent }));
+    assert.deepEqual(back, { scene: 1, vi: "nháp còn đây", dirty: "● chưa lưu" });
+    ok("lesson drafts: an unsaved edit survives clicking the open lesson and a page reload (restored on open)");
+
+    // studio_server.py, mocked: what is saved is what was SENT (an edit typed during the save stays unsaved), and a
+    // story.json changed on disk since it was opened is not overwritten without asking (409 + where it changed)
+    const sctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const sp = await sctx.newPage();
+    sp.on("pageerror", (e) => errors.push(`server mode: ${e.message}`));
+    let sAnswer = () => true;
+    const sDialogs = [];
+    sp.on("dialog", (d) => { sDialogs.push(d.message()); return sAnswer(d.message()) ? d.accept() : d.dismiss(); });
+    const diskStory = JSON.parse(fs.readFileSync(path.join(DIST, "stories/tsukimi/story.json"), "utf8"));
+    const puts = [];
+    let release = null, putReply = null;
+    await sp.route(/\/labs\/mascot-motion\/api\//, async (route) => {
+      const req = route.request();
+      const u = new URL(req.url());
+      const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      if (u.pathname.endsWith("/api/status")) return json(200, { ok: true, ai: false, models: [] });
+      if (u.pathname.endsWith("/api/stories")) return json(200, { stories: [{ id: "tsukimi", titleJa: "お月見", scenes: diskStory.scenes.length }] });
+      if (u.pathname.endsWith("/api/story") && req.method() === "GET") return json(200, { story: diskStory, indent: 1, generator: null, version: "v1" });
+      if (u.pathname.endsWith("/api/story") && req.method() === "PUT") {
+        puts.push(JSON.parse(req.postData()));
+        const [status, body] = await putReply(puts.length);
+        return json(status, body);
+      }
+      if (u.pathname.endsWith("/api/palettes")) return json(200, { palettes: [] });
+      return json(200, {});
+    });
+    await sp.goto(`${base}/labs/mascot-motion/studio.html`);
+    await sp.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+    assert.ok(await sp.evaluate(() => window.__studio.server), "server mode (mocked)");
+    await sp.click('.tabs button[data-tab="lesson"]');
+    await sp.click('#lessonList li:has-text("お月見")');
+    await sp.waitForFunction(() => window.__lesson && window.__lesson.id === "tsukimi" && window.__lesson.version === "v1");
+    await editScene(sp, "sửa lần một", (sc) => { sc.lines[0].vi = "sửa lần một"; });
+    const saved1 = { saved: true, ok: true, issues: [], warnings: [], path: "web/public/stories/tsukimi/story.json", version: "v2" };
+    putReply = () => new Promise((r) => { release = () => r([200, saved1]); });
+    await sp.click("#lessonSave");
+    await sp.waitForFunction(() => window.__lesson.saving === true);
+    while (!release) await sp.waitForTimeout(50);
+    await editScene(sp, "gõ trong lúc lưu", (sc) => { sc.lines[0].vi = "gõ trong lúc lưu"; });
+    release();
+    await sp.waitForFunction(() => window.__lesson.saving === false);
+    assert.equal(puts[0].baseVersion, "v1");
+    assert.equal(puts[0].story.scenes[0].lines[0].vi, "sửa lần một", "the save carries the story as it was when Lưu was pressed");
+    const after = await sp.evaluate(() => ({ version: window.__lesson.version, dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem("studio.lessonDraft.tsukimi") || "" }));
+    assert.equal(after.version, "v2");
+    assert.equal(after.dirty, "● chưa lưu", "an edit typed during the save is not reported as saved");
+    assert.ok(after.draft.includes("gõ trong lúc lưu"), "...and it stays in the draft");
+    ok("lesson save (server): saved = what was sent; an edit typed during the save stays unsaved and drafted");
+
+    const onDisk = JSON.parse(JSON.stringify(diskStory));
+    onDisk.scenes[0].lines[0].vi = "build_story.py đổi câu này";
+    putReply = (n) => Promise.resolve(n === 2 || n === 3 ? [409, { conflict: true, saved: false, version: "v3", story: onDisk, error: "changed on disk" }] : [200, { ...saved1, version: "v4" }]);
+    sAnswer = () => false; // neither overwrite nor take the disk version
+    await sp.click("#lessonSave");
+    await sp.waitForFunction(() => window.__lastLessonSave && window.__lastLessonSave.conflict && !window.__lesson.saving);
+    assert.equal(puts.length, 2, "no overwrite without asking");
+    assert.equal(puts[1].baseVersion, "v2");
+    const conflict = await sp.evaluate(() => window.__lastLessonConflict);
+    assert.ok(conflict.onDisk.some((x) => /^scenes\[0 [^\]]+\]\.lines\[0\]\.vi$/.test(x)), JSON.stringify(conflict));
+    assert.ok(sDialogs.some((m) => m.includes("trên đĩa đã đổi")), sDialogs.join(" | "));
+    assert.equal(await sp.textContent("#lessonDirty"), "● chưa lưu");
+    sAnswer = (m) => m.includes("trên đĩa đã đổi"); // overwrite
+    await sp.click("#lessonSave");
+    await sp.waitForFunction(() => window.__lesson.version === "v4" && !window.__lesson.saving);
+    assert.equal(puts.length, 4, "the overwrite is a second request");
+    assert.equal(puts[3].overwrite, true);
+    const done = await sp.evaluate(() => ({ dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem("studio.lessonDraft.tsukimi") }));
+    assert.deepEqual(done, { dirty: "", draft: null });
+    ok("lesson save (server): a story.json changed on disk is not overwritten without asking (409, where it changed)");
+    await sctx.close();
   } else {
     console.log("  - lesson tab skipped: build the app first (cd web && npm run build)");
   }

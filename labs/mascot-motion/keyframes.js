@@ -231,8 +231,49 @@
       MM.unregisterMotion(k.replace(/\.[AB]$/, ""));
     }
   };
+  /**
+   * The names of a pack in an order where every `base` comes before the motions built on it (the key order of the
+   * file does not matter); a missing base or a cycle is reported and left out with what is built on it.
+   * Same rules as packOrder in web/src/engine/mascot/keyframes.ts.
+   */
+  MM.packOrder = function packOrder(pack, known) {
+    const items = Object.keys(pack || {}).filter((k) => !k.startsWith("_"));
+    const inPack = new Set(items);
+    const isDuet = (k) => !!(pack[k] && typeof pack[k] === "object" && "tracks" in pack[k]);
+    const entryOf = (b) => {
+      if (inPack.has(b) && !isDuet(b)) return b;
+      const m = /^(.*)\.(A|B)$/.exec(b);
+      return m && inPack.has(m[1]) && isDuet(m[1]) ? m[1] : null;
+    };
+    const order = [], errors = [], state = {};
+    const visit = (k, path) => {
+      if (state[k] === "done") return true;
+      if (state[k] === "bad") return false;
+      if (state[k] === "visiting") { errors.push(`${k}: base cycle ${[...path.slice(path.indexOf(k)), k].join(" → ")}`); return false; }
+      state[k] = "visiting";
+      const base = pack[k] && pack[k].base;
+      let ok = true;
+      if (typeof base === "string" && base) {
+        const dep = entryOf(base);
+        if (dep) {
+          if (!visit(dep, [...path, k])) { ok = false; if (!errors.some((e) => e.startsWith(`${k}:`))) errors.push(`${k}: its base ${base} could not be loaded`); }
+        } else if (!known(base)) { ok = false; errors.push(`${k}: unknown base ${base}`); }
+      }
+      state[k] = ok ? "done" : "bad";
+      if (ok) order.push(k);
+      return ok;
+    };
+    for (const k of items) visit(k, []);
+    return { order, errors };
+  };
+  /** define a whole pack, bases first; a broken entry is left out and reported instead of stopping the page */
   MM.loadMotions = function loadMotions(js) {
-    for (const k in js) { if (k.startsWith("_")) continue; if (js[k].tracks) MM.defineDuet(k, js[k]); else MM.defineMotion(k, js[k]); }
+    const { order, errors } = MM.packOrder(js, (n) => !!MM.ACT[n]);
+    for (const k of order) {
+      try { if (js[k].tracks) MM.defineDuet(k, js[k]); else MM.defineMotion(k, js[k]); } catch (e) { errors.push(String(e.message || e)); }
+    }
+    if (errors.length) console.warn(`motions left out:\n${errors.join("\n")}`);
+    return errors;
   };
   /** motions.json + characters.json (the studio's saved cast: palette, guests); a missing characters.json is fine */
   MM.loadData = async function loadData() {

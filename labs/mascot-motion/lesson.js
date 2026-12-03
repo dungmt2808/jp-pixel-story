@@ -178,6 +178,36 @@
     return { scene: v };
   }
 
+  /** short stable hash of a string (FNV-1a, 32 bit, hex): tells a draft which version of story.json it started from */
+  function hashText(text) {
+    let h = 0x811c9dc5;
+    const s = String(text);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, "0");
+  }
+
+  /** JSON paths where `a` and `b` differ (scenes[1].lines[0].jaRuby, …), at most `limit`: what a conflict is about */
+  function diffPaths(a, b, limit = 12) {
+    const out = [];
+    const walk = (x, y, path) => {
+      if (out.length >= limit) return;
+      if (x === y) return;
+      const ox = x && typeof x === "object", oy = y && typeof y === "object";
+      if (!ox || !oy || Array.isArray(x) !== Array.isArray(y)) { out.push(path || "(gốc)"); return; }
+      const key = (k) => (Array.isArray(x) ? `${path}[${k}]` : path ? `${path}.${k}` : k);
+      const keys = Array.isArray(x) ? [...Array(Math.max(x.length, y.length)).keys()] : [...new Set([...Object.keys(x), ...Object.keys(y)])];
+      for (const k of keys) {
+        if (out.length >= limit) return;
+        // a scene is named by its id, not only its index: "scenes[1 engawa_count].lines[0].jaRuby"
+        const sub = path === "scenes" && Array.isArray(x) ? `scenes[${k}${(x[k] && x[k].id) || (y[k] && y[k].id) ? " " + ((x[k] && x[k].id) || y[k].id) : ""}]` : key(k);
+        if (!(k in x) || !(k in y)) out.push(sub);
+        else walk(x[k], y[k], sub);
+      }
+    };
+    walk(a, b, "");
+    return out;
+  }
+
   /** the app URL that plays `id` from `scene` with the studio's unsaved story (see web/src/utils/studioPreview.ts) */
   function previewUrl(appUrl, id, scene) {
     const u = new URL(appUrl);
@@ -188,6 +218,6 @@
     return u.toString();
   }
 
-  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl,
+  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

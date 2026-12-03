@@ -156,9 +156,14 @@ export function CinemaStage({
   const go = useCallback((idx: number) => goToScene(idx, "dissolve"), [goToScene]);
 
   // shared pack (タヌ Studio's motions / characters) + this story's own; back to the shared pack on leave.
-  // Installed while rendering (idempotent) so the very first frame already knows the story's motions.
+  // Installed while rendering (idempotent) so the very first frame already knows the story's motions, AND in the
+  // effect: React StrictMode (main.tsx) runs effect → cleanup → effect on mount, and a cleanup-only effect left
+  // the shared pack installed for the whole lesson (story motions then fell back to idle).
   useMemo(() => installMascotPacks(defaultMotionRegistry, defaultMascotCast, story), [story]);
-  useEffect(() => () => installMascotPacks(defaultMotionRegistry, defaultMascotCast), [story]);
+  useEffect(() => {
+    installMascotPacks(defaultMotionRegistry, defaultMascotCast, story);
+    return () => installMascotPacks(defaultMotionRegistry, defaultMascotCast);
+  }, [story]);
 
   /** what the player's taps on people started in this scene (people `onTap`), on the scene clock */
   const tapReactionsRef = useRef<{ move: PersonMove; time: number }[]>([]);

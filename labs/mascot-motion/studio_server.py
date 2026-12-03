@@ -13,15 +13,19 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
                      Key: GEMINI_API_KEY (or GOOGLE_API_KEY); without one the request goes out unauthenticated,
                      which works where a proxy adds the key.
   GET  /api/stories                 the cinema lessons of web/public/stories (Studio's lesson tab)
-  GET  /api/story?id=<id>           {story, indent, generator}
+  GET  /api/story?id=<id>           {story, indent, generator, version}
   POST /api/validate  {"id", "story"}          content_validator on a scratch copy (nothing written)
-  PUT  /api/story?id=<id>  {"story", "force"}  validated, then written (refused while it has errors unless force)
+  PUT  /api/story?id=<id>  {"story", "force", "baseVersion", "overwrite"}
+                     validated, then written (refused while it has errors unless force). With baseVersion (the
+                     `version` it was opened at) a file changed on disk since is not overwritten: 409
+                     {conflict, version, story} unless overwrite.
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import importlib.util
 import io
 import json
@@ -30,6 +34,7 @@ import os
 import re
 import struct
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -303,17 +308,32 @@ def validate_lesson(story_id: str, story: dict) -> dict:
     return {"ok": not issues, "issues": issues, "warnings": warnings, "stats": res.get("stats", {})}
 
 
-def save_lesson(story_id: str, story: dict, force: bool = False) -> dict:
-    res = validate_lesson(story_id, story)
+def file_version(text: str) -> str:
+    """the version of a story.json the studio opened: a save from another version is a conflict"""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+_SAVE_LOCK = threading.Lock()
+
+
+def save_lesson(story_id: str, story: dict, force: bool = False, base_version: str | None = None,
+                overwrite: bool = False) -> dict:
     path = story_folder(story_id) / "story.json"
-    if res["issues"] and not force:
-        return {**res, "saved": False}
-    indent = json_indent(path.read_text(encoding="utf-8"))
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(story, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    with _SAVE_LOCK:  # the version check and the write are one step (ThreadingHTTPServer)
+        text = path.read_text(encoding="utf-8")
+        current = file_version(text)
+        if base_version and base_version != current and not overwrite:
+            return {"conflict": True, "saved": False, "version": current, "story": json.loads(text),
+                    "error": f"stories/{story_id}/story.json changed on disk since the studio opened it"}
+        res = validate_lesson(story_id, story)
+        if res["issues"] and not force:
+            return {**res, "saved": False, "version": current}
+        out = json.dumps(story, ensure_ascii=False, indent=json_indent(text)) + "\n"
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(out, encoding="utf-8")
+        tmp.replace(path)
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
-    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id)}
+    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out)}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -361,7 +381,7 @@ class Handler(SimpleHTTPRequestHandler):
                 path = story_folder((q.get("id") or [""])[0]) / "story.json"
                 text = path.read_text(encoding="utf-8")
                 return self.reply(200, {"story": json.loads(text), "indent": json_indent(text),
-                                        "generator": story_generator(path.parent.name)})
+                                        "generator": story_generator(path.parent.name), "version": file_version(text)})
             except ValueError as e:
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:
@@ -380,7 +400,10 @@ class Handler(SimpleHTTPRequestHandler):
                 req = self.body() or {}
                 if not isinstance(req, dict):
                     raise ValueError("expected a JSON object")
-                return self.reply(200, save_lesson((q.get("id") or [""])[0], req.get("story"), force=bool(req.get("force"))))
+                base = req.get("baseVersion")
+                res = save_lesson((q.get("id") or [""])[0], req.get("story"), force=bool(req.get("force")),
+                                  base_version=base if isinstance(base, str) else None, overwrite=bool(req.get("overwrite")))
+                return self.reply(409 if res.get("conflict") else 200, res)
             except (ValueError, json.JSONDecodeError) as e:
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:
