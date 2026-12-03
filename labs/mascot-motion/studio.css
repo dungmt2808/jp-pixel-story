@@ -127,3 +127,13 @@ details summary { cursor: pointer; color: var(--mute); }
 
 .ai-key { margin: 6px 0 2px; display: flex; flex-direction: column; gap: 4px; }
 .ai-key a { color: var(--accent2); }
+
+/* motion cards */
+.file-btn { display: inline-block; background: #2b3043; border: 1px solid #3a4058; border-radius: 6px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+.card-out ul { margin: 6px 0; padding-left: 18px; }
+.card-out li { margin: 2px 0; font-size: 12px; }
+.card-out .ok { color: var(--ok); }
+.card-out .bad { color: var(--bad); }
+.card-out .diff li { color: var(--mute); font-family: ui-monospace, monospace; font-size: 11px; }
+.check-list li.ok { color: var(--ok); }
+.check-list li.bad { color: var(--bad); }

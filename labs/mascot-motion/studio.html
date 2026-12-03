@@ -150,6 +150,23 @@
           <button id="aiImport" class="mini">Nhập</button>
         </details>
       </section>
+      <section class="card" id="cardSection">
+        <h3>Trao đổi với AI khác <small>thẻ động tác</small></h3>
+        <p class="hint">Xuất động tác đang chọn thành <b>thẻ</b> (JSON tự giải thích + ảnh các khung + prompt) để đưa cho
+          ChatGPT, Claude, Gemini… sửa; nhập lại thẻ đã sửa: Studio kiểm tra giới hạn, vòng lặp, các <code>checks</code>
+          trên nhân vật đã vẽ, và cho xem khác biệt trước khi áp dụng.</p>
+        <div class="row">
+          <input id="cardRequest" type="text" placeholder="Muốn sửa gì? vd: giơ tay cao hơn, chậm lại" style="flex:1;min-width:0">
+        </div>
+        <div class="row">
+          <button id="cardExport" class="mini primary" title="Tải .motion.json + .frames.png + .prompt.md và chép prompt">Xuất thẻ cho AI</button>
+          <span class="grow"></span>
+          <label class="mini file-btn" title="Mở thẻ / JSON động tác">Mở file… <input id="cardFile" type="file" accept=".json,application/json" hidden></label>
+        </div>
+        <textarea id="cardPaste" rows="4" placeholder="…hoặc dán thẻ (hay JSON động tác) AI trả về vào đây"></textarea>
+        <div class="row"><span class="grow"></span><button id="cardCheck" class="mini">Kiểm tra &amp; so sánh</button></div>
+        <div id="cardOut" class="card-out"></div>
+      </section>
       <section class="card">
         <h3>Xuất</h3>
         <p class="hint">Sprite sheet + <code>meta.json</code> (hoặc <code>rig.json</code>) đúng định dạng engine chính, kèm GIF xem thử.</p>
@@ -196,6 +213,7 @@
 <script src="world3.js"></script>
 <script src="props.js"></script>
 <script src="keyframes.js"></script>
+<script src="motioncard.js"></script>
 <script src="gif.js"></script>
 <script src="studio.js"></script>
 </body>

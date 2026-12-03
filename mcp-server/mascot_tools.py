@@ -419,3 +419,45 @@ def export_mascot_to_story(
         # colours the lock made identical; use palette "mascot_cast" in the story to keep them all
         "merged": merges,
     }
+
+
+# ------------------------------------------------------------------ motion cards (labs/mascot-motion/motion_card.mjs)
+LABS_DIR = Path(__file__).resolve().parents[1] / "labs" / "mascot-motion"
+
+
+def _motion_card_cli(args: list[str], motions_json_path: str | None = None) -> dict[str, Any]:
+    """Run the motion-card CLI (the same code as タヌ Studio's motioncard.js) and return its exit code and output."""
+    import os
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("node is not installed (the motion-card checks run the studio's JavaScript)")
+    env = dict(os.environ)
+    if motions_json_path:
+        env["MOTIONS_JSON"] = str(Path(motions_json_path).expanduser().resolve())
+    res = subprocess.run([node, str(LABS_DIR / "motion_card.mjs"), *args], capture_output=True, text=True, env=env, timeout=180)
+    return {"ok": res.returncode == 0, "exit_code": res.returncode, "output": (res.stdout + res.stderr).strip()}
+
+
+def export_motion_card(name: str, out_dir: str | Path, request: str = "", character: str = "tanu") -> dict[str, Any]:
+    """Pack one motion for another AI: <name>.motion.json (card), <name>.frames.png (drawn frames), <name>.prompt.md."""
+    out = Path(out_dir).expanduser().resolve()
+    args = ["export", name, "--out", str(out), "--char", character]
+    if request:
+        args += ["--request", request]
+    res = _motion_card_cli(args)
+    res["files"] = [str(out / f"{name}.{ext}") for ext in ("motion.json", "frames.png", "prompt.md")] if res["ok"] else []
+    return res
+
+
+def import_motion_card(card_path: str | Path, as_name: str = "", write: bool = True, force: bool = False,
+                       motions_json_path: str | None = None) -> dict[str, Any]:
+    """Check an edited card (structure, loop, motion.checks on the drawn character, diff) and write it into motions.json."""
+    args = ["import" if write else "check", str(Path(card_path).expanduser().resolve())]
+    if as_name:
+        args += ["--as", as_name]
+    if force:
+        args.append("--force")
+    return _motion_card_cli(args, motions_json_path)

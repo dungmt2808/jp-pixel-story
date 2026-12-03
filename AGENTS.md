@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 35 tools)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 37 tools)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -12,7 +12,7 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
 - Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url>`
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle:

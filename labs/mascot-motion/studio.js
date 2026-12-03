@@ -271,6 +271,30 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  /** a .zip (stored, no compression: PNG / GIF are compressed already) — one download instead of five */
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data)), crc = crc32(data);
+      const head = new DataView(new ArrayBuffer(30));
+      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true); head.setUint16(8, 0, true); head.setUint16(12, 0x21, true); // 1980-01-01
+      head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true); head.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(head.buffer), name, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true); cen.setUint16(14, 0x21, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true); cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, a) => n + a.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+  const dataUrlBytes = (url) => { const b = atob(url.split(",")[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   async function save() {
     const files = { "motions.json": ST.data, "characters.json": ST.chars, "scenes.json": ST.scenes };
     const bad = motionNames().filter((n) => (ST.errors[n] || []).length);
@@ -345,6 +369,9 @@
     $("#addKey").onclick = addKeyAtPlayhead; $("#dupKey").onclick = dupKey; $("#delKey").onclick = delKey;
     $("#convert").onclick = convertAct;
     $("#aiGo").onclick = () => aiMotion(); $("#aiCopy").onclick = copyPrompt; $("#aiImport").onclick = importPasted;
+    $("#cardExport").onclick = exportCard;
+    $("#cardCheck").onclick = () => checkCard($("#cardPaste").value);
+    $("#cardFile").onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const text = await f.text(); $("#cardPaste").value = text; checkCard(text); e.target.value = ""; };
     $("#export").onclick = exportSheet;
     $("#newBiped").onclick = () => newGuest("biped"); $("#newBird").onclick = () => newGuest("bird");
     $("#aiCharGo").onclick = aiCharacter;
@@ -773,6 +800,20 @@
     if (!errs.length) card.append(h("div", { class: "check-ok" }, "✓ Hợp lệ: chạy được trong mọi cảnh"));
     else card.append(h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))));
     if (warn.length) card.append(h("ul", { class: "check-bad", style: "color:#f2c14e" }, ...warn.map((e) => h("li", {}, e))));
+    // the motion's own checks (motion.checks: what it must DO, verified on the drawn character)
+    const m = ST.data[ST.sel.name];
+    if (!errs.length && m && Array.isArray(m.checks) && m.checks.length) {
+      const key = `${ST.sel.name}|${ST.version}|${ST.charA}|${ST.charB}`;
+      if (!ST._checkMemo || ST._checkMemo.key !== key) {
+        let v;
+        try { v = MM.MotionCard.validate(ST.sel.name, m, { charA: ST.charA, charB: ST.charB }); } catch (e) { v = { errors: [String(e.message)], checks: [] }; }
+        ST._checkMemo = { key, v };
+      }
+      const v = ST._checkMemo.v;
+      card.append(h("div", { class: "hint", style: "margin-top:6px" }, `checks (${MM.DEFS[ST.charA] ? MM.DEFS[ST.charA].name : ST.charA}):`),
+        h("ul", { class: "check-list" }, ...v.errors.map((e) => h("li", { class: "bad" }, e)),
+          ...v.checks.map((c) => h("li", { class: c.ok ? "ok" : "bad", title: c.detail }, `${c.ok ? "✓" : "✗"} ${c.expect}${c.why ? ` — ${c.why}` : ""} · ${c.detail}`))));
+    }
   }
 
   // ---------------------------------------------------------------------------------- posing + drawing
@@ -1212,6 +1253,12 @@
       '- main: the arm that does the work ("R" or "L" = screen side), drawn in front of the body; the other arm supports from behind.',
       '- base: a library action the keys are layered on (e.g. "sit" for work on the floor); keys override only what they name.',
       "- duets: x = body units walked toward the partner with gait 1 while walking; reachR / reachL = 1 when that hand is on the partner at its contact point.",
+      "",
+      'Also write "checks" inside MOTION: 2-5 statements of what the motion must DO, verified on the drawn character (your answer comes back to you if one fails).',
+      'CHECK = {"at": seconds | "start" | "end" | "all" | [from, to], "any": optional true, "who": "A"|"B" (duets), "expect": "a op b", "why": "..."}',
+      `Operands: ${MM.MotionCard.CHECK_GUIDE.anchors}. Units: ${MM.MotionCard.CHECK_GUIDE.units}.`,
+      `Expressions: ${MM.MotionCard.CHECK_GUIDE.expect}. Example: ${JSON.stringify(MM.MotionCard.CHECK_GUIDE.examples[0])}`,
+      `Body (standing still, and with armR 2.9): ${JSON.stringify(ST._bodyRef || (ST._bodyRef = MM.MotionCard.make("x", { dur: 1, keys: [{ t: 0 }, { t: 1 }] }).guide.body))}`,
       `Library actions: ${acts}`,
       "",
       "Examples from the library:",
@@ -1221,18 +1268,12 @@
       `Request (it may be Vietnamese or Japanese): ${text}`,
     ].join("\n");
   }
-  function parseAnswer(text) {
-    let js;
-    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
-    if (!js) throw new Error("không đọc được JSON");
-    if (Array.isArray(js)) js = js[0];
-    if (js.motion) return { name: js.name || "ai_motion", motion: js.motion };
-    if (js.keys || js.tracks) return { name: "ai_motion", motion: js };
-    const k = Object.keys(js).find((q) => js[q] && (js[q].keys || js[q].tracks));
-    if (k) return { name: k, motion: js[k] };
-    throw new Error("JSON không có motion");
+  // answers and cards: the same reader as the CLI (motioncard.js) — a card, {name, motion}, {"name": motion} or a motion
+  const parseAnswer = (text) => MM.MotionCard.parse(text, "ai_motion");
+  /** structure, the loop check and the motion's own checks on the drawn character: one list of problems */
+  function checkAny(name, m) {
+    try { return MM.MotionCard.problems(MM.MotionCard.validate(name, m || {}, { charA: ST.charA, charB: ST.charB })); } catch (e) { return [String(e.message)]; }
   }
-  const checkAny = (name, m) => (m && m.tracks ? MM.checkDuet(name, m) : MM.checkMotion(name, m || {}));
   async function callAI(prompt, n) {
     const key = browserKey();
     if (key) {
@@ -1259,12 +1300,14 @@
         let item;
         try { item = parseAnswer(txt); } catch (e) { cards.push({ errs: [String(e.message)] }); continue; }
         let errs = checkAny(item.name, item.motion);
-        if (errs.length) { // one repair round: the checker's errors go back to the model
+        // up to 3 repair rounds (MoVer): what failed — structure, the loop, its own checks — goes back to the model
+        for (let round = 1; errs.length && round <= 3; round++) {
           try {
-            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nReturn the corrected JSON only.`, 1);
+            if (out.firstChild) out.firstChild.textContent = `AI đang sửa (vòng ${round}/3): ${errs.length} lỗi…`;
+            const fix = await callAI(`${prompt}\n\nYour previous answer:\n${JSON.stringify(item)}\nIt failed these checks:\n- ${errs.join("\n- ")}\nFix the motion (or a check that asks for something the body cannot do, e.g. short arms) and return the corrected JSON only.`, 1);
             const again = parseAnswer(fix.texts[0]); const e2 = checkAny(again.name, again.motion);
-            if (e2.length < errs.length) { item = again; errs = e2; item.repaired = true; }
-          } catch (e) { /* keep the first answer */ }
+            if (e2.length <= errs.length) { item = again; errs = e2; item.repaired = round; }
+          } catch (e) { break; /* keep the best answer so far */ }
         }
         cards.push({ ...item, errs });
       }
@@ -1280,14 +1323,16 @@
     cards.forEach((c, i) => {
       const cv = h("canvas", { width: 160, height: 100 });
       const tmp = `__ai_${i}`;
-      if (c.motion && !c.errs.length) {
+      // a preview plays when the structure is sound (a failed `check` still shows what the motion does)
+      const structural = c.motion ? (c.motion.tracks ? MM.checkDuet(tmp, clone(c.motion)) : MM.checkMotion(tmp, clone(c.motion))) : ["no motion"];
+      if (c.motion && !structural.length) {
         try { if (c.motion.tracks) MM.defineDuet(tmp, clone(c.motion)); else MM.defineMotion(tmp, clone(c.motion)); } catch (e) { c.errs = [String(e.message)]; }
       }
       const use = h("button", { class: "primary", disabled: !c.motion, onclick: () => acceptAi(c, mode) }, c.errs.length ? "Dùng (còn lỗi)" : "Dùng");
-      out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t", title: c.name }, `${c.name || "?"}${c.repaired ? " · đã sửa" : ""}`),
+      out.append(h("div", { class: "ai-card" }, cv, h("div", { class: "t", title: c.name }, `${c.name || "?"}${c.repaired ? ` · sửa ${c.repaired} vòng` : ""}`),
         c.motion ? h("div", { class: "hint", style: "margin:0 2px" }, `${c.motion.dur}s · ${(c.motion.keys || Object.values(c.motion.tracks || {})[0] || []).length} key${c.motion.loop ? " · lặp" : ""}`) : null,
         ...c.errs.slice(0, 3).map((e) => h("div", { class: "e" }, e)), use));
-      ST.aiCards.push({ canvas: cv, name: tmp, duet: !!(c.motion && c.motion.tracks), ok: !c.errs.length, dur: c.motion ? c.motion.dur : 1 });
+      ST.aiCards.push({ canvas: cv, name: tmp, duet: !!(c.motion && c.motion.tracks), ok: !!c.motion && !structural.length, dur: c.motion ? c.motion.dur : 1 });
     });
   }
   function acceptAi(c, mode) {
@@ -1314,6 +1359,74 @@
       const item = parseAnswer($("#aiPaste").value);
       showAiCards([{ ...item, errs: checkAny(item.name, item.motion) }], "dán tay", "new");
     } catch (e) { $("#aiOut").innerHTML = ""; $("#aiOut").append(h("div", { class: "ai-msg bad" }, String(e.message))); }
+  }
+
+  // ---------------------------------------------------------------------------------- motion cards (another AI edits)
+  /** the frames a model that reads images will look at: the motion at each key time, side by side, labelled */
+  function cardFrames(name, motion, times) {
+    const duet = !!motion.tracks, CW = duet ? 200 : 120, CH = 130, sheet = document.createElement("canvas");
+    sheet.width = CW * times.length; sheet.height = CH;
+    const c = sheet.getContext("2d");
+    c.fillStyle = "#f0ece0"; c.fillRect(0, 0, sheet.width, sheet.height);
+    const tmp = "__card_sheet", cell = document.createElement("canvas");
+    cell.width = CW; cell.height = CH;
+    const cc = cell.getContext("2d");
+    if (duet) MM.defineDuet(tmp, clone(motion)); else MM.defineMotion(tmp, clone(motion));
+    try {
+      times.forEach((t, i) => {
+        cc.clearRect(0, 0, CW, CH);
+        drawMotionFrame(cc, t, { clear: true, width: CW, height: CH, centerX: CW / 2, feet: CH - 14, action: duet ? `${tmp}.A` : tmp, duet: duet ? tmp : null, scale: 2, facing: 1, springs: false });
+        c.fillStyle = "#beb4a0"; c.fillRect(i * CW, CH - 13, CW, 1);
+        c.drawImage(cell, i * CW, 0);
+        c.fillStyle = "#968c78"; c.fillRect(i * CW, 0, 1, CH);
+        c.fillStyle = "#3c281e"; c.font = "12px ui-monospace, monospace"; c.fillText(`t=${t.toFixed(2)}s`, i * CW + 6, 14);
+      });
+    } finally { MM.unregisterMotion(tmp); }
+    return sheet;
+  }
+  function cardTimes(motion, n = 8) {
+    const keys = motion.tracks ? Object.values(motion.tracks).flat() : motion.keys || [];
+    const set = new Set(keys.map((k) => Math.round(k.t * 100) / 100));
+    for (let i = 0; set.size < n && i <= n; i++) set.add(Math.round(((i / n) * motion.dur) * 100) / 100);
+    return [...set].filter((t) => t >= 0 && t <= motion.dur).sort((a, b) => a - b).slice(0, 12);
+  }
+  async function exportCard() {
+    const out = $("#cardOut"); out.innerHTML = "";
+    if (!ST.sel || ST.sel.kind !== "kf") { out.append(h("div", { class: "ai-msg bad" }, "Chọn một động tác keyframe (danh sách motions.json) trước.")); return; }
+    const name = ST.sel.name, m = ST.data[name], times = cardTimes(m);
+    const card = MM.MotionCard.make(name, m, { preview: { frames: `${name}.frames.png`, times, character: ST.charA } });
+    const promptText = MM.MotionCard.prompt(card, ($("#cardRequest").value || "").trim());
+    download(`${name}.motion.json`, JSON.stringify(card, null, 1) + "\n");
+    cardFrames(name, m, times).toBlob((b) => download(`${name}.frames.png`, b, "image/png"));
+    download(`${name}.prompt.md`, promptText + "\n", "text/markdown");
+    let copied = false;
+    try { await navigator.clipboard.writeText(promptText); copied = true; } catch (e) { /* no clipboard: the file is there */ }
+    out.append(h("div", { class: "ai-msg" }, `Đã tải ${name}.motion.json, .frames.png, .prompt.md${copied ? " và chép prompt" : ""}. Gửi prompt (kèm ảnh khung nếu AI đọc được ảnh) rồi dán thẻ AI trả về vào ô dưới.`));
+    window.__lastCard = card;
+  }
+  function checkCard(text) {
+    const out = $("#cardOut"); out.innerHTML = "";
+    let item;
+    try { item = parseAnswer(text); } catch (e) { out.append(h("div", { class: "ai-msg bad" }, String(e.message))); return; }
+    // a card names its motion; a bare motion pasted while one is selected edits the selected one
+    const editing = ST.sel && ST.sel.kind === "kf" && ST.data[ST.sel.name] && !ST.data[item.name] && item.name === "ai_motion" ? ST.sel.name : null;
+    const name = editing || item.name;
+    let v;
+    try { v = MM.MotionCard.validate(name, item.motion, { charA: ST.charA, charB: ST.charB }); } catch (e) { v = { ok: false, errors: [String(e.message)], checks: [] }; }
+    const changes = MM.MotionCard.diff(ST.data[name], item.motion);
+    out.append(
+      h("div", { class: v.ok ? "ai-msg" : "ai-msg bad" }, v.ok ? `✓ "${name}" đạt mọi kiểm tra` : `✗ "${name}" còn ${MM.MotionCard.problems(v).length} lỗi`),
+      h("ul", {}, ...v.errors.map((e) => h("li", { class: "bad" }, e)), ...v.checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, `${c.ok ? "✓" : "✗"} ${c.expect}${c.why ? ` — ${c.why}` : ""} · ${c.detail}`))),
+      h("div", { class: "hint" }, ST.data[name] ? `Khác với "${name}" hiện tại:` : "Động tác mới:"),
+      h("ul", { class: "diff" }, ...changes.map((d) => h("li", {}, d))),
+      h("div", { class: "row" }, h("span", { class: "grow" }),
+        h("button", { id: "cardApply", class: v.ok ? "mini primary" : "mini danger", onclick: () => {
+          if (!v.ok && !confirm("Thẻ còn lỗi. Vẫn áp dụng?")) return;
+          edit("motions.json", null, () => { ST.data[name] = clone(item.motion); });
+          compile(name); select("kf", name);
+          out.prepend(h("div", { class: "ai-msg" }, `đã áp dụng vào "${name}" — Lưu để ghi motions.json`));
+        } }, v.ok ? "Áp dụng" : "Áp dụng dù còn lỗi")));
+    window.__lastCardCheck = { name, ok: v.ok, problems: MM.MotionCard.problems(v), diff: changes };
   }
 
   // ---------------------------------------------------------------------------------- export: sprite sheet + meta.json + GIF
@@ -1456,7 +1569,22 @@
     const pngUrl = sheet.toDataURL("image/png");
     const bundle = `${who}_${mode === "bust" ? "bust" : chosen[0]}`.toLowerCase().replace(/[^a-z0-9_.-]+/g, "_").slice(0, 60);
 
-    const payload = { "spritesheet.png": pngUrl, "meta.json": meta };
+    // the same sheet for other tools: Aseprite's JSON (frames array + meta.frameTags), read by Phaser, Godot importers…
+    const tagFrames = mode === "bust" ? { expressions: [0, crops.length - 1] } : Object.fromEntries(Object.entries(clips).map(([n, c]) => [n, [Math.min(...c.frames), Math.max(...c.frames)]]));
+    const frameMs = (i) => { for (const [n, c] of Object.entries(clips)) if (c.frames.includes(i)) return Math.round(1000 / (c.fps || fps)); return Math.round(1000 / fps); };
+    const aseprite = {
+      frames: crops.map((_, i) => ({
+        filename: `${bundle} ${i}.png`, frame: { x: i * fw, y: 0, w: fw, h: fh }, rotated: false, trimmed: false,
+        spriteSourceSize: { x: 0, y: 0, w: fw, h: fh }, sourceSize: { w: fw, h: fh }, duration: frameMs(i),
+      })),
+      meta: {
+        app: "tanu-studio (labs/mascot-motion)", version: "1", image: "spritesheet.png", format: "RGBA8888",
+        size: { w: fw * crops.length, h: fh }, scale: "1",
+        frameTags: Object.entries(tagFrames).map(([name, [from, to]]) => ({ name, from, to, direction: "forward" })),
+        pivot: meta.pivot,
+      },
+    };
+    const payload = { "spritesheet.png": pngUrl, "meta.json": meta, "aseprite.json": aseprite };
     let gifData = null;
     if (ST.server) {
       gifData = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(new Blob([gif], { type: "image/gif" })); });
@@ -1524,11 +1652,7 @@
       payload["body.png"] = bodyCv.toDataURL("image/png");
       payload["head.png"] = headCv.toDataURL("image/png");
       extraInfo = ` · rig neck=${neckRow}`;
-      if (!ST.server) {
-        download("rig.json", JSON.stringify(rigJson, null, 2));
-        bodyCv.toBlob((b) => download("body.png", b));
-        headCv.toBlob((b) => download("head.png", b));
-      }
+      // (on the website these go into the zip below)
     }
 
     outBox.innerHTML = "";
@@ -1545,11 +1669,21 @@
       const js = await r.json();
       outBox.append(h("div", {}, r.ok ? `Đã ghi: ${js.written.join(", ")}` : `Lỗi: ${js.error}`));
     } else {
-      download("meta.json", JSON.stringify(meta, null, 1));
-      sheet.toBlob((b) => download("spritesheet.png", b));
-      download("preview.gif", new Blob([gif], { type: "image/gif" }));
+      // the website: one zip with everything (several downloads at once get blocked by browsers)
+      const files = [
+        { name: "spritesheet.png", data: dataUrlBytes(pngUrl) },
+        { name: "meta.json", data: JSON.stringify(meta, null, 1) + "\n" },
+        { name: "aseprite.json", data: JSON.stringify(aseprite, null, 1) + "\n" },
+        { name: "preview.gif", data: gif instanceof Uint8Array ? gif : new Uint8Array(gif) },
+      ];
+      if (payload["rig.json"]) {
+        files.push({ name: "rig.json", data: JSON.stringify(payload["rig.json"], null, 2) + "\n" },
+          { name: "body.png", data: dataUrlBytes(payload["body.png"]) }, { name: "head.png", data: dataUrlBytes(payload["head.png"]) });
+      }
+      download(`${bundle}.zip`, zipStore(files));
+      outBox.append(h("div", {}, `Đã tải ${bundle}.zip (${files.map((f) => f.name).join(", ")})`));
     }
-    window.__lastExport = { meta, bundle };
+    window.__lastExport = { meta, bundle, aseprite };
   }
 
   // ---------------------------------------------------------------------------------- characters tab

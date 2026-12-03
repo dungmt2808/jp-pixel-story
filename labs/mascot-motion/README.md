@@ -239,3 +239,33 @@ Vì vậy:
   học phải tất định.
 - Sửa `mascots.js` / `keyframes.js` thì sửa cùng lúc `web/src/engine/mascot/*.ts`; test parity báo ngay nếu hai bên lệch.
 - Động tác mới trong Studio (lưu vào `motions.json`) dùng được trong `story.json` bằng `{"who": "tanu", "do": "<tên>"}`.
+
+
+## Trao đổi động tác với AI khác — thẻ động tác (`tanu-motion/1`)
+
+Một động tác của `motions.json` có thể đưa cho **bất kỳ AI nào** (ChatGPT, Claude, Gemini…) hoặc một người sửa, rồi nhập lại
+có kiểm tra. Thẻ là một JSON tự giải thích: `motion` (đúng mục của motions.json), `timeline` (từng key bằng lời: "t=0.18 ·
+ease back · R arm 2.85 (straight up)…"), `guide` (mọi thông số kèm giới hạn và ý nghĩa, mắt / miệng / ease / động tác nền,
+quy tắc, số đo cơ thể từng nhân vật), và `motion.checks` — **điều động tác phải làm**, kiểm trên nhân vật đã vẽ:
+
+```json
+{ "at": [0.4, 0.6], "expect": "handR.y > mouth.y", "why": "giơ tay qua miệng" }
+{ "at": "end", "expect": "hop == 0" }      { "at": "all", "any": true, "expect": "eyes == happy" }
+```
+Toạ độ theo đơn vị thân tính từ bàn chân (x về phía nhìn, y lên trên; nhân vật cao ~34). Mốc: `handR handL top mouth eyeL
+eyeR shR shL feet`, mọi thông số tư thế, `gap` (động tác đôi). Tay rất ngắn: giơ cao nhất cũng chỉ tới ngang mắt.
+
+- **Studio** (thẻ *Trao đổi với AI khác*): *Xuất thẻ cho AI* tải `<tên>.motion.json`, `<tên>.frames.png` (nhân vật ở các mốc
+  thời gian, cho AI đọc ảnh) và `<tên>.prompt.md` (đã chép sẵn); dán thẻ AI trả về → *Kiểm tra & so sánh* (giới hạn, vòng lặp
+  không giật, từng `check`, khác biệt từng key) → *Áp dụng*. Các `checks` của động tác đang chọn hiện ở thẻ *Kiểm tra*.
+- **AI trong Studio** cũng viết `checks` cho động tác nó tạo; cái gì không đạt được gửi lại cho AI sửa, tối đa 3 vòng.
+- **Dòng lệnh** (cùng mã `motioncard.js`):
+  ```bash
+  node labs/mascot-motion/motion_card.mjs export count_up --out /tmp/cards --request "giơ tay cao hơn"
+  node labs/mascot-motion/motion_card.mjs check  /tmp/cards/count_up.motion.json
+  node labs/mascot-motion/motion_card.mjs import /tmp/cards/count_up.motion.json     # từ chối khi còn ✗ (trừ --force)
+  ```
+- **MCP** cho agent: `mascot_export_motion` / `mascot_import_motion`.
+
+Xuất sprite sheet giờ kèm `aseprite.json` (mảng `frames` + `meta.frameTags`, đọc được bằng Aseprite / Phaser / Godot); trên
+web mọi file nằm trong **một** `.zip`.

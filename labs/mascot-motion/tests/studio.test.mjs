@@ -54,7 +54,7 @@ function loadStudioRuntime() {
     },
   };
   vm.createContext(sandbox);
-  for (const fname of ["mascots.js", "keyframes.js"]) {
+  for (const fname of ["mascots.js", "keyframes.js", "motioncard.js"]) {
     const code = fs.readFileSync(path.join(rootDir, fname), "utf8");
     vm.runInContext(code, sandbox, { filename: fname });
   }
@@ -332,6 +332,44 @@ test("the lab core speaks the generated schema (web/src/engine/mascot/schema.jso
   // code actions = everything in MM.ACT that is not a data motion (motions.json or one an earlier test defined)
   const codeActs = Object.keys(MM.ACT).filter((k) => !k.includes(".") && !k.startsWith("__") && !(k in (MM.MOTIONS || {})));
   assert.deepEqual(codeActs.sort(), [...schema.actions].sort(), "code actions differ between labs and TS");
+});
+
+test("motion cards: parse any answer shape, diff, the loop check and the check language", () => {
+  const C = MM.MotionCard;
+  const m = { dur: 1, keys: [{ t: 0, armR: 0.2, eyes: "dot" }, { t: 0.5, armR: 2.9, ease: "back" }, { t: 1, armR: 0.2 }] };
+  // a card, {name, motion}, {"name": motion}, a bare motion, an answer with prose around it
+  assert.equal(C.parse(JSON.stringify(C.make("wave_hi", m))).name, "wave_hi");
+  assert.equal(C.parse({ name: "Big Wave!", motion: m }).name, "big_wave");
+  assert.equal(C.parse({ jump_a: m }).name, "jump_a");
+  assert.equal(C.parse(m, "fallback").name, "fallback");
+  assert.deepEqual(C.parse("Sure! Here it is:\n" + JSON.stringify({ name: "x1", motion: m }) + "\nEnjoy.").motion.keys.length, 3);
+  assert.throws(() => C.parse({ format: "other/2", motion: m }));
+  assert.throws(() => C.parse("not json at all"));
+  // diff
+  const m2 = JSON.parse(JSON.stringify(m));
+  m2.keys[1].armR = 3.1; m2.dur = 1.2; m2.keys[2].t = 1.2; m2.keys.push({ t: 1.2, sq: 0.1 });
+  const d = C.diff(m, m2);
+  assert.ok(d.includes("dur: 1 → 1.2") && d.some((x) => x.includes("armR 2.9 → 3.1")) && d.some((x) => x.startsWith("+ key 4")), d.join(" | "));
+  assert.deepEqual([...C.diff(m, m)], ["(không đổi)"]); // arrays from the vm realm: copy before deepEqual
+  // the loop check and checks on the drawn character
+  const loop = { dur: 1, loop: true, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 1 }] };
+  assert.ok(C.validate("l", loop).errors.some((e) => e.includes("loop pops")));
+  const checked = { ...m, checks: [
+    { at: 0.5, expect: "handR.y > mouth.y" },
+    { at: "start", expect: "eyes == dot" },
+    { at: [0, 1], expect: "hop == 0" },
+    { at: "all", any: true, expect: "armR >= 2.8" },
+    { at: 0.5, expect: "handR.y - 2 > shR.y + 1" },
+    { at: 0.5, expect: "handR.y > top.y" },
+    { at: 0.5, expect: "nonsense.y > 1" },
+    { at: 0.5, expect: "no operator" },
+  ] };
+  const v = C.validate("c", checked);
+  assert.deepEqual([...v.checks.map((c) => c.ok)], [true, true, true, true, true, false, false, false], JSON.stringify(v.checks));
+  assert.ok(v.checks[6].detail.includes("không biết") && v.checks[7].detail.includes("thiếu phép so sánh"));
+  assert.equal(C.problems(v).length, 3);
+  // the probe motion never stays in the library
+  assert.ok(!MM.ACT.__card_probe && !MM.MOTIONS.__card_probe);
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

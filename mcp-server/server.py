@@ -21,6 +21,8 @@ from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
 from mascot_tools import (
+    export_motion_card,
+    import_motion_card,
     export_mascot_to_story,
     register_mascot_guest,
     upsert_mascot_motion,
@@ -569,6 +571,24 @@ def mascot_register_guest(key: str, spec: dict[str, Any], characters_json_path: 
 def mascot_upsert_motion(name: str, motion: dict[str, Any], motions_json_path: str) -> str:
     """Validate and atomically insert/update a solo keyframe motion or duet in motions.json."""
     return json.dumps(upsert_mascot_motion(name, motion, motions_json_path), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def mascot_export_motion(name: str, out_dir: str, request: str = "", character: str = "tanu") -> str:
+    """Pack a motion of labs/mascot-motion/motions.json as a motion card for another AI (or a person) to edit:
+    <name>.motion.json (format tanu-motion/1: the motion, its keys in words, every field's range and meaning, the
+    checks it must pass), <name>.frames.png (the character drawn at the key times) and <name>.prompt.md (the card
+    with instructions; `request` = the change to ask for). Take the edited card back with mascot_import_motion."""
+    return json.dumps(export_motion_card(name, out_dir, request=request, character=character), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, force: bool = False) -> str:
+    """Check an edited motion card (or a bare motion JSON) and write it into labs/mascot-motion/motions.json:
+    structure and ranges, a loop that does not pop, every `motion.checks` predicate verified on the drawn character
+    (e.g. "handR.y > top.y" at t=0.5), and the diff with the current motion. Refused while anything fails unless
+    force=True; write=False only checks."""
+    return json.dumps(import_motion_card(card_path, as_name=as_name, write=write, force=force), ensure_ascii=False, indent=2)
 
 
 @mcp.tool()

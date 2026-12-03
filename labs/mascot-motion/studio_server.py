@@ -38,7 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 SAVABLE = {"motions.json", "characters.json", "scenes.json"}
-EXPORT_FILES = {"spritesheet.png", "meta.json", "preview.gif", "rig.json", "body.png", "head.png"}
+EXPORT_FILES = {"spritesheet.png", "meta.json", "aseprite.json", "preview.gif", "rig.json", "body.png", "head.png"}
 MODELS = [m for m in os.environ.get("STUDIO_MODELS", "gemini-flash-latest,gemini-3.8-flash,gemini-3-flash-preview,gemini-3.5-flash,gemini-3.1-flash-lite,gemini-pro-latest").split(",") if m]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}

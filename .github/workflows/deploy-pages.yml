@@ -79,6 +79,10 @@ jobs:
           npm run test:e2e -- --url http://127.0.0.1:4173 --story konbini-onigiri --fps 5
           npm run test:input -- --url http://127.0.0.1:4173
 
+      - name: タヌ Studio E2E - edit / undo, motion cards for another AI, AI repair loop (mocked), sprite zip
+        working-directory: exporter
+        run: npm run test:studio
+
       # the interactive episodes (+ Studio) go on the site; reference MP4s, frame sheets, the Veo comparison
       # and the short hug test stay in the repo only (labs/mascot-motion/videos, VIDEOS.md)
       # runs on pull requests too, so a broken copy / audio conversion fails the PR instead of the deploy
@@ -87,7 +91,7 @@ jobs:
           mkdir -p web/dist/labs
           rsync -a --exclude '__pycache__' --exclude 'export/' --exclude 'tests/' --exclude '*.py' --exclude '*.cjs' \
             --exclude 'videos/*.mp4' --exclude 'videos/*_sheet.jpg' --exclude 'videos/gyu_hug*' --exclude 'gallery.html' --exclude 'hug.*' \
-            --exclude 'hug_src.js' --exclude 'audio/hug.json' --exclude '*.md' --exclude '*.sh' \
+            --exclude 'hug_src.js' --exclude 'audio/hug.json' --exclude '*.md' --exclude '*.sh' --exclude '*.mjs' \
             labs/mascot-motion/ web/dist/labs/mascot-motion/
           # 26 MB of WAV -> ~3 MB of MP3 on the site; the repo keeps the WAVs for record.cjs / mix_audio.py
           labs/mascot-motion/web_audio.sh web/dist/labs/mascot-motion
