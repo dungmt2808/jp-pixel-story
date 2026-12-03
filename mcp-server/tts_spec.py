@@ -93,6 +93,10 @@ def iter_story_lines(story: dict[str, Any]):
             for c_idx, choice in enumerate(minigame.get("choices", [])):
                 if isinstance(choice.get("responseLine"), dict):
                     yield choice["responseLine"], f"s{s_idx + 1:02d}_c{c_idx + 1:02d}"
+        for pid, person in (scene.get("people") or {}).items():
+            tap = person.get("onTap") if isinstance(person, dict) else None
+            if isinstance(tap, dict) and isinstance(tap.get("line"), dict):
+                yield tap["line"], f"s{s_idx + 1:02d}_tap_{pid}"
         inter = scene.get("interaction")
         if isinstance(inter, dict):
             if isinstance(inter.get("doneLine"), dict):

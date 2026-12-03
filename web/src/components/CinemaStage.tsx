@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { retroAudio } from "../audio/chiptune";
+import { sfxUrl } from "../audio/themes";
+import { logStoryEvent } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -38,7 +40,7 @@ import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/ci
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
 import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
-import { drawPerson, personAt, personBox, type PersonState } from "../engine/people";
+import { drawPerson, personAt, personBox, type PersonMove, type PersonState } from "../engine/people";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
@@ -158,6 +160,13 @@ export function CinemaStage({
   useMemo(() => installMascotPacks(defaultMotionRegistry, defaultMascotCast, story), [story]);
   useEffect(() => () => installMascotPacks(defaultMotionRegistry, defaultMascotCast), [story]);
 
+  /** what the player's taps on people started in this scene (people `onTap`), on the scene clock */
+  const tapReactionsRef = useRef<{ move: PersonMove; time: number }[]>([]);
+  const lastTapRef = useRef<Record<string, number>>({});
+  useEffect(() => {
+    tapReactionsRef.current = [];
+    lastTapRef.current = {};
+  }, [sceneIdx]);
   const castLayerRef = useRef<HTMLCanvasElement | null>(null);
   const worldCacheRef = useRef<{ canvas: HTMLCanvasElement | null; at: number; key: string; costMs: number }>({
     canvas: null,
@@ -456,7 +465,7 @@ export function CinemaStage({
       const lineAge = Math.max(0, (now - playback.vibeRef.current.start) / 1000);
 
       if (currentScene.people && !reuseWorld) {
-        const moves = cueMoves(currentScene.cues, anchors);
+        const moves = [...cueMoves(currentScene.cues, anchors), ...tapReactionsRef.current];
         const states = Object.fromEntries(
           Object.entries(currentScene.people).map(([id, def]) => [id, personAt(def, moves.filter((m) => m.move.who === id), elapsed)])
         );
@@ -802,6 +811,35 @@ export function CinemaStage({
     setPlaybackRate(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
   };
 
+  /** a tap on a person with `onTap`, outside a mini-game: it reacts (the living cast of the lab episodes) */
+  const tapPerson = (p: [number, number]): boolean => {
+    const people = currentScene.people ?? {};
+    const elapsed = (performance.now() - sceneStartRef.current) / 1000;
+    for (const [id, def] of Object.entries(people)) {
+      const tap = def.onTap;
+      const st = peopleStateRef.current[id];
+      if (!tap || !st?.visible) continue;
+      const box = personBox(def.kind, spritesRef.current);
+      const f = def.kind.startsWith("mascot:") ? Math.max(1, (def.scale ?? 1.4) / 1.4) : 1;
+      const w = (box.w * f) / 2 + 4, h = box.h * f + 4;
+      if (Math.abs(p[0] - st.x) > w || p[1] > st.y + 4 || p[1] < st.y - h) continue;
+      if (elapsed - (lastTapRef.current[id] ?? -9) < 0.8) return true; // one reaction at a time
+      lastTapRef.current[id] = elapsed;
+      tapReactionsRef.current = [
+        ...tapReactionsRef.current,
+        { move: { who: id, ...(tap.do ? { do: tap.do } : {}), ...(tap.over ? { over: tap.over } : {}), ...(tap.hop ? { hop: tap.hop } : {}) }, time: elapsed },
+      ];
+      const sfx = tap.sfx ?? "pop";
+      const url = sfxUrl(sfx);
+      if (url) logStoryEvent({ type: "sfx", audioUrl: url, lineId: `tap:${id}` }, stageStartRef.current); // like a pump beat
+      retroAudio.playSfx(sfx);
+      spawnBurst(particlesRef.current, [st.x, st.y - h * 0.7], ["#ffe38c", "#f6eed8", "#f4b6c2"], 8, 30);
+      if (tap.line && speakingRef.current === null) void playVoiceLine(tap.line as unknown as DialogueLine);
+      return true;
+    }
+    return false;
+  };
+
   return (
     <div className={`cine-player ${showVi ? "" : "hide-vi"}`}>
       <div className="cine-topbar">
@@ -874,7 +912,9 @@ export function CinemaStage({
           className="pixel-canvas"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            interactionCtrl.pressAt(interactionCtrl.toVirtual(e));
+            const p = interactionCtrl.toVirtual(e);
+            if (phaseRef.current !== "interact" && tapPerson(p)) return;
+            interactionCtrl.pressAt(p);
           }}
           onPointerMove={(e) => interactionCtrl.moveTo(interactionCtrl.toVirtual(e))}
           onPointerUp={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}

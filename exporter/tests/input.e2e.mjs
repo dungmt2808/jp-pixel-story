@@ -7,6 +7,8 @@
  *   - hachiko every_evening: turn the station clock's minute hand from 4:48 to 5:30 (interaction `turn`);
  *   - tsuru-ongaeshi slide_fusuma: slide the fusuma open (interaction `slide`);
  *   - omusubi-kororin mouse_house: pound the mochi, 6 clicks on the rhythm button (interaction `pump`).
+ *   - tsukimi engawa_count: drag five dango from the plate onto the sanbō, fast (a `pool`; ピヨ's counts queue);
+ *   - tsukimi engawa_paku: tap タヌ outside the mini-game and it reacts (people `onTap`, logged as `tap:tanu`).
  *
  * Usage: node tests/input.e2e.mjs --url http://127.0.0.1:4173 [--shots out/input]
  */
@@ -60,11 +62,25 @@ const pumpMochi = async (page) => {
   }
 };
 
+const dragDango = async (page) => {
+  const plate = [[139, 177.5], [132, 177.5], [125, 177.5], [142.5, 184], [135.5, 184]];
+  for (const [px, py] of plate) {
+    let [x, y] = await stagePoint(page, px, py);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    [x, y] = await stagePoint(page, 172, 160);
+    await page.mouse.move(x, y, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(250); // faster than ピヨ counts: the lines queue
+  }
+};
+
 // done-line text to wait for: kana only (ruby puts the reading inside the text of a kanji)
 const CASES = [
   ["hachiko-turn", "?story=hachiko&scene=3", turnClock, "おかえりなさい"],
   ["tsuru-slide", "?story=tsuru-ongaeshi&scene=4", slideDoor, "なんと"],
   ["omusubi-pump", "?story=omusubi-kororin&scene=5", pumpMochi, "やわらかくて"],
+  ["tsukimi-drag", "?story=tsukimi&scene=1", dragDango, "いつつ"],
 ];
 const VIEWPORTS = [
   ["desktop", { viewport: { width: 1100, height: 900 } }],
@@ -99,6 +115,24 @@ try {
       await page.close();
     }
   }
+  // a tap on a mascot outside any mini-game: it reacts (no interaction on screen, so no .cine-hint to wait for)
+  for (const [vpName, opts] of VIEWPORTS) {
+    const page = await browser.newPage(opts);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${base}/?story=tsukimi&scene=2`, { waitUntil: "load" });
+    await page.locator(".cine-stage canvas").first().waitFor();
+    await page.waitForTimeout(1500);
+    const [x, y] = await stagePoint(page, 98, 160); // タヌ's body
+    if (opts.hasTouch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    await page.waitForTimeout(400);
+    const tapped = await page.evaluate(() => (window.__JP_STORY_EVENTS__ || []).some((e) => e.lineId === "tap:tanu"));
+    await page.screenshot({ path: path.join(shots, `tsukimi-tap-${vpName}.png`) });
+    const ok = tapped && !errors.length;
+    console.log(`${ok ? "✓" : "✗"} tsukimi-tap (${vpName})${errors.length ? ": " + errors.join(" | ") : tapped ? "" : ": no reaction"}`);
+    if (!ok) failed.push(`tsukimi-tap-${vpName}`);
+    await page.close();
+  }
 } finally {
   await browser.close();
 }
@@ -106,4 +140,4 @@ if (failed.length) {
   console.error(`INPUT E2E FAILED: ${failed.join(", ")}`);
   process.exit(1);
 }
-console.log(`\nINPUT E2E PASSED: ${CASES.length * VIEWPORTS.length} interactions completed with real mouse input.`);
+console.log(`\nINPUT E2E PASSED: ${(CASES.length + 1) * VIEWPORTS.length} interactions completed with real mouse input.`);

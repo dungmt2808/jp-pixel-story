@@ -618,6 +618,31 @@ test("mascot people talk with the line's mora timeline and listeners glance at t
   people.drawPerson(mock, def, st, 1, {}, undefined, { lookAtX: 260 });
 });
 
+test("layered actions: `over` plays a gesture on top of what a mascot is doing, blending in and out", () => {
+  const def = { kind: "mascot:tanu", x: 100, y: 180 };
+  const st = people.personAt(def, [{ move: { who: "tanu", walkTo: 200, speed: 20 }, time: 0 }, { move: { who: "tanu", over: "wave" }, time: 1 }], 1.5);
+  assert.equal(st.pose, "walk", "the walk goes on");
+  assert.equal(st.over, "wave");
+  assert.equal(st.overSince, 1);
+  // a code action as a layer only changes the upper body, fully after the 0.16 s blend, not at all after it ends
+  const pose = { armR: 0, armL: 0, legL: 1.5, legR: 0, eyes: "dot" };
+  const inst = { pose: { ...pose }, facing: 1 };
+  people.layerOver(inst, "wave", 0.5);
+  assert.notEqual(inst.pose.armR, 0, "the arm waves");
+  assert.equal(inst.pose.legL, 1.5, "the legs keep walking");
+  const early = { pose: { ...pose }, facing: 1 };
+  people.layerOver(early, "wave", 0.04);
+  assert.ok(Math.abs(early.pose.armR) < Math.abs(inst.pose.armR) + 1e-9, "blends in");
+  const after = { pose: { ...pose }, facing: 1 };
+  people.layerOver(after, "wave", 5);
+  assert.deepEqual(after.pose, pose, "nothing after it ends");
+  // a keyframe motion of the shared pack only overrides the fields its keys name
+  const kf = { pose: { ...pose, headTilt: 0.3 }, facing: 1 };
+  people.layerOver(kf, "count_up", 0.3);
+  assert.ok(kf.pose.armR > 1, "count_up raises the paw");
+  assert.equal(kf.pose.legL, 1.5);
+});
+
 test("actorActionOffset moves bust actors by whole pixels only", () => {
   for (const act of vibe.ACTION_NAMES) {
     for (let i = 0; i < 40; i++) {

@@ -248,7 +248,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "sit",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -257,7 +262,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -266,7 +275,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "cues": [
@@ -620,7 +634,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "sit",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -629,7 +648,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -638,7 +661,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "cues": [
@@ -806,7 +834,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "sit",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -815,7 +848,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -824,7 +861,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "cues": [
@@ -996,7 +1038,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "moon_gaze",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -1005,7 +1052,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "moon_gaze",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -1014,7 +1065,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "moon_gaze",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "cues": [
@@ -1358,7 +1414,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "moon_gaze",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -1367,7 +1428,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -1376,7 +1441,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "sit",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "cues": [
@@ -1553,7 +1623,12 @@
      "scale": 1.7,
      "face": "right",
      "pose": "happy",
-     "seed": 0.2
+     "seed": 0.2,
+     "onTap": {
+      "over": "wave",
+      "hop": 0.4,
+      "sfx": "pop"
+     }
     },
     "daifuku": {
      "kind": "mascot:daifuku",
@@ -1562,7 +1637,11 @@
      "scale": 1.7,
      "face": "left",
      "pose": "happy",
-     "seed": 2.3
+     "seed": 2.3,
+     "onTap": {
+      "over": "laugh",
+      "sfx": "heart"
+     }
     },
     "piyo": {
      "kind": "mascot:piyo",
@@ -1571,7 +1650,12 @@
      "scale": 1.7,
      "face": "left",
      "pose": "happy",
-     "seed": 1.1
+     "seed": 1.1,
+     "onTap": {
+      "over": "happy",
+      "hop": 0.5,
+      "sfx": "pop"
+     }
     }
    },
    "summary": "ひとつ・ふたつ・みっつ・よっつ・いつつ・むっつ — đếm đồ vật bằng 〜つ",

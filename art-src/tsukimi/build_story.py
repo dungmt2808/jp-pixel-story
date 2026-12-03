@@ -82,10 +82,15 @@ def who(pid: str, **mv) -> dict:
 
 def engawa_people(tanu: str = "sit", piyo: str = "sit", daifuku: str = "sit") -> dict:
     # tsukimi_src.js: show(tanu, 98, 186, 1.7, 1) · show(daifuku, 216, 187, 1.7, -1) · show(piyo, 266, 185, 1.7, -1)
+    # tap a friend outside the mini-games and it answers (the lab episodes' "chạm các bạn"): a gesture layered on
+    # what it is doing (`over`), a little hop, a sound
     return {
-        "tanu": {"kind": "mascot:tanu", "x": 98, "y": 186, "scale": 1.7, "face": "right", "pose": tanu, "seed": 0.2},
-        "daifuku": {"kind": "mascot:daifuku", "x": 216, "y": 187, "scale": 1.7, "face": "left", "pose": daifuku, "seed": 2.3},
-        "piyo": {"kind": "mascot:piyo", "x": 266, "y": 185, "scale": 1.7, "face": "left", "pose": piyo, "seed": 1.1},
+        "tanu": {"kind": "mascot:tanu", "x": 98, "y": 186, "scale": 1.7, "face": "right", "pose": tanu, "seed": 0.2,
+                 "onTap": {"over": "wave", "hop": 0.4, "sfx": "pop"}},
+        "daifuku": {"kind": "mascot:daifuku", "x": 216, "y": 187, "scale": 1.7, "face": "left", "pose": daifuku, "seed": 2.3,
+                    "onTap": {"over": "laugh", "sfx": "heart"}},
+        "piyo": {"kind": "mascot:piyo", "x": 266, "y": 185, "scale": 1.7, "face": "left", "pose": piyo, "seed": 1.1,
+                 "onTap": {"over": "happy", "hop": 0.5, "sfx": "pop"}},
     }
 
 

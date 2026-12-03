@@ -350,6 +350,13 @@ def validate_story_folder(
                 stats["kanji_blocks_checked"] += 1
                 _check_ruby_segments(f"{sc['id']}/{ln['id']}", ln.get("jaRuby", []), issues)
                 check_audio_ref(f"{sc['id']}/{ln['id']}", ln.get("audioUrl"))
+            # a voiced reaction when the player taps someone (people `onTap.line`)
+            for pid, pd in (sc.get("people") or {}).items():
+                ln = (pd.get("onTap") or {}).get("line") if isinstance(pd, dict) else None
+                if isinstance(ln, dict):
+                    stats["kanji_blocks_checked"] += 1
+                    _check_ruby_segments(f"{sc['id']}/tap:{pid}", ln.get("jaRuby", []), issues)
+                    check_audio_ref(f"{sc['id']}/tap:{pid}", ln.get("audioUrl"))
             inter = sc.get("interaction")
             if isinstance(inter, dict):
                 extra = [("done", inter.get("doneLine"))] + [
@@ -522,10 +529,13 @@ def validate_story_folder(
                     if pdef.get("costume") and pdef["costume"] not in MASCOT_COSTUMES:
                         issues.append(f"[Mascot] {sid}/{pid}: costume '{pdef['costume']}' (use one of {sorted(MASCOT_COSTUMES)})")
                     _check_mascot_action(f"{sid}/{pid}.pose", pdef.get("pose"), person=True)
+                    tap = pdef.get("onTap") or {}
+                    for fld in ("do", "over"):
+                        _check_mascot_action(f"{sid}/{pid}.onTap.{fld}", tap.get(fld), person=True)
                     for ci, cue in enumerate(sc.get("cues") or []):
                         for mv in cue.get("people") or []:
                             if mv.get("who") == pid:
-                                for fld in ("do", "pose", "then"):
+                                for fld in ("do", "pose", "then", "over"):
                                     if fld == "then" and mv.get(fld) == "exit":
                                         continue
                                     _check_mascot_action(f"{sid}/cues[{ci}] {pid}.{fld}", mv.get(fld), person=True)
@@ -727,6 +737,7 @@ def validate_story_folder(
             spoken = [*(sc.get("lines") or []), *(inter.get("doneLines") or []), *([inter["doneLine"]] if inter.get("doneLine") else []),
                       *[sp["line"] for sp in inter.get("spots") or [] if sp.get("line")],
                       *[ln for ln in inter.get("stepLines") or [] if isinstance(ln, dict)],
+                      *[pd["onTap"]["line"] for pd in people.values() if isinstance(pd, dict) and isinstance((pd.get("onTap") or {}).get("line"), dict)],
                       *[ch["responseLine"] for ch in (sc.get("minigame") or {}).get("choices") or [] if ch.get("responseLine")]]
             for ln in spoken:
                 th = ln.get("thought") if isinstance(ln.get("thought"), dict) else None

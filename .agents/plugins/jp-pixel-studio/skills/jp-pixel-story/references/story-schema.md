@@ -257,6 +257,12 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
   お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
+- Layers: a cue move `{ "who": "tanu", "over": "wave", "overSec"?: 1.2 }` plays an action ON TOP of what the mascot is
+  doing (wave while walking or sitting): a keyframe motion overrides only the fields its keys name, a code action only the
+  upper body; it blends in and out over 0.16 s.
+- Reactions: people `onTap` `{ do?, over?, hop?, sfx?, line? }` — a tap on that person outside a mini-game makes it react
+  (お月見: タヌ waves, ピヨ hops, ダイフク laughs); `line` is a voiced story line (`sXX_tap_<id>`), skipped while someone
+  speaks. Validated like cue actions; logged as an sfx event `tap:<id>`.
 - Port of a lab episode, end to end: `art-src/tsukimi/build_story.py` (お月見: the lab's VOICEVOX clips → MP3 + `ttsHash`).
 - Raster exports from タヌ Studio into `assets/` go through `mascot_export_to_story` (locks to the story palette, reports the
   `merged` colour groups; palette `mascot_cast` keeps every cast colour).
