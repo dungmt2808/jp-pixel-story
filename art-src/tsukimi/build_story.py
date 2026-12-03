@@ -185,7 +185,8 @@ def build() -> dict:
             {"text": "あと ふたつ", "sub": "còn hai cái nữa", "x": 98, "y": 104, "to": [98, 124], "afterLine": 3},
         ],
         "lines": [
-            line("t05", "daifuku", "ぱくっ！", "Ực!", waitSec=1.55, sfx="pop", emote="heart", emoteWho="daifuku"),
+            # quiet line: daifuku's sneak_eat sounds itself (grab → pop, chomp ×2 → chomp), as in the lab episode
+            line("t05", "daifuku", "ぱくっ！", "Ực!", waitSec=1.55, sfx="none", emote="heart", emoteWho="daifuku"),
             line("t06", "piyo", "あっ！ ダイフク！", "Ơ kìa, Daifuku!", emote="shock", emoteWho="piyo", camera="punch"),
             line("t07", "daifuku", "えへへ… ひとつ {食|た}べちゃった。", "Hì hì… tớ lỡ ăn mất một cái rồi.", emote="sweat", emoteWho="daifuku"),
             line("t08", "tanu", "あと ふたつ！", "Còn hai cái nữa!", telop={"text": "あと ふたつ", "sub": "còn 2 cái", "color": "shu"}),
@@ -235,7 +236,8 @@ def build() -> dict:
         "interaction": {
             "type": "tap", "hint": "Chạm vào từng đám mây — Piyo sẽ thổi bay",
             "spots": [{"id": f"cloud{i + 1}", "x": x, "y": y, "r": r + 2,
-                       "line": line(f"t13_{i + 1}", "piyo", "ふーっ！", "Phù!", sfx="whoosh")} for i, (x, y, r) in enumerate(CLOUDS)],
+                       # the whoosh is the blow's own `puff` key (0.46 s in), as in the lab episode
+                       "line": line(f"t13_{i + 1}", "piyo", "ふーっ！", "Phù!")} for i, (x, y, r) in enumerate(CLOUDS)],
             "doneDelaySec": 1.0,
             "doneLines": [
                 line("t14", "piyo", "わあ、まるい {月|つき}！", "Oa, trăng tròn quá!", bgm="night",

@@ -2432,6 +2432,27 @@
       apply(next);
     } }, "ふ");
   }
+  /** a line's "who does what" (cues { line: i, people: [{ who, do }] }): chips with ✕, then who + after how long + which action */
+  function lineActionRow(sc, i, mascots, acts) {
+    const done = ML.lineActions(sc, i);
+    if (!done.length && !mascots.length) return null;
+    const row = h("div", { class: "row acts" }, h("small", { class: "hint" }, "động tác:"));
+    for (const a of done) {
+      row.append(h("span", { class: "chip" + (a.editable ? "" : " json"), "data-who": a.who, title: a.editable ? `${a.who} làm ${a.action} khi câu này bắt đầu${a.delay ? ` + ${a.delay} s` : ""}` : "đặt trong JSON: bỏ được ở đây, sửa trong JSON" },
+        `${a.who} · ${a.label}${a.delay ? ` +${a.delay}s` : ""}`,
+        h("button", { class: "x", title: "bỏ động tác này", onclick: () => lessonEdit((st2, s2) => ML.removeLineAction(s2, a.ci, a.mi)) }, "✕")));
+    }
+    if (!mascots.length) return row;
+    const who = h("select", { class: "act-who", title: "ai làm", hidden: mascots.length < 2 }, ...mascots.map((m) => opt(m, m, m === LS.lastWho)));
+    const delay = h("input", { type: "number", class: "act-delay", min: 0, max: 30, step: 0.1, value: 0, title: "bắt đầu sau … giây, tính từ lúc câu bắt đầu" });
+    const act = h("select", { class: "act-add", title: "động tác bắt đầu khi câu này bắt đầu", onchange: (e) => {
+      const action = e.target.value; if (!action) return;
+      LS.lastWho = who.value || mascots[0];
+      lessonEdit((st2, s2) => ML.addLineAction(s2, i, LS.lastWho, action, Number(delay.value) || 0));
+    } }, opt("", "+ động tác…", true), ...acts.map((x) => opt(x, x)));
+    row.append(who, h("small", { class: "hint", title: delay.title }, "sau"), delay, h("small", { class: "hint" }, "s"), act);
+    return row;
+  }
   function renderLessonForm() {
     const box = $("#lessonForm"); if (!box) return;
     box.innerHTML = "";
@@ -2467,7 +2488,7 @@
         h("div", { class: "row", style: "margin:0" }, h("b", {}, pid), pose,
           h("button", { class: "mini", title: "quay mặt", onclick: () => lessonEdit((st2, s2) => { s2.people[pid].face = p.face === "left" ? "right" : "left"; }) }, p.face === "left" ? "←" : "→"),
           h("small", { class: "hint mono" }, `(${Math.round(p.x)}, ${Math.round(p.y ?? 150)})`), h("span", { class: "grow" }),
-          h("button", { class: "x", title: "bỏ nhân vật", onclick: () => lessonEdit((st2, s2) => { delete s2.people[pid]; for (const c of s2.cues || []) if (c && c.people) c.people = c.people.filter((m) => m && m.who !== pid); }) }, "✕"))));
+          h("button", { class: "x", title: "bỏ nhân vật (cùng các động tác của họ trong các câu)", onclick: () => lessonEdit((st2, s2) => { ML.removePerson(s2, pid); if (LS.pick && LS.pick.key === pid) LS.pick = null; }) }, "✕"))));
     }
     const addWho = h("select", { onchange: (e) => {
       const who = e.target.value; if (!who) return;
@@ -2482,7 +2503,8 @@
     } }, opt("", "+ nhân vật…", true), ...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")).map((k) => opt(k, MM.DEFS[k].name || k)));
     box.append(h("div", { class: "group-h" }, "Nhân vật", h("span", { class: "grow" }), addWho), people);
 
-    // lines
+    // lines, and who does what on each
+    const mascots = Object.keys(sc.people || {}).filter((pid) => sc.people[pid] && String(sc.people[pid].kind || "").startsWith("mascot:"));
     const lines = h("div", { class: "lines" });
     (Array.isArray(sc.lines) ? sc.lines : []).forEach((ln, i) => {
       if (!ln || typeof ln !== "object") return;
@@ -2501,16 +2523,16 @@
         } });
       // the form is not redrawn while typing: keep the live preview node in sync
       const vi = h("input", { type: "text", value: ln.vi || "", placeholder: "nghĩa tiếng Việt", oninput: (e) => lessonEdit(() => { ln.vi = e.target.value; }, { form: false }) });
-      const mv = (d) => lessonEdit((st2, s2) => { const [x] = s2.lines.splice(i, 1); s2.lines.splice(i + d, 0, x); });
+      const mv = (d) => lessonEdit((st2, s2) => ML.moveLine(s2, i, d)); // what happens on the line moves with it
       lines.append(h("div", { class: "line", "data-line": ln.id },
-        h("div", { class: "row", style: "margin:0 0 4px" }, h("span", { class: "mono hint" }, `${i} · ${ln.id || "?"}`), spk, stateTag, h("span", { class: "grow" }),
+        h("div", { class: "row", style: "margin:0 0 4px" }, h("span", { class: "mono hint" }, `${i}`, h("span", { class: "lid" }, ` · ${ln.id || "?"}`)), spk, stateTag, h("span", { class: "grow" }),
           h("button", { class: "mini", title: "Nghe thử trong app từ câu này", onclick: () => previewLesson(i) }, "▶"),
           h("button", { class: "mini", disabled: !ST.server, title: ST.server ? "Tạo giọng VOICEVOX cho câu này" : "Cần studio_server.py + VOICEVOX trên máy", onclick: () => voiceLines([ln.id]) }, "🔊"),
           i > 0 ? h("button", { class: "x", title: "lên", onclick: () => mv(-1) }, "↑") : null,
           i < sc.lines.length - 1 ? h("button", { class: "x", title: "xuống", onclick: () => mv(1) }, "↓") : null,
-          h("button", { class: "x", title: "xoá câu", onclick: () => lessonEdit((st2, s2) => { s2.lines.splice(i, 1); for (const c of s2.cues || []) if (c && typeof c.line === "number" && c.line > i) c.line -= 1; s2.cues = (s2.cues || []).filter((c) => !(c && c.line === i)); if (!s2.cues.length) delete s2.cues; }) }, "✕")),
+          h("button", { class: "x", title: "xoá câu (cùng các động tác của câu)", onclick: () => lessonEdit((st2, s2) => ML.removeLine(s2, i)) }, "✕")),
         h("div", { class: "row", style: "margin:0" }, ja, isText ? furiganaButton(ja, (v) => lessonEdit(() => ML.setLineText(ln, v))) : null),
-        view, probs, vi));
+        view, probs, vi, lineActionRow(sc, i, mascots, acts)));
     });
     box.append(h("div", { class: "group-h" }, "Thoại", h("span", { class: "grow" }),
       h("button", { class: "mini", onclick: () => lessonEdit((st2, s2) => { const ln = ML.addLine(st2, s2, null, "", ""); setTimeout(() => { const el = document.querySelector(`#lessonForm input.ja[data-line="${ln.id}"]`); if (el) el.focus(); }, 0); }) }, "+ câu")), lines);

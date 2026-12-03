@@ -653,6 +653,16 @@ test("what a motion does around a mascot: a cast throws the bobber at its `relea
   assert.deepEqual(mp.motionEventsUntil(cast.history, 2.7).map((e) => [e.name, +e.at.toFixed(3)]), [["release", 2.6]]);
   assert.deepEqual(mp.motionEventsUntil([["idle", 0], ["cast", 2], ["idle", 2.3]], 9), []);
   assert.deepEqual(mp.motionEventsUntil([["hug_duet.A", 1]], 9).map((e) => e.name), ["hug"]);
+  // their sounds (the lab episodes'): once per event, in the frame window it happened in, at its exact time
+  const snd = (h, a, b) => mp.eventSoundsBetween("piyo", h, a, b).map((e) => [e.sfx, +e.at.toFixed(3), e.event]);
+  assert.deepEqual(snd(cast.history, 2.55, 2.62), [["whoosh", 2.6, "release"]]);
+  assert.deepEqual(snd(cast.history, 2.6, 2.7), [], "a later frame: already heard");
+  assert.deepEqual(snd([["hug_duet.A", 1]], 4.4, 4.6), [["ding", 4.5, "hug"]]);
+  assert.deepEqual(snd([["hug_duet.B", 1]], 0, 20), [], "the B role sends no hug of its own");
+  assert.deepEqual(snd([["sneak_eat", 0]], 0, 2).map((x) => x[0]), ["pop", "chomp", "chomp"], "a grab, two bites");
+  assert.deepEqual(snd([["weave_hat", 0]], 0, 9), [], "strands are quiet");
+  const k1 = mp.eventSoundsBetween("piyo", cast.history, 2.5, 2.7)[0].key, k2 = mp.eventSoundsBetween("piyo", cast.history, 2.4, 3)[0].key;
+  assert.equal(k1, k2, "the same event has the same key from any window");
   // a duet's two roles start `sep` apart around the middle of where the lesson put them, facing each other
   assert.deepEqual(mp.duetRole("hug_duet.B"), { name: "hug_duet", role: "B" });
   assert.equal(mp.duetRole("cast"), null);
@@ -698,6 +708,23 @@ test("what a motion does around a mascot: a cast throws the bobber at its `relea
   const hx = hearts.reduce((a, q) => a + q[1], 0) / hearts.length;
   assert.ok(Math.abs(hx - 160) < 16, `over the middle of the pair (${hx.toFixed(1)})`);
   assert.equal(duet(3.5 + 2).length, 0);
+  // where the pair is (what emotes, bubbles and taps follow): not where the lesson put them, but placed by the duet,
+  // facing each other, closer at the hug than at the start; the picture is drawn from the same placement
+  const place = (t) => {
+    const A = { def: { kind: "mascot:tanu", x: 100, y: 182, scale: 2.1, pose: "hug_duet.A" } };
+    const B = { def: { kind: "mascot:piyo", x: 220, y: 182, scale: 2.1, face: "left", pose: "hug_duet.B" } };
+    for (const s of [A, B]) s.s = people.personAt(s.def, [], t);
+    return people.duetPair("hug_duet", A, B, t);
+  };
+  const p0 = place(0), p4 = place(4);
+  assert.ok(Math.abs(p0.mA.x - (160 - (37.4 * 2.1) / 2)) <= 1 && Math.abs(p0.mB.x - (160 + (37.4 * 2.1) / 2)) <= 1, `start ${p0.mA.x} / ${p0.mB.x}`);
+  assert.deepEqual([p0.mA.facing, p0.mB.facing], [1, -1]);
+  assert.ok(p4.mB.x - p4.mA.x < p0.mB.x - p0.mA.x - 10, `closer at the hug (${p0.mB.x - p0.mA.x} → ${p4.mB.x - p4.mA.x})`);
+  const hidden = { def: { kind: "mascot:piyo", x: 220, y: 182, hidden: true, pose: "hug_duet.B" } };
+  hidden.s = people.personAt(hidden.def, [], 1);
+  const shownA = { def: { kind: "mascot:tanu", x: 100, y: 182, pose: "hug_duet.A" } };
+  shownA.s = people.personAt(shownA.def, [], 1);
+  assert.equal(people.duetPair("hug_duet", shownA, hidden, 1), null, "one of them hidden: each alone, where the lesson put them");
 });
 
 test("layered actions: `over` plays a gesture on top of what a mascot is doing, blending in and out", () => {

@@ -48,6 +48,35 @@ export function motionEventsUntil(history: readonly PoseSpan[] | undefined, t: n
   return out.sort((a, b) => a.at - b.at);
 }
 
+/**
+ * The sound of a motion event, as the lab episodes play it: a hug's hearts ding (hug.js), a cast's `release` and a
+ * blow's `puff` whoosh (crafts.js, tsukimi.js), お月見's dango: a `grab` pops, a `chomp` bites. Straw strands, brush
+ * strokes and reel clicks stay quiet (they repeat several times a second).
+ */
+export const EVENT_SFX: Readonly<Record<string, string>> = { hug: "ding", release: "whoosh", puff: "whoosh", grab: "pop", chomp: "chomp" };
+
+export interface EventSound {
+  /** once per event: the same key on a later frame is the same event */
+  key: string;
+  /** scene seconds */
+  at: number;
+  sfx: string;
+  event: string;
+}
+
+/**
+ * The sounding events of one person that happened in (from, to] (scene seconds). The player calls it every frame
+ * with the last frame's time as `from` and logs each sound at its exact `at` (the MP4 mixes it there, not a frame late).
+ */
+export function eventSoundsBetween(who: string, history: readonly PoseSpan[] | undefined, from: number, to: number): EventSound[] {
+  const out: EventSound[] = [];
+  for (const ev of motionEventsUntil(history, to)) {
+    const sfx = EVENT_SFX[ev.name];
+    if (sfx && ev.at > from) out.push({ key: `${who}|${ev.since}|${ev.at.toFixed(4)}|${ev.name}`, at: ev.at, sfx, event: ev.name });
+  }
+  return out;
+}
+
 const lastEvent = (evs: MotionEvent[], name: string) => {
   for (let i = evs.length - 1; i >= 0; i--) if (evs[i].name === name) return evs[i];
   return undefined;

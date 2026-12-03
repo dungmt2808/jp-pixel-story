@@ -198,7 +198,8 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
 - `camera`: `push` (slow zoom toward the speaker), `punch` (comedic snap zoom), `close`, `shake`, `pan_left`, `pan_right`.
   With `emoteSide` the camera frames the actor who reacts. The 320x200 frame is cropped at presentation, never resampled.
 - `telop`: big variety-show caption (string or `{ text, sub?, color?: "shu"|"gold"|"ai"|"white", x?, y? }`, % of stage).
-- `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart` (`"none"` silences the emote sound).
+- `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart`, `chomp` (`"none"` silences the
+  emote sound — e.g. a line over an action that sounds itself, below).
   Files live in `web/public/audio/sfx/` (regenerate with `cd web && npm run render:audio`).
 - `castPortrait`: switch a cast member's expression from this line on (`{ "right": "otsu_plead" }`, keys of
   `assets.portraits`); `castExit`: sides that slide off the stage when the line starts (`["right"]`, a farewell).
@@ -263,9 +264,17 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   a one-shot action to play out).
 - Duets: two mascot people posed `hug_duet.A` and `hug_duet.B` are one pair: they start `sep` apart around the middle
   of where you put them, walk toward each other, rest their hands on each other and are drawn in the duet's layer order.
+  Emotes, thought bubbles, tips and taps follow where the duet placed them, not the authored x.
 - What a motion does around a mascot (lab code `props.js`, a pure function of the scene clock — seek / MP4 safe): an
   action whose keys carry `rodA` (`cast`, `wait_fish`, `reel`) holds a rod with line and bobber; the `release` key throws
   the bobber onto the water 19 px under the caster's feet (stand on the pier of `set:pond`); a `hug` key sends hearts.
+- Motion events sound by themselves, once each at the key's own time (logged as sfx `event:<who>:<event>`, mixed into
+  the MP4 there): `hug` → `ding`, `release` / `puff` → `whoosh`, `grab` → `pop`, `chomp` → `chomp`
+  (`web/src/engine/proc/mascotProps.ts` EVENT_SFX, the lab episodes' sounds). Don't add the same sound to the line
+  that starts the action (`sfx: "none"` when its emote would add one).
+- Who does what on a line: タヌ Studio's lesson form writes plain line cues `{ "line": i, "delay"?: s, "people": [{ "who",
+  "do" }] }` (a chip per move under each line, ↑ / ↓ / ✕ on a line carry its cues; moves written by hand show as chips
+  too). A cue on a line the scene does not have is `[Bad Cue]`.
 - Layers: a cue move `{ "who": "tanu", "over": "wave", "overSec"?: 1.2 }` plays an action ON TOP of what the mascot is
   doing (wave while walking or sitting): a keyframe motion overrides only the fields its keys name, a code action only the
   upper body; it blends in and out over 0.16 s.

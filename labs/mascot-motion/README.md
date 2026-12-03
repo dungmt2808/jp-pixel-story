@@ -223,6 +223,10 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
 - Xem thử: app chính mở trong khung với `?preview=studio&scene=N` và nhận **bản đang sửa chưa lưu** qua `postMessage`
   (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
   chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
+- **Động tác theo câu**: dưới mỗi câu, chọn ai + (sau bao nhiêu giây) + động tác → cue `{ "line": i, "people": [{ "who",
+  "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo động tác của câu đó. Động tác có sự kiện tự phát tiếng
+  (ôm → ding, thả phao / thổi → whoosh, nhặt → pop, nhai → chomp), ghi vào MP4 đúng lúc.
+- Màn hình điện thoại (390 px): thanh trên cùng gói lại, nút **Lưu** luôn ở đó (trong tab Bài học nó lưu bài).
 - **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
   trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
   đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.

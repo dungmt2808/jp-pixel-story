@@ -23,7 +23,7 @@ RUBY_BRACE_RE = re.compile(r"\{([^|}]+)\|([^}]+)\}")
 VIBE_EMOTES = {"sweat", "anger", "heart", "sparkle", "shock", "question", "note", "dots", "gloom"}
 VIBE_ACTIONS = {"hop", "bow", "startle", "shiver", "lean", "sway"}
 VIBE_CAMERAS = {"push", "punch", "close", "shake", "pan_left", "pan_right"}
-VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart"}
+VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart", "chomp"}
 VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "moonlit", "rain", "warm", "dark"}
 # web/src/audio/themes.ts: chiptune themes, recorded loops (BGM_FILES) and mood aliases
 VIBE_BGM = {"default", "depato_sunny", "depato_rain", "ukulele", "koto", "musicbox", "musicbox_night", "musicbox_sad",

@@ -584,4 +584,59 @@ test("authoring: the new-lesson template passes the checks; staged scenes, lines
   assert.equal(L.previewUrl("http://127.0.0.1:5173/", "hajimete", 2, 1).includes("line=1"), true);
 });
 
+test("authoring: who does what on a line — cues made by the form follow their line (move, delete) and their person", () => {
+  const L = MM.Lesson;
+  const codeActions = Object.keys(MM.ACT).filter((n) => !n.startsWith("__") && !(n in MM.MOTIONS));
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  const story = L.newStory({ id: "dousa", titleJa: "どうさ", titleVi: "Động tác" });
+  const sc = story.scenes[1];
+  const lineIds = () => Array.from(sc.lines, (l) => l.id);
+  while (sc.lines.length < 3) L.addLine(story, sc, "tanu", "はい。", "Vâng.");
+  const ids = lineIds();
+  const pid = Object.keys(sc.people).find((k) => String(sc.people[k].kind).startsWith("mascot:"));
+  const plain = (o) => JSON.parse(JSON.stringify(o));
+  sc.cues = (sc.cues || []).filter((c) => c.line === undefined); // start from no line cues
+  if (!sc.cues.length) delete sc.cues;
+  // added on line 1, then the same person again on the same line: replaced, not stacked
+  L.addLineAction(sc, 1, pid, "wave");
+  L.addLineAction(sc, 1, pid, "bow");
+  L.addLineAction(sc, 1, pid, "jump", 0.5);
+  L.addLineAction(sc, 2, pid, "count_up");
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => [a.who, a.label, a.delay, a.editable]), [[pid, "bow", 0, true], [pid, "jump", 0.5, true]]);
+  assert.deepEqual(plain(sc.cues.filter((c) => c.line === 1)), [{ line: 1, people: [{ who: pid, do: "bow" }] }, { line: 1, delay: 0.5, people: [{ who: pid, do: "jump" }] }]);
+  assert.deepEqual([...L.quickCheck(story, { codeActions, motions }).issues], []);
+  // a JSON-made move shows as a chip (not editable, still removable); a cue with `set` is never merged into
+  sc.cues.push({ line: 2, set: { light: 1 }, people: [{ who: pid, walkTo: 200 }] });
+  assert.deepEqual(plain(L.lineActions(sc, 2)).map((a) => [a.label, a.editable]), [["count_up", true], ["→ 200", false]]);
+  L.addLineAction(sc, 2, pid, "wave");
+  assert.equal(sc.cues.filter((c) => c.line === 2 && c.set).length, 1);
+  assert.deepEqual(plain(sc.cues.find((c) => c.set).people), [{ who: pid, walkTo: 200 }]);
+  // line 1 down: its actions go with it (and line 2's come up)
+  assert.ok(L.moveLine(sc, 1, 1));
+  assert.deepEqual(lineIds(), [ids[0], ids[2], ids[1]]);
+  assert.deepEqual(plain(L.lineActions(sc, 2)).map((a) => a.label), ["bow", "jump"]);
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => a.label), ["wave", "→ 200"]);
+  assert.equal(L.moveLine(sc, 2, 1), false, "the last line cannot go down");
+  // a removed action; a cue left with nothing to do goes, one with a `set` stays
+  const jump = L.lineActions(sc, 2).find((a) => a.label === "jump");
+  assert.ok(L.removeLineAction(sc, jump.ci, jump.mi));
+  assert.equal(sc.cues.some((c) => c.delay === 0.5), false);
+  const walk = L.lineActions(sc, 1).find((a) => a.label === "→ 200");
+  L.removeLineAction(sc, walk.ci, walk.mi);
+  assert.deepEqual(plain(sc.cues.find((c) => c.set)), { line: 1, set: { light: 1 }, people: [] });
+  // a deleted line takes its actions; later ones move up
+  assert.ok(L.removeLine(sc, 1));
+  assert.deepEqual(lineIds(), [ids[0], ids[1]]);
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => a.label), ["bow"]);
+  assert.equal(L.lineActions(sc, 2).length, 0);
+  assert.deepEqual([...L.quickCheck(story, { codeActions, motions }).issues], []);
+  // a cue on a line the scene does not have is flagged; a person removed takes their moves
+  sc.cues.push({ line: 7, people: [{ who: pid, do: "wave" }] });
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Bad Cue]") && m.includes("câu 7")));
+  sc.cues.pop();
+  assert.ok(L.removePerson(sc, pid));
+  assert.equal(sc.people[pid], undefined);
+  assert.equal((sc.cues || []).some((c) => (c.people || []).some((m) => m.who === pid)), false);
+});
+
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

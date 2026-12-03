@@ -84,9 +84,13 @@ async function pinStageSize(page, width) {
 }
 
 /** a clip's file: under web/public, or under `--public <dir>` (a lesson served from elsewhere, e.g. a test's scratch copy) */
+/** an audio URL as a file: in --public (the lessons' folder) first, then the app's own web/public (its sound effects) */
 function resolveAudio(audioUrl, publicDir = webPublic) {
-  const f = path.join(publicDir, audioUrl.replace(/^\/+/, ""));
-  return fs.existsSync(f) ? f : null;
+  for (const dir of new Set([publicDir, webPublic])) {
+    const f = path.join(dir, audioUrl.replace(/^\/+/, ""));
+    if (fs.existsSync(f)) return f;
+  }
+  return null;
 }
 
 async function main() {

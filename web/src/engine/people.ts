@@ -394,11 +394,18 @@ export interface DuetSide {
  * middle of where the lesson put them, walk toward each other as the tracks say (x), rest their hands on each
  * other (contact) and are drawn in the duet's layer order — the lab's hug episode (hug_src.js) in a lesson.
  */
-export function drawMascotDuet(c: Ctx, name: string, A: DuetSide, B: DuetSide, t: number): void {
-  if (!A.s.visible || !B.s.visible) {
-    for (const side of [A, B]) if (side.s.visible) drawPerson(c, side.def, side.s, t, {}, undefined, side.talk);
-    return;
-  }
+export interface DuetPair {
+  mA: MascotInstance;
+  mB: MascotInstance;
+}
+
+/**
+ * Where a duet's two roles are at t: placed around the middle of where the lesson put them, walking in, reaching
+ * for each other (contact). null when one of them is hidden (each is then drawn alone). The player reads the placed
+ * x of both for what follows a person (emotes, thought bubbles, tips, taps).
+ */
+export function duetPair(name: string, A: DuetSide, B: DuetSide, t: number): DuetPair | null {
+  if (!A.s.visible || !B.s.visible) return null;
   const sA = Math.max(1, A.def.scale ?? 1.4);
   const sB = Math.max(1, B.def.scale ?? 1.4);
   const { baseA, baseB, dir } = duetBases(name, A.s.x, B.s.x, sA, sB);
@@ -417,6 +424,15 @@ export function drawMascotDuet(c: Ctx, name: string, A: DuetSide, B: DuetSide, t
   const mA = build(A, "A", baseA, dir);
   const mB = build(B, "B", baseB, dir === 1 ? -1 : 1);
   defaultMotionRegistry.duetContact(name, mA, mB);
+  return { mA, mB };
+}
+
+export function drawMascotDuet(c: Ctx, name: string, A: DuetSide, B: DuetSide, t: number, pair: DuetPair | null = duetPair(name, A, B, t)): void {
+  if (!pair) {
+    for (const side of [A, B]) if (side.s.visible) drawPerson(c, side.def, side.s, t, {}, undefined, side.talk);
+    return;
+  }
+  const { mA, mB } = pair;
   c.save();
   c.globalAlpha = Math.min(A.s.alpha, B.s.alpha);
   for (const [m, side] of [[mA, A], [mB, B]] as const) groundShadow(c, m.x, Math.round(side.s.y), m.def.height * m.s, Math.max(0, -side.s.lift));

@@ -226,6 +226,8 @@
         if (p.onTap) { action(`${sid}/${pid}.onTap.do`, p.onTap.do); action(`${sid}/${pid}.onTap.over`, p.onTap.over); }
       }
       (sc.cues || []).forEach((cue, ci) => {
+        const nLines = Array.isArray(sc.lines) ? sc.lines.length : 0;
+        if (cue && Number.isInteger(cue.line) && !(cue.line >= 0 && cue.line < nLines)) issues.push(`[Bad Cue] ${sid}/cues[${ci}]: câu ${cue.line} không có (cảnh có ${nLines} câu) — không bao giờ chạy`);
         for (const mv of (cue && cue.people) || []) {
           if (!mv || !mv.who) continue;
           if (!people[mv.who]) { issues.push(`[Cue] ${sid}/cues[${ci}]: '${mv.who}' không có trong scene.people`); continue; }
@@ -544,6 +546,93 @@
     sc.lines.push(ln);
     return ln;
   }
+
+  // ---- who does what on a line: cues { line: i, delay?, people: [{ who, do }] } (web/src/engine/cues.ts), made by the form
+  const LINE_CUE_KEYS = new Set(["line", "delay", "people"]);
+  const MOVE_FIELDS = ["do", "over", "pose", "walkTo", "show", "fadeOut", "fadeIn", "hop", "bow", "shiver", "face"];
+  /** a short label of a person move: "bow", "+wave" (over the current action), "→ 200" (walk) */
+  function moveLabel(mv) {
+    if (mv.do) return String(mv.do);
+    if (mv.over) return `+${mv.over}`;
+    if (mv.pose) return String(mv.pose);
+    if (mv.walkTo != null) return `→ ${Math.round(mv.walkTo)}${mv.then && mv.then !== "stand" ? ` · ${mv.then}` : ""}`;
+    const k = MOVE_FIELDS.find((f) => mv[f] !== undefined);
+    return k ? `${k} ${mv[k]}` : "?";
+  }
+  /** the people moves cued when line i starts: [{ ci, mi, who, label, action, delay, editable }] (editable: a plain `do` the form made) */
+  function lineActions(sc, i) {
+    const out = [];
+    (isObj(sc) && Array.isArray(sc.cues) ? sc.cues : []).forEach((cue, ci) => {
+      if (!isObj(cue) || cue.line !== i || !Array.isArray(cue.people)) return;
+      cue.people.forEach((mv, mi) => {
+        if (!isObj(mv) || !mv.who) return;
+        const delay = Number(cue.delay) || 0;
+        out.push({ ci, mi, who: mv.who, label: moveLabel(mv), action: mv.do || mv.over || mv.pose || null, delay, editable: !!mv.do && Object.keys(mv).every((k) => k === "who" || k === "do") });
+      });
+    });
+    return out.sort((a, b) => a.delay - b.delay || a.ci - b.ci || a.mi - b.mi);
+  }
+  /** `who` plays `action` when line i starts (+ delay s): into that line's plain cue, replacing what `who` did there */
+  function addLineAction(sc, i, who, action, delay = 0) {
+    if (!isObj(sc) || !who || !action) return null;
+    const d = Math.max(0, Math.round((Number(delay) || 0) * 10) / 10);
+    if (!Array.isArray(sc.cues)) sc.cues = [];
+    let cue = sc.cues.find((c) => isObj(c) && c.line === i && (Number(c.delay) || 0) === d && Array.isArray(c.people) && Object.keys(c).every((k) => LINE_CUE_KEYS.has(k)));
+    if (!cue) {
+      cue = { line: i, ...(d ? { delay: d } : {}), people: [] };
+      sc.cues.push(cue);
+    }
+    cue.people = cue.people.filter((mv) => !(isObj(mv) && mv.who === who && mv.do && Object.keys(mv).every((k) => k === "who" || k === "do")));
+    const mv = { who, do: action };
+    cue.people.push(mv);
+    return mv;
+  }
+  /** a cue that does nothing any more (no people, no set / backdrop / cut) goes */
+  const cueDoesSomething = (c) => isObj(c) && Object.keys(c).some((k) => !["line", "doneLine", "done", "at", "delay", "choice", "spot", "step", "ifChoice", "people"].includes(k) || (k === "people" && c.people.length));
+  function tidyCues(sc) {
+    if (!Array.isArray(sc.cues)) return;
+    sc.cues = sc.cues.filter((c) => !isObj(c) || cueDoesSomething(c));
+    if (!sc.cues.length) delete sc.cues;
+  }
+  /** take away the move `mi` of cue `ci` (lineActions' ci / mi) */
+  function removeLineAction(sc, ci, mi) {
+    const cue = isObj(sc) && Array.isArray(sc.cues) ? sc.cues[ci] : null;
+    if (!isObj(cue) || !Array.isArray(cue.people) || !cue.people[mi]) return false;
+    cue.people.splice(mi, 1);
+    tidyCues(sc);
+    return true;
+  }
+  /** line i up (d = -1) or down (d = 1): what happens on a line moves with it (cues `line`) */
+  function moveLine(sc, i, d) {
+    const j = i + d;
+    if (!isObj(sc) || !Array.isArray(sc.lines) || i < 0 || j < 0 || i >= sc.lines.length || j >= sc.lines.length) return false;
+    [sc.lines[i], sc.lines[j]] = [sc.lines[j], sc.lines[i]];
+    for (const c of Array.isArray(sc.cues) ? sc.cues : []) {
+      if (!isObj(c) || typeof c.line !== "number") continue;
+      if (c.line === i) c.line = j;
+      else if (c.line === j) c.line = i;
+    }
+    return true;
+  }
+  /** delete line i with what happens on it; later lines' cues move up one */
+  function removeLine(sc, i) {
+    if (!isObj(sc) || !Array.isArray(sc.lines) || i < 0 || i >= sc.lines.length) return false;
+    sc.lines.splice(i, 1);
+    if (Array.isArray(sc.cues)) {
+      sc.cues = sc.cues.filter((c) => !(isObj(c) && c.line === i));
+      for (const c of sc.cues) if (isObj(c) && typeof c.line === "number" && c.line > i) c.line -= 1;
+      if (!sc.cues.length) delete sc.cues;
+    }
+    return true;
+  }
+  /** a person leaves the scene: their moves in cues go too */
+  function removePerson(sc, pid) {
+    if (!isObj(sc) || !isObj(sc.people)) return false;
+    delete sc.people[pid];
+    for (const c of Array.isArray(sc.cues) ? sc.cues : []) if (isObj(c) && Array.isArray(c.people)) c.people = c.people.filter((m) => !(isObj(m) && m.who === pid));
+    tidyCues(sc);
+    return true;
+  }
   /**
    * Furigana for a part of a line: text [start, end) becomes {text|reading}. Refuses (returns null) a selection that
    * is empty, cuts into an existing {…|…} block, or holds braces.
@@ -636,6 +725,6 @@
   }
 
   MM.Lesson = { LESSON_ID, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineVoice, addLine, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+    setLineText, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

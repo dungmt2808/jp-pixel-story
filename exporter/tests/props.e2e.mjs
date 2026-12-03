@@ -4,7 +4,8 @@
  *   Scene tab: a duet staged (タヌ hug_duet.A + ピヨ hug_duet.B, hearts at the hug key) and a cast on the pond (the rod,
  *   the bobber thrown at the `release` key onto the water) — both checked on the Studio's own canvas, inserted into a
  *   new lesson, saved (content_validator green) -> the lesson recorded by export_video.mjs (the app's player on a
- *   virtual clock) -> the MP4's frames show the hearts over the pair and the bobber out on the water.
+ *   virtual clock) -> the MP4's frames show the hearts over the pair and the bobber out on the water, and its mix has
+ *   the hug's ding and the release's whoosh at the motion's own keys.
  *
  * Usage: node tests/props.e2e.mjs   (needs web/dist and ffmpeg; PW_EXECUTABLE=/path/to/chromium for another Playwright)
  */
@@ -163,6 +164,18 @@ try {
   assert.ok(c0.n > 0 && c1.n > 0, `the bobber in the video before and after the release (${c0.n}, ${c1.n} px)`);
   assert.ok(c1.x > c0.x + 30 * 3, `thrown onto the water in the video (x ${c0.x.toFixed(0)} → ${c1.x.toFixed(0)} of ${W}×${H})`);
   ok(`MP4 frames: hearts over the hug (${v1.n} px), the bobber thrown ${((c1.x - c0.x) / 3).toFixed(0)} px out`);
+
+  // 6. their sounds in the MP4's mix, at the motion's own keys: the hug's ding (3.5 s), the cast's whoosh (0.6 s)
+  const clip = (id) => report.clips.filter((c) => c.kind === "sfx" && c.lineId === id);
+  const [ding] = clip("event:tanu:hug"), [whoosh] = clip("event:piyo:release");
+  assert.ok(ding && whoosh, `sfx clips: ${JSON.stringify(report.clips.filter((c) => c.kind === "sfx").map((c) => [c.lineId, c.offsetMs]))}`);
+  assert.equal(clip("event:tanu:hug").length, 1, "the hug sounds once");
+  assert.equal(path.basename(ding.file), "ding.wav");
+  assert.equal(path.basename(whoosh.file), "whoosh.wav");
+  assert.ok(Math.abs(ding.offsetMs - (start(2) + 3.5) * 1000) <= 40, `ding at ${ding.offsetMs} ms, hug key at ${((start(2) + 3.5) * 1000).toFixed(0)}`);
+  assert.ok(Math.abs(whoosh.offsetMs - (start(3) + 0.6) * 1000) <= 40, `whoosh at ${whoosh.offsetMs} ms, release at ${((start(3) + 0.6) * 1000).toFixed(0)}`);
+  assert.deepEqual(report.missingAudio, []);
+  ok(`MP4 mix: the hug's ding at ${(ding.offsetMs / 1000).toFixed(2)} s, the release's whoosh at ${(whoosh.offsetMs / 1000).toFixed(2)} s`);
 
   console.log(`\nSTUDIO → PLAYER → MP4 (hug + cast) E2E PASSED: ${passed} checks`);
 } catch (e) {

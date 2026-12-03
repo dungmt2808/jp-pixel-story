@@ -41,8 +41,8 @@ import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/ci
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
 import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
-import { drawMascotDuet, drawPerson, personAt, personBox, type DuetSide, type PersonMove, type PersonState } from "../engine/people";
-import { duetRole } from "../engine/proc/mascotProps";
+import { drawMascotDuet, drawPerson, duetPair, personAt, personBox, type DuetSide, type PersonMove, type PersonState } from "../engine/people";
+import { duetRole, eventSoundsBetween } from "../engine/proc/mascotProps";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
@@ -180,6 +180,8 @@ export function CinemaStage({
     tapReactionsRef.current = [];
     lastTapRef.current = {};
   }, [sceneIdx]);
+  /** the sounds of the people's motions already played in this scene (a hug's ding, a cast's whoosh), and up to when */
+  const eventSoundsRef = useRef<{ scene: string; until: number; heard: Set<string> }>({ scene: "", until: 0, heard: new Set() });
   const castLayerRef = useRef<HTMLCanvasElement | null>(null);
   const worldCacheRef = useRef<{ canvas: HTMLCanvasElement | null; at: number; key: string; costMs: number }>({
     canvas: null,
@@ -497,8 +499,26 @@ export function CinemaStage({
         // people act on the SCENE clock: personAt gives poseSince / overSince / the pose history in scene seconds, so a
         // one-shot action (a cued bow, a hug, a cast) plays from its first key, not from wherever the page clock is
         const pt = elapsed;
+        // what their motions sound like: each event once, logged at its own scene time (the MP4 mixes it there, not a
+        // frame late); heard live unless paused or long past (a tab coming back), never twice. Another scene, or the
+        // scene clock going back (a replay), starts over; a pause only holds the clock (useStageRuntime), and a lesson
+        // edited in the Studio's preview keeps its scene id.
+        const es = eventSoundsRef.current;
+        const sceneKey = `${sceneIdx}|${currentScene.id}`;
+        if (es.scene !== sceneKey || elapsed + 0.05 < es.until) Object.assign(es, { scene: sceneKey, until: 0, heard: new Set<string>() });
+        for (const [id, def] of Object.entries(currentScene.people)) {
+          if (!def.kind.startsWith("mascot:") || !states[id].visible) continue;
+          for (const snd of eventSoundsBetween(id, states[id].history, es.until - 0.25, elapsed)) {
+            if (es.heard.has(snd.key)) continue;
+            es.heard.add(snd.key);
+            const url = sfxUrl(snd.sfx);
+            if (url) logStoryEvent({ type: "sfx", audioUrl: url, lineId: `event:${id}:${snd.event}` }, stageStartRef.current, sceneStartRef.current + snd.at * 1000);
+            if (!recordMode && !pausedRef.current && elapsed - snd.at < 0.3) retroAudio.playSfx(snd.sfx);
+          }
+        }
+        es.until = elapsed;
         // two mascots playing the two roles of a duet (hug_duet.A / .B) are drawn together, at the nearer one's depth
-        const duets: Record<string, { A?: DuetSide & { y: number }; B?: DuetSide & { y: number } }> = {};
+        const duets: Record<string, { A?: DuetSide & { y: number; id: string }; B?: DuetSide & { y: number; id: string } }> = {};
         for (const [id, def] of Object.entries(currentScene.people)) {
           const st = states[id];
           peopleStateRef.current[id] = st;
@@ -566,14 +586,22 @@ export function CinemaStage({
           }
           const dr = def.kind.startsWith("mascot:") && frame === undefined ? duetRole(shown.pose) : null;
           if (dr && !duets[dr.name]?.[dr.role]) {
-            (duets[dr.name] ??= {})[dr.role] = { def, s: shown, talk, y: st.y };
+            (duets[dr.name] ??= {})[dr.role] = { def, s: shown, talk, y: st.y, id };
             continue;
           }
           depthQueue.push({ y: st.y, draw: () => drawPerson(castCtx, def, shown, pt, spritesRef.current, frame, talk) });
         }
         for (const [name, { A, B }] of Object.entries(duets)) {
-          if (A && B) depthQueue.push({ y: Math.max(A.y, B.y), draw: () => drawMascotDuet(castCtx, name, A, B, pt) });
-          else for (const side of [A, B]) if (side) depthQueue.push({ y: side.y, draw: () => drawPerson(castCtx, side.def, side.s, pt, spritesRef.current, undefined, side.talk) });
+          if (A && B) {
+            const pair = duetPair(name, A, B, pt);
+            // where the duet put them, for what follows a person (emotes, thought bubbles, tips, taps)
+            if (pair) {
+              for (const [side, m] of [[A, pair.mA], [B, pair.mB]] as const) {
+                peopleStateRef.current[side.id] = { ...peopleStateRef.current[side.id], x: m.x, face: m.facing === 1 ? "right" : "left" };
+              }
+            }
+            depthQueue.push({ y: Math.max(A.y, B.y), draw: () => drawMascotDuet(castCtx, name, A, B, pt, pair) });
+          } else for (const side of [A, B]) if (side) depthQueue.push({ y: side.y, draw: () => drawPerson(castCtx, side.def, side.s, pt, spritesRef.current, undefined, side.talk) });
         }
       }
       // by depth only where a set brings props (other stories keep their people in the order they list them)

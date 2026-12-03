@@ -105,6 +105,23 @@ try {
   assert.equal(await page.locator('#lessonForm .line[data-line="l03"] ruby').count(), 1, "the furigana shows over 元気");
   ok("a Japanese line edited in the form: {元気|げんき} by ふ, jaPlain follows, meaning added");
 
+  // 3b. who does what on a line, in the form (no JSON): ピヨ blows when line 1 starts; moving the line moves the action
+  const row = (id) => page.locator(`#lessonForm .line[data-line="${id}"]`);
+  await row("l03").locator("select.act-who").selectOption("piyo");
+  await row("l03").locator("select.act-add").selectOption("blow");
+  const cuesOf = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__lesson.story.scenes[1].cues)));
+  assert.deepEqual(await cuesOf(), [{ line: 0, people: [{ who: "tanu", do: "wave" }] }, { line: 1, people: [{ who: "piyo", do: "blow" }] }]);
+  assert.equal(await row("l03").locator(".chip").textContent(), "piyo · blow✕");
+  await row("l03").locator('button[title="lên"]').click();
+  await page.waitForFunction(() => window.__lesson.story.scenes[1].lines[0].id === "l03");
+  assert.deepEqual(await cuesOf(), [{ line: 1, people: [{ who: "tanu", do: "wave" }] }, { line: 0, people: [{ who: "piyo", do: "blow" }] }], "each action stays with its line");
+  assert.equal(await row("l03").locator(".chip").textContent(), "piyo · blow✕");
+  await row("l03").locator('button[title="xuống"]').click();
+  await page.waitForFunction(() => window.__lesson.story.scenes[1].lines[1].id === "l03");
+  assert.deepEqual((await cuesOf()).map((c) => [c.line, c.people[0].do]), [[0, "wave"], [1, "blow"]]);
+  assert.deepEqual(await page.evaluate(() => window.__lesson.quick.issues), [], "the quick check accepts it");
+  ok("động tác on a line: ピヨ blows when line 1 starts (form chip, no JSON); ↑ / ↓ move it with its line");
+
   // 4. a drag game: word cards (no art), the target moved on the stage
   await page.click('#lessonForm button:has-text("+ Trò kéo thả")');
   await page.waitForFunction(() => window.__lessonStage && window.__lessonStage.zones.some((z) => z.what === "to"));
@@ -199,9 +216,47 @@ try {
   await player.goto(link.toString());
   await player.waitForFunction(() => window.__JP_STORY_DONE__ === true, null, { timeout: 120000 });
   assert.ok(heardEdited, "the other player heard the edited line's clip");
+  // the action on line 1 played when the line started: its `puff` key (0.46 s in) sounds at exactly that time
+  const evs = await player.evaluate(() => window.__JP_STORY_EVENTS__);
+  const said = evs.find((e) => e.type === "voice" && e.lineId === "l03");
+  const puff = evs.filter((e) => e.type === "sfx" && e.lineId === "event:piyo:puff");
+  assert.equal(puff.length, 1, `one puff: ${JSON.stringify(evs.filter((e) => e.type === "sfx"))}`);
+  assert.equal(puff[0].audioUrl, "/audio/sfx/whoosh.wav");
+  const lag = puff[0].perfMs - said.perfMs;
+  assert.ok(Math.abs(lag - 460) < 40, `the blow's puff 0.46 s after line 1 starts (${lag.toFixed(0)} ms)`);
   await other.close();
-  ok("🔗 Chia sẻ: someone else opens the link and plays the lesson to the end (drag game by autoplay)");
+  ok(`🔗 Chia sẻ: someone else plays the lesson to the end (drag game by autoplay); ピヨ's blow on line 1 puffs ${lag.toFixed(0)} ms into it`);
   await ctx.close();
+
+  // 10b. on a phone (390 × 844): the lesson tab fits the width, the bar's Lưu is in reach and saves the lesson
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const mob = await phone.newPage();
+  watch(mob);
+  await mob.goto(`${STUDIO}/studio.html`);
+  await mob.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await mob.click('.tabs button[data-tab="lesson"]');
+  await mob.click(`#lessonList li[data-id="${ID}"]`);
+  await mob.waitForFunction(() => window.__lesson.story && window.__lesson.story.scenes.length === 3, null, { timeout: 10000 });
+  await mob.locator("#lessonScenes li").nth(1).click();
+  await mob.waitForSelector('#lessonForm .line[data-line="l03"]');
+  await mob.tap("#lessonViewStage");
+  const fit = await mob.evaluate(() => {
+    const box = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+    return { scrollW: document.documentElement.scrollWidth, save: box("#save"), play: box("#lessonPlay"), stage: box("#stage"), chip: box('#lessonForm .line[data-line="l03"] .chip') };
+  });
+  assert.ok(fit.scrollW <= 390, `no sideways scroll (page ${fit.scrollW} px wide)`);
+  for (const [k, b] of Object.entries(fit)) if (k !== "scrollW") assert.ok(b[0] >= 0 && b[2] <= 390, `${k} within the screen: ${b}`);
+  assert.ok(fit.save[3] <= 120, `Lưu in the bar at the top: ${fit.save}`);
+  assert.ok(fit.stage[2] - fit.stage[0] >= 360, `the 320×200 stage fills the width: ${fit.stage}`);
+  await mob.locator('#lessonForm .line[data-line="l03"] input[placeholder="nghĩa tiếng Việt"]').fill("Bạn khỏe chứ, Tanu?");
+  await mob.mouse.wheel(0, 1500); // far down the form: the bar stays
+  assert.ok((await mob.locator("#save").boundingBox()).y >= 0, "the bar is sticky");
+  await mob.tap("#save");
+  await mob.waitForFunction(() => window.__lastLessonSave && !window.__lesson.saving, null, { timeout: 30000 });
+  assert.ok((await mob.evaluate(() => window.__lastLessonSave)).saved);
+  assert.equal(readStory().scenes[1].lines[1].vi, "Bạn khỏe chứ, Tanu?");
+  await phone.close();
+  ok(`on a 390 px phone: no sideways scroll, stage ${fit.stage[2] - fit.stage[0]} px wide, the bar's Lưu saves the lesson`);
 
   // 11. on the website (no server): a new lesson lives in the browser, survives a reload, saves there
   const site = serveFiles([["/labs/mascot-motion/", LABS], ["/", DIST]]);
