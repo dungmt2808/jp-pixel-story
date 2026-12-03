@@ -2104,11 +2104,13 @@
     const goto = (m) => { const i = MM.Lesson.sceneOf(m, LS.story); if (i >= 0 && i !== LS.scene) selectLessonScene(i); };
     const list = (items, cls) => h("ul", {}, items.slice(0, 60).map((m) => h("li", { class: cls, title: "bấm để tới cảnh", onclick: () => goto(m) }, m)), items.length > 60 ? h("li", {}, `… và ${items.length - 60} nữa`) : null);
     const q = LS.quick || { issues: [], warnings: [] };
-    out.append(h("div", { class: q.issues.length ? "bad" : "ok" }, q.issues.length ? `✗ Kiểm tra nhanh: ${q.issues.length} lỗi` : "✓ Kiểm tra nhanh (trong trình duyệt): không lỗi"));
+    // never green for text that was not checked: JSON being typed is not in the story yet
+    if (LS.parseErr) out.append(h("div", { class: "bad" }, "✗ JSON của cảnh đang lỗi: chưa kiểm tra được bản đang gõ (kết quả dưới là của bản trước)"));
+    out.append(h("div", { class: q.issues.length ? "bad" : LS.parseErr ? "hint" : "ok" }, q.issues.length ? `✗ Kiểm tra nhanh: ${q.issues.length} lỗi` : "✓ Kiểm tra nhanh (trong trình duyệt): không lỗi"));
     if (q.issues.length) out.append(list(q.issues, "bad"));
     if (LS.full) {
-      const stale = LS.fullFor !== JSON.stringify(LS.story);
-      out.append(h("div", { class: LS.full.issues.length ? "bad" : "ok" }, `${LS.full.issues.length ? `✗ content_validator: ${LS.full.issues.length} lỗi` : "✓ content_validator: không lỗi"}${stale ? " (trước lần sửa cuối — bấm Kiểm tra)" : ""}`));
+      const stale = LS.fullFor !== JSON.stringify(LS.story) || !!LS.parseErr;
+      out.append(h("div", { class: LS.full.issues.length ? "bad" : stale ? "hint" : "ok" }, `${LS.full.issues.length ? `✗ content_validator: ${LS.full.issues.length} lỗi` : `${stale ? "" : "✓ "}content_validator: không lỗi`}${stale ? " (kết quả cũ, trước lần sửa cuối — bấm Kiểm tra)" : ""}`));
       if (LS.full.issues.length) out.append(list(LS.full.issues, "bad"));
       if (LS.full.warnings.length) out.append(h("div", { class: "hint" }, `${LS.full.warnings.length} cảnh báo`), list(LS.full.warnings, ""));
     } else if (!ST.server) out.append(h("p", { class: "hint" }, "Kiểm tra đầy đủ (content_validator: audio, ttsHash, asset, bảng màu…) chạy khi mở Studio bằng studio_server.py."));
@@ -2138,7 +2140,11 @@
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || r.status);
         LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
-      } catch (e) { setStatus(`không kiểm tra được: ${e.message || e}`, "dirty"); }
+      } catch (e) {
+        // a failed check is a red result, not the previous (green) one left on screen
+        LS.full = { issues: [`[Server] không chạy được content_validator: ${e.message || e}`], warnings: [] }; LS.fullFor = JSON.stringify(LS.story);
+        setStatus(`không kiểm tra được: ${e.message || e}`, "dirty");
+      }
     }
     renderLesson(false);
     window.__lastLessonCheck = { quick: LS.quick, full: LS.full, parseErr: LS.parseErr };

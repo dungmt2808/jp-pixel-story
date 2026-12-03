@@ -418,6 +418,32 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   assert.equal(url.searchParams.get("scene"), "3");
 });
 
+test("lesson tab: a broken shape is a list of [Cấu trúc] problems on their scene, never an exception", () => {
+  const story = { id: "q", scenes: [
+    { id: "intro", lines: [{ jaRuby: "こんにちは" }] },
+    { id: "talk", lines: { 0: { id: "x" } } },
+    { lines: [], people: { tanu: "mascot:tanu" }, cues: [1] },
+    { id: "quiz", minigame: { choices: [{ labelRuby: "x" }] }, interaction: { type: "tap", spots: "here" } },
+  ] };
+  const res = MM.Lesson.quickCheck(story, { codeActions: [], motions: {} });
+  assert.equal(res.ok, false);
+  for (const want of ["[Cấu trúc] intro/lines[0].id: thiếu", "[Cấu trúc] talk/lines: phải là mảng", "[Cấu trúc] scenes[2].id: thiếu",
+    "[Cấu trúc] scenes[2]/people.tanu: phải là object", "[Cấu trúc] scenes[2]/cues[0]: phải là object",
+    "[Cấu trúc] quiz/minigame.choices[0].id: thiếu", "[Cấu trúc] quiz/interaction.spots: mảng các object"]) {
+    assert.ok(res.issues.some((m) => m.startsWith(want)), `${want}\n${res.issues.join("\n")}`);
+  }
+  // each message points at its scene (the list marks it, a click goes there), by id or by index
+  assert.deepEqual([...new Set([...res.issues].map((m) => MM.Lesson.sceneOf(m, story)))], [0, 1, 2, 3]);
+  assert.equal(MM.Lesson.sceneInfo(story.scenes[1]), "0 câu");
+  assert.equal(MM.Lesson.quickCheck({ scenes: {} }).issues[0], "[Cấu trúc] story.json: `scenes` phải là một mảng [ … ]");
+  // a shape the check does not foresee: reported, not thrown
+  const odd = { scenes: [{ id: "a", lines: [] }] };
+  Object.defineProperty(odd.scenes[0], "people", { enumerable: true, get() { throw new Error("boom"); } });
+  const r2 = MM.Lesson.quickCheck(odd, {});
+  assert.equal(r2.ok, false);
+  assert.match(r2.issues[0], /^\[Kiểm tra\] lỗi khi kiểm tra: boom/);
+});
+
 test("lesson tab: draft hash and conflict paths (what changed on disk, by scene id)", () => {
   const a = { id: "x", scenes: [{ id: "intro", lines: [{ id: "l1", vi: "a" }] }, { id: "talk", lines: [] }] };
   const b = JSON.parse(JSON.stringify(a));

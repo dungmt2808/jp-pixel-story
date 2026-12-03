@@ -56,9 +56,81 @@
     return out;
   }
 
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const listOfObjs = (v) => Array.isArray(v) && v.every(isObj);
+  const where = (sc, si) => (isObj(sc) && typeof sc.id === "string" && sc.id ? sc.id : `scenes[${si}]`);
+
+  /**
+   * The shape of a story before any content check (the same rules as content_validator.story_structure_issues):
+   * every list / object the checks walk has the right type, every scene and line has an id. A half-typed edit gives
+   * these messages, and quickCheck stops here instead of throwing (a crash used to leave the last green result up).
+   */
+  function structureIssues(story) {
+    const out = [];
+    if (!isObj(story)) return ["[Cấu trúc] story.json: phải là một object { … }"];
+    if (!Array.isArray(story.scenes)) return ["[Cấu trúc] story.json: `scenes` phải là một mảng [ … ]"];
+    for (const k of ["assets", "voices", "mascotMotions", "mascotCast"]) if (k in story && !isObj(story[k])) out.push(`[Cấu trúc] story.json: \`${k}\` phải là object`);
+    const line = (w, ln, needId) => {
+      if (!isObj(ln)) { out.push(`[Cấu trúc] ${w}: một câu phải là object`); return; }
+      if (needId && !(typeof ln.id === "string" && ln.id)) out.push(`[Cấu trúc] ${w}.id: thiếu (mỗi câu cần id dạng chuỗi)`);
+      if (ln.jaRuby != null && typeof ln.jaRuby !== "string" && !listOfObjs(ln.jaRuby)) out.push(`[Cấu trúc] ${w}.jaRuby: chuỗi {漢字|かんじ} (hoặc mảng {t, r})`);
+      for (const k of ["audioUrl", "jaPlain", "vi", "speaker"]) if (ln[k] != null && typeof ln[k] !== "string") out.push(`[Cấu trúc] ${w}.${k}: phải là chuỗi`);
+    };
+    story.scenes.forEach((sc, si) => {
+      const w = where(sc, si);
+      if (!isObj(sc)) { out.push(`[Cấu trúc] scenes[${si}]: một cảnh phải là object`); return; }
+      if (!(typeof sc.id === "string" && sc.id)) out.push(`[Cấu trúc] ${w}.id: thiếu (mỗi cảnh cần id dạng chuỗi)`);
+      if (sc.lines != null) {
+        if (!Array.isArray(sc.lines)) out.push(`[Cấu trúc] ${w}/lines: phải là mảng [ … ]`);
+        else sc.lines.forEach((ln, li) => line(`${w}/lines[${li}]`, ln, true));
+      }
+      for (const [k, kind] of [["people", "o"], ["cast", "o"], ["titleCard", "o"], ["interaction", "o"], ["minigame", "o"], ["cues", "a"], ["labels", "a"], ["overlays", "a"]]) {
+        if (sc[k] != null && (kind === "o" ? !isObj(sc[k]) : !Array.isArray(sc[k]))) out.push(`[Cấu trúc] ${w}/${k}: phải là ${kind === "o" ? "object" : "mảng"}`);
+      }
+      if (sc.stamp != null && typeof sc.stamp !== "string" && !isObj(sc.stamp)) out.push(`[Cấu trúc] ${w}/stamp: chuỗi hoặc object`);
+      if (sc.summary != null && typeof sc.summary !== "string") out.push(`[Cấu trúc] ${w}/summary: phải là chuỗi`);
+      if (Array.isArray(sc.labels) && !listOfObjs(sc.labels)) out.push(`[Cấu trúc] ${w}/labels: mỗi nhãn phải là object`);
+      if (isObj(sc.people)) for (const [pid, pd] of Object.entries(sc.people)) {
+        if (!isObj(pd)) { out.push(`[Cấu trúc] ${w}/people.${pid}: phải là object`); continue; }
+        if (pd.onTap != null && !isObj(pd.onTap)) out.push(`[Cấu trúc] ${w}/people.${pid}.onTap: phải là object`);
+        else if (pd.onTap && pd.onTap.line != null) line(`${w}/people.${pid}.onTap.line`, pd.onTap.line, false);
+      }
+      if (Array.isArray(sc.cues)) sc.cues.forEach((cue, ci) => {
+        if (!isObj(cue)) out.push(`[Cấu trúc] ${w}/cues[${ci}]: phải là object`);
+        else if (cue.people != null && !listOfObjs(cue.people)) out.push(`[Cấu trúc] ${w}/cues[${ci}].people: mảng các object {who, …}`);
+      });
+      const inter = sc.interaction;
+      if (isObj(inter)) {
+        for (const k of ["items", "spots"]) if (inter[k] != null && !listOfObjs(inter[k])) out.push(`[Cấu trúc] ${w}/interaction.${k}: mảng các object`);
+        for (const k of ["doneLines", "stepLines"]) if (inter[k] != null && !Array.isArray(inter[k])) out.push(`[Cấu trúc] ${w}/interaction.${k}: phải là mảng`);
+        for (const k of ["hold", "slide", "turn", "pump"]) if (inter[k] != null && !isObj(inter[k])) out.push(`[Cấu trúc] ${w}/interaction.${k}: phải là object`);
+        if (inter.doneLine != null) line(`${w}/interaction.doneLine`, inter.doneLine, false);
+      }
+      const mg = sc.minigame;
+      if (isObj(mg) && mg.choices != null) {
+        if (!listOfObjs(mg.choices)) out.push(`[Cấu trúc] ${w}/minigame.choices: mảng các object`);
+        else mg.choices.forEach((ch, ci) => {
+          if (!(typeof ch.id === "string" && ch.id)) out.push(`[Cấu trúc] ${w}/minigame.choices[${ci}].id: thiếu (mỗi lựa chọn cần id dạng chuỗi)`);
+          if (ch.responseLine != null) line(`${w}/minigame.choices[${ci}].responseLine`, ch.responseLine, false);
+        });
+      }
+    });
+    return out;
+  }
+
+  /** quickCheck that never throws: a crash it did not foresee is an issue too (never a stale green result) */
   function quickCheck(story, opts = {}) {
+    try {
+      const structure = structureIssues(story);
+      if (structure.length) return { ok: false, issues: structure, warnings: [] };
+      return contentCheck(story, opts);
+    } catch (e) {
+      return { ok: false, issues: [`[Kiểm tra] lỗi khi kiểm tra: ${(e && e.message) || e} — dạng story này kiểm tra nhanh chưa biết; sửa JSON hoặc báo lại`], warnings: [] };
+    }
+  }
+
+  function contentCheck(story, opts) {
     const issues = [], warnings = [];
-    if (!story || typeof story !== "object" || !Array.isArray(story.scenes)) return { ok: false, issues: ["story.json phải là object có mảng `scenes`"], warnings };
     const actions = actionSet(opts, story);
     const sceneIds = new Set(), lineIds = new Set();
     const near = (a) => [...actions].filter((n) => n.split(".")[0].slice(0, 3) === String(a).slice(0, 3)).sort().slice(0, 5);
@@ -112,17 +184,19 @@
   /** a one-line summary of a scene for the list */
   function sceneInfo(sc) {
     if (!sc || typeof sc !== "object") return "";
-    const parts = [`${(sc.lines || []).length} câu`];
-    const people = Object.keys(sc.people || {});
+    const parts = [`${Array.isArray(sc.lines) ? sc.lines.length : 0} câu`];
+    const people = isObj(sc.people) ? Object.keys(sc.people) : [];
     if (people.length) parts.push(people.join(", "));
     if (sc.interaction && sc.interaction.type) parts.push(`⚑ ${sc.interaction.type}`);
     return parts.join(" · ");
   }
 
-  /** which scenes a message is about (by "<scene id>/" or "<scene id>." at its start, after the [Tag]) */
+  /** which scene a message is about (by "<scene id>/", "<scene id>.", "scenes[3]" or "#3" at its start, after the [Tag]) */
   function sceneOf(msg, story) {
     const m = /^\[[^\]]+\]\s+([^/.:\s]+)/.exec(msg);
     if (!m || !story || !Array.isArray(story.scenes)) return -1;
+    const at = /^(?:scenes\[(\d+)\]|#(\d+))$/.exec(m[1]);
+    if (at) { const i = Number(at[1] ?? at[2]); return i < story.scenes.length ? i : -1; }
     return story.scenes.findIndex((sc) => sc && sc.id === m[1]);
   }
 
@@ -218,6 +292,6 @@
     return u.toString();
   }
 
-  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

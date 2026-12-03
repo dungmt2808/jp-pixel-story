@@ -257,6 +257,24 @@ try {
     assert.deepEqual(back, { scene: 1, vi: "nháp còn đây", dirty: "● chưa lưu" });
     ok("lesson drafts: an unsaved edit survives clicking the open lesson and a page reload (restored on open)");
 
+    // a broken shape (lines as an object) and half-typed JSON: red, on the scene, never the last green result
+    const good = await page.inputValue("#lessonJson");
+    const broken = JSON.parse(good);
+    broken.lines = { 0: broken.lines[0] };
+    await page.fill("#lessonJson", JSON.stringify(broken, null, 1));
+    await page.waitForFunction(() => window.__lesson.quick && window.__lesson.quick.issues.some((m) => m.startsWith("[Cấu trúc]")));
+    const shape = await page.evaluate(() => ({ first: document.querySelector("#lessonOut > div").className, issues: window.__lesson.quick.issues, marked: !!document.querySelector("#lessonScenes li.on .tag.bad") }));
+    assert.equal(shape.first, "bad", JSON.stringify(shape));
+    assert.ok(shape.issues.some((m) => m.startsWith("[Cấu trúc] engawa_count/lines: phải là mảng")), shape.issues.join(" | "));
+    assert.ok(shape.marked, "the scene is marked");
+    await page.fill("#lessonJson", good.replace(/\}\s*$/, ""));
+    await page.waitForFunction(() => !!window.__lesson.parseErr);
+    const typing = await page.evaluate(() => ({ text: document.querySelector("#lessonOut").textContent, green: [...document.querySelectorAll("#lessonOut > div")].some((d) => d.className === "ok") }));
+    assert.ok(typing.text.includes("JSON của cảnh đang lỗi") && !typing.green, JSON.stringify(typing));
+    await page.fill("#lessonJson", good);
+    await page.waitForFunction(() => !window.__lesson.parseErr && window.__lesson.quick.ok);
+    ok("lesson check: a broken shape and half-typed JSON are red on their scene, never a stale green or a crash");
+
     // studio_server.py, mocked: what is saved is what was SENT (an edit typed during the save stays unsaved), and a
     // story.json changed on disk since it was opened is not overwritten without asking (409 + where it changed)
     const sctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
