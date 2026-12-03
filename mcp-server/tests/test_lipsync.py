@@ -128,3 +128,31 @@ def test_fill_story_mouths_only_where_missing_and_keeps_the_indent(tmp_path: Pat
     out = json.loads(text)["scenes"][0]
     assert out["lines"][0]["mouth"].startswith("0.00:n") and out["lines"][1]["mouth"] == "0.00:n 0.10:a"
     assert out["doneLine"]["mouth"]
+
+
+def test_stereo_wav_at_an_odd_rate_needs_no_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """CI runs pytest before ffmpeg is installed: a PCM WAV is read with the standard library, any rate or channels."""
+    monkeypatch.delenv("RHUBARB_BIN", raising=False)
+    monkeypatch.setattr("shutil.which", lambda name: None)  # as if ffmpeg were missing
+    rate, n = 22050, 0
+    frames = bytearray()
+    for sec, amp in [(0.3, 0), (0.4, 0.8), (0.3, 0)]:
+        for _ in range(int(sec * rate)):
+            v = int(amp * 30000 * math.sin(2 * math.pi * 220 * n / rate))
+            frames += struct.pack("<hh", v, v)
+            n += 1
+    path = tmp_path / "stereo.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+    res = mouth_from_audio(path)
+    marks = [(float(t), s) for t, s in (m.split(":") for m in res["mouth"].split())]
+    assert abs(res["durationSec"] - 1.0) < 0.01
+    assert abs(next(t for t, s in marks if s != "n") - 0.3) < 0.03
+    assert marks[-1][1] == "n" and abs(marks[-1][0] - 0.7) < 0.03
+    mp3 = tmp_path / "x.mp3"
+    mp3.write_bytes(b"ID3")
+    with pytest.raises(RuntimeError, match="ffmpeg is needed"):
+        mouth_from_audio(mp3)

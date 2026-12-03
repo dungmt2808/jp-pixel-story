@@ -140,17 +140,49 @@ def mouth_from_levels(levels: list[float], frame_sec: float = FRAME_SEC) -> list
     return _compact(marks)
 
 
-def _pcm_levels(path: Path, frame_sec: float = FRAME_SEC) -> tuple[list[float], float]:
-    """RMS per frame of any audio file (ffmpeg decodes it to 16 kHz mono)."""
+def _pcm16_wav(path: Path) -> tuple[list[int], int] | None:
+    """Mono samples + rate of a 16-bit PCM WAV, read with the standard library (no ffmpeg); None for anything else."""
+    import wave
+
+    try:
+        with wave.open(str(path), "rb") as wf:
+            if wf.getsampwidth() != 2 or wf.getcomptype() != "NONE":
+                return None
+            rate, chans, n = wf.getframerate(), wf.getnchannels() or 1, wf.getnframes()
+            raw = wf.readframes(n)
+    except (wave.Error, EOFError):
+        return None
+    samples = struct.unpack(f"<{len(raw) // 2}h", raw[: len(raw) // 2 * 2])
+    if chans > 1:
+        samples = tuple(sum(samples[i:i + chans]) // chans for i in range(0, len(samples) - chans + 1, chans))
+    return list(samples), rate
+
+
+def _decode(path: Path) -> tuple[list[int], int]:
+    """Mono 16-bit samples + rate: a PCM WAV directly, anything else (MP3, OGG, M4A…) through ffmpeg at 16 kHz."""
+    import shutil
     import subprocess
 
+    wav = _pcm16_wav(path)
+    if wav is not None:
+        return wav
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError(f"{path.name}: ffmpeg is needed to read {path.suffix or 'this'} audio (a 16-bit PCM WAV works without it)")
     raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
                          capture_output=True, check=True).stdout
     n = len(raw) // 2
-    samples = struct.unpack(f"<{n}h", raw[: n * 2])
-    step = max(1, int(16000 * frame_sec))
-    levels = [math.sqrt(sum(s * s for s in samples[i:i + step]) / max(1, len(samples[i:i + step]))) / 32768.0 for i in range(0, n, step)]
-    return levels, n / 16000.0
+    return list(struct.unpack(f"<{n}h", raw[: n * 2])), 16000
+
+
+def _pcm_levels(path: Path, frame_sec: float = FRAME_SEC) -> tuple[list[float], float, float]:
+    """RMS per frame of an audio file, its duration and the frame length actually used (whole samples)."""
+    samples, rate = _decode(path)
+    step = max(1, int(rate * frame_sec))
+    levels = []
+    for i in range(0, len(samples), step):
+        chunk = samples[i:i + step]
+        levels.append(math.sqrt(sum(v * v for v in chunk) / len(chunk)) / 32768.0)
+    return levels, len(samples) / float(rate), step / float(rate)
 
 
 def mouth_from_audio(path: str | Path, text: str | None = None, rhubarb_bin: str | None = None) -> dict[str, Any]:
@@ -164,12 +196,14 @@ def mouth_from_audio(path: str | Path, text: str | None = None, rhubarb_bin: str
     p = Path(path).expanduser().resolve()
     if not p.exists():
         raise FileNotFoundError(p)
-    levels, dur = _pcm_levels(p)
+    levels, dur, frame = _pcm_levels(p)
     binary = rhubarb_bin or os.environ.get("RHUBARB_BIN")
     if binary:
         with tempfile.TemporaryDirectory() as td:
-            wav = Path(td) / "in.wav"
-            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(p), "-ac", "1", "-ar", "16000", str(wav)], check=True)
+            wav = p
+            if _pcm16_wav(p) is None:  # Rhubarb reads WAV / OGG: convert the rest
+                wav = Path(td) / "in.wav"
+                subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(p), "-ac", "1", "-ar", "16000", str(wav)], check=True)
             args = [binary, "-f", "json", "--recognizer", "phonetic", str(wav)]
             if text:
                 dialog = Path(td) / "dialog.txt"
@@ -179,7 +213,7 @@ def mouth_from_audio(path: str | Path, text: str | None = None, rhubarb_bin: str
         marks = mouth_from_rhubarb(json.loads(out))
         method = "rhubarb"
     else:
-        marks = mouth_from_levels(levels)
+        marks = mouth_from_levels(levels, frame)
         method = "loudness"
     return {"mouth": " ".join(f"{tm:.2f}:{shape}" for tm, shape in marks), "method": method, "durationSec": round(dur, 3)}
 
