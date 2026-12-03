@@ -12,6 +12,10 @@ Same script, same voices, same worlds as the lab episode (the reference video la
   * interactions: drag the dango from the plate onto the sanbō (a `pool`: any dango fills the next slot) while ピヨ
     counts each one (`stepLines`), tap the three clouds so ピヨ blows them off the moon.
 Writes web/public/stories/tsukimi/{story.json,audio/*.mp3} and the catalog entry.
+
+THIS SCRIPT IS THE SOURCE of story.json. An edit made in タヌ Studio's lesson tab (or by hand) is kept until it is
+copied here: a run stops when story.json is no longer what this script last wrote (build_state.json), lists what
+differs and writes nothing (mcp-server/story_build_guard.py). Copy the edits into this file, then run with --force.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "mcp-server"))
+from story_build_guard import write_built_story  # noqa: E402
 from tts_spec import story_line_spec  # noqa: E402
 
 LABS = ROOT / "labs" / "mascot-motion"
@@ -398,8 +403,17 @@ def write_catalog(story: dict) -> None:
 
 
 if __name__ == "__main__":
+    force = "--force" in sys.argv[1:]
     st = build()
-    (STORY / "story.json").write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    res = write_built_story(STORY / "story.json", json.dumps(st, ensure_ascii=False, indent=1) + "\n",
+                            Path(__file__).with_name("build_state.json"), force=force)
+    if not res["written"]:
+        print(f"{STORY.relative_to(ROOT)}/story.json was edited after this script last wrote it (タヌ Studio or by hand).")
+        print("Not overwritten. What differs from this build:\n  " + "\n  ".join(res["edited"]))
+        print("Copy the edits you want to keep into art-src/tsukimi/build_story.py, then run it again with --force.")
+        sys.exit(2)
+    if res["edited"]:
+        print("--force: overwrote the edits at " + ", ".join(res["edited"]))
     write_catalog(st)
     n = sum(1 for _ in (STORY / "audio").glob("*.mp3"))
     print(f"wrote {STORY.relative_to(ROOT)}/story.json, {n} MP3s, catalog entry '{SID}'")
