@@ -15,6 +15,7 @@ import {
   logStoryEvent,
   stepTransition,
   voiceHoldMs,
+  VoiceClock,
   type TransitionState,
 } from "./stageRuntime";
 
@@ -82,6 +83,8 @@ export function useStageRuntime({
   const recordMode = useRef(isRecordMode()).current;
   const playbackRateRef = useRef(recordMode ? 1 : Math.max(0.5, Math.min(2, playbackRate)));
   const pausedRef = useRef(recordMode ? false : paused);
+  /** the lip-sync clock of the current voice line (clip seconds: stops on pause, runs at the playback rate) */
+  const voiceClockRef = useRef(new VoiceClock());
 
   const [assetsReady, setAssetsReady] = useState(false);
   const [sceneIdx, setSceneIdx] = useState(() =>
@@ -167,6 +170,7 @@ export function useStageRuntime({
   useEffect(() => {
     const rate = recordMode ? 1 : Math.max(0.5, Math.min(2, playbackRate));
     playbackRateRef.current = rate;
+    voiceClockRef.current.setRate(performance.now(), rate);
     if (audioElRef.current) audioElRef.current.playbackRate = rate;
     if (replayAudioRef.current) replayAudioRef.current.playbackRate = rate;
   }, [playbackRate, recordMode]);
@@ -176,6 +180,8 @@ export function useStageRuntime({
     const prevPaused = pausedRef.current;
     pausedRef.current = nextPaused;
     if (prevPaused === nextPaused) return;
+    if (nextPaused) voiceClockRef.current.pause(performance.now());
+    else voiceClockRef.current.resume(performance.now());
     if (nextPaused) {
       if (audioElRef.current && !audioElRef.current.paused) audioElRef.current.pause();
       if (voiceTimerRef.current !== null && voiceTimerMetaRef.current) {
@@ -292,6 +298,7 @@ export function useStageRuntime({
         stopVoice();
         setActiveLine(line);
         speakingRef.current = line.voice;
+        voiceClockRef.current.start(performance.now(), playbackRateRef.current, !recordMode && pausedRef.current);
         logStoryEvent(
           { type: "voice", audioUrl: line.audioUrl, durationSec: line.durationSec, lineId: line.id },
           stageStartRef.current
@@ -459,9 +466,22 @@ export function useStageRuntime({
     };
   }, []);
 
+  /**
+   * Clip seconds into the current voice line at `now` (the time base of its `mouth` marks): the playing clip's own
+   * currentTime while it plays (0 while it loads), else the VoiceClock (no clip, autoplay blocked, decode error).
+   */
+  const voiceAge = useCallback((now: number): number => {
+    const a = audioElRef.current;
+    // audioFallbackRef is set while the clip is live (not ended, not fallen back to the timer)
+    if (a && audioFallbackRef.current) return a.currentTime;
+    return voiceClockRef.current.age(now);
+  }, []);
+
   return {
     canvasRef,
     cameraRef,
+    pausedRef,
+    voiceAge,
     imagesRef,
     spritesRef,
     rigsRef,

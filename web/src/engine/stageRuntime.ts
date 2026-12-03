@@ -25,6 +25,8 @@ declare global {
     __JP_RECORD__?: boolean;
     /** Opt-in perf probe (tests set it to {frames: 0, drawMs: 0}): time spent drawing the frame. */
     __JP_PERF__?: { frames: number; drawMs: number };
+    /** Opt-in lip-sync probe (tests set it to {frames: 0}): the clip time the mouths were drawn at, per frame. */
+    __JP_LIP_PROBE__?: { frames: number; age?: number; line?: string | null };
   }
 }
 
@@ -47,6 +49,54 @@ export function isRecordMode(search: string = typeof window !== "undefined" ? wi
 export function voiceHoldMs(durationSec: number | undefined, minMs = 1200): number {
   const ms = Math.round((durationSec ?? 2.5) * 1000);
   return Math.max(minMs, ms);
+}
+
+/**
+ * Where the current voice line is, in CLIP seconds (the time base of its `mouth` marks): the lip-sync clock.
+ * Wall time since the line started was wrong twice: it kept running while the player was paused (the mouth went on
+ * talking over a silent, frozen stage) and ignored the playback rate (at 1.25x the clip ends while the marks are at
+ * 80 %). This clock stops while paused and runs at the playback rate; while the clip itself is playing, its
+ * `currentTime` is the truth (`age(now, audioTime)`), which also covers buffering stalls.
+ */
+export class VoiceClock {
+  private base = 0;
+  private since = 0;
+  private rate = 1;
+  private running = false;
+
+  /** a new line starts now (`paused`: it waits for the player) */
+  start(now: number, rate: number, paused: boolean): void {
+    this.base = 0;
+    this.since = now;
+    this.rate = rate;
+    this.running = !paused;
+  }
+
+  pause(now: number): void {
+    if (!this.running) return;
+    this.base += ((now - this.since) / 1000) * this.rate;
+    this.running = false;
+  }
+
+  resume(now: number): void {
+    if (this.running) return;
+    this.since = now;
+    this.running = true;
+  }
+
+  setRate(now: number, rate: number): void {
+    if (this.running) {
+      this.base += ((now - this.since) / 1000) * this.rate;
+      this.since = now;
+    }
+    this.rate = rate;
+  }
+
+  /** clip seconds at `now`; `audioTime`: the playing clip's currentTime when there is one */
+  age(now: number, audioTime?: number | null): number {
+    if (typeof audioTime === "number" && Number.isFinite(audioTime) && audioTime > 0) return audioTime;
+    return Math.max(0, this.base + (this.running ? ((now - this.since) / 1000) * this.rate : 0));
+  }
 }
 
 export function logStoryEvent(

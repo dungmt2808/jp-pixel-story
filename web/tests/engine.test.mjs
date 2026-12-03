@@ -1061,4 +1061,28 @@ test("studio preview: the studio's unsaved motions stand in for the bundled pack
   assert.equal(seen.filter((x) => x.includes("no_such_motion")).length, 1, seen.join(" | "));
 });
 
+test("lip-sync clock: clip seconds, stopped while paused, at the playback rate; a playing clip's time wins", () => {
+  const c = new rt.VoiceClock();
+  c.start(1000, 1, false);
+  assert.equal(c.age(2000), 1);
+  c.pause(2000);
+  assert.equal(c.age(5000), 1, "paused: the mouth holds where the voice stopped");
+  c.resume(5000);
+  assert.equal(c.age(5500), 1.5);
+  c.setRate(5500, 1.25);
+  assert.equal(c.age(6300), 2.5, "1.25x: 0.8 s of wall time is 1 s of clip");
+  c.setRate(6300, 0.75);
+  c.pause(7300);
+  assert.equal(c.age(9000), 3.25);
+  c.resume(9000);
+  assert.equal(c.age(9000), 3.25);
+  assert.equal(c.age(9400, 1.7), 1.7, "a playing clip's currentTime is the truth");
+  assert.equal(c.age(9400, 0), c.age(9400), "...until it has started");
+  // a line that starts while paused waits for the player
+  c.start(10000, 1, true);
+  assert.equal(c.age(12000), 0);
+  c.resume(12000);
+  assert.equal(c.age(12500), 0.5);
+});
+
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

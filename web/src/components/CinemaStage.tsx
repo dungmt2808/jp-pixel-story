@@ -125,6 +125,8 @@ export function CinemaStage({
     cameraRef,
     stageStartRef,
     recordMode,
+    pausedRef,
+    voiceAge,
   } = rt;
 
   const [phase, setPhase] = useState<CinemaPhase>("lines");
@@ -323,8 +325,12 @@ export function CinemaStage({
       return { side, x: actorX(side, actor), top: VIRTUAL_H - h, w, h };
     };
 
+    let prevNow = 0;
     return startLoop((ctx, now, dt) => {
       const t = now / 1000;
+      // paused: the line's own animations (emotes, camera moves, actions) hold still like the scene clock does
+      if (pausedRef.current && prevNow) playback.vibeRef.current.start += now - prevNow;
+      prevNow = now;
       const elapsed = (now - sceneStartRef.current) / 1000;
       const imgs = imagesRef.current;
       const anchors = playback.anchorsRef.current;
@@ -333,6 +339,14 @@ export function CinemaStage({
       const vibe = playback.vibeRef.current;
       const vLine = speakingRef.current !== null ? vibe.line : null;
       const vAge = Math.max(0, (now - vibe.start) / 1000);
+      // the mouth follows the clip (paused with it, at its rate); recording keeps the virtual clock
+      const lipAge = recordMode ? vAge : voiceAge(now);
+      const lipProbe = window.__JP_LIP_PROBE__;
+      if (lipProbe) {
+        lipProbe.age = lipAge;
+        lipProbe.line = vLine?.id ?? null;
+        lipProbe.frames += 1;
+      }
       const phaseNow = phaseRef.current;
       const cutSides = actorsAt(sides, currentScene.cues, anchors, elapsed);
       const sidesNow = phaseNow === "interact" && inter?.actors ? inter.actors : cutSides;
@@ -467,7 +481,6 @@ export function CinemaStage({
       for (const pr of setProps) growLight(...pr.box);
       // who is speaking among the people: a mascot whose id is the line's voice talks, the others glance at it
       const speakerId = vLine && currentScene.people?.[vLine.voice] ? vLine.voice : undefined;
-      const lineAge = Math.max(0, (now - playback.vibeRef.current.start) / 1000);
 
       if (currentScene.people && !reuseWorld) {
         const moves = [...cueMoves(currentScene.cues, anchors), ...tapReactionsRef.current];
@@ -528,7 +541,7 @@ export function CinemaStage({
           const talk =
             def.kind.startsWith("mascot:") && vLine
               ? id === speakerId
-                ? { talk: { mouth: vLine.mouth, age: lineAge, dur: vLine.durationSec ?? 1.5 } }
+                ? { talk: { mouth: vLine.mouth, age: lipAge, dur: vLine.durationSec ?? 1.5 } }
                 : speakerId && states[speakerId]?.visible
                   ? { lookAtX: states[speakerId].x }
                   : undefined
@@ -607,7 +620,7 @@ export function CinemaStage({
               actionAge: vAge,
               mood: myLine ? myLine.mascotMood ?? moodForEmote(myLine.emote) ?? "idle" : "idle",
               mouth: myLine?.mouth,
-              lineAge: vAge,
+              lineAge: lipAge,
             }
           );
         });
