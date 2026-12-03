@@ -17,6 +17,8 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd web && npm run dev`
 - Type-check & build production bundle:
   `cd web && npm run build`
+- Media size budget of the built site + tracked files (CI fails over `media-budget.json` failMB; `--since origin/main` lists what a branch adds):
+  `python3 mcp-server/media_budget.py --site web/dist --repo`
 
 ## Workflow Skill & Schema References
 Always follow the `jp-pixel-story` skill (`.agents/plugins/jp-pixel-studio/skills/jp-pixel-story/SKILL.md`, mirrored to `.claude/skills/jp-pixel-story/`) whenever creating new stories, JLPT exam packs, pixel assets, or VOICEVOX audio.

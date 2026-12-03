@@ -96,6 +96,11 @@ jobs:
           # 26 MB of WAV -> ~3 MB of MP3 on the site; the repo keeps the WAVs for record.cjs / mix_audio.py
           labs/mascot-motion/web_audio.sh web/dist/labs/mascot-motion
 
+      # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
+      # fail over the failMB budgets of media-budget.json
+      - name: Media size budget (site, lessons, files, repository)
+        run: python3 mcp-server/media_budget.py --site web/dist --repo
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

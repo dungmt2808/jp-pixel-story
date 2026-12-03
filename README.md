@@ -105,10 +105,12 @@ npm run test:e2e                                      # xuất MP4 thật rồi 
 ```
 
 - **MCP Server & Tests:** `cd mcp-server && PYTHONPATH=. uv run pytest -v` (1 tool `jlpt_clean_exam_image` + 37 tool VOICEVOX / lip sync / Mini-PixelLab / Mascot / QA).
-- **Quản lý dung lượng N5–N1:**
-  - Media nặng (`stories/*/*.mp3|png|webp|mp4`) hỗ trợ tách sang CDN/R2 qua biến môi trường `VITE_MEDIA_BASE_URL` lúc build (`web/src/utils/assetUrl.ts`).
-  - Giọng nói VOICEVOX tự nén mono `48 kbps` (`VOICEVOX_MP3_BITRATE`) giảm ~50–65% dung lượng.
-  - `art-src/` (ảnh raw & clip gốc) không đóng gói deploy lên GitHub Pages và khuyến nghị track qua Git LFS hoặc lưu trữ ngoài khi mở rộng nhiều bộ N5–N1.
+- **Dung lượng media (N5–N1):**
+  - **Ngân sách trong CI:** `python3 mcp-server/media_budget.py --site web/dist --repo` chạy sau khi ghép site, in bảng (bài nặng nhất, file nặng nhất, MB theo loại file, WAV nên đổi MP3) vào job summary và **làm hỏng build** khi vượt `failMB` trong `media-budget.json`: cả site 950 MB (GitHub Pages tối đa 1 GB), một bài 40 MB, một file trên site 45 MB, một file trong git 45 MB (git từ chối > 100 MB). `--since origin/main` liệt kê những gì nhánh đang thêm.
+  - **Hiện tại** (12/2026): site ≈ 220 MB, trong đó MP3 ≈ 200 MB — 13 bộ 聴解 chiếm ~150 MB (10–14 MB/bộ); repo: thư mục làm việc ≈ 470 MB, lịch sử `.git` ≈ 420 MB. Còn chỗ cho khoảng 50–60 bộ 聴解 nữa trước ngưỡng cảnh báo 700 MB.
+  - **CDN cho media nặng:** `VITE_MEDIA_BASE_URL` lúc build chuyển `stories/*/*.mp3|png|webp|mp4` sang CDN/R2 (`web/src/utils/assetUrl.ts`); JSON và code vẫn ở Pages.
+  - **Git LFS:** chỉ nên dùng cho nguồn không lên site (`art-src/` ảnh raw & clip, `labs/mascot-motion/videos/`). Lưu ý: workflow build cần `actions/checkout` với `lfs: true`, và mỗi lần CI tải LFS tính vào hạn mức băng thông LFS hằng tháng của GitHub — vì vậy media **phát trên site** để ngoài LFS (hoặc lên CDN). Chuyển sang LFS / viết lại lịch sử để giảm `.git` (git filter-repo + force push) là quyết định của chủ repo, chưa làm.
+  - Giọng nói VOICEVOX tự nén mono `48 kbps` (`VOICEVOX_MP3_BITRATE`); WAV của labs đổi sang MP3 khi lên site (`web_audio.sh`).
 
 ---
 

@@ -1,0 +1,7 @@
+{
+ "_doc": "Media size budget (MB), checked in CI by mcp-server/media_budget.py after the site is assembled. Over warnMB is reported in the job summary, over failMB fails the build. GitHub Pages publishes at most 1 GB; git refuses files over 100 MB.",
+ "site": {"warnMB": 700, "failMB": 950},
+ "lesson": {"warnMB": 20, "failMB": 40},
+ "file": {"warnMB": 10, "failMB": 45},
+ "repoFile": {"warnMB": 10, "failMB": 45}
+}
