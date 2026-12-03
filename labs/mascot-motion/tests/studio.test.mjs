@@ -444,6 +444,35 @@ test("lesson tab: a broken shape is a list of [Cấu trúc] problems on their sc
   assert.match(r2.issues[0], /^\[Kiểm tra\] lỗi khi kiểm tra: boom/);
 });
 
+test("lesson tab: changed words keep no old clip — flagged, and the preview plays them without it", () => {
+  const story = { id: "q", voices: { tanu: { speakerId: 3, speedScale: 1 } }, scenes: [{ id: "a", lines: [
+    { id: "l1", voice: "tanu", jaRuby: "{団子|だんご}を{食|た}べる", jaPlain: "団子を食べる", audioUrl: "/s/q/l1.mp3", mouth: [[0, "a"]], durationSec: 1.2, ttsHash: "abc" },
+    { id: "l2", jaRuby: "こんにちは", jaPlain: "こんにちは", audioUrl: "/s/q/l2.mp3", durationSec: 1 },
+  ] }] };
+  const base = MM.Lesson.audioBaseline(story);
+  const check = (st) => [...MM.Lesson.quickCheck(st, { codeActions: [], motions: {}, audioBaseline: base }).issues];
+  assert.deepEqual(check(story), []);
+  const edited = JSON.parse(JSON.stringify(story));
+  edited.scenes[0].lines[0].jaRuby = "お{団子|だんご}を{並|なら}べる";
+  // jaRuby alone: the voice still reads jaPlain → flagged as a mismatch (the clip and its ttsHash would stay)
+  assert.ok(check(edited).some((m) => m.startsWith("[jaPlain] a/l1")), check(edited).join(" | "));
+  edited.scenes[0].lines[0].jaPlain = "お団子を並べる";
+  assert.deepEqual(check(edited).map((m) => m.split(":")[0]), ["[Audio cũ] a/l1"]);
+  // a voice change is a new clip too; spaces in jaRuby are not
+  const voiced = JSON.parse(JSON.stringify(story));
+  voiced.voices.tanu.speedScale = 1.2;
+  assert.deepEqual(check(voiced).map((m) => m.split(":")[0]), ["[Audio cũ] a/l1"]);
+  const spaced = JSON.parse(JSON.stringify(story));
+  spaced.scenes[0].lines[1].jaRuby = "こんにちは ";
+  assert.deepEqual(check(spaced), []);
+  const play = MM.Lesson.previewStory(edited, base);
+  assert.deepEqual([...play.stale], ["a/l1"]);
+  const l1 = play.story.scenes[0].lines[0], l2 = play.story.scenes[0].lines[1];
+  assert.ok(!("audioUrl" in l1) && !("mouth" in l1) && !("ttsHash" in l1) && l1.durationSec >= 1.5, JSON.stringify(l1));
+  assert.equal(l2.audioUrl, "/s/q/l2.mp3", "unchanged lines keep their clip");
+  assert.equal(edited.scenes[0].lines[0].audioUrl, "/s/q/l1.mp3", "the edited story itself is untouched");
+});
+
 test("lesson tab: draft hash and conflict paths (what changed on disk, by scene id)", () => {
   const a = { id: "x", scenes: [{ id: "intro", lines: [{ id: "l1", vi: "a" }] }, { id: "talk", lines: [] }] };
   const b = JSON.parse(JSON.stringify(a));

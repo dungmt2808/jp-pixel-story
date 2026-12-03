@@ -27,6 +27,55 @@
     return out;
   }
 
+  // ---- voice: what a clip says (the same text and voice settings as mcp-server/tts_spec.story_line_spec)
+  const HIGHLIGHT = /<<[a-z0-9]+:(.*?)>>/g;
+  const plainOf = (jr) => (typeof jr === "string" ? jr.replace(HIGHLIGHT, "$1").replace(RUBY, "$1") : "");
+  const noSpace = (t) => String(t).replace(/[\s\u3000]/g, "");
+  /** the text VOICEVOX reads for a line: ttsText, else jaPlain, else the kanji of ja / jaRuby */
+  function spokenText(line) {
+    if (!isObj(line)) return "";
+    const raw = typeof line.ja === "string" ? line.ja : typeof line.jaRuby === "string" ? line.jaRuby : "";
+    return line.ttsText || line.jaPlain || plainOf(raw);
+  }
+  /** text + voice settings of a line: a clip made for one signature does not fit another */
+  function voiceSig(line, voices) {
+    const v = (isObj(voices) && voices[line.voice || "narrator"]) || { speakerId: 13, speedScale: 0.92 };
+    const pick = (k, d) => (line[k] ?? v[k] ?? d);
+    return JSON.stringify([spokenText(line), pick("speakerId", 13), pick("speedScale", 0.92), pick("pitchScale", 0), pick("intonationScale", 1.12), pick("pauseLengthScale", 1.12)]);
+  }
+  /** audioUrl → the signature it was made for, from the story as it is on disk (taken when a lesson is opened) */
+  function audioBaseline(story) {
+    const out = {};
+    if (!isObj(story) || !Array.isArray(story.scenes)) return out;
+    for (const sc of story.scenes) {
+      if (!isObj(sc)) continue;
+      try { for (const { line } of spokenLines(sc)) if (isObj(line) && typeof line.audioUrl === "string" && line.audioUrl) out[line.audioUrl] = voiceSig(line, story.voices); } catch (e) { /* broken shape: no baseline */ }
+    }
+    return out;
+  }
+  /** is this line's clip one made for other words or another voice? */
+  const isStale = (line, story, baseline) => !!(baseline && isObj(line) && line.audioUrl && baseline[line.audioUrl] !== undefined && baseline[line.audioUrl] !== voiceSig(line, story.voices));
+
+  /**
+   * The story the preview plays: a line whose words or voice changed since its clip was made plays WITHOUT that clip
+   * (no old voice, no old mouth shapes; it is held as long as its text needs) until voicevox_generate_story_audio
+   * makes the new one. Returns {story, stale: ["scene/line", …]}.
+   */
+  function previewStory(story, baseline) {
+    const copy = JSON.parse(JSON.stringify(story));
+    const stale = [];
+    for (const sc of copy.scenes || []) {
+      if (!isObj(sc)) continue;
+      for (const { where, line } of spokenLines(sc)) {
+        if (!isStale(line, copy, baseline)) continue;
+        stale.push(`${sc.id}/${line.id || where}`);
+        delete line.audioUrl; delete line.mouth; delete line.ttsHash;
+        line.durationSec = Math.max(1.5, 0.5 + 0.16 * noSpace(spokenText(line)).length);
+      }
+    }
+    return { story: copy, stale };
+  }
+
   function actionSet(opts, story) {
     return new Set([...(opts.codeActions || []), ...packActions(opts.motions), ...packActions(story && story.mascotMotions)]);
   }
@@ -153,7 +202,14 @@
           if (line.id) lineIds.add(line.id);
         }
         for (const p of rubyProblems(line.jaRuby)) issues.push(`[Furigana] ${sid}/${line.id || where}: ${p}`);
+        // the voice reads jaPlain: a jaRuby edited alone would keep the old words in the clip (and its ttsHash)
+        if (typeof line.jaRuby === "string" && typeof line.jaPlain === "string" && !line.ttsText && noSpace(plainOf(line.jaRuby)) !== noSpace(line.jaPlain)) {
+          issues.push(`[jaPlain] ${sid}/${line.id || where}: jaPlain "${line.jaPlain}" không khớp jaRuby "${plainOf(line.jaRuby)}" — giọng đọc theo jaPlain, sửa cả hai`);
+        }
         if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
+        else if (isStale(line, story, opts.audioBaseline)) {
+          issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
+        }
       }
       if (typeof sc.stamp === "string" && HAS_RUBY.test(sc.stamp)) issues.push(`[Raw Ruby] ${sid}.stamp: trường chữ thường, viết không có {…|…}`);
       for (const fld of ["subtitle", "credit"]) {
@@ -292,6 +348,6 @@
     return u.toString();
   }
 
-  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -56,3 +56,15 @@ def test_a_crash_the_structure_check_missed_is_an_issue(tmp_path: Path, monkeypa
     res = validate_story_folder(sdir, web_public_dir=pub)
     assert not res["ok"] and len(res["issues"]) == 1
     assert res["issues"][0].startswith("[Validator Error] KeyError: 'id' (content_validator.py:")
+
+
+def test_japlain_must_say_what_jaruby_shows(tmp_path: Path) -> None:
+    story = {"id": "q", "scenes": [{"id": "a", "lines": [
+        {"id": "l1", "jaRuby": "お{団子|だんご}を {並|なら}べよう", "jaPlain": "お団子を並べよう"},  # spaces only: fine
+        {"id": "l2", "jaRuby": "お{団子|だんご}を{食|た}べよう", "jaPlain": "お団子を並べよう"},  # edited jaRuby alone
+        {"id": "l3", "jaRuby": "{一|いち}", "jaPlain": "x", "ttsText": "いち"},  # ttsText decides: not compared
+    ]}]}
+    pub, sdir = _folder(tmp_path, story)
+    issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
+    plain = [i for i in issues if i.startswith("[Plain Mismatch]")]
+    assert len(plain) == 1 and plain[0].startswith("[Plain Mismatch] l2:"), plain

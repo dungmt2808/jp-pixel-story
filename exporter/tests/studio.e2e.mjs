@@ -197,14 +197,17 @@ try {
     await page.fill("#lessonJson", JSON.stringify(scene, null, 1));
     await page.click("#lessonCheck");
     chk = await page.evaluate(() => window.__lastLessonCheck);
-    assert.deepEqual(chk.quick.issues, [], chk.quick.issues.join(" | "));
-    ok("lesson tab: open お月見, a missing mascot action is flagged on its scene, the fix passes");
+    // the words of a voiced line changed: its clip still says the old ones (flagged; the preview plays it silent)
+    const changed = `engawa_count/${scene.lines[0].id}`;
+    assert.deepEqual(chk.quick.issues.map((m) => m.split(":")[0]), [`[Audio cũ] ${changed}`], chk.quick.issues.join(" | "));
+    ok("lesson tab: open お月見, a missing mascot action is flagged on its scene, the fix passes; changed words flag the old clip");
 
     await page.click("#lessonPlay");
     await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
     const app = page.frameLocator("#lessonFrame");
     await app.getByText("スタジオ").first().waitFor({ timeout: 20000 });
-    ok("lesson tab: the unsaved edit plays in the app (iframe ?preview=studio)");
+    assert.deepEqual(await page.evaluate(() => window.__lessonPreviewStale), [changed], "the changed line plays without its old clip");
+    ok("lesson tab: the unsaved edit plays in the app (iframe ?preview=studio), the changed line without its old clip");
     // the app's registry plays the studio's motions (not the motions.json it was built with): same pose at the same time
     const frame = page.frames().find((f) => f.url().includes("preview=studio"));
     await frame.waitForFunction(() => typeof window.__JP_MASCOT_PROBE__ === "function");
@@ -272,7 +275,7 @@ try {
     const typing = await page.evaluate(() => ({ text: document.querySelector("#lessonOut").textContent, green: [...document.querySelectorAll("#lessonOut > div")].some((d) => d.className === "ok") }));
     assert.ok(typing.text.includes("JSON của cảnh đang lỗi") && !typing.green, JSON.stringify(typing));
     await page.fill("#lessonJson", good);
-    await page.waitForFunction(() => !window.__lesson.parseErr && window.__lesson.quick.ok);
+    await page.waitForFunction(() => !window.__lesson.parseErr && !window.__lesson.quick.issues.some((m) => m.startsWith("[Cấu trúc]")));
     ok("lesson check: a broken shape and half-typed JSON are red on their scene, never a stale green or a crash");
 
     // studio_server.py, mocked: what is saved is what was SENT (an edit typed during the save stays unsaved), and a

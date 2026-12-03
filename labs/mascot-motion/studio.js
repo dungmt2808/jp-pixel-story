@@ -1987,7 +1987,9 @@
   // web/src/utils/studioPreview.ts). Mascot actions are checked against the motions as they are in the Studio now.
   // saved: story.json as last read from / written to disk (JSON string); version: its hash on the server (a save
   // from an older version is refused with 409); downloaded: what the website last handed out as story.json
-  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
+  // audioBase: audioUrl → the words / voice its clip was made for (from story.json on disk when opened; see
+  // MM.Lesson.audioBaseline): a line whose words changed is flagged and previewed without its old clip
+  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
   function defaultAppUrl() {
@@ -2015,7 +2017,7 @@
   }
   function lessonQuick() {
     if (!LS.story) return null;
-    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data });
+    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data, audioBaseline: LS.audioBase });
   }
   const indentOf = (text) => { const l = String(text).split("\n", 2)[1] || ""; return (l.length - l.trimStart().length) || 2; };
   async function loadLessons(force) {
@@ -2057,7 +2059,7 @@
         if (moved) version = draft.version || version; // saving checks against the version the draft started from
       } else store.del(LESSON_DRAFT(id));
     }
-    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
+    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, audioBase: MM.Lesson.audioBaseline(res.story), indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
     LS.quick = lessonQuick();
     renderLesson(true);
     if (editor != null) { $("#lessonJson").value = editor; lessonTimer = -1; applyLessonEditor(); renderLesson(false); }
@@ -2186,7 +2188,7 @@
         else if (confirm(`story.json trên đĩa đã đổi từ lúc mở bài (script, git hay cửa sổ khác). Chỗ đổi trên đĩa:\n  ${onDisk.join("\n  ") || "(định dạng)"}\n\nOK = ghi đè bằng bản trong Studio · Huỷ = chưa lưu`)) { overwrite = true; res = await put({ overwrite }); }
         else {
           if (confirm(`Mở bản trên đĩa thay cho bản trong Studio? (bỏ sửa đổi của bạn ở: ${differs.slice(0, 6).join(", ")})`)) {
-            Object.assign(LS, { story: disk, saved: JSON.stringify(disk), version: res.version, downloaded: null, parseErr: null, full: null });
+            Object.assign(LS, { story: disk, saved: JSON.stringify(disk), version: res.version, downloaded: null, parseErr: null, full: null, audioBase: MM.Lesson.audioBaseline(disk) });
             if (LS.scene >= disk.scenes.length) LS.scene = 0;
             LS.quick = lessonQuick(); store.del(LESSON_DRAFT(id)); renderLesson(true);
             setStatus(`đã mở bản trên đĩa của ${id}`);
@@ -2226,9 +2228,13 @@
     if (d.type !== MM.Lesson.PREVIEW_READY || d.id !== LS.id) return;
     // + the studio's motions / characters as they are now (unsaved edits included): the preview plays THESE, not the
     // motions.json the app was built with
-    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: LS.story, motions: ST.data, characters: ST.chars }, LS.previewOrigin);
+    // lines whose words changed play without their old clip and mouth shapes (MM.Lesson.previewStory)
+    const play = MM.Lesson.previewStory(LS.story, LS.audioBase);
+    window.__lessonPreviewStale = play.stale;
+    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: play.story, motions: ST.data, characters: ST.chars }, LS.previewOrigin);
     const pending = ST.dirty && ST.dirty.size ? ` · động tác/nhân vật chưa lưu: ${[...ST.dirty].join(", ")}` : "";
-    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}${pending}`;
+    const mute = play.stale.length ? ` · ${play.stale.length} câu đổi chữ phát không tiếng (chưa tạo audio mới)` : "";
+    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}${pending}${mute}`;
     window.__lessonPreviewSent = (window.__lessonPreviewSent || 0) + 1;
   });
   function initLessonUI() {

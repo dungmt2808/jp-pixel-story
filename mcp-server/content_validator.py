@@ -584,6 +584,12 @@ def _validate_story_folder(
         # vibe kit (web/src/engine/cinemaVibe.ts + web/src/audio/themes.ts)
         for line, default_id in iter_story_lines(data):
             lid = line.get("id", default_id)
+            # VOICEVOX reads jaPlain: a jaRuby edited alone keeps the old words in the clip AND its ttsHash
+            jr, jp = line.get("jaRuby"), line.get("jaPlain")
+            if isinstance(jr, str) and isinstance(jp, str) and not line.get("ttsText"):
+                if re.sub(r"[\s\u3000]", "", braced_to_plain(jr)) != re.sub(r"[\s\u3000]", "", jp):
+                    issues.append(f"[Plain Mismatch] {lid}: jaPlain '{jp}' is not the text of jaRuby '{braced_to_plain(jr)}' "
+                                  "(the voice reads jaPlain: change both, then regenerate the audio)")
             if line.get("emote") and line["emote"] not in VIBE_EMOTES:
                 issues.append(f"[Unknown Emote] {lid}: '{line['emote']}' (use one of {sorted(VIBE_EMOTES)})")
             if line.get("action") and line["action"] not in VIBE_ACTIONS:
