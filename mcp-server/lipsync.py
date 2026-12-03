@@ -11,6 +11,10 @@ The engine maps them onto bust frames (open / small / closed, `web/src/engine/li
 
 from __future__ import annotations
 
+import json
+import math
+import struct
+from pathlib import Path
 from typing import Any
 
 BILABIAL = {"m", "my", "b", "by", "p", "py"}
@@ -72,3 +76,151 @@ def parse_mouth(text: str) -> list[tuple[float, str]]:
         tm, _, shape = tok.partition(":")
         out.append((float(tm), shape))
     return out
+
+
+# ------------------------------------------------------------------ mouths from any audio (no VOICEVOX query)
+# Rhubarb Lip Sync (github.com/DanielSWolf/rhubarb-lip-sync) mouth shapes -> ours. A closed (m b p), B slightly open
+# (most consonants, "ee"), C open ("eh"), D wide ("ah"), E rounded ("oh"), F puckered ("oo", w), G teeth on lip (f v),
+# H tongue (l), X rest.
+RHUBARB_SHAPES = {"A": "n", "B": "i", "C": "e", "D": "a", "E": "o", "F": "u", "G": "i", "H": "e", "X": "n"}
+
+FRAME_SEC = 0.01      # loudness window
+HOLD_SEC = 0.05       # a shape lasts at least this long (no flicker)
+QUIET, LOUD = 0.12, 0.38  # fractions of the clip's loud level (95th percentile RMS)
+
+
+def _compact(marks: list[tuple[float, str]]) -> list[tuple[float, str]]:
+    out: list[tuple[float, str]] = []
+    for tm, shape in marks:
+        tm = round(tm, 3)
+        if out and out[-1][1] == shape:
+            continue
+        if out and tm - out[-1][0] < HOLD_SEC and len(out) > 1:
+            out[-1] = (out[-1][0], shape)  # too short: the previous mark takes this shape
+            if len(out) > 1 and out[-2][1] == shape:
+                out.pop()
+            continue
+        out.append((tm, shape))
+    return out or [(0.0, "n")]
+
+
+def mouth_from_rhubarb(result: dict[str, Any]) -> list[tuple[float, str]]:
+    """Rhubarb's JSON (`rhubarb -f json …`): {"mouthCues": [{"start", "end", "value": "A".."H"|"X"}]} -> our marks."""
+    marks = [(float(c["start"]), RHUBARB_SHAPES.get(str(c.get("value", "X")).upper(), "n")) for c in result.get("mouthCues") or []]
+    cues = result.get("mouthCues") or []
+    if cues:
+        marks.append((float(cues[-1].get("end", cues[-1]["start"])), "n"))
+    return _compact([(0.0, "n"), *marks])
+
+
+def mouth_from_levels(levels: list[float], frame_sec: float = FRAME_SEC) -> list[tuple[float, str]]:
+    """Loudness per frame -> marks: quiet = closed, a little = small (u / i alternating per syllable), loud = open
+    (a / o alternating). No phonemes, but the mouth opens on the syllables and shuts in the pauses."""
+    if not levels:
+        return [(0.0, "n")]
+    srt = sorted(levels)
+    ref = srt[min(len(srt) - 1, int(len(srt) * 0.95))] or 1.0
+    marks: list[tuple[float, str]] = [(0.0, "n")]
+    syll = 0
+    prev = "n"
+    for i, v in enumerate(levels):
+        k = v / ref
+        if k < QUIET:
+            shape = "n"
+        elif k < LOUD:
+            shape = "u" if syll % 2 else "i"
+        else:
+            shape = "o" if syll % 3 == 2 else "a"
+        if shape != "n" and prev == "n":
+            syll += 1  # a new syllable after a pause or a dip
+        if shape != prev:
+            marks.append((i * frame_sec, shape))
+        prev = shape
+    marks.append((len(levels) * frame_sec, "n"))
+    return _compact(marks)
+
+
+def _pcm_levels(path: Path, frame_sec: float = FRAME_SEC) -> tuple[list[float], float]:
+    """RMS per frame of any audio file (ffmpeg decodes it to 16 kHz mono)."""
+    import subprocess
+
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    n = len(raw) // 2
+    samples = struct.unpack(f"<{n}h", raw[: n * 2])
+    step = max(1, int(16000 * frame_sec))
+    levels = [math.sqrt(sum(s * s for s in samples[i:i + step]) / max(1, len(samples[i:i + step]))) / 32768.0 for i in range(0, n, step)]
+    return levels, n / 16000.0
+
+
+def mouth_from_audio(path: str | Path, text: str | None = None, rhubarb_bin: str | None = None) -> dict[str, Any]:
+    """Mouth timeline of any recording. With Rhubarb (rhubarb_bin or $RHUBARB_BIN): its phonetic recognizer (works for
+    Japanese; `text` is passed as the dialog hint); otherwise the loudness of the voice. Returns
+    {"mouth": "0.00:n 0.12:a …", "method": "rhubarb" | "loudness", "durationSec": …}."""
+    import os
+    import subprocess
+    import tempfile
+
+    p = Path(path).expanduser().resolve()
+    if not p.exists():
+        raise FileNotFoundError(p)
+    levels, dur = _pcm_levels(p)
+    binary = rhubarb_bin or os.environ.get("RHUBARB_BIN")
+    if binary:
+        with tempfile.TemporaryDirectory() as td:
+            wav = Path(td) / "in.wav"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(p), "-ac", "1", "-ar", "16000", str(wav)], check=True)
+            args = [binary, "-f", "json", "--recognizer", "phonetic", str(wav)]
+            if text:
+                dialog = Path(td) / "dialog.txt"
+                dialog.write_text(text, encoding="utf-8")
+                args[1:1] = ["-d", str(dialog)]
+            out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
+        marks = mouth_from_rhubarb(json.loads(out))
+        method = "rhubarb"
+    else:
+        marks = mouth_from_levels(levels)
+        method = "loudness"
+    return {"mouth": " ".join(f"{tm:.2f}:{shape}" for tm, shape in marks), "method": method, "durationSec": round(dur, 3)}
+
+
+def fill_story_mouths(story_dir: str | Path, overwrite: bool = False, rhubarb_bin: str | None = None,
+                      write: bool = True) -> dict[str, Any]:
+    """Give every spoken line of a story.json that has an audio file but no `mouth` (recorded voices, other TTS)
+    a mouth timeline from its audio. VOICEVOX lines already have theirs from the audio query (kept unless
+    overwrite=True). Walks scenes, lines, doneLine, stepLines, tap lines: any object with `audioUrl`."""
+    folder = Path(story_dir).expanduser().resolve()
+    path = folder / "story.json"
+    text = path.read_text(encoding="utf-8")
+    story = json.loads(text)
+    second = text.split("\n", 2)[1] if text.count("\n") > 1 else ""
+    indent = (len(second) - len(second.lstrip(" "))) or 2  # keep the file's own indent
+    done: list[dict[str, Any]] = []
+    missing: list[str] = []
+
+    def visit(node: Any) -> None:
+        if isinstance(node, list):
+            for v in node:
+                visit(v)
+            return
+        if not isinstance(node, dict):
+            return
+        url = node.get("audioUrl")
+        if isinstance(url, str) and url and (overwrite or not node.get("mouth")):
+            audio = folder / "audio" / Path(url).name
+            if audio.exists():
+                res = mouth_from_audio(audio, text=node.get("jaPlain"), rhubarb_bin=rhubarb_bin)
+                node["mouth"] = res["mouth"]
+                done.append({"id": node.get("id", Path(url).stem), "method": res["method"]})
+            else:
+                missing.append(url)
+        for v in node.values():
+            if isinstance(v, (dict, list)):
+                visit(v)
+
+    visit(story)
+    if write and done:
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(story, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    return {"story": str(path), "filled": done, "missingAudio": missing, "written": bool(write and done)}

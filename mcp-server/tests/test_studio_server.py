@@ -322,3 +322,63 @@ def test_missing_files_get_a_real_404_and_bad_fields_a_400(tmp_path: Path) -> No
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_lesson_tab_lists_opens_validates_and_saves_a_story(tmp_path: Path, monkeypatch) -> None:
+    """Studio's lesson tab: /api/stories, /api/story, /api/validate (scratch copy, nothing written), PUT /api/story."""
+    import shutil
+
+    real = Path(__file__).resolve().parents[2] / "web" / "public" / "stories"
+    stories = tmp_path / "public" / "stories"
+    shutil.copytree(real / "tsukimi", stories / "tsukimi")
+    catalog = json.loads((real / "index.json").read_text(encoding="utf-8"))
+    (stories / "index.json").write_text(json.dumps({"stories": [e for e in catalog["stories"] if e["id"] == "tsukimi"]}), encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    original = (stories / "tsukimi" / "story.json").read_text(encoding="utf-8")
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        code, res = _http_json(f"{base}/api/stories")
+        assert code == 200 and [s["id"] for s in res["stories"]] == ["tsukimi"]
+        assert res["stories"][0]["generator"] == "art-src/tsukimi/build_story.py"
+        code, res = _http_json(f"{base}/api/story?id=tsukimi")
+        assert code == 200 and res["indent"] == 1 and res["story"]["id"] == "tsukimi"
+        story = res["story"]
+        assert _http_json(f"{base}/api/story?id=../etc")[0] == 400
+        assert _http_json(f"{base}/api/story?id=nope")[0] == 404
+
+        # a broken edit: a mascot action that does not exist; checked on a scratch copy, the file is untouched
+        tanu = story["scenes"][1]["people"]["tanu"]
+        tanu["onTap"]["over"] = "wavee"
+        hdr = {"Origin": base}
+        code, res = _http_json(f"{base}/api/validate", method="POST", body={"id": "tsukimi", "story": story}, headers=hdr)
+        assert code == 200 and not res["ok"]
+        assert any("[Mascot Action]" in m and "wavee" in m for m in res["issues"]), res["issues"]
+        assert all("studio-lesson-" not in m for m in res["issues"] + res["warnings"])  # real paths, not the scratch copy
+        assert (stories / "tsukimi" / "story.json").read_text(encoding="utf-8") == original
+
+        # saving refuses while it has errors, force writes anyway; a fixed story saves with the file's own indent
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story}, headers=hdr)
+        assert code == 200 and res["saved"] is False
+        assert (stories / "tsukimi" / "story.json").read_text(encoding="utf-8") == original
+        tanu["onTap"]["over"] = "wave"
+        story["scenes"][0]["lines"][0]["vi"] = "Đêm nay là đêm rằm (sửa trong Studio)."
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story}, headers=hdr)
+        assert code == 200 and res["saved"] and res["ok"], res
+        text = (stories / "tsukimi" / "story.json").read_text(encoding="utf-8")
+        assert text.startswith('{\n "id"') and "(sửa trong Studio)" in text
+        assert text.count("\n") == original.count("\n")  # one value changed, same layout
+
+        # another site cannot write
+        code, _ = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story}, headers={"Origin": "https://evil.example"})
+        assert code == 403
+        assert _http_json(f"{base}/api/validate", method="POST", body={"id": "tsukimi", "story": {"x": 1}}, headers=hdr)[0] == 400
+    finally:
+        srv.shutdown()
+        srv.server_close()

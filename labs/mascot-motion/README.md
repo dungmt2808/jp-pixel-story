@@ -172,7 +172,8 @@ python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/st
 ```
 
 Server chỉ nghe ở máy mình (127.0.0.1): phục vụ thư mục này, **lưu** `motions.json` / `characters.json` /
-`scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, và chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
+`scenes.json`, ghi **sprite sheet** vào `export/<tên>/`, mở / kiểm tra / lưu `story.json` của bài học (tab Bài học), và
+chuyển câu mô tả cho **Gemini** (`GEMINI_API_KEY`).
 Mở bằng server tĩnh bất kỳ thì vẫn chỉnh được; nút Lưu sẽ tải file về, AI thì dùng “Sao chép prompt”.
 
 **Trên web** (thẻ *タヌ Studio* ở trang chính, GitHub Pages): không có server nên mọi chỉnh sửa tự lưu thành **bản nháp trong
@@ -211,6 +212,20 @@ Khách: tai (`round`, `pointy`, `long` thỏ, `eyes` ếch, `none`), đuôi, ria
 
 **Cảnh** (`scenes.json`): chọn bối cảnh và núm của nó (giờ trong ngày, máy quay, đêm, mở fusuma, mở rèm), kéo
 diễn viên trên lưới 320×200 (toạ độ hiện ở thanh dưới), gán động tác / trang phục / hướng, xuất ảnh PNG.
+
+**Bài học** (`web/public/stories/<bài>/story.json`, `lesson.js`): mở một bài cinema của app chính, sửa **từng cảnh** dưới
+dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem thử cảnh này** ngay trong Studio.
+- Kiểm tra nhanh chạy trong trình duyệt (`MM.Lesson.quickCheck`, cả trên web): id cảnh/câu trùng, kanji thiếu furigana,
+  `{…|…}` trong trường chữ thường (`stamp`, `titleCard.subtitle/credit`), cue gọi người không có trong cảnh, và mọi động tác
+  mascot (`pose`, `do`, `over`, `then`, `onTap`, `mascotAction`) so với thư viện **đang mở trong Studio** — đổi tên / xoá một
+  động tác ở tab Chuyển động thì bài nào dùng nó báo đỏ đúng cảnh trước khi lưu. Có `studio_server.py` thì chạy thêm
+  `content_validator` thật (audio, ttsHash, asset, bảng màu…) trên **bản sao tạm** (`POST /api/validate`, không ghi gì).
+- Xem thử: app chính mở trong khung với `?preview=studio&scene=N` và nhận **bản đang sửa chưa lưu** qua `postMessage`
+  (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
+  chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
+- **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
+  trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
+  đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.
 
 ### Tham khảo các công cụ tương tự
 

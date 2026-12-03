@@ -1,11 +1,14 @@
 /**
- * タヌ Studio end to end (labs/mascot-motion/studio.html, website mode: a static server, no studio_server.py):
+ * タヌ Studio end to end (labs/mascot-motion/studio.html, website mode: a static server laid out like the site —
+ * the app from web/dist at /, the studio at /labs/mascot-motion/ — no studio_server.py):
  *   - boots with no page errors, every motion of motions.json compiles;
  *   - edit a key, undo, redo;
  *   - motion cards: export (card + frames PNG + prompt), another AI's edited card pasted back, checked
  *     (structure, the motion's own checks on the drawn character, diff) and applied; a broken card is refused;
  *   - AI: a Gemini answer that fails a check goes back to the model and the repaired one is kept (Gemini is mocked);
- *   - sprite export writes the engine's meta.json and an Aseprite-style sheet JSON in one .zip.
+ *   - sprite export writes the engine's meta.json and an Aseprite-style sheet JSON in one .zip;
+ *   - lesson tab (needs web/dist): open a lesson, a missing mascot action is flagged, the unsaved edit plays in the
+ *     app (iframe ?preview=studio), story.json downloads with the file's own layout.
  *
  * Usage: node tests/studio.e2e.mjs        (PW_EXECUTABLE=/path/to/chromium for a browser of another Playwright)
  */
@@ -18,12 +21,19 @@ import { chromium } from "playwright";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LABS = path.resolve(__dirname, "../../labs/mascot-motion");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".ttf": "font/ttf", ".wav": "audio/wav", ".jpg": "image/jpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".ttf": "font/ttf", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
+const DIST = path.resolve(__dirname, "../../web/dist");
+const HAS_APP = fs.existsSync(path.join(DIST, "index.html"));
+// laid out like the website: the app (web/dist, when built) at /, the studio at /labs/mascot-motion/
 const server = http.createServer((req, res) => {
-  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "studio.html";
-  const file = path.join(LABS, rel);
-  if (!file.startsWith(LABS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const inLabs = url.startsWith("/labs/mascot-motion/");
+  const root = inLabs ? LABS : DIST;
+  let rel = (inLabs ? url.slice("/labs/mascot-motion/".length) : url).replace(/^\/+/, "");
+  if (!inLabs && !rel) rel = "index.html";
+  const file = path.join(root, rel);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
 });
@@ -55,7 +65,7 @@ try {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) });
   });
 
-  await page.goto(`${base}/studio.html`);
+  await page.goto(`${base}/labs/mascot-motion/studio.html`);
   await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
   const st = await page.evaluate(() => ({ n: Object.keys(window.__studio.data).filter((k) => !k.startsWith("_")).length, bad: Object.entries(window.__studio.errors).filter(([, e]) => e.length).map(([k]) => k) }));
   assert.ok(st.n >= 20, "motions.json loaded");
@@ -146,6 +156,52 @@ try {
   const ase = await page.evaluate(() => window.__lastExport.aseprite);
   assert.ok(Array.isArray(ase.frames) && ase.meta.frameTags.some((t) => t.name === "count_up"));
   ok("sprite export: one zip with spritesheet.png, meta.json, aseprite.json, preview.gif");
+
+  // lesson tab, laid out like the website (app at /, studio at /labs/mascot-motion/): open お月見, a broken mascot
+  // action is flagged on the scene, the fixed edit plays UNSAVED in the app (iframe ?preview=studio), story.json saved
+  if (HAS_APP) {
+    await page.click('.tabs button[data-tab="lesson"]');
+    await page.waitForSelector('#lessonList li:has-text("お月見")', { timeout: 10000 });
+    await page.click('#lessonList li:has-text("お月見")');
+    await page.waitForFunction(() => window.__lesson && window.__lesson.id === "tsukimi");
+    await page.click("#lessonScenes li >> nth=1"); // engawa_count (scene 0 is the title screen)
+    const scene = JSON.parse(await page.inputValue("#lessonJson"));
+    assert.equal(scene.id, "engawa_count");
+    const mascot = Object.keys(scene.people).find((k) => String(scene.people[k].kind).startsWith("mascot:"));
+    const pose0 = scene.people[mascot].pose;
+    scene.people[mascot].pose = "wavee";
+    await page.fill("#lessonJson", JSON.stringify(scene, null, 1));
+    await page.click("#lessonCheck");
+    let chk = await page.evaluate(() => window.__lastLessonCheck);
+    assert.ok(chk.quick.issues.some((m) => m.includes("'wavee'")), JSON.stringify(chk));
+    assert.ok(await page.isVisible('#lessonScenes li.on .tag.bad'), "the scene is marked");
+    if (pose0 === undefined) delete scene.people[mascot].pose; else scene.people[mascot].pose = pose0;
+    scene.lines[0].jaRuby = "お{団子|だんご}をスタジオで{並|なら}べよう！";
+    scene.lines[0].jaPlain = "お団子をスタジオで並べよう！";
+    await page.fill("#lessonJson", JSON.stringify(scene, null, 1));
+    await page.click("#lessonCheck");
+    chk = await page.evaluate(() => window.__lastLessonCheck);
+    assert.deepEqual(chk.quick.issues, [], chk.quick.issues.join(" | "));
+    ok("lesson tab: open お月見, a missing mascot action is flagged on its scene, the fix passes");
+
+    await page.click("#lessonPlay");
+    await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
+    const app = page.frameLocator("#lessonFrame");
+    await app.getByText("スタジオ").first().waitFor({ timeout: 20000 });
+    ok("lesson tab: the unsaved edit plays in the app (iframe ?preview=studio)");
+
+    downloads.length = 0;
+    await page.click("#lessonSave");
+    await page.waitForTimeout(600);
+    assert.equal(downloads.length, 1);
+    assert.equal(downloads[0].suggestedFilename(), "story.json");
+    const saved = fs.readFileSync(await downloads[0].path(), "utf8");
+    assert.ok(saved.startsWith('{\n "id": "tsukimi"'), "keeps the file's 1-space indent");
+    assert.equal(JSON.parse(saved).scenes[1].lines[0].jaPlain, "お団子をスタジオで並べよう！");
+    ok("lesson tab (website): Lưu bài downloads story.json with the edit, same layout");
+  } else {
+    console.log("  - lesson tab skipped: build the app first (cd web && npm run build)");
+  }
 
   assert.deepEqual(errors, [], "no page errors");
   ok("no page errors");

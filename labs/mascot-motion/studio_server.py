@@ -12,6 +12,10 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
                      The studio builds the prompt (schema, ranges, examples) and checks the answer itself.
                      Key: GEMINI_API_KEY (or GOOGLE_API_KEY); without one the request goes out unauthenticated,
                      which works where a proxy adds the key.
+  GET  /api/stories                 the cinema lessons of web/public/stories (Studio's lesson tab)
+  GET  /api/story?id=<id>           {story, indent, generator}
+  POST /api/validate  {"id", "story"}          content_validator on a scratch copy (nothing written)
+  PUT  /api/story?id=<id>  {"story", "force"}  validated, then written (refused while it has errors unless force)
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
@@ -222,6 +226,96 @@ def gemini(prompt: str, temperature: float) -> tuple[str, str]:
     raise RuntimeError(last)
 
 
+# ---------------------------------------------------------------------------------- lessons (story.json)
+STORY_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,79}")
+_validator = None
+
+
+def story_folder(story_id: str) -> Path:
+    if not isinstance(story_id, str) or not STORY_ID.fullmatch(story_id):
+        raise ValueError("id: a-z 0-9 _ -")
+    folder = STORIES_DIR / story_id
+    if not (folder / "story.json").is_file():
+        raise FileNotFoundError(f"no story.json for '{story_id}'")
+    return folder
+
+
+def list_lessons() -> list[dict]:
+    """The lessons the lesson tab can open: catalog entries whose story.json runs on the cinema engine."""
+    try:
+        catalog = json.loads((STORIES_DIR / "index.json").read_text(encoding="utf-8")).get("stories", [])
+    except (OSError, ValueError):
+        catalog = []
+    out = []
+    for entry in catalog:
+        sid = entry.get("id", "")
+        path = STORIES_DIR / sid / "story.json"
+        if not STORY_ID.fullmatch(sid or "") or not path.is_file():
+            continue
+        try:
+            story = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            story = {}
+        if story.get("engine") != "cinema":
+            continue
+        out.append({"id": sid, "titleJa": entry.get("titleJa", ""), "titleVi": entry.get("titleVi", ""),
+                    "scenes": len(story.get("scenes") or []), "generator": story_generator(sid)})
+    return out
+
+
+def story_generator(story_id: str) -> str | None:
+    """A script that writes this story.json (edits there survive; edits to the JSON are overwritten by its next run)."""
+    gen = REPO_ROOT / "art-src" / story_id / "build_story.py"
+    return str(gen.relative_to(REPO_ROOT)) if gen.is_file() else None
+
+
+def json_indent(text: str) -> int:
+    lines = text.split("\n", 2)
+    if len(lines) > 1:
+        n = len(lines[1]) - len(lines[1].lstrip(" "))
+        if n:
+            return n
+    return 2
+
+
+def validate_lesson(story_id: str, story: dict) -> dict:
+    """content_validator.validate_story_folder on a scratch copy: story.json is the edited one, every other entry of
+    the lesson folder (audio, assets, …) a symlink to the real one. Paths in the messages point at the real folder."""
+    global _validator
+    if not isinstance(story, dict) or not isinstance(story.get("scenes"), list):
+        raise ValueError("story: expected an object with a `scenes` list")
+    folder = story_folder(story_id)
+    if _validator is None:
+        import sys
+        sys.path.insert(0, str(REPO_ROOT / "mcp-server"))  # the validator imports its sibling modules
+        _validator = _load_mcp_module("content_validator")
+    with tempfile.TemporaryDirectory(prefix="studio-lesson-") as td:
+        mirror = Path(td) / "stories" / story_id
+        mirror.mkdir(parents=True)
+        for child in folder.iterdir():
+            if child.name != "story.json":
+                os.symlink(child, mirror / child.name)
+        (mirror / "story.json").write_text(json.dumps(story, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        res = _validator.validate_story_folder(mirror, web_public_dir=STORIES_DIR.parent)
+        fix = lambda m: str(m).replace(str(mirror.resolve()), str(folder)).replace(str(mirror), str(folder))
+    issues = [fix(m) for m in res.get("issues", [])]
+    warnings = [fix(m) for m in res.get("warnings", [])]
+    return {"ok": not issues, "issues": issues, "warnings": warnings, "stats": res.get("stats", {})}
+
+
+def save_lesson(story_id: str, story: dict, force: bool = False) -> dict:
+    res = validate_lesson(story_id, story)
+    path = story_folder(story_id) / "story.json"
+    if res["issues"] and not force:
+        return {**res, "saved": False}
+    indent = json_indent(path.read_text(encoding="utf-8"))
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(story, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
+    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id)}
+
+
 class Handler(SimpleHTTPRequestHandler):
     root: Path = HERE
 
@@ -259,6 +353,19 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS})
         if route == "/api/palettes":
             return self.reply(200, {"palettes": load_palettes()})
+        if route == "/api/stories":
+            return self.reply(200, {"stories": list_lessons()})
+        if route == "/api/story":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            try:
+                path = story_folder((q.get("id") or [""])[0]) / "story.json"
+                text = path.read_text(encoding="utf-8")
+                return self.reply(200, {"story": json.loads(text), "indent": json_indent(text),
+                                        "generator": story_generator(path.parent.name)})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
         if route == "/api/usage":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             return self.reply(200, {"usedBy": find_usages((q.get("name") or [""])[0], self.root)})
@@ -267,6 +374,17 @@ class Handler(SimpleHTTPRequestHandler):
     def do_PUT(self):
         if not is_local_request(self.headers, self.server.server_port):
             return self.reply(403, {"error": "forbidden origin"})
+        if self.path.split("?")[0] == "/api/story":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            try:
+                req = self.body() or {}
+                if not isinstance(req, dict):
+                    raise ValueError("expected a JSON object")
+                return self.reply(200, save_lesson((q.get("id") or [""])[0], req.get("story"), force=bool(req.get("force"))))
+            except (ValueError, json.JSONDecodeError) as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
         m = re.fullmatch(r"/api/save/([\w.]+)", self.path)
         if not m or m.group(1) not in SAVABLE:
             return self.reply(404, {"error": "unknown file"})
@@ -288,6 +406,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error": str(e)})
         if not isinstance(req, dict):
             return self.reply(400, {"error": "expected a JSON object"})
+        if self.path == "/api/validate":
+            try:
+                return self.reply(200, validate_lesson(str(req.get("id", "")), req.get("story")))
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
         if self.path == "/api/export":
             name = str(req.get("name", ""))
             if not re.fullmatch(r"[a-z0-9_.-]{1,64}", name):

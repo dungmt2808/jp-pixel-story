@@ -31,6 +31,7 @@ const examTerms = await loadTsModule("src/utils/examTerms.ts");
 const furigana = await loadTsModule("src/utils/furigana.ts");
 const srsDeck = await loadTsModule("src/utils/srsDeck.ts");
 const assetUrl = await loadTsModule("src/utils/assetUrl.ts");
+const preview = await loadTsModule("src/utils/studioPreview.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -294,6 +295,17 @@ test("resolveAssetUrlWithBase routes heavy story media to CDN when configured", 
     assetUrl.resolveAssetUrlWithBase("https://other.example/a.mp3", "/", "https://cdn.example.com"),
     "https://other.example/a.mp3"
   );
+});
+
+test("studio preview: only inside a frame, only from the same origin or between loopback ports", () => {
+  assert.equal(preview.isStudioPreview("?story=tsukimi&preview=studio", true), true);
+  assert.equal(preview.isStudioPreview("?story=tsukimi&preview=studio", false), false, "a top-level page never waits");
+  assert.equal(preview.isStudioPreview("?story=tsukimi", true), false);
+  assert.equal(preview.trustedPreviewOrigin("https://me.github.io", "https://me.github.io"), true);
+  assert.equal(preview.trustedPreviewOrigin("http://127.0.0.1:8765", "http://localhost:5173"), true);
+  assert.equal(preview.trustedPreviewOrigin("https://evil.example", "https://me.github.io"), false);
+  assert.equal(preview.trustedPreviewOrigin("https://evil.example", "http://127.0.0.1:5173"), false);
+  assert.equal(preview.trustedPreviewOrigin("null", "http://127.0.0.1:5173"), false);
 });
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

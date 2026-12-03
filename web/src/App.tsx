@@ -11,6 +11,7 @@ import { resolveStageEngine } from "./engine/stageEngines";
 import { resolveAssetUrl } from "./utils/assetUrl";
 import { nextFuriganaMode, type FuriganaMode } from "./utils/furigana";
 import { parseRuby, rubyToKana } from "./utils/ruby";
+import { isStudioPreview, waitForStudioStory } from "./utils/studioPreview";
 
 /**
  * Catalog and lesson data (index.json, story.json, exam / dictation JSON): always revalidated with the
@@ -361,6 +362,14 @@ function AppRoutes() {
       // Stage or Reading mode: load story.json
       setStory(null);
       try {
+        // タヌ Studio's lesson tab: play its unsaved edit (falls back to the saved file)
+        if (isStudioPreview(window.location.search, window.parent !== window)) {
+          const edited = await waitForStudioStory(selectedStoryId);
+          if (edited) {
+            if (!cancelled) setStory(edited as unknown as StoryData);
+            return;
+          }
+        }
         const res = await fetchData(
           resolveAssetUrl(`stories/${selectedStoryId}/story.json`)
         );

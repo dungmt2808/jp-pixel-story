@@ -24,9 +24,10 @@
 - **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác**, trang Bài đọc và phòng luyện JLPT.
 - **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt.
 
-### 3. Local MCP Server 37 công cụ (`mcp-server/server.py`)
+### 3. Local MCP Server 38 công cụ (`mcp-server/server.py`)
 Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`) và **Claude Code** (`.mcp.json` & `.claude/skills/jp-pixel-story/`):
 - **VOICEVOX TTS (6 tools):** `voicevox_health`, `voicevox_list_speakers`, `voicevox_synthesize_line`, `voicevox_generate_story_audio`, `voicevox_generate_dokkai_audio`, `voicevox_generate_standalone_pack` — cache theo `ttsHash`, nén giọng mono mặc định `VOICEVOX_MP3_BITRATE=48k`, lưu tiến độ khi engine lỗi giữa chừng, gói standalone không ghi đè dữ liệu viết tay.
+- **Lip sync cho giọng không phải VOICEVOX (1 tool):** `audio_mouth_timeline` — giọng thu âm / TTS khác → chuỗi `mouth` (`"0.00:n 0.12:a …"`, cùng dạng VOICEVOX sinh từ mora). Có [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`RHUBARB_BIN=/đường/dẫn/rhubarb`) thì dùng bộ nhận dạng `phonetic` (chạy được tiếng Nhật, câu thoại làm gợi ý) và đổi hình miệng A–H/X → n/i/e/a/o/u; không có thì mở/đóng miệng theo độ to của giọng (mở trên âm tiết, khép khi ngừng, không nháy < 50 ms). `story_dir=` điền cho mọi câu có audio mà chưa có `mouth`.
 - **Content QA (2 tools):** `story_validate_content`, `story_validate_catalog` — Furigana, MP3, quiz, thư mục mồ côi, asset lệch bảng màu/thiếu, `meta.json`/`rig.json` hỏng, audio cũ; cảnh báo (hoặc lỗi nếu truyện khai báo `artQuality`) về viền, nhiễu, số màu, thiếu provenance; kiểm tra luôn mascot thủ tục (`mascot:<key>`, `costume`).
 - **Procedural Mascot Studio (6 tools):** `mascot_validate_data`, `mascot_register_guest`, `mascot_upsert_motion`, `mascot_export_to_story`, `mascot_export_motion` / `mascot_import_motion` (thẻ động tác `tanu-motion/1` để AI khác đọc, sửa rồi nhập lại có kiểm tra — xem `labs/mascot-motion/README.md`) (chỉnh trong `labs/mascot-motion/` + dev workbench `?mode=studio`, lõi TypeScript tại `web/src/engine/mascot/`, xuất `sprite` / `rig` tự động khóa bảng màu của truyện bằng OKLab và báo nhóm màu bị gộp; bảng `mascot_cast` giữ đủ màu). Danh sách nhân vật / động tác / giới hạn tư thế dùng chung một `web/src/engine/mascot/schema.json` sinh từ lõi TS; validator báo `[Mascot Action]` khi bài học gọi động tác không có.
 - **Mini-PixelLab — xử lý ảnh (9 tools):** `pixellab_clean_background`, `pixellab_clean_sprite`, `pixellab_slice_spritesheet` (chung tỉ lệ + điểm neo, chống trôi `centroid`/`bust`), `pixellab_detect_grid` + `pixellab_depixelize` (dò lưới pixel giả của ảnh AI → dựng lại pixel thật), `pixellab_cleanup_sprite` + `pixellab_sprite_quality` (dọn nhiễu, ép viền `#241712`, góc pixel-perfect), `pixellab_relock_palette`, `pixellab_list_palettes`.
@@ -45,6 +46,7 @@ Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`)
 - **Bộ "vibe"** (học từ hoạt hình ngắn kiểu パラ高 / Psych2Go): ký hiệu manga pixel trên nhân vật (`emote`), máy quay đẩy/giật/rung/lia (`camera`), chữ to kiểu show Nhật (`telop`), hiệu ứng âm thanh (`sfx`), ánh sáng theo giờ phủ cả khung (`light`), nhạc nền theo cảnh (`bgm`). Video MP4 có cả nhạc nền + SFX, nhạc tự nhỏ khi nhân vật nói.
 - **Tuyến B — thế giới vẽ bằng code** (`set:shibuya`, `people`, `cues`): nhân vật toàn thân đi/đứng/ngồi/chạy, trời đổi giờ, tàu vào ga, mùa và thời tiết đổi theo từng câu thoại hoặc mini-game; Hachikō đã chuyển lên engine theo cách này.
 - **Dàn mascot vẽ bằng code trong bài học** (`people` kind `mascot:tanu|piyo|daifuku|neko|tsuru`): cùng một lõi với タヌ Studio (`web/src/engine/mascot/`, giống từng pixel bản labs — `web/tests/mascot_parity.test.mjs`), mọi động tác của `labs/mascot-motion/motions.json` dùng được ngay (`do: "count_up"`), động tác chạy từ lúc có cue và trộn mượt từ tư thế trước, mascot đang nói nhép miệng theo mora VOICEVOX và người nghe quay nhìn người nói. Bối cảnh `set:village` / `set:engawa` / `set:moon_close` là **chính** `labs/mascot-motion/world*.js` (một nguồn, `web/src/engine/proc/labsWorlds.ts`), đạo cụ xếp theo chiều sâu với nhân vật và ánh sáng của cảnh phủ lên nhân vật. Khi chơi trực tiếp, thế giới vẽ lại 30 (máy chậm: 20) lần/giây; video xuất vẫn vẽ mọi khung.
+- **タヌ Studio → tab Bài học** (`labs/mascot-motion/studio.html`): mở `story.json` của một bài cinema, sửa từng cảnh, kiểm tra (nhanh trong trình duyệt — gồm mọi động tác mascot so với thư viện đang mở — và `content_validator` thật qua `studio_server.py`), **xem thử bản chưa lưu** ngay trong app chính (`?preview=studio`, `web/src/utils/studioPreview.ts`), rồi lưu giữ nguyên định dạng file.
 - **Tương tác mới cho mọi truyện:** kéo-thả `pool` (đồ cùng loại: thả lên khay là vào ô trống kế tiếp), `stepLines` (một câu thoại cho mỗi bước, xếp hàng nên không chồng tiếng — đếm ひとつ、ふたつ…), câu thoại `waitSec` (thế giới diễn trước rồi mới nói).
 - **Tuyến C — tranh + lớp chuyển động** (`scene.motion`): cảnh trôi sau cửa sổ tàu, vệt nắng lướt, rung toa, đèn "thở", khói bốc, sàn lấp lánh, vật tách ra từ tranh chạy theo đường đi và khuất sau khung kính (`sceneMotion.ts`).
 - **Diễn xuất bằng tư thế** (học từ cách video mẫu vẽ Edison): mỗi nhân vật có một sheet *tư thế chính* (`art.json` `kind: "poses"`: tranh gốc + bản sửa "chỉ đổi tay", ghép ở ảnh gốc nên mặt và áo không nhấp nháy). Nhân vật đổi tư thế theo câu thoại, theo lựa chọn hoặc khi chạm trúng một điểm (`cues` + `pose`); cắt sang trung cảnh giữa chừng (`actors`); hiện dần vào khung (`fadeIn`); tương tác điều khiển tư thế (`interaction.drive`: giữ tay thì ông lão đan nón, mỗi chiếc nón đặt lên tượng là một động tác).
@@ -62,7 +64,7 @@ jp-pixel-story/
 ├── .claude/skills/jp-pixel-story/     # Bản đồng bộ 100% cho Claude Code
 ├── art-src/                           # Ảnh gốc (không deploy) để dựng lại asset từ provenance.json
 ├── .github/workflows/deploy-pages.yml # CI tự chạy pytest + npm test + npm run build → GitHub Pages
-├── mcp-server/                        # Local Python MCP Server (37 tools + pytest)
+├── mcp-server/                        # Local Python MCP Server (38 tools + pytest)
 ├── web/                               # React + Vite + HTML5 Canvas App + unit tests (npm test)
 │   ├── public/stories/                # 51 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...
@@ -102,7 +104,7 @@ npm run check:all                                     # mọi truyện hoạt h�
 npm run test:e2e                                      # xuất MP4 thật rồi đo độ lệch tiếng-hình (≤ 50 ms)
 ```
 
-- **MCP Server & Tests:** `cd mcp-server && PYTHONPATH=. uv run pytest -v` (1 tool `jlpt_clean_exam_image` + 34 tool VOICEVOX / Mini-PixelLab / Mascot / QA).
+- **MCP Server & Tests:** `cd mcp-server && PYTHONPATH=. uv run pytest -v` (1 tool `jlpt_clean_exam_image` + 37 tool VOICEVOX / lip sync / Mini-PixelLab / Mascot / QA).
 - **Quản lý dung lượng N5–N1:**
   - Media nặng (`stories/*/*.mp3|png|webp|mp4`) hỗ trợ tách sang CDN/R2 qua biến môi trường `VITE_MEDIA_BASE_URL` lúc build (`web/src/utils/assetUrl.ts`).
   - Giọng nói VOICEVOX tự nén mono `48 kbps` (`VOICEVOX_MP3_BITRATE`) giảm ~50–65% dung lượng.

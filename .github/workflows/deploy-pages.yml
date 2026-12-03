@@ -79,7 +79,7 @@ jobs:
           npm run test:e2e -- --url http://127.0.0.1:4173 --story konbini-onigiri --fps 5
           npm run test:input -- --url http://127.0.0.1:4173
 
-      - name: タヌ Studio E2E - edit / undo, motion cards for another AI, AI repair loop (mocked), sprite zip
+      - name: タヌ Studio E2E - edit / undo, motion cards for another AI, AI repair loop (mocked), sprite zip, lesson tab preview
         working-directory: exporter
         run: npm run test:studio
 

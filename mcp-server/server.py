@@ -20,6 +20,7 @@ import provenance
 from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
+from lipsync import fill_story_mouths, mouth_from_audio
 from mascot_tools import (
     export_motion_card,
     import_motion_card,
@@ -589,6 +590,17 @@ def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, 
     (e.g. "handR.y > top.y" at t=0.5), and the diff with the current motion. Refused while anything fails unless
     force=True; write=False only checks."""
     return json.dumps(import_motion_card(card_path, as_name=as_name, write=write, force=force), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def audio_mouth_timeline(audio_path: str, text: str = "", story_dir: str = "", overwrite: bool = False) -> str:
+    """Lip sync for audio that is not from VOICEVOX (a recorded voice, another TTS): the mouth timeline
+    ("0.00:n 0.12:a …", the format of story lines' `mouth`) from Rhubarb Lip Sync when $RHUBARB_BIN points to it
+    (phonetic recognizer, `text` as the dialog hint), else from the loudness of the voice. With story_dir instead of
+    audio_path: fills every line of that story.json that has audio but no `mouth` (overwrite=True redoes all)."""
+    if story_dir:
+        return json.dumps(fill_story_mouths(story_dir, overwrite=overwrite), ensure_ascii=False, indent=2)
+    return json.dumps(mouth_from_audio(audio_path, text=text or None), ensure_ascii=False, indent=2)
 
 
 @mcp.tool()

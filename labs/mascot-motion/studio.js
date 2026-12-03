@@ -334,7 +334,8 @@
   // ---------------------------------------------------------------------------------- static UI
   function fillStaticUI() {
     for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
-    $("#undo").onclick = undo; $("#redo").onclick = redo; $("#save").onclick = save;
+    $("#undo").onclick = undo; $("#redo").onclick = redo; $("#save").onclick = () => (ST.tab === "lesson" ? saveLesson() : save());
+    initLessonUI();
     $("#search").oninput = renderMotionList;
     $("#newMotion").onclick = () => newMotion(false);
     $("#newDuet").onclick = () => newMotion(true);
@@ -404,6 +405,8 @@
     ST.tab = tab;
     for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
     for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab;
+    $(".stage-wrap").hidden = tab === "lesson";
+    if (tab === "lesson") { loadLessons(); if (LS.story) { LS.quick = lessonQuick(); renderLesson(false); } }
     if (tab === "char") { renderCharLists(); renderCharCard(); }
     if (tab === "scene") { renderSceneList(); renderSceneCards(); }
   }
@@ -415,7 +418,8 @@
   function onKey(e) {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (ST.tab === "lesson") saveLesson(); else save(); return; }
+    if (ST.tab === "lesson") return; // the JSON editor keeps its own undo
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
     if (typing || ST.tab !== "motion") return;
@@ -1970,6 +1974,198 @@
     edit("scenes.json", "actordrag", () => { a.x = Math.round(X + ST.drag.dx); a.y = Math.round(Y + ST.drag.dy); }, "light");
   }
 
+
+  // ---------------------------------------------------------------------------------- lesson tab (story.json)
+  // Open a lesson of the main app, edit it scene by scene as JSON, check it (MM.Lesson.quickCheck here, the
+  // real content_validator through studio_server.py) and play the UNSAVED edit in the app (iframe ?preview=studio,
+  // web/src/utils/studioPreview.ts). Mascot actions are checked against the motions as they are in the Studio now.
+  const LS = { list: null, id: null, story: null, saved: null, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
+  const APP_KEY = "studio.appUrl";
+  let lessonTimer = 0;
+  function defaultAppUrl() {
+    // on the website the studio is <site>/labs/mascot-motion/studio.html; on this machine the app is `npm run dev`
+    return /\/labs\/mascot-motion\//.test(location.pathname) ? new URL("../../", location.href).toString() : "http://127.0.0.1:5173/";
+  }
+  const appUrl = () => ($("#lessonApp").value || "").trim() || defaultAppUrl();
+  const lessonDirty = () => !!LS.story && JSON.stringify(LS.story) !== LS.saved;
+  function lessonQuick() {
+    if (!LS.story) return null;
+    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data });
+  }
+  const indentOf = (text) => { const l = String(text).split("\n", 2)[1] || ""; return (l.length - l.trimStart().length) || 2; };
+  async function loadLessons(force) {
+    if (LS.list && !force) return renderLessonList();
+    LS.list = [];
+    if (ST.server) LS.list = (await getJSON("api/stories", { stories: [] })).stories || [];
+    else {
+      let cat = null;
+      try { cat = await getJSON(new URL("stories/index.json", appUrl()).toString(), null); } catch (e) { cat = null; }
+      LS.list = ((cat && cat.stories) || []).filter((x) => x.kind === "engine").map((x) => ({ id: x.id, titleJa: x.titleJa, titleVi: x.titleVi, scenes: x.sceneCount }));
+    }
+    renderLessonList();
+  }
+  async function openLesson(id) {
+    if (LS.id && LS.id !== id && lessonDirty() && !confirm(`Bài ${LS.id} có sửa đổi chưa lưu. Bỏ và mở ${id}?`)) return;
+    let res = null;
+    if (ST.server) res = await getJSON(`api/story?id=${encodeURIComponent(id)}`, null);
+    else {
+      try {
+        const r = await fetch(new URL(`stories/${id}/story.json`, appUrl()).toString(), { cache: "no-store" });
+        if (r.ok) { const text = await r.text(); res = { story: JSON.parse(text), indent: indentOf(text), generator: null }; }
+      } catch (e) { res = null; }
+    }
+    if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return; }
+    Object.assign(LS, { id, story: res.story, saved: JSON.stringify(res.story), indent: res.indent || 1, generator: res.generator || null, scene: 0, full: null, fullFor: null, parseErr: null });
+    LS.quick = lessonQuick();
+    renderLesson(true);
+  }
+  function renderLessonList() {
+    const ul = $("#lessonList"); ul.innerHTML = "";
+    if (!LS.list || !LS.list.length) ul.append(h("li", { class: "hint" }, ST.server ? "không thấy bài cinema nào" : "không tải được stories/index.json — kiểm tra ô App"));
+    for (const x of LS.list || []) ul.append(h("li", { class: x.id === LS.id ? "on" : "", title: `${x.id}${x.titleVi ? " · " + x.titleVi : ""}`, onclick: () => openLesson(x.id) },
+      h("span", { class: "grow" }, x.titleJa || x.id), x.generator ? h("span", { class: "tag", title: x.generator }, "script") : null, h("span", { class: "tag" }, `${x.scenes ?? "?"}`)));
+  }
+  function renderLessonScenes() {
+    const ul = $("#lessonScenes"); ul.innerHTML = "";
+    if (!LS.story) return;
+    const msgs = [...((LS.quick && LS.quick.issues) || []), ...((LS.full && LS.full.issues) || [])];
+    LS.story.scenes.forEach((sc, i) => {
+      const bad = msgs.some((m) => MM.Lesson.sceneOf(m, LS.story) === i);
+      ul.append(h("li", { class: i === LS.scene ? "on" : "", title: MM.Lesson.sceneInfo(sc), onclick: () => selectLessonScene(i) },
+        h("span", { class: "mono" }, String(i)), h("span", { class: "grow" }, (sc && sc.id) || "?"), bad ? h("span", { class: "tag bad" }, "lỗi") : null));
+    });
+  }
+  function selectLessonScene(i) {
+    applyLessonEditor();
+    if (LS.parseErr && !confirm("JSON của cảnh này đang lỗi; chuyển cảnh sẽ bỏ phần đang gõ. Tiếp tục?")) return;
+    LS.scene = i; LS.parseErr = null; renderLesson(true);
+  }
+  function renderLesson(fillEditor) {
+    renderLessonList(); renderLessonScenes();
+    const sc = LS.story && LS.story.scenes[LS.scene];
+    $("#lessonSceneName").textContent = sc ? `${LS.scene} · ${sc.id || "?"}` : "—";
+    $("#lessonDirty").textContent = lessonDirty() ? "● chưa lưu" : "";
+    const gen = $("#lessonGen");
+    gen.hidden = !LS.generator;
+    if (LS.generator) gen.textContent = `story.json này sinh từ ${LS.generator}: thử ở đây được, nhưng nhớ chép thay đổi vào script — lần chạy script sau sẽ ghi đè file.`;
+    if (fillEditor) $("#lessonJson").value = sc ? JSON.stringify(sc, null, 1) : "";
+    $("#lessonJson").disabled = !sc;
+    $("#lessonParse").textContent = LS.parseErr || (sc ? MM.Lesson.sceneInfo(sc) : "Chọn một bài ở cột trái.");
+    $("#lessonParse").className = LS.parseErr ? "hint bad-text" : "hint";
+    renderLessonCheck();
+  }
+  function renderLessonCheck() {
+    const out = $("#lessonOut"); out.innerHTML = "";
+    $("#lessonCheckWho").textContent = ST.server ? "trình duyệt + content_validator" : "trình duyệt";
+    if (!LS.story) return;
+    const goto = (m) => { const i = MM.Lesson.sceneOf(m, LS.story); if (i >= 0 && i !== LS.scene) selectLessonScene(i); };
+    const list = (items, cls) => h("ul", {}, items.slice(0, 60).map((m) => h("li", { class: cls, title: "bấm để tới cảnh", onclick: () => goto(m) }, m)), items.length > 60 ? h("li", {}, `… và ${items.length - 60} nữa`) : null);
+    const q = LS.quick || { issues: [], warnings: [] };
+    out.append(h("div", { class: q.issues.length ? "bad" : "ok" }, q.issues.length ? `✗ Kiểm tra nhanh: ${q.issues.length} lỗi` : "✓ Kiểm tra nhanh (trong trình duyệt): không lỗi"));
+    if (q.issues.length) out.append(list(q.issues, "bad"));
+    if (LS.full) {
+      const stale = LS.fullFor !== JSON.stringify(LS.story);
+      out.append(h("div", { class: LS.full.issues.length ? "bad" : "ok" }, `${LS.full.issues.length ? `✗ content_validator: ${LS.full.issues.length} lỗi` : "✓ content_validator: không lỗi"}${stale ? " (trước lần sửa cuối — bấm Kiểm tra)" : ""}`));
+      if (LS.full.issues.length) out.append(list(LS.full.issues, "bad"));
+      if (LS.full.warnings.length) out.append(h("div", { class: "hint" }, `${LS.full.warnings.length} cảnh báo`), list(LS.full.warnings, ""));
+    } else if (!ST.server) out.append(h("p", { class: "hint" }, "Kiểm tra đầy đủ (content_validator: audio, ttsHash, asset, bảng màu…) chạy khi mở Studio bằng studio_server.py."));
+    if (q.warnings.length) out.append(h("div", { class: "hint" }, `${q.warnings.length} lưu ý`), list(q.warnings, ""));
+  }
+  /** the editor's JSON into the story (now, not after the typing pause) */
+  function applyLessonEditor() {
+    if (!lessonTimer || !LS.story) return;
+    clearTimeout(lessonTimer); lessonTimer = 0;
+    const r = MM.Lesson.parseScene($("#lessonJson").value);
+    if (r.error) { LS.parseErr = r.error; return; }
+    LS.parseErr = null;
+    LS.story.scenes[LS.scene] = r.scene;
+    LS.quick = lessonQuick();
+  }
+  function onLessonInput() {
+    clearTimeout(lessonTimer);
+    lessonTimer = setTimeout(() => { lessonTimer = -1; applyLessonEditor(); renderLesson(false); }, 300);
+  }
+  async function checkLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    LS.quick = lessonQuick();
+    if (ST.server && !LS.parseErr) {
+      try {
+        const r = await fetch("api/validate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: LS.id, story: LS.story }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
+      } catch (e) { setStatus(`không kiểm tra được: ${e.message || e}`, "dirty"); }
+    }
+    renderLesson(false);
+    window.__lastLessonCheck = { quick: LS.quick, full: LS.full, parseErr: LS.parseErr };
+  }
+  async function saveLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi lưu", "dirty"); renderLesson(false); return; }
+    if (!ST.server) { download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); setStatus(`đã tải story.json — chép vào web/public/stories/${LS.id}/`); return; }
+    const put = async (force) => {
+      const r = await fetch(`api/story?id=${encodeURIComponent(LS.id)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: LS.story, force }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+    };
+    try {
+      let res = await put(false);
+      if (!res.saved && confirm(`content_validator báo ${res.issues.length} lỗi:\n\n${res.issues.slice(0, 8).join("\n")}\n\nVẫn lưu?`)) res = await put(true);
+      LS.full = { issues: res.issues || [], warnings: res.warnings || [] }; LS.fullFor = JSON.stringify(LS.story);
+      if (res.saved) { LS.saved = JSON.stringify(LS.story); setStatus(`đã lưu ${res.path} ✓${res.issues.length ? " (còn lỗi)" : ""}`); }
+      else setStatus("chưa lưu bài: content_validator còn báo lỗi", "dirty");
+      window.__lastLessonSave = res;
+    } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
+    renderLesson(false);
+  }
+  function previewLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    let url;
+    try { url = MM.Lesson.previewUrl(appUrl(), LS.id, LS.scene); } catch (e) { setStatus("địa chỉ App không hợp lệ", "dirty"); return; }
+    LS.previewOrigin = new URL(url).origin;
+    $("#lessonFrame").removeAttribute("srcdoc"); // srcdoc wins over src
+    $("#lessonFrame").src = url;
+    $("#lessonPreviewNote").textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}…`;
+  }
+  // the app in the frame asks for the story it should play (studioPreview.ts): answer with the edited one
+  window.addEventListener("message", (e) => {
+    const frame = $("#lessonFrame");
+    if (!frame || e.source !== frame.contentWindow || !LS.story || e.origin !== LS.previewOrigin) return;
+    const d = e.data || {};
+    if (d.type !== MM.Lesson.PREVIEW_READY || d.id !== LS.id) return;
+    frame.contentWindow.postMessage({ type: MM.Lesson.PREVIEW_STORY, id: LS.id, story: LS.story }, LS.previewOrigin);
+    $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}`;
+    window.__lessonPreviewSent = (window.__lessonPreviewSent || 0) + 1;
+  });
+  function initLessonUI() {
+    let saved = "";
+    try { saved = localStorage.getItem(APP_KEY) || ""; } catch (e) { saved = ""; }
+    $("#lessonApp").value = saved || defaultAppUrl();
+    $("#lessonApp").onchange = () => {
+      try { localStorage.setItem(APP_KEY, $("#lessonApp").value.trim()); } catch (e) { /* private mode */ }
+      if (!ST.server) loadLessons(true);
+    };
+    $("#lessonFrame").srcdoc = `<body style="margin:0;display:grid;place-items:center;height:100vh;background:#12141c;color:#9097ad;font:14px/1.6 system-ui,sans-serif;text-align:center;padding:0 24px">
+      <div>Chọn bài và cảnh, bấm <b style="color:#f2a24a">▶ Xem thử cảnh này</b>: app chính phát cảnh đó với bản đang sửa (chưa cần lưu).<br>
+      Ở máy: chạy <code>cd web &amp;&amp; npm run dev</code> rồi để ô App là http://127.0.0.1:5173/</div></body>`;
+    $("#lessonJson").addEventListener("input", onLessonInput);
+    $("#lessonCheck").onclick = checkLesson;
+    $("#lessonSave").onclick = saveLesson;
+    $("#lessonPlay").onclick = previewLesson;
+    $("#lessonDownload").onclick = () => { applyLessonEditor(); if (LS.story) download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); };
+    $("#lessonRevert").onclick = () => {
+      if (!LS.story || !lessonDirty() || !confirm(`Bỏ mọi sửa đổi chưa lưu của ${LS.id}?`)) return;
+      clearTimeout(lessonTimer); lessonTimer = 0;
+      LS.story = JSON.parse(LS.saved); LS.parseErr = null; LS.full = null; LS.quick = lessonQuick();
+      if (LS.scene >= LS.story.scenes.length) LS.scene = 0;
+      renderLesson(true);
+    };
+    window.addEventListener("beforeunload", (e) => { if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
+    window.__lesson = LS;
+  }
+
   // ---------------------------------------------------------------------------------- loop
   let last = performance.now();
   function loop(now) {
@@ -1991,7 +2187,7 @@
         if (curKeys()) drawTimeline();
         renderAiCards();
       } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
-      else { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+      else if (ST.tab === "scene") { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
       ST._loopErr = null;
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);
@@ -2003,6 +2199,6 @@
     }
     requestAnimationFrame(loop);
   }
-  window.__studioApi = { select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
+  window.__studioApi = { openLesson, checkLesson, saveLesson, previewLesson, select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
   boot();
 })();
