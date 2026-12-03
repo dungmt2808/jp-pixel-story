@@ -13,6 +13,8 @@ import { clamp, mixc, R, SPRF, type Ctx } from "./proc/pixelKit";
 import { drawStackChanMini, MINI_H, MINI_W, type MascotWear } from "./mascot/stackchan";
 import { defaultMascotCast, defaultMotionRegistry, groundShadow, playKeys } from "./mascot";
 import { drawSpriteFrame, frameAt, frameAtDistance, type SpriteSheet } from "./spriteAnimator";
+import type { MascotInstance } from "./mascot";
+import { actionOf, drawEventHearts, drawMascotProps, duetBases, duetDist, motionEventsUntil, type PoseSpan } from "./proc/mascotProps";
 
 /** Built-in poses; a sprite person also takes any clip of its sheet (key poses: "weave", "bow"...). */
 export type Pose = "stand" | "walk" | "sit" | "run" | "jump" | "wave" | (string & {});
@@ -111,6 +113,9 @@ export interface PersonState {
   over?: string;
   overSince?: number;
   overSec?: number;
+  /** Every pose of the scene so far and when it started: a mascot's motion events (a cast's `release`, a hug)
+   *  are drawn from it (proc/mascotProps.ts). */
+  history?: PoseSpan[];
 }
 
 /** State of one person at time t, after the moves that started at `moves[i].time <= t`. */
@@ -126,15 +131,20 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
   };
   if (def.costume !== undefined) s.costume = def.costume;
   let since = 0;
+  const history: PoseSpan[] = [[s.pose, 0]];
   const setPose = (p: Pose, at: number, restart = false) => {
     if (p === s.pose) {
-      if (restart) since = at; // `do` the same action again: it plays from its first key (the lab's replay)
+      if (restart) {
+        since = at; // `do` the same action again: it plays from its first key (the lab's replay)
+        history.push([p, at]);
+      }
       return;
     }
     s.prevPose = s.pose;
     s.prevSince = since;
     s.pose = p;
     since = at;
+    history.push([p, at]);
   };
   for (const { move, time } of [...moves].sort((a, b) => a.time - b.time)) {
     if (time > t) break;
@@ -193,6 +203,7 @@ export function personAt(def: PersonDef, moves: { move: PersonMove; time: number
   }
   if (s.alpha <= 0) s.visible = false;
   s.poseSince = since;
+  s.history = history;
   return s;
 }
 
@@ -323,6 +334,103 @@ const parseVv = (mouth: string | undefined, dur: number): [number, string][] => 
   return out;
 };
 
+/** Build a mascot person as it is at time t (pose, blend from the pose before, lip sync, look, `over`). */
+function mascotInstance(def: PersonDef, s: PersonState, t: number, talk?: PersonTalk, place?: (m: MascotInstance) => void): MascotInstance {
+  const key = def.kind.slice(7);
+  const sc = Math.max(1, def.scale ?? 1.4);
+  const cosStr = s.costume ?? def.costume ?? "";
+  const [cosName, extra] = cosStr.split("+");
+  const inst = defaultMascotCast.makeMascot(key, Math.round(s.x), Math.round(s.y + s.lift), {
+    s: sc,
+    facing: s.face === "left" ? -1 : 1,
+    action: actionOf(s.pose),
+    seed: def.seed ?? 0.5,
+    costume: cosName || undefined,
+    costumeOpts: extra === "kasa" ? { kasa: true } : {},
+  });
+  // the action's clock starts when the pose did; the pose before blends out over 0.16 s (as in the lab)
+  inst.actionStart = s.poseSince ?? 0;
+  if (s.prevPose !== undefined && actionOf(s.prevPose) !== inst.action) {
+    inst.prevAction = actionOf(s.prevPose);
+    inst.prevStart = s.prevSince ?? 0;
+  }
+  inst.dist = Math.abs(s.x); // gait phase = pixels walked, as the lab episodes count it
+  place?.(inst);
+  if (talk?.talk) {
+    const { mouth, age, dur } = talk.talk;
+    inst.lip = { vv: parseVv(mouth, dur), audioDur: dur, marks: [], duration: dur };
+    inst.lipStart = t - age;
+  }
+  defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
+  if (talk?.lookAtX !== undefined && (inst.action === "idle" || inst.action === "sit") && Math.abs(talk.lookAtX - s.x) > 2) {
+    inst.pose.lookX = Math.sign(talk.lookAtX - s.x) * inst.facing * 0.8;
+  }
+  if (s.over) layerOver(inst, s.over, t - (s.overSince ?? 0), s.overSec);
+  return inst;
+}
+
+/** the same person at an earlier moment, in the pose of an event (where the rod tip was at a cast's release) */
+const mascotThen = (def: PersonDef, s: PersonState) => (at: number, ev: { pose: string; since: number }) =>
+  mascotInstance(def, { ...s, pose: ev.pose, poseSince: ev.since, prevPose: undefined, over: undefined }, at);
+
+function drawMascotPerson(c: Ctx, def: PersonDef, s: PersonState, t: number, talk?: PersonTalk): void {
+  const inst = mascotInstance(def, s, t, talk);
+  groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
+  const A = defaultMascotCast.drawMascot(c, inst);
+  const events = motionEventsUntil(s.history, t);
+  if (!events.length && typeof inst.pose.rodA !== "number") return;
+  drawMascotProps(c, inst, A, t, s.y, events, `${def.kind}|${s.x}|${s.y}|${s.face}`, mascotThen(def, s));
+  drawEventHearts(c, events, t, inst.x, (A.top?.[1] ?? s.y - 40) - 10);
+}
+
+export interface DuetSide {
+  def: PersonDef;
+  s: PersonState;
+  talk?: PersonTalk;
+}
+
+/**
+ * Two mascots playing the two roles of a duet (`hug_duet.A` / `hug_duet.B`): they start `sep` apart around the
+ * middle of where the lesson put them, walk toward each other as the tracks say (x), rest their hands on each
+ * other (contact) and are drawn in the duet's layer order — the lab's hug episode (hug_src.js) in a lesson.
+ */
+export function drawMascotDuet(c: Ctx, name: string, A: DuetSide, B: DuetSide, t: number): void {
+  if (!A.s.visible || !B.s.visible) {
+    for (const side of [A, B]) if (side.s.visible) drawPerson(c, side.def, side.s, t, {}, undefined, side.talk);
+    return;
+  }
+  const sA = Math.max(1, A.def.scale ?? 1.4);
+  const sB = Math.max(1, B.def.scale ?? 1.4);
+  const { baseA, baseB, dir } = duetBases(name, A.s.x, B.s.x, sA, sB);
+  const build = (side: DuetSide, role: "A" | "B", base: number, d: 1 | -1) => {
+    const face: Face = d === 1 ? "right" : "left";
+    const motion = defaultMotionRegistry.getMotion(`${name}.${role}`);
+    const age = t - (side.s.poseSince ?? 0);
+    const m = mascotInstance(side.def, { ...side.s, x: base, face }, t, side.talk, (m) => {
+      m.baseX = base;
+      m.dir = d;
+      m.dist = duetDist(motion, age);
+    });
+    m.x = Math.round(base + d * ((m.pose.x as number) || 0) * m.s);
+    return m;
+  };
+  const mA = build(A, "A", baseA, dir);
+  const mB = build(B, "B", baseB, dir === 1 ? -1 : 1);
+  defaultMotionRegistry.duetContact(name, mA, mB);
+  c.save();
+  c.globalAlpha = Math.min(A.s.alpha, B.s.alpha);
+  for (const [m, side] of [[mA, A], [mB, B]] as const) groundShadow(c, m.x, Math.round(side.s.y), m.def.height * m.s, Math.max(0, -side.s.lift));
+  let top = Math.min(A.s.y, B.s.y) - 40;
+  defaultMotionRegistry.drawDuet(mA, mB, (m, extra) => {
+    const an = defaultMascotCast.drawMascot(c, m, extra ?? {});
+    if (!extra?.only && an.top) top = Math.min(top, an.top[1]);
+    return an;
+  }, name);
+  const events = [...motionEventsUntil(A.s.history, t), ...motionEventsUntil(B.s.history, t)];
+  drawEventHearts(c, events, t, (mA.x + mB.x) / 2, top - 6);
+  c.restore();
+}
+
 export function drawPerson(
   c: Ctx,
   def: PersonDef,
@@ -352,40 +460,7 @@ export function drawPerson(
       wear: def.wear,
     });
   }
-  else if (def.kind.startsWith("mascot:")) {
-    const key = def.kind.slice(7);
-    const sc = Math.max(1, def.scale ?? 1.4);
-    const cosStr = s.costume ?? def.costume ?? "";
-    const [cosName, extra] = cosStr.split("+");
-    const act = (p: Pose | undefined) => (!p || p === "stand" ? "idle" : p);
-    const inst = defaultMascotCast.makeMascot(key, Math.round(s.x), Math.round(s.y + s.lift), {
-      s: sc,
-      facing: s.face === "left" ? -1 : 1,
-      action: act(s.pose),
-      seed: def.seed ?? 0.5,
-      costume: cosName || undefined,
-      costumeOpts: extra === "kasa" ? { kasa: true } : {},
-    });
-    // the action's clock starts when the pose did; the pose before blends out over 0.16 s (as in the lab)
-    inst.actionStart = s.poseSince ?? 0;
-    if (s.prevPose !== undefined && act(s.prevPose) !== inst.action) {
-      inst.prevAction = act(s.prevPose);
-      inst.prevStart = s.prevSince ?? 0;
-    }
-    inst.dist = Math.abs(s.x); // gait phase = pixels walked, as the lab episodes count it
-    if (talk?.talk) {
-      const { mouth, age, dur } = talk.talk;
-      inst.lip = { vv: parseVv(mouth, dur), audioDur: dur, marks: [], duration: dur };
-      inst.lipStart = t - age;
-    }
-    defaultMascotCast.updatePose(inst, t, defaultMotionRegistry);
-    if (talk?.lookAtX !== undefined && (inst.action === "idle" || inst.action === "sit") && Math.abs(talk.lookAtX - s.x) > 2) {
-      inst.pose.lookX = Math.sign(talk.lookAtX - s.x) * inst.facing * 0.8;
-    }
-    if (s.over) layerOver(inst, s.over, t - (s.overSince ?? 0), s.overSec);
-    groundShadow(c, inst.x, Math.round(s.y), inst.def.height * inst.s, Math.max(0, -s.lift));
-    defaultMascotCast.drawMascot(c, inst);
-  }
+  else if (def.kind.startsWith("mascot:")) drawMascotPerson(c, def, s, t, talk);
   else if (def.kind.startsWith("sprite:")) {
     const sheet = sprites[def.kind.slice(7)];
     if (sheet) {

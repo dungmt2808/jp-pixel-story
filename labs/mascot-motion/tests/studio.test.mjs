@@ -508,4 +508,80 @@ test("MM.loadMotions: the key order of motions.json does not matter; cycles / mi
   }
 });
 
+test("authoring: the new-lesson template passes the checks; staged scenes, lines, furigana and games stay valid", () => {
+  const L = MM.Lesson;
+  const codeActions = Object.keys(MM.ACT).filter((n) => !n.startsWith("__") && !(n in MM.MOTIONS));
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  assert.throws(() => L.newStory({ id: "Bad Id" }));
+  const story = L.newStory({ id: "hajimete", titleJa: "はじめて", titleVi: "Lần đầu" });
+  const q = L.quickCheck(story, { codeActions, motions });
+  assert.deepEqual([...q.issues], []);
+  assert.ok(q.warnings.every((w) => w.startsWith("[Audio]")), "only missing audio");
+  assert.equal(L.catalogEntry(story).sceneCount, 2);
+  // a staged scene of the Scene tab: set + values, each actor a mascot person where it stood
+  const staged = { set: "engawa", params: { clear: 1, dango: 6, plate: 1 }, actors: [{ who: "tanu", action: "sit", x: 120, y: 186, s: 1.4, facing: 1 }, { who: "tanu", action: "wave", x: 200, y: 186, s: 1.5, facing: -1, costume: "ojiisan" }] };
+  const sc = L.stagedToScene(story, "talk", staged);
+  assert.equal(sc.id, "talk_2"); // "talk" is taken
+  assert.equal(sc.backdrop, "set:engawa");
+  assert.deepEqual({ ...sc.set }, { plate: 1, tray: 6, clear: true });
+  assert.deepEqual(Object.keys(sc.people), ["tanu", "tanu_2"]);
+  assert.equal(sc.people.tanu_2.face, "left");
+  assert.equal(sc.people.tanu_2.costume, "ojiisan");
+  assert.equal(sc.people.tanu.pose, "sit");
+  assert.equal(sc.holdSec, 3, "looping actions: the default hold");
+  // a hug (duet roles) and a cast: the scene holds until the one-shot action has played out
+  const hug = L.stagedToScene(story, "hug", { set: "plain", actors: [{ who: "tanu", action: "hug_duet.A", x: 110, y: 182, s: 2.1, facing: 1 }, { who: "piyo", action: "hug_duet.B", x: 200, y: 182, s: 2.1, facing: -1 }] }, MM.MOTIONS);
+  assert.equal(hug.holdSec, Math.ceil((MM.MOTIONS["hug_duet.A"].dur + 0.8) * 10) / 10);
+  assert.deepEqual([hug.people.tanu.pose, hug.people.piyo.pose], ["hug_duet.A", "hug_duet.B"]);
+  const cast = L.stagedToScene(story, "fishing", { set: "pond", actors: [{ who: "piyo", action: "cast", x: 100, y: 151, s: 1.35, facing: 1 }] }, MM.MOTIONS);
+  assert.equal(cast.holdSec, 3, "a cast (1.15 s) is shorter than the default hold");
+  for (const extra of [hug, cast]) {
+    const qq = L.quickCheck({ ...story, scenes: [...story.scenes, extra] }, { codeActions, motions });
+    assert.deepEqual([...qq.issues], [], `${extra.id}: duet roles and props are actions a lesson may use`);
+  }
+  // every Studio backdrop maps to a set the app draws, and back
+  for (const k of ["village", "engawa", "moon", "snow", "house", "stage", "pond", "closeup", "plain"]) {
+    const st = L.setOfBackdrop(k, {});
+    assert.equal(L.backdropOfScene({ backdrop: `set:${st.name}`, set: st.values }).set, k);
+  }
+  story.scenes.push(sc);
+  // a line by a mascot: its voice joins story.voices, jaPlain follows jaRuby, ids keep counting
+  const ln = L.addLine(story, sc, "daifuku", "", "");
+  assert.equal(ln.id, "l04");
+  assert.ok(story.voices.daifuku);
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Câu trống]")));
+  L.setLineText(ln, L.addRuby("月が きれいですね", 0, 1, "つき"));
+  assert.equal(ln.jaRuby, "{月|つき}が きれいですね");
+  assert.equal(ln.jaPlain, "月がきれいですね");
+  assert.equal(L.addRuby("{月|つき}が", 1, 2, "x"), null); // inside a ruby block
+  assert.equal(L.addRuby("月が", 1, 1, "x"), null); // nothing selected
+  assert.deepEqual(Array.from(L.rubySegments(ln.jaRuby), (x) => ({ ...x })), [{ t: "月", r: "つき" }, { t: "が きれいですね" }]);
+  L.setLineVoice(story, ln, "tanu");
+  assert.equal(ln.speakerLabel, "タヌ");
+  // a drag game with word cards: items apart; a tap game
+  L.addDragGame(sc); L.addDragItem(sc); L.addDragItem(sc);
+  assert.equal(sc.interaction.items.length, 3);
+  assert.equal(L.dragClashes(sc).length, 0);
+  sc.interaction.items[1].from = [sc.interaction.items[0].from[0] + 5, sc.interaction.items[0].from[1]];
+  assert.equal(L.dragClashes(sc).length, 1);
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Drag Clash]")));
+  sc.interaction.items.splice(1, 1);
+  const res = L.quickCheck(story, { codeActions, motions });
+  assert.deepEqual([...res.issues], []);
+  const tap = L.sceneLike(story, sc);
+  assert.deepEqual(Object.keys(tap.people), ["tanu", "tanu_2"]);
+  L.addTapGame(tap); L.addTapSpot(tap);
+  assert.deepEqual(Array.from(tap.interaction.spots, (x) => x.id), ["s1", "s2"]);
+  // audio state per line: none -> ok (clip for these words) -> stale (words changed)
+  const base = {};
+  assert.equal(L.lineAudioState(ln, story, base), "none");
+  ln.audioUrl = "/stories/hajimete/audio/l04-0123456789ab.mp3";
+  base[ln.audioUrl] = L.voiceSig(ln, story.voices);
+  assert.equal(L.lineAudioState(ln, story, base), "ok");
+  L.setLineText(ln, "{星|ほし}が きれいですね");
+  assert.equal(L.lineAudioState(ln, story, base), "stale");
+  assert.equal(L.linesById(story).l04, ln);
+  assert.equal(L.previewUrl("http://127.0.0.1:5173/", "hajimete", 2, 1).includes("line=1"), true);
+});
+
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

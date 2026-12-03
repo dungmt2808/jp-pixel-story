@@ -11,6 +11,7 @@ import { resolveStageEngine } from "./engine/stageEngines";
 import { resolveAssetUrl } from "./utils/assetUrl";
 import { nextFuriganaMode, type FuriganaMode } from "./utils/furigana";
 import { parseRuby, rubyToKana } from "./utils/ruby";
+import { readSharedLesson, sharedLessonParam } from "./utils/sharedLesson";
 import { isStudioPreview, waitForStudioStory } from "./utils/studioPreview";
 import { defaultMotionRegistry, makeMascot, setSharedMascotPack } from "./engine/mascot";
 
@@ -174,6 +175,8 @@ function AppRoutes() {
   const [mode, setMode] = useState<AppMode>(initialMode);
   const initialScene = Math.max(0, Number.parseInt(initialParams.get("scene") ?? "0", 10) || 0);
   const [stageStartScene, setStageStartScene] = useState(initialScene);
+  // `&line=K`: start the first scene at its K-th line (タヌ Studio's "listen from this line")
+  const [stageStartLine, setStageStartLine] = useState(() => Math.max(0, Number.parseInt(initialParams.get("line") ?? "0", 10) || 0));
   const [story, setStory] = useState<StoryData | null>(null);
   const [dictationPack, setDictationPack] = useState<DictationPack | null>(null);
   const [choukaiExam, setChoukaiExam] = useState<ChoukaiExamData | null>(null);
@@ -350,15 +353,16 @@ function AppRoutes() {
           return;
         }
 
-        // 3. Otherwise build DictationPack automatically from story.json
+        // 3. Otherwise build DictationPack automatically from story.json (or the lesson sent as a link)
         try {
-          const sRes = await fetchData(
-            resolveAssetUrl(`stories/${selectedStoryId}/story.json`)
-          );
-          if (!sRes.ok) {
+          const shared = sharedLessonParam(window.location.hash) ? await readSharedLesson(window.location.hash, selectedStoryId) : null;
+          const sRes = shared
+            ? null
+            : await fetchData(resolveAssetUrl(`stories/${selectedStoryId}/story.json`));
+          if (sRes && !sRes.ok) {
             throw new Error(`Không tìm thấy dữ liệu luyện nghe cho "${selectedStoryId}"`);
           }
-          const sData = (await sRes.json()) as StoryData;
+          const sData = shared ?? ((await sRes!.json()) as StoryData);
           if (!cancelled) {
             setStory(sData);
             setDictationPack(buildDictationPackFromStory(sData));
@@ -386,6 +390,14 @@ function AppRoutes() {
             }
             return;
           }
+        }
+        // a lesson sent as a link (タヌ Studio "Chia sẻ"): the story is in the URL fragment
+        if (sharedLessonParam(window.location.hash)) {
+          const shared = await readSharedLesson(window.location.hash, selectedStoryId);
+          if (cancelled) return;
+          if (!shared) throw new Error("Link bài học bị hỏng hoặc không đầy đủ — nhờ người gửi chép lại link.");
+          setStory(shared);
+          return;
         }
         const res = await fetchData(
           resolveAssetUrl(`stories/${selectedStoryId}/story.json`)
@@ -424,6 +436,8 @@ function AppRoutes() {
     isAutoplay = false
   ) => {
     const url = new URL(window.location.href);
+    // a shared lesson (#lesson=…) belongs to its story only
+    if (url.searchParams.get("story") !== storyId) url.hash = "";
     if (storyId) {
       url.searchParams.set("story", storyId);
     } else {
@@ -453,6 +467,7 @@ function AppRoutes() {
     setAutoplay(isAutoplay);
     setMode("stage");
     setStageStartScene(0);
+    setStageStartLine(0);
     setSelectedStoryId(storyId);
   }, []);
 
@@ -668,9 +683,10 @@ function AppRoutes() {
     <div className={`app-shell ${mode === "reading" ? "app-shell-washi app-shell-reading" : ""}`}>
       {mode === "stage" && resolveStageEngine(story) === "cinema" ? (
         <CinemaStage
-          key={`${story.id}-${autoplay ? "auto" : "play"}-${stageStartScene}`}
+          key={`${story.id}-${autoplay ? "auto" : "play"}-${stageStartScene}-${stageStartLine}`}
           story={story}
           startScene={stageStartScene}
+          startLine={stageStartLine}
           furiganaMode={furiganaMode}
           showVi={showVi}
           muted={muted}
@@ -703,6 +719,7 @@ function AppRoutes() {
           onToggleVi={() => setShowVi((v) => !v)}
           onBackToStory={(sceneIdx) => {
             setStageStartScene(sceneIdx ?? 0);
+            setStageStartLine(0);
             updateUrl(story.id, "stage", false);
             setMode("stage");
           }}

@@ -39,8 +39,8 @@ MASCOT_SHELLS = {"sky", "matcha", "sakura", "gold"}
 PROCEDURAL_MASCOTS = set(load_schema()["characters"])
 MASCOT_COSTUMES = set(load_schema()["costumes"])
 PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro",
-             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts, drawn by labs/mascot-motion/world*.js)
-             "village", "engawa", "moon_close"}
+             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts + studioSets.ts, drawn by labs/mascot-motion/world*.js)
+             "village", "engawa", "moon_close", "plain", "snow", "house", "stage", "pond", "closeup"}
 
 
 def vocab_needles(v: dict[str, Any]) -> list[str]:

@@ -15,10 +15,16 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
   GET  /api/stories                 the cinema lessons of web/public/stories (Studio's lesson tab)
   GET  /api/story?id=<id>           {story, indent, generator, version}
   POST /api/validate  {"id", "story"}          content_validator on a scratch copy (nothing written)
+  POST /api/story/new  {"story", "entry"}   a new lesson: web/public/stories/<id>/story.json + its stories/index.json
+                     entry (refused when the id exists or the story's shape is broken) -> {path, version}
+  POST /api/story/voice  {"id", "story", "lines": [line ids]}   VOICEVOX clips for the lines the author changed:
+                     stories/<id>/audio/<line id>-<ttsHash>.<mp3|wav> -> {voiced: {line id: {audioUrl, durationSec,
+                     ttsHash, mouth}}, errors}. story.json is not written (the Studio merges them into its edit).
   PUT  /api/story?id=<id>  {"story", "force", "baseVersion", "overwrite"}
                      validated, then written (refused while it has errors unless force). With baseVersion (the
                      `version` it was opened at) a file changed on disk since is not overwritten: 409
-                     {conflict, version, story} unless overwrite.
+                     {conflict, version, story} unless overwrite. Studio clips the saved story no longer uses are
+                     deleted (`pruned`).
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
@@ -32,7 +38,9 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
+import subprocess
 import tempfile
 import threading
 import time
@@ -53,7 +61,8 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 # where a motion name can be used: the episode scripts here and the lessons of the web app
 EPISODE_SOURCES = ("demo.js", "theater_src.js", "crafts_src.js", "hug_src.js", "tsukimi_src.js", "matane_src.js")
-STORIES_DIR = REPO_ROOT / "web" / "public" / "stories"
+# the lessons (STUDIO_STORIES_DIR: another copy, e.g. the authoring E2E's scratch folder)
+STORIES_DIR = Path(os.environ["STUDIO_STORIES_DIR"]).resolve() if os.environ.get("STUDIO_STORIES_DIR") else REPO_ROOT / "web" / "public" / "stories"
 
 
 class VoicevoxUnavailableError(RuntimeError):
@@ -236,6 +245,14 @@ STORY_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,79}")
 _validator = None
 
 
+def _load_validator() -> None:
+    global _validator
+    if _validator is None:
+        import sys
+        sys.path.insert(0, str(REPO_ROOT / "mcp-server"))  # the validator imports its sibling modules
+        _validator = _load_mcp_module("content_validator")
+
+
 def story_folder(story_id: str) -> Path:
     if not isinstance(story_id, str) or not STORY_ID.fullmatch(story_id):
         raise ValueError("id: a-z 0-9 _ -")
@@ -290,10 +307,7 @@ def validate_lesson(story_id: str, story: dict) -> dict:
     if not isinstance(story, dict) or not isinstance(story.get("scenes"), list):
         raise ValueError("story: expected an object with a `scenes` list")
     folder = story_folder(story_id)
-    if _validator is None:
-        import sys
-        sys.path.insert(0, str(REPO_ROOT / "mcp-server"))  # the validator imports its sibling modules
-        _validator = _load_mcp_module("content_validator")
+    _load_validator()
     with tempfile.TemporaryDirectory(prefix="studio-lesson-") as td:
         mirror = Path(td) / "stories" / story_id
         mirror.mkdir(parents=True)
@@ -306,6 +320,163 @@ def validate_lesson(story_id: str, story: dict) -> dict:
     issues = [fix(m) for m in res.get("issues", [])]
     warnings = [fix(m) for m in res.get("warnings", [])]
     return {"ok": not issues, "issues": issues, "warnings": warnings, "stats": res.get("stats", {})}
+
+
+LESSON_ID = re.compile(r"[a-z0-9][a-z0-9-]{1,40}")
+CATALOG_FIELDS = ("id", "category", "kind", "artBadge", "titleJa", "titleVi", "level", "description", "sceneCount", "vocabCount")
+
+
+def create_lesson(story: dict, entry: dict | None = None) -> dict:
+    """A lesson made in the Studio's lesson tab ("+ Bài mới"): its folder, story.json and catalog entry. Never
+    overwrites: an id that exists (folder or catalog) is refused."""
+    if not isinstance(story, dict):
+        raise ValueError("story: expected an object")
+    sid = story.get("id")
+    if not isinstance(sid, str) or not LESSON_ID.fullmatch(sid):
+        raise ValueError("id: 2-41 characters a-z 0-9 -")
+    _load_validator()
+    problems = _validator.story_structure_issues(story)
+    if problems:
+        raise ValueError("; ".join(problems[:5]))
+    if story.get("engine") != "cinema":
+        raise ValueError("engine: a Studio lesson runs on the cinema engine")
+    index_path = STORIES_DIR / "index.json"
+    with _SAVE_LOCK:
+        index_text = index_path.read_text(encoding="utf-8") if index_path.exists() else '{\n  "stories": []\n}\n'
+        catalog = json.loads(index_text)
+        folder = STORIES_DIR / sid
+        if folder.exists() or any(e.get("id") == sid for e in catalog.get("stories", [])):
+            raise FileExistsError(f"a lesson '{sid}' already exists")
+        fields = {k: v for k, v in (entry or {}).items() if k in CATALOG_FIELDS}
+        fields.update({"id": sid, "kind": "engine", "sceneCount": len(story.get("scenes") or [])})
+        fields.setdefault("category", "story")
+        fields.setdefault("titleJa", story.get("titleJa", sid))
+        fields.setdefault("titleVi", story.get("titleVi", ""))
+        fields.setdefault("level", story.get("level", ""))
+        folder.mkdir(parents=True)
+        out = json.dumps(story, ensure_ascii=False, indent=1) + "\n"
+        (folder / "story.json").write_text(out, encoding="utf-8")
+        catalog.setdefault("stories", []).append(fields)
+        tmp = index_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n", encoding="utf-8")
+        tmp.replace(index_path)
+    path = folder / "story.json"
+    shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
+    return {"created": True, "path": str(shown), "version": file_version(out), "entry": fields}
+
+
+# ---- voices for edited lines (the lesson tab's 🔊): one clip per wording, named by its ttsHash, so a clip the saved
+# story.json still plays is never overwritten by an unsaved edit, and the batch tool (voicevox_generate_story_audio)
+# keeps them (same fingerprint)
+STUDIO_CLIP = re.compile(r"([\w-]{1,60})-([0-9a-f]{12})\.(mp3|wav)")
+LINE_ID = re.compile(r"[\w-]{1,60}")
+_tts = None
+_lipsync = None
+
+
+def _speech_modules():
+    global _tts, _lipsync
+    if _tts is None:
+        import sys
+        mcp = str(REPO_ROOT / "mcp-server")
+        if mcp not in sys.path:
+            sys.path.insert(0, mcp)  # tts_spec's dataclass needs a real module (sys.modules), so a plain import
+        _tts = importlib.import_module("tts_spec")
+        _lipsync = importlib.import_module("lipsync")
+    return _tts, _lipsync
+
+
+def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
+    """The same synthesis as voicevox_client.synthesize_line (the spec's prosody, 0.1 s / 0.18 s padding), WAV or
+    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline)."""
+    _, lipsync = _speech_modules()
+    kw = spec.synth_kwargs()
+    vv_url = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").rstrip("/")
+    q_url = f"{vv_url}/audio_query?{urllib.parse.urlencode({'text': kw['text'], 'speaker': kw['speaker_id']})}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(q_url, data=b"", method="POST"), timeout=15) as r:
+            query = json.load(r)
+        query.update(speedScale=kw["speed_scale"], pitchScale=kw["pitch_scale"], intonationScale=kw["intonation_scale"],
+                     pauseLengthScale=kw["pause_length_scale"], volumeScale=1.0, prePhonemeLength=0.1, postPhonemeLength=0.18)
+        req = urllib.request.Request(f"{vv_url}/synthesis?{urllib.parse.urlencode({'speaker': kw['speaker_id']})}",
+                                     data=json.dumps(query).encode("utf-8"), method="POST",
+                                     headers={"Content-Type": "application/json", "Accept": "audio/wav"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            wav_bytes = r.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise VoicevoxUnavailableError(f"VOICEVOX không chạy tại {vv_url}: {exc}") from exc
+    dur, _ = wav_duration_and_peaks(wav_bytes)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.suffix == ".mp3":
+        with tempfile.TemporaryDirectory() as td:
+            wav = Path(td) / "clip.wav"
+            wav.write_bytes(wav_bytes)
+            subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ac", "1",
+                            "-codec:a", "libmp3lame", "-b:a", os.environ.get("VOICEVOX_MP3_BITRATE", "48k"), str(out_path)], check=True)
+    else:
+        out_path.write_bytes(wav_bytes)
+    return dur, lipsync.mouth_string(query, dur)
+
+
+def _story_lines(story: dict):
+    tts, _ = _speech_modules()
+    for line, default_id in tts.iter_story_lines(story):
+        if isinstance(line, dict):
+            yield line, line.get("id") or default_id
+
+
+def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
+    """VOICEVOX clips for the given lines of the (unsaved) story: written next to the lesson's other audio, returned
+    for the Studio to merge into its edit. A line that already has the clip of its words is returned as it is."""
+    folder = story_folder(story_id)
+    if not isinstance(story, dict) or not isinstance(story.get("scenes"), list):
+        raise ValueError("story: expected an object with a `scenes` list")
+    if not isinstance(line_ids, list) or not line_ids or not all(isinstance(x, str) and LINE_ID.fullmatch(x) for x in line_ids):
+        raise ValueError("lines: a list of line ids (a-z 0-9 _ -)")
+    tts, _ = _speech_modules()
+    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
+    ext = "mp3" if shutil.which("ffmpeg") else "wav"
+    by_id = {lid: line for line, lid in _story_lines(story)}
+    voiced, errors = {}, {}
+    for lid in dict.fromkeys(line_ids):
+        line = by_id.get(lid)
+        if line is None:
+            errors[lid] = "không có câu này trong bài"
+            continue
+        spec = tts.story_line_spec(line, voices)
+        if spec is None:
+            errors[lid] = "câu chưa có chữ tiếng Nhật"
+            continue
+        tts_hash = spec.fingerprint()
+        name = f"{lid}-{tts_hash}.{ext}"
+        url = f"/stories/{story_id}/audio/{name}"
+        path = folder / "audio" / name
+        if line.get("audioUrl") == url and line.get("ttsHash") == tts_hash and line.get("durationSec") and path.is_file():
+            voiced[lid] = {k: line[k] for k in ("audioUrl", "durationSec", "ttsHash", "mouth") if line.get(k) is not None}
+            continue
+        try:
+            dur, mouth = render_line_clip(spec, path)
+        except VoicevoxUnavailableError:
+            raise
+        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            errors[lid] = str(exc)
+            continue
+        voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {})}
+    return {"voiced": voiced, "errors": errors, "format": ext}
+
+
+def prune_studio_clips(story_id: str, story: dict) -> list[str]:
+    """after a save: delete the Studio's clips (<line id>-<ttsHash>.<ext>) the saved story no longer plays"""
+    audio = STORIES_DIR / story_id / "audio"
+    if not audio.is_dir():
+        return []
+    used = {Path(str(line.get("audioUrl") or "")).name for line, _ in _story_lines(story)}
+    gone = []
+    for f in sorted(audio.iterdir()):
+        if f.is_file() and STUDIO_CLIP.fullmatch(f.name) and f.name not in used:
+            f.unlink()
+            gone.append(f.name)
+    return gone
 
 
 def file_version(text: str) -> str:
@@ -332,8 +503,9 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(out, encoding="utf-8")
         tmp.replace(path)
+        pruned = prune_studio_clips(story_id, story)
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
-    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out)}
+    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -429,6 +601,22 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error": str(e)})
         if not isinstance(req, dict):
             return self.reply(400, {"error": "expected a JSON object"})
+        if self.path == "/api/story/new":
+            try:
+                return self.reply(200, create_lesson(req.get("story"), req.get("entry")))
+            except FileExistsError as e:
+                return self.reply(409, {"error": str(e)})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+        if self.path == "/api/story/voice":
+            try:
+                return self.reply(200, voice_lines(str(req.get("id", "")), req.get("story"), req.get("lines")))
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
+            except VoicevoxUnavailableError as e:
+                return self.reply(503, {"error": str(e)})
         if self.path == "/api/validate":
             try:
                 return self.reply(200, validate_lesson(str(req.get("id", "")), req.get("story")))

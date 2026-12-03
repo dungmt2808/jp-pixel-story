@@ -147,3 +147,20 @@ details summary { cursor: pointer; color: var(--mute); }
 .warn-text { color: var(--key); }
 #lessonOut li { cursor: pointer; word-break: break-word; }
 #lessonScenes li .mono { color: var(--mute); min-width: 1.4em; }
+
+/* lesson authoring: new lesson, line form, stage */
+.new-lesson { margin: 4px 0 8px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; grid-template-columns: 84px minmax(0, 1fr); }
+#lessonFrame[hidden] { display: none; }
+.lines .line { border: 1px solid var(--line); border-radius: 6px; padding: 6px; margin-bottom: 6px; }
+.lines .line.on { border-color: var(--accent); }
+.lines .line input[type="text"] { width: 100%; }
+.lines .line .ja { font-size: 14px; }
+.ruby-view { font-size: 15px; line-height: 2; min-height: 1.6em; }
+.ruby-view rt { font-size: 9px; color: var(--mute); }
+.audio-state { font-size: 11px; padding: 0 5px; border-radius: 8px; background: #33394f; color: var(--mute); }
+.audio-state.ok { background: #23413a; color: var(--ok); }
+.audio-state.stale { background: #4a3a22; color: var(--key); }
+.game .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px; margin: 4px 0; }
+.game .item.on input { border-color: var(--accent); }
+#lessonJsonBox summary { cursor: pointer; margin-bottom: 6px; }
+.lesson-view.stage-mode { flex: 0 0 auto; }

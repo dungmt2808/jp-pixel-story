@@ -32,6 +32,7 @@ const furigana = await loadTsModule("src/utils/furigana.ts");
 const srsDeck = await loadTsModule("src/utils/srsDeck.ts");
 const assetUrl = await loadTsModule("src/utils/assetUrl.ts");
 const preview = await loadTsModule("src/utils/studioPreview.ts");
+const shared = await loadTsModule("src/utils/sharedLesson.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -307,5 +308,35 @@ test("studio preview: only inside a frame, only from the same origin or between 
   assert.equal(preview.trustedPreviewOrigin("https://evil.example", "http://127.0.0.1:5173"), false);
   assert.equal(preview.trustedPreviewOrigin("null", "http://127.0.0.1:5173"), false);
 });
+
+// a lesson sent as a link: タヌ Studio packs it (labs/mascot-motion/lesson.js), the app reads it back
+{
+  const lessonSrc = fs.readFileSync(path.resolve(webRoot, "../labs/mascot-motion/lesson.js"), "utf8");
+  const sandbox = { window: undefined };
+  new Function("window", lessonSrc)(sandbox);
+  const L = sandbox.MM.Lesson;
+  const story = L.newStory({ id: "shared-demo", titleJa: "ともだち", titleVi: "Bạn bè" });
+  story.scenes[1].lines[0].audioUrl = "stories/shared-demo/audio/l02-abc.mp3";
+  story.scenes[1].lines[1].audioUrl = "https://evil.example/track.mp3";
+  story.assets.backgrounds = { yard: "//evil.example/x.png", room: "stories/shared-demo/room.png", up: "../../secret.png" };
+  const link = await L.shareUrl("https://example.org/jp/?story=old&mode=reading", story);
+  const u = new URL(link);
+  const back = await shared.readSharedLesson(u.hash, "shared-demo");
+  const wrongId = await shared.readSharedLesson(u.hash, "other");
+  const broken = await shared.readSharedLesson("#lesson=AAAA", "shared-demo");
+  test("shared lesson link: Studio packs the story into #lesson=, the app plays it; only relative media survive", () => {
+    assert.equal(u.searchParams.get("story"), "shared-demo");
+    assert.equal(u.searchParams.get("mode"), null);
+    assert.ok(back && back.scenes.length === 2 && back.titleJa === "ともだち");
+    assert.equal(back.scenes[1].lines[0].audioUrl, "stories/shared-demo/audio/l02-abc.mp3");
+    assert.equal(back.scenes[1].lines[1].audioUrl, undefined);
+    assert.deepEqual(back.assets.backgrounds, { room: "stories/shared-demo/room.png" });
+    assert.equal(wrongId, null);
+    assert.equal(broken, null);
+    assert.equal(shared.sharedLessonParam("#other=1"), null);
+    for (const bad of ["javascript:alert(1)", "data:audio/mp3;base64,AA", "//cdn.x/a.mp3", "a/../../b.mp3", "C:\\x.mp3"]) assert.equal(shared.safeMediaPath(bad), false, bad);
+    assert.equal(shared.safeMediaPath("stories/a/audio/l01.mp3"), true);
+  });
+}
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

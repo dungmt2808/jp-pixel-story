@@ -146,6 +146,57 @@
     for (let i = 0; i < n; i++) { const th = (i / n) * Math.PI * 2; c.fillRect(Math.round(x + Math.cos(th) * r), Math.round(y + Math.sin(th) * r * 0.32), 1, 1); }
   };
 
+  // ---------------------------------------------------------------------------------- motion events, as pure functions of time
+  // A keyframe's `emit` (motions.json) happens at a known time: actionStart + key.t. The episodes push particles
+  // and step a simulation; the lessons and the Studio's Scene tab draw the same things from the time since the
+  // event instead (no particle list, no step), so a frame depends only on (time, state) and an exported video
+  // or a seek lands on the same picture.
+
+  /** the hearts of a hug (hug.js `hearts`): four hearts rising from (x, y), `age` seconds after the `hug` event */
+  MM.HEARTS_SEC = 1.4 + 3 * 0.15;
+  MM.drawHeartsAt = function drawHeartsAt(c, x, y, age) {
+    c.fillStyle = "#ff5f86";
+    for (let i = 0; i < 4; i++) {
+      const a = age - i * 0.15;
+      if (a < 0 || a >= 1.4) continue;
+      if (a / 1.4 > 0.85 && Math.floor(a * 20) % 2) continue; // blinks out
+      // hug.js: vx = sin(age * 5) * 8 each step, vy = -20 - 4 i
+      const hx = Math.round(x + (i - 1.5) * 8 + 1.6 * (1 - Math.cos(a * 5))), hy = Math.round(y + (-20 - i * 4) * a);
+      for (const [u, v] of [[0, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [1, 3]]) c.fillRect(hx + u, hy + v, 1, 1);
+    }
+  };
+
+  /** how far the bobber hangs under the rod tip before the cast (crafts.js rope length) */
+  MM.CAST_HANG = 22;
+  /**
+   * Where the bobber of a cast is at time t: under the rod tip; from the motion's `release` event
+   * (release = { at, from: the tip then }) it flies like crafts.js (vx 118 the way the caster faces, vy -86,
+   * gravity 260) down to the water line `water`, then floats (ripples for a second after it lands).
+   */
+  MM.bobberAt = function bobberAt(tip, release, t, water, dir = 1) {
+    if (!release || t < release.at) return { x: tip[0], y: tip[1] + MM.CAST_HANG, state: "hang" };
+    const x0 = release.from[0], y0 = release.from[1] + MM.CAST_HANG, a = t - release.at;
+    // y0 - 86 a + 130 a^2 = water: the later root is the landing
+    const land = (86 + Math.sqrt(Math.max(0, 86 * 86 - 4 * 130 * (y0 - water)))) / 260;
+    if (a < land) return { x: x0 + dir * 118 * a, y: y0 - 86 * a + 130 * a * a, state: "fly" };
+    return { x: x0 + dir * 118 * land, y: water + Math.sin(t * 2.6) * 0.7, state: "float", landed: a - land };
+  };
+  /** the line from the rod tip to the bobber (a slack curve once it is out) and the bobber */
+  MM.drawCastLine = function drawCastLine(c, tip, bob, col = "#f6f6ee") {
+    const end = [bob.x, bob.y - 4];
+    const sag = bob.state === "hang" ? 0 : bob.state === "fly" ? 4 : 9;
+    const mid = [(tip[0] + end[0]) / 2, Math.max(tip[1], end[1]) + sag];
+    let prev = tip;
+    for (let k = 1; k <= 16; k++) {
+      const u = k / 16;
+      const p = [(1 - u) * (1 - u) * tip[0] + 2 * u * (1 - u) * mid[0] + u * u * end[0], (1 - u) * (1 - u) * tip[1] + 2 * u * (1 - u) * mid[1] + u * u * end[1]];
+      line(c, prev[0], prev[1], p[0], p[1], col);
+      prev = p;
+    }
+    if (bob.state === "float" && bob.landed < 1) MM.drawRipple(c, bob.x, bob.y + 1, 3 + bob.landed * 9, `rgba(255,255,255,${(0.8 * (1 - bob.landed)).toFixed(2)})`);
+    MM.drawBobber(c, bob.x, bob.y, 0);
+  };
+
   // ---------------------------------------------------------------------------------- the pond
   MM.WATER_Y = 150;
   MM.drawPond = function drawPond(c, t) {

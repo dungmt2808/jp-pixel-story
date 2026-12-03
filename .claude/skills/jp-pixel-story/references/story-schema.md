@@ -257,6 +257,15 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
   お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
+- More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`
+  `{ fusuma, door }`, `set:stage` `{ curtain }`, `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
+  "→ Chèn vào bài" turns a staged scene into such a scene (set, places, facing, action, costume; `holdSec` long enough for
+  a one-shot action to play out).
+- Duets: two mascot people posed `hug_duet.A` and `hug_duet.B` are one pair: they start `sep` apart around the middle
+  of where you put them, walk toward each other, rest their hands on each other and are drawn in the duet's layer order.
+- What a motion does around a mascot (lab code `props.js`, a pure function of the scene clock — seek / MP4 safe): an
+  action whose keys carry `rodA` (`cast`, `wait_fish`, `reel`) holds a rod with line and bobber; the `release` key throws
+  the bobber onto the water 19 px under the caster's feet (stand on the pier of `set:pond`); a `hug` key sends hearts.
 - Layers: a cue move `{ "who": "tanu", "over": "wave", "overSec"?: 1.2 }` plays an action ON TOP of what the mascot is
   doing (wave while walking or sitting): a keyframe motion overrides only the fields its keys name, a code action only the
   upper body; it blends in and out over 0.16 s.

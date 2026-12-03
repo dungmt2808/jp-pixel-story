@@ -16,6 +16,7 @@ import {
   drawTapBeacon,
   drawTargetGlow,
   drawThoughtFrame,
+  drawWordCard,
   spawnBurst,
   stepAndDrawParticles,
   type Particle,
@@ -40,7 +41,8 @@ import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/ci
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
 import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
-import { drawPerson, personAt, personBox, type PersonMove, type PersonState } from "../engine/people";
+import { drawMascotDuet, drawPerson, personAt, personBox, type DuetSide, type PersonMove, type PersonState } from "../engine/people";
+import { duetRole } from "../engine/proc/mascotProps";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
@@ -73,6 +75,9 @@ interface CinemaStageProps {
   onOpenDictation: () => void;
   /** Scene index to start from (reading page "watch this scene again"). */
   startScene?: number;
+  /** Line of `startScene` to start from (タヌ Studio: "listen from this line"); the lines before it count as
+   *  already said at the scene start, so the cues anchored on them have played. */
+  startLine?: number;
 }
 
 const SPEED_OPTIONS = [0.75, 1, 1.25] as const;
@@ -96,6 +101,7 @@ export function CinemaStage({
   onOpenReading,
   onOpenDictation,
   startScene = 0,
+  startLine = 0,
 }: CinemaStageProps) {
   const [paused, setPaused] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
@@ -217,6 +223,7 @@ export function CinemaStage({
     kind,
     assetsReady,
     startScene,
+    startLine,
     autoplay,
     recordMode,
     phase,
@@ -487,6 +494,11 @@ export function CinemaStage({
         const states = Object.fromEntries(
           Object.entries(currentScene.people).map(([id, def]) => [id, personAt(def, moves.filter((m) => m.move.who === id), elapsed)])
         );
+        // people act on the SCENE clock: personAt gives poseSince / overSince / the pose history in scene seconds, so a
+        // one-shot action (a cued bow, a hug, a cast) plays from its first key, not from wherever the page clock is
+        const pt = elapsed;
+        // two mascots playing the two roles of a duet (hug_duet.A / .B) are drawn together, at the nearer one's depth
+        const duets: Record<string, { A?: DuetSide & { y: number }; B?: DuetSide & { y: number } }> = {};
         for (const [id, def] of Object.entries(currentScene.people)) {
           const st = states[id];
           peopleStateRef.current[id] = st;
@@ -552,7 +564,16 @@ export function CinemaStage({
             const f = Math.max(1, (def.scale ?? 1.4) / 1.4);
             growLight(st.x - (box.w * f) / 2 - 28, st.y - box.h * f - 64, st.x + (box.w * f) / 2 + 28, st.y + 10);
           }
-          depthQueue.push({ y: st.y, draw: () => drawPerson(castCtx, def, shown, t, spritesRef.current, frame, talk) });
+          const dr = def.kind.startsWith("mascot:") && frame === undefined ? duetRole(shown.pose) : null;
+          if (dr && !duets[dr.name]?.[dr.role]) {
+            (duets[dr.name] ??= {})[dr.role] = { def, s: shown, talk, y: st.y };
+            continue;
+          }
+          depthQueue.push({ y: st.y, draw: () => drawPerson(castCtx, def, shown, pt, spritesRef.current, frame, talk) });
+        }
+        for (const [name, { A, B }] of Object.entries(duets)) {
+          if (A && B) depthQueue.push({ y: Math.max(A.y, B.y), draw: () => drawMascotDuet(castCtx, name, A, B, pt) });
+          else for (const side of [A, B]) if (side) depthQueue.push({ y: side.y, draw: () => drawPerson(castCtx, side.def, side.s, pt, spritesRef.current, undefined, side.talk) });
         }
       }
       // by depth only where a set brings props (other stories keep their people in the order they list them)
@@ -651,6 +672,10 @@ export function CinemaStage({
           } else if (personDef && interacting) {
             const st: PersonState = { x: pos[0], y: pos[1], face: "right", pose: dragging ? "walk" : "stand", visible: true, alpha: 1, lift: 0 };
             drawPerson(ctx, personDef, st, t, spritesRef.current);
+          } else if (spec && !spec.item && !spec.person && (interacting || it.placed)) {
+            // no picture yet (a lesson made in the Studio): a word card, its label above it
+            const bob = !it.placed && !dragging && interacting ? Math.round(Math.sin(t * 4 + i) * 1) : 0;
+            drawWordCard(ctx, [pos[0], pos[1] + bob], i, dragging);
           }
         });
       } else if (inter?.type === "tap") {

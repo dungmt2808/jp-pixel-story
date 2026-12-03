@@ -50,9 +50,20 @@
       <ul id="sceneList" class="list"></ul>
     </div>
     <div data-pane="lesson" hidden>
-      <div class="group-h">Bài học <small>story.json</small></div>
+      <div class="group-h">Bài học <small>story.json</small><span class="grow"></span>
+        <button id="lessonNew" class="mini" title="Bài mới từ mẫu: 2 cảnh, タヌ và ピヨ chào nhau">+ Bài mới</button>
+      </div>
+      <form id="lessonNewForm" class="form new-lesson" hidden>
+        <span>id</span><input id="lessonNewId" type="text" placeholder="vd. tanu-chao-ban" autocomplete="off" spellcheck="false">
+        <span>Tên (日本語)</span><input id="lessonNewJa" type="text" placeholder="はじめまして">
+        <span>Tên (Việt)</span><input id="lessonNewVi" type="text" placeholder="Lần đầu gặp mặt">
+        <span></span><div class="row" style="margin:0"><button id="lessonNewMake" class="primary" type="submit">Tạo bài</button><button id="lessonNewCancel" class="mini" type="button">Huỷ</button></div>
+        <span></span><small id="lessonNewNote" class="hint"></small>
+      </form>
       <ul id="lessonList" class="list"></ul>
-      <div class="group-h">Cảnh của bài</div>
+      <div class="group-h">Cảnh của bài<span class="grow"></span>
+        <button id="lessonSceneAdd" class="mini" title="Cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn">+ cảnh</button>
+      </div>
       <ul id="lessonScenes" class="list"></ul>
     </div>
   </aside>
@@ -61,7 +72,10 @@
   <section class="center">
     <div class="lesson-view" data-pane="lesson" hidden>
       <div class="toolbar">
+        <button id="lessonViewStage" title="Sân khấu 320×200: kéo nhân vật, vùng kéo-thả / chạm của trò chơi">✎ Sân khấu</button>
         <button id="lessonPlay" class="primary" title="Phát cảnh đang chọn trong app chính với bản đang sửa (chưa cần lưu)">▶ Xem thử cảnh này</button>
+        <button id="lessonVoiceAll" title="Tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần studio_server.py + VOICEVOX)">🔊 Giọng câu đã đổi</button>
+        <button id="lessonShare" title="Link chứa cả bài: gửi cho người khác chơi (dùng địa chỉ ô App)">🔗 Chia sẻ</button>
         <label title="Địa chỉ app chính (web/): trên trang web là ../../, ở máy là npm run dev (http://127.0.0.1:5173/)"><span>App</span><input id="lessonApp" type="text"></label>
         <span class="grow"></span>
         <span id="lessonPreviewNote" class="hint"></span>
@@ -222,10 +236,13 @@
       <section class="card" id="actorCard"></section>
     </div>
     <div data-pane="lesson" hidden>
+      <section class="card" id="lessonForm"></section>
       <section class="card">
         <h3>Cảnh <span id="lessonSceneName" class="mono"></span><span class="grow"></span><small id="lessonDirty"></small></h3>
         <p id="lessonGen" class="hint warn-text" hidden></p>
+        <details id="lessonJsonBox" open><summary class="hint">JSON của cảnh (sửa trực tiếp)</summary>
         <textarea id="lessonJson" rows="22" spellcheck="false" placeholder="Chọn một bài ở cột trái"></textarea>
+        </details>
         <div id="lessonParse" class="hint"></div>
         <div class="row">
           <button id="lessonCheck" title="Kiểm tra nhanh trong trình duyệt + content_validator (khi chạy studio_server.py)">Kiểm tra</button>

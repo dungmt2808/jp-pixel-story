@@ -403,3 +403,116 @@ def test_lesson_tab_lists_opens_validates_and_saves_a_story(tmp_path: Path, monk
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def _lesson_template(story_id: str) -> tuple[dict, dict]:
+    """the Studio's "+ Bài mới" template (labs/mascot-motion/lesson.js newStory + catalogEntry), made by node"""
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is needed to build the Studio's lesson template")
+    lesson_js = Path(__file__).resolve().parents[2] / "labs" / "mascot-motion" / "lesson.js"
+    code = (
+        "global.window = global; require(process.argv[1]); const L = MM.Lesson;"
+        "const s = L.newStory({ id: process.argv[2], titleJa: 'はじめて', titleVi: 'Lần đầu' });"
+        "console.log(JSON.stringify({ story: s, entry: L.catalogEntry(s) }));"
+    )
+    out = subprocess.run([node, "-e", code, str(lesson_js), story_id], check=True, capture_output=True, text=True).stdout
+    data = json.loads(out)
+    return data["story"], data["entry"]
+
+
+def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Path, monkeypatch) -> None:
+    """S2: "+ Bài mới" makes the folder + catalog entry (never over an existing id); 🔊 makes a clip per wording
+    (<line id>-<ttsHash>), reused while the words stay, never over the saved one; a save prunes what it no longer uses."""
+    stories = tmp_path / "public" / "stories"
+    stories.mkdir(parents=True)
+    (stories / "index.json").write_text(json.dumps({"stories": [{"id": "old", "kind": "engine"}]}, indent=2) + "\n", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    rendered: list[str] = []
+
+    def fake_render(spec, out_path: Path):
+        rendered.append(spec.text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3 fake clip " + spec.text.encode("utf-8"))
+        return 1.25, "0.10:a 0.30:i 0.50:n"
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    story, entry = _lesson_template("hajimete")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        hdr = {"Origin": base}
+        code, res = _http_json(f"{base}/api/story/new", method="POST", body={"story": story, "entry": entry}, headers=hdr)
+        assert code == 200 and res["created"], res
+        index_text = (stories / "index.json").read_text(encoding="utf-8")
+        assert index_text.startswith('{\n  "stories"')  # the catalog keeps its indent
+        catalog = json.loads(index_text)["stories"]
+        assert [e["id"] for e in catalog] == ["old", "hajimete"]
+        assert catalog[1]["kind"] == "engine" and catalog[1]["sceneCount"] == 2 and catalog[1]["titleJa"] == "はじめて"
+        assert json.loads((stories / "hajimete" / "story.json").read_text(encoding="utf-8")) == story
+        # an id that exists (folder or catalog) is never overwritten; broken ids / shapes are refused
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story}, headers=hdr)[0] == 409
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "old"}}, headers=hdr)[0] == 409
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "../x"}}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "fresh", "scenes": {}}}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story}, headers={"Origin": "https://evil.example"})[0] == 403
+        # the template is a valid lesson: only its missing audio is reported
+        code, res = _http_json(f"{base}/api/validate", method="POST", body={"id": "hajimete", "story": story}, headers=hdr)
+        assert code == 200
+        assert res["issues"] and all("audio" in m.lower() for m in res["issues"]), res["issues"]
+
+        # 🔊 for an edited line: a clip named by its words' fingerprint, not written into story.json
+        line = story["scenes"][1]["lines"][0]
+        line["jaRuby"] = line["jaPlain"] = "やあ、ピヨ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"], "nope"]}, headers=hdr)
+        assert code == 200, res
+        v1 = res["voiced"][line["id"]]
+        ext = res["format"]
+        assert v1["audioUrl"] == f"/stories/hajimete/audio/{line['id']}-{v1['ttsHash']}.{ext}" and v1["durationSec"] == 1.25 and v1["mouth"]
+        assert res["errors"] == {"nope": "không có câu này trong bài"}
+        assert rendered == ["やあ、ピヨ！"]
+        assert (stories / "hajimete" / "audio" / Path(v1["audioUrl"]).name).is_file()
+        assert "audioUrl" not in json.loads((stories / "hajimete" / "story.json").read_text(encoding="utf-8"))["scenes"][1]["lines"][0]
+        # the same words with their clip: nothing to make
+        line.update(v1)
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        assert code == 200 and res["voiced"][line["id"]] == v1 and rendered == ["やあ、ピヨ！"]
+        # saved with that clip, then edited again: a new clip; the saved one stays until a save drops it
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [], res
+        line["jaRuby"] = line["jaPlain"] = "こんばんは、ピヨ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        v2 = res["voiced"][line["id"]]
+        assert v2["audioUrl"] != v1["audioUrl"] and rendered[-1] == "こんばんは、ピヨ！"
+        assert (stories / "hajimete" / "audio" / Path(v1["audioUrl"]).name).is_file()
+        line.update(v2)
+        # a clip of another tool (not <id>-<hash>) is never pruned
+        (stories / "hajimete" / "audio" / "l01.mp3").write_bytes(b"batch")
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [Path(v1["audioUrl"]).name], res
+        assert sorted(f.name for f in (stories / "hajimete" / "audio").iterdir()) == sorted(["l01.mp3", Path(v2["audioUrl"]).name])
+
+        # bad requests and VOICEVOX offline
+        assert _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": ["../x"]}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/voice", method="POST", body={"id": "nope", "story": story, "lines": ["l01"]}, headers=hdr)[0] == 404
+
+        def offline(spec, out_path):
+            raise studio_server.VoicevoxUnavailableError("VOICEVOX không chạy")
+
+        monkeypatch.setattr(studio_server, "render_line_clip", offline)
+        line["jaRuby"] = line["jaPlain"] = "またね！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        assert code == 503 and "VOICEVOX" in res["error"]
+    finally:
+        srv.shutdown()
+        srv.server_close()

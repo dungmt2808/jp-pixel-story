@@ -206,11 +206,14 @@
         if (typeof line.jaRuby === "string" && typeof line.jaPlain === "string" && !line.ttsText && noSpace(plainOf(line.jaRuby)) !== noSpace(line.jaPlain)) {
           issues.push(`[jaPlain] ${sid}/${line.id || where}: jaPlain "${line.jaPlain}" không khớp jaRuby "${plainOf(line.jaRuby)}" — giọng đọc theo jaPlain, sửa cả hai`);
         }
+        if (!noSpace(spokenText(line))) issues.push(`[Câu trống] ${sid}/${line.id || where}: chưa có chữ tiếng Nhật`);
+        if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
         if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
         else if (isStale(line, story, opts.audioBaseline)) {
           issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
         }
       }
+      for (const [a, b] of dragClashes(sc)) issues.push(`[Drag Clash] ${sid}: '${a}' và '${b}' cách nhau ≤ 18 px — bấm vào sẽ nhặt nhầm món; để xa nhau hơn`);
       if (typeof sc.stamp === "string" && HAS_RUBY.test(sc.stamp)) issues.push(`[Raw Ruby] ${sid}.stamp: trường chữ thường, viết không có {…|…}`);
       for (const fld of ["subtitle", "credit"]) {
         const v = sc.titleCard && sc.titleCard[fld];
@@ -338,16 +341,301 @@
     return out;
   }
 
+  // ---- a new lesson from the template: two scenes (a title over ころころ村, then タヌ and ピヨ talking), the
+  // voices of the mascot cast, an empty reading page. Everything a lesson needs to play, check and be saved.
+  const LESSON_ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
+  const VOICES = {
+    narr: { label: "ナレーター (青山龍星)", speakerId: 84, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.05, pauseLengthScale: 1.08 },
+    tanu: { label: "タヌ (ずんだもん)", speakerId: 3, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.15, pauseLengthScale: 1.08 },
+    piyo: { label: "ピヨ (春日部つむぎ)", speakerId: 8, speedScale: 1.05, pitchScale: 0.02, intonationScale: 1.2, pauseLengthScale: 1.08 },
+    daifuku: { label: "ダイフク (もち子さん)", speakerId: 80, speedScale: 1.2, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 },
+  };
+  const SPEAKER = { narr: "ナレーター", tanu: "タヌ", piyo: "ピヨ", daifuku: "ダイフク" };
+  const MASCOT_Y = { tanu: 174, piyo: 176, daifuku: 178 };
+
+  /** a line object: jaPlain is the text of jaRuby (what VOICEVOX reads) */
+  function makeLine(id, voice, jaRuby, vi) {
+    return { id, voice, speakerLabel: SPEAKER[voice] || voice, jaPlain: noSpace(plainOf(jaRuby)), jaRuby, vi };
+  }
+
+  function newStory({ id, titleJa, titleVi, level = "JLPT N5" }) {
+    if (!LESSON_ID.test(id || "")) throw new Error("id: 2-41 ký tự a-z 0-9 -, bắt đầu bằng chữ hoặc số");
+    const title = String(titleJa || "").trim() || "はじめまして";
+    const vi = String(titleVi || "").trim() || "Bài mới";
+    const village = { cam: 430, tod: 0.25 };
+    const mascot = (who, x, face, seed) => ({ kind: `mascot:${who}`, x, y: MASCOT_Y[who] || 176, scale: 1.4, face, pose: "idle", seed });
+    return {
+      id, engine: "cinema", series: "タヌ Studio", titleJa: title, titleVi: vi, level, author: "タヌ Studio", palette: "tsukimi",
+      voices: JSON.parse(JSON.stringify(VOICES)),
+      assets: { backgrounds: {}, portraits: {}, items: {} },
+      cast: {},
+      characterCard: { nameJa: "タヌ・ピヨ", subtitle: "ころころ{村|むら}の なかよし", facts: [] },
+      scenes: [
+        { id: "intro", type: "cinema_intro", backdrop: "set:village", actors: [], set: { ...village },
+          titleCard: { title, subtitle: vi, credit: `タヌ劇場 · ${level.replace("JLPT ", "")}` }, actionLabel: "BẮT ĐẦU",
+          lines: [makeLine("l01", "narr", "{今日|きょう}は いい {天気|てんき}です。", "Hôm nay trời đẹp.")] },
+        { id: "talk", type: "cinema_dialogue", backdrop: "set:village", actors: [], set: { ...village },
+          people: { tanu: mascot("tanu", 120, "right", 0.2), piyo: mascot("piyo", 200, "left", 1.1) },
+          cues: [{ line: 0, people: [{ who: "tanu", do: "wave" }] }],
+          lines: [makeLine("l02", "tanu", "こんにちは、ピヨ！", "Chào Piyo!"), makeLine("l03", "piyo", "こんにちは、タヌ！", "Chào Tanu!")] },
+      ],
+      reading: { sectionTitle: title, subtitle: `Bài đọc · ${vi}`, sentences: [], vocab: [], grammar: [], quiz: [] },
+    };
+  }
+
+  /** the stories/index.json entry of a lesson */
+  function catalogEntry(story) {
+    const scenes = (story && Array.isArray(story.scenes) ? story.scenes : []);
+    return {
+      id: story.id, category: "story", kind: "engine", artBadge: "🐾 TẠO TRONG STUDIO",
+      titleJa: story.titleJa, titleVi: story.titleVi, level: story.level,
+      description: `Bài soạn trong タヌ Studio: ${story.titleVi}.`,
+      sceneCount: scenes.length,
+      vocabCount: ((story.reading && story.reading.vocab) || []).length,
+    };
+  }
+
   /** the app URL that plays `id` from `scene` with the studio's unsaved story (see web/src/utils/studioPreview.ts) */
-  function previewUrl(appUrl, id, scene) {
+  // ---- authoring: staged scenes, lines, furigana, mini-games (the Studio's lesson form and 320×200 stage)
+
+  /**
+   * A backdrop of the Scene tab (studio.js BACKDROPS) as the set a lesson plays: the app draws them with the same lab
+   * code (web/src/engine/proc/tsukimi.ts, studioSets.ts). {name, values} (`backdrop: "set:<name>"`, `set: values`).
+   */
+  function setOfBackdrop(set, params) {
+    const p = isObj(params) ? params : {};
+    const n = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+    switch (set) {
+      case "village": return { name: "village", values: { cam: n(p.cam, 40), tod: n(p.tod, 0) } };
+      case "engawa": {
+        const v = { plate: Math.round(n(p.plate, 1)), tray: Math.round(n(p.dango, 6)) };
+        if (n(p.clear, 1) >= 0.5) v.clear = true;
+        return { name: "engawa", values: v };
+      }
+      case "moon": return { name: "moon_close", values: { rabbit: n(p.rabbit, 1) } };
+      case "snow": return { name: "snow", values: { cam: n(p.cam, 200), night: n(p.night, 0) } };
+      case "house": return { name: "house", values: { fusuma: n(p.fusuma, 0), door: n(p.door, 0) } };
+      case "stage": return { name: "stage", values: { curtain: n(p.curtain, 0) } };
+      case "closeup": return { name: "closeup", values: { tod: n(p.tod, 0) } };
+      case "pond": return { name: "pond", values: {} };
+      default: return { name: "plain", values: {} };
+    }
+  }
+  /** the other way: the Studio backdrop that draws a lesson scene's set (null: a painted bg / another set) */
+  function backdropOfScene(sc) {
+    const bd = isObj(sc) && typeof sc.backdrop === "string" ? sc.backdrop : "";
+    if (!bd.startsWith("set:")) return null;
+    const v = isObj(sc.set) ? sc.set : {};
+    switch (bd.slice(4)) {
+      case "village": return { set: "village", params: { cam: v.cam ?? 430, tod: v.tod ?? 0 } };
+      case "engawa": return { set: "engawa", params: { clear: v.clear ? 1 : 0, plate: v.plate ?? 7, dango: v.tray ?? 0 } };
+      case "moon_close": return { set: "moon", params: { rabbit: v.rabbit ?? 1 } };
+      case "snow": return { set: "snow", params: { cam: v.cam ?? 200, night: v.night ?? 0 } };
+      case "house": return { set: "house", params: { fusuma: v.fusuma ?? 0, door: v.door ?? 0 } };
+      case "stage": return { set: "stage", params: { curtain: v.curtain ?? 1 } };
+      case "closeup": return { set: "closeup", params: { tod: v.tod ?? 0 } };
+      case "pond": return { set: "pond", params: {} };
+      case "plain": return { set: "plain", params: {} };
+      default: return null;
+    }
+  }
+
+  function uniqueId(base, taken) {
+    const b = String(base || "x").replace(/[^\w-]+/g, "_") || "x";
+    if (!taken.has(b)) return b;
+    for (let k = 2; ; k++) if (!taken.has(`${b}_${k}`)) return `${b}_${k}`;
+  }
+  const sceneIds = (story) => new Set((story.scenes || []).map((sc) => sc && sc.id).filter(Boolean));
+  /** every line id of the story (lines, done / step / tap lines): a new line takes the next free l<NN> */
+  function lineIds(story) {
+    const out = new Set();
+    for (const sc of story.scenes || []) if (isObj(sc)) for (const { line } of spokenLines(sc)) if (isObj(line) && line.id) out.add(line.id);
+    return out;
+  }
+  function nextLineId(story) {
+    const ids = lineIds(story);
+    let n = 0;
+    for (const id of ids) { const m = /^l(\d+)$/.exec(id); if (m) n = Math.max(n, Number(m[1])); }
+    for (n += 1; ids.has(`l${String(n).padStart(2, "0")}`); n++);
+    return `l${String(n).padStart(2, "0")}`;
+  }
+  /** a voice the story can speak with: the mascot's own (VOICES) is added to story.voices when first used */
+  function ensureVoice(story, voice) {
+    story.voices = isObj(story.voices) ? story.voices : {};
+    if (!story.voices[voice] && VOICES[voice]) story.voices[voice] = JSON.parse(JSON.stringify(VOICES[voice]));
+    return !!story.voices[voice];
+  }
+  /** who may speak in a scene: the narrator, then the scene's mascots that have a voice */
+  function speakersOf(story, sc) {
+    const out = ["narr"];
+    for (const p of Object.values((isObj(sc) && sc.people) || {})) {
+      const who = isObj(p) && String(p.kind || "").startsWith("mascot:") ? p.kind.slice(7) : null;
+      if (who && VOICES[who] && !out.includes(who)) out.push(who);
+    }
+    for (const v of Object.keys((isObj(story) && story.voices) || {})) if (!out.includes(v)) out.push(v);
+    return out;
+  }
+
+  /**
+   * A scene staged in the Scene tab (scenes.json: {set, params, actors: [{who, action, x, y, s, facing, costume}]})
+   * as a lesson scene: the same set, each actor a `people` mascot where it stood, facing and doing what it did.
+   * No lines yet (it holds 3 s until the author adds some).
+   */
+  /** seconds until the last one-shot action of a staged scene ends (a hug, a cast): the scene holds that long */
+  function stagedActionSec(staged, motions) {
+    let sec = 0;
+    for (const a of (staged && staged.actors) || []) {
+      const mo = isObj(motions) && a && typeof a.action === "string" ? motions[a.action] : null;
+      if (isObj(mo) && !mo.loop && mo.dur > 0) sec = Math.max(sec, mo.dur);
+    }
+    return sec;
+  }
+  /** `motions`: the motion pack (name → motion, duet roles as <name>.A / .B) to hold the scene until a one-shot action ends */
+  function stagedToScene(story, name, staged, motions) {
+    const set = setOfBackdrop(staged && staged.set, staged && staged.params);
+    const people = {};
+    ((staged && staged.actors) || []).forEach((a, i) => {
+      if (!isObj(a) || !a.who) return;
+      const pid = uniqueId(a.who, new Set(Object.keys(people)));
+      const def = { kind: `mascot:${a.who}`, x: Math.round(a.x), y: Math.round(a.y), scale: Math.round((a.s || 1.4) * 100) / 100, face: (a.facing || 1) > 0 ? "right" : "left", pose: a.action || "idle", seed: Math.round(((0.2 + i * 0.37) % 1) * 100) / 100 };
+      if (a.costume) def.costume = a.costume;
+      people[pid] = def;
+    });
+    const hold = Math.max(3, Math.ceil((stagedActionSec(staged, motions) + 0.8) * 10) / 10);
+    return { id: uniqueId(name || "scene", sceneIds(story)), type: "cinema_dialogue", backdrop: `set:${set.name}`, actors: [], set: set.values, people, holdSec: hold, lines: [] };
+  }
+
+  /** a scene to go on with: the same set and people (where they stand now), no lines yet */
+  function sceneLike(story, sc) {
+    const out = { id: uniqueId("scene", sceneIds(story)), type: "cinema_dialogue", backdrop: (isObj(sc) && sc.backdrop) || "set:plain", actors: [], holdSec: 3, lines: [] };
+    if (isObj(sc) && isObj(sc.set)) out.set = JSON.parse(JSON.stringify(sc.set));
+    if (isObj(sc) && isObj(sc.people)) out.people = JSON.parse(JSON.stringify(sc.people));
+    return out;
+  }
+  /** a line's clip: "none" (not made yet), "stale" (made for other words or another voice), "ok" */
+  function lineAudioState(line, story, baseline) {
+    if (!isObj(line) || !line.audioUrl) return "none";
+    return isStale(line, story, baseline) ? "stale" : "ok";
+  }
+  /** every spoken line of the story by id (to merge the clips the server made) */
+  function linesById(story) {
+    const out = {};
+    for (const sc of (isObj(story) && story.scenes) || []) if (isObj(sc)) for (const { line } of spokenLines(sc)) if (isObj(line) && line.id && !out[line.id]) out[line.id] = line;
+    return out;
+  }
+
+  /** set a line's words: jaPlain (what the voice reads) follows jaRuby */
+  function setLineText(line, jaRuby) {
+    line.jaRuby = String(jaRuby);
+    if (!line.ttsText) line.jaPlain = noSpace(plainOf(line.jaRuby));
+    return line;
+  }
+  function setLineVoice(story, line, voice) {
+    ensureVoice(story, voice);
+    line.voice = voice;
+    line.speakerLabel = SPEAKER[voice] || line.speakerLabel || voice;
+    return line;
+  }
+  function addLine(story, sc, voice, jaRuby, vi) {
+    const v = voice || speakersOf(story, sc)[1] || "narr";
+    ensureVoice(story, v);
+    const ln = makeLine(nextLineId(story), v, jaRuby || "", vi || "");
+    if (!Array.isArray(sc.lines)) sc.lines = [];
+    sc.lines.push(ln);
+    return ln;
+  }
+  /**
+   * Furigana for a part of a line: text [start, end) becomes {text|reading}. Refuses (returns null) a selection that
+   * is empty, cuts into an existing {…|…} block, or holds braces.
+   */
+  function addRuby(text, start, end, reading) {
+    const t = String(text), r = String(reading || "").trim();
+    const a = Math.max(0, Math.min(start, end)), b = Math.min(t.length, Math.max(start, end));
+    const base = t.slice(a, b);
+    if (!base.trim() || !r || /[{}|]/.test(base + r)) return null;
+    let depth = 0;
+    for (let i = 0; i < a; i++) depth += t[i] === "{" ? 1 : t[i] === "}" ? -1 : 0;
+    if (depth > 0) return null;
+    return `${t.slice(0, a)}{${base}|${r}}${t.slice(b)}`;
+  }
+  /** a jaRuby string as segments for showing it: [{t}, {t, r}, …] */
+  function rubySegments(text) {
+    const out = [];
+    const t = String(text || "");
+    let last = 0;
+    for (const m of t.matchAll(RUBY)) {
+      if (m.index > last) out.push({ t: t.slice(last, m.index) });
+      out.push({ t: m[1], r: m[2] });
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) out.push({ t: t.slice(last) });
+    return out;
+  }
+
+  /** a drag-and-drop game: word cards (no art needed) carried to their places; items stay > 18 px apart */
+  function addDragGame(sc) {
+    sc.interaction = { type: "drag", hint: "KÉO THẺ CHỮ VÀO ĐÚNG CHỖ", items: [] };
+    addDragItem(sc);
+    return sc.interaction;
+  }
+  function addDragItem(sc) {
+    const items = sc.interaction.items || (sc.interaction.items = []);
+    const ids = new Set(items.map((it) => it.id));
+    const k = items.length;
+    const it = { id: uniqueId(`w${k + 1}`, ids), from: [40 + ((k * 34) % 240), 182], to: [160, 96 + ((k * 24) % 72)], label: "ことば", labelVi: "từ" };
+    items.push(it);
+    return it;
+  }
+  function addTapGame(sc) {
+    sc.interaction = { type: "tap", hint: "CHẠM VÀO ĐÚNG CHỖ", spots: [] };
+    addTapSpot(sc);
+    return sc.interaction;
+  }
+  function addTapSpot(sc) {
+    const spots = sc.interaction.spots || (sc.interaction.spots = []);
+    const ids = new Set(spots.map((sp) => sp.id));
+    const k = spots.length;
+    const sp = { id: uniqueId(`s${k + 1}`, ids), x: 80 + ((k * 60) % 180), y: 90, r: 14, label: "ここ", labelVi: "chỗ này" };
+    spots.push(sp);
+    return sp;
+  }
+  /** drag items closer than 18 px: a press picks up the wrong one (cinemaUi pickDragItem; validator [Drag Clash]) */
+  function dragClashes(sc) {
+    const items = ((isObj(sc) && isObj(sc.interaction) && sc.interaction.items) || []).filter((it) => isObj(it) && Array.isArray(it.from));
+    const out = [];
+    items.forEach((a, i) => items.slice(i + 1).forEach((b) => {
+      if (a.pool != null && a.pool === b.pool) return;
+      if (Math.hypot(a.from[0] - b.from[0], a.from[1] - b.from[1]) <= 18) out.push([a.id, b.id]);
+    }));
+    return out;
+  }
+
+  // ---- sharing: the whole lesson in a link (#lesson=<deflate-raw, base64url>), read by web/src/utils/sharedLesson.ts
+  const b64url = (bytes) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  async function packLesson(story) {
+    const data = new TextEncoder().encode(JSON.stringify(story));
+    const stream = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  async function shareUrl(appUrl, story) {
+    const u = new URL(appUrl);
+    u.search = "";
+    u.searchParams.set("story", story.id);
+    u.hash = `lesson=${await packLesson(story)}`;
+    return u.toString();
+  }
+
+  function previewUrl(appUrl, id, scene, line) {
     const u = new URL(appUrl);
     u.searchParams.set("story", id);
     u.searchParams.set("scene", String(scene || 0));
+    if (line > 0) u.searchParams.set("line", String(line));
     u.searchParams.set("preview", "studio");
     u.searchParams.set("v", String(Date.now()));
     return u.toString();
   }
 
-  MM.Lesson = { PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  MM.Lesson = { LESSON_ID, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+    setLineText, setLineVoice, addLine, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

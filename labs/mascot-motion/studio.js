@@ -411,8 +411,8 @@
     ST.tab = tab;
     for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
     for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab;
-    $(".stage-wrap").hidden = tab === "lesson";
-    if (tab === "lesson") { loadLessons(); if (LS.story) { LS.quick = lessonQuick(); renderLesson(false); } }
+    $(".stage-wrap").hidden = tab === "lesson" && LS.view !== "stage";
+    if (tab === "lesson") { loadLessons(); if (LS.story) { LS.quick = lessonQuick(); renderLesson(false); } else updateLessonView(); }
     if (tab === "char") { renderCharLists(); renderCharCard(); }
     if (tab === "scene") { renderSceneList(); renderSceneCards(); }
   }
@@ -848,6 +848,96 @@
   function drawProps(c, m, A) {
     if (m.pose.rodA != null && A && A.hand) MM.drawRod(c, A.hand, m.facing, m.pose.rodA, m.pose.rodBend || 0, m.s);
   }
+
+  // ---------------------------------------------------------------------------------- a cast on a stage, as a lesson plays it
+  // The Scene tab and the lesson stage draw their mascots the way the app does (web/src/engine/people.ts +
+  // proc/mascotProps.ts): the two roles of a duet as a pair (placed `sep` apart around their middle, hands on each
+  // other, the duet's layer order), a rod with its line and bobber (thrown at the action's `release` key), the
+  // hearts of a `hug` key. Everything from the time since the action started: what you stage is what plays.
+  const isOneShot = (action) => { const mo = MM.MOTIONS[action]; return !!(mo && !mo.loop); };
+  /** the actions' `emit` keys that happened by t (action started at 0) */
+  function emitsUntil(action, t) {
+    const mo = MM.MOTIONS[action], out = [];
+    if (!mo || !(mo.dur > 0)) return out;
+    for (const k of mo.keys) if (k.emit) for (let n = 0; n < 200; n++) { const at = n * mo.dur + k.t; if (at > t) break; out.push({ name: k.emit, at }); if (!mo.loop) break; }
+    return out;
+  }
+  let castScratch = null;
+  const tipMemo = new Map();
+  /** where the rod tip was at time `at` (the bobber leaves from there) */
+  function rodTipAt(it, at) {
+    const key = `${it.who}|${it.x}|${it.y}|${it.s}|${it.facing}|${it.action}|${at}`;
+    if (tipMemo.has(key)) return tipMemo.get(key);
+    castScratch = castScratch || Object.assign(document.createElement("canvas"), { width: LW, height: LH });
+    const sc = castScratch.getContext("2d"), m = makeActor(it.who, it.x, it.y, it.s, it.facing, it.costume);
+    poseAt(m, it.action, at);
+    const A = MM.drawMascot(sc, m);
+    const tip = A && A.hand && m.pose.rodA != null ? MM.drawRod(sc, A.hand, m.facing, m.pose.rodA, m.pose.rodBend || 0, m.s) : null;
+    sc.clearRect(0, 0, LW, LH);
+    if (tipMemo.size > 64) tipMemo.clear();
+    tipMemo.set(key, tip);
+    return tip;
+  }
+  function castProps(c, it, m, A, t) {
+    const evs = emitsUntil(it.action, t);
+    if (m.pose.rodA != null && A && A.hand) {
+      const tip = MM.drawRod(c, A.hand, m.facing, m.pose.rodA, m.pose.rodBend || 0, m.s);
+      const rel = evs.filter((e) => e.name === "release").pop(), from = rel ? rodTipAt(it, rel.at) : null;
+      MM.drawCastLine(c, tip, MM.bobberAt(tip, rel && from ? { at: rel.at, from } : null, t, it.y + 19, m.facing || 1));
+    }
+    return evs;
+  }
+  const heartsOf = (c, evs, t, x, y) => { for (const e of evs) if (e.name === "hug" && t - e.at >= 0 && t - e.at < MM.HEARTS_SEC) MM.drawHeartsAt(c, x, y, t - e.at); };
+  /** the longest one-shot action among them, + a pause: the stage replays it on this loop */
+  function stageLoop(actions) { let d = 0; for (const a of actions) if (isOneShot(a)) d = Math.max(d, MM.MOTIONS[a].dur); return d > 0 ? d + 1.5 : 0; }
+  /**
+   * Draw a cast: list = [{ who, x, y, s, facing, costume, action, off }] (off: a time offset so idle loops do not
+   * move in step; one-shot actions start at 0 as in the lesson). Returns [{ it, m, A }] for every one drawn.
+   */
+  function drawStageCast(c, list, t) {
+    const pairs = {};
+    for (const it of list) {
+      const d = /^(.+)\.(A|B)$/.exec(it.action || "");
+      if (d && MM.DUETS[d[1]] && !(pairs[d[1]] && pairs[d[1]][d[2]])) { (pairs[d[1]] = pairs[d[1]] || {})[d[2]] = it; it.duet = d[1]; } else it.duet = null;
+    }
+    const groups = [];
+    for (const it of list) {
+      const p = it.duet && pairs[it.duet];
+      if (p && p.A && p.B) { if (p.A === it) groups.push({ y: Math.max(p.A.y, p.B.y), duet: it.duet, A: p.A, B: p.B }); }
+      else groups.push({ y: it.y, it });
+    }
+    groups.sort((a, b) => a.y - b.y);
+    const out = [];
+    for (const g of groups) {
+      if (!g.duet) {
+        const it = g.it, tt = isOneShot(it.action) ? t : t + (it.off || 0);
+        const m = makeActor(it.who, it.x, it.y, it.s, it.facing, it.costume);
+        poseAt(m, it.action, tt);
+        MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
+        const A = MM.drawMascot(c, m);
+        heartsOf(c, castProps(c, it, m, A, tt), tt, m.x, ((A && A.top && A.top[1]) ?? it.y - 40) - 10);
+        out.push({ it, m, A });
+        continue;
+      }
+      const D = MM.DUETS[g.duet], sep = (D.sep || 37.4) * ((g.A.s + g.B.s) / 2), dir = g.B.x >= g.A.x ? 1 : -1, mid = (g.A.x + g.B.x) / 2;
+      const mk = (it, role, base, d) => {
+        const m = makeActor(it.who, base, it.y, it.s, d, it.costume);
+        m.baseX = base; m.dir = d; m.dist = duetDist(`${g.duet}.${role}`, t);
+        poseAt(m, `${g.duet}.${role}`, t);
+        m.x = Math.round(base + d * (m.pose.x || 0) * m.s);
+        return m;
+      };
+      const mA = mk(g.A, "A", mid - (dir * sep) / 2, dir), mB = mk(g.B, "B", mid + (dir * sep) / 2, -dir);
+      MM.duetContact(g.duet, mA, mB);
+      for (const m of [mA, mB]) MM.groundShadow(c, m.x, m.y, m.def.height * m.s, 0);
+      const anchors = new Map();
+      MM.drawDuet(mA, mB, (m, extra = {}) => { const r = MM.drawMascot(c, { ...m, ...extra }); if (!extra.only) anchors.set(m, r); return r; }, g.duet);
+      const tops = [...anchors.values()].map((A) => A && A.top && A.top[1]).filter(Number.isFinite);
+      heartsOf(c, [...emitsUntil(`${g.duet}.A`, t), ...emitsUntil(`${g.duet}.B`, t)], t, (mA.x + mB.x) / 2, Math.min(Math.min(g.A.y, g.B.y) - 40, ...tops) - 6);
+      out.push({ it: g.A, m: mA, A: anchors.get(mA) }, { it: g.B, m: mB, A: anchors.get(mB) });
+    }
+    return out;
+  }
   const _sfxAudio = new Map();
   let _audioCtx = null;
   function playEventSfx(ev) {
@@ -1171,6 +1261,7 @@
   function stagePos(e) { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * LW, ((e.clientY - r.top) / r.height) * LH]; }
   function stageDown(e) {
     const [X, Y] = stagePos(e);
+    if (ST.tab === "lesson") return lessonStageDown(e, X, Y);
     if (ST.tab === "motion") {
       if (!ST.sel || ST.sel.kind !== "kf" || !ST.skel) return;
       let best = null, bd = 7;
@@ -1192,6 +1283,7 @@
   }
   function stageMove(e) {
     const [X, Y] = stagePos(e);
+    if (ST.tab === "lesson") { if (ST.drag && ST.drag.kind === "lesson") lessonStageMove(X, Y); return; }
     if (ST.tab === "scene") { $("#coords").textContent = `x ${Math.round(X)}, y ${Math.round(Y)}`; if (ST.drag && ST.drag.kind === "actor") sceneMove(X, Y); return; }
     if (!ST.drag || ST.drag.kind !== "hand") return;
     const it = ST.anchors.find((q) => q.role === ST.drag.role); if (!it) return;
@@ -1205,7 +1297,10 @@
       if (e.shiftKey && isBiped && Number.isFinite(probe.pose[fL])) k[fL] = r3(clamp(probe.pose[fL], ...MM.RANGE[fL]));
     }, "light");
   }
-  function stageUp() { if (ST.drag && (ST.drag.kind === "hand" || ST.drag.kind === "actor")) { ST.drag = null; renderInspector(); renderSceneCards(); } }
+  function stageUp() {
+    if (ST.drag && ST.drag.kind === "lesson") return lessonStageUp();
+    if (ST.drag && (ST.drag.kind === "hand" || ST.drag.kind === "actor")) { ST.drag = null; renderInspector(); renderSceneCards(); }
+  }
 
   // ---------------------------------------------------------------------------------- code action -> keyframes
   function convertAct() {
@@ -1916,7 +2011,9 @@
     for (const [kn, [a, b, step, label]] of Object.entries(bd.knobs || {})) {
       rows.push(...field(label, h("input", { type: "range", min: a, max: b, step, value: (sc.params || {})[kn] ?? a, oninput: (e) => edit("scenes.json", `kn${kn}`, () => { sc.params = sc.params || {}; sc.params[kn] = Number(e.target.value); }, "light") })));
     }
-    card.append(h("h3", {}, "Cảnh", h("span", { class: "grow" }), h("button", { class: "mini danger", onclick: () => { if (confirm(`Xoá cảnh "${name}"?`)) { edit("scenes.json", null, () => { delete ST.scenes.scenes[name]; }); ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null; renderSceneList(); renderSceneCards(); } } }, "Xoá")),
+    card.append(h("h3", {}, "Cảnh", h("span", { class: "grow" }),
+      h("button", { class: "mini primary", title: "Chèn cảnh này (bối cảnh, vị trí, hướng, động tác, trang phục) vào bài đang mở ở tab Bài học", onclick: () => insertStagedScene(name, sc) }, "→ Chèn vào bài"),
+      h("button", { class: "mini danger", onclick: () => { if (confirm(`Xoá cảnh "${name}"?`)) { edit("scenes.json", null, () => { delete ST.scenes.scenes[name]; }); ST.sceneSel = Object.keys(ST.scenes.scenes)[0] || null; renderSceneList(); renderSceneCards(); } } }, "Xoá")),
       h("div", { class: "form" }, ...rows), h("p", { class: "hint" }, "Kéo nhân vật trên sân khấu để đặt chỗ; lưới 320×200 để đặt đúng vùng chạm / kéo cho truyện."));
     ac.append(h("h3", {}, `Diễn viên (${sc.actors.length})`, h("span", { class: "grow" }), h("button", { class: "mini", onclick: () => edit("scenes.json", null, () => { sc.actors.push({ who: "daifuku", action: "idle", x: 160, y: bd.feet, s: 1.4, facing: 1 }); ST.actorSel = sc.actors.length - 1; }) }, "+ thêm")));
     const acts = [...Object.keys(MM.ACT).filter((n) => !n.startsWith("__"))];
@@ -1946,15 +2043,11 @@
   function renderScene() {
     const sc = curScene();
     if (!sc) { D.fillStyle = "#151823"; D.fillRect(0, 0, stage.width, stage.height); return; }
-    const bd = BACKDROPS[sc.set] || BACKDROPS.plain, t = ST.sceneT, p = sc.params || {};
+    const bd = BACKDROPS[sc.set] || BACKDROPS.plain, p = sc.params || {};
+    const list = sc.actors.map((a, i) => ({ a, i, who: a.who, x: a.x, y: a.y, s: a.s || 1, facing: a.facing || 1, costume: a.costume, action: a.action || "idle", off: i * 0.37 }));
+    const loop = stageLoop(list.map((it) => it.action)), t = loop ? ST.sceneT % loop : ST.sceneT;
     bd.draw(L, t, p);
-    sceneItems = sc.actors.map((a, i) => ({ a, i })).sort((u, v) => u.a.y - v.a.y).map(({ a, i }) => {
-      const m = makeActor(a.who, a.x, a.y, a.s || 1, a.facing || 1, a.costume);
-      poseAt(m, a.action || "idle", t + i * 0.37);
-      MM.groundShadow(L, m.x, m.y, m.def.height * m.s, 0);
-      const A = MM.drawMascot(L, m);
-      return { a, i, m, A };
-    });
+    sceneItems = drawStageCast(L, list, t).map(({ it, m, A }) => ({ a: it.a, i: it.i, m, A }));
     if (bd.front) bd.front(L, t, p);
     D.imageSmoothingEnabled = false;
     D.drawImage(lo, 0, 0, LW, LH, 0, 0, LW * SC, LH * SC);
@@ -1989,7 +2082,8 @@
   // from an older version is refused with 409); downloaded: what the website last handed out as story.json
   // audioBase: audioUrl → the words / voice its clip was made for (from story.json on disk when opened; see
   // MM.Lesson.audioBaseline): a line whose words changed is flagged and previewed without its old clip
-  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null };
+  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null,
+    view: "preview", pick: null, voicing: false };
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
   function defaultAppUrl() {
@@ -2027,7 +2121,8 @@
     else {
       let cat = null;
       try { cat = await getJSON(new URL("stories/index.json", appUrl()).toString(), null); } catch (e) { cat = null; }
-      LS.list = ((cat && cat.stories) || []).filter((x) => x.kind === "engine").map((x) => ({ id: x.id, titleJa: x.titleJa, titleVi: x.titleVi, scenes: x.sceneCount }));
+      const own = localLessons().map((x) => ({ id: x.id, titleJa: x.titleJa, titleVi: x.titleVi, scenes: localLessonScenes(x.id), local: true }));
+      LS.list = [...own, ...((cat && cat.stories) || []).filter((x) => x.kind === "engine" && !own.some((o) => o.id === x.id)).map((x) => ({ id: x.id, titleJa: x.titleJa, titleVi: x.titleVi, scenes: x.sceneCount }))];
     }
     renderLessonList();
   }
@@ -2039,7 +2134,9 @@
     if (LS.id && !reload) writeLessonDraft(); // the lesson we leave keeps its draft in this browser
     let res = null;
     if (ST.server) res = await getJSON(`api/story?id=${encodeURIComponent(id)}`, null);
-    else {
+    else if (isLocalLesson(id)) {
+      try { res = { story: JSON.parse(store.get(LOCAL_LESSON(id)) || "null"), indent: 1, generator: null }; } catch (e) { res = null; }
+    } else {
       try {
         const r = await fetch(new URL(`stories/${id}/story.json`, appUrl()).toString(), { cache: "no-store" });
         if (r.ok) { const text = await r.text(); res = { story: JSON.parse(text), indent: indentOf(text), generator: null }; }
@@ -2067,8 +2164,11 @@
   function renderLessonList() {
     const ul = $("#lessonList"); ul.innerHTML = "";
     if (!LS.list || !LS.list.length) ul.append(h("li", { class: "hint" }, ST.server ? "không thấy bài cinema nào" : "không tải được stories/index.json — kiểm tra ô App"));
-    for (const x of LS.list || []) ul.append(h("li", { class: x.id === LS.id ? "on" : "", title: `${x.id}${x.titleVi ? " · " + x.titleVi : ""}`, onclick: () => openLesson(x.id) },
-      h("span", { class: "grow" }, x.titleJa || x.id), x.generator ? h("span", { class: "tag", title: x.generator }, "script") : null, h("span", { class: "tag" }, `${x.scenes ?? "?"}`)));
+    for (const x of LS.list || []) ul.append(h("li", { class: x.id === LS.id ? "on" : "", title: `${x.id}${x.titleVi ? " · " + x.titleVi : ""}`, "data-id": x.id, onclick: () => openLesson(x.id) },
+      h("span", { class: "grow" }, x.titleJa || x.id), x.generator ? h("span", { class: "tag", title: x.generator }, "script") : null,
+      x.local ? h("span", { class: "tag", title: "bài tạo trên trang này: chỉ có trong trình duyệt này (Tải story.json / 🔗 Chia sẻ để đưa đi)" }, "máy này") : null,
+      h("span", { class: "tag" }, `${x.scenes ?? "?"}`),
+      x.local ? h("button", { class: "x", title: "xoá bài này khỏi trình duyệt", onclick: (e) => { e.stopPropagation(); deleteLocalLesson(x.id); } }, "✕") : null));
   }
   function renderLessonScenes() {
     const ul = $("#lessonScenes"); ul.innerHTML = "";
@@ -2076,8 +2176,11 @@
     const msgs = [...((LS.quick && LS.quick.issues) || []), ...((LS.full && LS.full.issues) || [])];
     LS.story.scenes.forEach((sc, i) => {
       const bad = msgs.some((m) => MM.Lesson.sceneOf(m, LS.story) === i);
+      const op = (label, title, fn) => h("button", { class: "x", title, onclick: (e) => { e.stopPropagation(); fn(); } }, label);
       ul.append(h("li", { class: i === LS.scene ? "on" : "", title: MM.Lesson.sceneInfo(sc), onclick: () => selectLessonScene(i) },
-        h("span", { class: "mono" }, String(i)), h("span", { class: "grow" }, (sc && sc.id) || "?"), bad ? h("span", { class: "tag bad" }, "lỗi") : null));
+        h("span", { class: "mono" }, String(i)), h("span", { class: "grow" }, (sc && sc.id) || "?"), bad ? h("span", { class: "tag bad" }, "lỗi") : null,
+        i > 0 ? op("↑", "đưa cảnh lên trước", () => moveLessonScene(i, -1)) : null,
+        LS.story.scenes.length > 1 ? op("✕", "xoá cảnh", () => deleteLessonScene(i)) : null));
     });
   }
   function selectLessonScene(i) {
@@ -2085,14 +2188,16 @@
     if (LS.parseErr && !confirm("JSON của cảnh này đang lỗi; chuyển cảnh sẽ bỏ phần đang gõ. Tiếp tục?")) return;
     LS.scene = i; LS.parseErr = null; renderLesson(true);
   }
-  function renderLesson(fillEditor) {
+  function renderLesson(fillEditor, opts = {}) {
     renderLessonList(); renderLessonScenes();
+    if (opts.form !== false) renderLessonForm();
+    updateLessonView();
     const sc = LS.story && LS.story.scenes[LS.scene];
     $("#lessonSceneName").textContent = sc ? `${LS.scene} · ${sc.id || "?"}` : "—";
     $("#lessonDirty").textContent = !lessonDirty() ? "" : LS.downloaded && LS.downloaded === JSON.stringify(LS.story) && !LS.parseErr ? "↓ đã tải story.json (chưa ghi vào repo)" : "● chưa lưu";
     const gen = $("#lessonGen");
     gen.hidden = !LS.generator;
-    if (LS.generator) gen.textContent = `story.json này sinh từ ${LS.generator}: thử ở đây được, nhưng nhớ chép thay đổi vào script — lần chạy script sau sẽ ghi đè file.`;
+    if (LS.generator) gen.textContent = `story.json này sinh từ ${LS.generator} (script là bản gốc): sửa và lưu ở đây được, nhưng muốn giữ lâu dài thì chép thay đổi vào script. Lần chạy script sau sẽ dừng lại, liệt kê chỗ khác và không ghi đè; chép xong mới chạy với --force.`;
     if (fillEditor) $("#lessonJson").value = sc ? JSON.stringify(sc, null, 1) : "";
     $("#lessonJson").disabled = !sc;
     $("#lessonParse").textContent = LS.parseErr || (sc ? MM.Lesson.sceneInfo(sc) : "Chọn một bài ở cột trái.");
@@ -2158,6 +2263,17 @@
     // what is saved is the story as it is NOW; edits typed while the request runs stay unsaved (and in the draft)
     const sent = JSON.stringify(LS.story);
     const id = LS.id;
+    if (!ST.server && isLocalLesson(id)) {
+      // a lesson made on this page lives in this browser: saving keeps it here (Tải story.json / 🔗 Chia sẻ take it away)
+      if (!store.set(LOCAL_LESSON(id), sent)) { setStatus("trình duyệt không cho lưu (bộ nhớ đầy hoặc bị chặn) — bấm Tải story.json", "dirty"); return; }
+      const list = localLessons().map((x) => (x.id === id ? { ...x, titleJa: LS.story.titleJa, titleVi: LS.story.titleVi, at: Date.now() } : x));
+      store.set(LOCAL_LESSONS, JSON.stringify(list));
+      LS.saved = sent; LS.downloaded = null; writeLessonDraft();
+      const issues = (LS.quick && LS.quick.issues) || [];
+      setStatus(`đã lưu ${id} trong trình duyệt này${issues.length ? ` (còn ${issues.length} lỗi)` : " ✓"} · Tải story.json hoặc 🔗 Chia sẻ để đưa cho người khác`, issues.length ? "dirty" : "");
+      await loadLessons(true); renderLesson(false);
+      return;
+    }
     if (!ST.server) {
       const issues = (LS.quick && LS.quick.issues) || [];
       if (issues.length && !confirm(`Kiểm tra nhanh còn ${issues.length} lỗi:\n\n${issues.slice(0, 8).join("\n")}\n\nVẫn tải story.json?`)) return;
@@ -2210,15 +2326,18 @@
     } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
     finally { LS.saving = false; if (LS.id === id) renderLesson(false); }
   }
-  function previewLesson() {
+  /** play the edit in the app from the selected scene (and its line `line`, "listen from this line") */
+  function previewLesson(line) {
     if (!LS.story) return;
     applyLessonEditor();
+    const from = Number.isInteger(line) && line > 0 ? line : 0;
     let url;
-    try { url = MM.Lesson.previewUrl(appUrl(), LS.id, LS.scene); } catch (e) { setStatus("địa chỉ App không hợp lệ", "dirty"); return; }
+    try { url = MM.Lesson.previewUrl(appUrl(), LS.id, LS.scene, from); } catch (e) { setStatus("địa chỉ App không hợp lệ", "dirty"); return; }
     LS.previewOrigin = new URL(url).origin;
+    LS.view = "preview"; updateLessonView();
     $("#lessonFrame").removeAttribute("srcdoc"); // srcdoc wins over src
     $("#lessonFrame").src = url;
-    $("#lessonPreviewNote").textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}…`;
+    $("#lessonPreviewNote").textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}${from ? `, từ câu ${from}` : ""}…`;
   }
   // the app in the frame asks for the story it should play (studioPreview.ts): answer with the edited one
   window.addEventListener("message", (e) => {
@@ -2237,6 +2356,388 @@
     $("#lessonPreviewNote").textContent = `đang phát bản đang sửa${lessonDirty() ? " (chưa lưu)" : ""} · cảnh ${LS.scene}${pending}${mute}`;
     window.__lessonPreviewSent = (window.__lessonPreviewSent || 0) + 1;
   });
+  // ---------------------------------------------------------------------------------- authoring
+  // A new lesson from the template, the scene's lines (speaker, {漢字|かんじ}, meaning) and mini-game in a form, people
+  // and the game's zones on the 320×200 stage, a staged scene of the Scene tab inserted, voices for changed lines
+  // (studio_server.py + VOICEVOX) and a link carrying the lesson. Every change goes into LS.story like a JSON edit:
+  // the same draft, checks and preview.
+  const ML = MM.Lesson;
+  const LOCAL_LESSONS = "studio.localLessons", LOCAL_LESSON = (id) => `studio.localLesson.${id}`;
+  function localLessons() {
+    try { const a = JSON.parse(store.get(LOCAL_LESSONS) || "[]"); return Array.isArray(a) ? a.filter((x) => x && ML.LESSON_ID.test(x.id || "")) : []; } catch (e) { return []; }
+  }
+  const isLocalLesson = (id) => !ST.server && localLessons().some((x) => x.id === id);
+  function localLessonScenes(id) { try { return (JSON.parse(store.get(LOCAL_LESSON(id)) || "{}").scenes || []).length; } catch (e) { return null; } }
+  function deleteLocalLesson(id) {
+    if (!confirm(`Xoá bài ${id} khỏi trình duyệt này? (không lấy lại được — tải story.json trước nếu cần)`)) return;
+    store.set(LOCAL_LESSONS, JSON.stringify(localLessons().filter((x) => x.id !== id)));
+    store.del(LOCAL_LESSON(id)); store.del(LESSON_DRAFT(id));
+    if (LS.id === id) Object.assign(LS, { id: null, story: null, saved: null, version: null, quick: null, full: null, parseErr: null });
+    loadLessons(true).then(() => renderLesson(true));
+  }
+
+  /** a change made by the form or the stage: into the story, then checks, editor, draft */
+  function lessonEdit(fn, opts = {}) {
+    if (!LS.story) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa ô JSON trước", "dirty"); return; }
+    fn(LS.story, LS.story.scenes[LS.scene]);
+    LS.quick = lessonQuick();
+    renderLesson(true, opts);
+    saveLessonDraft();
+  }
+  function selectAfter(i) { LS.scene = Math.max(0, Math.min(i, LS.story.scenes.length - 1)); LS.pick = null; }
+  function moveLessonScene(i, d) { lessonEdit((story) => { const [x] = story.scenes.splice(i, 1); story.scenes.splice(i + d, 0, x); selectAfter(i + d); }); }
+  function deleteLessonScene(i) {
+    const sc = LS.story.scenes[i];
+    if (!confirm(`Xoá cảnh ${i} · ${(sc && sc.id) || "?"}?`)) return;
+    lessonEdit((story) => { story.scenes.splice(i, 1); selectAfter(Math.min(i, story.scenes.length - 1)); });
+  }
+  function addLessonScene() { lessonEdit((story, sc) => { story.scenes.splice(LS.scene + 1, 0, ML.sceneLike(story, sc)); selectAfter(LS.scene + 1); }); LS.view = "stage"; updateLessonView(); }
+  /** the Scene tab's staged scene (set, mascots where they stand, their action) into the open lesson */
+  function insertStagedScene(name, staged) {
+    if (!LS.story) { setTab("lesson"); setStatus("mở hoặc tạo một bài ở tab Bài học trước, rồi quay lại tab Cảnh để chèn", "dirty"); return; }
+    setTab("lesson");
+    lessonEdit((story) => { story.scenes.splice(LS.scene + 1, 0, ML.stagedToScene(story, name, staged, MM.MOTIONS)); selectAfter(LS.scene + 1); });
+    LS.view = "stage"; updateLessonView();
+    setStatus(`đã chèn cảnh "${name}" vào ${LS.id} (cảnh ${LS.scene}) — thêm thoại rồi Lưu bài`, "dirty");
+  }
+
+  function updateLessonView() {
+    const inLesson = ST.tab === "lesson", onStage = LS.view === "stage";
+    $(".stage-wrap").hidden = inLesson && !onStage;
+    $("#lessonFrame").hidden = onStage;
+    $(".lesson-view").classList.toggle("stage-mode", onStage);
+    $("#lessonViewStage").classList.toggle("primary", onStage);
+    $("#lessonPlay").classList.toggle("primary", !onStage);
+    $("#lessonVoiceAll").disabled = !ST.server || !LS.story;
+    $("#lessonVoiceAll").title = ST.server ? "Tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ" : "Cần chạy studio_server.py (+ VOICEVOX) trên máy để tạo giọng";
+    $("#lessonShare").disabled = !LS.story;
+  }
+
+  // ---- the form: scene, people, lines, mini-game
+  const sceneActions = () => [...new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(ST.data)])].sort();
+  const plainLabel = (v) => (typeof v === "string" ? v.replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1") : "");
+  function rubyView(text) {
+    return h("div", { class: "ruby-view" }, ...ML.rubySegments(text).map((seg) => (seg.r ? h("ruby", {}, seg.t, h("rt", {}, seg.r)) : seg.t)));
+  }
+  function furiganaButton(input, apply) {
+    return h("button", { class: "mini", type: "button", title: "Bôi đen chữ Hán trong ô rồi bấm: gõ cách đọc, Studio viết {漢字|かんじ}", onclick: () => {
+      const a = input.selectionStart, b = input.selectionEnd, base = input.value.slice(a, b);
+      if (!base.trim()) { setStatus("bôi đen chữ Hán cần furigana trong ô trước", "dirty"); return; }
+      const r = prompt(`Cách đọc (hiragana) của「${base}」:`);
+      if (r == null) return;
+      const next = ML.addRuby(input.value, a, b, r);
+      if (!next) { setStatus("không thêm được: chọn đúng chữ, không cắt ngang {…|…} có sẵn, không gõ { | }", "dirty"); return; }
+      apply(next);
+    } }, "ふ");
+  }
+  function renderLessonForm() {
+    const box = $("#lessonForm"); if (!box) return;
+    box.innerHTML = "";
+    const story = LS.story, sc = story && story.scenes[LS.scene];
+    if (!sc || typeof sc !== "object") { box.append(h("h3", {}, "Soạn cảnh"), h("p", { class: "hint" }, "Mở một bài hoặc bấm + Bài mới ở cột trái.")); return; }
+    const speakers = ML.speakersOf(story, sc);
+    box.append(h("h3", {}, "Soạn cảnh", h("span", { class: "grow" }),
+      h("input", { type: "text", value: sc.id || "", style: "width:9em", title: "id của cảnh (a-z 0-9 _ -)", onchange: (e) => {
+        const v = e.target.value.trim().replace(/[^\w-]+/g, "_");
+        if (!v || story.scenes.some((x, i) => i !== LS.scene && x && x.id === v)) { setStatus(`id cảnh "${v}" trống hoặc đã có`, "dirty"); e.target.value = sc.id || ""; return; }
+        lessonEdit((st2, s2) => { s2.id = v; });
+      } })));
+
+    // backdrop (a set the Studio draws: changing it keeps people on the ground)
+    const cur = ML.backdropOfScene(sc);
+    const bdSel = h("select", { onchange: (e) => lessonEdit((st2, s2) => {
+      const oldFeet = cur && BACKDROPS[cur.set] ? BACKDROPS[cur.set].feet : null, nb = BACKDROPS[e.target.value];
+      const set = ML.setOfBackdrop(e.target.value, {});
+      s2.backdrop = `set:${set.name}`; s2.set = set.values;
+      if (oldFeet != null) for (const p of Object.values(s2.people || {})) if (p && Math.abs((p.y ?? oldFeet) - oldFeet) <= 14) p.y = Math.round(nb.feet + (p.y - oldFeet));
+    }) }, cur ? null : opt("", `(${sc.backdrop || "—"})`, true), ...Object.entries(BACKDROPS).map(([k, v]) => opt(k, v.label, cur && cur.set === k)));
+    box.append(h("div", { class: "form" }, ...field("bối cảnh", bdSel)));
+
+    // people
+    const acts = sceneActions();
+    const people = h("div", { class: "actors" });
+    for (const [pid, p] of Object.entries(sc.people || {})) {
+      if (!p || typeof p !== "object") continue;
+      const isM = String(p.kind || "").startsWith("mascot:");
+      const pose = isM ? h("select", { title: "động tác khi cảnh mở", onchange: (e) => lessonEdit((st2, s2) => { s2.people[pid].pose = e.target.value; }) },
+        ...(acts.includes(p.pose) || !p.pose ? [] : [opt(p.pose, p.pose, true)]), ...acts.map((a) => opt(a, a, (p.pose || "idle") === a))) : h("small", { class: "hint" }, p.kind);
+      people.append(h("div", { class: "actor" + (LS.pick && LS.pick.what === "person" && LS.pick.key === pid ? " on" : "") },
+        h("div", { class: "row", style: "margin:0" }, h("b", {}, pid), pose,
+          h("button", { class: "mini", title: "quay mặt", onclick: () => lessonEdit((st2, s2) => { s2.people[pid].face = p.face === "left" ? "right" : "left"; }) }, p.face === "left" ? "←" : "→"),
+          h("small", { class: "hint mono" }, `(${Math.round(p.x)}, ${Math.round(p.y ?? 150)})`), h("span", { class: "grow" }),
+          h("button", { class: "x", title: "bỏ nhân vật", onclick: () => lessonEdit((st2, s2) => { delete s2.people[pid]; for (const c of s2.cues || []) if (c && c.people) c.people = c.people.filter((m) => m && m.who !== pid); }) }, "✕"))));
+    }
+    const addWho = h("select", { onchange: (e) => {
+      const who = e.target.value; if (!who) return;
+      lessonEdit((st2, s2) => {
+        s2.people = s2.people || {};
+        const taken = new Set(Object.keys(s2.people)); let pid = who; for (let k = 2; taken.has(pid); k++) pid = `${who}_${k}`;
+        const b = ML.backdropOfScene(s2), feet = b && BACKDROPS[b.set] ? BACKDROPS[b.set].feet : 176;
+        s2.people[pid] = { kind: `mascot:${who}`, x: 160, y: feet, scale: 1.4, face: "left", pose: "idle", seed: Math.round(Math.random() * 100) / 100 };
+        LS.pick = { what: "person", key: pid };
+      });
+      LS.view = "stage"; updateLessonView();
+    } }, opt("", "+ nhân vật…", true), ...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")).map((k) => opt(k, MM.DEFS[k].name || k)));
+    box.append(h("div", { class: "group-h" }, "Nhân vật", h("span", { class: "grow" }), addWho), people);
+
+    // lines
+    const lines = h("div", { class: "lines" });
+    (Array.isArray(sc.lines) ? sc.lines : []).forEach((ln, i) => {
+      if (!ln || typeof ln !== "object") return;
+      const state = ML.lineAudioState(ln, story, LS.audioBase);
+      const stateTag = h("span", { class: `audio-state ${state}`, title: state === "ok" ? ln.audioUrl : state === "stale" ? "clip này đọc chữ / giọng cũ" : "chưa có giọng" }, state === "ok" ? "♪ có giọng" : state === "stale" ? "♪ cũ" : "♪ chưa");
+      const spk = h("select", { title: "người nói", onchange: (e) => lessonEdit((st2) => ML.setLineVoice(st2, ln, e.target.value)) },
+        ...(speakers.includes(ln.voice) ? [] : [opt(ln.voice || "", ln.voice || "?", true)]), ...speakers.map((v) => opt(v, ML.SPEAKER[v] || v, ln.voice === v)));
+      const isText = typeof ln.jaRuby === "string" || ln.jaRuby == null;
+      const view = rubyView(isText ? ln.jaRuby || "" : "");
+      const probs = h("div", { class: "hint bad-text" }, ML.rubyProblems(ln.jaRuby).join(" · "));
+      const ja = h("input", { type: "text", class: "ja", value: isText ? ln.jaRuby || "" : "", disabled: !isText, placeholder: isText ? "{今日|きょう}は いい {天気|てんき}です。" : "(dạng mảng {t, r} — sửa trong JSON)", "data-line": ln.id,
+        oninput: (e) => {
+          const v = e.target.value;
+          lessonEdit(() => ML.setLineText(ln, v), { form: false });
+          view.replaceWith(rubyView(v)); probs.textContent = ML.rubyProblems(v).join(" · ");
+        } });
+      // the form is not redrawn while typing: keep the live preview node in sync
+      const vi = h("input", { type: "text", value: ln.vi || "", placeholder: "nghĩa tiếng Việt", oninput: (e) => lessonEdit(() => { ln.vi = e.target.value; }, { form: false }) });
+      const mv = (d) => lessonEdit((st2, s2) => { const [x] = s2.lines.splice(i, 1); s2.lines.splice(i + d, 0, x); });
+      lines.append(h("div", { class: "line", "data-line": ln.id },
+        h("div", { class: "row", style: "margin:0 0 4px" }, h("span", { class: "mono hint" }, `${i} · ${ln.id || "?"}`), spk, stateTag, h("span", { class: "grow" }),
+          h("button", { class: "mini", title: "Nghe thử trong app từ câu này", onclick: () => previewLesson(i) }, "▶"),
+          h("button", { class: "mini", disabled: !ST.server, title: ST.server ? "Tạo giọng VOICEVOX cho câu này" : "Cần studio_server.py + VOICEVOX trên máy", onclick: () => voiceLines([ln.id]) }, "🔊"),
+          i > 0 ? h("button", { class: "x", title: "lên", onclick: () => mv(-1) }, "↑") : null,
+          i < sc.lines.length - 1 ? h("button", { class: "x", title: "xuống", onclick: () => mv(1) }, "↓") : null,
+          h("button", { class: "x", title: "xoá câu", onclick: () => lessonEdit((st2, s2) => { s2.lines.splice(i, 1); for (const c of s2.cues || []) if (c && typeof c.line === "number" && c.line > i) c.line -= 1; s2.cues = (s2.cues || []).filter((c) => !(c && c.line === i)); if (!s2.cues.length) delete s2.cues; }) }, "✕")),
+        h("div", { class: "row", style: "margin:0" }, ja, isText ? furiganaButton(ja, (v) => lessonEdit(() => ML.setLineText(ln, v))) : null),
+        view, probs, vi));
+    });
+    box.append(h("div", { class: "group-h" }, "Thoại", h("span", { class: "grow" }),
+      h("button", { class: "mini", onclick: () => lessonEdit((st2, s2) => { const ln = ML.addLine(st2, s2, null, "", ""); setTimeout(() => { const el = document.querySelector(`#lessonForm input.ja[data-line="${ln.id}"]`); if (el) el.focus(); }, 0); }) }, "+ câu")), lines);
+    if (!(sc.lines || []).length) lines.append(h("p", { class: "hint" }, "Chưa có câu: bấm + câu."));
+
+    // mini-game
+    const game = h("div", { class: "game" });
+    const inter = sc.interaction;
+    if (!inter || typeof inter !== "object") {
+      game.append(h("div", { class: "row" },
+        h("button", { onclick: () => { lessonEdit((st2, s2) => { ML.addDragGame(s2); LS.pick = { what: "from", idx: 0 }; }); LS.view = "stage"; updateLessonView(); } }, "+ Trò kéo thả"),
+        h("button", { onclick: () => { lessonEdit((st2, s2) => { ML.addTapGame(s2); LS.pick = { what: "spot", idx: 0 }; }); LS.view = "stage"; updateLessonView(); } }, "+ Trò chạm")),
+        h("p", { class: "hint" }, "Trò chơi chạy sau các câu của cảnh. Đặt vị trí trên ✎ Sân khấu: kéo vòng cam (món) và vòng xanh (đích)."));
+    } else {
+      game.append(h("div", { class: "form" }, ...field("hướng dẫn", h("input", { type: "text", value: inter.hint || "", oninput: (e) => lessonEdit((st2, s2) => { s2.interaction.hint = e.target.value; }, { form: false }) }))));
+      const rowOf = (it, kind, i, extra) => {
+        const lab = h("input", { type: "text", value: typeof it.label === "string" ? it.label : "", placeholder: "chữ (vd. {月|つき})", oninput: (e) => lessonEdit(() => { it.label = e.target.value; }, { form: false }) });
+        return h("div", { class: "item" + (LS.pick && LS.pick.idx === i && LS.pick.what !== "person" ? " on" : "") },
+          h("div", { class: "row", style: "margin:0" }, lab, furiganaButton(lab, (v) => lessonEdit(() => { it.label = v; }))),
+          h("input", { type: "text", value: it.labelVi || "", placeholder: "nghĩa", oninput: (e) => lessonEdit(() => { it.labelVi = e.target.value; }, { form: false }) }),
+          h("div", { class: "row", style: "margin:0" }, extra || null, h("button", { class: "x", title: "bỏ", onclick: () => lessonEdit((st2, s2) => { s2.interaction[kind].splice(i, 1); LS.pick = null; }) }, "✕")));
+      };
+      if (inter.type === "drag") {
+        (inter.items || []).forEach((it, i) => it && game.append(rowOf(it, "items", i)));
+        game.append(h("div", { class: "row" }, h("button", { class: "mini", onclick: () => lessonEdit((st2, s2) => { ML.addDragItem(s2); LS.pick = { what: "from", idx: s2.interaction.items.length - 1 }; }) }, "+ món")));
+      } else if (inter.type === "tap") {
+        (inter.spots || []).forEach((sp, i) => sp && game.append(rowOf(sp, "spots", i, h("input", { type: "number", value: sp.r || 14, min: 6, max: 60, title: "bán kính", style: "width:52px", onchange: (e) => lessonEdit(() => { sp.r = Math.round(Number(e.target.value) || 14); }) }))));
+        game.append(h("div", { class: "row" }, h("button", { class: "mini", onclick: () => lessonEdit((st2, s2) => { ML.addTapSpot(s2); LS.pick = { what: "spot", idx: s2.interaction.spots.length - 1 }; }) }, "+ chỗ")));
+      } else game.append(h("p", { class: "hint" }, `Trò "${inter.type}": sửa trong JSON bên dưới; vị trí kéo trên ✎ Sân khấu.`));
+      game.append(h("div", { class: "row" }, h("span", { class: "grow" }), h("button", { class: "mini danger", onclick: () => { if (confirm("Bỏ trò chơi của cảnh này?")) lessonEdit((st2, s2) => { delete s2.interaction; LS.pick = null; }); } }, "Bỏ trò chơi")));
+    }
+    box.append(h("div", { class: "group-h" }, `Trò chơi${inter && inter.type ? ` · ${inter.type}` : ""}`), game);
+  }
+
+  // ---- the 320×200 stage of the scene: the set as the app draws it, the people, the game's zones; drag to place
+  const bgImages = new Map();
+  function lessonBg(sc) {
+    const key = typeof sc.backdrop === "string" && sc.backdrop.startsWith("bg:") ? sc.backdrop.slice(3) : null;
+    const ref = key && ((LS.story.assets || {}).backgrounds || {})[key];
+    const path = typeof ref === "string" ? ref : ref && (ref.path || ref.src);
+    if (!path) return null;
+    let url;
+    try { url = new URL(String(path).replace(/^\//, ""), appUrl()).toString(); } catch (e) { return null; }
+    if (!bgImages.has(url)) { const im = new Image(); im.crossOrigin = "anonymous"; im.src = url; bgImages.set(url, im); } // CORS or nothing: never a tainted canvas
+    const im = bgImages.get(url);
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  let lessonHits = [];
+  function lessonZones(sc) {
+    const out = [], inter = sc.interaction;
+    if (!inter || typeof inter !== "object") return out;
+    (inter.items || []).forEach((it, i) => {
+      if (!it) return;
+      if (Array.isArray(it.from)) out.push({ what: "from", idx: i, x: it.from[0], y: it.from[1], r: 9, label: plainLabel(it.label) || it.id });
+      if (Array.isArray(it.to)) out.push({ what: "to", idx: i, x: it.to[0], y: it.to[1], r: 10 });
+    });
+    (inter.spots || []).forEach((sp, i) => sp && out.push({ what: "spot", idx: i, x: sp.x, y: sp.y, r: sp.r || 14, label: plainLabel(sp.label) || sp.id }));
+    if (inter.hold) out.push({ what: "hold", idx: 0, x: inter.hold.x, y: inter.hold.y, r: 10, label: plainLabel(inter.hold.label) });
+    return out;
+  }
+  function renderLessonStage() {
+    const sc = LS.story && LS.story.scenes[LS.scene];
+    if (!sc || typeof sc !== "object") { D.fillStyle = "#151823"; D.fillRect(0, 0, stage.width, stage.height); lessonHits = []; return; }
+    const bd = ML.backdropOfScene(sc), back = bd && BACKDROPS[bd.set];
+    const people = Object.entries(sc.people || {}).filter(([, p]) => p && typeof p === "object" && Number.isFinite(p.x)).sort((a, b) => (a[1].y ?? 150) - (b[1].y ?? 150));
+    const whoOf = (p) => { const w = String(p.kind || "").startsWith("mascot:") ? p.kind.slice(7) : null; return w && MM.DEFS[w] ? w : null; };
+    const list = people.filter(([, p]) => whoOf(p)).map(([pid, p]) => ({ pid, p, who: whoOf(p), x: p.x, y: p.y ?? 150, s: p.scale || 1.4, facing: p.face === "left" ? -1 : 1, costume: p.costume, action: !p.pose || p.pose === "stand" ? "idle" : p.pose, off: (p.seed || 0) * 3 }));
+    const loop = stageLoop(list.map((it) => it.action)), t = loop ? ST.sceneT % loop : ST.sceneT;
+    if (back) back.draw(L, t, bd.params);
+    else { L.fillStyle = "#1d2030"; L.fillRect(0, 0, LW, LH); const im = lessonBg(sc); if (im) L.drawImage(im, 0, 0, LW, LH); }
+    const drawn = people.filter(([, p]) => !whoOf(p)).map(([pid, p]) => {
+      const y = p.y ?? 150;
+      L.fillStyle = "rgba(255,255,255,0.35)"; L.fillRect(p.x - 8, y - 24, 16, 24);
+      return { pid, p, box: [p.x - 8, y - 24, p.x + 8, y], head: [p.x - 8, y - 24, p.x + 8, y - 14] };
+    });
+    for (const { it, m } of drawStageCast(L, list, t)) {
+      const box = actorBox({ m });
+      drawn.push({ pid: it.pid, p: it.p, box, head: [box[0], box[1], box[2], box[1] + (box[3] - box[1]) * 0.45] });
+    }
+    if (back && back.front) back.front(L, t, bd.params);
+    D.imageSmoothingEnabled = false;
+    D.drawImage(lo, 0, 0, LW, LH, 0, 0, LW * SC, LH * SC);
+    drawGrid(D);
+    // zones: orange = what the player picks up, green = where it goes, blue = a spot to tap; red = a problem
+    const zones = lessonZones(sc), clash = new Set(ML.dragClashes(sc).flat());
+    const items = (sc.interaction && sc.interaction.items) || [];
+    D.save(); D.font = "bold 12px system-ui, sans-serif"; D.lineWidth = 2;
+    for (const z of zones.filter((q) => q.what === "from")) {
+      const it = items[z.idx]; if (!it || !Array.isArray(it.to)) continue;
+      D.setLineDash([6, 5]); D.strokeStyle = "rgba(255,226,140,0.9)"; D.beginPath(); D.moveTo(z.x * SC, z.y * SC); D.lineTo(it.to[0] * SC, it.to[1] * SC); D.stroke(); D.setLineDash([]);
+    }
+    const warn = [];
+    for (const z of zones) {
+      const picked = LS.pick && LS.pick.what === z.what && LS.pick.idx === z.idx;
+      const onFace = drawn.find((d) => z.x + z.r > d.head[0] && z.x - z.r < d.head[2] && z.y + z.r > d.head[1] && z.y - z.r < d.head[3]);
+      const bad = (z.what === "from" && clash.has(items[z.idx] && items[z.idx].id)) || !!onFace;
+      if (onFace) warn.push(`${z.label || z.what} đè mặt ${onFace.pid}`);
+      const col = bad ? "#ff6b6b" : z.what === "from" ? "#f2a24a" : z.what === "to" ? "#7ed38a" : "#76cdd6";
+      D.fillStyle = col + "55"; D.strokeStyle = col; D.lineWidth = picked ? 3 : 2;
+      D.beginPath(); D.arc(z.x * SC, z.y * SC, z.r * SC, 0, Math.PI * 2); if (z.what !== "to") D.fill(); D.stroke();
+      if (z.label) { D.fillStyle = "#fff"; D.strokeStyle = "rgba(0,0,0,0.7)"; D.lineWidth = 3; const tx = z.x * SC - D.measureText(z.label).width / 2, ty = (z.y - z.r) * SC - 6; D.strokeText(z.label, tx, ty); D.fillText(z.label, tx, ty); }
+    }
+    for (const d of drawn) {
+      const picked = LS.pick && LS.pick.what === "person" && LS.pick.key === d.pid;
+      D.fillStyle = picked ? "#f2a24a" : "rgba(255,255,255,0.8)"; D.font = "12px ui-monospace, monospace";
+      D.fillText(`${d.pid}${picked ? ` (${Math.round(d.p.x)}, ${Math.round(d.p.y ?? 150)})` : ""}`, d.box[0] * SC, d.box[1] * SC - 4);
+      if (picked) { D.strokeStyle = "#f2a24a"; D.setLineDash([6, 4]); D.lineWidth = 2; D.strokeRect(d.box[0] * SC, d.box[1] * SC, (d.box[2] - d.box[0]) * SC, (d.box[3] - d.box[1]) * SC); D.setLineDash([]); }
+    }
+    const msgs = [...warn, ...(clash.size ? ["hai món kéo gần nhau ≤ 18 px"] : [])];
+    if (msgs.length) { D.fillStyle = "rgba(60,10,14,0.85)"; D.fillRect(0, LH * SC - 24, LW * SC, 24); D.fillStyle = "#ffb3b3"; D.font = "13px system-ui, sans-serif"; D.fillText(`⚠ ${msgs.join(" · ")}`, 8, LH * SC - 8); }
+    D.restore();
+    lessonHits = [...zones.map((z) => ({ ...z, zone: true })), ...drawn.map((d) => ({ what: "person", key: d.pid, box: d.box }))];
+    window.__lessonStage = { zones, people: drawn.map((d) => ({ pid: d.pid, x: d.p.x, y: d.p.y, box: d.box })), warnings: msgs };
+  }
+  function lessonStageDown(e, X, Y) {
+    const sc = LS.story && LS.story.scenes[LS.scene]; if (!sc) return;
+    const z = lessonHits.filter((q) => q.zone).map((q) => ({ q, d: Math.hypot(q.x - X, q.y - Y) })).filter((o) => o.d <= Math.max(7, Math.min(o.q.r, 14))).sort((a, b) => a.d - b.d)[0];
+    const person = !z && [...lessonHits].reverse().find((q) => q.what === "person" && X >= q.box[0] && X <= q.box[2] && Y >= q.box[1] && Y <= q.box[3]);
+    const hit = z ? z.q : person;
+    if (!hit) { LS.pick = null; renderLessonForm(); return; }
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa ô JSON trước", "dirty"); return; }
+    stage.setPointerCapture(e.pointerId);
+    const p = hit.what === "person" ? sc.people[hit.key] : null;
+    const at = p ? [p.x, p.y ?? 150] : [hit.x, hit.y];
+    LS.pick = hit.what === "person" ? { what: "person", key: hit.key } : { what: hit.what, idx: hit.idx };
+    ST.drag = { kind: "lesson", pick: LS.pick, dx: at[0] - X, dy: at[1] - Y, moved: false };
+  }
+  function lessonStageMove(X, Y) {
+    const sc = LS.story && LS.story.scenes[LS.scene], d = ST.drag; if (!sc || !d) return;
+    const x = Math.round(clamp(X + d.dx, 0, LW)), y = Math.round(clamp(Y + d.dy, 0, LH)), pk = d.pick, inter = sc.interaction || {};
+    if (pk.what === "person" && sc.people[pk.key]) Object.assign(sc.people[pk.key], { x, y });
+    else if ((pk.what === "from" || pk.what === "to") && inter.items && inter.items[pk.idx]) inter.items[pk.idx][pk.what] = [x, y];
+    else if (pk.what === "spot" && inter.spots && inter.spots[pk.idx]) Object.assign(inter.spots[pk.idx], { x, y });
+    else if (pk.what === "hold" && inter.hold) Object.assign(inter.hold, { x, y });
+    d.moved = true;
+  }
+  function lessonStageUp() {
+    const d = ST.drag; ST.drag = null;
+    lessonEdit(() => {}, { form: true }); // the move into the editor, the checks, the draft
+    if (d && d.moved) setStatus("đã đặt lại vị trí — chưa lưu", "dirty");
+  }
+
+  // ---- voices (studio_server.py + VOICEVOX) and the share link
+  function linesNeedingVoice() {
+    const out = [];
+    for (const sc of LS.story.scenes) if (sc && typeof sc === "object") for (const { line } of ML.spokenLines(sc)) {
+      if (line && line.id && ML.spokenText(line).trim() && ML.lineAudioState(line, LS.story, LS.audioBase) !== "ok") out.push(line.id);
+    }
+    return [...new Set(out)];
+  }
+  async function voiceLines(ids) {
+    if (!ST.server) { setStatus("tạo giọng cần chạy studio_server.py (+ VOICEVOX) trên máy", "dirty"); return; }
+    if (!LS.story || LS.voicing) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước", "dirty"); return; }
+    if (!ids.length) { setStatus("mọi câu đã có giọng đúng chữ ✓"); return; }
+    const id = LS.id, byId = ML.linesById(LS.story);
+    const asked = Object.fromEntries(ids.filter((k) => byId[k]).map((k) => [k, ML.voiceSig(byId[k], LS.story.voices)]));
+    LS.voicing = true; setStatus(`đang tạo giọng ${ids.length} câu (VOICEVOX)…`);
+    try {
+      const r = await fetch("api/story/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, story: LS.story, lines: ids }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || r.status);
+      if (LS.id !== id) return;
+      const now = ML.linesById(LS.story);
+      let n = 0, moved = 0;
+      for (const [lid, v] of Object.entries(j.voiced || {})) {
+        const ln = now[lid]; if (!ln) continue;
+        // typed again while VOICEVOX worked: that clip is for the old words
+        if (ML.voiceSig(ln, LS.story.voices) !== asked[lid]) { moved++; continue; }
+        Object.assign(ln, v); if (!v.mouth) delete ln.mouth;
+        LS.audioBase[v.audioUrl] = ML.voiceSig(ln, LS.story.voices);
+        n++;
+      }
+      const errs = Object.entries(j.errors || {});
+      LS.quick = lessonQuick(); renderLesson(true); saveLessonDraft();
+      window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {} };
+      setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved ? "dirty" : "");
+    } catch (e) { setStatus(`không tạo được giọng: ${e.message || e}`, "dirty"); }
+    finally { LS.voicing = false; }
+  }
+  async function shareLesson() {
+    if (!LS.story) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi chia sẻ", "dirty"); return; }
+    const play = ML.previewStory(LS.story, LS.audioBase); // never a clip of old words
+    let url;
+    try { url = await ML.shareUrl(appUrl(), play.story); } catch (e) { setStatus(`không tạo được link: ${e.message || e}`, "dirty"); return; }
+    window.__lessonShareUrl = url;
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) { copied = false; }
+    const issues = (LS.quick && LS.quick.issues) || [];
+    const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/.test(appUrl());
+    const notes = [local ? "ô App đang là máy này — người khác không mở được: đổi ô App thành địa chỉ trang web" : null,
+      issues.length ? `bài còn ${issues.length} lỗi` : null, ST.server ? "giọng chỉ phát khi file audio đã lên trang (Lưu bài + đẩy lên git)" : "bài làm trên web chưa có giọng (cần VOICEVOX ở máy)"].filter(Boolean);
+    const note = $("#lessonPreviewNote"); note.innerHTML = "";
+    note.append(h("a", { href: url, target: "_blank", rel: "noopener" }, "🔗 link bài"), ` (${Math.round(url.length / 100) / 10}k ký tự${copied ? ", đã chép" : ""})${notes.length ? " · " + notes.join(" · ") : ""}`);
+    setStatus(copied ? "đã chép link chia sẻ bài học" : "link chia sẻ ở dòng ghi chú trên khung (chuột phải → chép)", notes.length ? "dirty" : "");
+  }
+
+  // ---- + Bài mới
+  async function createLesson(e) {
+    e.preventDefault();
+    const id = $("#lessonNewId").value.trim(), note = $("#lessonNewNote");
+    if (!ML.LESSON_ID.test(id)) { note.textContent = "id: 2–41 ký tự a-z, 0-9, dấu -; bắt đầu bằng chữ hoặc số"; return; }
+    if ((LS.list || []).some((x) => x.id === id) || (ST.server ? false : localLessons().some((x) => x.id === id))) { note.textContent = `đã có bài "${id}" — chọn id khác`; return; }
+    let story;
+    try { story = ML.newStory({ id, titleJa: $("#lessonNewJa").value, titleVi: $("#lessonNewVi").value }); } catch (err) { note.textContent = err.message; return; }
+    if (ST.server) {
+      try {
+        const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: ML.catalogEntry(story) }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { note.textContent = j.error || `lỗi ${r.status}`; return; }
+      } catch (err) { note.textContent = `không tạo được: ${err.message || err}`; return; }
+    } else {
+      // on the website the lesson lives in this browser (Lưu keeps it here; Tải story.json / 🔗 Chia sẻ take it away)
+      const list = [...localLessons().filter((x) => x.id !== id), { id, titleJa: story.titleJa, titleVi: story.titleVi, at: Date.now() }];
+      if (!store.set(LOCAL_LESSON(id), JSON.stringify(story)) || !store.set(LOCAL_LESSONS, JSON.stringify(list))) { note.textContent = "trình duyệt không cho lưu (bộ nhớ đầy hoặc bị chặn)"; return; }
+    }
+    $("#lessonNewForm").reset(); $("#lessonNewForm").hidden = true; note.textContent = "";
+    await loadLessons(true);
+    await openLesson(id);
+    LS.view = "stage"; LS.scene = Math.min(1, LS.story.scenes.length - 1); renderLesson(true);
+    setStatus(`đã tạo bài ${id}${ST.server ? ` (web/public/stories/${id}/ + stories/index.json)` : " (trong trình duyệt này)"} — sửa thoại, xem thử, rồi Lưu bài`);
+  }
+
   function initLessonUI() {
     let saved = "";
     try { saved = localStorage.getItem(APP_KEY) || ""; } catch (e) { saved = ""; }
@@ -2249,9 +2750,16 @@
       <div>Chọn bài và cảnh, bấm <b style="color:#f2a24a">▶ Xem thử cảnh này</b>: app chính phát cảnh đó với bản đang sửa (chưa cần lưu).<br>
       Ở máy: chạy <code>cd web &amp;&amp; npm run dev</code> rồi để ô App là http://127.0.0.1:5173/</div></body>`;
     $("#lessonJson").addEventListener("input", onLessonInput);
+    $("#lessonNew").onclick = () => { const f = $("#lessonNewForm"); f.hidden = !f.hidden; if (!f.hidden) $("#lessonNewId").focus(); };
+    $("#lessonNewForm").addEventListener("submit", createLesson);
+    $("#lessonNewCancel").onclick = () => { $("#lessonNewForm").reset(); $("#lessonNewForm").hidden = true; $("#lessonNewNote").textContent = ""; };
+    $("#lessonSceneAdd").onclick = () => { if (LS.story) addLessonScene(); };
+    $("#lessonViewStage").onclick = () => { LS.view = "stage"; updateLessonView(); };
+    $("#lessonVoiceAll").onclick = () => { if (LS.story) voiceLines(linesNeedingVoice()); };
+    $("#lessonShare").onclick = shareLesson;
     $("#lessonCheck").onclick = checkLesson;
     $("#lessonSave").onclick = saveLesson;
-    $("#lessonPlay").onclick = previewLesson;
+    $("#lessonPlay").onclick = () => previewLesson(0);
     $("#lessonDownload").onclick = () => { applyLessonEditor(); if (LS.story) download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); };
     $("#lessonRevert").onclick = () => {
       if (!LS.story || !lessonDirty() || !confirm(`Bỏ mọi sửa đổi chưa lưu của ${LS.id}?`)) return;
@@ -2290,6 +2798,7 @@
         renderAiCards();
       } else if (ST.tab === "char") { ST.charT += dt; renderChar(); renderCharCards(); }
       else if (ST.tab === "scene") { if (ST.scenePlaying) ST.sceneT += dt; renderScene(); }
+      else if (ST.tab === "lesson" && LS.view === "stage") { ST.sceneT += dt; renderLessonStage(); }
       ST._loopErr = null;
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);
@@ -2301,6 +2810,6 @@
     }
     requestAnimationFrame(loop);
   }
-  window.__studioApi = { openLesson, checkLesson, saveLesson, previewLesson, select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
+  window.__studioApi = { openLesson, checkLesson, saveLesson, previewLesson, voiceLines, shareLesson, insertStagedScene, lessonEdit, select, setTab, save, undo, redo, motionPrompt, characterPrompt, parseAnswer, parseCharacterAnswer, exportSheet, quantizeImageData, convertAct, curKeys, edit, compile };
   boot();
 })();

@@ -83,6 +83,13 @@ jobs:
         working-directory: exporter
         run: npm run test:studio
 
+      # real studio_server.py on a scratch lessons folder + a stand-in VOICEVOX: nothing is written into web/public
+      - name: タヌ Studio 1.0 - a new two-scene lesson made end to end; a hug and a cast from the Studio to an MP4
+        working-directory: exporter
+        run: |
+          npm run test:authoring
+          npm run test:props
+
       # the interactive episodes (+ Studio) go on the site; reference MP4s, frame sheets, the Veo comparison
       # and the short hug test stay in the repo only (labs/mascot-motion/videos, VIDEOS.md)
       # runs on pull requests too, so a broken copy / audio conversion fails the PR instead of the deploy

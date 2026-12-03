@@ -1,0 +1,127 @@
+/**
+ * What the Studio E2E tests share: the built app and a scratch lessons folder served like `npm run dev`, and the real
+ * labs/mascot-motion/studio_server.py on that scratch folder (STUDIO_STORIES_DIR), so no test writes into web/public.
+ */
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const REPO = path.resolve(__dirname, "../..");
+export const LABS = path.join(REPO, "labs/mascot-motion");
+export const DIST = path.join(REPO, "web/dist");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".jpg": "image/jpeg" };
+
+export function needDist() {
+  if (!fs.existsSync(path.join(DIST, "index.html"))) {
+    console.error("web/dist is missing: cd web && npm run build");
+    process.exit(1);
+  }
+}
+
+/** a scratch public/ with an empty lesson catalog */
+export function scratchStories(prefix) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const stories = path.join(tmp, "public", "stories");
+  fs.mkdirSync(stories, { recursive: true });
+  fs.writeFileSync(path.join(stories, "index.json"), JSON.stringify({ stories: [] }, null, 2) + "\n");
+  return { tmp, stories, publicDir: path.join(tmp, "public") };
+}
+
+/** static files: the first root whose prefix matches and has the file wins */
+export function serveFiles(roots) {
+  return http.createServer((req, res) => {
+    const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    for (const [prefix, root] of roots) {
+      if (!url.startsWith(prefix)) continue;
+      let rel = url.slice(prefix.length).replace(/^\/+/, "");
+      if (!rel) rel = "index.html";
+      const file = path.join(root, rel);
+      if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) continue;
+      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Access-Control-Allow-Origin": "*" });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+}
+export const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(`http://127.0.0.1:${srv.address().port}`)));
+export const freePort = () =>
+  new Promise((r) => {
+    const s = http.createServer();
+    s.listen(0, "127.0.0.1", () => {
+      const p = s.address().port;
+      s.close(() => r(p));
+    });
+  });
+
+/** the real studio_server.py on `stories`; resolves with { url, proc, log() } once /api/status answers */
+export async function startStudioServer(stories, env = {}) {
+  const port = await freePort();
+  const py = process.env.STUDIO_PYTHON
+    ? process.env.STUDIO_PYTHON.split(" ")
+    : spawnSync("uv", ["--version"]).status === 0
+      ? ["uv", "run", "--project", path.join(REPO, "mcp-server"), "python"]
+      : ["python3"];
+  const proc = spawn(py[0], [...py.slice(1), path.join(LABS, "studio_server.py"), "--port", String(port)], {
+    env: { ...process.env, STUDIO_STORIES_DIR: stories, ...env },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let log = "";
+  proc.stdout.on("data", (d) => (log += d));
+  proc.stderr.on("data", (d) => (log += d));
+  const url = `http://127.0.0.1:${port}`;
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(`${url}/api/status`);
+      if (r.ok) break;
+    } catch {
+      /* starting */
+    }
+    if (i > 150) throw new Error(`studio_server.py did not start:\n${log}`);
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return { url, proc, log: () => log };
+}
+
+/** VOICEVOX stand-in: /audio_query gives a mora per character, /synthesis a WAV as long as the query says; `spoken` lists what it was asked to say */
+export async function startFakeVoicevox() {
+  const spoken = [];
+  const wav = (seconds) => {
+    const rate = 24000, n = Math.round(seconds * rate), buf = Buffer.alloc(44 + n * 2);
+    buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+    buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.sin((i / rate) * 2 * Math.PI * 220) * 6000), 44 + i * 2);
+    return buf;
+  };
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://x");
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      if (u.pathname === "/audio_query") {
+        const text = u.searchParams.get("text") || "";
+        spoken.push(text);
+        const moras = [...text].filter((c) => !/[、。！？!?\s]/.test(c)).map((c) => ({ text: c, consonant: "k", consonant_length: 0.04, vowel: "a", vowel_length: 0.08, pitch: 5.5 }));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ accent_phrases: [{ moras, accent: 1, pause_mora: null }], speedScale: 1, pitchScale: 0, intonationScale: 1, volumeScale: 1, prePhonemeLength: 0.1, postPhonemeLength: 0.1, outputSamplingRate: 24000, outputStereo: false, kana: text }));
+        return;
+      }
+      if (u.pathname === "/synthesis") {
+        const q = JSON.parse(body || "{}");
+        const n = (q.accent_phrases?.[0]?.moras || []).length;
+        res.writeHead(200, { "Content-Type": "audio/wav" });
+        res.end(wav(0.12 * n + (q.prePhonemeLength || 0) + (q.postPhonemeLength || 0)));
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+  });
+  const url = await listen(srv);
+  return { url, spoken, close: () => srv.close() };
+}

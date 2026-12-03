@@ -450,9 +450,9 @@ def test_done_lines_are_voiced_and_route_b_is_validated(tmp_path: Path) -> None:
 
     web = Path(__file__).resolve().parents[2] / "web" / "src" / "engine"
     names: set[str] = set()
-    for f in ("shibuya.ts", "konbini.ts", "tsukimi.ts"):
+    for f in ("shibuya.ts", "konbini.ts", "tsukimi.ts", "studioSets.ts"):
         src = (web / "proc" / f).read_text(encoding="utf-8")
-        names |= set(re.findall(r"^  (\w+): (?:draw\w+,|\(c, st\))", src, re.M))
+        names |= set(re.findall(r"^  (\w+): (?:draw\w+,|\(c(?:, st)?\))", src, re.M))
     assert names == cv.PROC_SETS
 
     pub, sdir = _setup_mock_catalog(tmp_path, "route-b", category="story")

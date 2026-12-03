@@ -18,6 +18,7 @@
  *   node export_video.mjs --story jlpt-n4-2025-12-japan-life [--fps 30] [--width 960] [--out out.mp4]
  *   node export_video.mjs --story konbini-onigiri --check      # fast timeline check, no video (CI)
  *   node export_video.mjs --story konbini-onigiri --voice-only # voices only (no BGM / SFX), e.g. the A/V sync test
+ *   node export_video.mjs --story my-lesson --url http://… --public /tmp/x/public  # clips of a lesson served from elsewhere
  */
 
 import { execFileSync, spawn } from "node:child_process";
@@ -82,8 +83,9 @@ async function pinStageSize(page, width) {
   }
 }
 
-function resolveAudio(audioUrl) {
-  const f = path.join(webPublic, audioUrl.replace(/^\/+/, ""));
+/** a clip's file: under web/public, or under `--public <dir>` (a lesson served from elsewhere, e.g. a test's scratch copy) */
+function resolveAudio(audioUrl, publicDir = webPublic) {
+  const f = path.join(publicDir, audioUrl.replace(/^\/+/, ""));
   return fs.existsSync(f) ? f : null;
 }
 
@@ -195,7 +197,7 @@ async function main() {
     }
 
     const events = await page.evaluate(() => window.__JP_STORY_EVENTS__ ?? []);
-    const { clips, missing } = buildAudioPlan(events, t0, resolveAudio);
+    const { clips, missing } = buildAudioPlan(events, t0, (u) => resolveAudio(u, opts.publicDir ? path.resolve(opts.publicDir) : webPublic));
     const overlaps = findOverlaps(clips);
     const durationSec = frames / stepFps;
     const bgmPlan = buildBgmPlan(events, t0, Math.round(durationSec * 1000));
@@ -228,6 +230,10 @@ async function main() {
       voiceClips: clips.filter((c) => c.kind === "voice").length,
       sfxClips: clips.filter((c) => c.kind === "sfx").length,
       bgm: bgmPlan,
+      // when each scene starts in the video (seconds): to look at a scene's frames
+      scenes: events
+        .filter((e) => e.type === "scene" && typeof e.perfMs === "number")
+        .map((e) => ({ sceneIdx: e.sceneIdx, atSec: Number(((e.perfMs - t0) / 1000).toFixed(3)) })),
       clips,
       missingAudio: missing,
       overlaps,

@@ -1,0 +1,249 @@
+/**
+ * タヌ Studio 1.0 acceptance: a teacher makes a NEW two-scene lesson end to end, with the real studio_server.py
+ * (lessons in a scratch copy: STUDIO_STORIES_DIR), a stand-in VOICEVOX (valid WAVs, records what it was asked to
+ * say) and the built app (web/dist) served like `npm run dev` (web/public/stories first):
+ *   + Bài mới -> two mascots placed on the 320×200 stage -> a Japanese line edited (furigana with ふ) -> a drag game
+ *   (word cards, no art) -> a scene staged in the Scene tab inserted -> tab closed and opened again (draft restored)
+ *   -> voices for the changed lines -> heard from exactly the edited line in the app -> saved (story.json + catalog)
+ *   -> the share link played to the end by someone else (autoplay plays the drag game).
+ * Then on the website (no server): a new lesson lives in the browser, survives a reload, saves there.
+ *
+ * Usage: node tests/authoring.e2e.mjs   (needs web/dist; PW_EXECUTABLE=/path/to/chromium for another Playwright;
+ *        STUDIO_PYTHON="uv run --project ../mcp-server python" when python3 lacks the validator's packages)
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+import { DIST, LABS, listen, needDist, scratchStories, serveFiles, startFakeVoicevox, startStudioServer } from "./studio_harness.mjs";
+
+needDist();
+const ID = "e2e-bai-moi";
+const { tmp, stories: STORIES } = scratchStories("studio-authoring-");
+
+// the app like `npm run dev`: the lessons of the scratch folder first (new lessons, new clips), then the build
+const appSrv = serveFiles([["/stories/", STORIES], ["/", DIST]]);
+const APP = await listen(appSrv);
+
+// VOICEVOX stand-in: /audio_query gives a mora per character, /synthesis a WAV as long as the query says
+const voicevox = await startFakeVoicevox();
+const { spoken } = voicevox;
+const VV = voicevox.url;
+
+// the real studio server, on the scratch lessons
+const studio = await startStudioServer(STORIES, { VOICEVOX_URL: VV });
+const STUDIO = studio.url;
+const studioProc = studio.proc;
+
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
+let passed = 0;
+const ok = (name) => { passed++; console.log(`  ✓ ${name}`); };
+const readStory = () => JSON.parse(fs.readFileSync(path.join(STORIES, ID, "story.json"), "utf8"));
+
+async function dragOnStage(page, from, to) {
+  const r = await page.locator("#stage").boundingBox();
+  const at = ([x, y]) => [r.x + (x / 320) * r.width, r.y + (y / 200) * r.height];
+  await page.mouse.move(...at(from));
+  await page.mouse.down();
+  for (let k = 1; k <= 6; k++) await page.mouse.move(...at([from[0] + ((to[0] - from[0]) * k) / 6, from[1] + ((to[1] - from[1]) * k) / 6]));
+  await page.mouse.up();
+}
+
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  let prompts = () => "";
+  const errors = [];
+  const watch = (page) => {
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error" && !/favicon|404|play\(\)|NotAllowedError/.test(m.text())) errors.push(m.text()); });
+    page.on("dialog", (d) => (d.type() === "prompt" ? d.accept(prompts(d.message())) : d.accept()));
+  };
+  let page = await ctx.newPage();
+  watch(page);
+  await page.goto(`${STUDIO}/studio.html`);
+  await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await page.click('.tabs button[data-tab="lesson"]');
+  await page.fill("#lessonApp", APP + "/");
+  await page.dispatchEvent("#lessonApp", "change");
+
+  // 1. + Bài mới: the template (two scenes) becomes a folder and a catalog entry
+  await page.click("#lessonNew");
+  await page.fill("#lessonNewId", ID);
+  await page.fill("#lessonNewJa", "げんきですか");
+  await page.fill("#lessonNewVi", "Bạn khỏe không");
+  await page.click("#lessonNewMake");
+  await page.waitForFunction((id) => window.__lesson && window.__lesson.id === id && window.__lesson.story, ID, { timeout: 15000 });
+  assert.equal(readStory().scenes.length, 2);
+  const catalog = JSON.parse(fs.readFileSync(path.join(STORIES, "index.json"), "utf8")).stories;
+  assert.deepEqual(catalog.map((e) => [e.id, e.kind, e.sceneCount]), [[ID, "engine", 2]]);
+  assert.equal(await page.evaluate(() => window.__lesson.scene), 1, "opens on the dialogue scene");
+  ok("+ Bài mới: web/public/stories/<id>/story.json + its catalog entry, opened on the stage");
+
+  // 2. two mascots placed on the stage (dragged where the teacher wants them)
+  await page.waitForFunction(() => window.__lessonStage && window.__lessonStage.people.length === 2);
+  const before = await page.evaluate(() => window.__lessonStage.people);
+  const mid = (p) => [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2];
+  const tanu = before.find((p) => p.pid === "tanu"), piyo = before.find((p) => p.pid === "piyo");
+  await dragOnStage(page, mid(tanu), [mid(tanu)[0] - 30, mid(tanu)[1]]);
+  await dragOnStage(page, mid(piyo), [mid(piyo)[0] + 40, mid(piyo)[1]]);
+  const placed = await page.evaluate(() => window.__lesson.story.scenes[1].people);
+  assert.ok(Math.abs(placed.tanu.x - (tanu.x - 30)) <= 2, `tanu moved: ${placed.tanu.x}`);
+  assert.ok(Math.abs(placed.piyo.x - (piyo.x + 40)) <= 2, `piyo moved: ${placed.piyo.x}`);
+  ok(`two mascots placed on the 320×200 stage (tanu x ${tanu.x} → ${placed.tanu.x}, piyo x ${piyo.x} → ${placed.piyo.x})`);
+
+  // 3. a Japanese line edited in the form; furigana with ふ (select the kanji, type the reading)
+  const ja = page.locator('#lessonForm input.ja[data-line="l03"]');
+  await ja.fill("元気ですか、タヌ？");
+  await ja.evaluate((el) => el.setSelectionRange(0, 2));
+  prompts = () => "げんき";
+  await page.locator('#lessonForm .line[data-line="l03"] button:has-text("ふ")').click();
+  await page.waitForFunction(() => window.__lesson.story.scenes[1].lines[1].jaRuby === "{元気|げんき}ですか、タヌ？");
+  await page.locator('#lessonForm .line[data-line="l03"] input[placeholder="nghĩa tiếng Việt"]').fill("Bạn khỏe không, Tanu?");
+  const line = await page.evaluate(() => window.__lesson.story.scenes[1].lines[1]);
+  assert.equal(line.jaPlain, "元気ですかタヌ？".replace("か", "か、"), "jaPlain follows jaRuby");
+  assert.equal(line.vi, "Bạn khỏe không, Tanu?");
+  assert.equal(await page.locator('#lessonForm .line[data-line="l03"] ruby').count(), 1, "the furigana shows over 元気");
+  ok("a Japanese line edited in the form: {元気|げんき} by ふ, jaPlain follows, meaning added");
+
+  // 4. a drag game: word cards (no art), the target moved on the stage
+  await page.click('#lessonForm button:has-text("+ Trò kéo thả")');
+  await page.waitForFunction(() => window.__lessonStage && window.__lessonStage.zones.some((z) => z.what === "to"));
+  const target = await page.evaluate(() => window.__lessonStage.zones.find((z) => z.what === "to"));
+  await dragOnStage(page, [target.x, target.y], [236, 112]);
+  await page.locator("#lessonForm .game .item input").first().fill("{元気|げんき}");
+  const inter = await page.evaluate(() => window.__lesson.story.scenes[1].interaction);
+  assert.equal(inter.type, "drag");
+  assert.deepEqual(inter.items[0].to, [236, 112]);
+  assert.equal(inter.items[0].label, "{元気|げんき}");
+  assert.deepEqual(await page.evaluate(() => window.__lessonStage.warnings), [], "no zone on a face, no clash");
+  ok("drag game added: a word card, its target placed on the stage");
+
+  // 5. a scene staged in the Scene tab goes into the lesson (set, places, facing, action, costume)
+  await page.click('.tabs button[data-tab="scene"]');
+  await page.click('#sceneCard button:has-text("Chèn vào bài")');
+  await page.waitForFunction(() => window.__lesson.story.scenes.length === 3);
+  const ins = await page.evaluate(() => ({ sc: window.__lesson.story.scenes[2], staged: window.__studio.scenes.scenes[window.__studio.sceneSel], tab: window.__studio.tab }));
+  assert.equal(ins.tab, "lesson");
+  assert.ok(ins.sc.backdrop.startsWith("set:"));
+  assert.deepEqual(Object.values(ins.sc.people).map((p) => [p.kind, p.x, p.y, p.face]), ins.staged.actors.map((a) => [`mascot:${a.who}`, Math.round(a.x), Math.round(a.y), (a.facing || 1) > 0 ? "right" : "left"]));
+  ok(`a staged scene inserted from the Scene tab: ${ins.sc.backdrop}, ${Object.keys(ins.sc.people).join(" + ")}`);
+
+  // 6. the tab is closed and opened again: the unsaved lesson comes back from the draft
+  await page.waitForTimeout(500); // the draft is written 300 ms after the last edit
+  await page.close();
+  page = await ctx.newPage();
+  watch(page);
+  await page.goto(`${STUDIO}/studio.html`);
+  await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await page.click('.tabs button[data-tab="lesson"]');
+  assert.equal(await page.inputValue("#lessonApp"), APP + "/", "the app address is remembered");
+  await page.click(`#lessonList li[data-id="${ID}"]`);
+  await page.waitForFunction(() => window.__lesson.story && window.__lesson.story.scenes.length === 3, null, { timeout: 10000 });
+  const back = await page.evaluate(() => window.__lesson.story.scenes[1]);
+  assert.equal(back.lines[1].jaRuby, "{元気|げんき}ですか、タヌ？");
+  assert.equal(back.interaction.type, "drag");
+  assert.ok(Math.abs(back.people.tanu.x - placed.tanu.x) <= 0.5);
+  ok("tab closed and opened again: the lesson draft is restored (lines, places, game, inserted scene)");
+
+  // 7. voices for the changed lines (VOICEVOX through studio_server.py): one clip per wording
+  assert.equal(await page.evaluate(() => window.__lesson.scene), 2, "the draft reopens on the scene being edited");
+  await page.locator("#lessonScenes li").nth(1).click();
+  await page.waitForSelector('#lessonForm .line[data-line="l03"]');
+  await page.click("#lessonVoiceAll");
+  await page.waitForFunction(() => window.__lastLessonVoice && !window.__lesson.voicing, null, { timeout: 30000 });
+  const voiced = await page.evaluate(() => window.__lesson.story.scenes[1].lines.map((l) => ({ id: l.id, url: l.audioUrl, hash: l.ttsHash, mouth: l.mouth })));
+  assert.ok(spoken.includes("元気ですか、タヌ？"), `VOICEVOX read the edited words: ${spoken.join(" | ")}`);
+  const l03 = voiced.find((l) => l.id === "l03");
+  assert.match(l03.url, new RegExp(`^/stories/${ID}/audio/l03-[0-9a-f]{12}\\.(mp3|wav)$`));
+  assert.ok(fs.existsSync(path.join(STORIES, l03.url.replace(`/stories/`, ""))), "the clip is in the lesson folder");
+  assert.ok(l03.mouth && l03.mouth.includes(":a"), "with mouth shapes");
+  assert.equal(await page.locator('#lessonForm .line[data-line="l03"] .audio-state.ok').count(), 1);
+  ok(`voices made for the changed lines (${spoken.length} clips), l03 → ${path.basename(l03.url)}`);
+
+  // 8. heard from exactly the edited line: the app starts the scene at line 1 and plays ITS new clip first
+  const audioReqs = [];
+  page.on("request", (rq) => { if (/\/audio\/l\d\d-/.test(rq.url())) audioReqs.push(new URL(rq.url()).pathname); });
+  await page.locator('#lessonForm .line[data-line="l03"] button[title^="Nghe thử"]').click();
+  await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
+  const app = page.frameLocator("#lessonFrame");
+  await app.locator(".cine-caption").getByText("ですか").first().waitFor({ timeout: 20000 });
+  assert.match(page.frames().find((f) => f.url().includes("preview=studio")).url(), /[?&]scene=1&line=1/);
+  for (let i = 0; i < 50 && !audioReqs.length; i++) await page.waitForTimeout(100);
+  assert.equal(audioReqs[0], l03.url, `the first clip played is the edited line's: ${audioReqs.join(", ")}`);
+  ok("▶ from the edited line: the preview starts at scene 1 line 1 and plays its new clip");
+
+  // 9. saved: story.json + clips; the content_validator is green
+  await page.click("#lessonSave");
+  await page.waitForFunction(() => window.__lastLessonSave && !window.__lesson.saving, null, { timeout: 30000 });
+  const saved = await page.evaluate(() => window.__lastLessonSave);
+  assert.ok(saved.saved, JSON.stringify(saved).slice(0, 400));
+  assert.deepEqual(saved.issues, [], `validator issues: ${saved.issues.join(" | ")}`);
+  const disk = readStory();
+  assert.equal(disk.scenes.length, 3);
+  assert.equal(disk.scenes[1].lines[1].audioUrl, l03.url);
+  assert.equal(disk.scenes[1].interaction.items[0].label, "{元気|げんき}");
+  assert.equal(await page.textContent("#lessonDirty"), "");
+  ok("Lưu bài: story.json written, the content_validator has no issue");
+
+  // 10. sent to someone else: the share link plays the whole lesson (the drag game too) in another browser
+  await page.click("#lessonShare");
+  await page.waitForFunction(() => !!window.__lessonShareUrl);
+  const link = new URL(await page.evaluate(() => window.__lessonShareUrl));
+  assert.ok(link.hash.startsWith("#lesson="), "the lesson is in the link");
+  link.searchParams.set("autoplay", "true");
+  const other = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  const player = await other.newPage();
+  player.on("pageerror", (e) => errors.push(`player: ${e.message}`));
+  let heardEdited = false;
+  player.on("request", (rq) => { if (rq.url().includes(path.basename(l03.url))) heardEdited = true; });
+  await player.goto(link.toString());
+  await player.waitForFunction(() => window.__JP_STORY_DONE__ === true, null, { timeout: 120000 });
+  assert.ok(heardEdited, "the other player heard the edited line's clip");
+  await other.close();
+  ok("🔗 Chia sẻ: someone else opens the link and plays the lesson to the end (drag game by autoplay)");
+  await ctx.close();
+
+  // 11. on the website (no server): a new lesson lives in the browser, survives a reload, saves there
+  const site = serveFiles([["/labs/mascot-motion/", LABS], ["/", DIST]]);
+  const SITE = await listen(site);
+  const wctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const web = await wctx.newPage();
+  watch(web);
+  const downloads = [];
+  web.on("download", (d) => downloads.push(d));
+  await web.goto(`${SITE}/labs/mascot-motion/studio.html`);
+  await web.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await web.click('.tabs button[data-tab="lesson"]');
+  await web.click("#lessonNew");
+  await web.fill("#lessonNewId", "web-lesson");
+  await web.click("#lessonNewMake");
+  await web.waitForFunction(() => window.__lesson && window.__lesson.id === "web-lesson" && window.__lesson.story);
+  await web.locator('#lessonForm input.ja[data-line="l02"]').fill("おはよう、ピヨ！");
+  await web.click("#lessonSave");
+  await web.waitForFunction(() => /trình duyệt/.test(document.querySelector("#status").textContent));
+  assert.equal(downloads.length, 0, "saved in the browser, not a download");
+  await web.reload();
+  await web.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await web.click('.tabs button[data-tab="lesson"]');
+  await web.click('#lessonList li[data-id="web-lesson"]');
+  await web.waitForFunction(() => window.__lesson.story && window.__lesson.id === "web-lesson");
+  assert.equal(await web.evaluate(() => window.__lesson.story.scenes[1].lines[0].jaPlain), "おはよう、ピヨ！");
+  assert.equal(await web.evaluate(() => document.querySelector("#lessonDirty").textContent), "", "saved: nothing pending");
+  assert.match(await web.textContent('#lessonList li[data-id="web-lesson"]'), /máy này/);
+  await wctx.close();
+  site.close();
+  ok("website: a new lesson is kept in the browser, saved there and back after a reload");
+
+  assert.deepEqual(errors, [], errors.join("\n"));
+  ok("no page errors");
+  console.log(`\nSTUDIO AUTHORING E2E PASSED: ${passed} checks`);
+} catch (e) {
+  console.error(studio.log().split("\n").slice(-30).join("\n"));
+  throw e;
+} finally {
+  await browser.close();
+  studioProc.kill();
+  appSrv.close();
+  voicevox.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
