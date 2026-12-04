@@ -4555,3 +4555,56 @@ a.washi-card-thumb {
   background: #e3f5df;
   color: #245c20;
 }
+
+/* 📦 lesson packages (utils/lessonPackage.ts): the library card and the credits line under the player */
+.washi-package-thumb {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: repeating-linear-gradient(45deg, #f3e8d4 0 10px, #efe1c8 10px 20px);
+}
+.washi-package-icon {
+  font-size: 56px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 0 rgba(36, 23, 18, 0.15));
+}
+.washi-package-card .washi-btn-play {
+  cursor: pointer;
+}
+.washi-package-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #9a3b2a;
+  overflow-wrap: anywhere;
+}
+.story-credits {
+  width: 100%;
+  max-width: 960px;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font: 12px/1.5 var(--font-mono);
+  color: #8f97ad;
+  overflow-wrap: anywhere;
+}
+.story-credits a {
+  color: inherit;
+}
+.story-credits-pkg {
+  color: #f2c46d;
+}
+.story-credits-more {
+  flex-basis: 100%;
+}
+.story-credits-more summary {
+  cursor: pointer;
+}
+.story-credits-more ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.story-credits-more p {
+  margin: 4px 0;
+}

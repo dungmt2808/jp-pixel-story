@@ -516,3 +516,78 @@ def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Pat
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_lesson_package_of_the_unsaved_draft(tmp_path: Path, monkeypatch) -> None:
+    """S4: 📦 Xuất gói packages the Studio's draft (not the saved file): its story.json, the clips it plays, credits;
+    a draft content_validator rejects needs `force`, missing media is listed."""
+    import io
+    import zipfile
+
+    import lesson_package
+
+    stories = tmp_path / "public" / "stories"
+    stories.mkdir(parents=True)
+    (stories / "index.json").write_text(json.dumps({"stories": []}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+
+    def fake_render(spec, out_path: Path):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3" + spec.text.encode("utf-8").ljust(700, b"\0"))
+        return 1.25, "0.10:a 0.30:i 0.50:n"
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    story, entry = _lesson_template("tsutsumu")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def post_zip(body):
+        req = urllib.request.Request(f"{base}/api/story/package", data=json.dumps(body).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Origin": base})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8")), {}
+
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        hdr = {"Origin": base}
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story, "entry": entry}, headers=hdr)[0] == 200
+        # no voices yet: content_validator says so, nothing is packaged unless forced
+        code, res, _ = post_zip({"id": "tsutsumu", "story": story})
+        assert code == 422 and res["issues"] and not res.get("packaged"), res
+        # voiced and edited in the Studio, NOT saved
+        ids = [ln["id"] for sc in story["scenes"] for ln in sc["lines"]]
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "tsutsumu", "story": story, "lines": ids}, headers=hdr)
+        assert code == 200 and set(res["voiced"]) == set(ids), res
+        for sc in story["scenes"]:
+            for ln in sc["lines"]:
+                ln.update(res["voiced"][ln["id"]])
+        story["scenes"][1]["lines"][1]["vi"] = "Chào Tanu! (bản nháp)"
+        code, blob, headers = post_zip({"id": "tsutsumu", "story": story})
+        assert code == 200, blob
+        assert headers["Content-Type"] == "application/zip" and "tsutsumu.lesson.zip" in headers["Content-Disposition"]
+        summary = json.loads(headers["X-Lesson-Package"])
+        assert summary["id"] == "tsutsumu" and summary["bytes"] == len(blob) and summary["issues"] == 0
+        assert set(summary["credits"]) == {"VOICEVOX:青山龍星", "VOICEVOX:ずんだもん", "VOICEVOX:春日部つむぎ"}
+        manifest, files = lesson_package.read_package(blob)
+        packed = json.loads(files["stories/tsutsumu/story.json"])
+        assert packed == story  # the draft, not the file on disk
+        assert "bản nháp" not in (stories / "tsutsumu" / "story.json").read_text(encoding="utf-8")
+        clips = sorted(ln["audioUrl"].lstrip("/") for sc in story["scenes"] for ln in sc["lines"])
+        assert sorted(p for p in files if p.endswith((".mp3", ".wav"))) == clips
+        assert zipfile.ZipFile(io.BytesIO(blob)).namelist()[0] == "manifest.json"
+        # a clip deleted on disk: the package names it; another id's story is refused
+        (tmp_path / "public" / clips[0]).unlink()
+        code, res, _ = post_zip({"id": "tsutsumu", "story": story, "force": True})
+        assert code == 400 and Path(clips[0]).name in res["error"], res
+        assert post_zip({"id": "tsutsumu", "story": {**story, "id": "other"}})[0] == 400
+        assert post_zip({"id": "nope", "story": {**story, "id": "nope"}})[0] == 404
+    finally:
+        srv.shutdown()
+        srv.server_close()

@@ -129,7 +129,7 @@ export function useStageRuntime({
       for (const [k, v] of Object.entries(a.items ?? {})) addImage(`i:${k}`, v);
       for (const [k, v] of Object.entries(a.sprites ?? {})) {
         jobs.push(
-          loadSpriteSheet(resolveAssetUrl(v))
+          loadSpriteSheet(v, resolveAssetUrl)
             .then((s) => {
               sprites[k] = s;
             })
@@ -138,7 +138,7 @@ export function useStageRuntime({
       }
       for (const [k, v] of Object.entries(a.rigs ?? {})) {
         jobs.push(
-          loadRig(resolveAssetUrl(v))
+          loadRig(v, resolveAssetUrl)
             .then((r) => {
               rigs[k] = r;
             })

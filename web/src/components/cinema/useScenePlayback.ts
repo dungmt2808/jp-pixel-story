@@ -259,6 +259,21 @@ export function useScenePlayback({
     checklistChoices.length === 0 ||
     (pickOne ? checkedIds.length > 0 : checklistChoices.every((c) => checkedIds.includes(c.id)));
 
+  // played by hand to the end (the last scene's lines said, its game won, its choices picked): the same done signal
+  // as autoplay (`__JP_STORY_DONE__`, a `done` event), so a lesson opened from a package can be checked as finished.
+  // The first commit of a scene still holds the scene before's phase ("ready" when its TIẾP TỤC was pressed): skipped,
+  // or the last scene would be done the moment it starts.
+  const doneSceneRef = useRef(-1);
+  useEffect(() => {
+    if (doneSceneRef.current !== sceneIdx) {
+      doneSceneRef.current = sceneIdx;
+      return;
+    }
+    if (autoplay || !assetsReady || phase !== "ready" || sceneIdx !== story.scenes.length - 1) return;
+    if (kind === "checklist" && !allChecked) return;
+    if (!window.__JP_STORY_DONE__) markDone();
+  }, [allChecked, assetsReady, autoplay, kind, markDone, phase, sceneIdx, story.scenes.length]);
+
   // Autoplay / deterministic exporter director
   const moveCursor = useCallback(async (to: Vec, ms: number, down: boolean, onStep?: (p: Vec) => void) => {
     const c = cursorRef.current;

@@ -33,6 +33,8 @@ const srsDeck = await loadTsModule("src/utils/srsDeck.ts");
 const assetUrl = await loadTsModule("src/utils/assetUrl.ts");
 const preview = await loadTsModule("src/utils/studioPreview.ts");
 const shared = await loadTsModule("src/utils/sharedLesson.ts");
+const pkgMod = await loadTsModule("src/utils/lessonPackage.ts");
+const creditsMod = await loadTsModule("src/utils/credits.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -336,6 +338,137 @@ test("studio preview: only inside a frame, only from the same origin or between 
     assert.equal(shared.sharedLessonParam("#other=1"), null);
     for (const bad of ["javascript:alert(1)", "data:audio/mp3;base64,AA", "//cdn.x/a.mp3", "a/../../b.mp3", "C:\\x.mp3"]) assert.equal(shared.safeMediaPath(bad), false, bad);
     assert.equal(shared.safeMediaPath("stories/a/audio/l01.mp3"), true);
+  });
+}
+
+// ---- lesson packages (utils/lessonPackage.ts; the Python side is mcp-server/lesson_package.py)
+{
+  const zlib = await import("node:zlib");
+  const crypto = await import("node:crypto");
+  const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
+  /** a zip like Python's zipfile: entries [name, bytes, deflate?] */
+  const makeZip = (entries, { flags = 0 } = {}) => {
+    const parts = [], central = [];
+    let off = 0;
+    for (const [name, data, deflate] of entries) {
+      const nm = Buffer.from(name, "utf8"), body = deflate ? zlib.deflateRawSync(data) : Buffer.from(data);
+      const crc = zlib.crc32 ? zlib.crc32(data) : 0;
+      const lh = Buffer.alloc(30);
+      lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(flags | 0x800, 6); lh.writeUInt16LE(deflate ? 8 : 0, 8);
+      lh.writeUInt32LE(crc >>> 0, 14); lh.writeUInt32LE(body.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(nm.length, 26);
+      const ch = Buffer.alloc(46);
+      ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(flags | 0x800, 8); ch.writeUInt16LE(deflate ? 8 : 0, 10);
+      ch.writeUInt32LE(crc >>> 0, 16); ch.writeUInt32LE(body.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(nm.length, 28); ch.writeUInt32LE(off, 42);
+      parts.push(lh, nm, body);
+      central.push(ch, nm);
+      off += 30 + nm.length + body.length;
+    }
+    const cd = Buffer.concat(central), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+    return new Uint8Array(Buffer.concat([...parts, cd, end]));
+  };
+  const clip = Buffer.concat([Buffer.from("ID3"), crypto.randomBytes(900)]);
+  const meta = Buffer.from(JSON.stringify({ frameWidth: 16, frameHeight: 16, frameCount: 2, spritesheet: "spritesheet.png", clips: { idle: [0, 1] } }));
+  const png = Buffer.from("\x89PNG fake");
+  const story = (extra = {}) => ({
+    id: "goi-demo", engine: "cinema", titleJa: "つつむ", voices: { tanu: { speakerId: 3, label: "タヌ (ずんだもん)" } },
+    assets: { sprites: { yui: "/stories/goi-demo/assets/sprites/yui/meta.json" } },
+    scenes: [{ id: "a", lines: [{ id: "l01", voice: "tanu", jaRuby: "こんにちは", audioUrl: "/stories/goi-demo/audio/l01.mp3" }] }],
+    ...extra,
+  });
+  const pack = (st, { files: extraFiles = {}, tamper = null, manifestPatch = {} } = {}) => {
+    const files = {
+      "stories/goi-demo/story.json": Buffer.from(JSON.stringify(st)),
+      "stories/goi-demo/audio/l01.mp3": clip,
+      "stories/goi-demo/assets/sprites/yui/meta.json": meta,
+      "stories/goi-demo/assets/sprites/yui/spritesheet.png": png,
+      "CREDITS.md": Buffer.from("# credits\n"),
+      ...extraFiles,
+    };
+    const manifest = {
+      format: "jp-pixel-lesson", version: 1, id: "goi-demo", story: "stories/goi-demo/story.json",
+      catalog: { id: "goi-demo", titleJa: "つつむ", titleVi: "Gói", level: "N5" }, credits: [{ group: "voice", credit: "VOICEVOX:ずんだもん" }],
+      files: Object.keys(files).sort().map((p) => ({ path: p, bytes: files[p].length, sha256: sha(files[p]) })),
+      ...manifestPatch,
+    };
+    if (tamper) files[tamper] = Buffer.concat([files[tamper].subarray(0, -1), Buffer.from([files[tamper].at(-1) ^ 1])]);
+    return makeZip([["manifest.json", Buffer.from(JSON.stringify(manifest)), true], ...Object.keys(files).sort().map((p) => [p, files[p], p.endsWith(".json") || p.endsWith(".md")])]);
+  };
+  const rejects = async (zip, re) => {
+    try {
+      await pkgMod.openLessonPackage(zip, "x.zip");
+    } catch (e) {
+      assert.ok(e instanceof pkgMod.PackageError, `PackageError, got ${e}`);
+      assert.match(e.message, re);
+      return;
+    }
+    assert.fail(`opened, expected ${re}`);
+  };
+
+  const opened = await pkgMod.openLessonPackage(pack(story()), "goi-demo.lesson.zip");
+  test("lesson package: a zip of the story, its clip, a sprite meta + sheet opens, every file checked", () => {
+    assert.equal(opened.manifest.id, "goi-demo");
+    assert.equal(opened.story.titleJa, "つつむ");
+    assert.equal(opened.files.size, 5);
+    assert.deepEqual(Buffer.from(opened.files.get("stories/goi-demo/audio/l01.mp3")), clip);
+    const entry = pkgMod.packageCatalogEntry(opened);
+    assert.equal(entry.kind, "engine");
+    assert.equal(entry.titleVi, "Gói");
+    assert.equal(entry.sceneCount, 1);
+  });
+  await rejects(pack(story(), { tamper: "stories/goi-demo/audio/l01.mp3" }), /sha256/);
+  await rejects(pack(story(), { files: { "stories/goi-demo/../../evil.js": Buffer.from("x") } }), /không hợp lệ/);
+  await rejects(pack(story({ scenes: [{ id: "a", lines: [{ id: "l01", voice: "tanu", jaRuby: "あ", audioUrl: "/stories/goi-demo/audio/zzz.mp3" }] }] })), /zzz\.mp3/);
+  await rejects(pack(story({ assets: { sprites: { yui: "/stories/goi-demo/assets/sprites/yui/meta.json" }, backgrounds: { x: "https://cdn.example/x.png" } } })), /http/);
+  await rejects(pack(story(), { manifestPatch: { version: 2 } }), /phiên bản 2/);
+  await rejects(pack(story(), { manifestPatch: { format: "other" } }), /manifest\.format/);
+  await rejects(pack(story({ id: "khac" })), /khác manifest\.id/);
+  {
+    // a file the manifest does not list
+    const z = pack(story());
+    const entries = [];
+    const files = await pkgMod.readZip(z);
+    for (const [n, d] of files) entries.push([n, Buffer.from(d), false]);
+    entries.push(["stories/goi-demo/extra.mp3", Buffer.from("x"), false]);
+    await rejects(makeZip(entries), /không có trong manifest/);
+    await rejects(makeZip(entries.slice(0, 3), { flags: 1 }), /mã hoá/);
+    await rejects(z.subarray(0, z.length - 30), /zip/);
+  }
+  test("lesson package: sha256 in plain JS (pages on plain http) equals node's", () => {
+    for (const n of [0, 1, 55, 56, 63, 64, 65, 1000, 70000]) {
+      const b = crypto.randomBytes(n);
+      assert.equal(pkgMod.sha256Js(new Uint8Array(b)), sha(b), `${n} bytes`);
+    }
+  });
+  test("lesson package: media a story names (as lesson_package.media_refs) and what metas / rigs load", () => {
+    const st = { a: "/stories/x/audio/l01.mp3", b: ["stories/x/assets/bg.png", " /shared/k/s.png "], c: "https://cdn/x.mp3", d: "nope.mp3", e: "/stories/x/a b.mp3" };
+    assert.deepEqual(pkgMod.mediaRefs(st), ["shared/k/s.png", "stories/x/assets/bg.png", "stories/x/audio/l01.mp3"]);
+    assert.deepEqual(pkgMod.remoteRefs(st), ["https://cdn/x.mp3"]);
+    const enc = (o) => new TextEncoder().encode(JSON.stringify(o));
+    assert.deepEqual(pkgMod.companionFiles("stories/x/s/meta.json", enc({ frameWidth: 8, clips: {}, spritesheet: "sheet.png" })), ["stories/x/s/sheet.png"]);
+    assert.deepEqual(pkgMod.companionFiles("stories/x/r/rig.json", enc({ frameWidth: 8, neckRow: 3, body: { image: "b.png" }, head: { sheet: "h.png" } })), ["stories/x/r/b.png", "stories/x/r/h.png"]);
+    assert.deepEqual(pkgMod.companionFiles("stories/x/r/rig.json", enc({ frameWidth: 8, clips: {}, spritesheet: "../../evil.png" })), []);
+  });
+  test("asset overrides: a package's blob URLs stand in for its site paths, then the site again", () => {
+    assetUrl.setAssetOverrides(new Map([["stories/goi-demo/audio/l01.mp3", "blob:x/1"]]));
+    assert.equal(assetUrl.resolveAssetUrl("/stories/goi-demo/audio/l01.mp3"), "blob:x/1");
+    assert.equal(assetUrl.resolveAssetUrl("stories/goi-demo/audio/l01.mp3"), "blob:x/1");
+    assert.equal(assetUrl.resolveAssetUrl("./stories/goi-demo/audio/l01.mp3"), "blob:x/1");
+    assert.equal(assetUrl.resolveAssetUrl("stories/other/a.mp3"), "./stories/other/a.mp3");
+    assetUrl.setAssetOverrides(null);
+    assert.equal(assetUrl.resolveAssetUrl("/stories/goi-demo/audio/l01.mp3"), "./stories/goi-demo/audio/l01.mp3");
+  });
+  test("voice credits: VOICEVOX:<character> per voice, distinct clips, as the package's CREDITS.md (tsukimi)", () => {
+    const tsukimi = JSON.parse(fs.readFileSync(path.join(webRoot, "public/stories/tsukimi/story.json"), "utf8"));
+    const got = creditsMod.voiceCredits(tsukimi).map((c) => [c.credit, c.roles.join(","), c.lines]);
+    assert.deepEqual(got, [
+      ["VOICEVOX:春日部つむぎ", "ピヨ", 15],
+      ["VOICEVOX:ずんだもん", "タヌ", 7],
+      ["VOICEVOX:もち子さん", "ダイフク", 3],
+      ["VOICEVOX:青山龍星", "ナレーター", 2],
+    ]);
+    const unknown = creditsMod.voiceCredits({ voices: { n: { speakerId: 999 } }, scenes: [{ lines: [{ voice: "n", jaRuby: "あ", audioUrl: "/a.mp3" }, { voice: "n", jaRuby: "い" }] }] });
+    assert.deepEqual(unknown.map((c) => [c.credit, c.lines]), [["VOICEVOX (speaker 999)", 1]]);
   });
 }
 

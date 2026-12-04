@@ -30,7 +30,9 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            exporter/package-lock.json
 
       - name: Setup Python & uv (for Automated Content QA)
         uses: astral-sh/setup-uv@v5
@@ -55,20 +57,25 @@ jobs:
         working-directory: web
         run: npm test
 
+      # ffmpeg: build:site turns the mascot episodes' WAVs into MP3s; the exporter muxes MP4s
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      # the site exactly as it ships, by the one command contributors run (npm run build:site): the app + the
+      # interactive mascot episodes and タヌ Studio in dist/labs/mascot-motion (MP3s, without the repo-only files)
       - name: Build static site
         working-directory: web
-        run: npm run build
+        run: npm run build:site
 
       - name: Run exporter unit tests (timeline / audio plan)
         working-directory: exporter
         run: npm test
 
-      - name: Install exporter Playwright + FFmpeg
+      - name: Install exporter Playwright (version locked in exporter/package-lock.json)
         working-directory: exporter
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Stage E2E - every animated story plays to the end + A/V sync of the exported MP4
         working-directory: exporter
@@ -78,6 +85,12 @@ jobs:
           npm run check:all -- --url http://127.0.0.1:4173
           npm run test:e2e -- --url http://127.0.0.1:4173 --story konbini-onigiri --fps 5
           npm run test:input -- --url http://127.0.0.1:4173
+
+      # the built site under /jp-pixel-story/ like GitHub Pages: "Mở Studio" from the home page opens a working Studio;
+      # vite preview serves labs/ as files (a missing one is a 404, never the library's index.html)
+      - name: Site E2E - Mở Studio under /jp-pixel-story/
+        working-directory: exporter
+        run: npm run test:site
 
       - name: タヌ Studio E2E - edit / undo, motion cards for another AI, AI repair loop (mocked), sprite zip, lesson tab preview
         working-directory: exporter
@@ -90,18 +103,12 @@ jobs:
           npm run test:authoring
           npm run test:props
 
-      # the interactive episodes (+ Studio) go on the site; reference MP4s, frame sheets, the Veo comparison
-      # and the short hug test stay in the repo only (labs/mascot-motion/videos, VIDEOS.md)
-      # runs on pull requests too, so a broken copy / audio conversion fails the PR instead of the deploy
-      - name: Add the interactive mascot episodes to the site
-        run: |
-          mkdir -p web/dist/labs
-          rsync -a --exclude '__pycache__' --exclude 'export/' --exclude 'tests/' --exclude '*.py' --exclude '*.cjs' \
-            --exclude 'videos/*.mp4' --exclude 'videos/*_sheet.jpg' --exclude 'videos/gyu_hug*' --exclude 'gallery.html' --exclude 'hug.*' \
-            --exclude 'hug_src.js' --exclude 'audio/hug.json' --exclude '*.md' --exclude '*.sh' --exclude '*.mjs' \
-            labs/mascot-motion/ web/dist/labs/mascot-motion/
-          # 26 MB of WAV -> ~3 MB of MP3 on the site; the repo keeps the WAVs for record.cjs / mix_audio.py
-          labs/mascot-motion/web_audio.sh web/dist/labs/mascot-motion
+      # Bản phát hành hoàn chỉnh: a Studio draft -> 📦 lesson package (JSON + media + credits) -> opened in a clean
+      # browser that has only the site, played to the end with the mouse and by touch -> an MP4 from the package
+      # itself -> frames at the key cues and every voice onset compared with the MP4 of the saved lesson
+      - name: Release E2E - lesson package from the Studio to a clean browser and an MP4
+        working-directory: exporter
+        run: npm run test:package
 
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json

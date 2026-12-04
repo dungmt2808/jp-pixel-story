@@ -19,13 +19,18 @@
  *   node export_video.mjs --story konbini-onigiri --check      # fast timeline check, no video (CI)
  *   node export_video.mjs --story konbini-onigiri --voice-only # voices only (no BGM / SFX), e.g. the A/V sync test
  *   node export_video.mjs --story my-lesson --url http://… --public /tmp/x/public  # clips of a lesson served from elsewhere
+ *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
+ *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
+ *       its own clips mixed; the credits (VOICEVOX:<character>, …) go into the MP4's metadata and <out>.credits.txt
  */
 
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
 import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "./lib/timeline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -93,8 +98,39 @@ function resolveAudio(audioUrl, publicDir = webPublic) {
   return null;
 }
 
+/** the MP4's metadata and the credits sidecar, from what the app shows under the player (window.__JP_CREDITS__) */
+function creditsOf(credits, pkg) {
+  const voices = credits?.voices ?? [];
+  const lines = [];
+  if (credits?.title) lines.push(credits.title);
+  if (voices.length) lines.push(`Giọng đọc: ${voices.join(", ")}`);
+  const group = { text: "Kịch bản", art: "Hình ảnh", code: "Nhân vật & cảnh vẽ bằng mã", sound: "Âm nhạc & hiệu ứng" };
+  for (const c of pkg?.manifest.credits ?? []) {
+    if (c.group !== "voice") lines.push(`${group[c.group] ?? c.group}: ${c.credit}${c.detail ? ` — ${c.detail}` : ""}${c.license ? ` (${c.license})` : ""}`);
+  }
+  if (pkg) lines.push(`Gói bài: ${pkg.name} (sha256 ${pkg.sha256.slice(0, 16)})`);
+  lines.push("Làm bằng jp-pixel-story (mã MIT)");
+  const metadata = {
+    title: credits?.title ?? "",
+    artist: voices.join(", "),
+    comment: lines.slice(credits?.title ? 1 : 0).join(" · "),
+    copyright: pkg?.manifest.license?.content ?? "",
+  };
+  return { lines, metadata };
+}
+
 async function main() {
   const opts = parseArgs(process.argv);
+  let pkg = null;
+  let pkgDir = null;
+  if (opts.package) {
+    pkg = readPackage(path.resolve(opts.package));
+    if (opts.storyGiven && opts.story !== pkg.manifest.id) throw new Error(`--story ${opts.story} but the package is "${pkg.manifest.id}"`);
+    opts.story = pkg.manifest.id;
+    pkgDir = extractPackage(pkg, fs.mkdtempSync(path.join(os.tmpdir(), "jp-package-")));
+    console.log(`Package ${pkg.name}: ${pkg.files.size} files, sha256 ${pkg.sha256.slice(0, 16)}…`);
+  }
+  const audioDir = opts.publicDir ? path.resolve(opts.publicDir) : pkgDir ?? webPublic;
   const { chromium } = require("playwright");
   const outPath = path.resolve(opts.out || path.join(__dirname, "out", `${opts.story}.mp4`));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -129,7 +165,12 @@ async function main() {
     // Freeze time BEFORE the app runs: nothing animates until we step the clock.
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    const target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1`;
+    let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1`;
+    if (pkg) {
+      // the page fetches the package from its own origin; nothing of the lesson needs to be on the site
+      await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
+      target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
+    }
     console.log(`Rendering ${target} (${opts.check ? "check mode" : `${opts.fps} fps`})`);
     await page.goto(target, { waitUntil: "load" });
 
@@ -139,6 +180,12 @@ async function main() {
       await realSleep(100);
     }
     await page.evaluate(() => document.fonts.ready.then(() => true));
+    const shown = await page.evaluate(() => window.__JP_CREDITS__ ?? null);
+    if (pkg) {
+      const opened = await page.evaluate(() => window.__JP_PACKAGE__ ?? null);
+      if (!opened || opened.id !== pkg.manifest.id) throw new Error(`the page did not open the package (${JSON.stringify(opened)})`);
+    }
+    const credits = creditsOf(shown, pkg);
     if (!opts.check) await pinStageSize(page, opts.width);
     const t0 = await page.evaluate(() => performance.now());
 
@@ -201,7 +248,7 @@ async function main() {
     }
 
     const events = await page.evaluate(() => window.__JP_STORY_EVENTS__ ?? []);
-    const { clips, missing } = buildAudioPlan(events, t0, (u) => resolveAudio(u, opts.publicDir ? path.resolve(opts.publicDir) : webPublic));
+    const { clips, missing } = buildAudioPlan(events, t0, (u) => resolveAudio(u, audioDir));
     const overlaps = findOverlaps(clips);
     const durationSec = frames / stepFps;
     const bgmPlan = buildBgmPlan(events, t0, Math.round(durationSec * 1000));
@@ -220,7 +267,8 @@ async function main() {
         bgmFiles.push({ ...seg, file });
       }
       const mixed = opts.voiceOnly ? clips.filter((c) => c.kind !== "sfx") : clips;
-      execFileSync("ffmpeg", buildMuxArgs(tmpVideo, mixed, outPath, bgmFiles), { stdio: "inherit" });
+      execFileSync("ffmpeg", buildMuxArgs(tmpVideo, mixed, outPath, bgmFiles, { metadata: credits.metadata }), { stdio: "inherit" });
+      fs.writeFileSync(`${outPath}.credits.txt`, credits.lines.join("\n") + "\n");
       fs.rmSync(tmpVideo, { force: true });
       for (const b of bgmFiles) fs.rmSync(b.file, { force: true });
     }
@@ -239,6 +287,8 @@ async function main() {
         .filter((e) => e.type === "scene" && typeof e.perfMs === "number")
         .map((e) => ({ sceneIdx: e.sceneIdx, atSec: Number(((e.perfMs - t0) / 1000).toFixed(3)) })),
       clips,
+      credits: { voices: shown?.voices ?? [], lines: credits.lines },
+      package: pkg ? { file: pkg.name, sha256: pkg.sha256, id: pkg.manifest.id, files: pkg.files.size } : null,
       missingAudio: missing,
       overlaps,
       errors,
@@ -252,6 +302,7 @@ async function main() {
   } finally {
     await browser.close();
     if (server) server.proc.kill();
+    if (pkgDir) fs.rmSync(pkgDir, { recursive: true, force: true });
   }
 
   const problems = [

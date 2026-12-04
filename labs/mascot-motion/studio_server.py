@@ -25,6 +25,10 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
                      `version` it was opened at) a file changed on disk since is not overwritten: 409
                      {conflict, version, story} unless overwrite. Studio clips the saved story no longer uses are
                      deleted (`pruned`).
+  POST /api/story/package  {"id", "story", "force"}   a lesson package of the (unsaved) draft: story.json + every clip /
+                     picture it plays + credits (mcp-server/lesson_package.py) -> application/zip, summary in the
+                     X-Lesson-Package header; 422 {issues} when content_validator finds errors (unless force), 400 {error}
+                     with the missing media
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
@@ -508,6 +512,41 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
     return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned}
 
 
+_packager = None
+
+
+def _lesson_package():
+    global _packager
+    if _packager is None:
+        import sys
+        mcp = str(REPO_ROOT / "mcp-server")
+        if mcp not in sys.path:
+            sys.path.insert(0, mcp)
+        _packager = importlib.import_module("lesson_package")
+    return _packager
+
+
+def package_lesson(story_id: str, story: dict, force: bool = False) -> dict:
+    """the draft as a lesson package (zip bytes + manifest), checked by content_validator first"""
+    if not isinstance(story, dict) or story.get("id") != story_id:
+        raise ValueError("story.id must be the lesson's id")
+    res = validate_lesson(story_id, story)
+    if res["issues"] and not force:
+        return {**res, "packaged": False}
+    lp = _lesson_package()
+    entry = None
+    try:
+        catalog = json.loads((STORIES_DIR / "index.json").read_text(encoding="utf-8")).get("stories", [])
+        entry = next((e for e in catalog if e.get("id") == story_id), None)
+    except (OSError, ValueError):
+        pass
+    try:
+        data, manifest = lp.build_package(story, STORIES_DIR.parent, entry)
+    except lp.PackageError as exc:
+        raise ValueError(str(exc)) from exc
+    return {**res, "packaged": True, "zip": data, "manifest": manifest}
+
+
 class Handler(SimpleHTTPRequestHandler):
     root: Path = HERE
 
@@ -617,6 +656,27 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(404, {"error": str(e)})
             except VoicevoxUnavailableError as e:
                 return self.reply(503, {"error": str(e)})
+        if self.path == "/api/story/package":
+            try:
+                res = package_lesson(str(req.get("id", "")), req.get("story"), force=bool(req.get("force")))
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
+            if not res["packaged"]:
+                return self.reply(422, {k: v for k, v in res.items() if k != "zip"})
+            m = res["manifest"]
+            summary = {"id": m["id"], "files": len(m["files"]), "bytes": len(res["zip"]),
+                       "credits": [c["credit"] for c in m["credits"] if c["group"] == "voice"],
+                       "issues": len(res["issues"]), "warnings": len(res["warnings"])}
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{m["id"]}.lesson.zip"')
+            self.send_header("X-Lesson-Package", json.dumps(summary, ensure_ascii=True))
+            self.send_header("Content-Length", str(len(res["zip"])))
+            self.end_headers()
+            self.wfile.write(res["zip"])
+            return None
         if self.path == "/api/validate":
             try:
                 return self.reply(200, validate_lesson(str(req.get("id", "")), req.get("story")))

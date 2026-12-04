@@ -102,12 +102,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function loadRig(url: string): Promise<Rig> {
+/** `path` as the story names it; `resolvePath` maps a path to the URL to load (the site, or a lesson package's blob URL) */
+export async function loadRig(path: string, resolvePath: (path: string) => string = (p) => p): Promise<Rig> {
+  const url = resolvePath(path);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`rig ${url}: HTTP ${res.status}`);
   const data = normalizeRig((await res.json()) as Record<string, unknown>);
-  const base = dirOf(url);
-  const [body, headSheet] = await Promise.all([loadImage(base + data.bodyImage), loadImage(base + data.headSheet)]);
+  const base = dirOf(path);
+  const [body, headSheet] = await Promise.all([loadImage(resolvePath(base + data.bodyImage)), loadImage(resolvePath(base + data.headSheet))]);
   return { data, body, headSheet };
 }
 

@@ -1,5 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { retroAudio } from "./audio/chiptune";
+import { StoryCredits } from "./components/StoryCredits";
 import { StoryLibrary } from "./components/StoryLibrary";
 import type { StoryCatalog, StoryCatalogEntry } from "./types/catalog";
 import type { ChoukaiExamData } from "./types/choukai";
@@ -13,6 +14,7 @@ import { nextFuriganaMode, type FuriganaMode } from "./utils/furigana";
 import { parseRuby, rubyToKana } from "./utils/ruby";
 import { readSharedLesson, sharedLessonParam } from "./utils/sharedLesson";
 import { isStudioPreview, waitForStudioStory } from "./utils/studioPreview";
+import { mountLessonPackage, openLessonPackage, packageCatalogEntry, type OpenedPackage } from "./utils/lessonPackage";
 import { defaultMotionRegistry, makeMascot, setSharedMascotPack } from "./engine/mascot";
 
 /**
@@ -28,6 +30,16 @@ function exposeMascotProbe(): void {
   (window as unknown as { __JP_MASCOT_PROBE__?: unknown }).__JP_MASCOT_PROBE__ = (action: string, t: number) => {
     const fn = defaultMotionRegistry.actions[action];
     return fn ? { ...fn(t, makeMascot("tanu", 0, 0, { action })) } : null;
+  };
+}
+
+/** what tests and the MP4 exporter read about the opened lesson package */
+function exposePackage(pkg: OpenedPackage): void {
+  (window as unknown as { __JP_PACKAGE__?: unknown }).__JP_PACKAGE__ = {
+    id: pkg.manifest.id,
+    name: pkg.name,
+    files: pkg.files.size,
+    credits: (pkg.manifest.credits ?? []).map((c) => ({ group: c.group, credit: c.credit })),
   };
 }
 
@@ -193,6 +205,43 @@ function AppRoutes() {
   const [showVi, setShowVi] = useState(true);
   const [showGengoVi, setShowGengoVi] = useState(false);
   const [muted, setMuted] = useState(false);
+  // a lesson package (📦 Mở gói bài, or `?package=<url>`): its story and media replace the site's for this tab
+  const [pkg, setPkg] = useState<OpenedPackage | null>(null);
+  const [pkgNote, setPkgNote] = useState<string | null>(null);
+  const [pkgLoading, setPkgLoading] = useState(() => initialParams.has("package"));
+  const libraryStories = useMemo(
+    () => (pkg ? [packageCatalogEntry(pkg), ...catalog.filter((c) => c.id !== pkg.manifest.id)] : catalog),
+    [pkg, catalog]
+  );
+
+  // `?package=<url>`: open the package first (the MP4 exporter's `--package`, a link to a package on the web)
+  useEffect(() => {
+    const src = new URLSearchParams(window.location.search).get("package");
+    if (!src) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(src, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const opened = await openLessonPackage(await res.arrayBuffer(), decodeURIComponent(src.split(/[/?#]/).filter(Boolean).pop() ?? "lesson.zip"));
+        if (cancelled) return;
+        mountLessonPackage(opened);
+        exposePackage(opened);
+        setPkg(opened);
+        setSelectedStoryId((cur) => cur ?? opened.manifest.id);
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const msg = `Không mở được gói ${src}: ${err instanceof Error ? err.message : String(err)}`;
+        setPkgNote(msg);
+        setError(msg);
+      } finally {
+        if (!cancelled) setPkgLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Load story catalog for the Library screen
   useEffect(() => {
@@ -241,6 +290,7 @@ function AppRoutes() {
       return;
     }
 
+    if (pkgLoading) return; // a `?package=` link: its story comes from the package
     let cancelled = false;
     setError(null);
 
@@ -378,6 +428,11 @@ function AppRoutes() {
       // Stage or Reading mode: load story.json
       setStory(null);
       try {
+        // a lesson opened from a package plays the package's story (its media resolve to the package's blob URLs)
+        if (pkg && pkg.manifest.id === selectedStoryId) {
+          if (!cancelled) setStory(pkg.story);
+          return;
+        }
         // タヌ Studio's lesson tab: play its unsaved edit (falls back to the saved file)
         if (isStudioPreview(window.location.search, window.parent !== window)) {
           const edited = await waitForStudioStory(selectedStoryId);
@@ -416,7 +471,7 @@ function AppRoutes() {
     return () => {
       cancelled = true;
     };
-  }, [selectedStoryId, mode, catalog]);
+  }, [selectedStoryId, mode, catalog, pkg, pkgLoading]);
 
   // Support browser back/forward navigation
   useEffect(() => {
@@ -470,6 +525,23 @@ function AppRoutes() {
     setStageStartLine(0);
     setSelectedStoryId(storyId);
   }, []);
+
+  const handleOpenPackageFile = useCallback(
+    async (file: File) => {
+      setPkgNote(`Đang mở ${file.name}…`);
+      try {
+        const opened = await openLessonPackage(await file.arrayBuffer(), file.name);
+        mountLessonPackage(opened);
+        exposePackage(opened);
+        setPkg(opened);
+        setPkgNote(null);
+        handleSelectStory(opened.manifest.id, false);
+      } catch (err: unknown) {
+        setPkgNote(`Không mở được ${file.name}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    },
+    [handleSelectStory]
+  );
 
   const handleOpenDictation = useCallback((storyId: string) => {
     retroAudio.stopBgm();
@@ -525,7 +597,9 @@ function AppRoutes() {
     return (
       <div className="app-shell app-shell-washi">
         <StoryLibrary
-          stories={catalog}
+          stories={libraryStories}
+          onOpenPackage={handleOpenPackageFile}
+          packageNote={pkgNote}
           onSelectStory={handleSelectStory}
           onSelectDictation={handleOpenDictation}
           onSelectChoukai={handleOpenChoukai}
@@ -682,6 +756,7 @@ function AppRoutes() {
   return (
     <div className={`app-shell ${mode === "reading" ? "app-shell-washi app-shell-reading" : ""}`}>
       {mode === "stage" && resolveStageEngine(story) === "cinema" ? (
+        <>
         <CinemaStage
           key={`${story.id}-${autoplay ? "auto" : "play"}-${stageStartScene}-${stageStartLine}`}
           story={story}
@@ -701,6 +776,8 @@ function AppRoutes() {
           }}
           onOpenDictation={() => handleOpenDictation(story.id)}
         />
+        <StoryCredits story={story} pkg={pkg} />
+        </>
       ) : mode === "stage" ? (
         <div className="subtitle-box">
           <div className="subtitle-ja">

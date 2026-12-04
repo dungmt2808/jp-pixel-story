@@ -22,6 +22,15 @@ export function needDist() {
   }
 }
 
+/** web/dist as the site ships it, with the mascot episodes and タヌ Studio (labs/) that the home page links to */
+export function needSite() {
+  needDist();
+  if (!fs.existsSync(path.join(DIST, "labs/mascot-motion/studio.html"))) {
+    console.error("web/dist/labs is missing (a plain `npm run build` leaves it out): cd web && npm run build:site");
+    process.exit(1);
+  }
+}
+
 /** a scratch public/ with an empty lesson catalog */
 export function scratchStories(prefix) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), prefix));

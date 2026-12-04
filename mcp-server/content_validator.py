@@ -299,6 +299,20 @@ def _check_tts_hash(label: str, obj: dict[str, Any], spec: Any, issues: list[str
         )
 
 
+def _check_voice_credits(data: dict[str, Any], issues: list[str]) -> None:
+    """every voiced line can be credited 'VOICEVOX:<character>' (web/src/data/voicevox_characters.json)"""
+    from lesson_package import VOICES_TABLE, unknown_speakers
+
+    if not VOICES_TABLE.is_file():
+        return
+    unknown = unknown_speakers(data)
+    if unknown:
+        issues.append(
+            f"[Credit] speakerId {unknown} is not in web/src/data/voicevox_characters.json: "
+            "add its character so the lesson can credit 'VOICEVOX:<character>'"
+        )
+
+
 def _where(scene: Any, si: int) -> str:
     """how messages name a scene: its id (the Studio jumps to it), else its index"""
     sid = scene.get("id") if isinstance(scene, dict) else None
@@ -479,6 +493,7 @@ def _validate_story_folder(
     data = _read_story(story_json, issues) if story_json.exists() else None
     if data is not None:
         _check_story_assets(data, sdir, public_root, catalog_entry, issues, stats, warnings)
+        _check_voice_credits(data, issues)
         voices = data.get("voices", {})
         for line, default_id in iter_story_lines(data):
             _check_tts_hash(f"story/{line.get('id') or default_id}", line, story_line_spec(line, voices), issues, stats)

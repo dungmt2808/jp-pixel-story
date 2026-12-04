@@ -227,6 +227,13 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo động tác của câu đó. Động tác có sự kiện tự phát tiếng
   (ôm → ding, thả phao / thổi → whoosh, nhặt → pop, nhai → chomp), ghi vào MP4 đúng lúc.
 - Màn hình điện thoại (390 px): thanh trên cùng gói lại, nút **Lưu** luôn ở đó (trong tab Bài học nó lưu bài).
+- **Ghi công** (cột trái, dưới danh sách cảnh): Tác giả / Giấy phép / Nguồn → `story.author` / `story.license` /
+  `story.source`; đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>` theo giọng từng câu.
+- **📦 Xuất gói** (cần `studio_server.py`, `POST /api/story/package`): `<bài>.lesson.zip` của **bản đang sửa** (lưu hay
+  chưa) — `manifest.json` (sha256 từng file, ghi công, giấy phép), `CREDITS.md`, `story.json`, mọi file giọng / hình bài
+  dùng. Câu đã đổi chữ mà chưa tạo giọng lại thì hỏi trước (trong gói câu đó không có giọng); còn lỗi `content_validator`
+  thì hỏi trước khi xuất. Mở gói trên trang chủ bằng **📦 Mở gói bài** (không cần server), xuất MP4 bằng
+  `exporter --package`.
 - **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
   trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
   đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.

@@ -7,13 +7,15 @@
  * The old real-time recorder was ~670 ms early and overlapped lines; this must be <= 50 ms.
  *
  * Usage: node tests/sync.e2e.mjs [--story konbini-onigiri] [--url http://127.0.0.1:4173] [--fps 5]
+ *        node tests/sync.e2e.mjs --package my-lesson.lesson.zip [--url …]   (the MP4 of a lesson package)
  */
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { onsetSec } from "../lib/media.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -21,28 +23,16 @@ const arg = (name, def) => {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : def;
 };
-const story = arg("--story", "konbini-onigiri");
+const pkgFile = arg("--package", "");
+const story = pkgFile ? path.basename(pkgFile).replace(/\.lesson\.zip$|\.zip$/, "") : arg("--story", "konbini-onigiri");
 const url = arg("--url", "");
 const fps = arg("--fps", "5");
 const TOLERANCE_MS = 50;
 
-/** Seconds from `startSec` until the first non-silent audio in `file` (0 if sound at once). */
-function onsetSec(file, startSec = 0, durSec = 3) {
-  const { stderr } = spawnSync(
-    "ffmpeg",
-    ["-v", "info", "-ss", String(Math.max(0, startSec)), "-t", String(durSec), "-i", file,
-      "-af", "silencedetect=noise=-40dB:d=0.04", "-f", "null", "-"],
-    { encoding: "utf8" }
-  );
-  const starts = [...stderr.matchAll(/silence_start: (-?[0-9.]+)/g)].map((m) => Number(m[1]));
-  const ends = [...stderr.matchAll(/silence_end: ([0-9.]+)/g)].map((m) => Number(m[1]));
-  return starts.length && starts[0] <= 0.001 ? ends[0] ?? durSec : 0;
-}
-
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jp-sync-"));
 const out = path.join(tmp, `${story}.mp4`);
 // voices only: music and sound effects would fill the silences the onset detection relies on
-const args = [path.join(__dirname, "..", "export_video.mjs"), "--story", story, "--fps", fps, "--out", out, "--voice-only"];
+const args = [path.join(__dirname, "..", "export_video.mjs"), ...(pkgFile ? ["--package", path.resolve(pkgFile)] : ["--story", story]), "--fps", fps, "--out", out, "--voice-only"];
 if (url) args.push("--url", url);
 console.log(`Exporting ${story} at ${fps} fps for the sync test...`);
 execFileSync("node", args, { stdio: "inherit" });

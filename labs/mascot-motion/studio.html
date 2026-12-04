@@ -65,6 +65,15 @@
         <button id="lessonSceneAdd" class="mini" title="Cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn">+ cảnh</button>
       </div>
       <ul id="lessonScenes" class="list"></ul>
+      <div id="lessonCreditsBox" hidden>
+        <div class="group-h">Ghi công <small>gói bài · MP4</small></div>
+        <form id="lessonCredits" class="form new-lesson" onsubmit="return false">
+          <span>Tác giả</span><input id="lessonAuthor" type="text" placeholder="người soạn bài" title="story.author: dòng ghi công Kịch bản trong gói bài, CREDITS.md và MP4">
+          <span>Giấy phép</span><input id="lessonLicense" type="text" placeholder="vd. CC BY 4.0 — để trống: giữ quyền" title="story.license: quyền dùng lại nội dung bài (để trống: tác giả giữ quyền)">
+          <span>Nguồn</span><input id="lessonSource" type="text" placeholder="nguyên tác, sách… (nếu có)" title="story.source: bài dựa trên tác phẩm nào">
+          <span></span><small class="hint">Giọng đọc tự ghi VOICEVOX:&lt;nhân vật&gt; theo giọng từng câu.</small>
+        </form>
+      </div>
     </div>
   </aside>
 
@@ -76,6 +85,7 @@
         <button id="lessonPlay" class="primary" title="Phát cảnh đang chọn trong app chính với bản đang sửa (chưa cần lưu)">▶ Xem thử cảnh này</button>
         <button id="lessonVoiceAll" title="Tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần studio_server.py + VOICEVOX)">🔊 Giọng câu đã đổi</button>
         <button id="lessonShare" title="Link chứa cả bài: gửi cho người khác chơi (dùng địa chỉ ô App)">🔗 Chia sẻ</button>
+        <button id="lessonPackage" title="Gói bài (.lesson.zip): story.json của bản đang sửa + mọi file giọng / hình bài dùng + ghi công — mở trên trang bằng 📦 Mở gói bài, xuất MP4 bằng exporter --package (cần studio_server.py)">📦 Xuất gói</button>
         <label title="Địa chỉ app chính (web/): trên trang web là ../../, ở máy là npm run dev (http://127.0.0.1:5173/)"><span>App</span><input id="lessonApp" type="text"></label>
         <span class="grow"></span>
         <span id="lessonPreviewNote" class="hint"></span>

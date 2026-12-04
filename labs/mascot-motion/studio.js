@@ -2188,8 +2188,18 @@
     if (LS.parseErr && !confirm("JSON của cảnh này đang lỗi; chuyển cảnh sẽ bỏ phần đang gõ. Tiếp tục?")) return;
     LS.scene = i; LS.parseErr = null; renderLesson(true);
   }
+  /** Ghi công: story.author / license / source (the package's and the MP4's credits); a field being typed in is left alone */
+  const CREDIT_FIELDS = [["#lessonAuthor", "author"], ["#lessonLicense", "license"], ["#lessonSource", "source"]];
+  function renderLessonCredits() {
+    $("#lessonCreditsBox").hidden = !LS.story;
+    if (!LS.story) return;
+    for (const [sel, key] of CREDIT_FIELDS) {
+      const el = $(sel);
+      if (document.activeElement !== el) el.value = typeof LS.story[key] === "string" ? LS.story[key] : "";
+    }
+  }
   function renderLesson(fillEditor, opts = {}) {
-    renderLessonList(); renderLessonScenes();
+    renderLessonList(); renderLessonScenes(); renderLessonCredits();
     if (opts.form !== false) renderLessonForm();
     updateLessonView();
     const sc = LS.story && LS.story.scenes[LS.scene];
@@ -2413,6 +2423,8 @@
     $("#lessonVoiceAll").disabled = !ST.server || !LS.story;
     $("#lessonVoiceAll").title = ST.server ? "Tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ" : "Cần chạy studio_server.py (+ VOICEVOX) trên máy để tạo giọng";
     $("#lessonShare").disabled = !LS.story;
+    $("#lessonPackage").disabled = !ST.server || !LS.story;
+    if (!ST.server) $("#lessonPackage").title = "Cần chạy studio_server.py trên máy: gói lấy file giọng / hình của bài từ đĩa";
   }
 
   // ---- the form: scene, people, lines, mini-game
@@ -2734,6 +2746,38 @@
     setStatus(copied ? "đã chép link chia sẻ bài học" : "link chia sẻ ở dòng ghi chú trên khung (chuột phải → chép)", notes.length ? "dirty" : "");
   }
 
+  /** 📦 the draft as a lesson package: story.json (as edited, unsaved too) + every clip / picture it plays + credits */
+  async function packageLesson() {
+    if (!LS.story || !ST.server || LS.packing) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi xuất gói", "dirty"); return; }
+    const play = ML.previewStory(LS.story, LS.audioBase); // a clip of old words is never packaged
+    if (play.stale.length && !confirm(`${play.stale.length} câu đã đổi chữ nhưng chưa tạo giọng lại (${play.stale.slice(0, 4).join(", ")}) — trong gói các câu này không có giọng.\n\nOK = vẫn xuất · Huỷ = bấm 🔊 trước`)) return;
+    const id = LS.id;
+    const post = (force) => fetch("api/story/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, story: play.story, force }) });
+    LS.packing = true;
+    try {
+      let r = await post(false);
+      if (r.status === 422) {
+        const j = await r.json().catch(() => ({ issues: [] }));
+        LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = JSON.stringify(LS.story); renderLesson(false);
+        if (!confirm(`content_validator báo ${j.issues.length} lỗi:\n\n${j.issues.slice(0, 8).join("\n")}\n\nVẫn xuất gói?`)) { setStatus("chưa xuất gói: bài còn lỗi", "dirty"); return; }
+        r = await post(true);
+      }
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || `HTTP ${r.status}`); }
+      const blob = await r.blob();
+      let summary = {};
+      try { summary = JSON.parse(r.headers.get("X-Lesson-Package") || "{}"); } catch (e) { summary = {}; }
+      const name = `${id}.lesson.zip`;
+      download(name, blob);
+      window.__lastLessonPackage = { name, size: blob.size, stale: play.stale, ...summary };
+      const kb = blob.size < 1048576 ? `${Math.round(blob.size / 1024)} KB` : `${(blob.size / 1048576).toFixed(1)} MB`;
+      const notes = [lessonDirty() ? "bản đang sửa, chưa lưu" : null, summary.issues ? `còn ${summary.issues} lỗi` : null, play.stale.length ? `${play.stale.length} câu chưa có giọng` : null].filter(Boolean);
+      setStatus(`đã xuất ${name}: ${summary.files || "?"} file, ${kb}${summary.credits && summary.credits.length ? ` · ghi công ${summary.credits.join(", ")}` : ""}${notes.length ? ` · ${notes.join(" · ")}` : ""} — mở trên trang bằng 📦 Mở gói bài`, notes.length ? "dirty" : "");
+    } catch (e) { setStatus(`không xuất được gói: ${e.message || e}`, "dirty"); }
+    finally { LS.packing = false; }
+  }
+
   // ---- + Bài mới
   async function createLesson(e) {
     e.preventDefault();
@@ -2779,6 +2823,13 @@
     $("#lessonViewStage").onclick = () => { LS.view = "stage"; updateLessonView(); };
     $("#lessonVoiceAll").onclick = () => { if (LS.story) voiceLines(linesNeedingVoice()); };
     $("#lessonShare").onclick = shareLesson;
+    $("#lessonPackage").onclick = packageLesson;
+    for (const [sel, key] of CREDIT_FIELDS) {
+      $(sel).addEventListener("input", (e) => lessonEdit((story) => {
+        const v = e.target.value.trim();
+        if (v) story[key] = v; else delete story[key];
+      }, { form: false }));
+    }
     $("#lessonCheck").onclick = checkLesson;
     $("#lessonSave").onclick = saveLesson;
     $("#lessonPlay").onclick = () => previewLesson(0);
