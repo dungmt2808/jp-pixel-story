@@ -2083,14 +2083,17 @@
   // Open a lesson of the main app, edit it scene by scene as JSON, check it (MM.Lesson.quickCheck here, the
   // real content_validator through studio_server.py) and play the UNSAVED edit in the app (iframe ?preview=studio,
   // web/src/utils/studioPreview.ts). Mascot actions are checked against the motions as they are in the Studio now.
-  // saved: story.json as last read from / written to disk (JSON string); version: its hash on the server (a save
-  // from an older version is refused with 409); downloaded: what the website last handed out as story.json
+  // saved: story.json as last read from / written to disk (JSON string); savedVersion: its version on the server;
+  // base / version: the hash and server version of the story.json the edits on screen were made on — saved's, or an
+  // older one's for a restored draft begun before story.json changed (a save from another version is refused with
+  // 409, so a draft restored twice still asks before writing over what was saved since); downloaded: what the
+  // website last handed out as story.json
   // audioBase: audioUrl → the words / voice its clip was made for (from story.json on disk when opened; see
   // MM.Lesson.audioBaseline): a line whose words changed is flagged and previewed without its old clip
   // session: which opening of a lesson the editor holds (a save / check / package answered after another lesson —
   // or this one again — was opened must not touch it)
   let lessonSessions = 0;
-  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, session: 0, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null,
+  const LS = { list: null, id: null, story: null, saved: null, savedVersion: null, base: null, version: null, downloaded: null, saving: false, audioBase: {}, session: 0, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null,
     view: "preview", pick: null, voicing: false };
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
@@ -2115,22 +2118,49 @@
    * page opened the lesson WITHOUT taking the draft its key held — "Mở bản trên đĩa (giữ các nháp)", or another tab's
    * draft restored. That draft then stays where it is ("bản trước của tab này"): leaving the clean lesson used to
    * delete it, and moving it away needed a copy, which a full storage refused after the screen had switched.
+   * A Map: lesson ids are the author's words, and a plain object answered "constructor" with Object itself.
    */
-  const ownDraftKeys = {};
-  const LESSON_DRAFT = (id) => ownDraftKeys[id] || `studio.lessonDraft.${id}.${TAB}`;
+  const ownDraftKeys = new Map();
+  const LESSON_DRAFT = (id) => ownDraftKeys.get(id) || `studio.lessonDraft.${id}.${TAB}`;
   let draftKeySeq = 0;
   function freshDraftKey(id) {
-    ownDraftKeys[id] = `studio.lessonDraft.${id}.${TAB}~${Date.now().toString(36)}${(draftKeySeq++).toString(36)}`;
+    ownDraftKeys.set(id, `studio.lessonDraft.${id}.${TAB}~${Date.now().toString(36)}${(draftKeySeq++).toString(36)}`);
   }
   const OLD_LESSON_DRAFT = (id) => `studio.lessonDraft.${id}`; // one draft per lesson (the Studio before per-tab drafts)
   let lessonDraftTimer = 0;
   function saveLessonDraft() { clearTimeout(lessonDraftTimer); lessonDraftTimer = setTimeout(writeLessonDraft, 300); }
+  /**
+   * write (or, with nothing unsaved, delete) this page's draft of the open lesson. Returns false when an unsaved edit
+   * could NOT be kept (storage full or blocked): leaving the lesson then loses it, so the caller asks first.
+   * The draft records the story.json its edits were made on (LS.base / LS.version), which for a restored draft is the
+   * one IT began on: written as the disk's now, a draft restored a second time looked current and its save went
+   * through over what another tab had saved in between.
+   */
   function writeLessonDraft() {
     clearTimeout(lessonDraftTimer); lessonDraftTimer = 0;
-    if (!LS.id || !LS.story) return;
-    if (!lessonDirty()) { dropOwnDraft(LS.id); return; }
-    const draft = { at: Date.now(), tab: TAB, base: MM.Lesson.hashText(LS.saved), version: LS.version, story: LS.story, scene: LS.scene, editor: LS.parseErr ? $("#lessonJson").value : null, audioBase: LS.audioBase };
-    if (!store.set(LESSON_DRAFT(LS.id), JSON.stringify(draft))) setStatus("không giữ được nháp bài học trong trình duyệt (bộ nhớ đầy hoặc bị chặn) — nhớ Lưu", "dirty");
+    if (!LS.id || !LS.story) return true;
+    if (!lessonDirty()) {
+      // back to exactly story.json: the next edit is made on it
+      LS.base = MM.Lesson.hashText(LS.saved); LS.version = LS.savedVersion;
+      dropOwnDraft(LS.id);
+      return true;
+    }
+    const draft = { at: Date.now(), tab: TAB, base: LS.base, version: LS.version, story: LS.story, scene: LS.scene, editor: LS.parseErr ? $("#lessonJson").value : null, audioBase: LS.audioBase };
+    if (store.set(LESSON_DRAFT(LS.id), JSON.stringify(draft))) return true;
+    setStatus("không giữ được nháp bài học trong trình duyệt (bộ nhớ đầy hoặc bị chặn) — nhớ Lưu", "dirty");
+    // the very same edits are in a draft that is still stored (the one just restored, under its tab's key): kept
+    const body = JSON.stringify([LS.story, draft.editor]);
+    return lessonDrafts(LS.id).some((d) => JSON.stringify([d.story, typeof d.editor === "string" ? d.editor : null]) === body);
+  }
+  /**
+   * the draft of the lesson on screen could not be written: going on to lesson `to` throws its unsaved edits away —
+   * only when the author says so (a full storage used to switch anyway, the words just typed in no draft at all)
+   */
+  function leaveUnkept(to) {
+    const from = LS.id;
+    if (confirm(`Không giữ được nháp của bài ${from} trong trình duyệt (bộ nhớ đầy hoặc bị chặn): mở ${to === from ? "lại" : `bài ${to}`} thì các sửa đổi chưa lưu của ${from} sẽ MẤT.\n\nOK = vẫn mở (bỏ sửa đổi) · Huỷ = ở lại ${from} để Lưu hoặc Tải story.json`)) return true;
+    setStatus(`vẫn ở bài ${from}: nháp không ghi được (bộ nhớ trình duyệt đầy) — Lưu hoặc Tải story.json trước khi mở bài khác`, "dirty");
+    return false;
   }
   /** delete this page's own draft of lesson id (another tab's is never touched) */
   function dropOwnDraft(id) { store.del(LESSON_DRAFT(id)); }
@@ -2219,12 +2249,18 @@
     }
     renderLessonList();
   }
+  /** open lesson id in the editor; resolves whether it was opened (false: the author stayed, or it could not load) */
   async function openLesson(id) {
     if (LS.story) applyLessonEditor();
     const reload = LS.id === id;
     // clicking the open lesson reloads it from disk: only after asking when that would throw edits away
-    if (reload && lessonDirty() && !confirm(`Bài ${id} có sửa đổi chưa lưu. Tải lại bản trên đĩa và BỎ các sửa đổi đó?`)) return;
-    if (LS.id && !reload) writeLessonDraft(); // the lesson we leave keeps its draft in this browser
+    if (reload && lessonDirty() && !confirm(`Bài ${id} có sửa đổi chưa lưu. Tải lại bản trên đĩa và BỎ các sửa đổi đó?`)) return false;
+    // the lesson we leave keeps its draft in this browser — or, when that cannot be written, the author is asked
+    let leaving = false; // the author already said to go on without a draft
+    if (LS.id && !reload && !writeLessonDraft()) {
+      if (!leaveUnkept(id)) return false;
+      leaving = true;
+    }
     const asked = LS.story ? JSON.stringify(LS.story) : null; // the lesson on screen as it was when this one was asked for
     const session = ++lessonSessions; // a slower open of another lesson (or of this one again) wins over this one
     let res = null;
@@ -2237,15 +2273,16 @@
         if (r.ok) { const text = await r.text(); res = { story: JSON.parse(text), indent: indentOf(text), generator: null }; }
       } catch (e) { res = null; }
     }
-    if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return; }
-    if (session !== lessonSessions) return;
+    if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return false; }
+    if (session !== lessonSessions) return false;
     // The lesson on screen kept taking edits while this one loaded (form, stage, JSON): they go into ITS draft now,
     // right before the editor shows the new lesson — a word typed in that pause used to vanish with no draft.
+    // Not written (a full storage): the author is asked, unless they already said to leave without a draft.
     let typedMeanwhile = false;
     if (LS.id && LS.story) {
       applyLessonEditor(); // JSON typed and not applied yet
       typedMeanwhile = JSON.stringify(LS.story) !== asked || !!LS.parseErr;
-      if (!reload || typedMeanwhile) writeLessonDraft();
+      if ((!reload || typedMeanwhile) && !writeLessonDraft() && !leaving && !leaveUnkept(id)) return false;
     }
     const savedText = JSON.stringify(res.story);
     let story = res.story, scene = 0, editor = null, version = res.version || null;
@@ -2280,20 +2317,26 @@
     // story.json is shown and this page's key still holds a draft (kept by "Mở bản trên đĩa"): this page's edits from now
     // on go to a key of their own — leaving the clean lesson deletes this page's draft, and that is not this one
     if (!take && store.get(LESSON_DRAFT(id))) freshDraftKey(id);
+    const savedVersion = version;
+    let base = MM.Lesson.hashText(savedText);
     if (take) {
-      const moved = take.base !== MM.Lesson.hashText(savedText);
       story = take.story; scene = take.scene | 0; editor = typeof take.editor === "string" ? take.editor : null;
-      if (moved) version = take.version || version; // saving checks against the version the draft started from
+      if (take.base !== base) {
+        // begun on an older story.json: it stays the draft's base, and saving checks against the version the draft
+        // started from (a draft without one — an older Studio's — against none that can match: asked before writing)
+        base = take.base || null; version = take.version || "?";
+      }
       audioBase = restoredAudioBase(story, audioBase, take.audioBase);
     }
-    if (session !== lessonSessions) return;
-    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, audioBase, session, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
+    if (session !== lessonSessions) return false;
+    Object.assign(LS, { id, story, saved: savedText, savedVersion, base, version, downloaded: null, audioBase, session, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
     LS.quick = lessonQuick();
     renderLesson(true);
     if (editor != null) { $("#lessonJson").value = editor; lessonTimer = -1; applyLessonEditor(); renderLesson(false); }
     // restored: the draft is this page's own now (its key moves to this tab; the other tab, if still open, writes a
     // new draft of its own the next time it changes something — never over this one)
     if (take) adoptDraft(id, take);
+    return true;
   }
   /**
    * The draft restored from another key becomes this page's own: a copy under this page's key, then the restored key is
@@ -2470,7 +2513,7 @@
       if (!store.set(LOCAL_LESSON(id), sent)) { setStatus("trình duyệt không cho lưu (bộ nhớ đầy hoặc bị chặn) — bấm Tải story.json", "dirty"); return; }
       const list = localLessons().map((x) => (x.id === id ? { ...x, titleJa: LS.story.titleJa, titleVi: LS.story.titleVi, at: Date.now() } : x));
       store.set(LOCAL_LESSONS, JSON.stringify(list));
-      LS.saved = sent; LS.downloaded = null; writeLessonDraft();
+      LS.saved = sent; LS.base = MM.Lesson.hashText(sent); LS.downloaded = null; writeLessonDraft();
       const issues = (LS.quick && LS.quick.issues) || [];
       setStatus(`đã lưu ${id} trong trình duyệt này${issues.length ? ` (còn ${issues.length} lỗi)` : " ✓"}${goneNote} · Tải story.json hoặc 🔗 Chia sẻ để đưa cho người khác`, issues.length || gone.length ? "dirty" : "");
       await loadLessons(true); renderLesson(false);
@@ -2502,17 +2545,22 @@
         const disk = res.story;
         const onDisk = MM.Lesson.diffPaths(JSON.parse(LS.saved), disk);
         const differs = MM.Lesson.diffPaths(disk, JSON.parse(sent));
-        window.__lastLessonConflict = { onDisk, differs };
+        // a restored draft begun on an older story.json (whose text is not kept): what writing over would change
+        const fromDraft = LS.base !== MM.Lesson.hashText(LS.saved);
+        window.__lastLessonConflict = { onDisk, differs, fromDraft };
+        const changes = fromDraft
+          ? `story.json trên đĩa đã đổi từ lúc bắt đầu bản nháp này (script, git hay cửa sổ khác). Ghi đè sẽ đổi trên đĩa:\n  ${differs.slice(0, 12).join("\n  ")}`
+          : `story.json trên đĩa đã đổi từ lúc mở bài (script, git hay cửa sổ khác). Chỗ đổi trên đĩa:\n  ${onDisk.join("\n  ") || "(định dạng)"}`;
         if (!differs.length) res = { ...res, saved: true, issues: [], warnings: [], path: `stories/${id}/story.json` }; // disk already has this edit
-        else if (confirm(`story.json trên đĩa đã đổi từ lúc mở bài (script, git hay cửa sổ khác). Chỗ đổi trên đĩa:\n  ${onDisk.join("\n  ") || "(định dạng)"}\n\nOK = ghi đè bằng bản trong Studio · Huỷ = chưa lưu`)) { overwrite = true; res = await put({ overwrite }); if (elsewhere(res)) return; }
+        else if (confirm(`${changes}\n\nOK = ghi đè bằng bản trong Studio · Huỷ = chưa lưu`)) { overwrite = true; res = await put({ overwrite }); if (elsewhere(res)) return; }
         else {
           if (confirm(`Mở bản trên đĩa thay cho bản trong Studio? (bỏ sửa đổi của bạn ở: ${differs.slice(0, 6).join(", ")})`)) {
             dropOwnDraft(id); // the user threw this page's edits away
-            Object.assign(LS, { story: disk, saved: JSON.stringify(disk), version: res.version, downloaded: null, parseErr: null, full: null, audioBase: MM.Lesson.audioBaseline(disk), session: ++lessonSessions });
+            Object.assign(LS, { story: disk, saved: JSON.stringify(disk), savedVersion: res.version, base: MM.Lesson.hashText(JSON.stringify(disk)), version: res.version, downloaded: null, parseErr: null, full: null, audioBase: MM.Lesson.audioBaseline(disk), session: ++lessonSessions });
             if (LS.scene >= disk.scenes.length) LS.scene = 0;
             LS.quick = lessonQuick(); renderLesson(true);
             setStatus(`đã mở bản trên đĩa của ${id}`);
-          } else setStatus(`chưa lưu: story.json trên đĩa đã đổi (${onDisk.slice(0, 3).join(", ")}) — bấm Lưu lại để chọn ghi đè`, "dirty");
+          } else setStatus(`chưa lưu: story.json trên đĩa đã đổi (${(fromDraft ? differs : onDisk).slice(0, 3).join(", ")}) — bấm Lưu lại để chọn ghi đè`, "dirty");
           window.__lastLessonSave = res;
           return;
         }
@@ -2521,7 +2569,7 @@
       if (elsewhere(res)) return;
       LS.full = { issues: res.issues || [], warnings: res.warnings || [] }; LS.fullFor = sent;
       if (res.saved) {
-        LS.saved = sent; LS.version = res.version || LS.version; LS.downloaded = null;
+        LS.saved = sent; LS.version = LS.savedVersion = res.version || LS.version; LS.base = MM.Lesson.hashText(sent); LS.downloaded = null;
         writeLessonDraft(); // drops the draft unless something was typed during the save
         const newer = lessonDirty() ? " · còn sửa đổi gõ sau khi bấm Lưu, chưa lưu" : "";
         setStatus(`đã lưu ${res.path} ✓${(res.issues || []).length ? " (còn lỗi)" : ""}${goneNote}${newer}`, newer || gone.length ? "dirty" : "");
@@ -2576,7 +2624,7 @@
     if (!confirm(`Xoá bài ${id} khỏi trình duyệt này? (không lấy lại được — tải story.json trước nếu cần)`)) return;
     store.set(LOCAL_LESSONS, JSON.stringify(localLessons().filter((x) => x.id !== id)));
     store.del(LOCAL_LESSON(id)); dropAllDrafts(id);
-    if (LS.id === id) Object.assign(LS, { id: null, story: null, saved: null, version: null, quick: null, full: null, parseErr: null });
+    if (LS.id === id) Object.assign(LS, { id: null, story: null, saved: null, savedVersion: null, base: null, version: null, quick: null, full: null, parseErr: null });
     loadLessons(true).then(() => renderLesson(true));
   }
 
@@ -3027,7 +3075,9 @@
     }
     $("#lessonNewForm").reset(); $("#lessonNewForm").hidden = true; note.textContent = "";
     await loadLessons(true);
-    await openLesson(id);
+    // not opened (the lesson on screen could not keep its draft and the author stayed, or it did not load): why is on
+    // the status bar already — say the new lesson is there all the same
+    if (!(await openLesson(id))) { setStatus(`đã tạo bài ${id} (chưa mở) · ${$("#status").textContent}`, "dirty"); return; }
     LS.view = "stage"; LS.scene = Math.min(1, LS.story.scenes.length - 1); renderLesson(true);
     setStatus(`đã tạo bài ${id}${ST.server ? ` (web/public/stories/${id}/ + stories/index.json)` : " (trong trình duyệt này)"} — sửa thoại, xem thử, rồi Lưu bài`);
   }
@@ -3072,14 +3122,16 @@
       if (!LS.story || !lessonDirty() || !confirm(`Bỏ mọi sửa đổi chưa lưu của ${LS.id}?`)) return;
       clearTimeout(lessonTimer); lessonTimer = 0;
       LS.story = JSON.parse(LS.saved); LS.parseErr = null; LS.full = null; LS.quick = lessonQuick();
+      LS.base = MM.Lesson.hashText(LS.saved); LS.version = LS.savedVersion; // story.json as it is: edits are made on it now
       if (LS.scene >= LS.story.scenes.length) LS.scene = 0;
       dropOwnDraft(LS.id);
       renderLesson(true);
     };
     // the draft is written now (not after the typing pause) when the page goes away
-    const flushLessonDraft = () => { if (!LS.story) return; if (lessonTimer) applyLessonEditor(); writeLessonDraft(); };
+    // (true: nothing unsaved is lost; on the website a draft is what keeps an edit, so one not written is asked about)
+    const flushLessonDraft = () => { if (!LS.story) return true; if (lessonTimer) applyLessonEditor(); return writeLessonDraft(); };
     window.addEventListener("pagehide", flushLessonDraft);
-    window.addEventListener("beforeunload", (e) => { flushLessonDraft(); if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("beforeunload", (e) => { const kept = flushLessonDraft(); if (lessonDirty() && (ST.server || !kept)) { e.preventDefault(); e.returnValue = ""; } });
     window.__lesson = LS;
     window.__studioTab = TAB; // which drafts are this page's own (tests)
     window.__studioDraftKey = (id) => LESSON_DRAFT(id);

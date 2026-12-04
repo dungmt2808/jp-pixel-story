@@ -167,6 +167,8 @@ phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ
 
 ## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)
 
+**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md).
+
 ```bash
 python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/studio.html
 ```
@@ -237,8 +239,12 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   nhau; mở lại bài có nhiều nháp thì Studio liệt kê từng bản (giờ sửa, câu đã đổi) để chọn bản khôi phục, mở bản đã lưu,
   hoặc bỏ cả. Khôi phục nháp của tab khác, hay "Mở bản trên đĩa (giữ các nháp)", không mất nháp của tab này: nó nằm
   yên chỗ cũ ("bản trước của tab này"), tab ghi các sửa đổi mới vào một nháp khác; phần tab kia gõ thêm trong lúc đang
-  chọn vẫn còn. Bộ nhớ trình duyệt đầy thì Studio báo không giữ được nháp, và không ghi đè bản nào. Mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người soạn chọn bỏ. Chữ gõ trong lúc
-  đang mở bài khác vẫn vào nháp của bài cũ trước khi màn hình đổi sang bài mới. Nháp nhớ
+  chọn vẫn còn. Bộ nhớ trình duyệt đầy thì Studio báo không giữ được nháp, và không ghi đè bản nào; khi đó chuyển sang
+  bài khác (hay đóng tab trên web) với sửa đổi chưa lưu thì Studio **hỏi trước** — Huỷ là ở lại bài để Lưu / Tải
+  story.json. Mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người soạn chọn bỏ. Chữ gõ trong lúc
+  đang mở bài khác vẫn vào nháp của bài cũ trước khi màn hình đổi sang bài mới. Nháp nhớ nó được làm trên
+  `story.json` nào: khôi phục nháp cũ hơn bản trên đĩa (dù khôi phục lần thứ hai, sau một lần Lưu đã huỷ) thì Lưu luôn
+  hỏi trước khi ghi đè phần tab / cửa sổ khác đã lưu, và liệt kê chỗ sẽ đổi trên đĩa. Nháp nhớ
   clip nào làm cho chữ nào, nên khôi phục nháp không làm sống lại clip của chữ cũ. Lưu, Kiểm tra, 🔊, 📦 trả lời muộn sau
   khi đã mở bài khác (hay mở lại bài này) thì bị bỏ qua, chỉ báo ở thanh trạng thái — không hộp thoại, không đè nội dung
   bài đang mở; kết quả Kiểm tra luôn gắn với đúng nội dung đã gửi (sửa trong lúc chờ → "kết quả cũ").

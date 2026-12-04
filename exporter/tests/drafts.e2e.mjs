@@ -21,8 +21,15 @@
  *  8b. tab X restores tab Y's draft: X's own draft (not chosen) and what Y typed while X chose are both kept;
  * and the fourth review of PR #12 (dc273d4):
  *  8c. "Mở bản trên đĩa (giữ các nháp)", then leaving the lesson untouched, keeps this tab's draft;
- *  8d. a full storage while restoring another tab's draft: nothing is written over, both drafts stay;
+ *  8d. a full storage while restoring another tab's draft: nothing is written over, both drafts stay (and leaving the
+ *      lesson asks nothing: the restored draft still holds those edits);
  *  10. (before the save) 📦 the unsaved new words: the package's line keeps its reading marked as the old words'.
+ * and the fifth review of PR #12 (c920484):
+ *  11. a draft restored, its save refused (409) and cancelled, the lesson left and the draft restored AGAIN: the save
+ *      is still refused (it went through over what another tab had saved); Bỏ sửa đổi then saves without a conflict;
+ *  12. a full storage: leaving a lesson whose draft cannot be written asks first (before and after the other lesson
+ *      loads), and Huỷ stays on it with the words just typed;
+ *  13. a lesson whose id is "constructor" keeps and restores its draft.
  *
  * Usage: node tests/drafts.e2e.mjs   (needs web/dist; PW_EXECUTABLE=/path/to/chromium for another Playwright;
  *        STUDIO_PYTHON="uv run --project ../mcp-server python" when python3 lacks the validator's packages)
@@ -41,7 +48,7 @@ const voicevox = await startFakeVoicevox();
 const { spoken } = voicevox;
 const studio = await startStudioServer(STORIES, { VOICEVOX_URL: voicevox.url });
 
-const A = "e2e-nhap-a", B = "e2e-nhap-b", C = "e2e-cach-doc", D = "e2e-hai-tab", E = "e2e-luu-doc";
+const A = "e2e-nhap-a", B = "e2e-nhap-b", C = "e2e-cach-doc", D = "e2e-hai-tab", E = "e2e-luu-doc", F = "e2e-hai-lan", G = "constructor";
 const storyFile = (id) => path.join(STORIES, id, "story.json");
 const readStory = (id) => JSON.parse(fs.readFileSync(storyFile(id), "utf8"));
 const clipFile = (url, id = C) => path.join(STORIES, id, "audio", path.basename(url));
@@ -111,15 +118,15 @@ async function save(page) {
 try {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
   const p1 = await studioPage(ctx);
-  // five lessons from the template; C's and E's first line has a reading (ttsText) for the name 兵十
-  await p1.evaluate(async ([A, B, C, D, E]) => {
-    for (const [id, ja, vi] of [[A, "したがき", "Nháp A"], [B, "べつのか", "Bài B"], [C, "よみかた", "Cách đọc"], [D, "ふたつのタブ", "Hai tab"], [E, "ほぞんしてよむ", "Lưu rồi đọc"]]) {
+  // seven lessons from the template; C's and E's first line has a reading (ttsText) for the name 兵十
+  await p1.evaluate(async ([A, B, C, D, E, F, G]) => {
+    for (const [id, ja, vi] of [[A, "したがき", "Nháp A"], [B, "べつのか", "Bài B"], [C, "よみかた", "Cách đọc"], [D, "ふたつのタブ", "Hai tab"], [E, "ほぞんしてよむ", "Lưu rồi đọc"], [F, "にかい", "Hai lần"], [G, "コンストラクタ", "constructor"]]) {
       const story = window.MM.Lesson.newStory({ id, titleJa: ja, titleVi: vi });
       if (id === C || id === E) Object.assign(story.scenes[0].lines[0], { jaRuby: "{兵十|ひょうじゅう}は {川|かわ}へ {行|い}きました。", jaPlain: "兵十は川へ行きました。", ttsText: "ひょうじゅうは川へ行きました。" });
       const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: window.MM.Lesson.catalogEntry(story) }) });
       if (!r.ok) throw new Error(await r.text());
     }
-  }, [A, B, C, D, E]);
+  }, [A, B, C, D, E, F, G]);
   await p1.reload();
   await lessonTab(p1);
 
@@ -431,8 +438,10 @@ try {
   await tx4.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s, [D, s8d], { timeout: 15000 });
   assert.match(await status(tx4), /không giữ được nháp/, "the author is told the draft could not be kept");
   assert.equal((await lineOf(tx4, "l03")).jaPlain, "やあ、タヌ！", "Y's draft on screen");
+  tx4.asked.length = 0;
   await open(tx4, B); // leaves D: its draft cannot be written either — and writes over nothing
   assert.deepEqual(await words8c(tx4), two, "with the storage full: X's draft and Y's, each as it was");
+  assert.ok(!tx4.asked.some((m) => m.startsWith("Không giữ được nháp")), `nothing to lose — Y's draft holds these edits: ${tx4.asked.join(" | ")}`);
   await tx4.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("e2e-fill-")) localStorage.removeItem(k); });
   await ty4.close(); // (a closing tab writes its draft: closed before the clean-up below)
   rows = await openPick(tx4, D, () => "drop");
@@ -516,6 +525,101 @@ try {
   await ctx5.close();
   await ctx3.close();
   ok("new words under an old reading, packaged or saved and opened in a new session: the old clip is never played and the reading is confirmed first");
+
+  // 11. tab A's draft of F is made on story.json v1; tab B saves another edit of F (v2). A restores its draft, saves:
+  //     409, A cancels; A leaves F and restores the draft AGAIN — the draft written on leaving said it was made on v2,
+  //     and that save went through (200) and put B's line back as it was
+  const ctx6 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const fa = await studioPage(ctx6), fb = await studioPage(ctx6);
+  const viBox = '#lessonForm .line[data-line="l01"] input[placeholder="nghĩa tiếng Việt"]';
+  const diskL01 = () => { const l = readStory(F).scenes[0].lines[0]; return [l.jaPlain, l.vi]; };
+  await open(fb, F);
+  await open(fa, F);
+  await fa.fill('#lessonForm input.ja[data-line="l01"]', "{朝|あさ}です。");
+  await open(fa, B); // A leaves F: its draft, made on v1
+  const made = await draftOf(fa, F);
+  assert.equal(made.story.scenes[0].lines[0].jaPlain, "朝です。");
+  await fb.fill(viBox, "Buổi sáng (tab B đã lưu)");
+  assert.ok((await save(fb)).saved);
+  const afterB = ["今日はいい天気です。", "Buổi sáng (tab B đã lưu)"];
+  assert.deepEqual(diskL01(), afterB);
+  await fb.close();
+  fa.answer = (m) => !m.startsWith("story.json trên đĩa đã đổi") && !m.startsWith("Mở bản trên đĩa"); // Huỷ, Huỷ
+  for (const round of [1, 2]) {
+    fa.asked.length = 0;
+    await open(fa, F);
+    assert.ok(fa.asked.some((m) => m.startsWith(`Có bản nháp chưa lưu của bài ${F}`) && m.includes("story.json trên đĩa đã đổi từ lúc đó")), `restore ${round}: ${fa.asked.join(" | ")}`);
+    assert.equal((await lineOf(fa, "l01")).jaPlain, "朝です。");
+    const r = await save(fa);
+    assert.ok(r.conflict && !r.saved, `save ${round} is refused: ${JSON.stringify({ saved: r.saved, conflict: r.conflict })}`);
+    const q = fa.asked.find((m) => m.startsWith("story.json trên đĩa đã đổi"));
+    assert.ok(q && q.includes("bắt đầu bản nháp này") && q.includes(".vi"), `save ${round}: ${q}`);
+    assert.deepEqual(diskL01(), afterB, `save ${round}: B's line on disk`);
+    await open(fa, B); // leaves F again: the draft still says it was made on v1
+    const again = await draftOf(fa, F);
+    assert.deepEqual([again.base, again.version], [made.base, made.version], `draft after save ${round}`);
+  }
+  // Bỏ sửa đổi: story.json as it is now, and the next save is made on it — no conflict question
+  fa.asked.length = 0;
+  await open(fa, F);
+  fa.asked.length = 0;
+  await fa.click("#lessonRevert");
+  await fa.fill('#lessonForm input.ja[data-line="l01"]', "{朝|あさ}ですね。");
+  const r11 = await save(fa);
+  assert.ok(r11.saved && !fa.asked.some((m) => m.startsWith("story.json trên đĩa đã đổi")), fa.asked.join(" | "));
+  assert.deepEqual(diskL01(), ["朝ですね。", "Buổi sáng (tab B đã lưu)"]);
+  await fa.close();
+  ok("a draft restored twice after a refused save: still refused (409), what the other tab saved stays; Bỏ sửa đổi then saves cleanly");
+
+  // 12. the storage is full: leaving F with an edit no draft can keep asks first; Huỷ stays on F with the words
+  const fc = await studioPage(ctx6);
+  await open(fc, F);
+  await fc.evaluate(() => {
+    let i = 0, n = 1 << 20;
+    while (n >= 16) { try { localStorage.setItem(`e2e-fill-${i++}`, "x".repeat(n)); } catch (e) { n >>= 1; } }
+  });
+  const unkept = `Không giữ được nháp của bài ${F}`;
+  fc.answer = (m) => !m.startsWith(unkept);
+  const refused = async (act) => {
+    fc.asked.length = 0;
+    await fc.evaluate(() => { document.querySelector("#status").textContent = ""; });
+    await act();
+    await fc.waitForFunction((id) => document.querySelector("#status").textContent.startsWith(`vẫn ở bài ${id}`), F, { timeout: 15000 });
+    assert.ok(fc.asked.some((m) => m.startsWith(unkept)), fc.asked.join(" | "));
+    assert.equal(await fc.evaluate(() => window.__lesson.id), F, "still on F");
+    assert.equal((await lineOf(fc, "l01")).jaPlain, "夜です。", "with the words just typed");
+  };
+  // typed while B loads (F was clean when B was asked for): asked once B is in, before it replaces F
+  await refused(async () => {
+    const get = await hold(fc, `**/api/story?id=${B}`, "GET");
+    await fc.click(`#lessonList li[data-id="${B}"]`);
+    await get.seen;
+    await fc.fill('#lessonForm input.ja[data-line="l01"]', "{夜|よる}です。");
+    get.release();
+    await fc.waitForFunction(() => document.querySelector("#status").textContent.startsWith("vẫn ở bài"), null, { timeout: 15000 });
+    await get.off();
+  });
+  await refused(() => fc.click(`#lessonList li[data-id="${B}"]`)); // and asked right away when F already has the edit
+  fc.answer = () => true; // OK: B opens, F's edit dropped as the author said
+  await open(fc, B);
+  await fc.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("e2e-fill-")) localStorage.removeItem(k); });
+  assert.deepEqual(await draftsOf(fc, F), []);
+  await fc.close();
+  ok("a full storage: leaving a lesson whose draft cannot be written asks first (also after the other lesson loads); Huỷ keeps it");
+
+  // 13. a lesson called "constructor": its draft (ownDraftKeys used to answer Object for it, a key no listing finds)
+  const fd = await studioPage(ctx6);
+  await open(fd, G);
+  await fd.fill('#lessonForm input.ja[data-line="l01"]', "{星|ほし}です。");
+  await waitDraft(fd, G, "星");
+  assert.equal((await draftsOf(fd, G)).length, 1, "one draft under studio.lessonDraft.constructor.<tab>");
+  await open(fd, B);
+  fd.asked.length = 0;
+  await open(fd, G);
+  assert.ok(fd.asked.some((m) => m.startsWith(`Có bản nháp chưa lưu của bài ${G}`)), fd.asked.join(" | "));
+  assert.equal((await lineOf(fd, "l01")).jaPlain, "星です。");
+  await ctx6.close();
+  ok("a lesson whose id is \"constructor\" keeps its draft and offers it again");
 
   assert.deepEqual(errors, [], "no page errors");
   console.log(`\nALL ${passed} DRAFT / SAVE SAFETY CHECKS PASSED (no page errors)`);

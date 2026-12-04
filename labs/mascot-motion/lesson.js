@@ -143,7 +143,7 @@
    * the words it has now (its ttsFor follows), unless the edit set ttsFor itself. `before`: the scene before the edit.
    */
   function confirmEditedReadings(before, after) {
-    const old = {};
+    const old = Object.create(null); // line ids are the author's words ("constructor" is one an object already has)
     if (isObj(before)) for (const { line } of spokenLines(before)) if (isObj(line) && line.id) old[line.id] = line;
     if (!isObj(after)) return after;
     for (const { line } of spokenLines(after)) {
@@ -606,7 +606,7 @@
   }
   /** every spoken line of the story by id (to merge the clips the server made) */
   function linesById(story) {
-    const out = {};
+    const out = Object.create(null); // a line "constructor" was never listed (out.constructor is Object), and 🔊 wrote its voice onto Object
     for (const sc of (isObj(story) && story.scenes) || []) if (isObj(sc)) for (const { line } of spokenLines(sc)) if (isObj(line) && line.id && !out[line.id]) out[line.id] = line;
     return out;
   }
