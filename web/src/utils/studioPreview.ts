@@ -1,8 +1,10 @@
 /**
  * `?preview=studio`: タヌ Studio's lesson tab (labs/mascot-motion/studio.html) plays its UNSAVED story.json in this
  * app, inside an iframe. The app tells its parent it is ready ({type: "jp-preview-ready", id}) and the parent answers
- * {type: "jp-story-preview", id, story}. Only the parent window is listened to, and only from the same origin or
- * when both pages are on this machine (the studio server and the dev server run on different ports).
+ * {type: "jp-story-preview", id, story, motions, characters}: the story and the studio's own unsaved motions.json /
+ * characters.json (a motion edited in the studio plays that way in the preview, see setSharedMascotPack). Only the
+ * parent window is listened to, and only from the same origin or when both pages are on this machine (the studio
+ * server and the dev server run on different ports).
  */
 export const PREVIEW_READY = "jp-preview-ready";
 export const PREVIEW_STORY = "jp-story-preview";
@@ -29,16 +31,29 @@ interface PreviewMessage {
   type?: unknown;
   id?: unknown;
   story?: unknown;
+  motions?: unknown;
+  characters?: unknown;
 }
 
+export interface StudioPreview {
+  story: Record<string, unknown>;
+  /** the studio's motions.json (undefined: the bundled one) */
+  motions?: Record<string, unknown>;
+  /** the studio's characters.json (undefined: the bundled one) */
+  characters?: Record<string, unknown>;
+}
+
+const plainObject = (v: unknown): Record<string, unknown> | undefined =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+
 /**
- * Ask the parent (the studio) for story `id`; resolves with its story object, or null after `timeoutMs` (then the
- * app loads the saved story.json as usual).
+ * Ask the parent (the studio) for story `id`; resolves with its story (+ motions / characters), or null after
+ * `timeoutMs` (then the app loads the saved story.json as usual).
  */
-export function waitForStudioStory(id: string, timeoutMs = 6000): Promise<Record<string, unknown> | null> {
+export function waitForStudioStory(id: string, timeoutMs = 6000): Promise<StudioPreview | null> {
   return new Promise((resolve) => {
     let done = false;
-    const finish = (v: Record<string, unknown> | null) => {
+    const finish = (v: StudioPreview | null) => {
       if (done) return;
       done = true;
       window.removeEventListener("message", onMessage);
@@ -49,9 +64,9 @@ export function waitForStudioStory(id: string, timeoutMs = 6000): Promise<Record
       if (e.source !== window.parent || !trustedPreviewOrigin(e.origin, window.location.origin)) return;
       const msg = (e.data ?? {}) as PreviewMessage;
       if (msg.type !== PREVIEW_STORY || msg.id !== id) return;
-      const story = msg.story;
-      if (story && typeof story === "object" && Array.isArray((story as { scenes?: unknown }).scenes)) {
-        finish(story as Record<string, unknown>);
+      const story = plainObject(msg.story);
+      if (story && Array.isArray(story.scenes)) {
+        finish({ story, motions: plainObject(msg.motions), characters: plainObject(msg.characters) });
       }
     };
     window.addEventListener("message", onMessage);

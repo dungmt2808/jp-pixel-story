@@ -6,13 +6,21 @@
   "scripts": {
     "export": "node export_video.mjs",
     "check": "node export_video.mjs --check",
-    "test": "node tests/timeline.test.mjs",
+    "test": "node tests/timeline.test.mjs && node tests/package.test.mjs",
     "test:e2e": "node tests/sync.e2e.mjs",
     "test:input": "node tests/input.e2e.mjs",
     "check:all": "node check_all.mjs",
-    "test:studio": "node tests/studio.e2e.mjs"
+    "test:studio": "node tests/studio.e2e.mjs",
+    "test:authoring": "node tests/authoring.e2e.mjs",
+    "test:drafts": "node tests/drafts.e2e.mjs",
+    "test:props": "node tests/props.e2e.mjs",
+    "test:site": "node tests/site.e2e.mjs",
+    "test:package": "node tests/package.e2e.mjs"
   },
   "dependencies": {
-    "playwright": "^1.49.0"
+    "playwright": "1.65.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

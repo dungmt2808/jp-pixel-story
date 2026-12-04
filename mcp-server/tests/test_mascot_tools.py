@@ -224,3 +224,24 @@ def test_export_mascot_to_story_palette_locks_sprite_and_rig(tmp_path: Path) -> 
     val = validate_story_folder(sdir, web_public_dir=pub)
     assert val["ok"] is True, f"Story validation failed after mascot export: {val['issues']}"
     assert not any("Off-Palette" in i for i in val["issues"])
+
+
+def test_base_cycles_and_duet_track_bases(tmp_path) -> None:
+    """The runtime defines bases first whatever the key order; a cycle can never load, so the tools refuse it."""
+    from mascot_tools import base_cycles, upsert_mascot_motion, validate_mascot_data
+
+    child = {"dur": 1, "keys": [{"t": 0, "hop": 1}, {"t": 1, "hop": 1}]}
+    pack = {"a": {**child, "base": "b"}, "b": {**child, "base": "a"}, "c": {**child, "base": "a"}}
+    issues = base_cycles(pack)
+    assert len(issues) == 1 and "base cycle" in issues[0], issues
+    (tmp_path / "motions.json").write_text(json.dumps({"_doc": "", **pack}), encoding="utf-8")
+    assert any("base cycle" in i for i in validate_mascot_data(tmp_path)["issues"])
+
+    # a child stored before its base is fine; a duet track can be a base
+    mpath = tmp_path / "m2.json"
+    mpath.write_text(json.dumps({"kid": {**child, "base": "parent"}, "parent": child}), encoding="utf-8")
+    duet = {"dur": 1, "tracks": {"A": [{"t": 0, "armR": 0.5}, {"t": 1, "armR": 0.5}], "B": [{"t": 0, "armL": 0.5}, {"t": 1, "armL": 0.5}]}}
+    assert upsert_mascot_motion("pair", duet, mpath)["ok"]
+    assert upsert_mascot_motion("on_pair", {**child, "base": "pair.A"}, mpath)["ok"]
+    res = upsert_mascot_motion("parent", {**child, "base": "kid"}, mpath)
+    assert not res["ok"] and "base cycle" in res["issues"][0], res

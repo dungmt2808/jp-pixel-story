@@ -101,7 +101,7 @@ Full example: `web/public/stories/hanami-first/story.json`.
 - `actors`: which sides are on stage (default: none in intro, both in dialogue/checklist, left only in outro).
 - Scene `cast`: `{ "right": { "voice": "kitamura", "portrait": "kitamura" } }` replaces the story cast for that side in
   this scene only (a new character in a new place). Line `bgm` switches the music when that line starts (the store's rain song).
-- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
+- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, ttsFor?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `jaPlain` is always the text of `jaRuby` (dictation grades against it, also when a `ttsText` reads the line). `ttsFor` (written by the generator and タヌ Studio) is the words (kanji of `jaRuby`, no spaces) a `ttsText` and its clip were made for: when the subtitle changes, the validator reports `[Old Reading]` (`[Stale Audio]` while a clip is attached), the generator refuses to voice the old reading, and the Studio's save takes the clip off the line until the reading is confirmed and voiced again. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
 - `reading`: `{ sectionTitle, subtitle, sentences, vocab, grammar, quiz }`. Daily Dictation is built automatically from all voiced lines.
 
 ### Cinematic player v2 (Classmate-style chrome, labels & mini-games)
@@ -198,7 +198,8 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
 - `camera`: `push` (slow zoom toward the speaker), `punch` (comedic snap zoom), `close`, `shake`, `pan_left`, `pan_right`.
   With `emoteSide` the camera frames the actor who reacts. The 320x200 frame is cropped at presentation, never resampled.
 - `telop`: big variety-show caption (string or `{ text, sub?, color?: "shu"|"gold"|"ai"|"white", x?, y? }`, % of stage).
-- `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart` (`"none"` silences the emote sound).
+- `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart`, `chomp` (`"none"` silences the
+  emote sound — e.g. a line over an action that sounds itself, below).
   Files live in `web/public/audio/sfx/` (regenerate with `cd web && npm run render:audio`).
 - `castPortrait`: switch a cast member's expression from this line on (`{ "right": "otsu_plead" }`, keys of
   `assets.portraits`); `castExit`: sides that slide off the stage when the line starts (`["right"]`, a farewell).
@@ -257,6 +258,23 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
   お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
+- More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`
+  `{ fusuma, door }`, `set:stage` `{ curtain }`, `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
+  "→ Chèn vào bài" turns a staged scene into such a scene (set, places, facing, action, costume; `holdSec` long enough for
+  a one-shot action to play out).
+- Duets: two mascot people posed `hug_duet.A` and `hug_duet.B` are one pair: they start `sep` apart around the middle
+  of where you put them, walk toward each other, rest their hands on each other and are drawn in the duet's layer order.
+  Emotes, thought bubbles, tips and taps follow where the duet placed them, not the authored x.
+- What a motion does around a mascot (lab code `props.js`, a pure function of the scene clock — seek / MP4 safe): an
+  action whose keys carry `rodA` (`cast`, `wait_fish`, `reel`) holds a rod with line and bobber; the `release` key throws
+  the bobber onto the water 19 px under the caster's feet (stand on the pier of `set:pond`); a `hug` key sends hearts.
+- Motion events sound by themselves, once each at the key's own time (logged as sfx `event:<who>:<event>`, mixed into
+  the MP4 there): `hug` → `ding`, `release` / `puff` → `whoosh`, `grab` → `pop`, `chomp` → `chomp`
+  (`web/src/engine/proc/mascotProps.ts` EVENT_SFX, the lab episodes' sounds). Don't add the same sound to the line
+  that starts the action (`sfx: "none"` when its emote would add one).
+- Who does what on a line: タヌ Studio's lesson form writes plain line cues `{ "line": i, "delay"?: s, "people": [{ "who",
+  "do" }] }` (a chip per move under each line, ↑ / ↓ / ✕ on a line carry its cues; moves written by hand show as chips
+  too). A cue on a line the scene does not have is `[Bad Cue]`.
 - Layers: a cue move `{ "who": "tanu", "over": "wave", "overSec"?: 1.2 }` plays an action ON TOP of what the mascot is
   doing (wave while walking or sitting): a keyframe motion overrides only the fields its keys name, a code action only the
   upper body; it blends in and out over 0.16 s.
@@ -421,6 +439,35 @@ The pivot is placed on the stage ground line, so every frame of every clip stays
   "fps": 6, "clips": { "idle": {...}, "talk": {...} } }
 ```
 The engine draws body then head (current clip frame) with whole-pixel offsets only.
+
+### Lesson package `<id>.lesson.zip` & credits (`author`, `source`, `license`)
+
+A lesson travels as ONE file: タヌ Studio's **📦 Xuất gói** (from the draft being edited, saved or not) or
+`cd mcp-server && uv run python lesson_package.py build <id> [--out x.zip]`; the library's **📦 Mở gói bài** (or
+`?package=<url>`) plays it with no server, and `exporter/export_video.mjs --package x.zip` records the MP4 from it.
+
+```
+manifest.json            first: {"format": "jp-pixel-lesson", "version": 1, "id", "title": {"ja","vi"}, "level", "engine",
+                         "story": "stories/<id>/story.json", "catalog": {library card}, "credits": [...],
+                         "license": {"code", "content", "voices"}, "files": [{"path", "bytes", "sha256"}]}
+CREDITS.md               the credits for people (same data)
+stories/<id>/story.json  the lesson
+stories/<id>/audio/...   every media file the story names, at its site path (also shared/...); sprite meta.json and
+shared/...               rig.json bring their sheets
+```
+
+- `story.mascotMotions` / `mascotCast` in the package: the shared motions (`labs/mascot-motion/motions.json`, with their
+  `base` motions — also the ones the story's own motions are built on) and guests the lesson plays are copied in — from タヌ Studio as it is when packaging, unsaved edits
+  too — so the lesson moves the same on a site built before (or after) them; `manifest.motions` lists them.
+- Opening refuses (app, exporter and Python alike): another format / version, a path outside `stories/` `shared/` or
+  with `..`, a file not listed or with another sha256, media the story names that is not inside, `http(s)` media.
+- Credits, by group: `text` = `story.author` (+ `series`, the title card's `credit`, `story.source`), `voice` = one
+  **`VOICEVOX:<character>`** per character (speaker ids → `web/src/data/voicevox_characters.json`; an id not in the
+  table is a `[Credit]` validator issue), `art` = the images inside, `code` / `sound` = what the app draws and plays.
+- `story.license` (optional string): the rights of the lesson's own content, copied into `manifest.license.content`
+  (e.g. `"CC BY 4.0 — tên tác giả"`). Without it: JLPT adaptations get the JEES / Japan Foundation note, others
+  "tác giả bài giữ quyền (chưa ghi giấy phép)". See the repo's `CREDITS.md` for every media group. Links in the text
+  fields (`author`, `license`, `source`, `series`, `credit`) are text, never media the package must carry.
 
 ## 4. Standalone Daily Dictation Pack (`dictation.json`)
 

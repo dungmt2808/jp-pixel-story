@@ -63,6 +63,12 @@ function loadStudioRuntime() {
 }
 
 const MM = loadStudioRuntime();
+function sandboxConsoleWarn() {
+  const c = MM.__console || console;
+  const prev = c.warn;
+  c.warn = () => {};
+  return { restore: () => { c.warn = prev; } };
+}
 const targetCtx = makeCanvas().getContext("2d");
 
 let passed = 0;
@@ -410,6 +416,393 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   assert.equal(url.pathname, "/app/");
   assert.equal(url.searchParams.get("preview"), "studio");
   assert.equal(url.searchParams.get("scene"), "3");
+});
+
+test("lesson tab: a broken shape is a list of [Cấu trúc] problems on their scene, never an exception", () => {
+  const story = { id: "q", scenes: [
+    { id: "intro", lines: [{ jaRuby: "こんにちは" }] },
+    { id: "talk", lines: { 0: { id: "x" } } },
+    { lines: [], people: { tanu: "mascot:tanu" }, cues: [1] },
+    { id: "quiz", minigame: { choices: [{ labelRuby: "x" }] }, interaction: { type: "tap", spots: "here" } },
+  ] };
+  const res = MM.Lesson.quickCheck(story, { codeActions: [], motions: {} });
+  assert.equal(res.ok, false);
+  for (const want of ["[Cấu trúc] intro/lines[0].id: thiếu", "[Cấu trúc] talk/lines: phải là mảng", "[Cấu trúc] scenes[2].id: thiếu",
+    "[Cấu trúc] scenes[2]/people.tanu: phải là object", "[Cấu trúc] scenes[2]/cues[0]: phải là object",
+    "[Cấu trúc] quiz/minigame.choices[0].id: thiếu", "[Cấu trúc] quiz/interaction.spots: mảng các object"]) {
+    assert.ok(res.issues.some((m) => m.startsWith(want)), `${want}\n${res.issues.join("\n")}`);
+  }
+  // each message points at its scene (the list marks it, a click goes there), by id or by index
+  assert.deepEqual([...new Set([...res.issues].map((m) => MM.Lesson.sceneOf(m, story)))], [0, 1, 2, 3]);
+  assert.equal(MM.Lesson.sceneInfo(story.scenes[1]), "0 câu");
+  assert.equal(MM.Lesson.quickCheck({ scenes: {} }).issues[0], "[Cấu trúc] story.json: `scenes` phải là một mảng [ … ]");
+  // a shape the check does not foresee: reported, not thrown
+  const odd = { scenes: [{ id: "a", lines: [] }] };
+  Object.defineProperty(odd.scenes[0], "people", { enumerable: true, get() { throw new Error("boom"); } });
+  const r2 = MM.Lesson.quickCheck(odd, {});
+  assert.equal(r2.ok, false);
+  assert.match(r2.issues[0], /^\[Kiểm tra\] lỗi khi kiểm tra: boom/);
+});
+
+test("lesson tab: changed words keep no old clip — flagged, and the preview plays them without it", () => {
+  const story = { id: "q", voices: { tanu: { speakerId: 3, speedScale: 1 } }, scenes: [{ id: "a", lines: [
+    { id: "l1", voice: "tanu", jaRuby: "{団子|だんご}を{食|た}べる", jaPlain: "団子を食べる", audioUrl: "/s/q/l1.mp3", mouth: [[0, "a"]], durationSec: 1.2, ttsHash: "abc" },
+    { id: "l2", jaRuby: "こんにちは", jaPlain: "こんにちは", audioUrl: "/s/q/l2.mp3", durationSec: 1 },
+  ] }] };
+  const base = MM.Lesson.audioBaseline(story);
+  const check = (st) => [...MM.Lesson.quickCheck(st, { codeActions: [], motions: {}, audioBaseline: base }).issues];
+  assert.deepEqual(check(story), []);
+  const edited = JSON.parse(JSON.stringify(story));
+  edited.scenes[0].lines[0].jaRuby = "お{団子|だんご}を{並|なら}べる";
+  // jaRuby alone: the voice still reads jaPlain → flagged as a mismatch (the clip and its ttsHash would stay)
+  assert.ok(check(edited).some((m) => m.startsWith("[jaPlain] a/l1")), check(edited).join(" | "));
+  edited.scenes[0].lines[0].jaPlain = "お団子を並べる";
+  assert.deepEqual(check(edited).map((m) => m.split(":")[0]), ["[Audio cũ] a/l1"]);
+  // a voice change is a new clip too; spaces in jaRuby are not
+  const voiced = JSON.parse(JSON.stringify(story));
+  voiced.voices.tanu.speedScale = 1.2;
+  assert.deepEqual(check(voiced).map((m) => m.split(":")[0]), ["[Audio cũ] a/l1"]);
+  const spaced = JSON.parse(JSON.stringify(story));
+  spaced.scenes[0].lines[1].jaRuby = "こんにちは ";
+  assert.deepEqual(check(spaced), []);
+  const play = MM.Lesson.previewStory(edited, base);
+  assert.deepEqual([...play.stale], ["a/l1"]);
+  const l1 = play.story.scenes[0].lines[0], l2 = play.story.scenes[0].lines[1];
+  assert.ok(!("audioUrl" in l1) && !("mouth" in l1) && !("ttsHash" in l1) && l1.durationSec >= 1.5, JSON.stringify(l1));
+  assert.equal(l2.audioUrl, "/s/q/l2.mp3", "unchanged lines keep their clip");
+  assert.equal(edited.scenes[0].lines[0].audioUrl, "/s/q/l1.mp3", "the edited story itself is untouched");
+});
+
+test("lesson tab: draft hash and conflict paths (what changed on disk, by scene id)", () => {
+  const a = { id: "x", scenes: [{ id: "intro", lines: [{ id: "l1", vi: "a" }] }, { id: "talk", lines: [] }] };
+  const b = JSON.parse(JSON.stringify(a));
+  const diff = (x, y, n) => [...MM.Lesson.diffPaths(x, y, n)]; // an array of the vm sandbox's realm → this one
+  assert.deepEqual(diff(a, b), []);
+  b.scenes[0].lines[0].vi = "b";
+  b.scenes[1].stamp = "十五夜";
+  b.scenes.push({ id: "new" });
+  assert.deepEqual(diff(a, b), ["scenes[0 intro].lines[0].vi", "scenes[1 talk].stamp", "scenes[2 new]"]);
+  assert.equal(diff(a, b, 1).length, 1, "capped");
+  assert.equal(MM.Lesson.hashText("abc"), MM.Lesson.hashText("abc"));
+  assert.notEqual(MM.Lesson.hashText(JSON.stringify(a)), MM.Lesson.hashText(JSON.stringify(b)));
+  assert.match(MM.Lesson.hashText(""), /^[0-9a-f]{8}$/);
+});
+
+test("MM.loadMotions: the key order of motions.json does not matter; cycles / missing bases are left out, not thrown", () => {
+  const base = { dur: 1, keys: [{ t: 0, armR: 1.2 }, { t: 1, armR: 1.2 }] };
+  const child = { dur: 1, base: "zz_base", keys: [{ t: 0, hop: 2 }, { t: 1, hop: 2 }] };
+  const warn = sandboxConsoleWarn();
+  try {
+    assert.deepEqual([...MM.loadMotions({ zz_child: child, zz_base: base })], []);
+    const pose = MM.ACT.zz_child(0.5, { facing: 1 });
+    assert.equal(pose.armR, 1.2);
+    assert.equal(pose.hop, 2);
+    const errs = [...MM.loadMotions({ zz_a: { ...child, base: "zz_b" }, zz_b: { ...child, base: "zz_a" }, zz_d: { ...child, base: "nope" } })];
+    assert.ok(errs.some((e) => e.includes("base cycle")) && errs.includes("zz_d: unknown base nope"), errs.join(" | "));
+    assert.ok(!MM.ACT.zz_a && !MM.ACT.zz_b && !MM.ACT.zz_d);
+    // same order as the engine (web/src/engine/mascot/keyframes.ts packOrder)
+    assert.deepEqual([...MM.packOrder({ on_a: { ...child, base: "pair.A" }, pair: { dur: 1, tracks: { A: [], B: [] } } }, () => false).order], ["pair", "on_a"]);
+  } finally {
+    warn.restore();
+    for (const n of ["zz_child", "zz_base"]) MM.unregisterMotion(n);
+  }
+});
+
+test("authoring: the new-lesson template passes the checks; staged scenes, lines, furigana and games stay valid", () => {
+  const L = MM.Lesson;
+  const codeActions = Object.keys(MM.ACT).filter((n) => !n.startsWith("__") && !(n in MM.MOTIONS));
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  assert.throws(() => L.newStory({ id: "Bad Id" }));
+  const story = L.newStory({ id: "hajimete", titleJa: "はじめて", titleVi: "Lần đầu" });
+  const q = L.quickCheck(story, { codeActions, motions });
+  assert.deepEqual([...q.issues], []);
+  assert.ok(q.warnings.every((w) => w.startsWith("[Audio]")), "only missing audio");
+  assert.equal(L.catalogEntry(story).sceneCount, 2);
+  // a staged scene of the Scene tab: set + values, each actor a mascot person where it stood
+  const staged = { set: "engawa", params: { clear: 1, dango: 6, plate: 1 }, actors: [{ who: "tanu", action: "sit", x: 120, y: 186, s: 1.4, facing: 1 }, { who: "tanu", action: "wave", x: 200, y: 186, s: 1.5, facing: -1, costume: "ojiisan" }] };
+  const sc = L.stagedToScene(story, "talk", staged);
+  assert.equal(sc.id, "talk_2"); // "talk" is taken
+  assert.equal(sc.backdrop, "set:engawa");
+  assert.deepEqual({ ...sc.set }, { plate: 1, tray: 6, clear: true });
+  assert.deepEqual(Object.keys(sc.people), ["tanu", "tanu_2"]);
+  assert.equal(sc.people.tanu_2.face, "left");
+  assert.equal(sc.people.tanu_2.costume, "ojiisan");
+  assert.equal(sc.people.tanu.pose, "sit");
+  assert.equal(sc.holdSec, 3, "looping actions: the default hold");
+  // a hug (duet roles) and a cast: the scene holds until the one-shot action has played out
+  const hug = L.stagedToScene(story, "hug", { set: "plain", actors: [{ who: "tanu", action: "hug_duet.A", x: 110, y: 182, s: 2.1, facing: 1 }, { who: "piyo", action: "hug_duet.B", x: 200, y: 182, s: 2.1, facing: -1 }] }, MM.MOTIONS);
+  assert.equal(hug.holdSec, Math.ceil((MM.MOTIONS["hug_duet.A"].dur + 0.8) * 10) / 10);
+  assert.deepEqual([hug.people.tanu.pose, hug.people.piyo.pose], ["hug_duet.A", "hug_duet.B"]);
+  const cast = L.stagedToScene(story, "fishing", { set: "pond", actors: [{ who: "piyo", action: "cast", x: 100, y: 151, s: 1.35, facing: 1 }] }, MM.MOTIONS);
+  assert.equal(cast.holdSec, 3, "a cast (1.15 s) is shorter than the default hold");
+  for (const extra of [hug, cast]) {
+    const qq = L.quickCheck({ ...story, scenes: [...story.scenes, extra] }, { codeActions, motions });
+    assert.deepEqual([...qq.issues], [], `${extra.id}: duet roles and props are actions a lesson may use`);
+  }
+  // every Studio backdrop maps to a set the app draws, and back
+  for (const k of ["village", "engawa", "moon", "snow", "house", "stage", "pond", "closeup", "plain"]) {
+    const st = L.setOfBackdrop(k, {});
+    assert.equal(L.backdropOfScene({ backdrop: `set:${st.name}`, set: st.values }).set, k);
+  }
+  story.scenes.push(sc);
+  // a line by a mascot: its voice joins story.voices, jaPlain follows jaRuby, ids keep counting
+  const ln = L.addLine(story, sc, "daifuku", "", "");
+  assert.equal(ln.id, "l04");
+  assert.ok(story.voices.daifuku);
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Câu trống]")));
+  L.setLineText(ln, L.addRuby("月が きれいですね", 0, 1, "つき"));
+  assert.equal(ln.jaRuby, "{月|つき}が きれいですね");
+  assert.equal(ln.jaPlain, "月がきれいですね");
+  assert.equal(L.addRuby("{月|つき}が", 1, 2, "x"), null); // inside a ruby block
+  assert.equal(L.addRuby("月が", 1, 1, "x"), null); // nothing selected
+  assert.deepEqual(Array.from(L.rubySegments(ln.jaRuby), (x) => ({ ...x })), [{ t: "月", r: "つき" }, { t: "が きれいですね" }]);
+  L.setLineVoice(story, ln, "tanu");
+  assert.equal(ln.speakerLabel, "タヌ");
+  // a drag game with word cards: items apart; a tap game
+  L.addDragGame(sc); L.addDragItem(sc); L.addDragItem(sc);
+  assert.equal(sc.interaction.items.length, 3);
+  assert.equal(L.dragClashes(sc).length, 0);
+  sc.interaction.items[1].from = [sc.interaction.items[0].from[0] + 5, sc.interaction.items[0].from[1]];
+  assert.equal(L.dragClashes(sc).length, 1);
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Drag Clash]")));
+  sc.interaction.items.splice(1, 1);
+  const res = L.quickCheck(story, { codeActions, motions });
+  assert.deepEqual([...res.issues], []);
+  const tap = L.sceneLike(story, sc);
+  assert.deepEqual(Object.keys(tap.people), ["tanu", "tanu_2"]);
+  L.addTapGame(tap); L.addTapSpot(tap);
+  assert.deepEqual(Array.from(tap.interaction.spots, (x) => x.id), ["s1", "s2"]);
+  // audio state per line: none -> ok (clip for these words) -> stale (words changed)
+  const base = {};
+  assert.equal(L.lineAudioState(ln, story, base), "none");
+  ln.audioUrl = "/stories/hajimete/audio/l04-0123456789ab.mp3";
+  base[ln.audioUrl] = L.voiceSig(ln, story.voices);
+  assert.equal(L.lineAudioState(ln, story, base), "ok");
+  L.setLineText(ln, "{星|ほし}が きれいですね");
+  assert.equal(L.lineAudioState(ln, story, base), "stale");
+  assert.equal(L.linesById(story).l04, ln);
+  assert.equal(L.previewUrl("http://127.0.0.1:5173/", "hajimete", 2, 1).includes("line=1"), true);
+});
+
+test("authoring: who does what on a line — cues made by the form follow their line (move, delete) and their person", () => {
+  const L = MM.Lesson;
+  const codeActions = Object.keys(MM.ACT).filter((n) => !n.startsWith("__") && !(n in MM.MOTIONS));
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  const story = L.newStory({ id: "dousa", titleJa: "どうさ", titleVi: "Động tác" });
+  const sc = story.scenes[1];
+  const lineIds = () => Array.from(sc.lines, (l) => l.id);
+  while (sc.lines.length < 3) L.addLine(story, sc, "tanu", "はい。", "Vâng.");
+  const ids = lineIds();
+  const pid = Object.keys(sc.people).find((k) => String(sc.people[k].kind).startsWith("mascot:"));
+  const plain = (o) => JSON.parse(JSON.stringify(o));
+  sc.cues = (sc.cues || []).filter((c) => c.line === undefined); // start from no line cues
+  if (!sc.cues.length) delete sc.cues;
+  // added on line 1, then the same person again on the same line: replaced, not stacked
+  L.addLineAction(sc, 1, pid, "wave");
+  L.addLineAction(sc, 1, pid, "bow");
+  L.addLineAction(sc, 1, pid, "jump", 0.5);
+  L.addLineAction(sc, 2, pid, "count_up");
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => [a.who, a.label, a.delay, a.editable]), [[pid, "bow", 0, true], [pid, "jump", 0.5, true]]);
+  assert.deepEqual(plain(sc.cues.filter((c) => c.line === 1)), [{ line: 1, people: [{ who: pid, do: "bow" }] }, { line: 1, delay: 0.5, people: [{ who: pid, do: "jump" }] }]);
+  assert.deepEqual([...L.quickCheck(story, { codeActions, motions }).issues], []);
+  // a JSON-made move shows as a chip (not editable, still removable); a cue with `set` is never merged into
+  sc.cues.push({ line: 2, set: { light: 1 }, people: [{ who: pid, walkTo: 200 }] });
+  assert.deepEqual(plain(L.lineActions(sc, 2)).map((a) => [a.label, a.editable]), [["count_up", true], ["→ 200", false]]);
+  L.addLineAction(sc, 2, pid, "wave");
+  assert.equal(sc.cues.filter((c) => c.line === 2 && c.set).length, 1);
+  assert.deepEqual(plain(sc.cues.find((c) => c.set).people), [{ who: pid, walkTo: 200 }]);
+  // line 1 down: its actions go with it (and line 2's come up)
+  assert.ok(L.moveLine(sc, 1, 1));
+  assert.deepEqual(lineIds(), [ids[0], ids[2], ids[1]]);
+  assert.deepEqual(plain(L.lineActions(sc, 2)).map((a) => a.label), ["bow", "jump"]);
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => a.label), ["wave", "→ 200"]);
+  assert.equal(L.moveLine(sc, 2, 1), false, "the last line cannot go down");
+  // a removed action; a cue left with nothing to do goes, one with a `set` stays
+  const jump = L.lineActions(sc, 2).find((a) => a.label === "jump");
+  assert.ok(L.removeLineAction(sc, jump.ci, jump.mi));
+  assert.equal(sc.cues.some((c) => c.delay === 0.5), false);
+  const walk = L.lineActions(sc, 1).find((a) => a.label === "→ 200");
+  L.removeLineAction(sc, walk.ci, walk.mi);
+  assert.deepEqual(plain(sc.cues.find((c) => c.set)), { line: 1, set: { light: 1 }, people: [] });
+  // a deleted line takes its actions; later ones move up
+  assert.ok(L.removeLine(sc, 1));
+  assert.deepEqual(lineIds(), [ids[0], ids[1]]);
+  assert.deepEqual(plain(L.lineActions(sc, 1)).map((a) => a.label), ["bow"]);
+  assert.equal(L.lineActions(sc, 2).length, 0);
+  assert.deepEqual([...L.quickCheck(story, { codeActions, motions }).issues], []);
+  // a cue on a line the scene does not have is flagged; a person removed takes their moves
+  sc.cues.push({ line: 7, people: [{ who: pid, do: "wave" }] });
+  assert.ok(L.quickCheck(story, { codeActions, motions }).issues.some((m) => m.startsWith("[Bad Cue]") && m.includes("câu 7")));
+  sc.cues.pop();
+  assert.ok(L.removePerson(sc, pid));
+  assert.equal(sc.people[pid], undefined);
+  assert.equal((sc.cues || []).some((c) => (c.people || []).some((m) => m.who === pid)), false);
+});
+
+test("authoring: moving or deleting a line keeps grammar tips and labels on their sentence (gongitsune river_eel, tsukimi)", () => {
+  const L = MM.Lesson;
+  const read = (id) => JSON.parse(fs.readFileSync(path.join(rootDir, "../../web/public/stories", id, "story.json"), "utf8"));
+  const gon = read("gongitsune");
+  const eel = gon.scenes.find((s) => s.id === "river_eel");
+  const tipAfter = () => eel.lines[eel.tips[0].after].id;
+  assert.deepEqual(eel.lines.map((l) => l.id), ["g05", "g06", "g07"]);
+  assert.equal(tipAfter(), "g07", "「Vよう + とする」 comes after いたずらをしようとしました");
+  assert.ok(L.moveLine(eel, 2, -1)); // g07 up
+  assert.deepEqual(eel.lines.map((l) => l.id), ["g05", "g07", "g06"]);
+  assert.equal(tipAfter(), "g07", "the tip moved with its sentence, not left after g06");
+  assert.ok(L.moveLine(eel, 1, -1));
+  assert.equal(tipAfter(), "g07");
+  // the sentence the tip follows is deleted: the tip comes after the line before (here: before the first, -1)
+  assert.ok(L.removeLine(eel, 0));
+  assert.equal(eel.tips[0].after, -1);
+  const tsu = read("tsukimi");
+  const village = tsu.scenes.find((s) => s.id === "village_dusk");
+  const labelLine = (txt) => village.lines[village.labels.find((l) => l.text === txt).afterLine].id;
+  assert.equal(labelLine("お{月見|つきみ}"), "t02");
+  assert.ok(L.moveLine(village, 1, -1)); // t02 up
+  assert.equal(labelLine("お{月見|つきみ}"), "t02", "the お月見 label shows when its own sentence starts");
+  assert.equal(labelLine("{満月|まんげつ}"), "t01");
+  // a deleted line: labels after it move up; one shown with it now shows with the next line
+  const paku = tsu.scenes.find((s) => s.id === "engawa_paku");
+  const ids = paku.lines.map((l) => l.id);
+  const at = (txt) => paku.labels.find((l) => l.text === txt).afterLine;
+  assert.equal(paku.lines[at("あと ふたつ")].id, "t08");
+  assert.ok(L.removeLine(paku, 1));
+  assert.equal(paku.lines[at("あと ふたつ")].id, "t08");
+  assert.equal(paku.lines[at("{食|た}べちゃった")].id, ids[2]);
+  assert.ok(L.removeLine(paku, 1)); // the label's own line
+  assert.equal(paku.lines[at("{食|た}べちゃった")].id, "t08", "shown from the next line on, not dropped");
+});
+
+test("lesson tab: new words under an old ttsText — the old clip is not played and the reading must be confirmed (gongitsune g05)", () => {
+  const L = MM.Lesson;
+  const gon = JSON.parse(fs.readFileSync(path.join(rootDir, "../../web/public/stories/gongitsune/story.json"), "utf8"));
+  const base = L.audioBaseline(gon);
+  const opts = { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8")), audioBaseline: base };
+  const g05 = L.linesById(gon).g05;
+  const reading = g05.ttsText;
+  assert.equal(L.oldReading(g05, gon, base), false);
+  assert.equal(L.lineAudioState(g05, gon, base), "ok");
+  const oldWords = L.shownWords(g05);
+  L.setLineText(g05, "こんにちは。");
+  assert.equal(g05.jaPlain, "こんにちは。", "jaPlain follows the words even with a ttsText");
+  assert.equal(g05.ttsText, reading, "the reading is the author's: never rewritten silently");
+  assert.equal(L.oldReading(g05, gon, base), true);
+  assert.equal(L.lineAudioState(g05, gon, base), "stale");
+  const issues = [...L.quickCheck(gon, opts).issues];
+  assert.ok(issues.some((m) => m.startsWith("[ttsText] river_eel/g05")), issues.join(" | "));
+  const play = L.previewStory(gon, base);
+  assert.ok(play.stale.includes("river_eel/g05"));
+  const pg05 = L.linesById(play.story).g05;
+  assert.ok(!("audioUrl" in pg05), "the preview plays the new words silently, not the old clip");
+  // what the preview, 📦 and 🔗 send is what a save writes: the reading is marked as the old words' (review 3: a
+  // package without ttsFor, opened in the Studio, voiced the old sentence under こんにちは。 and every check passed)
+  assert.equal(pg05.ttsFor, oldWords);
+  assert.equal(L.oldReading(pg05, play.story, null), true, "the package's story alone (no baseline) still knows");
+  assert.ok(L.quickCheck(play.story, {}).issues.some((m) => m.startsWith("[ttsText] river_eel/g05")));
+  assert.equal("ttsFor" in g05, false, "the story being edited is not touched");
+  assert.equal(L.linesById(play.story).g07.audioUrl, "/stories/gongitsune/audio/g07.mp3");
+  // the author confirms: a new reading for the new words, or none (read the words themselves)
+  L.setLineReading(g05, "こんにちは");
+  assert.equal(L.oldReading(g05, gon, base), false);
+  assert.equal(L.lineAudioState(g05, gon, base), "stale", "still a new clip to make");
+  assert.ok(![...L.quickCheck(gon, opts).issues].some((m) => m.startsWith("[ttsText]")));
+  L.setLineReading(g05, "  ");
+  assert.equal("ttsText" in g05, false);
+  assert.equal(L.spokenText(g05), "こんにちは。");
+  // the same words back with the old reading: the clip fits again
+  L.setLineText(g05, "{雨|あめ}があがった{日|ひ}、ごんは{川|かわ}へ{行|い}きました。{川|かわ}の{中|なか}で、{兵十|ひょうじゅう}が{網|あみ}で{魚|さかな}をとっていました。");
+  L.setLineReading(g05, reading);
+  assert.equal(L.lineAudioState(g05, gon, base), "ok");
+});
+
+test("lesson tab: saved and opened again, new words under an old reading never play the old clip (gongitsune g05, PR #12 review)", () => {
+  const L = MM.Lesson;
+  const disk = fs.readFileSync(path.join(rootDir, "../../web/public/stories/gongitsune/story.json"), "utf8");
+  const gon = JSON.parse(disk);
+  const opts = (base) => ({ codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8")), audioBaseline: base });
+  const base = L.audioBaseline(gon);
+  const g05 = L.linesById(gon).g05;
+  const was = L.shownWords(g05), reading = g05.ttsText, clip = g05.audioUrl;
+  L.setLineText(g05, "こんにちは。");
+  // Lưu: the clip of the old words comes off the line, and the reading keeps the words it was made for
+  assert.deepEqual([...L.dropStaleClips(gon, base)], ["river_eel/g05"]);
+  assert.ok(!("audioUrl" in g05) && !("ttsHash" in g05) && !("mouth" in g05), JSON.stringify(g05));
+  assert.ok(g05.durationSec >= 1.5, "held as long as its words need");
+  assert.equal(g05.ttsText, reading);
+  assert.equal(g05.ttsFor, was);
+  assert.equal(L.linesById(gon).g07.audioUrl, "/stories/gongitsune/audio/g07.mp3", "a clip of unchanged words stays");
+  // opened again in a new browser session: the baseline is the saved file — still an old reading, never a clip
+  const saved = JSON.parse(JSON.stringify(gon));
+  const base2 = L.audioBaseline(saved);
+  const s05 = L.linesById(saved).g05;
+  assert.equal(L.oldReading(s05, saved, base2), true);
+  assert.equal(L.lineAudioState(s05, saved, base2), "none");
+  assert.ok([...L.quickCheck(saved, opts(base2)).issues].some((m) => m.startsWith("[ttsText] river_eel/g05")));
+  assert.ok(!L.previewStory(saved, base2).story.scenes.some((sc) => (sc.lines || []).some((ln) => ln.audioUrl === clip)));
+  // a file saved by hand with the old clip and a ttsFor: the clip is stale when opened (muted in the preview)
+  const hand = JSON.parse(disk);
+  Object.assign(L.linesById(hand).g05, { jaRuby: "こんにちは。", jaPlain: "こんにちは。", ttsFor: was });
+  const base3 = L.audioBaseline(hand);
+  assert.equal(L.lineAudioState(L.linesById(hand).g05, hand, base3), "stale");
+  assert.ok(L.previewStory(hand, base3).stale.includes("river_eel/g05"));
+  // jaRuby edited ALONE in the JSON box (jaPlain and ttsText left): the words on screen are new — flagged both ways
+  const json = JSON.parse(disk);
+  const base4 = L.audioBaseline(json);
+  const sc = json.scenes.find((x) => x.id === "river_eel");
+  const before = JSON.parse(JSON.stringify(sc));
+  sc.lines.find((ln) => ln.id === "g05").jaRuby = "こんにちは。";
+  L.confirmEditedReadings(before, sc);
+  const j05 = L.linesById(json).g05;
+  assert.equal(L.shownWords(j05), "こんにちは。");
+  assert.equal(L.lineAudioState(j05, json, base4), "stale");
+  const issues = [...L.quickCheck(json, opts(base4)).issues];
+  assert.ok(issues.some((m) => m.startsWith("[jaPlain] river_eel/g05")), issues.join(" | "));
+  assert.ok(issues.some((m) => m.startsWith("[ttsText] river_eel/g05")), issues.join(" | "));
+  // a reading typed in the JSON box (or the form) is the reading of the words the line has then
+  const sc2 = JSON.parse(JSON.stringify(sc));
+  sc2.lines.find((ln) => ln.id === "g05").ttsText = "こんにちは。";
+  L.confirmEditedReadings(sc, sc2);
+  assert.equal(sc2.lines.find((ln) => ln.id === "g05").ttsFor, "こんにちは。");
+  assert.equal("ttsFor" in sc2.lines.find((ln) => ln.id === "g06"), false, "a line without a reading gets none");
+  assert.equal("ttsFor" in sc2.lines.find((ln) => ln.id === "g07"), false, "an untouched reading keeps what it had");
+  const typed = L.makeLine("x1", "narr", "{兵十|ひょうじゅう}だ。", "");
+  L.setLineReading(typed, "ひょうじゅうだ。");
+  assert.equal(typed.ttsFor, "兵十だ。");
+  L.setLineReading(typed, "");
+  assert.ok(!("ttsText" in typed) && !("ttsFor" in typed));
+});
+
+test("Studio sounds: a motion event plays an existing sfx file or a blip — never audio/sfx_<event> that is not there", () => {
+  const L = MM.Lesson;
+  const files = new Set(fs.readdirSync(path.join(rootDir, "audio")).filter((f) => /^sfx_.*\.wav$/.test(f)).map((f) => f.slice(4, -4)));
+  assert.deepEqual([...L.SFX_FILES].sort(), [...files].sort(), "SFX_FILES is labs/mascot-motion/audio/sfx_*.wav");
+  for (const v of Object.values(L.EVENT_SFX)) assert.ok(files.has(v), v);
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  const emits = new Set();
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (k === "emit") emits.add(v); else walk(v); } };
+  walk(motions);
+  assert.ok(emits.has("strand"));
+  for (const ev of emits) { const n = L.eventSfx(ev); assert.ok(n === null || files.has(n), `${ev} → ${n}`); }
+  assert.equal(L.eventSfx("strand"), "step"); // weave_hat: sfx_strand.mp3 was a 404 on the site
+  assert.equal(L.eventSfx("pop"), "pop");
+  assert.equal(L.eventSfx("sparkle_burst"), null);
+  assert.equal(L.eventSfx("constructor"), null);
+});
+
+test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a crash; the form makes it a list again", () => {
+  const L = MM.Lesson;
+  const sc = { id: "g", lines: [{ id: "l1", jaRuby: "はい", jaPlain: "はい" }], interaction: { type: "drag", items: {}, spots: { a: { id: "s1", x: 1, y: 2 } }, doneLines: {} } };
+  const story = { id: "x", scenes: [sc] };
+  assert.doesNotThrow(() => L.spokenLines(sc));
+  assert.doesNotThrow(() => L.dragClashes(sc));
+  const r = L.quickCheck(story, {});
+  assert.equal(r.ok, false);
+  assert.ok(r.issues.some((m) => m.includes("interaction.items")), [...r.issues].join(" | "));
+  L.addDragItem(sc);
+  assert.ok(Array.isArray(sc.interaction.items) && sc.interaction.items.length === 1);
+  L.addTapSpot(sc);
+  assert.deepEqual(sc.interaction.spots.map((s) => s.id), ["s1", "s2"], "a keyed object keeps its spots");
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

@@ -126,7 +126,7 @@ export function resolveBgmTheme(name: string | undefined): string {
 }
 
 /** Sound effects rendered to `/audio/sfx/<name>.wav` by `npm run render:audio`. */
-export const SFX_NAMES = ["pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart"] as const;
+export const SFX_NAMES = ["pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart", "chomp"] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 
 export function sfxUrl(name: string): string | null {

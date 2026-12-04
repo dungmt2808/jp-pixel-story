@@ -85,12 +85,20 @@ export function buildBgmPlan(events, t0, totalMs) {
  * Optional `bgm` segments ({file, offsetMs, durationMs}, already rendered to the exact length)
  * are faded at their edges, lowered and side-chain ducked under the voices.
  */
-export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 0.32 } = {}) {
+/** `-metadata key=value` pairs (title, artist, comment, copyright: the credits of the lesson) */
+export function metadataArgs(metadata = {}) {
+  return Object.entries(metadata)
+    .filter(([, v]) => typeof v === "string" && v.trim())
+    .flatMap(([k, v]) => ["-metadata", `${k}=${v.replace(/[\r\n]+/g, " ").trim()}`]);
+}
+
+export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 0.32, metadata = {} } = {}) {
   const args = ["-y", "-v", "error", "-i", videoPath];
   for (const c of clips) args.push("-i", c.file);
   for (const b of bgm) args.push("-i", b.file);
+  const meta = metadataArgs(metadata);
   if (clips.length === 0 && bgm.length === 0) {
-    return [...args, "-c:v", "copy", "-an", outPath];
+    return [...args, "-c:v", "copy", "-an", ...meta, outPath];
   }
   const fmt = "aresample=44100,aformat=channel_layouts=stereo";
   const parts = clips.map((c, i) => `[${i + 1}:a]${fmt},adelay=${c.offsetMs}|${c.offsetMs}[a${i}]`);
@@ -127,6 +135,7 @@ export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 
     "-b:a",
     "192k",
     "-shortest",
+    ...meta,
     outPath,
   ];
 }
@@ -142,11 +151,17 @@ export function parseArgs(argv) {
     tailSec: 1.2,
     check: false,
     voiceOnly: false,
+    publicDir: "",
+    package: "",
+    storyGiven: false,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i];
-    if (a === "--story") args.story = next();
+    if (a === "--story") {
+      args.story = next();
+      args.storyGiven = true;
+    } else if (a === "--package") args.package = next();
     else if (a === "--url") args.url = next();
     else if (a === "--out") args.out = next();
     else if (a === "--fps") args.fps = Number(next());
@@ -155,6 +170,7 @@ export function parseArgs(argv) {
     else if (a === "--tail") args.tailSec = Number(next());
     else if (a === "--check") args.check = true;
     else if (a === "--voice-only") args.voiceOnly = true;
+    else if (a === "--public") args.publicDir = next();
     else throw new Error(`Unknown argument: ${a}`);
   }
   if (!(args.fps > 0 && args.fps <= 60)) throw new Error("--fps must be in 1..60");

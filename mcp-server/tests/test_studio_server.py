@@ -375,6 +375,27 @@ def test_lesson_tab_lists_opens_validates_and_saves_a_story(tmp_path: Path, monk
         assert text.startswith('{\n "id"') and "(sửa trong Studio)" in text
         assert text.count("\n") == original.count("\n")  # one value changed, same layout
 
+        # conflicts: a save from the version the studio opened is refused once the file changed on disk (409 + the
+        # disk version), written with overwrite; a save from the current version goes through
+        code, res = _http_json(f"{base}/api/story?id=tsukimi")
+        v1 = res["version"]
+        assert v1 == studio_server.file_version(text)
+        disk = json.loads(text)
+        disk["scenes"][0]["lines"][0]["vi"] = "Sửa bằng build_story.py"
+        (stories / "tsukimi" / "story.json").write_text(json.dumps(disk, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        story["scenes"][0]["lines"][0]["vi"] = "Sửa trong Studio lần hai"
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v1}, headers=hdr)
+        assert code == 409 and res["conflict"] and not res["saved"], res
+        assert res["story"]["scenes"][0]["lines"][0]["vi"] == "Sửa bằng build_story.py" and res["version"] != v1
+        assert "build_story.py" in (stories / "tsukimi" / "story.json").read_text(encoding="utf-8")  # untouched
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v1, "overwrite": True}, headers=hdr)
+        assert code == 200 and res["saved"], res
+        v2 = res["version"]
+        assert v2 == studio_server.file_version((stories / "tsukimi" / "story.json").read_text(encoding="utf-8"))
+        story["scenes"][0]["lines"][0]["vi"] = "Sửa lần ba"
+        code, res = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story, "baseVersion": v2}, headers=hdr)
+        assert code == 200 and res["saved"] and res["version"] != v2
+
         # another site cannot write
         code, _ = _http_json(f"{base}/api/story?id=tsukimi", method="PUT", body={"story": story}, headers={"Origin": "https://evil.example"})
         assert code == 403
@@ -382,3 +403,255 @@ def test_lesson_tab_lists_opens_validates_and_saves_a_story(tmp_path: Path, monk
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def _lesson_template(story_id: str) -> tuple[dict, dict]:
+    """the Studio's "+ Bài mới" template (labs/mascot-motion/lesson.js newStory + catalogEntry), made by node"""
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is needed to build the Studio's lesson template")
+    lesson_js = Path(__file__).resolve().parents[2] / "labs" / "mascot-motion" / "lesson.js"
+    code = (
+        "global.window = global; require(process.argv[1]); const L = MM.Lesson;"
+        "const s = L.newStory({ id: process.argv[2], titleJa: 'はじめて', titleVi: 'Lần đầu' });"
+        "console.log(JSON.stringify({ story: s, entry: L.catalogEntry(s) }));"
+    )
+    out = subprocess.run([node, "-e", code, str(lesson_js), story_id], check=True, capture_output=True, text=True).stdout
+    data = json.loads(out)
+    return data["story"], data["entry"]
+
+
+def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Path, monkeypatch) -> None:
+    """S2: "+ Bài mới" makes the folder + catalog entry (never over an existing id); 🔊 makes a clip per wording
+    (<line id>-<ttsHash>), reused while the words stay, never over the saved one; a save prunes what it no longer uses."""
+    stories = tmp_path / "public" / "stories"
+    stories.mkdir(parents=True)
+    (stories / "index.json").write_text(json.dumps({"stories": [{"id": "old", "kind": "engine"}]}, indent=2) + "\n", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    rendered: list[str] = []
+
+    def fake_render(spec, out_path: Path):
+        rendered.append(spec.text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3 fake clip " + spec.text.encode("utf-8"))
+        return 1.25, "0.10:a 0.30:i 0.50:n"
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    story, entry = _lesson_template("hajimete")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        hdr = {"Origin": base}
+        code, res = _http_json(f"{base}/api/story/new", method="POST", body={"story": story, "entry": entry}, headers=hdr)
+        assert code == 200 and res["created"], res
+        index_text = (stories / "index.json").read_text(encoding="utf-8")
+        assert index_text.startswith('{\n  "stories"')  # the catalog keeps its indent
+        catalog = json.loads(index_text)["stories"]
+        assert [e["id"] for e in catalog] == ["old", "hajimete"]
+        assert catalog[1]["kind"] == "engine" and catalog[1]["sceneCount"] == 2 and catalog[1]["titleJa"] == "はじめて"
+        assert json.loads((stories / "hajimete" / "story.json").read_text(encoding="utf-8")) == story
+        # an id that exists (folder or catalog) is never overwritten; broken ids / shapes are refused
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story}, headers=hdr)[0] == 409
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "old"}}, headers=hdr)[0] == 409
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "../x"}}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": {**story, "id": "fresh", "scenes": {}}}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story}, headers={"Origin": "https://evil.example"})[0] == 403
+        # the template is a valid lesson: only its missing audio is reported
+        code, res = _http_json(f"{base}/api/validate", method="POST", body={"id": "hajimete", "story": story}, headers=hdr)
+        assert code == 200
+        assert res["issues"] and all("audio" in m.lower() for m in res["issues"]), res["issues"]
+
+        # 🔊 for an edited line: a clip named by its words' fingerprint, not written into story.json
+        line = story["scenes"][1]["lines"][0]
+        line["jaRuby"] = line["jaPlain"] = "やあ、ピヨ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"], "nope"]}, headers=hdr)
+        assert code == 200, res
+        v1 = res["voiced"][line["id"]]
+        ext = res["format"]
+        assert v1["audioUrl"] == f"/stories/hajimete/audio/{line['id']}-{v1['ttsHash']}.{ext}" and v1["durationSec"] == 1.25 and v1["mouth"]
+        assert res["errors"] == {"nope": "không có câu này trong bài"}
+        assert rendered == ["やあ、ピヨ！"]
+        assert (stories / "hajimete" / "audio" / Path(v1["audioUrl"]).name).is_file()
+        assert "audioUrl" not in json.loads((stories / "hajimete" / "story.json").read_text(encoding="utf-8"))["scenes"][1]["lines"][0]
+        # the same words with their clip: nothing to make
+        line.update(v1)
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        assert code == 200 and res["voiced"][line["id"]] == v1 and rendered == ["やあ、ピヨ！"]
+        # saved with that clip, then edited again: a new clip; the saved one stays until a save drops it
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [], res
+        line["jaRuby"] = line["jaPlain"] = "こんばんは、ピヨ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        v2 = res["voiced"][line["id"]]
+        assert v2["audioUrl"] != v1["audioUrl"] and rendered[-1] == "こんばんは、ピヨ！"
+        assert (stories / "hajimete" / "audio" / Path(v1["audioUrl"]).name).is_file()
+        line.update(v2)
+        # a clip of another tool (not <id>-<hash>) is never pruned
+        (stories / "hajimete" / "audio" / "l01.mp3").write_bytes(b"batch")
+        # another tab voiced its own unsaved edit of the lesson: a save from THIS tab must not delete that clip
+        other = json.loads(json.dumps(story))
+        other_line = other["scenes"][1]["lines"][1]
+        other_line["jaRuby"] = other_line["jaPlain"] = "またね、タヌ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": other, "lines": [other_line["id"]]}, headers=hdr)
+        fresh = Path(res["voiced"][other_line["id"]]["audioUrl"]).name
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [Path(v1["audioUrl"]).name], res
+        assert sorted(f.name for f in (stories / "hajimete" / "audio").iterdir()) == sorted(["l01.mp3", Path(v2["audioUrl"]).name, fresh])
+        # once the other tab saves with it, the clip is the lesson's; a later save without it prunes it
+        other_line.update(res_v := _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": other, "lines": [other_line["id"]]}, headers=hdr)[1]["voiced"][other_line["id"]])
+        assert Path(res_v["audioUrl"]).name == fresh
+        other["scenes"][1]["lines"][0].update(v2)
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": other, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [], res
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [fresh], res
+
+        # bad requests and VOICEVOX offline
+        assert _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": ["../x"]}, headers=hdr)[0] == 400
+        assert _http_json(f"{base}/api/story/voice", method="POST", body={"id": "nope", "story": story, "lines": ["l01"]}, headers=hdr)[0] == 404
+
+        def offline(spec, out_path):
+            raise studio_server.VoicevoxUnavailableError("VOICEVOX không chạy")
+
+        monkeypatch.setattr(studio_server, "render_line_clip", offline)
+        line["jaRuby"] = line["jaPlain"] = "またね！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": [line["id"]]}, headers=hdr)
+        assert code == 503 and "VOICEVOX" in res["error"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_lesson_package_of_the_unsaved_draft(tmp_path: Path, monkeypatch) -> None:
+    """S4: 📦 Xuất gói packages the Studio's draft (not the saved file): its story.json, the clips it plays, credits;
+    a draft content_validator rejects needs `force`, missing media is listed."""
+    import io
+    import zipfile
+
+    import lesson_package
+
+    stories = tmp_path / "public" / "stories"
+    stories.mkdir(parents=True)
+    (stories / "index.json").write_text(json.dumps({"stories": []}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+
+    def fake_render(spec, out_path: Path):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3" + spec.text.encode("utf-8").ljust(700, b"\0"))
+        return 1.25, "0.10:a 0.30:i 0.50:n"
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    story, entry = _lesson_template("tsutsumu")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def post_zip(body):
+        req = urllib.request.Request(f"{base}/api/story/package", data=json.dumps(body).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Origin": base})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8")), {}
+
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        hdr = {"Origin": base}
+        assert _http_json(f"{base}/api/story/new", method="POST", body={"story": story, "entry": entry}, headers=hdr)[0] == 200
+        # no voices yet: content_validator says so, nothing is packaged unless forced
+        code, res, _ = post_zip({"id": "tsutsumu", "story": story})
+        assert code == 422 and res["issues"] and not res.get("packaged"), res
+        # voiced and edited in the Studio, NOT saved
+        ids = [ln["id"] for sc in story["scenes"] for ln in sc["lines"]]
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "tsutsumu", "story": story, "lines": ids}, headers=hdr)
+        assert code == 200 and set(res["voiced"]) == set(ids), res
+        for sc in story["scenes"]:
+            for ln in sc["lines"]:
+                ln.update(res["voiced"][ln["id"]])
+        story["scenes"][1]["lines"][1]["vi"] = "Chào Tanu! (bản nháp)"
+        code, blob, headers = post_zip({"id": "tsutsumu", "story": story})
+        assert code == 200, blob
+        assert headers["Content-Type"] == "application/zip" and "tsutsumu.lesson.zip" in headers["Content-Disposition"]
+        summary = json.loads(headers["X-Lesson-Package"])
+        assert summary["id"] == "tsutsumu" and summary["bytes"] == len(blob) and summary["issues"] == 0
+        assert set(summary["credits"]) == {"VOICEVOX:青山龍星", "VOICEVOX:ずんだもん", "VOICEVOX:春日部つむぎ"}
+        manifest, files = lesson_package.read_package(blob)
+        packed = json.loads(files["stories/tsutsumu/story.json"])
+        assert packed == story  # the draft, not the file on disk
+        assert "bản nháp" not in (stories / "tsutsumu" / "story.json").read_text(encoding="utf-8")
+        clips = sorted(ln["audioUrl"].lstrip("/") for sc in story["scenes"] for ln in sc["lines"])
+        assert sorted(p for p in files if p.endswith((".mp3", ".wav"))) == clips
+        assert zipfile.ZipFile(io.BytesIO(blob)).namelist()[0] == "manifest.json"
+        # a clip deleted on disk: the package names it; another id's story is refused
+        # a motion the lesson plays, as the Studio has it NOW (edited, not saved): inside the package (PR #12 review)
+        motions = json.loads((Path(studio_server.HERE) / "motions.json").read_text(encoding="utf-8"))
+        motions["weave_hat"]["dur"] = 3.25
+        story["scenes"][1]["people"][next(iter(story["scenes"][1]["people"]))]["pose"] = "weave_hat"
+        code, blob, headers = post_zip({"id": "tsutsumu", "story": story, "motions": motions, "characters": {"palette": {}, "guests": {}}})
+        assert code == 200, blob
+        assert json.loads(headers["X-Lesson-Package"])["motions"] == ["weave_hat"]
+        packed = json.loads(lesson_package.read_package(blob)[1]["stories/tsutsumu/story.json"])
+        assert packed["mascotMotions"] == {"weave_hat": motions["weave_hat"]}
+        # a motion only the Studio has (new, unsaved) is checked as it will play: no [Mascot Action] refusal
+        motions["kasa_twirl"] = {**motions["weave_hat"]}
+        story["scenes"][1]["people"][next(iter(story["scenes"][1]["people"]))]["pose"] = "kasa_twirl"
+        code, blob, _ = post_zip({"id": "tsutsumu", "story": story, "motions": motions})
+        assert code == 200, blob
+        assert "kasa_twirl" in json.loads(lesson_package.read_package(blob)[1]["stories/tsutsumu/story.json"])["mascotMotions"]
+        assert post_zip({"id": "tsutsumu", "story": story})[0] == 422  # without it: an unknown action
+        (tmp_path / "public" / clips[0]).unlink()
+        code, res, _ = post_zip({"id": "tsutsumu", "story": story, "force": True})
+        assert code == 400 and Path(clips[0]).name in res["error"], res
+        assert post_zip({"id": "tsutsumu", "story": {**story, "id": "other"}})[0] == 400
+        assert post_zip({"id": "nope", "story": {**story, "id": "nope"}})[0] == 404
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_voice_of_a_reading_records_its_words_and_an_old_reading_is_refused(tmp_path: Path, monkeypatch) -> None:
+    """ttsFor (PR #12 review): 🔊 on a line with a ttsText returns the words its clip was made for; a line whose
+    reading is still the old words' (ttsFor) is never voiced — the clip would say the old sentence."""
+    stories = tmp_path / "stories"
+    (stories / "yomi").mkdir(parents=True)
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    spoken: list[str] = []
+
+    def fake_render(spec, out_path: Path):
+        spoken.append(spec.text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3 clip")
+        return 1.0, None
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+    line = {"id": "l01", "voice": "narr", "jaRuby": "{兵十|ひょうじゅう}は {川|かわ}へ。", "jaPlain": "兵十は川へ。", "ttsText": "ひょうじゅうは川へ。"}
+    plain = {"id": "l02", "voice": "narr", "jaRuby": "はい。", "jaPlain": "はい。", "ttsFor": "stray"}
+    story = {"id": "yomi", "voices": {"narr": {"speakerId": 13}}, "scenes": [{"id": "a", "lines": [line, plain]}]}
+    (stories / "yomi" / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    res = studio_server.voice_lines("yomi", story, ["l01", "l02"])
+    assert res["voiced"]["l01"]["ttsFor"] == "兵十は川へ。" and "ttsFor" not in res["voiced"]["l02"]
+    line.update(res["voiced"]["l01"])
+    assert studio_server.voice_lines("yomi", story, ["l01"])["voiced"]["l01"]["ttsFor"] == "兵十は川へ。"  # kept clip too
+    # new words, the old reading: an error, nothing made
+    line["jaRuby"] = line["jaPlain"] = "こんにちは。"
+    n = len(spoken)
+    res = studio_server.voice_lines("yomi", story, ["l01"])
+    assert res["voiced"] == {} and "cách đọc" in res["errors"]["l01"] and len(spoken) == n
+    # the reading confirmed for the new words: voiced
+    line["ttsText"] = line["ttsFor"] = "こんにちは。"
+    res = studio_server.voice_lines("yomi", story, ["l01"])
+    assert res["voiced"]["l01"]["ttsFor"] == "こんにちは。" and spoken[-1] == "こんにちは。"

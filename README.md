@@ -87,7 +87,7 @@ PYTHONPATH=. uv run pytest -v
 cd ../web
 npm install
 npm test
-npm run build
+npm run build:site   # = vite build + labs/ (tập mascot, タヌ Studio; WAV → MP3): đúng site GitHub Pages, CI dùng cùng lệnh
 
 # 3. Khởi động bản dev trên trình duyệt
 npm run dev
@@ -102,7 +102,18 @@ node export_video.mjs --story hanami-first            # MP4 30fps, 960x600, đ�
 node export_video.mjs --story hanami-first --check    # chạy nhanh hết truyện, không xuất video
 npm run check:all                                     # mọi truyện hoạt hình phải chạy hết, không lỗi, không chồng tiếng
 npm run test:e2e                                      # xuất MP4 thật rồi đo độ lệch tiếng-hình (≤ 50 ms)
+node export_video.mjs --package bai.lesson.zip        # MP4 từ một gói bài (site không cần có bài đó)
+npm run test:package                                  # bản nháp → gói → trình duyệt sạch chơi hết (chuột + cảm ứng) → MP4 từ gói
 ```
+
+### Gói bài `.lesson.zip` (phát hành một bài)
+- **Xuất:** タヌ Studio → tab Bài học → **📦 Xuất gói** (bản đang sửa, lưu hay chưa), hoặc
+  `cd mcp-server && uv run python lesson_package.py build <id>`; `verify <zip> --validate` kiểm tra một gói.
+- **Trong gói:** `manifest.json` (id, tên, danh sách file + sha256, ghi công, giấy phép), `CREDITS.md`, `story.json` và
+  mọi file giọng / hình bài dùng. Ghi công: tác giả + giấy phép (ô **Ghi công** của Studio → `story.author` /
+  `story.license`), `VOICEVOX:<nhân vật>` cho từng giọng, hình, phần app tự vẽ / tự phát.
+- **Mở:** trang chủ → **📦 Mở gói bài** (chọn hoặc thả file), hoặc `?package=<url>`: chơi ngay, không cần server; dòng
+  ghi công hiện dưới khung chơi. **MP4:** `exporter --package` (ghi công vào metadata + `.credits.txt`).
 
 - **MCP Server & Tests:** `cd mcp-server && PYTHONPATH=. uv run pytest -v` (1 tool `jlpt_clean_exam_image` + 37 tool VOICEVOX / lip sync / Mini-PixelLab / Mascot / QA).
 - **Dung lượng media (N5–N1):**
@@ -115,4 +126,6 @@ npm run test:e2e                                      # xuất MP4 thật rồi 
 ---
 
 ## 📄 Giấy phép
-MIT License — tự do sử dụng, mở rộng cho hành trình học Tiếng Nhật của bạn!
+Mã nguồn: MIT (`LICENSE`). Media và nội dung bài có nguồn, ghi công và quyền phân phối riêng theo từng nhóm — giọng
+VOICEVOX (điều khoản từng nhân vật), hình pixel làm bằng AI, bài chuyển thể và âm thanh từ đề JLPT (không thuộc MIT) —
+xem `CREDITS.md`.

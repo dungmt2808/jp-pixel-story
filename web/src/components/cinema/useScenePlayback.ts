@@ -24,6 +24,8 @@ interface UseScenePlaybackParams {
   kind: CinemaSceneKind;
   assetsReady: boolean;
   startScene: number;
+  /** first line to play in `startScene`, until another scene is shown (0 = from the start) */
+  startLine?: number;
   autoplay: boolean;
   recordMode: boolean;
   phase: CinemaPhase;
@@ -53,6 +55,7 @@ export function useScenePlayback({
   kind,
   assetsReady,
   startScene,
+  startLine = 0,
   autoplay,
   recordMode,
   phase,
@@ -87,6 +90,9 @@ export function useScenePlayback({
   const cursorRef = useRef({ x: 160, y: 120, down: false, visible: false });
   const bgmThemeRef = useRef<string | null>(null);
   const bgmStartedRef = useRef(startScene > 0);
+  // "listen from line K" holds for the first scene only: once another scene was shown, every scene plays whole
+  const leftStartRef = useRef(false);
+  if (sceneIdx !== startScene) leftStartRef.current = true;
 
   // Record every active line into Transcript history (deduplicated per sceneIdx + line id)
   useEffect(() => {
@@ -129,10 +135,15 @@ export function useScenePlayback({
       }
     };
 
+    const from = !leftStartRef.current && sceneIdx === startScene ? Math.max(0, Math.min(startLine, currentScene.lines.length)) : 0;
     const run = async () => {
-      await showTips(-1);
+      if (from === 0) await showTips(-1);
       for (let i = 0; i < currentScene.lines.length; i++) {
         if (cancelled) return;
+        if (i < from) {
+          anchorsRef.current.lines[i] = 0; // said before the preview started: its cues have played
+          continue;
+        }
         const wait = currentScene.lines[i].waitSec ?? 0;
         if (wait > 0) {
           await pauseableSleep(wait * 1000, isCancelled);
@@ -247,6 +258,21 @@ export function useScenePlayback({
   const allChecked =
     checklistChoices.length === 0 ||
     (pickOne ? checkedIds.length > 0 : checklistChoices.every((c) => checkedIds.includes(c.id)));
+
+  // played by hand to the end (the last scene's lines said, its game won, its choices picked): the same done signal
+  // as autoplay (`__JP_STORY_DONE__`, a `done` event), so a lesson opened from a package can be checked as finished.
+  // The first commit of a scene still holds the scene before's phase ("ready" when its TIẾP TỤC was pressed): skipped,
+  // or the last scene would be done the moment it starts.
+  const doneSceneRef = useRef(-1);
+  useEffect(() => {
+    if (doneSceneRef.current !== sceneIdx) {
+      doneSceneRef.current = sceneIdx;
+      return;
+    }
+    if (autoplay || !assetsReady || phase !== "ready" || sceneIdx !== story.scenes.length - 1) return;
+    if (kind === "checklist" && !allChecked) return;
+    if (!window.__JP_STORY_DONE__) markDone();
+  }, [allChecked, assetsReady, autoplay, kind, markDone, phase, sceneIdx, story.scenes.length]);
 
   // Autoplay / deterministic exporter director
   const moveCursor = useCallback(async (to: Vec, ms: number, down: boolean, onStep?: (p: Vec) => void) => {

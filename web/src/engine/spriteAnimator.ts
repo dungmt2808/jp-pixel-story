@@ -145,7 +145,12 @@ export function spritesheetUrl(metaUrl: string, meta: SpriteMeta): string {
   return slash >= 0 ? `${metaUrl.slice(0, slash + 1)}${meta.spritesheet}` : meta.spritesheet;
 }
 
-export async function loadSpriteSheet(metaUrl: string): Promise<SpriteSheet> {
+/**
+ * `metaPath` is the meta.json path as the story names it; `resolvePath` turns a path into the URL to load (resolveAssetUrl:
+ * the site, or a lesson package's blob URL), so the sheet next to the meta resolves the same way.
+ */
+export async function loadSpriteSheet(metaPath: string, resolvePath: (path: string) => string = (p) => p): Promise<SpriteSheet> {
+  const metaUrl = resolvePath(metaPath);
   const res = await fetch(metaUrl);
   if (!res.ok) throw new Error(`sprite meta ${metaUrl}: HTTP ${res.status}`);
   const meta = normalizeSpriteMeta((await res.json()) as Record<string, unknown>);
@@ -153,7 +158,7 @@ export async function loadSpriteSheet(metaUrl: string): Promise<SpriteSheet> {
     const im = new Image();
     im.onload = () => resolve(im);
     im.onerror = () => reject(new Error(`spritesheet ${meta.spritesheet} failed to load`));
-    im.src = spritesheetUrl(metaUrl, meta);
+    im.src = resolvePath(spritesheetUrl(metaPath, meta));
   });
   return { meta, image };
 }

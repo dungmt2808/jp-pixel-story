@@ -485,7 +485,7 @@ test("route C motion: paths, movers with delay/ease/loop, visibility, rumble bea
 test("route B people: walk at a speed, face the way they go, then sit / exit; fades and hops", () => {
   const def = { kind: "dog", x: 100, y: 150, face: "left", pose: "sit" };
   const moves = [{ move: { who: "h", walkTo: 160, speed: 20, then: "sit" }, time: 2 }];
-  assert.deepEqual(people.personAt(def, moves, 1), { x: 100, y: 150, face: "left", pose: "sit", visible: true, alpha: 1, lift: 0, poseSince: 0 });
+  assert.deepEqual(people.personAt(def, moves, 1), { x: 100, y: 150, face: "left", pose: "sit", visible: true, alpha: 1, lift: 0, poseSince: 0, history: [["sit", 0]] });
   const mid = people.personAt(def, moves, 3.5);
   assert.equal(mid.x, 130);
   assert.equal(mid.pose, "walk");
@@ -571,6 +571,32 @@ test("drag pools: any dango fills the next free slot of the sanbō, the pile giv
   assert.ok(ui.dropDragItem(solo, 0, [101, 99]).placed);
 });
 
+test("every backdrop of タヌ Studio's Scene tab is a set a lesson can play (plain, snow, house, stage, pond, closeup)", () => {
+  const st = (values, t = 1) => ({ values, since: {}, prev: {}, t });
+  const rec = (calls) => new Proxy({}, {
+    get: (_, k) => (k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : typeof k === "string" ? (...a) => calls.push(k) : undefined),
+    set: () => true,
+  });
+  for (const [name, values] of [["plain", {}], ["snow", { night: 0.5, cam: 300 }], ["house", { fusuma: 1 }], ["stage", { curtain: 0.5 }], ["pond", {}], ["closeup", { tod: 1 }]]) {
+    const a = [], b = [];
+    sets.PROC_SETS[name](rec(a), st(values, 2.5));
+    sets.PROC_SETS[name](rec(b), st(values, 2.5));
+    assert.ok(a.filter((c) => c === "fillRect").length >= 3, `${name} draws`);
+    assert.deepEqual(a, b, `${name} is a pure function of time and values`);
+  }
+  // what the Studio draws over its cast (snowfall, hearth light, curtains) comes after every person
+  for (const name of ["snow", "house", "stage"]) {
+    const props = sets.PROC_SET_LAYERS[name].props(st({}));
+    assert.ok(props.length === 1 && props[0].y > 1000, name);
+    const calls = [];
+    props[0].draw(rec(calls));
+    assert.ok(calls.length > 0, `${name} front layer draws`);
+  }
+  // the validator knows them
+  const validator = fs.readFileSync(path.resolve(webRoot, "../mcp-server/content_validator.py"), "utf8");
+  for (const name of Object.keys(sets.PROC_SETS)) assert.ok(validator.includes(`"${name}"`), `content_validator PROC_SETS lists ${name}`);
+});
+
 test("タヌ Studio's worlds as sets: village / engawa / moon_close draw, clouds clear the moon, time of day eases", () => {
   assert.ok(sets.PROC_SETS.village && sets.PROC_SETS.engawa && sets.PROC_SETS.moon_close);
   assert.ok(sets.PROC_SET_LAYERS.engawa.props && sets.PROC_SET_LAYERS.engawa.castLight);
@@ -616,6 +642,89 @@ test("mascot people talk with the line's mora timeline and listeners glance at t
   people.drawPerson(mock, def, st, 1, {}, undefined, { talk: { mouth: "0.00:n 0.10:a 0.30:o", age: 0.2, dur: 0.6 } });
   people.drawPerson(mock, def, st, 1, {}, undefined, { talk: { age: 0.2, dur: 0.6 } });
   people.drawPerson(mock, def, st, 1, {}, undefined, { lookAtX: 260 });
+});
+
+test("what a motion does around a mascot: a cast throws the bobber at its `release` key, a hug_duet pairs two and sends hearts", async () => {
+  const mp = await loadTsModule("src/engine/proc/mascotProps.ts");
+  // events come from the pose history: cast cued at 2 releases at 2 + 0.6; a cast cut short never releases
+  const cast = people.personAt({ kind: "mascot:piyo", x: 100, y: 151 }, [{ move: { who: "piyo", do: "cast" }, time: 2 }], 2.5);
+  assert.deepEqual(cast.history, [["stand", 0], ["cast", 2]]);
+  assert.deepEqual(mp.motionEventsUntil(cast.history, 2.5), []);
+  assert.deepEqual(mp.motionEventsUntil(cast.history, 2.7).map((e) => [e.name, +e.at.toFixed(3)]), [["release", 2.6]]);
+  assert.deepEqual(mp.motionEventsUntil([["idle", 0], ["cast", 2], ["idle", 2.3]], 9), []);
+  assert.deepEqual(mp.motionEventsUntil([["hug_duet.A", 1]], 9).map((e) => e.name), ["hug"]);
+  // their sounds (the lab episodes'): once per event, in the frame window it happened in, at its exact time
+  const snd = (h, a, b) => mp.eventSoundsBetween("piyo", h, a, b).map((e) => [e.sfx, +e.at.toFixed(3), e.event]);
+  assert.deepEqual(snd(cast.history, 2.55, 2.62), [["whoosh", 2.6, "release"]]);
+  assert.deepEqual(snd(cast.history, 2.6, 2.7), [], "a later frame: already heard");
+  assert.deepEqual(snd([["hug_duet.A", 1]], 4.4, 4.6), [["ding", 4.5, "hug"]]);
+  assert.deepEqual(snd([["hug_duet.B", 1]], 0, 20), [], "the B role sends no hug of its own");
+  assert.deepEqual(snd([["sneak_eat", 0]], 0, 2).map((x) => x[0]), ["pop", "chomp", "chomp"], "a grab, two bites");
+  assert.deepEqual(snd([["weave_hat", 0]], 0, 9), [], "strands are quiet");
+  const k1 = mp.eventSoundsBetween("piyo", cast.history, 2.5, 2.7)[0].key, k2 = mp.eventSoundsBetween("piyo", cast.history, 2.4, 3)[0].key;
+  assert.equal(k1, k2, "the same event has the same key from any window");
+  // a duet's two roles start `sep` apart around the middle of where the lesson put them, facing each other
+  assert.deepEqual(mp.duetRole("hug_duet.B"), { name: "hug_duet", role: "B" });
+  assert.equal(mp.duetRole("cast"), null);
+  assert.equal(mp.duetRole("nope.A"), null);
+  const b = mp.duetBases("hug_duet", 100, 220, 2.1, 2.1);
+  assert.equal(b.dir, 1);
+  assert.ok(Math.abs(b.baseB - b.baseA - 37.4 * 2.1) < 1e-9 && Math.abs((b.baseA + b.baseB) / 2 - 160) < 1e-9);
+  assert.equal(mp.duetBases("hug_duet", 220, 100, 2.1, 2.1).dir, -1);
+  // drawn from time alone: record the props' pixels by colour
+  const rec = () => {
+    const px = [];
+    const c = { fillStyle: "", globalAlpha: 1, save() {}, restore() {}, drawImage() {}, beginPath() {}, ellipse() {}, fill() {},
+      createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+      fillRect(x, y, w, h) { px.push([this.fillStyle, x, y, w, h]); } };
+    return { c, px, of: (col) => px.filter((q) => q[0] === col) };
+  };
+  const piyo = { kind: "mascot:piyo", x: 100, y: 151, scale: 1.35, face: "right" };
+  const moves = [{ move: { who: "piyo", do: "cast" }, time: 1 }];
+  const bobber = (t) => {
+    const r = rec();
+    people.drawPerson(r.c, piyo, people.personAt(piyo, moves, t), t, {});
+    const red = r.of("#ff4f5e"); // the bobber's cap
+    return red.length ? [red[0][1], red[0][2]] : null;
+  };
+  const hang = bobber(1.3), fly = bobber(1.75), float = bobber(4);
+  assert.ok(hang && fly && float, "a rod in the hand has its bobber the whole time");
+  assert.ok(fly[0] > hang[0] + 10, `thrown forward at the release (${hang} → ${fly})`);
+  assert.ok(float[0] > fly[0] && Math.abs(float[1] + 3 - (151 + 19)) <= 1, `floats on the water line (${float})`);
+  assert.deepEqual(bobber(4), float, "same time, same picture");
+  assert.equal(bobber(0.5), null, "no rod before the cast");
+  // hug_duet: hearts over the pair from the A track's `hug` key (3.5 s), gone 1.85 s later
+  const duet = (t) => {
+    const r = rec();
+    const A = { def: { kind: "mascot:tanu", x: 100, y: 182, scale: 2.1, pose: "hug_duet.A" } };
+    const B = { def: { kind: "mascot:piyo", x: 220, y: 182, scale: 2.1, face: "left", pose: "hug_duet.B" } };
+    for (const s of [A, B]) s.s = people.personAt(s.def, [], t);
+    people.drawMascotDuet(r.c, "hug_duet", A, B, t);
+    return r.of("#ff5f86");
+  };
+  assert.equal(duet(3).length, 0);
+  const hearts = duet(3.9);
+  assert.ok(hearts.length >= 11, "hearts after the hug key");
+  const hx = hearts.reduce((a, q) => a + q[1], 0) / hearts.length;
+  assert.ok(Math.abs(hx - 160) < 16, `over the middle of the pair (${hx.toFixed(1)})`);
+  assert.equal(duet(3.5 + 2).length, 0);
+  // where the pair is (what emotes, bubbles and taps follow): not where the lesson put them, but placed by the duet,
+  // facing each other, closer at the hug than at the start; the picture is drawn from the same placement
+  const place = (t) => {
+    const A = { def: { kind: "mascot:tanu", x: 100, y: 182, scale: 2.1, pose: "hug_duet.A" } };
+    const B = { def: { kind: "mascot:piyo", x: 220, y: 182, scale: 2.1, face: "left", pose: "hug_duet.B" } };
+    for (const s of [A, B]) s.s = people.personAt(s.def, [], t);
+    return people.duetPair("hug_duet", A, B, t);
+  };
+  const p0 = place(0), p4 = place(4);
+  assert.ok(Math.abs(p0.mA.x - (160 - (37.4 * 2.1) / 2)) <= 1 && Math.abs(p0.mB.x - (160 + (37.4 * 2.1) / 2)) <= 1, `start ${p0.mA.x} / ${p0.mB.x}`);
+  assert.deepEqual([p0.mA.facing, p0.mB.facing], [1, -1]);
+  assert.ok(p4.mB.x - p4.mA.x < p0.mB.x - p0.mA.x - 10, `closer at the hug (${p0.mB.x - p0.mA.x} → ${p4.mB.x - p4.mA.x})`);
+  const hidden = { def: { kind: "mascot:piyo", x: 220, y: 182, hidden: true, pose: "hug_duet.B" } };
+  hidden.s = people.personAt(hidden.def, [], 1);
+  const shownA = { def: { kind: "mascot:tanu", x: 100, y: 182, pose: "hug_duet.A" } };
+  shownA.s = people.personAt(shownA.def, [], 1);
+  assert.equal(people.duetPair("hug_duet", shownA, hidden, 1), null, "one of them hidden: each alone, where the lesson put them");
 });
 
 test("layered actions: `over` plays a gesture on top of what a mascot is doing, blending in and out", () => {
@@ -997,6 +1106,92 @@ test("TypeScript procedural mascot core: cast, costumes, channel keyframes, IK, 
   assert.equal(pState.pose, "wave");
   assert.equal(pState.costume, "ojiisan+kasa");
   people.drawPerson(mockCtx, pdef, pState, 1.5, {});
+});
+
+test("motion packs load the same whatever the key order: bases first, cycles and missing bases left out", () => {
+  const { MotionRegistry, packOrder, BUILTIN_ACTIONS } = procMascot;
+  const base = { dur: 1, keys: [{ t: 0, armR: 1.2 }, { t: 1, armR: 1.2 }] };
+  const child = { dur: 1, base: "my_base", keys: [{ t: 0, hop: 2 }, { t: 1, hop: 2 }] };
+  const childFirst = { my_child: child, my_base: base };
+  const baseFirst = { my_base: base, my_child: child };
+  const poses = [];
+  for (const pack of [childFirst, baseFirst]) {
+    const reg = new MotionRegistry(BUILTIN_ACTIONS);
+    assert.deepEqual(reg.loadPack(pack), [], "no errors in either order");
+    poses.push(reg.actions.my_child(0.5, { facing: 1 }));
+  }
+  assert.deepEqual(poses[0], poses[1]);
+  assert.equal(poses[0].armR, 1.2);
+  assert.equal(poses[0].hop, 2);
+  // a duet track as a base: "<duet>.A" waits for the duet
+  const duet = { dur: 1, tracks: { A: [{ t: 0, armR: 0.5 }, { t: 1, armR: 0.5 }], B: [{ t: 0, armL: 0.5 }, { t: 1, armL: 0.5 }] } };
+  assert.deepEqual(packOrder({ on_a: { ...child, base: "pair.A" }, pair: duet }, () => false).order, ["pair", "on_a"]);
+  // a cycle and a missing base: reported, left out with what is built on them, the rest still loads
+  const reg = new MotionRegistry(BUILTIN_ACTIONS);
+  const warn = console.warn; console.warn = () => {};
+  const errs = reg.loadPack({ a: { ...child, base: "b" }, b: { ...child, base: "a" }, c: { ...child, base: "a" }, d: { ...child, base: "nope" }, ok: base, broken: { dur: 1, keys: [{ t: 0, armR: 99 }] } });
+  console.warn = warn;
+  assert.ok(errs.some((e) => /base cycle a → b → a|base cycle b → a → b/.test(e)), errs.join(" | "));
+  assert.ok(errs.some((e) => e.startsWith("c:")) && errs.some((e) => e === "d: unknown base nope"), errs.join(" | "));
+  assert.ok(errs.some((e) => e.startsWith("broken:")), `a bad motion is reported, not thrown: ${errs.join(" | ")}`);
+  assert.ok(reg.actions.ok && !reg.actions.a && !reg.actions.b && !reg.actions.c && !reg.actions.d && !reg.actions.broken);
+});
+
+test("studio preview: the studio's unsaved motions stand in for the bundled pack; the story pack survives StrictMode", () => {
+  const { defaultMotionRegistry: reg, defaultMascotCast: cast, installMascotPacks, setSharedMascotPack } = procMascot;
+  const story = { mascotMotions: { story_wave: { dur: 1, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 2 }] } } };
+  // React StrictMode on mount: render (useMemo) → effect → cleanup → effect. The effect body must reinstall the story.
+  installMascotPacks(reg, cast, story); // useMemo
+  installMascotPacks(reg, cast, story); // effect
+  installMascotPacks(reg, cast); // cleanup
+  installMascotPacks(reg, cast, story); // effect again
+  assert.ok(reg.actions.story_wave, "the story's own motion is installed after StrictMode's double effect");
+  // the studio edits count_up (a motion of the shared pack), adds a new one and deletes sob — not saved yet
+  const studio = { count_up: { dur: 1, keys: [{ t: 0, armR: 2.5 }, { t: 1, armR: 2.5 }] }, studio_new: { dur: 1, base: "count_up", keys: [{ t: 0, hop: 3 }, { t: 1, hop: 3 }] } };
+  setSharedMascotPack(studio, { palette: { tan: "#c08850" }, guests: [] }); // characters.json writes [] for no guests
+  installMascotPacks(reg, cast, story);
+  try {
+    assert.equal(reg.actions.count_up(0.5, { facing: 1 }).armR, 2.5, "the studio's edited count_up plays, not the bundled one");
+    assert.equal(reg.actions.studio_new(0.5, { facing: 1 }).hop, 3);
+    assert.ok(!reg.actions.sob, "a motion deleted in the studio is gone from the preview");
+    assert.ok(reg.actions.story_wave, "the story's own motions still load on top");
+  } finally {
+    setSharedMascotPack();
+    installMascotPacks(reg, cast);
+  }
+  assert.ok(reg.actions.sob && !reg.actions.studio_new, "without the studio, the bundled pack is back");
+  // an action no pack knows plays idle and warns once
+  const seen = [];
+  const warn = console.warn; console.warn = (m) => seen.push(String(m));
+  const m = cast.makeMascot("tanu", 0, 0, { action: "no_such_motion" });
+  cast.updatePose(m, 0.3, reg);
+  cast.updatePose(m, 0.6, reg);
+  console.warn = warn;
+  assert.equal(seen.filter((x) => x.includes("no_such_motion")).length, 1, seen.join(" | "));
+});
+
+test("lip-sync clock: clip seconds, stopped while paused, at the playback rate; a playing clip's time wins", () => {
+  const c = new rt.VoiceClock();
+  c.start(1000, 1, false);
+  assert.equal(c.age(2000), 1);
+  c.pause(2000);
+  assert.equal(c.age(5000), 1, "paused: the mouth holds where the voice stopped");
+  c.resume(5000);
+  assert.equal(c.age(5500), 1.5);
+  c.setRate(5500, 1.25);
+  assert.equal(c.age(6300), 2.5, "1.25x: 0.8 s of wall time is 1 s of clip");
+  c.setRate(6300, 0.75);
+  c.pause(7300);
+  assert.equal(c.age(9000), 3.25);
+  c.resume(9000);
+  assert.equal(c.age(9000), 3.25);
+  assert.equal(c.age(9400, 1.7), 1.7, "a playing clip's currentTime is the truth");
+  assert.equal(c.age(9400, 0), c.age(9400), "...until it has started");
+  // a line that starts while paused waits for the player
+  c.start(10000, 1, true);
+  assert.equal(c.age(12000), 0);
+  c.resume(12000);
+  assert.equal(c.age(12500), 0.5);
 });
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

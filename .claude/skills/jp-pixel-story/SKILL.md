@@ -114,7 +114,8 @@ Read schema references before creating files:
      Sprite craft (`[Outline]`, `[Noise]`, `[Colors]`) and `[No Provenance]` are warnings, but become errors for stories that declare `"artQuality"` (do this for every NEW story).
      Old art without a raw source is kept as a `legacy_master` (`provenance.adopt_legacy`); a sprite whose leftover noise is real texture gets a reasoned `artExceptions` entry (see `art-src/README.md`).
    - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
-   - Run frontend tests & build: `cd web && npm test && npm run build`
+   - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
    - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files).
+   - Releasing one lesson on its own: `cd mcp-server && uv run python lesson_package.py build <id>` (or タヌ Studio's 📦 Xuất gói) → `<id>.lesson.zip` with its credits (author + licence, `VOICEVOX:<character>` per voice); it opens from the home page's 📦 Mở gói bài and records with `exporter --package` (format: `references/story-schema.md`).
    - Deploy live to GitHub Pages via `git push origin main` (CI re-runs all of the above before deploying).

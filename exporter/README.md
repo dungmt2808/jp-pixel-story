@@ -13,7 +13,7 @@ Bản cũ quay thời gian thực: Chromium headless chặn `audio.play()` nên 
 ## Cài đặt lần đầu
 ```bash
 cd exporter
-npm install
+npm ci                            # đúng phiên bản trong package-lock.json (Playwright ghim 1.65.2, như CI)
 npx playwright install chromium   # cần thêm ffmpeg trong PATH
 ```
 
@@ -29,5 +29,27 @@ Không truyền `--url` thì script tự `npm run build` và mở `vite preview`
 Máy đã có Google Chrome mà chưa tải trình duyệt của Playwright: thêm `PW_CHANNEL=chrome` trước lệnh.
 Có sẵn một Chromium của bản Playwright khác (môi trường cloud): `PW_EXECUTABLE=/opt/pw-browsers/chromium`.
 
-Kết quả: `out/<id>.mp4` + `out/<id>.mp4.timeline.json` (mốc từng câu thoại, cảnh báo chồng tiếng / thiếu file / lỗi trang).
-Lưu ý: nhạc nền chiptune (Web Audio) chưa được ghi vào video — chỉ có giọng đọc.
+Kết quả: `out/<id>.mp4` + `out/<id>.mp4.timeline.json` (mốc từng cảnh và từng câu thoại, cảnh báo chồng tiếng / thiếu
+file / lỗi trang) + `out/<id>.mp4.credits.txt`. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
+(`web/scripts/audio_synth.mjs`) và trộn cùng giọng đọc, hiệu ứng; `--voice-only` chỉ giữ giọng (đo đồng bộ, lồng tiếng).
+
+## Gói bài `.lesson.zip` → MP4
+```bash
+node export_video.mjs --package e2e-goi-bai.lesson.zip [--url http://127.0.0.1:4173] [--out out/x.mp4]
+```
+- Gói (từ タヌ Studio **📦 Xuất gói**, hoặc `cd mcp-server && uv run python lesson_package.py build <id>`) được kiểm tra
+  như app kiểm tra (định dạng, đường dẫn, sha256 từng file, media bài dùng phải có trong gói), rồi giao cho trang qua
+  `?package=` — site chỉ cần bản build, **không cần có bài đó**; giọng đọc trộn từ chính các file trong gói.
+- Ghi công đi vào MP4: metadata `title` / `artist` (`VOICEVOX:<nhân vật>`, …) / `comment` / `copyright` (giấy phép nội
+  dung của bài) và tệp `<mp4>.credits.txt`; `timeline.json` có `package` (tên, sha256) và `credits`.
+
+## Kiểm thử E2E
+```bash
+cd web && npm run build:site && cd ../exporter         # site như trên GitHub Pages (app + labs/, WAV → MP3)
+npm run test:site      # trang chủ dưới /jp-pixel-story/ không thiếu file; "Mở Studio" mở タヌ Studio; vite preview phục vụ labs/
+npm run test:package   # bản nháp trong Studio (+ động tác sửa chưa lưu) → 📦 gói → trình duyệt sạch chơi hết (chuột + cảm ứng), Nghe chép của gói → MP4 từ gói
+npm run test:studio && npm run test:authoring && npm run test:props   # タヌ Studio: sửa động tác, soạn bài mới, ôm + thả phao → MP4
+npm run test:drafts    # タヌ Studio không mất / lẫn bản soạn: 2 tab một bài (nháp riêng, chọn bản khôi phục), chữ gõ lúc đổi bài, lưu / kiểm tra trả lời muộn, ttsText, nháp + clip, lưu chữ mới thì gỡ giọng cũ
+```
+`test:package` so MP4 làm từ gói với MP4 làm từ thư mục bài của Studio: cùng mốc cảnh và mốc câu, khung hình bằng nhau
+ở các cue quan trọng (đầu mỗi cảnh, mỗi câu, lúc thắng trò chơi, khoá ôm — có tim), mỗi câu bắt đầu nói lệch ≤ 50 ms.

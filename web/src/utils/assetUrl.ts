@@ -25,7 +25,18 @@ export function resolveAssetUrlWithBase(
   return joinBase(baseUrl || "./", clean);
 }
 
+/** a lesson package's files (utils/lessonPackage.ts): site path without the leading slash -> blob URL */
+let overrides: ReadonlyMap<string, string> | null = null;
+
+export function setAssetOverrides(map: ReadonlyMap<string, string> | null): void {
+  overrides = map && map.size ? map : null;
+}
+
 export function resolveAssetUrl(rawPath: string): string {
+  if (overrides) {
+    const hit = overrides.get(rawPath.replace(/^\.?\/+/, ""));
+    if (hit) return hit;
+  }
   const env = (typeof import.meta !== "undefined" ? import.meta.env : undefined) as
     | { BASE_URL?: string; VITE_MEDIA_BASE_URL?: string }
     | undefined;

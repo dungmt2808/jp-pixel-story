@@ -109,7 +109,43 @@ function renderStudioCard() {
   );
 }
 
-function MascotShelf() {
+/** 📦 a lesson package (.lesson.zip from タヌ Studio's "Xuất gói"): played from the file, no server needed */
+function PackageCard({ onOpenPackage, note }: { onOpenPackage: (file: File) => void; note?: string | null }) {
+  const pick = (e: { currentTarget: HTMLInputElement }) => {
+    const f = e.currentTarget.files?.[0];
+    e.currentTarget.value = "";
+    if (f) onOpenPackage(f);
+  };
+  return (
+    <article key="package" className="washi-card washi-package-card">
+      <label className="washi-card-thumb washi-package-thumb" title="Chọn hoặc thả file .lesson.zip vào đây">
+        <span className="washi-package-icon" aria-hidden="true">📦</span>
+        <span className="washi-level-tag">.lesson.zip</span>
+        <input type="file" accept=".zip,application/zip" hidden onChange={pick} />
+      </label>
+      <div className="washi-card-body">
+        <div className="washi-card-text">
+          <h3 className="washi-card-ja">Mở gói bài</h3>
+          <p className="washi-card-vi">Gói xuất từ タヌ Studio: bài, giọng, hình và ghi công trong một file — chơi ngay trên trình duyệt</p>
+        </div>
+        {note && (
+          <p className="washi-package-note" role="status">
+            {note}
+          </p>
+        )}
+        <div className="washi-card-footer">
+          <label className="washi-btn-play">
+            <span aria-hidden="true">📦</span>
+            <span>Chọn gói…</span>
+            <input id="packageInput" type="file" accept=".zip,application/zip" hidden onChange={pick} />
+          </label>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MascotShelf({ onOpenPackage, packageNote }: { onOpenPackage?: (file: File) => void; packageNote?: string | null }) {
   return (
     <section className="washi-section">
       <div className="washi-sec-head">
@@ -129,6 +165,7 @@ function MascotShelf() {
       <div className="washi-story-grid">
         {MASCOT_EPISODES.map(renderMascotCard)}
         {renderStudioCard()}
+        {onOpenPackage && <PackageCard onOpenPackage={onOpenPackage} note={packageNote} />}
       </div>
     </section>
   );
@@ -141,6 +178,9 @@ interface StoryLibraryProps {
   onSelectChoukai: (examId: string) => void;
   onSelectDokkai: (examId: string) => void;
   onSelectGengo: (examId: string) => void;
+  /** 📦 Mở gói bài: a .lesson.zip exported from タヌ Studio */
+  onOpenPackage?: (file: File) => void;
+  packageNote?: string | null;
 }
 
 type NavTab = "home" | "stories" | "jlpt";
@@ -305,6 +345,8 @@ export function StoryLibrary({
   onSelectChoukai,
   onSelectDokkai,
   onSelectGengo,
+  onOpenPackage,
+  packageNote,
 }: StoryLibraryProps) {
   const [tab, setTab] = useState<NavTab>("home");
 
@@ -483,7 +525,18 @@ export function StoryLibrary({
   const heroDictDone = heroStory ? getSavedDictationCount(heroStory.id) : 0;
 
   return (
-    <div className="washi-library">
+    <div
+      className="washi-library"
+      onDragOver={(e) => {
+        if (onOpenPackage && e.dataTransfer.types.includes("Files")) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        const f = e.dataTransfer.files?.[0];
+        if (!onOpenPackage || !f || !/\.zip$/i.test(f.name)) return;
+        e.preventDefault();
+        onOpenPackage(f);
+      }}
+    >
       {/* Clean Warm Washi Top Navigation */}
       <header className="washi-topbar">
         <div className="washi-topbar-inner">
@@ -640,7 +693,7 @@ export function StoryLibrary({
               </div>
             </section>
 
-            <MascotShelf />
+            <MascotShelf onOpenPackage={onOpenPackage} packageNote={packageNote} />
 
             {/* Shelf 2: Grouped JLPT Exam Rooms */}
             {examGroups.length > 0 && (
@@ -720,7 +773,7 @@ export function StoryLibrary({
               </div>
             </section>
 
-            <MascotShelf />
+            <MascotShelf onOpenPackage={onOpenPackage} packageNote={packageNote} />
           </>
         )}
 

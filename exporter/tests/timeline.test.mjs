@@ -120,6 +120,8 @@ test("parseArgs validates fps/width and rejects unknown flags", () => {
   assert.equal(a.check, true);
   assert.equal(a.voiceOnly, false);
   assert.equal(parseArgs(["node", "x", "--voice-only"]).voiceOnly, true);
+  assert.equal(parseArgs(["node", "x", "--public", "/tmp/p"]).publicDir, "/tmp/p");
+  assert.equal(parseArgs(["node", "x"]).publicDir, "");
   assert.throws(() => parseArgs(["node", "x", "--fps", "0"]));
   assert.throws(() => parseArgs(["node", "x", "--width", "100"]));
   assert.throws(() => parseArgs(["node", "x", "--bogus"]));

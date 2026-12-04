@@ -13,7 +13,7 @@ from PIL import Image
 from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
-from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, standalone_spec, story_line_spec
+from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, old_reading, shown_words, standalone_spec, story_line_spec
 
 KANJI_RE = re.compile(r"[\u4e00-\u9faf]")
 RUBY_BRACE_RE = re.compile(r"\{([^|}]+)\|([^}]+)\}")
@@ -23,7 +23,7 @@ RUBY_BRACE_RE = re.compile(r"\{([^|}]+)\|([^}]+)\}")
 VIBE_EMOTES = {"sweat", "anger", "heart", "sparkle", "shock", "question", "note", "dots", "gloom"}
 VIBE_ACTIONS = {"hop", "bow", "startle", "shiver", "lean", "sway"}
 VIBE_CAMERAS = {"push", "punch", "close", "shake", "pan_left", "pan_right"}
-VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart"}
+VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom", "heart", "chomp"}
 VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "moonlit", "rain", "warm", "dark"}
 # web/src/audio/themes.ts: chiptune themes, recorded loops (BGM_FILES) and mood aliases
 VIBE_BGM = {"default", "depato_sunny", "depato_rain", "ukulele", "koto", "musicbox", "musicbox_night", "musicbox_sad",
@@ -39,8 +39,8 @@ MASCOT_SHELLS = {"sky", "matcha", "sakura", "gold"}
 PROCEDURAL_MASCOTS = set(load_schema()["characters"])
 MASCOT_COSTUMES = set(load_schema()["costumes"])
 PROC_SETS = {"shibuya", "shibuya_today", "konbini_skyline", "konbini_exterior", "konbini_interior", "konbini_counter", "konbini_closeup", "konbini_outro",
-             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts, drawn by labs/mascot-motion/world*.js)
-             "village", "engawa", "moon_close"}
+             # タヌ Studio's worlds (web/src/engine/proc/tsukimi.ts + studioSets.ts, drawn by labs/mascot-motion/world*.js)
+             "village", "engawa", "moon_close", "plain", "snow", "house", "stage", "pond", "closeup"}
 
 
 def vocab_needles(v: dict[str, Any]) -> list[str]:
@@ -299,12 +299,184 @@ def _check_tts_hash(label: str, obj: dict[str, Any], spec: Any, issues: list[str
         )
 
 
+def _check_reading_words(label: str, line: dict[str, Any], issues: list[str]) -> None:
+    """`ttsFor`: the words a line's reading (ttsText) and its clip were made for. The ttsHash only covers the reading,
+    so new words under an old ttsText still pass it while the clip says the old sentence (gongitsune g05 edited to
+    こんにちは。 played 7.68 s about ごん)."""
+    tts_for = line.get("ttsFor")
+    if tts_for is None:
+        return
+    if not isinstance(tts_for, str):
+        issues.append(f"[Structure] {label}.ttsFor: must be a string (the words the reading / clip was made for)")
+        return
+    if not old_reading(line):
+        return
+    now = shown_words(line)
+    if line.get("audioUrl"):
+        issues.append(f"[Stale Audio] {label}: the words are now '{now}' but the clip and its ttsText were made for "
+                      f"'{tts_for}' (ttsFor) — fix the reading, then re-run voicevox_generate_story_audio")
+    else:
+        issues.append(f"[Old Reading] {label}: ttsText '{line.get('ttsText')}' is the reading of '{tts_for}' (ttsFor), "
+                      f"not of '{now}' — fix ttsText and set ttsFor to the new words (or drop ttsText), then voice it")
+
+
+def _check_voice_credits(data: dict[str, Any], issues: list[str]) -> None:
+    """every voiced line can be credited 'VOICEVOX:<character>' (web/src/data/voicevox_characters.json)"""
+    from lesson_package import VOICES_TABLE, unknown_speakers
+
+    if not VOICES_TABLE.is_file():
+        return
+    unknown = unknown_speakers(data)
+    if unknown:
+        issues.append(
+            f"[Credit] speakerId {unknown} is not in web/src/data/voicevox_characters.json: "
+            "add its character so the lesson can credit 'VOICEVOX:<character>'"
+        )
+
+
+def _where(scene: Any, si: int) -> str:
+    """how messages name a scene: its id (the Studio jumps to it), else its index"""
+    sid = scene.get("id") if isinstance(scene, dict) else None
+    return sid if isinstance(sid, str) and sid else f"scenes[{si}]"
+
+
+def story_structure_issues(data: Any) -> list[str]:
+    """The shape of a story.json before any content check: every list / object the checks walk is the right type
+    and every line and scene has an id. A broken shape is reported here (`[Structure] <scene>/<path>: ...`) and the
+    content checks are skipped, so a half-typed edit gives a list of problems, never a KeyError."""
+    out: list[str] = []
+    if not isinstance(data, dict):
+        return ["[Structure] story.json: expected an object { ... }"]
+    scenes = data.get("scenes")
+    if not isinstance(scenes, list):
+        return ["[Structure] story.json: `scenes` must be a list [ ... ]"]
+    for key in ("assets", "voices", "mascotMotions", "mascotCast"):
+        if key in data and not isinstance(data[key], dict):
+            out.append(f"[Structure] story.json: `{key}` must be an object")
+
+    def is_list_of_dicts(v: Any) -> bool:
+        return isinstance(v, list) and all(isinstance(x, dict) for x in v)
+
+    def line(where: str, ln: Any, need_id: bool) -> None:
+        if not isinstance(ln, dict):
+            out.append(f"[Structure] {where}: a line must be an object")
+            return
+        if need_id and not (isinstance(ln.get("id"), str) and ln["id"]):
+            out.append(f"[Structure] {where}.id: missing (every line needs a string id)")
+        jr = ln.get("jaRuby")
+        if jr is not None and not isinstance(jr, str) and not is_list_of_dicts(jr):
+            out.append(f"[Structure] {where}.jaRuby: a {{漢字|かんじ}} string (or a list of {{t, r}} segments)")
+        for k in ("audioUrl", "jaPlain", "vi", "speaker"):
+            if ln.get(k) is not None and not isinstance(ln[k], str):
+                out.append(f"[Structure] {where}.{k}: must be a string")
+
+    for si, sc in enumerate(scenes):
+        w = _where(sc, si)
+        if not isinstance(sc, dict):
+            out.append(f"[Structure] scenes[{si}]: a scene must be an object")
+            continue
+        if not (isinstance(sc.get("id"), str) and sc["id"]):
+            out.append(f"[Structure] {w}.id: missing (every scene needs a string id)")
+        lines = sc.get("lines")
+        if lines is not None:
+            if not isinstance(lines, list):
+                out.append(f"[Structure] {w}/lines: must be a list [ ... ]")
+            else:
+                for li, ln in enumerate(lines):
+                    line(f"{w}/lines[{li}]", ln, True)
+        for key, kind in (("people", dict), ("cast", dict), ("titleCard", dict), ("interaction", dict), ("minigame", dict),
+                          ("cues", list), ("labels", list), ("overlays", list)):
+            if sc.get(key) is not None and not isinstance(sc[key], kind):
+                out.append(f"[Structure] {w}/{key}: must be {'an object' if kind is dict else 'a list'}")
+        if sc.get("stamp") is not None and not isinstance(sc["stamp"], (str, dict)):
+            out.append(f"[Structure] {w}/stamp: a string or an object")
+        for key in ("summary",):
+            if sc.get(key) is not None and not isinstance(sc[key], str):
+                out.append(f"[Structure] {w}/{key}: must be a string")
+        if isinstance(sc.get("labels"), list) and not is_list_of_dicts(sc["labels"]):
+            out.append(f"[Structure] {w}/labels: every label must be an object")
+        for pid, pd in (sc.get("people") or {}).items() if isinstance(sc.get("people"), dict) else []:
+            if not isinstance(pd, dict):
+                out.append(f"[Structure] {w}/people.{pid}: must be an object")
+                continue
+            tap = pd.get("onTap")
+            if tap is not None and not isinstance(tap, dict):
+                out.append(f"[Structure] {w}/people.{pid}.onTap: must be an object")
+            elif isinstance(tap, dict) and tap.get("line") is not None:
+                line(f"{w}/people.{pid}.onTap.line", tap["line"], False)
+        if isinstance(sc.get("cues"), list):
+            for ci, cue in enumerate(sc["cues"]):
+                if not isinstance(cue, dict):
+                    out.append(f"[Structure] {w}/cues[{ci}]: must be an object")
+                elif cue.get("people") is not None and not is_list_of_dicts(cue["people"]):
+                    out.append(f"[Structure] {w}/cues[{ci}].people: a list of {{who, ...}} objects")
+        inter = sc.get("interaction")
+        if isinstance(inter, dict):
+            for key in ("items", "spots"):
+                if inter.get(key) is not None and not is_list_of_dicts(inter[key]):
+                    out.append(f"[Structure] {w}/interaction.{key}: a list of objects")
+            for key in ("doneLines", "stepLines"):
+                if inter.get(key) is not None and not isinstance(inter[key], list):
+                    out.append(f"[Structure] {w}/interaction.{key}: must be a list")
+            for key in ("hold", "slide", "turn", "pump"):
+                if inter.get(key) is not None and not isinstance(inter[key], dict):
+                    out.append(f"[Structure] {w}/interaction.{key}: must be an object")
+            if inter.get("doneLine") is not None:
+                line(f"{w}/interaction.doneLine", inter["doneLine"], False)
+        mg = sc.get("minigame")
+        if isinstance(mg, dict):
+            choices = mg.get("choices")
+            if choices is not None and not is_list_of_dicts(choices):
+                out.append(f"[Structure] {w}/minigame.choices: a list of objects")
+            elif isinstance(choices, list):
+                for ci, ch in enumerate(choices):
+                    if not (isinstance(ch.get("id"), str) and ch["id"]):
+                        out.append(f"[Structure] {w}/minigame.choices[{ci}].id: missing (every choice needs a string id)")
+                    if ch.get("responseLine") is not None:
+                        line(f"{w}/minigame.choices[{ci}].responseLine", ch["responseLine"], False)
+    return out
+
+
+def _read_story(path: Path, issues: list[str]) -> dict[str, Any] | None:
+    """story.json for the content checks, or None (its problems added to `issues`) when it is not JSON or its shape
+    is broken"""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        issues.append(f"[Bad JSON] story.json: {exc}")
+        return None
+    structure = story_structure_issues(data)
+    issues.extend(structure)
+    return None if structure else data
+
+
 def validate_story_folder(
     story_dir: str | Path,
     *,
     web_public_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Validate Furigana completeness, audio files, quiz answers, and dictation readiness."""
+    """Validate Furigana completeness, audio files, quiz answers, and dictation readiness.
+
+    Never raises on a story's content: a shape the checks do not expect is a `[Structure]` issue, and anything the
+    structure check missed becomes a `[Validator Error]` issue (with where it happened) instead of an exception."""
+    try:
+        return _validate_story_folder(story_dir, web_public_dir=web_public_dir)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+        import traceback
+
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        sdir = Path(story_dir).expanduser().resolve()
+        issue = (f"[Validator Error] {type(exc).__name__}: {exc} (content_validator.py:{frame.lineno}): a story shape "
+                 "the checks do not expect; the checks after it did not run")
+        return {"ok": False, "story_dir": str(sdir), "registered_in_catalog": False, "stats": {},
+                "issue_count": 1, "issues": [issue], "warnings": []}
+
+
+def _validate_story_folder(
+    story_dir: str | Path,
+    *,
+    web_public_dir: str | Path | None = None,
+) -> dict[str, Any]:
     sdir = Path(story_dir).expanduser().resolve()
     public_root = (
         Path(web_public_dir).expanduser().resolve()
@@ -339,12 +511,14 @@ def validate_story_folder(
             if entry.get("id") == sdir.name:
                 catalog_entry = entry
 
-    if story_json.exists():
-        data = json.loads(story_json.read_text(encoding="utf-8"))
+    data = _read_story(story_json, issues) if story_json.exists() else None
+    if data is not None:
         _check_story_assets(data, sdir, public_root, catalog_entry, issues, stats, warnings)
+        _check_voice_credits(data, issues)
         voices = data.get("voices", {})
         for line, default_id in iter_story_lines(data):
             _check_tts_hash(f"story/{line.get('id') or default_id}", line, story_line_spec(line, voices), issues, stats)
+            _check_reading_words(f"story/{line.get('id') or default_id}", line, issues)
         for sc in data.get("scenes", []):
             for ln in sc.get("lines", []):
                 stats["kanji_blocks_checked"] += 1
@@ -447,6 +621,15 @@ def validate_story_folder(
         # vibe kit (web/src/engine/cinemaVibe.ts + web/src/audio/themes.ts)
         for line, default_id in iter_story_lines(data):
             lid = line.get("id", default_id)
+            # jaPlain is the text of jaRuby, with a ttsText too: VOICEVOX reads jaPlain (without a ttsText) and the
+            # dictation grades against it — a jaRuby edited alone keeps the old words there (and in the clip + ttsHash)
+            jr, jp = line.get("jaRuby"), line.get("jaPlain")
+            if isinstance(jr, str) and isinstance(jp, str):
+                if re.sub(r"[\s\u3000]", "", braced_to_plain(jr)) != re.sub(r"[\s\u3000]", "", jp):
+                    why = ("the dictation grades jaPlain, and ttsFor follows the words" if line.get("ttsText")
+                           else "the voice reads jaPlain")
+                    issues.append(f"[Plain Mismatch] {lid}: jaPlain '{jp}' is not the text of jaRuby '{braced_to_plain(jr)}' "
+                                  f"({why}: change both, then regenerate the audio)")
             if line.get("emote") and line["emote"] not in VIBE_EMOTES:
                 issues.append(f"[Unknown Emote] {lid}: '{line['emote']}' (use one of {sorted(VIBE_EMOTES)})")
             if line.get("action") and line["action"] not in VIBE_ACTIONS:

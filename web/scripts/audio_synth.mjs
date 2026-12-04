@@ -158,6 +158,11 @@ const SFX = {
     addTone(b, { at: 0, freq: 659.25, dur: 0.16, type: "sine", vol: 0.28 });
     addTone(b, { at: 0.14, freq: 880.0, dur: 0.28, type: "sine", vol: 0.28 });
   },
+  // a bite (the lab's sfx_chomp: a 150 Hz thump under a short bright click) — a mascot's `chomp` motion event
+  chomp: (b) => {
+    addTone(b, { at: 0, freq: 150, freqEnd: 110, dur: 0.12, type: "sine", vol: 0.5 });
+    addNoise(b, { at: 0, dur: 0.03, vol: 0.4, cutoffStart: 0.5, cutoffEnd: 0.9, seed: 11 });
+  },
 };
 
 export function sfxNames() {

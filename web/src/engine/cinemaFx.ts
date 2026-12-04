@@ -88,6 +88,32 @@ export function drawTargetGlow(ctx: CanvasRenderingContext2D, at: Vec, t: number
   }
 }
 
+/** Size of the paper card a drag item without a sprite is drawn as (a word card: its label shows above it). */
+export const WORD_CARD = { w: 18, h: 12 } as const;
+
+/**
+ * A drag item with no picture (a lesson made in タヌ Studio before any art): a small paper card with a coloured
+ * band, so the player sees what to pick up and where it goes. `seed` picks the band colour.
+ */
+export function drawWordCard(ctx: CanvasRenderingContext2D, at: Vec, seed: number, lifted = false): void {
+  const bands = ["#d96934", "#5a8c4e", "#41527d", "#b8382c", "#8f56b8", "#f4a442"];
+  const x = Math.round(at[0] - WORD_CARD.w / 2), y = Math.round(at[1] - WORD_CARD.h / 2) - (lifted ? 1 : 0);
+  const { w, h } = WORD_CARD;
+  if (!lifted) {
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(x + 1, y + h, w - 1, 1);
+  }
+  ctx.fillStyle = "#3a2620";
+  ctx.fillRect(x + 1, y, w - 2, h);
+  ctx.fillRect(x, y + 1, w, h - 2);
+  ctx.fillStyle = "#f6eed8";
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = bands[Math.abs(Math.round(seed)) % bands.length];
+  ctx.fillRect(x + 1, y + 1, w - 2, 3);
+  ctx.fillStyle = "#c9b48e";
+  for (let k = 0; k < 2; k++) ctx.fillRect(x + 3, y + 6 + k * 2, w - 6 - k * 4, 1);
+}
+
 /** Dotted arc + arrow head from an item to its target (the drag hint). */
 export function drawArcHint(ctx: CanvasRenderingContext2D, from: Vec, to: Vec, t: number): void {
   const dots = arcDots(from, to, 8, Math.max(18, Math.abs(to[0] - from[0]) * 0.3));

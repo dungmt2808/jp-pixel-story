@@ -9,6 +9,8 @@
  *   - omusubi-kororin mouse_house: pound the mochi, 6 clicks on the rhythm button (interaction `pump`).
  *   - tsukimi engawa_count: drag five dango from the plate onto the sanbō, fast (a `pool`; ピヨ's counts queue);
  *   - tsukimi engawa_paku: tap タヌ outside the mini-game and it reacts (people `onTap`, logged as `tap:tanu`).
+ *   - lip-sync clock (desktop): ⏸ holds the mouths where the voice stopped; at 1.25x / 0.75x they run at that rate
+ *     (window.__JP_LIP_PROBE__ = the clip time the mouths are drawn at).
  *
  * Usage: node tests/input.e2e.mjs --url http://127.0.0.1:4173 [--shots out/input]
  */
@@ -133,6 +135,35 @@ try {
     if (!ok) failed.push(`tsukimi-tap-${vpName}`);
     await page.close();
   }
+  // the lip-sync clock follows the voice: paused with it, at its playback rate (a 13.8 s line, real buttons)
+  {
+    const page = await browser.newPage(VIEWPORTS[0][1]);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => { window.__JP_LIP_PROBE__ = { frames: 0 }; });
+    await page.goto(`${base}/?story=jlpt-n4-2025-12-japan-life&scene=0`, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__JP_LIP_PROBE__.line === "l01_l01" && window.__JP_LIP_PROBE__.age > 0.8, null, { timeout: 30000 });
+    const sample = () => page.evaluate(() => ({ age: window.__JP_LIP_PROBE__.age, now: performance.now() }));
+    const rate = async () => { const a = await sample(); await page.waitForTimeout(1200); const b = await sample(); return (b.age - a.age) / ((b.now - a.now) / 1000); };
+    const problems = [];
+    await page.click('.cine-tool[title^="Tạm dừng"]');
+    await page.waitForTimeout(200);
+    const p0 = await sample();
+    await page.waitForTimeout(1000);
+    const p1 = await sample();
+    if (Math.abs(p1.age - p0.age) > 0.02) problems.push(`paused: the mouths ran on ${(p1.age - p0.age).toFixed(2)} s`);
+    await page.click('.cine-tool[title="Tốc độ giọng"]'); // 1x → 1.25x
+    await page.click('.cine-tool[title^="Tiếp tục"]');
+    const fast = await rate();
+    if (fast < 1.1 || fast > 1.4) problems.push(`1.25x: the mouths ran at ${fast.toFixed(2)}x`);
+    await page.click('.cine-tool[title="Tốc độ giọng"]'); // 1.25x → 0.75x
+    const slow = await rate();
+    if (slow < 0.62 || slow > 0.88) problems.push(`0.75x: the mouths ran at ${slow.toFixed(2)}x`);
+    const ok = !problems.length && !errors.length;
+    console.log(`${ok ? "✓" : "✗"} lip clock: paused holds, 1.25x → ${fast.toFixed(2)}x, 0.75x → ${slow.toFixed(2)}x${ok ? "" : ": " + [...problems, ...errors].join(" | ")}`);
+    if (!ok) failed.push("lip-clock");
+    await page.close();
+  }
 } finally {
   await browser.close();
 }
@@ -140,4 +171,4 @@ if (failed.length) {
   console.error(`INPUT E2E FAILED: ${failed.join(", ")}`);
   process.exit(1);
 }
-console.log(`\nINPUT E2E PASSED: ${(CASES.length + 1) * VIEWPORTS.length} interactions completed with real mouse input.`);
+console.log(`\nINPUT E2E PASSED: ${(CASES.length + 1) * VIEWPORTS.length} interactions completed with real mouse input; the lip clock follows pause and speed.`);

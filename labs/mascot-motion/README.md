@@ -223,8 +223,36 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
 - Xem thử: app chính mở trong khung với `?preview=studio&scene=N` và nhận **bản đang sửa chưa lưu** qua `postMessage`
   (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
   chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
+- **Động tác theo câu**: dưới mỗi câu, chọn ai + (sau bao nhiêu giây) + động tác → cue `{ "line": i, "people": [{ "who",
+  "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu đó: động tác (`cues[].line`), mẹo
+  ngữ pháp (`tips[].after`) và nhãn (`labels[].afterLine`) — xoá câu thì mẹo của nó hiện sau câu trước, nhãn hiện từ câu
+  kế. Động tác có sự kiện tự phát tiếng (ôm → ding, thả phao / thổi → whoosh, nhặt → pop, nhai → chomp), ghi vào MP4 đúng lúc.
+- **Cách đọc** (`ttsText`, hiện dưới câu có nó — vd. tên 兵十 viết kana ひょうじゅう): VOICEVOX đọc theo ô này. Sửa chữ của
+  câu thì `jaPlain` đổi theo, clip cũ thành **♪ cũ** (xem thử phát không tiếng) và ô cách đọc báo đỏ `[ttsText]`: sửa cách
+  đọc cho câu mới, hoặc xoá trống để đọc theo chữ; bấm 🔊 khi chưa sửa thì Studio hỏi (OK = bỏ cách đọc cũ), không bao
+  giờ gửi cách đọc của câu cũ cho VOICEVOX. Câu nhớ cách đọc làm cho chữ nào (`ttsFor`): **Lưu** khi chữ đã đổi vẫn được,
+  nhưng giọng cũ bị gỡ khỏi câu (thanh trạng thái báo "gỡ giọng cũ của N câu"), nên mở lại bài không bao giờ phát câu cũ
+  dưới phụ đề mới — sửa cách đọc rồi bấm 🔊 để có giọng mới.
+- **Nháp** (trong trình duyệt, theo từng bài **và từng tab**): hai tab sửa cùng một bài giữ hai bản nháp riêng, không đè
+  nhau; mở lại bài có nhiều nháp thì Studio liệt kê từng bản (giờ sửa, câu đã đổi) để chọn bản khôi phục, mở bản đã lưu,
+  hoặc bỏ cả. Khôi phục nháp của tab khác, hay "Mở bản trên đĩa (giữ các nháp)", không mất nháp của tab này: nó nằm
+  yên chỗ cũ ("bản trước của tab này"), tab ghi các sửa đổi mới vào một nháp khác; phần tab kia gõ thêm trong lúc đang
+  chọn vẫn còn. Bộ nhớ trình duyệt đầy thì Studio báo không giữ được nháp, và không ghi đè bản nào. Mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người soạn chọn bỏ. Chữ gõ trong lúc
+  đang mở bài khác vẫn vào nháp của bài cũ trước khi màn hình đổi sang bài mới. Nháp nhớ
+  clip nào làm cho chữ nào, nên khôi phục nháp không làm sống lại clip của chữ cũ. Lưu, Kiểm tra, 🔊, 📦 trả lời muộn sau
+  khi đã mở bài khác (hay mở lại bài này) thì bị bỏ qua, chỉ báo ở thanh trạng thái — không hộp thoại, không đè nội dung
+  bài đang mở; kết quả Kiểm tra luôn gắn với đúng nội dung đã gửi (sửa trong lúc chờ → "kết quả cũ").
+- Màn hình điện thoại (390 px): thanh trên cùng gói lại, nút **Lưu** luôn ở đó (trong tab Bài học nó lưu bài).
+- **Ghi công** (cột trái, dưới danh sách cảnh): Tác giả / Giấy phép / Nguồn → `story.author` / `story.license` /
+  `story.source`; đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>` theo giọng từng câu.
+- **📦 Xuất gói** (cần `studio_server.py`, `POST /api/story/package`): `<bài>.lesson.zip` của **bản đang sửa** (lưu hay
+  chưa) — `manifest.json` (sha256 từng file, ghi công, giấy phép), `CREDITS.md`, `story.json`, mọi file giọng / hình bài
+  dùng, và các động tác / khách mời bài dùng đúng như trong Studio lúc đó (sửa chưa lưu cũng vào: `story.mascotMotions`). Câu đã đổi chữ mà chưa tạo giọng lại thì hỏi trước (trong gói câu đó không có giọng); còn lỗi `content_validator`
+  thì hỏi trước khi xuất. Mở gói trên trang chủ bằng **📦 Mở gói bài** (không cần server), xuất MP4 bằng
+  `exporter --package`.
 - **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
-  trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
+  trên web thì tải `story.json` về. Sau khi lưu, server chỉ xoá clip Studio mà **bản đã lưu trước đó** dùng và bản mới bỏ
+  — clip vừa tạo cho nháp của tab / cửa sổ khác (chưa lưu) không bị xoá. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
   đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.
 
 ### Tham khảo các công cụ tương tự

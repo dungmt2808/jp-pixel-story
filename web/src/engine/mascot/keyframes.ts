@@ -282,6 +282,57 @@ export function motionEvents(m: MascotMotion | undefined, t0: number, t1: number
   return out;
 }
 
+/**
+ * The names of a motion pack in an order where every `base` is defined before the motions built on it, so a
+ * pack means the same whatever the order of its keys. `known(name)` says whether an action exists outside the
+ * pack (code actions, an earlier pack). A missing base or a cycle is reported and its motions left out (with
+ * the ones built on them) instead of stopping the whole pack. Same rules as labs `MM.packOrder`.
+ */
+export function packOrder(pack: MotionPack, known: (name: string) => boolean): { order: string[]; errors: string[] } {
+  const items = Object.keys(pack || {}).filter((k) => !k.startsWith("_"));
+  const inPack = new Set(items);
+  const isDuet = (k: string) => !!(pack[k] && typeof pack[k] === "object" && "tracks" in (pack[k] as object));
+  /** the pack entry a base name points at: a solo motion, or the duet behind "<duet>.A" */
+  const entryOf = (b: string): string | null => {
+    if (inPack.has(b) && !isDuet(b)) return b;
+    const m = /^(.*)\.(A|B)$/.exec(b);
+    if (m && inPack.has(m[1]) && isDuet(m[1])) return m[1];
+    return null;
+  };
+  const order: string[] = [];
+  const errors: string[] = [];
+  const state: Record<string, "visiting" | "done" | "bad"> = {};
+  const visit = (k: string, path: string[]): boolean => {
+    if (state[k] === "done") return true;
+    if (state[k] === "bad") return false;
+    if (state[k] === "visiting") {
+      const cyc = [...path.slice(path.indexOf(k)), k];
+      errors.push(`${k}: base cycle ${cyc.join(" → ")}`);
+      return false;
+    }
+    state[k] = "visiting";
+    const base = (pack[k] as { base?: unknown }).base;
+    let ok = true;
+    if (typeof base === "string" && base) {
+      const dep = entryOf(base);
+      if (dep) {
+        if (!visit(dep, [...path, k])) {
+          ok = false;
+          if (!errors.some((e) => e.startsWith(`${k}:`))) errors.push(`${k}: its base ${base} could not be loaded`);
+        }
+      } else if (!known(base)) {
+        ok = false;
+        errors.push(`${k}: unknown base ${base}`);
+      }
+    }
+    state[k] = ok ? "done" : "bad";
+    if (ok) order.push(k);
+    return ok;
+  };
+  for (const k of items) visit(k, []);
+  return { order, errors };
+}
+
 export class MotionRegistry {
   readonly builtinActions: Record<string, MascotActionFn>;
   readonly motions: Record<string, MascotMotion> = {};
@@ -457,12 +508,23 @@ export class MotionRegistry {
     }
   }
 
-  loadPack(pack: MotionPack): void {
-    for (const [k, item] of Object.entries(pack || {})) {
-      if (k.startsWith("_")) continue;
-      if ("tracks" in item && item.tracks) this.defineDuet(k, item as MascotDuet);
-      else this.defineMotion(k, item as MascotMotion);
+  /**
+   * Define every motion / duet of a pack, bases first (packOrder). Never throws: a broken entry is left out and
+   * reported (console + the returned list), so one bad motion cannot take the page down.
+   */
+  loadPack(pack: MotionPack): string[] {
+    const { order, errors } = packOrder(pack, (n) => !!this.actions[n]);
+    for (const k of order) {
+      const item = pack[k];
+      try {
+        if (item && typeof item === "object" && "tracks" in item && item.tracks) this.defineDuet(k, item as MascotDuet);
+        else this.defineMotion(k, item as MascotMotion);
+      } catch (e) {
+        errors.push(e instanceof Error ? e.message : String(e));
+      }
     }
+    if (errors.length && typeof console !== "undefined") console.warn(`mascot motions left out:\n${errors.join("\n")}`);
+    return errors;
   }
 
   getAction(name: string): MascotActionFn | undefined {

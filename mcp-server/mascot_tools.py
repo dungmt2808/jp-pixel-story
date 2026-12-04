@@ -220,6 +220,39 @@ def validate_guest_spec(key: str, spec: Any) -> list[str]:
     return issues
 
 
+def pack_action_names(pack: dict[str, Any]) -> set[str]:
+    """Actions a motions.json registers: solo motions by name, duets also as <name>.A / <name>.B."""
+    names: set[str] = set()
+    for k, v in pack.items():
+        if k.startswith("_"):
+            continue
+        names.add(k)
+        if isinstance(v, dict) and isinstance(v.get("tracks"), dict):
+            names.update(f"{k}.{role}" for role in v["tracks"])
+    return names
+
+
+def base_cycles(pack: dict[str, Any]) -> list[str]:
+    """`base` chains that loop (a -> b -> a): the runtime cannot define them in any order (packOrder leaves them out)."""
+    issues: list[str] = []
+    seen_cycles: set[frozenset[str]] = set()
+    entry = lambda b: b.rsplit(".", 1)[0] if "." in b and b.rsplit(".", 1)[0] in pack else b  # noqa: E731
+    for start in (k for k in pack if not k.startswith("_")):
+        path: list[str] = []
+        cur: str | None = start
+        while cur is not None and cur in pack and isinstance(pack[cur], dict):
+            if cur in path:
+                cyc = path[path.index(cur):]
+                if frozenset(cyc) not in seen_cycles:
+                    seen_cycles.add(frozenset(cyc))
+                    issues.append(f"[Motion] {cyc[0]}: base cycle {' → '.join([*cyc, cyc[0]])}")
+                break
+            path.append(cur)
+            b = pack[cur].get("base")
+            cur = entry(b) if isinstance(b, str) and b else None
+    return issues
+
+
 def validate_mascot_data(mascot_dir: str | Path) -> dict[str, Any]:
     """Validate motions.json, characters.json, and scenes.json inside a mascot studio folder."""
     mdir = Path(mascot_dir).expanduser().resolve()
@@ -242,9 +275,8 @@ def validate_mascot_data(mascot_dir: str | Path) -> dict[str, Any]:
     known_motion_names: set[str] = set()
     if motions_path.exists():
         mdata = json.loads(motions_path.read_text(encoding="utf-8"))
-        for k in mdata:
-            if not k.startswith("_"):
-                known_motion_names.add(k)
+        known_motion_names |= pack_action_names(mdata)
+        issues.extend(base_cycles(mdata))
         for k, v in mdata.items():
             if k.startswith("_"):
                 continue
@@ -301,9 +333,11 @@ def upsert_mascot_motion(name: str, motion: dict[str, Any], motions_json_path: s
         return {"ok": False, "issues": [f"[Motion] invalid motion name {name!r}"]}
     mpath = Path(motions_json_path).expanduser().resolve()
     data = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {"_doc": ""}
-    known = {k for k in data if not k.startswith("_")}
+    known = pack_action_names(data)
     is_duet = isinstance(motion, dict) and "tracks" in motion
     issues = validate_duet_spec(name, motion, known_actions=known) if is_duet else validate_motion_spec(name, motion, known_actions=known)
+    if not issues:
+        issues = base_cycles({**data, name: motion})
     if issues:
         return {"ok": False, "issues": issues}
     data[name] = motion

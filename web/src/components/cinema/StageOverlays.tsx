@@ -121,7 +121,8 @@ export function StageOverlays({
         (interaction.items ?? []).map((it, i) => {
           if (!it.label || dragRef.current[i]?.placed || draggingId === it.id) return null;
           const pdef = it.person ? currentScene.people?.[it.person] : undefined;
-          const lift = pdef ? personBox(pdef.kind, spritesRef.current).h + 12 : 22;
+          // a word card (no picture) is small: its label sits just above it
+          const lift = pdef ? personBox(pdef.kind, spritesRef.current).h + 12 : !it.item ? 14 : 22;
           return (
             <div key={it.id} className={`cine-tag ${tagEdge(it.from[0])}`} style={toPct(it.from[0], it.from[1] - lift)}>
               <RubyText segments={it.label} showFurigana={furiganaMode} />
