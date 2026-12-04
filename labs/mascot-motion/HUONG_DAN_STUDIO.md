@@ -1,0 +1,296 @@
+# Hướng dẫn sử dụng タヌ Studio
+
+タヌ Studio là trình soạn của jp-pixel-story. Ở đây bạn làm **động tác** cho dàn nhân vật, **nhân vật khách**, **cảnh
+dựng sẵn** và **bài học** (truyện hoạt hình có thoại tiếng Nhật, giọng VOICEVOX, mini-game), rồi xem thử ngay trong app
+chính, lưu, xuất gói `.lesson.zip` hay MP4. Mọi thứ Studio sửa là **dữ liệu JSON**: `motions.json`, `characters.json`,
+`scenes.json` và `story.json` của từng bài. Không phải vẽ lại hình: nhân vật được vẽ bằng code từ các thông số, nên một
+động tác chạy được trên mọi nhân vật và phóng to vẫn nét.
+
+Mục lục
+1. [Mở Studio: trên web hay trên máy](#1-mở-studio-trên-web-hay-trên-máy)
+2. [Màn hình chung](#2-màn-hình-chung)
+3. [Tab Chuyển động](#3-tab-chuyển-động)
+4. [Tab Nhân vật](#4-tab-nhân-vật)
+5. [Tab Cảnh](#5-tab-cảnh)
+6. [Tab Bài học — làm một bài từ đầu đến cuối](#6-tab-bài-học--làm-một-bài-từ-đầu-đến-cuối)
+7. [Nháp, Lưu và khi hai người / hai tab cùng sửa](#7-nháp-lưu-và-khi-hai-người--hai-tab-cùng-sửa)
+8. [Chia sẻ, gói bài, MP4](#8-chia-sẻ-gói-bài-mp4)
+9. [Dùng AI với Studio](#9-dùng-ai-với-studio)
+10. [Phím tắt](#10-phím-tắt)
+11. [Gặp lỗi thì làm gì](#11-gặp-lỗi-thì-làm-gì)
+
+---
+
+## 1. Mở Studio: trên web hay trên máy
+
+| | **Trên web** (GitHub Pages) | **Trên máy** (`studio_server.py`) |
+| :-- | :-- | :-- |
+| Mở | trang chủ → thẻ **タヌ Studio** → *Mở Studio* (`<site>/labs/mascot-motion/studio.html`) | `python3 labs/mascot-motion/studio_server.py` → <http://127.0.0.1:8765/studio.html> |
+| Lưu động tác / nhân vật / cảnh | tải file JSON về máy (nháp tự giữ trong trình duyệt) | ghi thẳng vào `labs/mascot-motion/*.json` |
+| Bài học | bài tạo trên trang sống **trong trình duyệt này**; bài có sẵn của site: sửa rồi *Tải story.json* | mở / lưu `web/public/stories/<bài>/story.json` (có kiểm tra xung đột) |
+| Kiểm tra bài | kiểm tra nhanh trong trình duyệt | + `content_validator` thật (âm thanh, hình, bảng màu…) |
+| Tạo giọng 🔊 | — | cần VOICEVOX chạy ở máy (`VOICEVOX_URL`, mặc định `http://127.0.0.1:50021`) |
+| 📦 Xuất gói | — | có |
+| AI (Gemini) | dán khoá Gemini của bạn trong thẻ AI | đặt `GEMINI_API_KEY` khi chạy server (hoặc dán khoá như trên web) |
+
+Ở máy, muốn xem thử bài trong app chính thì chạy thêm app:
+
+```bash
+cd web && npm run dev          # http://127.0.0.1:5173/ — ô "App" của tab Bài học trỏ tới đây
+```
+
+Cổng khác: `python3 labs/mascot-motion/studio_server.py --port 9000`. Server chỉ nghe ở máy mình (127.0.0.1).
+
+## 2. Màn hình chung
+
+- **Thanh trên:** 4 tab *Chuyển động · Nhân vật · Cảnh · Bài học*; ↶ / ↷ hoàn tác / làm lại; **Lưu** (Ctrl+S). Trong tab
+  Bài học, nút Lưu lưu **bài**; ở các tab khác nó lưu file dữ liệu đang sửa.
+- **Thanh trạng thái** (dưới thanh trên): mọi thông báo — đã lưu, lỗi, "chưa lưu…", nháp. Màu vàng / đỏ = cần để ý.
+- **Cột trái:** danh sách (động tác / nhân vật / cảnh / bài học). **Giữa:** sân khấu 320×200 và dòng thời gian.
+  **Cột phải:** các thẻ chỉnh.
+- **Trên web**, chỉnh sửa ở 3 tab đầu tự lưu thành nháp trong trình duyệt; nút **Bỏ nháp** đưa về dữ liệu gốc của site.
+- Điện thoại (≈390 px) vẫn dùng được: thanh trên gói lại, nút Lưu luôn hiện.
+
+## 3. Tab Chuyển động
+
+Sửa `motions.json`: mỗi động tác là một chuỗi **key** (mốc thời gian) với các thông số tư thế (nghiêng, co giãn, tay
+phải/trái, chân, đuôi, mắt, miệng…). Studio nội suy giữa các key.
+
+**Chọn / tạo:** ô *Tìm động tác…*; **+ đơn** (một nhân vật), **+ đôi** (hai nhân vật, ví dụ ôm), **+ 2 chân**, **+ chim**
+(mẫu cho dáng người / chim).
+
+**Thanh trên sân khấu:**
+- ▶/❚❚ phát (Space), tốc độ ×0.25 / ×0.5 / ×1.
+- *Ai* — nhân vật diễn; *&* — bạn diễn (động tác đôi); *Đồ* — trang phục; → đổi hướng; *Cỡ*; *Nền* (7 nền).
+- *Bóng key* (key trước xanh, key sau đỏ), *Xương* (tay chính cam ★, tay phụ xám nét đứt; nhãn P/T = phải/trái màn
+  hình), *Lưới* 320×200, *Lò xo* (lá, đuôi, đầu đung đưa), *SFX* (phát tiếng ở sự kiện `emit`).
+
+**Dòng thời gian:**
+- Hàng ◆ là các key: **kéo** để đổi thời điểm, **nhấp đúp** để thêm, giữ **Shift** để không bám lưới 0,01 s.
+- Mỗi thông số một hàng có đường cong giá trị; kéo thước để tua. ←/→ đi từng khung, **K** thêm key ở đầu phát.
+
+**Thẻ Key:** thời điểm, kiểu chuyển (ease, có hình đường cong), sự kiện `emit`, mắt, miệng, và thanh trượt cho từng
+thông số — luôn trong giới hạn an toàn (`MM.RANGE`; rê chuột lên tên để xem nghĩa). *+ key*, *Nhân bản key*, *Xoá key*
+(Delete).
+
+**Chỉnh bằng chuột trên sân khấu:** kéo **bàn tay** để đặt góc tay cho key ở đầu phát (Shift: cả độ dài tay).
+
+**Động tác đôi:** hai track A / B, tay chính từng vai, khoảng cách hai đầu (`sep`), **điểm chạm** (`contact`, *+ điểm
+chạm*) để tay đặt đúng lên vai bạn diễn.
+
+**Động tác viết bằng code** (`idle`, `bow`, `wave`…) không sửa key trực tiếp được: chọn *dài*, *số key*, *lặp* rồi
+**→ Keyframe** để lấy mẫu thành key và chỉnh tiếp.
+
+**Thẻ Kiểm tra:** kiểm tra trực tiếp (giới hạn khớp, key đầu / cuối, vòng lặp bị giật) và các `checks` của động tác
+(điều động tác phải làm, ví dụ "giơ tay qua miệng ở 0,4–0,6 s").
+
+**Giọng & Khẩu hình:** gõ một câu kana (ví dụ おはようございます！) để nhân vật nhép miệng ngay, hoặc chọn giọng rồi bấm
+**VOICEVOX** (cần server + VOICEVOX) và **▶ Nghe**.
+
+**Xuất sprite sheet:** *kiểu* Clips (sprite sheet một hàng + `meta.json` cho `SpriteAnimator`) hoặc Bust + Rig; *fps*;
+*cỡ*; *bảng màu* (khoá màu theo bảng của bài, báo nhóm màu bị gộp). Kèm `preview.gif` và `aseprite.json` (mở được bằng
+Aseprite / Phaser / Godot). Trên máy file vào `labs/mascot-motion/export/<tên>/`; trên web tải một `.zip`.
+
+**Xoá / đổi tên động tác:** Studio liệt kê mọi nơi đang dùng nó (động tác khác lấy nó làm `base`, `scenes.json`, kịch
+bản các tập, `story.json` của bài học) và hỏi lại.
+
+## 4. Tab Nhân vật
+
+Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhân vật đang chọn để thấy ngay nó trông thế nào khi cử
+động. Chọn *Đồ* và hướng ở thanh trên sân khấu.
+
+- **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (`mascots.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
+  **Nhân bản thành khách mới để sửa**.
+- **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
+  Nhân bản từ ネコ座長 / つる để có điểm khởi đầu. Đổi tên khách thì mọi nơi dùng tên cũ được báo.
+- **AI tạo nhân vật khách:** xem [mục 9](#9-dùng-ai-với-studio).
+
+## 5. Tab Cảnh
+
+Sửa `scenes.json`: những cảnh dựng sẵn (bối cảnh + diễn viên) để dùng lại.
+
+- **+ cảnh** (cột trái) hoặc **+ Cảnh mới**. Chọn **bối cảnh** và các núm của nó (giờ trong ngày, máy quay, đêm, mở
+  fusuma, mở rèm…).
+- **Kéo diễn viên** trên lưới 320×200 (toạ độ hiện ở thanh dưới); gán động tác, trang phục, hướng cho từng người.
+- **Xuất ảnh PNG** của cảnh.
+- **→ Chèn vào bài:** đưa cảnh này (bối cảnh, vị trí, hướng, động tác, trang phục) thành một cảnh mới của bài đang mở
+  ở tab Bài học. Đây là cách nhanh nhất để dựng cảnh cho bài.
+
+## 6. Tab Bài học — làm một bài từ đầu đến cuối
+
+Một bài là một `story.json`: danh sách **cảnh**; mỗi cảnh có bối cảnh, nhân vật (`people`), các **câu thoại** (tiếng
+Nhật có furigana, nghĩa tiếng Việt, giọng), động tác theo câu và có thể có một **trò chơi** (kéo thả / chạm).
+Định dạng đầy đủ: `.claude/skills/jp-pixel-story/references/story-schema.md`.
+
+### 6.1. Tạo bài
+1. Cột trái → **+ Bài mới**. Điền **id** (2–41 ký tự a-z, 0-9, dấu `-`, bắt đầu bằng chữ hoặc số; ví dụ `tanu-chao-ban`),
+   **Tên (日本語)**, **Tên (Việt)** → **Tạo bài**.
+2. Bài mới có 2 cảnh mẫu (タヌ và ピヨ chào nhau). Trên máy nó được ghi vào `web/public/stories/<id>/` và
+   `stories/index.json`; trên web nó nằm trong trình duyệt này (nhãn *máy này* ở danh sách).
+
+Mở bài có sẵn: bấm tên bài ở danh sách. Bài sinh từ script (`art-src/<bài>/build_story.py`, nhãn *script*) có ghi chú
+vàng: thử sửa ở đây được, nhưng phải chép thay đổi vào script vì lần build sau sẽ ghi đè.
+
+### 6.2. Soạn cảnh (thẻ *Soạn cảnh*)
+- **id cảnh** (ô cạnh tiêu đề), **bối cảnh** (đổi bối cảnh thì nhân vật vẫn đứng trên mặt đất).
+- **Nhân vật:** *+ nhân vật…* thêm một mascot; mỗi người có động tác lúc cảnh mở, nút ←/→ quay mặt, toạ độ, ✕ bỏ
+  (bỏ luôn các động tác của họ trong câu).
+- **+ cảnh** (cột trái): cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn. Hoặc dựng ở tab Cảnh rồi **→ Chèn vào bài**.
+- Danh sách cảnh ở cột trái báo đỏ cảnh còn lỗi.
+
+### 6.3. Câu thoại
+- **+ câu**; mỗi câu có: người nói (giọng), ô tiếng Nhật, ô nghĩa tiếng Việt, 🔊 (tạo giọng câu này), ↑ ↓ ✕.
+- **Furigana:** viết `{漢字|かんじ}`, hoặc bôi đen chữ Hán trong ô rồi bấm **ふ** và gõ cách đọc. Ô `jaPlain` (chữ không
+  furigana) tự cập nhật.
+- **Cách đọc** (`ttsText`): khi VOICEVOX đọc sai một tên riêng (ví dụ 兵十 → ひょうじゅう), ghi cách đọc kana vào ô
+  *cách đọc* dưới câu. Sửa chữ của câu mà chưa sửa cách đọc thì ô này báo đỏ "⚠ cách đọc của câu cũ" — sửa lại cho câu
+  mới, hoặc xoá trống để đọc theo chữ.
+- **Động tác theo câu:** dưới mỗi câu chọn *ai* + *sau bao nhiêu giây* + *động tác* → một chip (✕ để bỏ). Động tác có sự
+  kiện tự phát tiếng (ôm → ding, thả phao → whoosh, nhặt → pop, nhai → chomp) và được ghi đúng lúc vào MP4.
+- ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu: động tác, mẹo ngữ pháp (`tips`), nhãn (`labels`).
+- Mỗi câu có dấu trạng thái giọng: **chưa có**, **✓** (clip đúng chữ), **♪ cũ** (chữ đã đổi sau khi tạo giọng — xem thử
+  sẽ không phát clip cũ).
+
+### 6.4. Trò chơi trong cảnh
+- **+ Trò kéo thả:** thêm món (**+ món**) và chỗ thả; kéo vị trí trên sân khấu. Các món phải cách nhau > 18 px.
+- **+ Trò chạm:** thêm chỗ chạm (**+ chỗ**), mỗi chỗ có thể có một câu thoại khi chạm.
+- **Bỏ trò chơi** để xoá. Vùng chơi không được đè lên mặt nhân vật (Kiểm tra báo lỗi).
+- Bấm **✎ Sân khấu** để thấy và kéo vùng chơi, nhân vật trên lưới 320×200; nhấn vào một món / chỗ trong form để chọn nó
+  trên sân khấu.
+
+### 6.5. Sửa JSON trực tiếp
+Thẻ *Cảnh* → *JSON của cảnh (sửa trực tiếp)*: sửa thẳng JSON của cảnh đang chọn. Lỗi cú pháp báo dòng / cột; chưa sửa
+xong thì Studio vẫn giữ chữ bạn gõ trong nháp. Mọi sửa đổi bằng form, sân khấu hay JSON đều vào cùng một bản đang sửa.
+
+### 6.6. Ghi công
+Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví dụ `CC BY 4.0`; để trống = tác giả giữ quyền), **Nguồn**
+(nguyên tác, sách…). Đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>`.
+
+### 6.7. Xem thử, giọng, kiểm tra
+- **▶ Xem thử cảnh này:** app chính mở trong khung bên phải và phát cảnh đang chọn **với bản đang sửa** (chưa cần lưu).
+  Ô **App**: trên web là `../../`; trên máy là `http://127.0.0.1:5173/` (`npm run dev`).
+- **🔊 Giọng câu đã đổi:** tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần server + VOICEVOX). Câu có cách
+  đọc của câu cũ thì Studio hỏi trước (OK = bỏ cách đọc cũ), không bao giờ gửi cách đọc cũ cho VOICEVOX.
+- **Kiểm tra:** kiểm tra nhanh trong trình duyệt (id trùng, kanji thiếu furigana, ruby trong ô chữ thường, động tác không
+  tồn tại, người không có trong cảnh…) và, trên máy, `content_validator` thật. Kết quả ở thẻ *Kiểm tra*; sửa trong lúc
+  chờ thì kết quả ghi "kết quả cũ".
+
+### 6.8. Lưu
+- **Lưu bài** (Ctrl+S). Trên máy: kiểm tra rồi ghi `story.json` (còn lỗi thì hỏi "Vẫn lưu?"). Bài *máy này* trên web:
+  lưu trong trình duyệt. Bài của site trên web: tải `story.json`.
+- **Tải story.json:** luôn tải được bản đang sửa.
+- **Hoàn nguyên:** bỏ mọi sửa đổi chưa lưu của bài.
+- Câu đã đổi chữ mà chưa tạo giọng lại: khi lưu, giọng cũ được gỡ khỏi câu (thanh trạng thái báo "gỡ giọng cũ của N câu")
+  để không bao giờ phát câu cũ dưới phụ đề mới — bấm 🔊 để có giọng mới.
+
+## 7. Nháp, Lưu và khi hai người / hai tab cùng sửa
+
+- Mọi sửa đổi chưa lưu của một bài được giữ **trong trình duyệt**, theo **từng bài và từng tab**: tải lại trang, đóng
+  tab, mở bài khác đều không mất. Mở lại bài có nháp → Studio hỏi *Khôi phục?* (Huỷ = bỏ nháp, mở bản đã lưu).
+- Hai tab cùng sửa một bài: mỗi tab một nháp. Mở lại bài có nhiều nháp → hộp chọn liệt kê từng bản (giờ sửa, câu đã
+  đổi): **Khôi phục** một bản, **Mở bản trên đĩa (giữ các nháp)**, hoặc **Bỏ tất cả nháp**. Các bản không chọn vẫn được giữ.
+- **Xung đột khi lưu** (trên máy): nếu `story.json` trên đĩa đã đổi từ lúc bạn mở bài (hay từ lúc bắt đầu bản nháp
+  bạn khôi phục) — do tab khác, script, git — Studio cho xem chỗ khác và hỏi: *OK = ghi đè* · *Huỷ*; rồi hỏi có mở bản
+  trên đĩa thay cho bản trong Studio không. Không bao giờ âm thầm ghi đè phần người khác đã lưu.
+- **Bộ nhớ trình duyệt đầy:** Studio báo "không giữ được nháp". Khi đó mở bài khác (hay đóng tab trên web) với sửa đổi
+  chưa lưu thì Studio hỏi trước — **Huỷ** để ở lại, Lưu hoặc Tải story.json rồi mới đi.
+- Lưu / Kiểm tra / 🔊 / 📦 trả lời muộn sau khi bạn đã mở bài khác thì chỉ báo ở thanh trạng thái, không đổi bài đang mở.
+
+## 8. Chia sẻ, gói bài, MP4
+
+- **🔗 Chia sẻ:** tạo link chứa cả bài (`?story=<id>#lesson=…`), dùng địa chỉ ở ô App. Người nhận mở link là chơi được
+  (giọng chỉ có khi file giọng nằm trên site).
+- **📦 Xuất gói** (trên máy): `<bài>.lesson.zip` của **bản đang sửa** — `story.json`, mọi file giọng / hình bài dùng, các
+  động tác / khách mời bài dùng đúng như trong Studio lúc đó (kể cả chưa lưu), `manifest.json` (sha256 từng file),
+  `CREDITS.md`, giấy phép. Câu chưa có giọng mới hoặc bài còn lỗi thì Studio hỏi trước.
+- **Mở gói:** trang chủ → **📦 Mở gói bài** (không cần server).
+- **MP4:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
+- Kiểm tra một gói bằng dòng lệnh:
+  ```bash
+  cd mcp-server && uv run python lesson_package.py verify <bài>.lesson.zip --validate
+  ```
+
+## 9. Dùng AI với Studio
+
+### 9.1. AI ngay trong Studio (Gemini)
+- **Khoá:** trên web dán khoá Gemini API (lấy miễn phí ở aistudio.google.com/apikey) vào ô của thẻ AI → *Dùng khoá*.
+  Mặc định khoá chỉ nằm trong tab này; tick *Nhớ trên trình duyệt này* mới lưu lâu (không nên trên máy dùng chung). Nên
+  giới hạn khoá theo trang web (HTTP referrer) trong Google Cloud Console. Trên máy: `GEMINI_API_KEY=… python3
+  studio_server.py`.
+- **AI tạo động tác** (tab Chuyển động): mô tả bằng tiếng Việt / Nhật (ví dụ "giật mình ngã ngửa rồi lồm cồm bò dậy,
+  khoảng 2 giây"), chọn *Số bản* 1–3 → **Tạo**: các bản chạy song song cạnh nhau để chọn → *Dùng*. Bản vượt giới hạn
+  hoặc không đạt `checks` được gửi lại cho AI sửa (tối đa 3 vòng). Chế độ **Sửa động tác đang chọn**: "nảy hơn", "cúi
+  chậm lại"…
+- **AI tạo nhân vật khách** (tab Nhân vật): một câu mô tả (ví dụ "chú ếch xanh lá, bụng vàng nhạt, đeo nơ đỏ") → các
+  bản để chọn, đã kiểm tra bằng `MM.checkCharacter`.
+- **Không có khoá:** bấm **Sao chép prompt**, dán vào chatbot bất kỳ (ChatGPT, Claude, Gemini…), rồi dán JSON trả về vào
+  *Dán JSON từ chatbot khác* → **Nhập**. Studio vẫn kiểm tra như khi AI chạy trong trang.
+
+### 9.2. Đưa động tác cho một AI khác sửa — thẻ động tác (`tanu-motion/1`)
+Thẻ *Trao đổi với AI khác* (tab Chuyển động):
+1. Chọn động tác, ghi điều muốn sửa vào ô *Muốn sửa gì?* (ví dụ "giơ tay cao hơn, chậm lại") → **Xuất thẻ cho AI**.
+   Studio tải 3 file và chép sẵn prompt:
+   - `<tên>.motion.json` — thẻ tự giải thích: động tác, từng key bằng lời, giới hạn và ý nghĩa mọi thông số, số đo cơ
+     thể từng nhân vật, và `checks`;
+   - `<tên>.frames.png` — ảnh nhân vật ở các mốc thời gian (cho AI xem hình);
+   - `<tên>.prompt.md` — lời dặn cho AI.
+2. Đưa cả 3 cho AI kia (hay một người sửa).
+3. Dán thẻ AI trả về (hoặc **Mở file…**) → **Kiểm tra & so sánh**: giới hạn, vòng lặp, từng `check`, khác biệt từng key →
+   **Áp dụng**.
+
+Dòng lệnh (cùng mã):
+```bash
+node labs/mascot-motion/motion_card.mjs export count_up --out /tmp/cards --request "giơ tay cao hơn"
+node labs/mascot-motion/motion_card.mjs check  /tmp/cards/count_up.motion.json
+node labs/mascot-motion/motion_card.mjs import /tmp/cards/count_up.motion.json   # từ chối khi còn ✗ (trừ --force)
+```
+Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert_motion`.
+
+### 9.3. Nhân vật cho AI khác
+- **Khách mời** là một mục JSON trong `characters.json` (`guests.<tên>`: tai, đuôi, màu, chiều cao…). Có thể chép mục đó
+  cho AI khác sửa, rồi dán lại qua *Dán JSON từ chatbot khác* dạng `{"key": "<tên>", "spec": {…}}`; Studio kiểm tra
+  trước khi nhập. Agent dùng MCP `mascot_register_guest`.
+- **Dàn chính** vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ đổi được **bảng
+  màu**; đổi hình khối là sửa code, không qua Studio.
+
+### 9.4. AI soạn bài học
+- **Agent (Claude Code…) trong repo:** theo skill `jp-pixel-story`
+  (`.claude/skills/jp-pixel-story/SKILL.md`) + MCP server (`mcp-server/server.py`): viết kịch bản `story.json` (hoặc
+  `art-src/<bài>/build_story.py`), tạo giọng VOICEVOX, làm hình pixel, kiểm tra bằng validator, rồi mở bài trong Studio
+  để chỉnh tay và xem thử.
+- **AI bất kỳ (chatbot):** mở bài trong Studio, chép JSON của cảnh (*JSON của cảnh*) cùng
+  `references/story-schema.md` cho AI, nhờ nó sửa / thêm câu, rồi dán lại vào ô JSON — **Kiểm tra** sẽ báo mọi chỗ sai
+  (furigana, động tác không có, vùng chơi đè mặt…). Hoặc *Tải story.json* cả bài cho AI sửa rồi mở lại.
+- Tab Bài học chưa có nút "AI soạn cảnh" như tab Chuyển động.
+
+## 10. Phím tắt
+
+| Phím | Việc |
+| :-- | :-- |
+| Ctrl+S | Lưu (tab Bài học: lưu bài) |
+| Ctrl+Z / Ctrl+Shift+Z | Hoàn tác / làm lại (tab Chuyển động, Nhân vật, Cảnh) |
+| Space | Phát / dừng |
+| ← / → | Lùi / tiến một khung |
+| K | Thêm key ở đầu phát |
+| Delete | Xoá key đang chọn |
+| Shift khi kéo key | Không bám lưới 0,01 s |
+| Shift khi kéo bàn tay | Đổi cả độ dài tay |
+
+## 11. Gặp lỗi thì làm gì
+
+| Thấy | Nghĩa là / làm gì |
+| :-- | :-- |
+| "không tải được stories/index.json — kiểm tra ô App" | ô App sai: trên web để `../../`; trên máy chạy `cd web && npm run dev` |
+| 🔊 / 📦 bị mờ | đang mở trên web hoặc server tĩnh: chạy `studio_server.py` (🔊 cần thêm VOICEVOX) |
+| "♪ cũ" ở một câu | chữ đã đổi sau khi tạo giọng: bấm 🔊 |
+| "⚠ cách đọc của câu cũ" | sửa ô *cách đọc* cho câu mới, hoặc xoá trống |
+| "story.json trên đĩa đã đổi…" | người / tab / script khác đã lưu: xem chỗ khác rồi chọn ghi đè hay mở bản trên đĩa |
+| "không giữ được nháp… (bộ nhớ đầy)" | xoá bớt nháp / dữ liệu trang khác, hoặc Lưu / Tải story.json ngay |
+| `[Mascot Action]` / động tác báo đỏ | bài gọi một động tác không có (đã đổi tên / xoá ở tab Chuyển động) |
+| `[Drag Clash]` | hai món kéo thả gần nhau ≤ 18 px: kéo xa ra |
+| vùng chơi đè mặt nhân vật | dời vùng `hold` / `drag` / `tap` hoặc nhân vật |
+| `[Raw Ruby]` | `{…|…}` trong ô chữ thường (`stamp`, phụ đề thẻ tiêu đề): viết chữ thường |
+| `[Credit]` | giọng không có trong `web/src/data/voicevox_characters.json` |
+
+Tài liệu kỹ thuật thêm: `labs/mascot-motion/README.md` (cách Studio hoạt động bên trong), `exporter/README.md` (MP4,
+test), `.claude/skills/jp-pixel-story/references/story-schema.md` (định dạng bài).
