@@ -248,7 +248,7 @@ try {
     assert.ok(await page.evaluate(() => JSON.stringify(window.__lesson.story).includes("nháp còn đây")), "the edit is still there");
     answer = () => true;
     // a draft per lesson AND per tab (studio.lessonDraft.<id>.<tab>): a reload is a new tab, offered the old one
-    await page.waitForFunction(() => Object.keys(localStorage).includes(`studio.lessonDraft.tsukimi.${window.__studioTab}`));
+    await page.waitForFunction(() => Object.keys(localStorage).includes(window.__studioDraftKey("tsukimi")));
     await page.reload();
     await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
     await page.click('.tabs button[data-tab="lesson"]');
@@ -322,7 +322,7 @@ try {
     await sp.waitForFunction(() => window.__lesson.saving === false);
     assert.equal(puts[0].baseVersion, "v1");
     assert.equal(puts[0].story.scenes[0].lines[0].vi, "sửa lần một", "the save carries the story as it was when Lưu was pressed");
-    const after = await sp.evaluate(() => ({ version: window.__lesson.version, dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem(`studio.lessonDraft.tsukimi.${window.__studioTab}`) || "" }));
+    const after = await sp.evaluate(() => ({ version: window.__lesson.version, dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem(window.__studioDraftKey("tsukimi")) || "" }));
     assert.equal(after.version, "v2");
     assert.equal(after.dirty, "● chưa lưu", "an edit typed during the save is not reported as saved");
     assert.ok(after.draft.includes("gõ trong lúc lưu"), "...and it stays in the draft");
@@ -345,7 +345,7 @@ try {
     await sp.waitForFunction(() => window.__lesson.version === "v4" && !window.__lesson.saving);
     assert.equal(puts.length, 4, "the overwrite is a second request");
     assert.equal(puts[3].overwrite, true);
-    const done = await sp.evaluate(() => ({ dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem(`studio.lessonDraft.tsukimi.${window.__studioTab}`) }));
+    const done = await sp.evaluate(() => ({ dirty: document.querySelector("#lessonDirty").textContent, draft: localStorage.getItem(window.__studioDraftKey("tsukimi")) }));
     assert.deepEqual(done, { dirty: "", draft: null });
     ok("lesson save (server): a story.json changed on disk is not overwritten without asking (409, where it changed)");
     await sctx.close();

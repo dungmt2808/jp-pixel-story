@@ -196,7 +196,22 @@ def with_mascot_packs(story: dict, motions: Any = None, characters: Any = None) 
     added: list[str] = []
     own = story.get("mascotMotions") if isinstance(story.get("mascotMotions"), dict) else {}
     if isinstance(motions, dict):
-        todo = sorted({a.split(".", 1)[0] for a in story_mascot_actions(story)})
+        def entry(name: str) -> Any:
+            return own.get(name) if name in own else motions.get(name)
+
+        def entry_name(name: str) -> str:
+            """the motion a name plays, as the player resolves a base (keyframes.ts packOrder entryOf): a solo motion
+            by its name, a duet's part "<duet>.A" / ".B" as the duet — a class_hug built on hug_duet.A used to travel
+            without hug_duet, so the package played the site's hug, not the one the author edited"""
+            m = entry(name)
+            if isinstance(m, dict) and "tracks" not in m:
+                return name
+            part = re.fullmatch(r"(.*)\.(A|B)", name)
+            if part and isinstance(entry(part.group(1)), dict) and "tracks" in entry(part.group(1)):
+                return part.group(1)
+            return name
+
+        todo = sorted({entry_name(a) for a in story_mascot_actions(story)})
         add: dict[str, Any] = {}
         seen: set[str] = set()
         while todo:
@@ -206,13 +221,13 @@ def with_mascot_packs(story: dict, motions: Any = None, characters: Any = None) 
             seen.add(name)
             # the story's own motion wins, but what it is built on comes too: a class_count with base count_up used to
             # travel without count_up, so the package played the site's count_up, not the one the author edited
-            m = own.get(name) if name in own else motions.get(name)
+            m = entry(name)
             if not isinstance(m, dict):
                 continue
             if name not in own:
                 add[name] = m
             tracks = m.get("tracks") if isinstance(m.get("tracks"), dict) else {}
-            todo += [b for b in [m.get("base"), *(t.get("base") for t in tracks.values() if isinstance(t, dict))]
+            todo += [entry_name(b) for b in [m.get("base"), *(t.get("base") for t in tracks.values() if isinstance(t, dict))]
                      if isinstance(b, str)]  # a motion built on another pack motion carries that one too
         if add:
             out["mascotMotions"] = {**dict(sorted(add.items())), **own}

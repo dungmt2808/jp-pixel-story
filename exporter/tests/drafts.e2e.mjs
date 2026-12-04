@@ -19,6 +19,9 @@
  *      played), the reading still has to be confirmed, and the voice made then reads the new words.
  * and the third review of PR #12 (3e32fcc):
  *  8b. tab X restores tab Y's draft: X's own draft (not chosen) and what Y typed while X chose are both kept;
+ * and the fourth review of PR #12 (dc273d4):
+ *  8c. "Mở bản trên đĩa (giữ các nháp)", then leaving the lesson untouched, keeps this tab's draft;
+ *  8d. a full storage while restoring another tab's draft: nothing is written over, both drafts stay;
  *  10. (before the save) 📦 the unsaved new words: the package's line keeps its reading marked as the old words'.
  *
  * Usage: node tests/drafts.e2e.mjs   (needs web/dist; PW_EXECUTABLE=/path/to/chromium for another Playwright;
@@ -75,10 +78,10 @@ async function open(page, id) {
   await page.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s && window.__lesson.story, [id, s], { timeout: 15000 });
 }
 const lineOf = (page, lid) => page.evaluate((lid) => JSON.parse(JSON.stringify(window.MM.Lesson.linesById(window.__lesson.story)[lid])), lid);
-// each tab keeps its own draft of a lesson: studio.lessonDraft.<lesson>.<tab>
-const draftOf = (page, id) => page.evaluate((id) => JSON.parse(localStorage.getItem(`studio.lessonDraft.${id}.${window.__studioTab}`) || "null"), id);
+// each tab keeps its own draft of a lesson: studio.lessonDraft.<lesson>.<tab> (or <tab>~<n> once it kept an older one)
+const draftOf = (page, id) => page.evaluate((id) => JSON.parse(localStorage.getItem(window.__studioDraftKey(id)) || "null"), id);
 const draftsOf = (page, id) => page.evaluate((id) => Object.keys(localStorage).filter((k) => k.startsWith(`studio.lessonDraft.${id}.`)).map((k) => JSON.parse(localStorage.getItem(k))), id);
-const waitDraft = (page, id, text) => page.waitForFunction(([id, t]) => (localStorage.getItem(`studio.lessonDraft.${id}.${window.__studioTab}`) || "").includes(t), [id, text], { timeout: 5000 });
+const waitDraft = (page, id, text) => page.waitForFunction(([id, t]) => (localStorage.getItem(window.__studioDraftKey(id)) || "").includes(t), [id, text], { timeout: 5000 });
 const status = (page) => page.textContent("#status");
 const audioState = (page, lid) => page.getAttribute(`#lessonForm .line[data-line="${lid}"] .audio-state`, "class");
 /** a request held until release() — the server answers after something else happened on the page */
@@ -378,6 +381,64 @@ try {
   assert.deepEqual(await draftsOf(tw, D), []);
   await tw.close();
   ok("tab X restores tab Y's draft: X's own unchosen draft and what Y typed meanwhile are kept (3 offered after reopening)");
+
+  // 8c. tab X picks "Mở bản trên đĩa (giữ các nháp)", then leaves the lesson without typing: X's draft is still kept
+  //     (leaving a clean lesson deletes this tab's draft — and X's kept draft was under that very key)
+  const words8c = async (page) => (await draftsOf(page, D)).map(words8).sort();
+  const two = ["こんにちは、ピヨ！ / やあ、タヌ！", "やあ、ピヨ！ / こんにちは、タヌ！"];
+  const twoTabs = async () => {
+    const x = await studioPage(ctx3), y = await studioPage(ctx3);
+    await open(x, D);
+    await open(y, D);
+    await scene1(y);
+    await y.fill('#lessonForm input.ja[data-line="l03"]', "やあ、タヌ！");
+    await waitDraft(y, D, "やあ、タヌ！");
+    await scene1(x);
+    await x.fill('#lessonForm input.ja[data-line="l02"]', "やあ、ピヨ！");
+    await open(x, B);
+    await waitDraft(x, D, "やあ、ピヨ！");
+    assert.deepEqual(await words8c(x), two);
+    return [x, y];
+  };
+  const [tx3, ty3] = await twoTabs();
+  rows = await openPick(tx3, D, () => "disk");
+  assert.equal(rows.length, 2, rows.join(" | "));
+  assert.equal((await lineOf(tx3, "l02")).jaPlain, "こんにちは、ピヨ！", "story.json on screen");
+  await open(tx3, B); // nothing typed: leaving D
+  assert.deepEqual(await words8c(tx3), two, "both drafts kept after leaving the lesson opened from disk");
+  rows = await openPick(tx3, D, (r) => r.findIndex((t) => t.includes("l02")));
+  assert.ok(rows.find((t) => t.includes("l02")).includes("bản trước của tab này"), rows.join(" | "));
+  assert.equal((await lineOf(tx3, "l02")).jaPlain, "やあ、ピヨ！", "X's edit restored");
+  await tx3.close();
+  await ty3.close();
+  ok("\"Mở bản trên đĩa (giữ các nháp)\" then leaving the lesson untouched: both drafts kept, X's restored later");
+
+  // 8d. a full storage: tab X restores Y's draft, the copy cannot be written — nothing is lost (X's draft and Y's stay)
+  const tw2 = await studioPage(ctx3);
+  rows = await openPick(tw2, D, () => "drop"); // a clean start (X's restored draft from 8c)
+  await tw2.close();
+  const [tx4, ty4] = await twoTabs();
+  const filled = await tx4.evaluate(() => {
+    let i = 0, n = 1 << 20;
+    while (n >= 16) { try { localStorage.setItem(`e2e-fill-${i++}`, "x".repeat(n)); } catch (e) { n >>= 1; } }
+    return i;
+  });
+  const s8d = await tx4.evaluate(() => window.__lesson.session);
+  await tx4.click(`#lessonList li[data-id="${D}"]`);
+  await tx4.waitForSelector("#draftPick[open]", { timeout: 15000 });
+  const rows8d = await tx4.$$eval("#draftPick li", (els) => els.map((e) => e.textContent));
+  await tx4.click(`#draftPick li >> nth=${rows8d.findIndex((t) => t.includes("l03"))} >> button`);
+  await tx4.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s, [D, s8d], { timeout: 15000 });
+  assert.match(await status(tx4), /không giữ được nháp/, "the author is told the draft could not be kept");
+  assert.equal((await lineOf(tx4, "l03")).jaPlain, "やあ、タヌ！", "Y's draft on screen");
+  await open(tx4, B); // leaves D: its draft cannot be written either — and writes over nothing
+  assert.deepEqual(await words8c(tx4), two, "with the storage full: X's draft and Y's, each as it was");
+  await tx4.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("e2e-fill-")) localStorage.removeItem(k); });
+  await ty4.close(); // (a closing tab writes its draft: closed before the clean-up below)
+  rows = await openPick(tx4, D, () => "drop");
+  assert.ok(filled > 1 && rows.some((t) => t.includes("l02「やあ、ピヨ！」")) && rows.some((t) => t.includes("l03「やあ、タヌ！」")), rows.join(" | "));
+  await tx4.close();
+  ok("a full storage while restoring another tab's draft: the copy fails and says so, both drafts stay as they were");
 
   // 9. one tab: a word typed in lesson D while lesson B is still loading goes into D's draft
   await scene1(tz);

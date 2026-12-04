@@ -2110,7 +2110,18 @@
   // A draft also keeps audioBase: which words each clip made in this session was made for (a restored draft would
   // otherwise play a clip of old words again).
   const TAB = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const LESSON_DRAFT = (id, tab = TAB) => `studio.lessonDraft.${id}.${tab}`;
+  /**
+   * The key this page writes lesson id's draft to: studio.lessonDraft.<id>.<tab>, or a fresh one (<tab>~<n>) once this
+   * page opened the lesson WITHOUT taking the draft its key held — "Mở bản trên đĩa (giữ các nháp)", or another tab's
+   * draft restored. That draft then stays where it is ("bản trước của tab này"): leaving the clean lesson used to
+   * delete it, and moving it away needed a copy, which a full storage refused after the screen had switched.
+   */
+  const ownDraftKeys = {};
+  const LESSON_DRAFT = (id) => ownDraftKeys[id] || `studio.lessonDraft.${id}.${TAB}`;
+  let draftKeySeq = 0;
+  function freshDraftKey(id) {
+    ownDraftKeys[id] = `studio.lessonDraft.${id}.${TAB}~${Date.now().toString(36)}${(draftKeySeq++).toString(36)}`;
+  }
   const OLD_LESSON_DRAFT = (id) => `studio.lessonDraft.${id}`; // one draft per lesson (the Studio before per-tab drafts)
   let lessonDraftTimer = 0;
   function saveLessonDraft() { clearTimeout(lessonDraftTimer); lessonDraftTimer = setTimeout(writeLessonDraft, 300); }
@@ -2180,7 +2191,7 @@
         h("p", { class: "hint" }, "Mỗi tab giữ nháp riêng của nó. Chọn bản cần khôi phục — các bản còn lại vẫn được giữ, mở lại bài là thấy."),
         h("ul", { class: "list" }, drafts.map((d, i) => h("li", { "data-draft": String(i), "data-tab": d.tab || "" },
           h("div", { class: "grow" },
-            h("div", {}, `${new Date(d.at || 0).toLocaleString()}${d.tab === TAB ? " · tab này" : String(d.tab || "").startsWith(`${TAB}~`) ? " · bản trước của tab này" : d.tab ? "" : " · Studio cũ"}${d.base !== base ? " · story.json đã đổi từ lúc đó" : ""}`),
+            h("div", {}, `${new Date(d.at || 0).toLocaleString()}${d.key === LESSON_DRAFT(id) ? " · tab này" : d.tab === TAB ? " · bản trước của tab này" : d.tab ? "" : " · Studio cũ"}${d.base !== base ? " · story.json đã đổi từ lúc đó" : ""}`),
             h("div", { class: "hint" }, draftSummary(disk, d.story))),
           h("button", { class: "primary", onclick: () => done({ pick: d }) }, "Khôi phục")))),
         h("div", { class: "row" },
@@ -2266,6 +2277,9 @@
       }
       // choice.disk: story.json, every draft kept for later
     }
+    // story.json is shown and this page's key still holds a draft (kept by "Mở bản trên đĩa"): this page's edits from now
+    // on go to a key of their own — leaving the clean lesson deletes this page's draft, and that is not this one
+    if (!take && store.get(LESSON_DRAFT(id))) freshDraftKey(id);
     if (take) {
       const moved = take.base !== MM.Lesson.hashText(savedText);
       story = take.story; scene = take.scene | 0; editor = typeof take.editor === "string" ? take.editor : null;
@@ -2282,25 +2296,22 @@
     if (take) adoptDraft(id, take);
   }
   /**
-   * The draft restored from another key becomes this tab's own. What this tab's key held (a draft of its own that was
-   * NOT chosen) moves to a key of its own first: it used to be overwritten, so restoring tab B's draft in tab A threw
-   * A's edits away. The restored key is deleted only if it is still what was restored (its tab may have typed since).
+   * The draft restored from another key becomes this page's own: a copy under this page's key, then the restored key is
+   * deleted — only if the copy was written, and only if that key is still what was restored (its tab may have typed
+   * since). What this page's key held, when it is NOT the chosen draft, is never written over: this page takes a fresh
+   * key (restoring tab B's draft in tab A used to throw A's edits away). Nothing is moved, so a full storage loses
+   * nothing: the copy fails (the status says so), the chosen draft stays under its key, A's under its own.
    */
   function adoptDraft(id, take) {
-    const own = LESSON_DRAFT(id);
-    if (take.key === own) { writeLessonDraft(); return; }
-    const mine = store.get(own);
-    if (mine) {
+    if (take.key !== LESSON_DRAFT(id)) {
+      const mine = store.get(LESSON_DRAFT(id));
       let o = null;
-      try { o = JSON.parse(mine); } catch (e) { o = null; }
+      try { o = JSON.parse(mine || "null"); } catch (e) { o = null; }
       const same = o && JSON.stringify([o.story, o.editor ?? null]) === JSON.stringify([take.story, take.editor ?? null]);
-      if (o && !same) {
-        const parked = `${TAB}~${Date.now().toString(36)}`;
-        if (!store.set(`${OLD_LESSON_DRAFT(id)}.${parked}`, JSON.stringify({ ...o, tab: parked }))) { setStatus("không giữ được nháp cũ của tab này (bộ nhớ đầy) — nhớ Lưu", "dirty"); return; }
-      }
+      if (mine && !same) freshDraftKey(id);
     }
     writeLessonDraft();
-    if (store.get(own)) dropDraftIfSame(take.key, take.raw);
+    if (take.key !== LESSON_DRAFT(id) && store.get(LESSON_DRAFT(id))) dropDraftIfSame(take.key, take.raw);
   }
   /**
    * the clips' words for a restored draft: the disk's (a clip on disk is what story.json on disk says, even when it was
@@ -3071,6 +3082,7 @@
     window.addEventListener("beforeunload", (e) => { flushLessonDraft(); if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
     window.__lesson = LS;
     window.__studioTab = TAB; // which drafts are this page's own (tests)
+    window.__studioDraftKey = (id) => LESSON_DRAFT(id);
   }
 
   // ---------------------------------------------------------------------------------- loop

@@ -252,6 +252,34 @@ def test_a_motion_of_the_story_brings_the_pack_motion_it_is_built_on():
     assert manifest["motions"] == sorted(packed)
 
 
+def test_a_motion_built_on_a_duet_part_brings_the_duet():
+    """PR #12 review 4: class_hug is built on hug_duet.A (one part of the duet). The zip carried class_hug but not the
+    edited hug_duet: at 0.5 s armR was -1.10 in the preview and +0.15 from the package. A part "<duet>.A" / ".B" is the
+    duet, as the player resolves a base (web/src/engine/mascot/keyframes.ts packOrder)."""
+    shared = json.loads(lp.SHARED_MOTIONS.read_text(encoding="utf-8"))
+    studio = json.loads(json.dumps(shared))
+    studio["hug_duet"]["tracks"]["A"][0]["armR"] = -1.1  # edited in the Studio, not saved
+    own = {"class_hug": {"base": "hug_duet.A", "dur": 2.0, "keys": [{"t": 0, "headTilt": 0.1}]}}
+    story = _mascot_story(mascotMotions=own)
+    story["scenes"][0]["people"]["tanu"]["pose"] = "class_hug"
+    story["scenes"][0]["cues"] = []
+    assert lp.story_mascot_actions(story) == {"class_hug", "idle", "bow"}
+    data, manifest = lp.build_package(story, motions=studio)
+    packed = json.loads(_entries(data)["stories/m-pack/story.json"])["mascotMotions"]
+    assert packed["hug_duet"] == studio["hug_duet"], "the edited duet its own class_hug is built on"
+    assert packed["class_hug"] == own["class_hug"]
+    assert manifest["motions"] == ["class_hug", "hug_duet"]
+    # a pack motion built on a duet part, used by the story, brings it too; a solo motion named like a part is itself
+    studio["sway_hug"] = {"dur": 1.0, "base": "hug_bye.B", "keys": [{"t": 0}]}
+    studio["wave.A"] = {"dur": 1.0, "keys": [{"t": 0}]}
+    story = _mascot_story()
+    story["scenes"][0]["people"]["tanu"]["pose"] = "sway_hug"
+    story["scenes"][0]["people"]["piyo"]["pose"] = "wave.A"
+    story["scenes"][0]["cues"] = []
+    data, manifest = lp.build_package(story, motions=studio)
+    assert manifest["motions"] == ["hug_bye", "sway_hug", "wave.A"]
+
+
 def test_a_credit_link_is_text_not_media():
     """PR #12 review: a source link ending in .png (a scan of the original) stopped the package (media outside it)."""
     story = _mascot_story(source="https://example.org/scans/gon_cover.png", author="新美南吉",
