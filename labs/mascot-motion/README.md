@@ -224,8 +224,18 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
   chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
 - **Động tác theo câu**: dưới mỗi câu, chọn ai + (sau bao nhiêu giây) + động tác → cue `{ "line": i, "people": [{ "who",
-  "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo động tác của câu đó. Động tác có sự kiện tự phát tiếng
-  (ôm → ding, thả phao / thổi → whoosh, nhặt → pop, nhai → chomp), ghi vào MP4 đúng lúc.
+  "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu đó: động tác (`cues[].line`), mẹo
+  ngữ pháp (`tips[].after`) và nhãn (`labels[].afterLine`) — xoá câu thì mẹo của nó hiện sau câu trước, nhãn hiện từ câu
+  kế. Động tác có sự kiện tự phát tiếng (ôm → ding, thả phao / thổi → whoosh, nhặt → pop, nhai → chomp), ghi vào MP4 đúng lúc.
+- **Cách đọc** (`ttsText`, hiện dưới câu có nó — vd. tên 兵十 viết kana ひょうじゅう): VOICEVOX đọc theo ô này. Sửa chữ của
+  câu thì `jaPlain` đổi theo, clip cũ thành **♪ cũ** (xem thử phát không tiếng) và ô cách đọc báo đỏ `[ttsText]`: sửa cách
+  đọc cho câu mới, hoặc xoá trống để đọc theo chữ; bấm 🔊 khi chưa sửa thì Studio hỏi (OK = bỏ cách đọc cũ), không bao
+  giờ gửi cách đọc của câu cũ cho VOICEVOX.
+- **Nháp** (trong trình duyệt, theo từng bài): mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người
+  soạn chọn bỏ — tab không sửa gì rời / tải lại bài không xoá nháp của tab khác (mở lại thì được hỏi khôi phục). Nháp nhớ
+  clip nào làm cho chữ nào, nên khôi phục nháp không làm sống lại clip của chữ cũ. Lưu, Kiểm tra, 🔊, 📦 trả lời muộn sau
+  khi đã mở bài khác (hay mở lại bài này) thì bị bỏ qua, chỉ báo ở thanh trạng thái — không hộp thoại, không đè nội dung
+  bài đang mở; kết quả Kiểm tra luôn gắn với đúng nội dung đã gửi (sửa trong lúc chờ → "kết quả cũ").
 - Màn hình điện thoại (390 px): thanh trên cùng gói lại, nút **Lưu** luôn ở đó (trong tab Bài học nó lưu bài).
 - **Ghi công** (cột trái, dưới danh sách cảnh): Tác giả / Giấy phép / Nguồn → `story.author` / `story.license` /
   `story.source`; đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>` theo giọng từng câu.
@@ -235,7 +245,8 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   thì hỏi trước khi xuất. Mở gói trên trang chủ bằng **📦 Mở gói bài** (không cần server), xuất MP4 bằng
   `exporter --package`.
 - **Lưu bài** (Ctrl+S): qua server thì kiểm tra rồi ghi `story.json` giữ nguyên thụt lề của file (còn lỗi thì hỏi lại);
-  trên web thì tải `story.json` về. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
+  trên web thì tải `story.json` về. Sau khi lưu, server chỉ xoá clip Studio mà **bản đã lưu trước đó** dùng và bản mới bỏ
+  — clip vừa tạo cho nháp của tab / cửa sổ khác (chưa lưu) không bị xoá. Bài sinh từ script (`art-src/<bài>/build_story.py`, vd. お月見) có ghi chú vàng: thử ở
   đây được nhưng phải chép thay đổi vào script, vì lần build sau ghi đè file.
 
 ### Tham khảo các công cụ tương tự

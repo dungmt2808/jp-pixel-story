@@ -498,9 +498,23 @@ def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Pat
         line.update(v2)
         # a clip of another tool (not <id>-<hash>) is never pruned
         (stories / "hajimete" / "audio" / "l01.mp3").write_bytes(b"batch")
+        # another tab voiced its own unsaved edit of the lesson: a save from THIS tab must not delete that clip
+        other = json.loads(json.dumps(story))
+        other_line = other["scenes"][1]["lines"][1]
+        other_line["jaRuby"] = other_line["jaPlain"] = "またね、タヌ！"
+        code, res = _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": other, "lines": [other_line["id"]]}, headers=hdr)
+        fresh = Path(res["voiced"][other_line["id"]]["audioUrl"]).name
         code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
         assert code == 200 and res["saved"] and res["pruned"] == [Path(v1["audioUrl"]).name], res
-        assert sorted(f.name for f in (stories / "hajimete" / "audio").iterdir()) == sorted(["l01.mp3", Path(v2["audioUrl"]).name])
+        assert sorted(f.name for f in (stories / "hajimete" / "audio").iterdir()) == sorted(["l01.mp3", Path(v2["audioUrl"]).name, fresh])
+        # once the other tab saves with it, the clip is the lesson's; a later save without it prunes it
+        other_line.update(res_v := _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": other, "lines": [other_line["id"]]}, headers=hdr)[1]["voiced"][other_line["id"]])
+        assert Path(res_v["audioUrl"]).name == fresh
+        other["scenes"][1]["lines"][0].update(v2)
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": other, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [], res
+        code, res = _http_json(f"{base}/api/story?id=hajimete", method="PUT", body={"story": story, "force": True}, headers=hdr)
+        assert code == 200 and res["saved"] and res["pruned"] == [fresh], res
 
         # bad requests and VOICEVOX offline
         assert _http_json(f"{base}/api/story/voice", method="POST", body={"id": "hajimete", "story": story, "lines": ["../x"]}, headers=hdr)[0] == 400

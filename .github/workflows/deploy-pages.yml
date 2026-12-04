@@ -97,10 +97,11 @@ jobs:
         run: npm run test:studio
 
       # real studio_server.py on a scratch lessons folder + a stand-in VOICEVOX: nothing is written into web/public
-      - name: タヌ Studio 1.0 - a new two-scene lesson made end to end; a hug and a cast from the Studio to an MP4
+      - name: タヌ Studio 1.0 - a new two-scene lesson made end to end; drafts and late answers keep every edit; a hug and a cast to an MP4
         working-directory: exporter
         run: |
           npm run test:authoring
+          npm run test:drafts
           npm run test:props
 
       # Bản phát hành hoàn chỉnh: a Studio draft -> 📦 lesson package (JSON + media + credits) -> opened in a clean

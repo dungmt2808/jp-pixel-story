@@ -469,17 +469,21 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
     return {"voiced": voiced, "errors": errors, "format": ext}
 
 
-def prune_studio_clips(story_id: str, story: dict) -> list[str]:
-    """after a save: delete the Studio's clips (<line id>-<ttsHash>.<ext>) the saved story no longer plays"""
+def prune_studio_clips(story_id: str, story: dict, previous: dict | None = None) -> list[str]:
+    """after a save: delete the Studio's clips (<line id>-<ttsHash>.<ext>) that the story saved BEFORE played and the
+    one saved now no longer does. A clip no saved story ever played is left alone: it may be another tab's (or
+    window's) fresh voice for a draft not saved yet — deleting it broke that draft (Missing/Empty Audio)."""
     audio = STORIES_DIR / story_id / "audio"
-    if not audio.is_dir():
+    if not audio.is_dir() or not isinstance(previous, dict):
         return []
-    used = {Path(str(line.get("audioUrl") or "")).name for line, _ in _story_lines(story)}
+    clip_names = lambda st: {Path(str(line.get("audioUrl") or "")).name for line, _ in _story_lines(st)}  # noqa: E731
+    used, before = clip_names(story), clip_names(previous)
     gone = []
-    for f in sorted(audio.iterdir()):
-        if f.is_file() and STUDIO_CLIP.fullmatch(f.name) and f.name not in used:
+    for name in sorted(before - used):
+        f = audio / name
+        if STUDIO_CLIP.fullmatch(name) and f.is_file():
             f.unlink()
-            gone.append(f.name)
+            gone.append(name)
     return gone
 
 
@@ -507,7 +511,11 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(out, encoding="utf-8")
         tmp.replace(path)
-        pruned = prune_studio_clips(story_id, story)
+        try:
+            previous = json.loads(text)
+        except ValueError:
+            previous = None
+        pruned = prune_studio_clips(story_id, story, previous)
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
     return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned}
 

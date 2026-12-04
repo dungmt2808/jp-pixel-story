@@ -639,4 +639,89 @@ test("authoring: who does what on a line — cues made by the form follow their 
   assert.equal((sc.cues || []).some((c) => (c.people || []).some((m) => m.who === pid)), false);
 });
 
+test("authoring: moving or deleting a line keeps grammar tips and labels on their sentence (gongitsune river_eel, tsukimi)", () => {
+  const L = MM.Lesson;
+  const read = (id) => JSON.parse(fs.readFileSync(path.join(rootDir, "../../web/public/stories", id, "story.json"), "utf8"));
+  const gon = read("gongitsune");
+  const eel = gon.scenes.find((s) => s.id === "river_eel");
+  const tipAfter = () => eel.lines[eel.tips[0].after].id;
+  assert.deepEqual(eel.lines.map((l) => l.id), ["g05", "g06", "g07"]);
+  assert.equal(tipAfter(), "g07", "「Vよう + とする」 comes after いたずらをしようとしました");
+  assert.ok(L.moveLine(eel, 2, -1)); // g07 up
+  assert.deepEqual(eel.lines.map((l) => l.id), ["g05", "g07", "g06"]);
+  assert.equal(tipAfter(), "g07", "the tip moved with its sentence, not left after g06");
+  assert.ok(L.moveLine(eel, 1, -1));
+  assert.equal(tipAfter(), "g07");
+  // the sentence the tip follows is deleted: the tip comes after the line before (here: before the first, -1)
+  assert.ok(L.removeLine(eel, 0));
+  assert.equal(eel.tips[0].after, -1);
+  const tsu = read("tsukimi");
+  const village = tsu.scenes.find((s) => s.id === "village_dusk");
+  const labelLine = (txt) => village.lines[village.labels.find((l) => l.text === txt).afterLine].id;
+  assert.equal(labelLine("お{月見|つきみ}"), "t02");
+  assert.ok(L.moveLine(village, 1, -1)); // t02 up
+  assert.equal(labelLine("お{月見|つきみ}"), "t02", "the お月見 label shows when its own sentence starts");
+  assert.equal(labelLine("{満月|まんげつ}"), "t01");
+  // a deleted line: labels after it move up; one shown with it now shows with the next line
+  const paku = tsu.scenes.find((s) => s.id === "engawa_paku");
+  const ids = paku.lines.map((l) => l.id);
+  const at = (txt) => paku.labels.find((l) => l.text === txt).afterLine;
+  assert.equal(paku.lines[at("あと ふたつ")].id, "t08");
+  assert.ok(L.removeLine(paku, 1));
+  assert.equal(paku.lines[at("あと ふたつ")].id, "t08");
+  assert.equal(paku.lines[at("{食|た}べちゃった")].id, ids[2]);
+  assert.ok(L.removeLine(paku, 1)); // the label's own line
+  assert.equal(paku.lines[at("{食|た}べちゃった")].id, "t08", "shown from the next line on, not dropped");
+});
+
+test("lesson tab: new words under an old ttsText — the old clip is not played and the reading must be confirmed (gongitsune g05)", () => {
+  const L = MM.Lesson;
+  const gon = JSON.parse(fs.readFileSync(path.join(rootDir, "../../web/public/stories/gongitsune/story.json"), "utf8"));
+  const base = L.audioBaseline(gon);
+  const opts = { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8")), audioBaseline: base };
+  const g05 = L.linesById(gon).g05;
+  const reading = g05.ttsText;
+  assert.equal(L.oldReading(g05, gon, base), false);
+  assert.equal(L.lineAudioState(g05, gon, base), "ok");
+  L.setLineText(g05, "こんにちは。");
+  assert.equal(g05.jaPlain, "こんにちは。", "jaPlain follows the words even with a ttsText");
+  assert.equal(g05.ttsText, reading, "the reading is the author's: never rewritten silently");
+  assert.equal(L.oldReading(g05, gon, base), true);
+  assert.equal(L.lineAudioState(g05, gon, base), "stale");
+  const issues = [...L.quickCheck(gon, opts).issues];
+  assert.ok(issues.some((m) => m.startsWith("[ttsText] river_eel/g05")), issues.join(" | "));
+  const play = L.previewStory(gon, base);
+  assert.ok(play.stale.includes("river_eel/g05"));
+  const pg05 = L.linesById(play.story).g05;
+  assert.ok(!("audioUrl" in pg05), "the preview plays the new words silently, not the old clip");
+  assert.equal(L.linesById(play.story).g07.audioUrl, "/stories/gongitsune/audio/g07.mp3");
+  // the author confirms: a new reading for the new words, or none (read the words themselves)
+  L.setLineReading(g05, "こんにちは");
+  assert.equal(L.oldReading(g05, gon, base), false);
+  assert.equal(L.lineAudioState(g05, gon, base), "stale", "still a new clip to make");
+  assert.ok(![...L.quickCheck(gon, opts).issues].some((m) => m.startsWith("[ttsText]")));
+  L.setLineReading(g05, "  ");
+  assert.equal("ttsText" in g05, false);
+  assert.equal(L.spokenText(g05), "こんにちは。");
+  // the same words back with the old reading: the clip fits again
+  L.setLineText(g05, "{雨|あめ}があがった{日|ひ}、ごんは{川|かわ}へ{行|い}きました。{川|かわ}の{中|なか}で、{兵十|ひょうじゅう}が{網|あみ}で{魚|さかな}をとっていました。");
+  L.setLineReading(g05, reading);
+  assert.equal(L.lineAudioState(g05, gon, base), "ok");
+});
+
+test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a crash; the form makes it a list again", () => {
+  const L = MM.Lesson;
+  const sc = { id: "g", lines: [{ id: "l1", jaRuby: "はい", jaPlain: "はい" }], interaction: { type: "drag", items: {}, spots: { a: { id: "s1", x: 1, y: 2 } }, doneLines: {} } };
+  const story = { id: "x", scenes: [sc] };
+  assert.doesNotThrow(() => L.spokenLines(sc));
+  assert.doesNotThrow(() => L.dragClashes(sc));
+  const r = L.quickCheck(story, {});
+  assert.equal(r.ok, false);
+  assert.ok(r.issues.some((m) => m.includes("interaction.items")), [...r.issues].join(" | "));
+  L.addDragItem(sc);
+  assert.ok(Array.isArray(sc.interaction.items) && sc.interaction.items.length === 1);
+  L.addTapSpot(sc);
+  assert.deepEqual(sc.interaction.spots.map((s) => s.id), ["s1", "s2"], "a keyed object keeps its spots");
+});
+
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

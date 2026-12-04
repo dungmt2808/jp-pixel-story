@@ -37,11 +37,30 @@
     const raw = typeof line.ja === "string" ? line.ja : typeof line.jaRuby === "string" ? line.jaRuby : "";
     return line.ttsText || line.jaPlain || plainOf(raw);
   }
-  /** text + voice settings of a line: a clip made for one signature does not fit another */
+  /** the words shown for a line (jaPlain, else the kanji of ja / jaRuby), spaces aside */
+  function shownWords(line) {
+    const raw = typeof line.ja === "string" ? line.ja : typeof line.jaRuby === "string" ? line.jaRuby : "";
+    return noSpace(line.jaPlain || plainOf(raw));
+  }
+  /**
+   * text + voice settings of a line: a clip made for one signature does not fit another. With a ttsText (how VOICEVOX
+   * should read the line) the clip reads the ttsText, but it was made FOR the words shown then: new words with the same
+   * ttsText are a stale clip too (gongitsune g05 edited to こんにちは。 kept reading the old sentence about ごん).
+   */
   function voiceSig(line, voices) {
     const v = (isObj(voices) && voices[line.voice || "narrator"]) || { speakerId: 13, speedScale: 0.92 };
     const pick = (k, d) => (line[k] ?? v[k] ?? d);
-    return JSON.stringify([spokenText(line), pick("speakerId", 13), pick("speedScale", 0.92), pick("pitchScale", 0), pick("intonationScale", 1.12), pick("pauseLengthScale", 1.12)]);
+    return JSON.stringify([spokenText(line), pick("speakerId", 13), pick("speedScale", 0.92), pick("pitchScale", 0), pick("intonationScale", 1.12), pick("pauseLengthScale", 1.12), line.ttsText ? shownWords(line) : null]);
+  }
+  /**
+   * The words of a line changed but its ttsText is still the reading made for the old words: making the voice again
+   * would read the old sentence. The author confirms the reading (edits it, or drops it to read the new words) first.
+   */
+  function oldReading(line, story, baseline) {
+    if (!isObj(line) || !line.ttsText || !line.audioUrl || !baseline || baseline[line.audioUrl] === undefined) return false;
+    let was;
+    try { was = JSON.parse(baseline[line.audioUrl]); } catch (e) { return false; }
+    return Array.isArray(was) && was[0] === line.ttsText && was[6] != null && was[6] !== shownWords(line);
   }
   /** audioUrl → the signature it was made for, from the story as it is on disk (taken when a lesson is opened) */
   function audioBaseline(story) {
@@ -91,17 +110,19 @@
     return out;
   }
 
+  /** a list field as typed in JSON: anything that is not a list ({} …) is no list — structureIssues reports it */
+  const listOf = (v) => (Array.isArray(v) ? v : []);
   /** every spoken line of a scene with where it sits: lines, doneLine, stepLines, tap lines */
   function spokenLines(sc) {
     const out = [];
-    (sc.lines || []).forEach((l, i) => out.push({ where: `lines[${i}]`, line: l }));
-    ((sc.minigame && sc.minigame.choices) || []).forEach((c, i) => c && c.responseLine && out.push({ where: `minigame.choices[${i}].responseLine`, line: c.responseLine }));
-    const inter = sc.interaction || {};
+    listOf(sc.lines).forEach((l, i) => out.push({ where: `lines[${i}]`, line: l }));
+    listOf(isObj(sc.minigame) && sc.minigame.choices).forEach((c, i) => c && c.responseLine && out.push({ where: `minigame.choices[${i}].responseLine`, line: c.responseLine }));
+    const inter = isObj(sc.interaction) ? sc.interaction : {};
     if (inter.doneLine) out.push({ where: "interaction.doneLine", line: inter.doneLine });
-    (inter.doneLines || []).forEach((l, i) => l && out.push({ where: `interaction.doneLines[${i}]`, line: l }));
-    (inter.spots || []).forEach((sp, i) => sp && sp.line && out.push({ where: `interaction.spots[${i}].line`, line: sp.line }));
-    (inter.stepLines || []).forEach((l, i) => l && out.push({ where: `interaction.stepLines[${i}]`, line: l }));
-    for (const [pid, p] of Object.entries(sc.people || {})) if (p && p.onTap && p.onTap.line) out.push({ where: `${pid}.onTap.line`, line: p.onTap.line });
+    listOf(inter.doneLines).forEach((l, i) => l && out.push({ where: `interaction.doneLines[${i}]`, line: l }));
+    listOf(inter.spots).forEach((sp, i) => sp && sp.line && out.push({ where: `interaction.spots[${i}].line`, line: sp.line }));
+    listOf(inter.stepLines).forEach((l, i) => l && out.push({ where: `interaction.stepLines[${i}]`, line: l }));
+    for (const [pid, p] of Object.entries(isObj(sc.people) ? sc.people : {})) if (p && p.onTap && p.onTap.line) out.push({ where: `${pid}.onTap.line`, line: p.onTap.line });
     return out;
   }
 
@@ -209,7 +230,9 @@
         if (!noSpace(spokenText(line))) issues.push(`[Câu trống] ${sid}/${line.id || where}: chưa có chữ tiếng Nhật`);
         if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
         if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
-        else if (isStale(line, story, opts.audioBaseline)) {
+        else if (oldReading(line, story, opts.audioBaseline)) {
+          issues.push(`[ttsText] ${sid}/${line.id || where}: chữ đã đổi nhưng ttsText "${line.ttsText}" vẫn là cách đọc của câu cũ — sửa cách đọc (hoặc bỏ để đọc theo chữ mới) rồi tạo giọng lại (xem thử: phát không tiếng)`);
+        } else if (isStale(line, story, opts.audioBaseline)) {
           issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
         }
       }
@@ -526,10 +549,20 @@
     return out;
   }
 
-  /** set a line's words: jaPlain (what the voice reads) follows jaRuby */
+  /**
+   * set a line's words: jaPlain follows jaRuby (also with a ttsText: the clip then counts as made for other words, and
+   * the ttsText must be confirmed — oldReading — before a voice is made again)
+   */
   function setLineText(line, jaRuby) {
     line.jaRuby = String(jaRuby);
-    if (!line.ttsText) line.jaPlain = noSpace(plainOf(line.jaRuby));
+    line.jaPlain = noSpace(plainOf(line.jaRuby));
+    return line;
+  }
+  /** how VOICEVOX reads the line ("" = read the words themselves) */
+  function setLineReading(line, ttsText) {
+    const t = String(ttsText || "").trim();
+    if (t) line.ttsText = t;
+    else delete line.ttsText;
     return line;
   }
   function setLineVoice(story, line, voice) {
@@ -602,27 +635,41 @@
     tidyCues(sc);
     return true;
   }
-  /** line i up (d = -1) or down (d = 1): what happens on a line moves with it (cues `line`) */
+  /**
+   * Everything in a scene anchored on a line index, as [object, key]: cues `line` (a move when the line starts), tips
+   * `after` (the mascot's tip after the line is said; -1 = before the first) and labels `afterLine` (a tag shown once
+   * the line starts). Moving or deleting a line moves them all, or a grammar tip shows after the wrong sentence.
+   */
+  function lineAnchors(sc) {
+    const out = [];
+    for (const c of Array.isArray(sc.cues) ? sc.cues : []) if (isObj(c) && typeof c.line === "number") out.push([c, "line"]);
+    for (const t of Array.isArray(sc.tips) ? sc.tips : []) if (isObj(t) && typeof t.after === "number") out.push([t, "after"]);
+    for (const l of Array.isArray(sc.labels) ? sc.labels : []) if (isObj(l) && typeof l.afterLine === "number") out.push([l, "afterLine"]);
+    return out;
+  }
+  /** line i up (d = -1) or down (d = 1): what is anchored on a line moves with it (cues, tips, labels) */
   function moveLine(sc, i, d) {
     const j = i + d;
     if (!isObj(sc) || !Array.isArray(sc.lines) || i < 0 || j < 0 || i >= sc.lines.length || j >= sc.lines.length) return false;
     [sc.lines[i], sc.lines[j]] = [sc.lines[j], sc.lines[i]];
-    for (const c of Array.isArray(sc.cues) ? sc.cues : []) {
-      if (!isObj(c) || typeof c.line !== "number") continue;
-      if (c.line === i) c.line = j;
-      else if (c.line === j) c.line = i;
+    for (const [o, k] of lineAnchors(sc)) {
+      if (o[k] === i) o[k] = j;
+      else if (o[k] === j) o[k] = i;
     }
     return true;
   }
-  /** delete line i with what happens on it; later lines' cues move up one */
+  /**
+   * delete line i with what happens on it (its cues); later anchors move up one. A tip said after line i now comes after
+   * the line before it (-1: before the first); a label shown when line i started now shows when the next one starts.
+   */
   function removeLine(sc, i) {
     if (!isObj(sc) || !Array.isArray(sc.lines) || i < 0 || i >= sc.lines.length) return false;
     sc.lines.splice(i, 1);
-    if (Array.isArray(sc.cues)) {
-      sc.cues = sc.cues.filter((c) => !(isObj(c) && c.line === i));
-      for (const c of sc.cues) if (isObj(c) && typeof c.line === "number" && c.line > i) c.line -= 1;
-      if (!sc.cues.length) delete sc.cues;
+    if (Array.isArray(sc.cues)) sc.cues = sc.cues.filter((c) => !(isObj(c) && c.line === i));
+    for (const [o, k] of lineAnchors(sc)) {
+      if (o[k] > i || (k === "after" && o[k] === i)) o[k] -= 1;
     }
+    if (Array.isArray(sc.cues) && !sc.cues.length) delete sc.cues;
     return true;
   }
   /** a person leaves the scene: their moves in cues go too */
@@ -668,7 +715,8 @@
     return sc.interaction;
   }
   function addDragItem(sc) {
-    const items = sc.interaction.items || (sc.interaction.items = []);
+    if (!Array.isArray(sc.interaction.items)) sc.interaction.items = Object.values(isObj(sc.interaction.items) ? sc.interaction.items : {}).filter(isObj);
+    const items = sc.interaction.items;
     const ids = new Set(items.map((it) => it.id));
     const k = items.length;
     const it = { id: uniqueId(`w${k + 1}`, ids), from: [40 + ((k * 34) % 240), 182], to: [160, 96 + ((k * 24) % 72)], label: "ことば", labelVi: "từ" };
@@ -681,7 +729,8 @@
     return sc.interaction;
   }
   function addTapSpot(sc) {
-    const spots = sc.interaction.spots || (sc.interaction.spots = []);
+    if (!Array.isArray(sc.interaction.spots)) sc.interaction.spots = Object.values(isObj(sc.interaction.spots) ? sc.interaction.spots : {}).filter(isObj);
+    const spots = sc.interaction.spots;
     const ids = new Set(spots.map((sp) => sp.id));
     const k = spots.length;
     const sp = { id: uniqueId(`s${k + 1}`, ids), x: 80 + ((k * 60) % 180), y: 90, r: 14, label: "ここ", labelVi: "chỗ này" };
@@ -690,7 +739,7 @@
   }
   /** drag items closer than 18 px: a press picks up the wrong one (cinemaUi pickDragItem; validator [Drag Clash]) */
   function dragClashes(sc) {
-    const items = ((isObj(sc) && isObj(sc.interaction) && sc.interaction.items) || []).filter((it) => isObj(it) && Array.isArray(it.from));
+    const items = listOf(isObj(sc) && isObj(sc.interaction) && sc.interaction.items).filter((it) => isObj(it) && Array.isArray(it.from));
     const out = [];
     items.forEach((a, i) => items.slice(i + 1).forEach((b) => {
       if (a.pool != null && a.pool === b.pool) return;
@@ -725,6 +774,6 @@
   }
 
   MM.Lesson = { LESSON_ID, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

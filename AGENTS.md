@@ -11,8 +11,8 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd mcp-server && PYTHONPATH=. uv run pytest -v`
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
-- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, a hug + a cast from the Studio to an MP4):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:props`
+- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4):
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle / the whole site as GitHub Pages serves it (app + `labs/`, WAV → MP3; CI uses it):
