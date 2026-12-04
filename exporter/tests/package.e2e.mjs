@@ -311,9 +311,18 @@ try {
   }
   const h0 = count(frameAt(mp4Pkg, start(2) + 2.6), HEART, 40), h1 = count(frameAt(mp4Pkg, start(2) + 4.0), HEART, 40);
   assert.ok(h1 >= h0 + 40, `the hearts at the hug key in the package's MP4 (${h0} → ${h1} px)`);
-  const caption = count(frameAt(mp4Pkg, start(1) + 0.4), [255, 255, 255], 8);
-  assert.ok(caption > 200, "the frames are not blank");
-  ok(`frames at ${cues.length} key cues match (worst: mean diff ${worstFrame.toFixed(2)} / 255, ${(worstShare * 100).toFixed(2)}% px of ${W}×${H}); hearts at the hug key (${h0} → ${h1} px)`);
+  // equal frames could both be blank: a picture (many colours) with its caption drawn (bright text in the bottom band).
+  // Not pure-white pixels: the caption font (Noto Sans JP from Google Fonts, or a local fallback offline) changes how
+  // many anti-aliased pixels reach 255 (248 here, fewer on CI)
+  const shot = frameAt(mp4Pkg, start(1) + 0.4);
+  const colours = new Set(), band = (H - 120) * W * 3;
+  let caption = 0;
+  for (let i = 0; i < shot.length; i += 3) {
+    colours.add(((shot[i] >> 3) << 10) | ((shot[i + 1] >> 3) << 5) | (shot[i + 2] >> 3));
+    if (i >= band && 0.299 * shot[i] + 0.587 * shot[i + 1] + 0.114 * shot[i + 2] > 160) caption++;
+  }
+  assert.ok(colours.size > 500 && caption > 150, `the frames are not blank (${colours.size} colours, ${caption} bright caption px)`);
+  ok(`frames at ${cues.length} key cues match (worst: mean diff ${worstFrame.toFixed(2)} / 255, ${(worstShare * 100).toFixed(2)}% px of ${W}×${H}); hearts at the hug key (${h0} → ${h1} px); scene 1: ${colours.size} colours, caption ${caption} px`);
 
   // voice onsets: every line starts in the package's MP4 when the timeline says (planned + the clip's own lead-in)
   let worst = 0;
