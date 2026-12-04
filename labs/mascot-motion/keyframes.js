@@ -289,7 +289,8 @@
   };
   /**
    * Duet contact as data: "contact": {"A": {"R": [x, y, maxLen]}} = A's right hand rests on the partner at (x, y),
-   * in the PARTNER's units (x along the way the partner faces, y up from its feet), weighted by A's reachR / reachL.
+   * in the PARTNER's units (x along the way the partner faces, y up from its feet; a partner whose body stands higher —
+   * a crane on its legs — lifts it by def.hugLift), weighted by A's reachR / reachL.
    * A bird's far wing (def.wingReach) bends round the partner instead of reaching.
    */
   MM.duetContact = function duetContact(name, A, B) {
@@ -301,7 +302,7 @@
       for (const hand of ["R", "L"]) {
         if (!c[hand]) continue;
         const [lx, ly, maxLen] = c[hand];
-        const T = [o.x + lx * o.s * (o.facing || 1), o.y + ly * o.s];
+        const T = [o.x + lx * o.s * (o.facing || 1), o.y + (ly + (o.def.hugLift || 0)) * o.s];
         if (hand === "L" && m.def.wingReach) {
           const w = Math.max(0, Math.min(1, m.pose.reachL || 0)), aL = m.pose.armL || 0;
           if (w > 0.02) {

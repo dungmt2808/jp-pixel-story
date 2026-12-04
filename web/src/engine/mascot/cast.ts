@@ -415,10 +415,144 @@ const W = {
 };
 
 type CostumeGeo = NonNullable<BuiltMascotGeometry["geo"]>;
-type CostumeFn = (key: string, g: CostumeGeo, p: MascotPose, o?: { kasa?: boolean }) => { parts: PartShape[]; feats: FeatureShape[] };
+type CostumeFn = (
+  key: string,
+  g: CostumeGeo,
+  p: MascotPose,
+  o?: { kasa?: boolean },
+  plan?: string
+) => { parts: PartShape[]; feats: FeatureShape[] };
+type CostumeOut = { parts: PartShape[]; feats: FeatureShape[] };
+type Pt = [number, number];
+
+// Each costume was drawn for one body (おじいさん on タヌ, おばあさん on ダイフク, むすめ on ピヨ: タヌ劇場) and is drawn
+// exactly so on it and on the bodies it already fitted. On another body plan (`plan`: the wearer's skeleton) it is
+// fitted to that body's landmarks (labs/mascot-motion/mascots.js FIT, pixel-identical: mascot_parity.test.mjs).
+const FIT: Record<string, { body: [number, number, number, number]; top: number; dress: number; mouth: number; hatZ: number; flat: boolean }> = {
+  wing: { body: [0, -11.5, 11.2, 10.6], top: -22.1, dress: -9.2, mouth: -11.4, hatZ: 6.45, flat: false },
+  nub: { body: [0, -10.5, 13.4, 10.6], top: -21.1, dress: -6.6, mouth: -8.1, hatZ: 3.95, flat: true },
+};
+/** the kasa on a head whose top is `top` and half width `half` (タヌ: -33.6, 12.6), centred at head-local x `hx` */
+function kasaOn(f: CostumeGeo["f"], top: number, half: number, hx: number, z: number): PartShape[] {
+  const k = half / 12.6;
+  const brim = top + 2.1 * Math.min(1, k * 1.6);
+  return [
+    P(z, [f(hx, brim - 11 * k), f(hx - 17 * k, brim), f(hx + 17 * k, brim)], W.straw, W.strawD),
+    K(z + 0.01, ...f(hx - 15 * k, brim - 0.2 * k), ...f(hx + 15 * k, brim - 0.2 * k), 0.8, W.strawD, W.strawD),
+  ];
+}
+/** the half width of an upright ellipse body [cx, cy, rx, ry] at height y */
+const chord = ([, cy, rx, ry]: [number, number, number, number], y: number): number =>
+  rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2));
+function fittedOjiisan(g: CostumeGeo, o: { kasa?: boolean }, plan: string): CostumeOut {
+  const parts: PartShape[] = [];
+  const feats: FeatureShape[] = [];
+  const { f } = g;
+  const fx = g.fx || 0;
+  if (plan === "bird") {
+    // a crane: the jacket on its body (legs free), the collar at the neck, a small beard under the beak
+    parts.push(E(3.3, 0, -23, 9.5, 6.7, W.navy, W.navyD, { rot: -0.12 }));
+    parts.push(P(3.35, [[3.4, -28.2], [7.2, -27.6], [5.0, -24.4]], W.sash, W.sash));
+    parts.push(K(3.4, -7.8, -21.0, 8.2, -22.8, 1.3, W.obi, W.obi));
+    const [bx, by] = f(11.4, -37.0);
+    parts.push(E(5.45, bx, by, 2.2, 1.5, W.white, W.whiteD, { rot: f.rot }));
+    parts.push(P(5.46, [f(10.2, -36.6), f(11.6, -34.4), f(12.8, -36.6)], W.white, W.whiteD));
+    for (const [ex, ey] of g.eyes || []) {
+      const [x, y] = f(ex, ey - 1.7);
+      parts.push(E(5.5, x, y, 1.5, 0.6, W.white, W.white, { ol: false, rot: f.rot }));
+    }
+    if (o.kasa) parts.push(...kasaOn(f, -41.9, 5.3, 9.4, 5.6));
+    return { parts, feats };
+  }
+  // ピヨ / ダイフク: a round body is its own head — the jacket covers it below the face
+  const F = FIT[plan] || FIT.wing;
+  const B = F.body;
+  parts.push(E(4.2, B[0], B[1], B[2] + 0.25, B[3] + 0.25, W.navy, W.navyD, { clipTop: F.dress, flat: F.flat }));
+  parts.push(P(4.3, [[-2.8 + fx, F.dress], [2.8 + fx, F.dress], [fx, F.dress + 3.4]], W.sash, W.sash));
+  const oy = F.dress + (B[1] + B[3] - F.dress) * 0.5;
+  const ow = chord(B, oy) - 0.3;
+  parts.push(K(4.4, -ow, oy, ow, oy, 1.5, W.obi, W.obi));
+  const mx = fx * 1.2;
+  const [bx, by] = f(mx, F.mouth + 2.6);
+  parts.push(E(7.9, bx, by, 4.2, 3.0, W.white, W.whiteD, { rot: f.rot }));
+  parts.push(P(7.95, [f(mx - 2.3, F.mouth + 3.5), f(mx + 0.3, F.mouth + 6.8), f(mx + 2.3, F.mouth + 3.5)], W.white, W.whiteD));
+  for (const [ex, ey] of g.eyes || []) {
+    const [x, y] = f(ex, ey - 3.1);
+    parts.push(E(7.6, x, y, 2.5, 1.05, W.white, W.white, { ol: false, rot: f.rot }));
+  }
+  if (o.kasa) parts.push(...kasaOn(f, F.top, B[2], 0, F.hatZ));
+  return { parts, feats };
+}
+function fittedObaasan(g: CostumeGeo, plan: string): CostumeOut {
+  const parts: PartShape[] = [];
+  const feats: FeatureShape[] = [];
+  const { f } = g;
+  const eyes = g.eyes || [];
+  if (plan === "bird") {
+    // a tenugui over the crane's small head (the crown under it), glasses round its eye, an apron on its front
+    const [cx, cy] = f(9.3, -41.2);
+    parts.push(E(5.6, cx, cy, 4.2, 2.5, W.purple, W.purpleD, { clipY: cy + 1.0, rot: f.rot }));
+    const [kx, ky] = f(5.6, -40.6);
+    parts.push(E(5.65, kx, ky, 1.2, 0.9, W.purple, W.purpleD));
+    parts.push(E(5.65, kx - 1.1, ky + 0.9, 0.8, 1.1, W.purple, W.purpleD, { rot: 0.5 }));
+    const dots: Pt[] = [
+      [7.6, -42.0],
+      [10.4, -42.6],
+      [11.8, -41.2],
+    ];
+    feats.push({ t: "dots", pts: dots.map(([a, b]) => f(a, b)), color: "#e8dcf6" });
+    parts.push(E(3.4, 1.2, -19.8, 6.2, 3.4, W.apron, W.apronD, { clipTop: -21.6 }));
+    for (const [ex, ey] of eyes) feats.push({ t: "ring", x: ex, y: ey, r: 1.7, f });
+    return { parts, feats };
+  }
+  // biped (タヌ, guests): the headscarf on the head — over the ears, under the leaf — and the apron over the belly
+  const sy = -28.1;
+  const [cx, cy] = f(0, sy);
+  parts.push(E(6.4, cx, cy, 12.8, 7.2, W.purple, W.purpleD, { clipY: cy + 2.2, rot: f.rot }));
+  const [kx, ky] = f(-12.0, sy + 3.4);
+  parts.push(E(6.45, kx, ky, 2.3, 1.7, W.purple, W.purpleD));
+  parts.push(E(6.45, kx - 2.2, ky + 1.6, 1.4, 2.0, W.purple, W.purpleD, { rot: 0.5 }));
+  const dots: Pt[] = [
+    [-6, -17.5],
+    [-1, -19.5],
+    [5, -18],
+    [9, -15.5],
+    [-9.5, -14.8],
+    [2, -15.2],
+  ];
+  feats.push({ t: "dots", pts: dots.map(([a, b]) => f(a * 0.94, b - 12.5)), color: "#e8dcf6" });
+  parts.push(E(4.05, 1.0 * g.t, -5.4, 8.6, 5.2, W.apron, W.apronD, { clipTop: -9.5 }));
+  for (const [ex, ey] of eyes) feats.push({ t: "ring", x: ex, y: ey, r: 2.6, f });
+  if (eyes.length >= 2) {
+    feats.push({
+      t: "lines",
+      pts: [
+        [eyes[0][0] + 2.6, eyes[0][1]],
+        [eyes[1][0] - 2.6, eyes[1][1]],
+      ],
+      f,
+    });
+  }
+  return { parts, feats };
+}
+function birdMusume(g: CostumeGeo): CostumeOut {
+  const parts: PartShape[] = [];
+  const feats: FeatureShape[] = [];
+  const { f } = g;
+  // the kimono on the crane's body (legs free), the collar at the neck, the flower by its red crown
+  parts.push(E(3.3, 0.2, -22.6, 9.5, 6.6, W.red, W.redD, { rot: -0.12, clipTop: -24.2 }));
+  parts.push(P(3.35, [[3.0, -25.6], [7.0, -26.2], [5.2, -22.6]], W.white, W.whiteD));
+  parts.push(P(3.36, [[4.0, -25.7], [6.2, -26.0], [5.2, -24.0]], W.red, W.redD));
+  parts.push(K(3.4, -7.6, -20.9, 8.4, -22.8, 1.4, W.gold, W.goldD));
+  const [hx, hy] = f(7.6, -42.4);
+  parts.push(E(5.3, hx, hy, 1.7, 1.5, W.pinkF, "#e87aa0"));
+  parts.push(E(5.35, hx, hy, 0.6, 0.6, W.gold, W.gold, { ol: false }));
+  return { parts, feats };
+}
 
 export const COSTUMES: Record<string, CostumeFn> = {
-  ojiisan(_key, g, p, o = {}) {
+  ojiisan(_key, g, p, o = {}, plan = "biped") {
+    if (plan !== "biped") return fittedOjiisan(g, o, plan);
     const parts: PartShape[] = [];
     const feats: FeatureShape[] = [];
     const { f } = g;
@@ -463,7 +597,8 @@ export const COSTUMES: Record<string, CostumeFn> = {
     }
     return { parts, feats };
   },
-  obaasan(_key, g) {
+  obaasan(_key, g, _p, _o = {}, plan = "nub") {
+    if (plan === "biped" || plan === "bird") return fittedObaasan(g, plan);
     const parts: PartShape[] = [];
     const feats: FeatureShape[] = [];
     const { f } = g;
@@ -499,7 +634,8 @@ export const COSTUMES: Record<string, CostumeFn> = {
     }
     return { parts, feats };
   },
-  musume(_key, g) {
+  musume(_key, g, _p, _o = {}, plan = "wing") {
+    if (plan === "bird") return birdMusume(g);
     const parts: PartShape[] = [];
     const feats: FeatureShape[] = [];
     parts.push(E(4.5, 0, -11.5, 11.5, 10.9, W.red, W.redD, { clipTop: -9.2 }));
@@ -528,13 +664,21 @@ export const COSTUMES: Record<string, CostumeFn> = {
       )
     );
     parts.push(K(4.7, -10.4, -5.6, 10.4, -5.6, 1.6, W.gold, W.goldD));
-    const [hx, hy] = g.tb
-      ? [g.tb[0] + 3.4, g.tb[1] - 2.6]
-      : g.f
-        ? g.f(6.2, (g.eyes?.[0]?.[1] ?? -23) - 6.5)
-        : [6.2, -29.5];
-    parts.push(E(1.3, hx, hy, 2.2, 2.0, W.pinkF, "#e87aa0"));
-    parts.push(E(1.35, hx, hy, 0.8, 0.8, W.gold, W.gold, { ol: false }));
+    // the flower: in ピヨ's tuft; on a biped's head by the right ear, on ダイフク beside the strawberry — in front of the
+    // head (it was drawn behind it there: no flower at all)
+    let hx: number;
+    let hy: number;
+    let fz = 1.3;
+    if (g.tb) [hx, hy] = [g.tb[0] + 3.4, g.tb[1] - 2.6];
+    else if (plan === "biped") {
+      [hx, hy] = g.f(8.6, -31.8);
+      fz = 6.6;
+    } else if (plan === "nub") {
+      [hx, hy] = g.f(0.8 * g.t + 4.6, -20.4);
+      fz = 4.05;
+    } else [hx, hy] = g.f ? g.f(6.2, (g.eyes?.[0]?.[1] ?? -23) - 6.5) : [6.2, -29.5];
+    parts.push(E(fz, hx, hy, 2.2, 2.0, W.pinkF, "#e87aa0"));
+    parts.push(E(fz + 0.05, hx, hy, 0.8, 0.8, W.gold, W.gold, { ol: false }));
     return { parts, feats };
   },
 };
@@ -660,6 +804,8 @@ export function makeBird(spec: BirdGuestSpec): MascotDef {
     stride: 16,
     bounds: [-24, -52, 24, 3],
     eye: [0.9, 1.2],
+    // a partner's hands (a duet's contact points, made for a body round y = -10) go up to this body on its legs
+    hugLift: -13,
     guest: true,
     spec: { ...spec, kind: "bird" },
     build(p) {
@@ -1380,13 +1526,15 @@ export function applyReach(m: MascotInstance, target: readonly [number, number],
     return;
   }
   if (skel === "nub") {
+    // a nub reaches no higher than its upper body: round a tall partner (a crane) it hugs the legs
+    const ty = Math.max(T[1], -14);
     if (which === "R") {
       const restY = -8 - (p.armR || 0) * 3.4;
-      const hy = restY + (T[1] - restY) * w;
+      const hy = restY + (ty - restY) * w;
       p.armR = (-8 - hy) / 3.4;
     } else {
       const restY = -7.5 - (p.armL || 0) * 3.2;
-      const hy = restY + (T[1] - restY) * w;
+      const hy = restY + (ty - restY) * w;
       p.armL = (-7.5 - hy) / 3.2;
     }
     return;
@@ -1777,7 +1925,7 @@ export class MascotCastRegistry {
       anchors.shF = built.geo.shF;
     }
     if (m.costume && COSTUMES[m.costume] && built.geo) {
-      const extra = COSTUMES[m.costume](m.key, built.geo, pose, m.costumeOpts || {});
+      const extra = COSTUMES[m.costume](m.key, built.geo, pose, m.costumeOpts || {}, m.def.skeleton || "biped");
       parts.push(...extra.parts);
       feats.push(...extra.feats);
     }

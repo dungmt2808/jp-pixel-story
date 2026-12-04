@@ -217,6 +217,8 @@ export interface MascotDef {
   bounds: [number, number, number, number];
   eye: [number, number];
   wingReach?: boolean;
+  /** duet contact points on this body sit this much higher than on a tanu-height body (a crane on its legs) */
+  hugLift?: number;
   guest?: boolean;
   spec?: GuestSpec;
   build: (pose: MascotPose) => BuiltMascotGeometry;
