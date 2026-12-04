@@ -560,7 +560,7 @@ export class MotionRegistry {
         const spec = c[hand];
         if (!spec) continue;
         const [lx, ly, maxLen] = spec;
-        const T: [number, number] = [o.x + lx * o.s * (o.facing || 1), o.y + ly * o.s];
+        const T: [number, number] = [o.x + lx * o.s * (o.facing || 1), o.y + (ly + (o.def.hugLift ?? 0)) * o.s];
         if (hand === "L" && m.def.wingReach) {
           const w = Math.max(0, Math.min(1, m.pose.reachL ?? 0));
           const aL = m.pose.armL ?? 0;

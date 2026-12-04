@@ -4,6 +4,8 @@
  * Every character x costume x action (code actions + every motion of motions.json) x size x time x facing, plus the
  * duets, is rasterized by both and every blit (position, size, RGBA bytes) is compared.
  * (The first run found TS `sit` and `talk` drifting from the lab: 2,100 of 15,600 frames differed.)
+ * And every costume fits every body: each was drawn for one cast member and kept its numbers on the others; and a hug
+ * holds every partner by the body (a crane's stands high on its legs).
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -110,7 +112,7 @@ test("duets (two tracks, contact points, split arm layers) draw the same pixels 
   const duets = Object.keys(motions).filter((k) => !k.startsWith("_") && motions[k].tracks);
   assert.ok(duets.length >= 1);
   const bad = [];
-  for (const name of duets) for (const [ka, kb] of [["tanu", "piyo"], ["daifuku", "neko"]]) for (const t of [0, 0.5, 1.1, 2.2]) {
+  for (const name of duets) for (const [ka, kb] of [["tanu", "piyo"], ["daifuku", "neko"], ["piyo", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"]]) for (const t of [0, 0.5, 1.1, 2.2, 4.4]) {
     const s = 2.1, sep = (motions[name].sep || 37.4) * s;
     const run = (core, makeFn, upd, contact, drawDuet, draw, cv) => {
       const A = makeFn(ka, 160, 190), B = makeFn(kb, 160, 190);
@@ -131,6 +133,94 @@ test("duets (two tracks, contact points, split arm layers) draw the same pixels 
     if (frameDiff(a, b)) bad.push(`${name} ${ka}&${kb} t${t}`);
   }
   assert.equal(bad.length, 0, bad.join("\n"));
+});
+
+// ------------------------------------------------------------------------------------ costumes on every body
+/** the pixels one drawing puts in the frame (idle, s 3): [{x, y (body units from the feet), hex}], and its anchors */
+function dressed(who, cos) {
+  const cv = new PixelCanvas(), s = 3;
+  const m = L.makeMascot(who, 160, 185, { s, facing: 1, seed: 0.3 });
+  Object.assign(m, costumeOpts(cos), { action: "idle", actionStart: 0, dist: 0 });
+  L.updatePose(m, 0.2);
+  const anchors = L.drawMascot(cv.getContext(), m);
+  const px = [];
+  for (const bl of cv.blits) {
+    const [x0, y0, wh] = bl.at.split(",");
+    const [w, h] = wh.split("x").map(Number);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (bl.px[i + 3]) px.push({ x: +x0 + x, y: +y0 + y, ly: (+y0 + y - 185) / s, hex: "#" + [0, 1, 2].map((k) => bl.px[i + k].toString(16).padStart(2, "0")).join("") });
+    }
+  }
+  return { px, eyeY: (anchors.eyeL[1] - 185) / s };
+}
+const colored = (px, hexes) => px.filter((q) => hexes.includes(q.hex));
+const NAVY = ["#3d4a78", "#2c3660"], PURPLE = ["#8b6db8", "#6a4f94"], STRAW = ["#d9b56a", "#b08a46"], RED = ["#d9445a", "#a83246"], APRON = ["#f4efe2", "#ddd5c2"];
+
+test("every costume sits on every body: hats and headscarves on the head, clothes below the face and off a crane's legs, the flower shown", () => {
+  const bad = [];
+  for (const who of T.BUILTIN_MASCOT_KEYS) {
+    const bird = (L.DEFS[who].skeleton || "biped") === "bird";
+    const naked = new Set(dressed(who, "").px.map((q) => `${q.x},${q.y}`));
+    // おじいさん: the jacket below the eyes (it covered ピヨ's face); the kasa ON the head (it floated over ピヨ / ダイフク
+    // and sat on the crane's neck)
+    const oj = dressed(who, "ojiisan+kasa");
+    const navy = colored(oj.px, NAVY), straw = colored(oj.px, STRAW);
+    if (!navy.length || Math.min(...navy.map((q) => q.ly)) <= oj.eyeY) bad.push(`${who}+ojiisan: the jacket reaches the eyes`);
+    if (!straw.length || Math.max(...straw.map((q) => q.ly)) > oj.eyeY + 1) bad.push(`${who}+ojiisan+kasa: the kasa is not above the eyes`);
+    if (!straw.some((q) => [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]].some(([dx, dy]) => naked.has(`${q.x + dx},${q.y + dy}`)))) bad.push(`${who}+ojiisan+kasa: the kasa floats off the head`);
+    // おばあさん: the headscarf above the eyes (it was round タヌ's neck)
+    const ob = dressed(who, "obaasan");
+    const purple = colored(ob.px, PURPLE);
+    if (!purple.length || Math.min(...purple.map((q) => q.ly)) >= ob.eyeY) bad.push(`${who}+obaasan: no headscarf above the eyes`);
+    // むすめ: the flower is seen (it was drawn behind タヌ's / ダイフク's head)
+    const mu = dressed(who, "musume");
+    if (!mu.px.some((q) => q.hex === "#ff9fc0")) bad.push(`${who}+musume: no flower`);
+    // a crane's clothes stay on its body: its legs (the lowest 14 units) are free
+    if (bird) for (const [cos, d, hexes] of [["ojiisan", oj, NAVY], ["obaasan", ob, APRON], ["musume", mu, RED]]) {
+      const low = colored(d.px, hexes).filter((q) => q.ly > -14);
+      if (low.length) bad.push(`${who}+${cos}: ${low.length} px of clothes on the legs`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+// ------------------------------------------------------------------------------------ a hug on every pair
+test("a hug holds a crane by its body, not its legs; a short mochi hugs the legs and keeps its nubs low", () => {
+  const bad = [];
+  const hugs = Object.keys(motions).filter((k) => !k.startsWith("_") && motions[k].contact);
+  assert.ok(hugs.length >= 1);
+  const reach = L.applyReach, targets = [];
+  L.applyReach = (m, T, hand, maxLen) => { targets.push({ who: m.key, T, w: (hand === "R" ? m.pose.reachR : m.pose.reachL) || 0 }); return reach(m, T, hand, maxLen); };
+  try {
+    for (const name of hugs) for (const [ka, kb] of [["tanu", "tsuru"], ["tsuru", "tanu"], ["daifuku", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"], ["piyo", "tsuru"]]) {
+      const s = 2.1, sep = (motions[name].sep || 37.4) * s;
+      const A = L.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = L.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
+      B.facing = -1;
+      A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
+      for (const [m, role] of [[A, "A"], [B, "B"]]) {
+        m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
+        L.updatePose(m, motions[name].dur * 0.5);
+        m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
+      }
+      targets.length = 0;
+      L.duetContact(name, A, B);
+      const crane = A.key === "tsuru" ? A : B, other = crane === A ? B : A;
+      // the crane's body is y -29.4..-16.6 above its feet; its legs below
+      for (const q of targets.filter((q) => q.who === other.key && q.w > 0.5)) {
+        const ly = (q.T[1] - crane.y) / crane.s;
+        if (ly > -16) bad.push(`${name} ${ka}&${kb}: ${other.key} reaches the crane at y ${ly.toFixed(1)} (its legs)`);
+      }
+      const wingY = other.pose.wingLY;
+      if (other.def.wingReach && wingY != null && wingY > -16) bad.push(`${name} ${ka}&${kb}: the far wing goes round the legs (y ${wingY.toFixed(1)})`);
+      // ダイフク's nubs stay below its upper body (they rose to the crane's body and floated over its head)
+      if (other.key === "daifuku") for (const [f, y0, k] of [["armR", -8, 3.4], ["armL", -7.5, 3.2]]) {
+        const hy = y0 - (other.pose[f] || 0) * k;
+        if (hy < -14.05) bad.push(`${name} ${ka}&${kb}: daifuku's ${f} nub at y ${hy.toFixed(1)} floats up`);
+      }
+    }
+  } finally { L.applyReach = reach; }
+  assert.deepEqual(bad, []);
 });
 
 console.log(`\nALL ${passed} MASCOT PARITY TESTS PASSED!`);

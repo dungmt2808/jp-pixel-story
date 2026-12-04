@@ -104,6 +104,17 @@ Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhâ
 - **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
   Nhân bản từ ネコ座長 / つる để có điểm khởi đầu. Đổi tên khách thì mọi nơi dùng tên cũ được báo.
 - **AI tạo nhân vật khách:** xem [mục 9](#9-dùng-ai-với-studio).
+- **Trang phục** (おじいさん, おじいさん + nón, おばあさん, むすめ) mặc được cho mọi nhân vật:
+  - nón và khăn trùm đặt trên đầu;
+  - áo bắt đầu dưới mặt;
+  - với chim (つる), quần áo chỉ ở thân, chân để trống.
+- **Động tác dùng chung:** mọi nhân vật làm được mọi động tác của thư viện. Mỗi kiểu thân tự điều chỉnh cách làm:
+  - 2 chân (タヌ, ネコ);
+  - cánh (ピヨ);
+  - tay ngắn (ダイフク);
+  - chim chân dài (つる).
+
+  Chưa có động tác riêng cho một loài (chim bay lên thật, cá bơi): `fly` hiện chỉ vỗ cánh tại chỗ.
 
 ## 5. Tab Cảnh
 
@@ -262,6 +273,8 @@ Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert
   `references/story-schema.md` cho AI, nhờ nó sửa / thêm câu, rồi dán lại vào ô JSON — **Kiểm tra** sẽ báo mọi chỗ sai
   (furigana, động tác không có, vùng chơi đè mặt…). Hoặc *Tải story.json* cả bài cho AI sửa rồi mở lại.
 - Tab Bài học chưa có nút "AI soạn cảnh" như tab Chuyển động.
+- Sau này: MCP cho Studio để AI tự soạn bài, xem thử và xuất video bằng lệnh — ý tưởng (chưa làm) ghi ở
+  [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
 
 ## 10. Phím tắt
 

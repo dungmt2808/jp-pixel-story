@@ -167,7 +167,7 @@ phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ
 
 ## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)
 
-**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md).
+**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md). Ý tưởng MCP cho Studio (AI tự soạn bài, tự xuất video — chưa làm, chờ Studio hoàn chỉnh): [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
 
 ```bash
 python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/studio.html

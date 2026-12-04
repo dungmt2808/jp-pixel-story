@@ -21,6 +21,7 @@ select, input[type="number"], input[type="text"], input[type="search"], textarea
   background: #151823; border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px;
 }
 textarea { width: 100%; resize: vertical; }
+select { max-width: 100%; } /* a long option list (+ thêm thông số…) never widens its card past the screen */
 input[type="range"] { accent-color: var(--accent); }
 input[type="color"] { width: 30px; height: 22px; padding: 0; border: 1px solid var(--line); background: none; border-radius: 4px; }
 code, .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12px; }
