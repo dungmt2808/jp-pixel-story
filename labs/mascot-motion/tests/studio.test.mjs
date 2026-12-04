@@ -773,6 +773,22 @@ test("lesson tab: saved and opened again, new words under an old reading never p
   assert.ok(!("ttsText" in typed) && !("ttsFor" in typed));
 });
 
+test("lesson: ids are the author's words — a line called \"constructor\" is a line like any other", () => {
+  const L = MM.Lesson;
+  const story = L.newStory({ id: "constructor", titleJa: "コンストラクタ", titleVi: "constructor" });
+  const ln = story.scenes[0].lines[0];
+  ln.id = "constructor";
+  assert.equal(L.linesById(story).constructor, ln, "listed (it was Object itself, and 🔊 wrote the voice onto Object)");
+  assert.deepEqual(Object.keys(L.linesById(story)), ["constructor", "l02", "l03"]);
+  // a reading typed in the JSON box for it: its ttsFor follows, as for any line
+  const before = JSON.parse(JSON.stringify(story.scenes[0]));
+  const after = JSON.parse(JSON.stringify(story.scenes[0]));
+  after.lines[0].ttsText = "きょうは いい てんきです。";
+  L.confirmEditedReadings(before, after);
+  assert.equal(after.lines[0].ttsFor, L.shownWords(after.lines[0]));
+  assert.equal(typeof Object.prototype.constructor, "function");
+});
+
 test("Studio sounds: a motion event plays an existing sfx file or a blip — never audio/sfx_<event> that is not there", () => {
   const L = MM.Lesson;
   const files = new Set(fs.readdirSync(path.join(rootDir, "audio")).filter((f) => /^sfx_.*\.wav$/.test(f)).map((f) => f.slice(4, -4)));
