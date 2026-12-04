@@ -2138,9 +2138,19 @@
   function lessonDrafts(id) {
     const out = [];
     for (const key of lessonDraftKeys(id)) {
-      try { const o = JSON.parse(store.get(key) || "null"); if (o && o.story && Array.isArray(o.story.scenes)) out.push({ ...o, key }); } catch (e) { /* not a draft */ }
+      const raw = store.get(key);
+      try { const o = JSON.parse(raw || "null"); if (o && o.story && Array.isArray(o.story.scenes)) out.push({ ...o, key, raw }); } catch (e) { /* not a draft */ }
     }
     return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  }
+  /**
+   * delete a draft only if it is still what was read (`raw`): its tab may have written to it since — typed while
+   * the chooser was open — and that is a newer draft, kept. Returns whether it was deleted.
+   */
+  function dropDraftIfSame(key, raw) {
+    if (store.get(key) !== raw) return false;
+    store.del(key);
+    return true;
   }
   function dropAllDrafts(id) { for (const k of lessonDraftKeys(id)) store.del(k); }
   /** what a draft changed against story.json on disk, in a few words: the lines (id 「new words」), else JSON paths */
@@ -2170,7 +2180,7 @@
         h("p", { class: "hint" }, "Mỗi tab giữ nháp riêng của nó. Chọn bản cần khôi phục — các bản còn lại vẫn được giữ, mở lại bài là thấy."),
         h("ul", { class: "list" }, drafts.map((d, i) => h("li", { "data-draft": String(i), "data-tab": d.tab || "" },
           h("div", { class: "grow" },
-            h("div", {}, `${new Date(d.at || 0).toLocaleString()}${d.tab === TAB ? " · tab này" : d.tab ? "" : " · Studio cũ"}${d.base !== base ? " · story.json đã đổi từ lúc đó" : ""}`),
+            h("div", {}, `${new Date(d.at || 0).toLocaleString()}${d.tab === TAB ? " · tab này" : String(d.tab || "").startsWith(`${TAB}~`) ? " · bản trước của tab này" : d.tab ? "" : " · Studio cũ"}${d.base !== base ? " · story.json đã đổi từ lúc đó" : ""}`),
             h("div", { class: "hint" }, draftSummary(disk, d.story))),
           h("button", { class: "primary", onclick: () => done({ pick: d }) }, "Khôi phục")))),
         h("div", { class: "row" },
@@ -2237,7 +2247,7 @@
       // nothing in it, or the same edits as a newer draft (a tab that restored another tab's draft): one is enough
       const keep = (JSON.stringify(d.story) !== savedText || typeof d.editor === "string") && !same.has(body);
       same.add(body);
-      if (!keep) store.del(d.key);
+      if (!keep) dropDraftIfSame(d.key, d.raw);
       return keep;
     });
     let take = null;
@@ -2246,11 +2256,14 @@
       const moved = draft.base !== MM.Lesson.hashText(savedText);
       const when = new Date(draft.at).toLocaleString();
       if (confirm(`Có bản nháp chưa lưu của bài ${id} (${when}). Khôi phục?${moved ? "\n\nstory.json trên đĩa đã đổi từ lúc đó: khi Lưu, Studio sẽ cho xem chỗ khác và hỏi trước khi ghi đè." : ""}\n\n(Huỷ = bỏ nháp, mở bản trên đĩa)`)) take = draft;
-      else store.del(draft.key); // the user chose to throw it away
+      else dropDraftIfSame(draft.key, draft.raw); // the user chose to throw it away (not what its tab wrote since)
     } else if (drafts.length > 1) {
       const choice = await chooseLessonDraft(id, drafts, savedText);
       if (choice.pick) take = choice.pick;
-      else if (choice.drop) dropAllDrafts(id);
+      else if (choice.drop) {
+        const kept = drafts.filter((d) => !dropDraftIfSame(d.key, d.raw)).length; // those listed; a newer one stays
+        if (kept) setStatus(`${kept} bản nháp được sửa tiếp trong lúc chọn — vẫn giữ`, "dirty");
+      }
       // choice.disk: story.json, every draft kept for later
     }
     if (take) {
@@ -2266,7 +2279,28 @@
     if (editor != null) { $("#lessonJson").value = editor; lessonTimer = -1; applyLessonEditor(); renderLesson(false); }
     // restored: the draft is this page's own now (its key moves to this tab; the other tab, if still open, writes a
     // new draft of its own the next time it changes something — never over this one)
-    if (take) { writeLessonDraft(); if (take.key !== LESSON_DRAFT(id) && store.get(LESSON_DRAFT(id))) store.del(take.key); }
+    if (take) adoptDraft(id, take);
+  }
+  /**
+   * The draft restored from another key becomes this tab's own. What this tab's key held (a draft of its own that was
+   * NOT chosen) moves to a key of its own first: it used to be overwritten, so restoring tab B's draft in tab A threw
+   * A's edits away. The restored key is deleted only if it is still what was restored (its tab may have typed since).
+   */
+  function adoptDraft(id, take) {
+    const own = LESSON_DRAFT(id);
+    if (take.key === own) { writeLessonDraft(); return; }
+    const mine = store.get(own);
+    if (mine) {
+      let o = null;
+      try { o = JSON.parse(mine); } catch (e) { o = null; }
+      const same = o && JSON.stringify([o.story, o.editor ?? null]) === JSON.stringify([take.story, take.editor ?? null]);
+      if (o && !same) {
+        const parked = `${TAB}~${Date.now().toString(36)}`;
+        if (!store.set(`${OLD_LESSON_DRAFT(id)}.${parked}`, JSON.stringify({ ...o, tab: parked }))) { setStatus("không giữ được nháp cũ của tab này (bộ nhớ đầy) — nhớ Lưu", "dirty"); return; }
+      }
+    }
+    writeLessonDraft();
+    if (store.get(own)) dropDraftIfSame(take.key, take.raw);
   }
   /**
    * the clips' words for a restored draft: the disk's (a clip on disk is what story.json on disk says, even when it was

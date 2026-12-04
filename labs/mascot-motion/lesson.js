@@ -109,16 +109,10 @@
    */
   function previewStory(story, baseline) {
     const copy = JSON.parse(JSON.stringify(story));
-    const stale = [];
-    for (const sc of copy.scenes || []) {
-      if (!isObj(sc)) continue;
-      for (const { where, line } of spokenLines(sc)) {
-        if (!isStale(line, copy, baseline)) continue;
-        stale.push(`${sc.id}/${line.id || where}`);
-        dropClip(line);
-      }
-    }
-    return { story: copy, stale };
+    // the same step as a save (dropStaleClips): a 📦 package or a 🔗 link of a line whose words changed keeps its old
+    // reading marked (ttsFor) — without it, the package's story.json opened in the Studio voiced the old sentence
+    // under the new words and every check passed
+    return { story: copy, stale: dropStaleClips(copy, baseline) };
   }
   /**
    * Before a save (in place): every clip of other words or another voice comes off its line — story.json never pairs

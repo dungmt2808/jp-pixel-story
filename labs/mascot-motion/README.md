@@ -235,7 +235,8 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   dưới phụ đề mới — sửa cách đọc rồi bấm 🔊 để có giọng mới.
 - **Nháp** (trong trình duyệt, theo từng bài **và từng tab**): hai tab sửa cùng một bài giữ hai bản nháp riêng, không đè
   nhau; mở lại bài có nhiều nháp thì Studio liệt kê từng bản (giờ sửa, câu đã đổi) để chọn bản khôi phục, mở bản đã lưu,
-  hoặc bỏ cả. Mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người soạn chọn bỏ. Chữ gõ trong lúc
+  hoặc bỏ cả. Khôi phục nháp của tab khác không mất nháp của tab này (giữ lại thành "bản trước của tab này"), và phần tab
+  kia gõ thêm trong lúc đang chọn vẫn còn. Mỗi tab chỉ xoá nháp do chính nó ghi (hoặc đã khôi phục), hay nháp người soạn chọn bỏ. Chữ gõ trong lúc
   đang mở bài khác vẫn vào nháp của bài cũ trước khi màn hình đổi sang bài mới. Nháp nhớ
   clip nào làm cho chữ nào, nên khôi phục nháp không làm sống lại clip của chữ cũ. Lưu, Kiểm tra, 🔊, 📦 trả lời muộn sau
   khi đã mở bài khác (hay mở lại bài này) thì bị bỏ qua, chỉ báo ở thanh trạng thái — không hộp thoại, không đè nội dung

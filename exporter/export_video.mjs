@@ -162,8 +162,11 @@ async function main() {
       if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
     });
 
-    // Freeze time BEFORE the app runs: nothing animates until we step the clock.
-    await page.clock.install({ time: 0 });
+    // Freeze time BEFORE the app runs: nothing animates until we step the clock. pauseAt alone installs the clock
+    // already paused, so the page's performance.now() starts at exactly 0. With install() first, the real 1–4 ms
+    // between the two calls were replayed into the page's clock: the story started 1–4 ms off the 16 ms animation-frame
+    // grid, differently in every run, so a frame in a scene's dither dissolve could be one dither level apart between
+    // two MP4s of the same lesson (4.31% of the pixels at 9.31 s in the release E2E).
     await page.clock.pauseAt(1000);
     let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1`;
     if (pkg) {

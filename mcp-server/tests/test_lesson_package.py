@@ -231,6 +231,27 @@ def test_package_carries_the_motions_and_guests_it_plays():
     assert manifest2["id"] == "m-pack" and "stories/m-pack/story.json" in files
 
 
+def test_a_motion_of_the_story_brings_the_pack_motion_it_is_built_on():
+    """PR #12 review 2: the story's own class_count is built on count_up, edited in the Studio. The package carried
+    class_count but not count_up: at 0.5 s armR was -0.903 in the preview and +2.327 from the zip (the site's
+    count_up). What a story's own motion is built on (base, a track's base) travels too; the story's own entries win."""
+    shared = json.loads(lp.SHARED_MOTIONS.read_text(encoding="utf-8"))
+    studio = json.loads(json.dumps(shared))
+    studio["count_up"]["keys"][0]["armR"] = -0.9  # edited in the Studio, not saved
+    own = {"class_count": {"base": "count_up", "dur": 2.0, "keys": [{"t": 0, "headTilt": 0.1}]},
+           "duo": {"dur": 1.0, "tracks": {"A": {"base": "class_count", "keys": [{"t": 0}]},
+                                          "B": {"base": "weave_hat", "keys": [{"t": 0}]}}}}
+    story = _mascot_story(mascotMotions=own)
+    story["scenes"][0]["people"]["tanu"]["pose"] = "class_count"
+    story["scenes"][0]["cues"][0]["people"] = [{"who": "tanu", "do": "duo.A"}, {"who": "piyo", "do": "duo.B"}]
+    data, manifest = lp.build_package(story, motions=studio)
+    packed = json.loads(_entries(data)["stories/m-pack/story.json"])["mascotMotions"]
+    assert packed["count_up"] == studio["count_up"], "the edited count_up its own class_count is built on"
+    assert packed["weave_hat"] == studio["weave_hat"], "a track's base, through the story's own duet"
+    assert packed["class_count"] == own["class_count"] and packed["duo"] == own["duo"], "the story's own stay as they are"
+    assert manifest["motions"] == sorted(packed)
+
+
 def test_a_credit_link_is_text_not_media():
     """PR #12 review: a source link ending in .png (a scan of the original) stopped the package (media outside it)."""
     story = _mascot_story(source="https://example.org/scans/gon_cover.png", author="新美南吉",

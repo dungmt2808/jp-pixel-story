@@ -683,6 +683,7 @@ test("lesson tab: new words under an old ttsText — the old clip is not played 
   const reading = g05.ttsText;
   assert.equal(L.oldReading(g05, gon, base), false);
   assert.equal(L.lineAudioState(g05, gon, base), "ok");
+  const oldWords = L.shownWords(g05);
   L.setLineText(g05, "こんにちは。");
   assert.equal(g05.jaPlain, "こんにちは。", "jaPlain follows the words even with a ttsText");
   assert.equal(g05.ttsText, reading, "the reading is the author's: never rewritten silently");
@@ -694,6 +695,12 @@ test("lesson tab: new words under an old ttsText — the old clip is not played 
   assert.ok(play.stale.includes("river_eel/g05"));
   const pg05 = L.linesById(play.story).g05;
   assert.ok(!("audioUrl" in pg05), "the preview plays the new words silently, not the old clip");
+  // what the preview, 📦 and 🔗 send is what a save writes: the reading is marked as the old words' (review 3: a
+  // package without ttsFor, opened in the Studio, voiced the old sentence under こんにちは。 and every check passed)
+  assert.equal(pg05.ttsFor, oldWords);
+  assert.equal(L.oldReading(pg05, play.story, null), true, "the package's story alone (no baseline) still knows");
+  assert.ok(L.quickCheck(play.story, {}).issues.some((m) => m.startsWith("[ttsText] river_eel/g05")));
+  assert.equal("ttsFor" in g05, false, "the story being edited is not touched");
   assert.equal(L.linesById(play.story).g07.audioUrl, "/stories/gongitsune/audio/g07.mp3");
   // the author confirms: a new reading for the new words, or none (read the words themselves)
   L.setLineReading(g05, "こんにちは");

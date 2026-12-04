@@ -339,8 +339,10 @@ try {
     ["the hug key", start(2) + 3.9],
     ["the end", rp.durationSec - 0.2],
   ];
-  // the same picture: < 0.5% of the pixels differ (seen: ≤ 0.01%, a mascot's idle one virtual tick apart) and the mean
-  // difference < 1.5 / 255 — a missing image, another text or a wrong scene changes far more
+  // the same picture: < 0.5% of the pixels differ and the mean difference < 1.5 / 255 — a missing image, another text or
+  // a wrong scene changes far more. Two exports of one lesson are the same frames now (0 px): export_video.mjs starts
+  // the page clock at exactly 0. It used to start 1–4 ms late, differently per run, off the 16 ms frame grid — a frame
+  // inside a scene's dither dissolve (scene 2 start + 0.4 s) was then one dither level apart: 4.31% of the pixels
   let worstFrame = 0, worstShare = 0;
   for (const [label, t] of cues) {
     const d = frameDiff(frameAt(mp4Pkg, t), frameAt(mp4Src, t));

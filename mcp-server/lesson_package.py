@@ -198,12 +198,19 @@ def with_mascot_packs(story: dict, motions: Any = None, characters: Any = None) 
     if isinstance(motions, dict):
         todo = sorted({a.split(".", 1)[0] for a in story_mascot_actions(story)})
         add: dict[str, Any] = {}
+        seen: set[str] = set()
         while todo:
             name = todo.pop(0)
-            m = motions.get(name)
-            if name.startswith("_") or name in add or name in own or not isinstance(m, dict):
+            if name.startswith("_") or name in seen:
                 continue
-            add[name] = m
+            seen.add(name)
+            # the story's own motion wins, but what it is built on comes too: a class_count with base count_up used to
+            # travel without count_up, so the package played the site's count_up, not the one the author edited
+            m = own.get(name) if name in own else motions.get(name)
+            if not isinstance(m, dict):
+                continue
+            if name not in own:
+                add[name] = m
             tracks = m.get("tracks") if isinstance(m.get("tracks"), dict) else {}
             todo += [b for b in [m.get("base"), *(t.get("base") for t in tracks.values() if isinstance(t, dict))]
                      if isinstance(b, str)]  # a motion built on another pack motion carries that one too

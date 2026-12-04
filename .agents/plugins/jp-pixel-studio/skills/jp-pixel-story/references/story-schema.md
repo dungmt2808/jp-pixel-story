@@ -457,7 +457,7 @@ shared/...               rig.json bring their sheets
 ```
 
 - `story.mascotMotions` / `mascotCast` in the package: the shared motions (`labs/mascot-motion/motions.json`, with their
-  `base` motions) and guests the lesson plays are copied in — from タヌ Studio as it is when packaging, unsaved edits
+  `base` motions — also the ones the story's own motions are built on) and guests the lesson plays are copied in — from タヌ Studio as it is when packaging, unsaved edits
   too — so the lesson moves the same on a site built before (or after) them; `manifest.motions` lists them.
 - Opening refuses (app, exporter and Python alike): another format / version, a path outside `stories/` `shared/` or
   with `..`, a file not listed or with another sha256, media the story names that is not inside, `http(s)` media.
