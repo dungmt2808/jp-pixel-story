@@ -32,6 +32,9 @@ from tts_spec import iter_story_lines, story_line_spec
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_PUBLIC = REPO_ROOT / "web" / "public"
+# タヌ Studio's shared mascot data, bundled into the site (web/src/engine/mascot/sharedPack.ts)
+SHARED_MOTIONS = REPO_ROOT / "labs" / "mascot-motion" / "motions.json"
+SHARED_CHARACTERS = REPO_ROOT / "labs" / "mascot-motion" / "characters.json"
 VOICES_TABLE = REPO_ROOT / "web" / "src" / "data" / "voicevox_characters.json"
 
 FORMAT = "jp-pixel-lesson"
@@ -40,6 +43,9 @@ VERSION = 1
 MEDIA_RE = re.compile(r"^/?((?:stories|shared)/[^?#\s]+\.(?:mp3|wav|ogg|m4a|png|jpg|jpeg|webp|gif|json|mp4))$", re.I)
 REMOTE_MEDIA_RE = re.compile(r"^https?://\S+\.(?:mp3|wav|ogg|m4a|png|jpg|jpeg|webp|gif|mp4)(?:[?#]\S*)?$", re.I)
 SAFE_PATH = re.compile(r"(?:stories|shared)/(?:[\w.-]+/)*[\w.-]+")
+# text the app shows and never loads: who made the lesson and where it comes from. A source link that ends in .png
+# (a scan of the original) is a credit, not media to carry — it used to stop the package being made.
+TEXT_KEYS = frozenset({"author", "license", "source", "series", "credit"})
 STORED = (".mp3", ".ogg", ".m4a", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4")  # already compressed
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 MAX_BYTES = 300 * 1024 * 1024
@@ -52,42 +58,27 @@ class PackageError(ValueError):
 
 
 # ------------------------------------------------------------------------------------------------ what a story plays
+def story_strings(o: Any):
+    """every string of a story the app may load as media: all of them but the credit fields (TEXT_KEYS)"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k not in TEXT_KEYS:
+                yield from story_strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from story_strings(v)
+    elif isinstance(o, str):
+        yield o.strip()
+
+
 def media_refs(story: Any) -> list[str]:
     """Every local media path a story names (no leading slash), sorted."""
-    found: set[str] = set()
-
-    def walk(o: Any) -> None:
-        if isinstance(o, dict):
-            for v in o.values():
-                walk(v)
-        elif isinstance(o, list):
-            for v in o:
-                walk(v)
-        elif isinstance(o, str):
-            m = MEDIA_RE.match(o.strip())
-            if m:
-                found.add(m.group(1))
-
-    walk(story)
-    return sorted(found)
+    return sorted({m.group(1) for s in story_strings(story) if (m := MEDIA_RE.match(s))})
 
 
 def remote_refs(story: Any) -> list[str]:
     """http(s) media a story would fetch from elsewhere: a package must carry its media itself"""
-    found: set[str] = set()
-
-    def walk(o: Any) -> None:
-        if isinstance(o, dict):
-            for v in o.values():
-                walk(v)
-        elif isinstance(o, list):
-            for v in o:
-                walk(v)
-        elif isinstance(o, str) and REMOTE_MEDIA_RE.match(o.strip()):
-            found.add(o.strip())
-
-    walk(story)
-    return sorted(found)
+    return sorted({s for s in story_strings(story) if REMOTE_MEDIA_RE.match(s)})
 
 
 def _sibling(path: str, name: Any) -> str | None:
@@ -131,6 +122,104 @@ def collect_media(story: dict, public_root: Path) -> tuple[dict[str, bytes], lis
         if rel.lower().endswith(".json"):
             todo.extend(companion_files(rel, data))
     return files, sorted(missing)
+
+
+# ------------------------------------------------------------------------------------------------ the mascots it plays
+def _read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def story_mascot_actions(story: dict) -> set[str]:
+    """every mascot action a story plays: its mascots' poses, taps and cues, and its mascot busts (a duet's part as
+    <motion>.A / .B)"""
+    out: set[str] = set()
+
+    def add(a: Any) -> None:
+        if isinstance(a, str) and a:
+            out.add(a)
+
+    def busts(cast: Any) -> None:
+        for actor in (cast or {}).values() if isinstance(cast, dict) else ():
+            if isinstance(actor, dict) and actor.get("mascot") and actor["mascot"] != "stackchan":
+                add(actor.get("mascotAction"))
+
+    for sc in story.get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        mascots = set()
+        for pid, p in (sc.get("people") or {}).items() if isinstance(sc.get("people"), dict) else ():
+            if isinstance(p, dict) and str(p.get("kind") or "").startswith("mascot:"):
+                mascots.add(pid)
+                add(p.get("pose"))
+                tap = p.get("onTap") if isinstance(p.get("onTap"), dict) else {}
+                add(tap.get("do"))
+                add(tap.get("over"))
+        for cue in sc.get("cues") or []:
+            for mv in (cue.get("people") or []) if isinstance(cue, dict) else []:
+                if isinstance(mv, dict) and mv.get("who") in mascots:
+                    for f in ("do", "pose", "then", "over"):
+                        add(mv.get(f))
+        busts(sc.get("cast"))
+    busts(story.get("cast"))
+    return out
+
+
+def story_mascot_kinds(story: dict) -> set[str]:
+    """the mascot characters a story shows: `mascot:<key>` people and mascot busts"""
+    out: set[str] = set()
+    casts = [story.get("cast")]
+    for sc in story.get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        casts.append(sc.get("cast"))
+        for p in (sc.get("people") or {}).values() if isinstance(sc.get("people"), dict) else ():
+            if isinstance(p, dict) and str(p.get("kind") or "").startswith("mascot:"):
+                out.add(str(p["kind"]).split(":", 1)[1])
+    for cast in casts:
+        for actor in (cast or {}).values() if isinstance(cast, dict) else ():
+            if isinstance(actor, dict) and isinstance(actor.get("mascot"), str):
+                out.add(actor["mascot"])
+    return out
+
+
+def with_mascot_packs(story: dict, motions: Any = None, characters: Any = None) -> tuple[dict, list[str]]:
+    """The story with the motions and guest characters it plays copied in (story.mascotMotions / mascotCast; the
+    story's own entries win), from タヌ Studio's motions.json / characters.json — or the Studio's unsaved ones. The
+    site only bundles the motions it was built with: a motion edited in the Studio after that (or one the receiving
+    site is too old to have) used to play the site's version — or idle — from a package. Returns (story, motions added)."""
+    motions = motions if isinstance(motions, dict) else _read_json(SHARED_MOTIONS)
+    characters = characters if isinstance(characters, dict) else _read_json(SHARED_CHARACTERS)
+    out = dict(story)
+    added: list[str] = []
+    own = story.get("mascotMotions") if isinstance(story.get("mascotMotions"), dict) else {}
+    if isinstance(motions, dict):
+        todo = sorted({a.split(".", 1)[0] for a in story_mascot_actions(story)})
+        add: dict[str, Any] = {}
+        while todo:
+            name = todo.pop(0)
+            m = motions.get(name)
+            if name.startswith("_") or name in add or name in own or not isinstance(m, dict):
+                continue
+            add[name] = m
+            tracks = m.get("tracks") if isinstance(m.get("tracks"), dict) else {}
+            todo += [b for b in [m.get("base"), *(t.get("base") for t in tracks.values() if isinstance(t, dict))]
+                     if isinstance(b, str)]  # a motion built on another pack motion carries that one too
+        if add:
+            out["mascotMotions"] = {**dict(sorted(add.items())), **own}
+            added = sorted(add)
+    if isinstance(characters, dict):
+        cast = story.get("mascotCast") if isinstance(story.get("mascotCast"), dict) else {}
+        guests = characters.get("guests") if isinstance(characters.get("guests"), dict) else {}
+        palette = characters.get("palette") if isinstance(characters.get("palette"), dict) else {}
+        own_guests = cast.get("guests") if isinstance(cast.get("guests"), dict) else {}
+        own_palette = cast.get("palette") if isinstance(cast.get("palette"), dict) else {}
+        used = {k: guests[k] for k in sorted(story_mascot_kinds(story)) if k in guests and k not in own_guests}
+        if used or (palette and own_palette != {**palette, **own_palette}):
+            out["mascotCast"] = {**cast, "palette": {**palette, **own_palette}, "guests": {**used, **own_guests}}
+    return out, added
 
 
 # ------------------------------------------------------------------------------------------------ credits
@@ -287,10 +376,12 @@ def catalog_entry_for(story: dict, entry: dict | None = None) -> dict:
 
 
 def build_package(story: dict, public_root: Path = WEB_PUBLIC, entry: dict | None = None,
-                  table: dict | None = None) -> tuple[bytes, dict]:
-    """(zip bytes, manifest) of a lesson; PackageError when a media file it names is missing (all listed)"""
+                  table: dict | None = None, motions: Any = None, characters: Any = None) -> tuple[bytes, dict]:
+    """(zip bytes, manifest) of a lesson; PackageError when a media file it names is missing (all listed).
+    The motions and guests it plays travel with it (with_mascot_packs; `motions` / `characters`: タヌ Studio's)."""
     if not isinstance(story, dict) or not isinstance(story.get("scenes"), list) or not story["scenes"]:
         raise PackageError("story: expected an object with scenes")
+    story, _ = with_mascot_packs(story, motions, characters)
     sid = story.get("id")
     if not isinstance(sid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", sid):
         raise PackageError("story.id: a-z 0-9 _ -")
@@ -309,6 +400,7 @@ def build_package(story: dict, public_root: Path = WEB_PUBLIC, entry: dict | Non
         "level": story.get("level", ""), "engine": story.get("engine", ""),
         "story": story_path,
         "catalog": catalog_entry_for(story, entry),
+        "motions": sorted((story.get("mascotMotions") or {}).keys()),
         "credits": credits,
         "license": {
             "code": CODE_LICENSE,

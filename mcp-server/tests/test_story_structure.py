@@ -62,9 +62,13 @@ def test_japlain_must_say_what_jaruby_shows(tmp_path: Path) -> None:
     story = {"id": "q", "scenes": [{"id": "a", "lines": [
         {"id": "l1", "jaRuby": "お{団子|だんご}を {並|なら}べよう", "jaPlain": "お団子を並べよう"},  # spaces only: fine
         {"id": "l2", "jaRuby": "お{団子|だんご}を{食|た}べよう", "jaPlain": "お団子を並べよう"},  # edited jaRuby alone
-        {"id": "l3", "jaRuby": "{一|いち}", "jaPlain": "x", "ttsText": "いち"},  # ttsText decides: not compared
+        # with a ttsText too: the dictation grades jaPlain, and a jaRuby edited alone in the Studio's JSON box passed
+        # both checks while the clip said the old sentence (PR #12 review)
+        {"id": "l3", "jaRuby": "{一|いち}", "jaPlain": "x", "ttsText": "いち"},
+        {"id": "l4", "jaRuby": "{一|いち}つ", "jaPlain": "一つ", "ttsText": "ひとつ"},  # the reading differs: fine
     ]}]}
     pub, sdir = _folder(tmp_path, story)
     issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
     plain = [i for i in issues if i.startswith("[Plain Mismatch]")]
-    assert len(plain) == 1 and plain[0].startswith("[Plain Mismatch] l2:"), plain
+    assert [i.split(":")[0] for i in plain] == ["[Plain Mismatch] l2", "[Plain Mismatch] l3"], plain
+    assert "dictation" in plain[1], plain

@@ -37,43 +37,70 @@
     const raw = typeof line.ja === "string" ? line.ja : typeof line.jaRuby === "string" ? line.jaRuby : "";
     return line.ttsText || line.jaPlain || plainOf(raw);
   }
-  /** the words shown for a line (jaPlain, else the kanji of ja / jaRuby), spaces aside */
+  /** the text of a ruby field: {漢字|かんじ} → 漢字, or the `t` of each {t, r} of the list form */
+  const rubyText = (raw) => (typeof raw === "string" ? plainOf(raw) : Array.isArray(raw) ? raw.map((x) => (isObj(x) ? String(x.t ?? "") : typeof x === "string" ? x : "")).join("") : "");
+  /**
+   * the words a learner sees for a line: the kanji of ja / jaRuby (what the subtitle shows), else jaPlain, spaces aside
+   * (the same as mcp-server/tts_spec.shown_words). jaRuby comes first: a jaRuby edited alone in the JSON is new words.
+   */
   function shownWords(line) {
-    const raw = typeof line.ja === "string" ? line.ja : typeof line.jaRuby === "string" ? line.jaRuby : "";
-    return noSpace(line.jaPlain || plainOf(raw));
+    if (!isObj(line)) return "";
+    const raw = typeof line.ja === "string" ? line.ja : line.jaRuby;
+    return noSpace(rubyText(raw) || (typeof line.jaPlain === "string" ? line.jaPlain : ""));
   }
+  /**
+   * ttsFor: the words a line's reading (ttsText) — and the clip made from it — was written for. voicevox_generate_story_audio
+   * and the Studio's 🔊 write it with the clip, the Studio when the author types a reading, and a save keeps it when it
+   * takes an old clip away: so a reopened lesson still knows the reading is the old sentence's (it used to forget at
+   * the first save and play the old clip under new words). null: none recorded (a line voiced before ttsFor existed).
+   */
+  const readingFor = (line) => (isObj(line) && line.ttsText && typeof line.ttsFor === "string" ? noSpace(line.ttsFor) : null);
   /**
    * text + voice settings of a line: a clip made for one signature does not fit another. With a ttsText (how VOICEVOX
    * should read the line) the clip reads the ttsText, but it was made FOR the words shown then: new words with the same
    * ttsText are a stale clip too (gongitsune g05 edited to こんにちは。 kept reading the old sentence about ごん).
+   * `words`: the words the clip was made for, when they are not the line's words now (ttsFor of story.json on disk).
    */
-  function voiceSig(line, voices) {
+  function voiceSig(line, voices, words) {
     const v = (isObj(voices) && voices[line.voice || "narrator"]) || { speakerId: 13, speedScale: 0.92 };
     const pick = (k, d) => (line[k] ?? v[k] ?? d);
-    return JSON.stringify([spokenText(line), pick("speakerId", 13), pick("speedScale", 0.92), pick("pitchScale", 0), pick("intonationScale", 1.12), pick("pauseLengthScale", 1.12), line.ttsText ? shownWords(line) : null]);
+    return JSON.stringify([spokenText(line), pick("speakerId", 13), pick("speedScale", 0.92), pick("pitchScale", 0), pick("intonationScale", 1.12), pick("pauseLengthScale", 1.12), line.ttsText ? (words ?? shownWords(line)) : null]);
   }
   /**
    * The words of a line changed but its ttsText is still the reading made for the old words: making the voice again
    * would read the old sentence. The author confirms the reading (edits it, or drops it to read the new words) first.
+   * Known from ttsFor (story.json), else — a line voiced before ttsFor — from the clip the lesson was opened with.
    */
   function oldReading(line, story, baseline) {
-    if (!isObj(line) || !line.ttsText || !line.audioUrl || !baseline || baseline[line.audioUrl] === undefined) return false;
+    if (!isObj(line) || !line.ttsText) return false;
+    const rf = readingFor(line);
+    if (rf != null) return rf !== shownWords(line);
+    if (!line.audioUrl || !baseline || baseline[line.audioUrl] === undefined) return false;
     let was;
     try { was = JSON.parse(baseline[line.audioUrl]); } catch (e) { return false; }
     return Array.isArray(was) && was[0] === line.ttsText && was[6] != null && was[6] !== shownWords(line);
   }
-  /** audioUrl → the signature it was made for, from the story as it is on disk (taken when a lesson is opened) */
+  /**
+   * audioUrl → the signature it was made for, from the story as it is on disk (taken when a lesson is opened): the
+   * line's voice settings, and for a reading the words in its ttsFor (a lesson saved with new words under an old clip
+   * is still a stale clip when opened again)
+   */
   function audioBaseline(story) {
     const out = {};
     if (!isObj(story) || !Array.isArray(story.scenes)) return out;
     for (const sc of story.scenes) {
       if (!isObj(sc)) continue;
-      try { for (const { line } of spokenLines(sc)) if (isObj(line) && typeof line.audioUrl === "string" && line.audioUrl) out[line.audioUrl] = voiceSig(line, story.voices); } catch (e) { /* broken shape: no baseline */ }
+      try { for (const { line } of spokenLines(sc)) if (isObj(line) && typeof line.audioUrl === "string" && line.audioUrl) out[line.audioUrl] = voiceSig(line, story.voices, readingFor(line) ?? undefined); } catch (e) { /* broken shape: no baseline */ }
     }
     return out;
   }
   /** is this line's clip one made for other words or another voice? */
   const isStale = (line, story, baseline) => !!(baseline && isObj(line) && line.audioUrl && baseline[line.audioUrl] !== undefined && baseline[line.audioUrl] !== voiceSig(line, story.voices));
+  /** a line without its clip: held as long as its text needs (what the preview plays and what a save keeps) */
+  function dropClip(line) {
+    delete line.audioUrl; delete line.mouth; delete line.ttsHash;
+    line.durationSec = Math.max(1.5, 0.5 + 0.16 * noSpace(spokenText(line)).length);
+  }
 
   /**
    * The story the preview plays: a line whose words or voice changed since its clip was made plays WITHOUT that clip
@@ -88,11 +115,50 @@
       for (const { where, line } of spokenLines(sc)) {
         if (!isStale(line, copy, baseline)) continue;
         stale.push(`${sc.id}/${line.id || where}`);
-        delete line.audioUrl; delete line.mouth; delete line.ttsHash;
-        line.durationSec = Math.max(1.5, 0.5 + 0.16 * noSpace(spokenText(line)).length);
+        dropClip(line);
       }
     }
     return { story: copy, stale };
+  }
+  /**
+   * Before a save (in place): every clip of other words or another voice comes off its line — story.json never pairs
+   * new words with an old clip (the app, a package or an MP4 would play the old sentence). A reading kept from the old
+   * words keeps saying so: its ttsFor is set to the words the clip was made for, so the reopened lesson still asks for
+   * the reading to be confirmed before a voice is made. Returns ["scene/line", …] of the clips taken off.
+   */
+  function dropStaleClips(story, baseline) {
+    const out = [];
+    if (!isObj(story) || !Array.isArray(story.scenes)) return out;
+    for (const sc of story.scenes) {
+      if (!isObj(sc)) continue;
+      for (const { where, line } of spokenLines(sc)) {
+        if (!isStale(line, story, baseline)) continue;
+        if (line.ttsText && readingFor(line) == null) {
+          let was = null;
+          try { was = JSON.parse(baseline[line.audioUrl]); } catch (e) { was = null; }
+          if (Array.isArray(was) && was[0] === line.ttsText && typeof was[6] === "string") line.ttsFor = was[6];
+        }
+        out.push(`${sc.id}/${line.id || where}`);
+        dropClip(line);
+      }
+    }
+    return out;
+  }
+  /**
+   * A JSON edit of a scene: a line whose ttsText the author changed (or a new line with one) has a reading written for
+   * the words it has now (its ttsFor follows), unless the edit set ttsFor itself. `before`: the scene before the edit.
+   */
+  function confirmEditedReadings(before, after) {
+    const old = {};
+    if (isObj(before)) for (const { line } of spokenLines(before)) if (isObj(line) && line.id) old[line.id] = line;
+    if (!isObj(after)) return after;
+    for (const { line } of spokenLines(after)) {
+      if (!isObj(line)) continue;
+      if (!line.ttsText) { delete line.ttsFor; continue; }
+      const b = line.id ? old[line.id] : null;
+      if (!b ? line.ttsFor == null : b.ttsText !== line.ttsText && b.ttsFor === line.ttsFor) line.ttsFor = shownWords(line);
+    }
+    return after;
   }
 
   function actionSet(opts, story) {
@@ -223,16 +289,18 @@
           if (line.id) lineIds.add(line.id);
         }
         for (const p of rubyProblems(line.jaRuby)) issues.push(`[Furigana] ${sid}/${line.id || where}: ${p}`);
-        // the voice reads jaPlain: a jaRuby edited alone would keep the old words in the clip (and its ttsHash)
-        if (typeof line.jaRuby === "string" && typeof line.jaPlain === "string" && !line.ttsText && noSpace(plainOf(line.jaRuby)) !== noSpace(line.jaPlain)) {
-          issues.push(`[jaPlain] ${sid}/${line.id || where}: jaPlain "${line.jaPlain}" không khớp jaRuby "${plainOf(line.jaRuby)}" — giọng đọc theo jaPlain, sửa cả hai`);
+        // jaPlain is the text of jaRuby, with a ttsText too (the dictation grades against it; without one the voice reads
+        // it): a jaRuby edited alone would keep the old words there (and in the clip and its ttsHash)
+        if (typeof line.jaRuby === "string" && typeof line.jaPlain === "string" && noSpace(plainOf(line.jaRuby)) !== noSpace(line.jaPlain)) {
+          issues.push(`[jaPlain] ${sid}/${line.id || where}: jaPlain "${line.jaPlain}" không khớp jaRuby "${plainOf(line.jaRuby)}" — ${line.ttsText ? "bài Nghe chép chấm theo jaPlain" : "giọng đọc theo jaPlain"}, sửa cả hai`);
         }
+        if (line.ttsFor != null && typeof line.ttsFor !== "string") issues.push(`[Cấu trúc] ${sid}/${line.id || where}.ttsFor: phải là chuỗi (chữ của câu khi tạo cách đọc / giọng)`);
         if (!noSpace(spokenText(line))) issues.push(`[Câu trống] ${sid}/${line.id || where}: chưa có chữ tiếng Nhật`);
         if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
-        if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
-        else if (oldReading(line, story, opts.audioBaseline)) {
+        if (oldReading(line, story, opts.audioBaseline)) {
           issues.push(`[ttsText] ${sid}/${line.id || where}: chữ đã đổi nhưng ttsText "${line.ttsText}" vẫn là cách đọc của câu cũ — sửa cách đọc (hoặc bỏ để đọc theo chữ mới) rồi tạo giọng lại (xem thử: phát không tiếng)`);
-        } else if (isStale(line, story, opts.audioBaseline)) {
+        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
+        else if (isStale(line, story, opts.audioBaseline)) {
           issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
         }
       }
@@ -558,11 +626,11 @@
     line.jaPlain = noSpace(plainOf(line.jaRuby));
     return line;
   }
-  /** how VOICEVOX reads the line ("" = read the words themselves) */
+  /** how VOICEVOX reads the line ("" = read the words themselves): a reading typed now is the reading of these words */
   function setLineReading(line, ttsText) {
     const t = String(ttsText || "").trim();
-    if (t) line.ttsText = t;
-    else delete line.ttsText;
+    if (t) { line.ttsText = t; line.ttsFor = shownWords(line); }
+    else { delete line.ttsText; delete line.ttsFor; }
     return line;
   }
   function setLineVoice(story, line, voice) {
@@ -773,7 +841,19 @@
     return u.toString();
   }
 
-  MM.Lesson = { LESSON_ID, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, voiceSig, audioBaseline, previewStory, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  // ---- the sound of a motion event in the Studio, as the episodes play it (crafts.js: a straw strand / brush stroke
+  // steps, the reel's loom, a cast whooshes; tsukimi.js: grab pops, chomp bites; hug.js / lessons: hug dings). Only
+  // files of audio/ (SFX_FILES): an event with no sound of its own — or one an author typed — is a short blip in the
+  // Studio, never a request for audio/sfx_<event> (weave_hat asked for sfx_strand.mp3 and got a 404 on the site).
+  const SFX_FILES = ["applause", "bell", "blip", "boing", "chime", "chomp", "crane", "curtain", "ding", "door", "knock", "loom", "plop", "pon", "pop", "rustle", "splash", "step", "swish", "tap", "whoosh"];
+  const EVENT_SFX = { strand: "step", stroke: "step", reel: "loom", release: "whoosh", puff: "whoosh", grab: "pop", chomp: "chomp", hug: "ding" };
+  /** the audio/sfx_<name> file an event plays, or null (no such sound: the caller blips) */
+  function eventSfx(ev) {
+    const name = Object.prototype.hasOwnProperty.call(EVENT_SFX, ev) ? EVENT_SFX[ev] : ev;
+    return SFX_FILES.includes(name) ? name : null;
+  }
+
+  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -709,6 +709,80 @@ test("lesson tab: new words under an old ttsText — the old clip is not played 
   assert.equal(L.lineAudioState(g05, gon, base), "ok");
 });
 
+test("lesson tab: saved and opened again, new words under an old reading never play the old clip (gongitsune g05, PR #12 review)", () => {
+  const L = MM.Lesson;
+  const disk = fs.readFileSync(path.join(rootDir, "../../web/public/stories/gongitsune/story.json"), "utf8");
+  const gon = JSON.parse(disk);
+  const opts = (base) => ({ codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8")), audioBaseline: base });
+  const base = L.audioBaseline(gon);
+  const g05 = L.linesById(gon).g05;
+  const was = L.shownWords(g05), reading = g05.ttsText, clip = g05.audioUrl;
+  L.setLineText(g05, "こんにちは。");
+  // Lưu: the clip of the old words comes off the line, and the reading keeps the words it was made for
+  assert.deepEqual([...L.dropStaleClips(gon, base)], ["river_eel/g05"]);
+  assert.ok(!("audioUrl" in g05) && !("ttsHash" in g05) && !("mouth" in g05), JSON.stringify(g05));
+  assert.ok(g05.durationSec >= 1.5, "held as long as its words need");
+  assert.equal(g05.ttsText, reading);
+  assert.equal(g05.ttsFor, was);
+  assert.equal(L.linesById(gon).g07.audioUrl, "/stories/gongitsune/audio/g07.mp3", "a clip of unchanged words stays");
+  // opened again in a new browser session: the baseline is the saved file — still an old reading, never a clip
+  const saved = JSON.parse(JSON.stringify(gon));
+  const base2 = L.audioBaseline(saved);
+  const s05 = L.linesById(saved).g05;
+  assert.equal(L.oldReading(s05, saved, base2), true);
+  assert.equal(L.lineAudioState(s05, saved, base2), "none");
+  assert.ok([...L.quickCheck(saved, opts(base2)).issues].some((m) => m.startsWith("[ttsText] river_eel/g05")));
+  assert.ok(!L.previewStory(saved, base2).story.scenes.some((sc) => (sc.lines || []).some((ln) => ln.audioUrl === clip)));
+  // a file saved by hand with the old clip and a ttsFor: the clip is stale when opened (muted in the preview)
+  const hand = JSON.parse(disk);
+  Object.assign(L.linesById(hand).g05, { jaRuby: "こんにちは。", jaPlain: "こんにちは。", ttsFor: was });
+  const base3 = L.audioBaseline(hand);
+  assert.equal(L.lineAudioState(L.linesById(hand).g05, hand, base3), "stale");
+  assert.ok(L.previewStory(hand, base3).stale.includes("river_eel/g05"));
+  // jaRuby edited ALONE in the JSON box (jaPlain and ttsText left): the words on screen are new — flagged both ways
+  const json = JSON.parse(disk);
+  const base4 = L.audioBaseline(json);
+  const sc = json.scenes.find((x) => x.id === "river_eel");
+  const before = JSON.parse(JSON.stringify(sc));
+  sc.lines.find((ln) => ln.id === "g05").jaRuby = "こんにちは。";
+  L.confirmEditedReadings(before, sc);
+  const j05 = L.linesById(json).g05;
+  assert.equal(L.shownWords(j05), "こんにちは。");
+  assert.equal(L.lineAudioState(j05, json, base4), "stale");
+  const issues = [...L.quickCheck(json, opts(base4)).issues];
+  assert.ok(issues.some((m) => m.startsWith("[jaPlain] river_eel/g05")), issues.join(" | "));
+  assert.ok(issues.some((m) => m.startsWith("[ttsText] river_eel/g05")), issues.join(" | "));
+  // a reading typed in the JSON box (or the form) is the reading of the words the line has then
+  const sc2 = JSON.parse(JSON.stringify(sc));
+  sc2.lines.find((ln) => ln.id === "g05").ttsText = "こんにちは。";
+  L.confirmEditedReadings(sc, sc2);
+  assert.equal(sc2.lines.find((ln) => ln.id === "g05").ttsFor, "こんにちは。");
+  assert.equal("ttsFor" in sc2.lines.find((ln) => ln.id === "g06"), false, "a line without a reading gets none");
+  assert.equal("ttsFor" in sc2.lines.find((ln) => ln.id === "g07"), false, "an untouched reading keeps what it had");
+  const typed = L.makeLine("x1", "narr", "{兵十|ひょうじゅう}だ。", "");
+  L.setLineReading(typed, "ひょうじゅうだ。");
+  assert.equal(typed.ttsFor, "兵十だ。");
+  L.setLineReading(typed, "");
+  assert.ok(!("ttsText" in typed) && !("ttsFor" in typed));
+});
+
+test("Studio sounds: a motion event plays an existing sfx file or a blip — never audio/sfx_<event> that is not there", () => {
+  const L = MM.Lesson;
+  const files = new Set(fs.readdirSync(path.join(rootDir, "audio")).filter((f) => /^sfx_.*\.wav$/.test(f)).map((f) => f.slice(4, -4)));
+  assert.deepEqual([...L.SFX_FILES].sort(), [...files].sort(), "SFX_FILES is labs/mascot-motion/audio/sfx_*.wav");
+  for (const v of Object.values(L.EVENT_SFX)) assert.ok(files.has(v), v);
+  const motions = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  const emits = new Set();
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (k === "emit") emits.add(v); else walk(v); } };
+  walk(motions);
+  assert.ok(emits.has("strand"));
+  for (const ev of emits) { const n = L.eventSfx(ev); assert.ok(n === null || files.has(n), `${ev} → ${n}`); }
+  assert.equal(L.eventSfx("strand"), "step"); // weave_hat: sfx_strand.mp3 was a 404 on the site
+  assert.equal(L.eventSfx("pop"), "pop");
+  assert.equal(L.eventSfx("sparkle_burst"), null);
+  assert.equal(L.eventSfx("constructor"), null);
+});
+
 test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a crash; the form makes it a list again", () => {
   const L = MM.Lesson;
   const sc = { id: "g", lines: [{ id: "l1", jaRuby: "はい", jaPlain: "はい" }], interaction: { type: "drag", items: {}, spots: { a: { id: "s1", x: 1, y: 2 } }, doneLines: {} } };

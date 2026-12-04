@@ -78,7 +78,7 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
   };
 
   for (const sc of story.scenes) {
-    for (const ln of sc.lines) pushLine(ln);
+    for (const ln of sc.lines ?? []) pushLine(ln);
     if (sc.minigame) {
       for (const ch of sc.minigame.choices) {
         if (ch.responseLine) pushLine(ch.responseLine);
@@ -88,7 +88,8 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
     const inter = sc.interaction;
     for (const ln of [...(inter?.stepLines ?? []), ...(inter?.doneLine ? [inter.doneLine] : []), ...(inter?.doneLines ?? [])]) pushLine(ln);
   }
-  for (const sent of story.reading.sentences) {
+  // a lesson made in タヌ Studio may have no reading part
+  for (const sent of story.reading?.sentences ?? []) {
     pushLine({ ...sent, speakerLabel: "ナレーター (Bài đọc)" });
   }
 
@@ -363,6 +364,29 @@ function AppRoutes() {
 
       if (mode === "dictation") {
         setDictationPack(null);
+        // 0. A lesson of its own — opened from a package or sent as a link — is practised as IT is: the site's
+        //    dictation.json / story.json of a lesson with the same id is another text (a Hachiko opened from a package
+        //    used to grade the website's sentences, under the package's voices)
+        try {
+          const own =
+            pkg && pkg.manifest.id === selectedStoryId
+              ? pkg.story
+              : sharedLessonParam(window.location.hash)
+                ? await readSharedLesson(window.location.hash, selectedStoryId)
+                : null;
+          if (cancelled) return;
+          if (own) {
+            setStory(own);
+            setDictationPack(buildDictationPackFromStory(own));
+            return;
+          }
+          if (sharedLessonParam(window.location.hash)) {
+            throw new Error("Link bài học bị hỏng hoặc không đầy đủ — nhờ người gửi chép lại link.");
+          }
+        } catch (err: unknown) {
+          if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+          return;
+        }
         // 1. Prefer dedicated dictation.json (used by standalone stories & JLPT choukai)
         try {
           const dRes = await fetchData(
@@ -403,16 +427,13 @@ function AppRoutes() {
           return;
         }
 
-        // 3. Otherwise build DictationPack automatically from story.json (or the lesson sent as a link)
+        // 3. Otherwise build DictationPack automatically from story.json
         try {
-          const shared = sharedLessonParam(window.location.hash) ? await readSharedLesson(window.location.hash, selectedStoryId) : null;
-          const sRes = shared
-            ? null
-            : await fetchData(resolveAssetUrl(`stories/${selectedStoryId}/story.json`));
-          if (sRes && !sRes.ok) {
+          const sRes = await fetchData(resolveAssetUrl(`stories/${selectedStoryId}/story.json`));
+          if (!sRes.ok) {
             throw new Error(`Không tìm thấy dữ liệu luyện nghe cho "${selectedStoryId}"`);
           }
-          const sData = shared ?? ((await sRes!.json()) as StoryData);
+          const sData = (await sRes.json()) as StoryData;
           if (!cancelled) {
             setStory(sData);
             setDictationPack(buildDictationPackFromStory(sData));

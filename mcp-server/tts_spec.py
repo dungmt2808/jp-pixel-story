@@ -63,6 +63,34 @@ def braced_to_plain(text: str) -> str:
     return RUBY_BRACE_RE.sub(r"\1", HIGHLIGHT_RE.sub(r"\1", text))
 
 
+SPACE_RE = re.compile(r"[\s\u3000]")
+
+
+def ruby_text(raw: Any) -> str:
+    """the text of a ruby field: `{漢字|かんじ}` -> 漢字, or the `t` of each `{t, r}` of the list form"""
+    if isinstance(raw, str):
+        return braced_to_plain(raw)
+    if isinstance(raw, list):
+        return "".join(str(x.get("t", "")) if isinstance(x, dict) else x if isinstance(x, str) else "" for x in raw)
+    return ""
+
+
+def shown_words(line: dict[str, Any]) -> str:
+    """The words a learner sees for a line (spaces aside): the kanji of `ja` / `jaRuby` (what the subtitle shows),
+    else `jaPlain`. The same as MM.Lesson.shownWords (labs/mascot-motion/lesson.js)."""
+    raw = line.get("ja") if isinstance(line.get("ja"), str) else line.get("jaRuby")
+    text = ruby_text(raw) or (line.get("jaPlain") if isinstance(line.get("jaPlain"), str) else "")
+    return SPACE_RE.sub("", text)
+
+
+def old_reading(line: dict[str, Any]) -> bool:
+    """A line's `ttsText` (how VOICEVOX reads it) was written for other words than it shows now: `ttsFor` records the
+    words the reading — and the clip made from it — was for. The ttsHash cannot see this (it hashes the reading), so
+    new words under an old reading would keep, or get again, a clip of the old sentence."""
+    tts_for = line.get("ttsFor")
+    return bool(line.get("ttsText")) and isinstance(tts_for, str) and SPACE_RE.sub("", tts_for) != shown_words(line)
+
+
 def story_line_spec(line: dict[str, Any], voices: dict[str, dict[str, Any]]) -> TtsSpec | None:
     """Spec for a `story.json` scene line / choice responseLine / reading sentence."""
     raw_ja = line.get("ja") if isinstance(line.get("ja"), str) else (

@@ -13,7 +13,7 @@ from PIL import Image
 from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
-from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, standalone_spec, story_line_spec
+from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, old_reading, shown_words, standalone_spec, story_line_spec
 
 KANJI_RE = re.compile(r"[\u4e00-\u9faf]")
 RUBY_BRACE_RE = re.compile(r"\{([^|}]+)\|([^}]+)\}")
@@ -299,6 +299,27 @@ def _check_tts_hash(label: str, obj: dict[str, Any], spec: Any, issues: list[str
         )
 
 
+def _check_reading_words(label: str, line: dict[str, Any], issues: list[str]) -> None:
+    """`ttsFor`: the words a line's reading (ttsText) and its clip were made for. The ttsHash only covers the reading,
+    so new words under an old ttsText still pass it while the clip says the old sentence (gongitsune g05 edited to
+    こんにちは。 played 7.68 s about ごん)."""
+    tts_for = line.get("ttsFor")
+    if tts_for is None:
+        return
+    if not isinstance(tts_for, str):
+        issues.append(f"[Structure] {label}.ttsFor: must be a string (the words the reading / clip was made for)")
+        return
+    if not old_reading(line):
+        return
+    now = shown_words(line)
+    if line.get("audioUrl"):
+        issues.append(f"[Stale Audio] {label}: the words are now '{now}' but the clip and its ttsText were made for "
+                      f"'{tts_for}' (ttsFor) — fix the reading, then re-run voicevox_generate_story_audio")
+    else:
+        issues.append(f"[Old Reading] {label}: ttsText '{line.get('ttsText')}' is the reading of '{tts_for}' (ttsFor), "
+                      f"not of '{now}' — fix ttsText and set ttsFor to the new words (or drop ttsText), then voice it")
+
+
 def _check_voice_credits(data: dict[str, Any], issues: list[str]) -> None:
     """every voiced line can be credited 'VOICEVOX:<character>' (web/src/data/voicevox_characters.json)"""
     from lesson_package import VOICES_TABLE, unknown_speakers
@@ -497,6 +518,7 @@ def _validate_story_folder(
         voices = data.get("voices", {})
         for line, default_id in iter_story_lines(data):
             _check_tts_hash(f"story/{line.get('id') or default_id}", line, story_line_spec(line, voices), issues, stats)
+            _check_reading_words(f"story/{line.get('id') or default_id}", line, issues)
         for sc in data.get("scenes", []):
             for ln in sc.get("lines", []):
                 stats["kanji_blocks_checked"] += 1
@@ -599,12 +621,15 @@ def _validate_story_folder(
         # vibe kit (web/src/engine/cinemaVibe.ts + web/src/audio/themes.ts)
         for line, default_id in iter_story_lines(data):
             lid = line.get("id", default_id)
-            # VOICEVOX reads jaPlain: a jaRuby edited alone keeps the old words in the clip AND its ttsHash
+            # jaPlain is the text of jaRuby, with a ttsText too: VOICEVOX reads jaPlain (without a ttsText) and the
+            # dictation grades against it — a jaRuby edited alone keeps the old words there (and in the clip + ttsHash)
             jr, jp = line.get("jaRuby"), line.get("jaPlain")
-            if isinstance(jr, str) and isinstance(jp, str) and not line.get("ttsText"):
+            if isinstance(jr, str) and isinstance(jp, str):
                 if re.sub(r"[\s\u3000]", "", braced_to_plain(jr)) != re.sub(r"[\s\u3000]", "", jp):
+                    why = ("the dictation grades jaPlain, and ttsFor follows the words" if line.get("ttsText")
+                           else "the voice reads jaPlain")
                     issues.append(f"[Plain Mismatch] {lid}: jaPlain '{jp}' is not the text of jaRuby '{braced_to_plain(jr)}' "
-                                  "(the voice reads jaPlain: change both, then regenerate the audio)")
+                                  f"({why}: change both, then regenerate the audio)")
             if line.get("emote") and line["emote"] not in VIBE_EMOTES:
                 issues.append(f"[Unknown Emote] {lid}: '{line['emote']}' (use one of {sorted(VIBE_EMOTES)})")
             if line.get("action") and line["action"] not in VIBE_ACTIONS:

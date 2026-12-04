@@ -7,11 +7,13 @@
  *      scene gets a drag game (a word card), a hug staged in the Scene tab is inserted — voiced and saved, then edited
  *      again and NOT saved (a meaning; Ghi công: author + licence). 📦 Xuất gói packages that draft: manifest +
  *      story.json with the unsaved edits + every clip, each with its sha256, and the credits (the author and licence,
- *      VOICEVOX:<character> per voice, CREDITS.md).
+ *      VOICEVOX:<character> per voice, CREDITS.md) + the motions it plays as the Studio has them (a hug_duet edited and
+ *      not saved goes in story.mascotMotions). Before that, weave_hat's `strand` sounds sfx_step (no 404 for a sound).
  *   2. A clean browser (a fresh profile; a server with web/dist only, so the lesson exists nowhere but in the file):
  *      📦 Mở gói bài → played to the end with the MOUSE (BẮT ĐẦU, the word card dragged on the canvas, TIẾP TỤC, the
  *      hug). A phone (touch only) opens the same file by ?package= and plays it to the end by TOUCH (the drag done with
  *      touch events). No request fails, the site is never asked for the lesson, the credits line shows VOICEVOX:….
+ *      🎧 Nghe chép practises the package's own sentences (not the site's dictation.json / story.json of that id).
  *   3. The MP4 made from the package itself (export_video.mjs --package, against the dist-only server) and the MP4 of the
  *      same lesson from the Studio's folder (saved after packaging): same scene starts and clip offsets; the same frames
  *      (< 0.5% px differ) at the key cues (each scene start, each line, the game won, the hug key — and the hearts are there); every voice
@@ -142,8 +144,28 @@ try {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("dialog", (d) => d.accept());
+  const missing = []; // the Studio asks for no file it does not have
+  page.on("response", (r) => {
+    if (r.status() >= 400 && !r.url().endsWith("/favicon.ico")) missing.push(`${r.status()} ${new URL(r.url()).pathname}`);
+  });
+  const sfxAsked = [];
+  page.on("request", (rq) => {
+    if (/\/audio\/sfx_/.test(rq.url())) sfxAsked.push(path.basename(new URL(rq.url()).pathname));
+  });
   await page.goto(`${studio.url}/studio.html`);
   await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+
+  // weave_hat's `strand` sounds the episodes' step: it asked for audio/sfx_strand.* (no such file: a 404 per strand)
+  await page.evaluate(() => window.__studioApi.select("kf", "weave_hat"));
+  await page.waitForFunction(() => window.__studio.flashes.some((f) => f.text === "strand"), null, { timeout: 10000 });
+  await page.waitForTimeout(500);
+  assert.ok(sfxAsked.includes("sfx_step.wav"), `strand sounds sfx_step: ${sfxAsked.join(", ") || "nothing asked"}`);
+  assert.deepEqual(missing, [], `the Studio asked for files it does not have: ${missing.join(", ")}`);
+  ok(`タヌ Studio: weave_hat's strand plays ${[...new Set(sfxAsked)].join(", ")} — no request for a sound that does not exist`);
+
+  // a motion edited in the Studio and not saved: the package carries it (the site plays its own bundled copy otherwise)
+  const EDITED = " (sửa trong Studio, chưa lưu)";
+  await page.evaluate((note) => window.__studioApi.edit("motions.json", "e2e", () => { window.__studio.data.hug_duet._source += note; }), EDITED);
   await page.click('.tabs button[data-tab="lesson"]');
   await page.fill("#lessonApp", APP + "/");
   await page.dispatchEvent("#lessonApp", "change");
@@ -224,13 +246,21 @@ try {
   assert.deepEqual([text.credit, text.license, manifest.license.content], [AUTHOR, LICENSE, LICENSE], "the author and licence typed in the Studio");
   assert.ok(files.get("CREDITS.md").toString("utf8").includes(AUTHOR) && files.get("CREDITS.md").toString("utf8").includes(LICENSE), "CREDITS.md names the author and licence");
   assert.deepEqual(summary.credits.sort(), [...voiceCredits].sort(), "the Studio's summary names the same voices");
+  // the motions it plays, as the Studio has them now (the unsaved edit too)
+  const studioMotions = await page.evaluate(() => window.__studio.data);
+  assert.deepEqual(Object.keys(story.mascotMotions || {}), ["hug_duet"], "the package carries the motion its hug plays");
+  assert.deepEqual(story.mascotMotions.hug_duet, studioMotions.hug_duet, "as edited in the Studio");
+  assert.ok(story.mascotMotions.hug_duet._source.endsWith(EDITED), "the unsaved motion edit is in the package");
+  assert.deepEqual(manifest.motions, ["hug_duet"], "the manifest lists it");
+  assert.deepEqual(summary.motions, ["hug_duet"], "and the Studio's summary");
   ok(`📦 Xuất gói from the unsaved draft: ${files.size} files (${(pkg.bytes.length / 1024).toFixed(0)} KB), ${clips.length} clips with sha256, the edit inside; credits ${AUTHOR} (${LICENSE}), ${voiceCredits.join(", ")}`);
   assert.deepEqual(errors, [], errors.join("\n"));
 
   // saved now: the Studio's folder and the package are the same lesson (the MP4s below must match)
   await page.click("#lessonSave");
   await page.waitForFunction(() => window.__lastLessonSave && !window.__lesson.saving && document.querySelector("#lessonDirty").textContent === "", null, { timeout: 30000 });
-  assert.deepEqual(onDisk(), story, "saved story.json = the package's story.json");
+  const { mascotMotions: _m, mascotCast: _c, ...played } = story; // what the package adds: the motions / cast it plays
+  assert.deepEqual(onDisk(), played, "saved story.json = the package's story.json (+ the motions and cast it carries)");
   await ctx.close();
   const item = story.scenes[1].interaction.items[0];
 
@@ -253,8 +283,18 @@ try {
   const allLines = story.scenes.flatMap((s) => s.lines.filter((l) => l.audioUrl).map((l) => l.id));
   assert.deepEqual(said(deskEvents), allLines, "every line was heard, in order");
   assert.deepEqual(problems, [], problems.join("\n"));
+  // 🎧 NGHE CHÉP: the package's own sentences (it asked the site for dictation.json / story.json of that id: the site's
+  // text, or none — a Hachiko from a package graded the website's sentences)
+  const spoken = [...new Set(story.scenes.flatMap((s) => [...(s.lines || []), ...(s.interaction?.stepLines || []), ...(s.interaction?.doneLine ? [s.interaction.doneLine] : []), ...(s.interaction?.doneLines || [])]).filter((l) => l.audioUrl).map((l) => l.id))];
+  const dict = await desk.newPage(); // a link to practise a package: ?package=…&story=…&mode=dictation
+  watchClean(dict, "dictation", problems);
+  await dict.goto(`${CLEAN}/?package=pkg/${ID}.lesson.zip&story=${ID}&mode=dictation`);
+  await dict.locator(".dict-card").waitFor({ timeout: 20000 });
+  const stats = await dict.locator(".dict-stats-row").innerText();
+  assert.match(stats, new RegExp(`Câu\\s*1\\s*/\\s*${spoken.length}\\b`), `the package's ${spoken.length} sentences: ${stats}`);
+  assert.deepEqual(problems, [], problems.join("\n"));
   await desk.close();
-  ok(`clean browser + mouse: 📦 Mở gói bài → played to the end (${allLines.length} lines heard, the card dragged, the hug), no request to the site for the lesson; "${line.split("\n")[0]}"`);
+  ok(`clean browser + mouse: 📦 Mở gói bài → played to the end (${allLines.length} lines heard, the card dragged, the hug), 🎧 Nghe chép of the package's ${spoken.length} sentences, no request to the site for the lesson; "${line.split("\n")[0]}"`);
 
   // ---------------------------------------------------------------- 2b. a phone, touch only, by ?package=
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

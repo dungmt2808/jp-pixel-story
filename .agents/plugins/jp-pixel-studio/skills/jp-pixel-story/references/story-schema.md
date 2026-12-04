@@ -101,7 +101,7 @@ Full example: `web/public/stories/hanami-first/story.json`.
 - `actors`: which sides are on stage (default: none in intro, both in dialogue/checklist, left only in outro).
 - Scene `cast`: `{ "right": { "voice": "kitamura", "portrait": "kitamura" } }` replaces the story cast for that side in
   this scene only (a new character in a new place). Line `bgm` switches the music when that line starts (the store's rain song).
-- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
+- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, ttsFor?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `jaPlain` is always the text of `jaRuby` (dictation grades against it, also when a `ttsText` reads the line). `ttsFor` (written by the generator and タヌ Studio) is the words (kanji of `jaRuby`, no spaces) a `ttsText` and its clip were made for: when the subtitle changes, the validator reports `[Old Reading]` (`[Stale Audio]` while a clip is attached), the generator refuses to voice the old reading, and the Studio's save takes the clip off the line until the reading is confirmed and voiced again. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
 - `reading`: `{ sectionTitle, subtitle, sentences, vocab, grammar, quiz }`. Daily Dictation is built automatically from all voiced lines.
 
 ### Cinematic player v2 (Classmate-style chrome, labels & mini-games)
@@ -456,6 +456,9 @@ stories/<id>/audio/...   every media file the story names, at its site path (als
 shared/...               rig.json bring their sheets
 ```
 
+- `story.mascotMotions` / `mascotCast` in the package: the shared motions (`labs/mascot-motion/motions.json`, with their
+  `base` motions) and guests the lesson plays are copied in — from タヌ Studio as it is when packaging, unsaved edits
+  too — so the lesson moves the same on a site built before (or after) them; `manifest.motions` lists them.
 - Opening refuses (app, exporter and Python alike): another format / version, a path outside `stories/` `shared/` or
   with `..`, a file not listed or with another sha256, media the story names that is not inside, `http(s)` media.
 - Credits, by group: `text` = `story.author` (+ `series`, the title card's `credit`, `story.source`), `voice` = one
@@ -463,7 +466,8 @@ shared/...               rig.json bring their sheets
   table is a `[Credit]` validator issue), `art` = the images inside, `code` / `sound` = what the app draws and plays.
 - `story.license` (optional string): the rights of the lesson's own content, copied into `manifest.license.content`
   (e.g. `"CC BY 4.0 — tên tác giả"`). Without it: JLPT adaptations get the JEES / Japan Foundation note, others
-  "tác giả bài giữ quyền (chưa ghi giấy phép)". See the repo's `CREDITS.md` for every media group.
+  "tác giả bài giữ quyền (chưa ghi giấy phép)". See the repo's `CREDITS.md` for every media group. Links in the text
+  fields (`author`, `license`, `source`, `series`, `credit`) are text, never media the package must carry.
 
 ## 4. Standalone Daily Dictation Pack (`dictation.json`)
 

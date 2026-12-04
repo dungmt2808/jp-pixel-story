@@ -12,6 +12,11 @@
  *      (dropped or edited) before a voice is made;
  *   6. another window saving the lesson keeps this tab's fresh, unsaved clip on disk;
  *   7. a restored draft never brings back a clip of older words (and keeps the one made for its words).
+ * and the second review of PR #12 (b3a8047):
+ *   8. two tabs that BOTH edited one lesson keep a draft each, and the user picks the one to restore;
+ *   9. a word typed in lesson A while lesson B is still loading lands in A's draft;
+ *  10. new words under an old reading, saved, opened in a new browser session: the old clip is off the line (never
+ *      played), the reading still has to be confirmed, and the voice made then reads the new words.
  *
  * Usage: node tests/drafts.e2e.mjs   (needs web/dist; PW_EXECUTABLE=/path/to/chromium for another Playwright;
  *        STUDIO_PYTHON="uv run --project ../mcp-server python" when python3 lacks the validator's packages)
@@ -29,10 +34,10 @@ const voicevox = await startFakeVoicevox();
 const { spoken } = voicevox;
 const studio = await startStudioServer(STORIES, { VOICEVOX_URL: voicevox.url });
 
-const A = "e2e-nhap-a", B = "e2e-nhap-b", C = "e2e-cach-doc";
+const A = "e2e-nhap-a", B = "e2e-nhap-b", C = "e2e-cach-doc", D = "e2e-hai-tab", E = "e2e-luu-doc";
 const storyFile = (id) => path.join(STORIES, id, "story.json");
 const readStory = (id) => JSON.parse(fs.readFileSync(storyFile(id), "utf8"));
-const clipFile = (url) => path.join(STORIES, C, "audio", path.basename(url));
+const clipFile = (url, id = C) => path.join(STORIES, id, "audio", path.basename(url));
 
 const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
 let passed = 0;
@@ -66,8 +71,10 @@ async function open(page, id) {
   await page.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s && window.__lesson.story, [id, s], { timeout: 15000 });
 }
 const lineOf = (page, lid) => page.evaluate((lid) => JSON.parse(JSON.stringify(window.MM.Lesson.linesById(window.__lesson.story)[lid])), lid);
-const draftOf = (page, id) => page.evaluate((id) => JSON.parse(localStorage.getItem(`studio.lessonDraft.${id}`) || "null"), id);
-const waitDraft = (page, id, text) => page.waitForFunction(([id, t]) => (localStorage.getItem(`studio.lessonDraft.${id}`) || "").includes(t), [id, text], { timeout: 5000 });
+// each tab keeps its own draft of a lesson: studio.lessonDraft.<lesson>.<tab>
+const draftOf = (page, id) => page.evaluate((id) => JSON.parse(localStorage.getItem(`studio.lessonDraft.${id}.${window.__studioTab}`) || "null"), id);
+const draftsOf = (page, id) => page.evaluate((id) => Object.keys(localStorage).filter((k) => k.startsWith(`studio.lessonDraft.${id}.`)).map((k) => JSON.parse(localStorage.getItem(k))), id);
+const waitDraft = (page, id, text) => page.waitForFunction(([id, t]) => (localStorage.getItem(`studio.lessonDraft.${id}.${window.__studioTab}`) || "").includes(t), [id, text], { timeout: 5000 });
 const status = (page) => page.textContent("#status");
 const audioState = (page, lid) => page.getAttribute(`#lessonForm .line[data-line="${lid}"] .audio-state`, "class");
 /** a request held until release() — the server answers after something else happened on the page */
@@ -97,15 +104,15 @@ async function save(page) {
 try {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
   const p1 = await studioPage(ctx);
-  // three lessons from the template; C's first line has a reading (ttsText) for the name 兵十
-  await p1.evaluate(async ([A, B, C]) => {
-    for (const [id, ja, vi] of [[A, "したがき", "Nháp A"], [B, "べつのか", "Bài B"], [C, "よみかた", "Cách đọc"]]) {
+  // five lessons from the template; C's and E's first line has a reading (ttsText) for the name 兵十
+  await p1.evaluate(async ([A, B, C, D, E]) => {
+    for (const [id, ja, vi] of [[A, "したがき", "Nháp A"], [B, "べつのか", "Bài B"], [C, "よみかた", "Cách đọc"], [D, "ふたつのタブ", "Hai tab"], [E, "ほぞんしてよむ", "Lưu rồi đọc"]]) {
       const story = window.MM.Lesson.newStory({ id, titleJa: ja, titleVi: vi });
-      if (id === C) Object.assign(story.scenes[0].lines[0], { jaRuby: "{兵十|ひょうじゅう}は {川|かわ}へ {行|い}きました。", jaPlain: "兵十は川へ行きました。", ttsText: "ひょうじゅうは川へ行きました。" });
+      if (id === C || id === E) Object.assign(story.scenes[0].lines[0], { jaRuby: "{兵十|ひょうじゅう}は {川|かわ}へ {行|い}きました。", jaPlain: "兵十は川へ行きました。", ttsText: "ひょうじゅうは川へ行きました。" });
       const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: window.MM.Lesson.catalogEntry(story) }) });
       if (!r.ok) throw new Error(await r.text());
     }
-  }, [A, B, C]);
+  }, [A, B, C, D, E]);
   await p1.reload();
   await lessonTab(p1);
 
@@ -117,7 +124,7 @@ try {
   await waitDraft(p2, A, "雨");
   const mark = (await draftOf(p2, A)).tab;
   await open(p1, B); // the clean tab leaves A
-  assert.equal((await draftOf(p1, A) || {}).tab, mark, "the other tab's draft is still there");
+  assert.deepEqual((await draftsOf(p1, A)).map((d) => d.tab), [mark], "the other tab's draft is still there");
   p1.asked.length = 0;
   await open(p1, A); // and opens it again: the draft is offered, not deleted
   assert.ok(p1.asked.some((m) => m.startsWith(`Có bản nháp chưa lưu của bài ${A}`)), p1.asked.join(" | "));
@@ -280,6 +287,117 @@ try {
   assert.deepEqual(s3.pruned, [path.basename(first.audioUrl)], "the clip of the old words goes once no saved version plays it");
   assert.ok(!fs.existsSync(clipFile(first.audioUrl)));
   ok("a restored draft: a clip of older words is ♪ cũ and silent in the preview; the clip of its own words plays");
+
+  // 8. two tabs that BOTH edited lesson D: each keeps its own draft (they used to share one key, and the second tab to
+  //    leave wrote over the first's edits); a new tab is shown both and picks, the other is kept
+  const ctx3 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const tx = await studioPage(ctx3), ty = await studioPage(ctx3);
+  const scene1 = async (page) => { await page.click("#lessonScenes li >> nth=1"); await page.waitForFunction(() => window.__lesson.scene === 1); };
+  await open(tx, D);
+  await open(ty, D);
+  await scene1(tx);
+  await tx.fill('#lessonForm input.ja[data-line="l02"]', "やあ、ピヨ！");
+  await open(tx, B); // tab X leaves D: its draft
+  await scene1(ty);
+  await ty.fill('#lessonForm input.ja[data-line="l03"]', "やあ、タヌ！");
+  await open(ty, B); // tab Y leaves D: ITS draft, next to X's
+  assert.equal((await draftsOf(tx, D)).length, 2, "one draft per tab");
+  await tx.close();
+  await ty.close();
+  /** click lesson id: the draft chooser opens; pick(texts) says which row to restore (or "disk" / "drop") */
+  const openPick = async (page, id, pick) => {
+    await page.waitForSelector(`#lessonList li[data-id="${id}"]`);
+    const s0 = await page.evaluate(() => (window.__lesson ? window.__lesson.session : 0));
+    await page.click(`#lessonList li[data-id="${id}"]`);
+    await page.waitForSelector("#draftPick[open]", { timeout: 15000 });
+    const rows = await page.$$eval("#draftPick li", (els) => els.map((e) => e.textContent));
+    const choice = pick(rows);
+    if (typeof choice === "number") await page.click(`#draftPick li >> nth=${choice} >> button`);
+    else await page.click(`#draftPick button[data-act="${choice}"]`);
+    await page.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s, [id, s0], { timeout: 15000 });
+    assert.equal(await page.locator("#draftPick").count(), 0, "the chooser is gone");
+    return rows;
+  };
+  const tz = await studioPage(ctx3);
+  let rows = await openPick(tz, D, (r) => r.findIndex((t) => t.includes("l02")));
+  assert.equal(rows.length, 2, rows.join(" | "));
+  assert.ok(rows.some((t) => t.includes("l02「やあ、ピヨ！」")) && rows.some((t) => t.includes("l03「やあ、タヌ！」")), rows.join(" | "));
+  assert.deepEqual([(await lineOf(tz, "l02")).jaPlain, (await lineOf(tz, "l03")).jaPlain], ["やあ、ピヨ！", "こんにちは、タヌ！"]);
+  await tz.reload(); // the restored draft is this tab's own now, Y's is still there: both offered again
+  await lessonTab(tz);
+  rows = await openPick(tz, D, (r) => r.findIndex((t) => t.includes("l03")));
+  assert.equal(rows.length, 2, rows.join(" | "));
+  assert.deepEqual([(await lineOf(tz, "l02")).jaPlain, (await lineOf(tz, "l03")).jaPlain], ["こんにちは、ピヨ！", "やあ、タヌ！"]);
+  await tz.reload();
+  await lessonTab(tz);
+  tz.asked.length = 0;
+  await openPick(tz, D, () => "drop"); // and both can go
+  assert.ok(tz.asked.some((m) => m.startsWith("Bỏ cả 2 bản nháp")), tz.asked.join(" | "));
+  assert.deepEqual(await draftsOf(tz, D), []);
+  assert.equal((await lineOf(tz, "l02")).jaPlain, "こんにちは、ピヨ！");
+  ok("two tabs that both edited a lesson: a draft each, both offered, the one picked restored and the other kept");
+
+  // 9. one tab: a word typed in lesson D while lesson B is still loading goes into D's draft
+  await scene1(tz);
+  const get = await hold(tz, `**/api/story?id=${B}`, "GET");
+  const s9 = await tz.evaluate(() => window.__lesson.session);
+  await tz.click(`#lessonList li[data-id="${B}"]`);
+  await get.seen;
+  await tz.fill('#lessonForm input.ja[data-line="l02"]', "さようなら。"); // D is still on screen
+  get.release();
+  await tz.waitForFunction(([id, s]) => window.__lesson.id === id && window.__lesson.session > s, [B, s9], { timeout: 15000 });
+  await get.off();
+  assert.equal((await draftOf(tz, D) || { story: { scenes: [{}, { lines: [{}] }] } }).story.scenes[1].lines[0].jaPlain, "さようなら。");
+  tz.asked.length = 0;
+  await open(tz, D);
+  assert.ok(tz.asked.some((m) => m.startsWith(`Có bản nháp chưa lưu của bài ${D}`)), tz.asked.join(" | "));
+  assert.equal((await lineOf(tz, "l02")).jaPlain, "さようなら。");
+  ok("a word typed in lesson A while lesson B loads is kept in A's draft (written right before B replaces it)");
+
+  // 10. E: a reading voiced and saved; then new words saved in another browser session; then opened in a third
+  const v1 = await studioPage(ctx3);
+  await open(v1, E);
+  await voiceAll(v1);
+  await v1.waitForFunction(() => window.__lastLessonVoice && !window.__lesson.voicing, null, { timeout: 30000 });
+  assert.equal((await lineOf(v1, "l01")).ttsFor, "兵十は川へ行きました。", "the clip of a reading records its words");
+  assert.ok((await save(v1)).saved);
+  const voiced = readStory(E).scenes[0].lines[0];
+  assert.ok(voiced.audioUrl && voiced.ttsFor === "兵十は川へ行きました。", JSON.stringify(voiced));
+  const ctx4 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const u = await studioPage(ctx4);
+  await open(u, E);
+  await u.fill('#lessonForm input.ja[data-line="l01"]', "こんにちは。");
+  assert.match(await audioState(u, "l01"), /\bstale\b/);
+  u.asked.length = 0;
+  const su = await save(u); // [Old Reading] from content_validator: saved after "Vẫn lưu?"
+  assert.ok(su.saved && (su.issues || []).some((m) => m.startsWith("[Old Reading] story/l01")), JSON.stringify(su.issues));
+  assert.match(await status(u), /gỡ giọng cũ của 1 câu/);
+  const savedLine = readStory(E).scenes[0].lines[0];
+  assert.deepEqual([savedLine.jaPlain, savedLine.ttsText, savedLine.ttsFor, "audioUrl" in savedLine, "ttsHash" in savedLine],
+    ["こんにちは。", "ひょうじゅうは川へ行きました。", "兵十は川へ行きました。", false, false], "the old clip is off the line; the reading still says whose it is");
+  await ctx4.close();
+  const ctx5 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const t3 = await studioPage(ctx5);
+  const heard = [];
+  t3.on("request", (r) => { if (/\/audio\//.test(r.url())) heard.push(r.url()); });
+  await open(t3, E);
+  assert.match(await audioState(t3, "l01"), /\bnone\b/);
+  assert.equal(await t3.textContent('#lessonForm .line[data-line="l01"] .reading .bad-text'), "⚠ cách đọc của câu cũ:");
+  assert.ok((await t3.evaluate(() => [...window.__lesson.quick.issues])).some((m) => m.startsWith("[ttsText] intro/l01")));
+  await t3.evaluate(() => { window.__lessonPreviewSent = 0; });
+  await t3.click("#lessonPlay");
+  await t3.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
+  await t3.waitForTimeout(2500);
+  assert.ok(!heard.some((url) => url.includes(path.basename(voiced.audioUrl))), `the old clip was fetched: ${heard.join(", ")}`);
+  const said = spoken.length;
+  await voiceAll(t3); // "OK = bỏ cách đọc cũ": VOICEVOX reads the new words
+  await t3.waitForFunction(() => window.__lastLessonVoice && !window.__lesson.voicing, null, { timeout: 30000 });
+  assert.deepEqual(spoken.slice(said), ["こんにちは。"]);
+  const now10 = await lineOf(t3, "l01");
+  assert.ok(now10.audioUrl && !("ttsText" in now10) && !("ttsFor" in now10), JSON.stringify(now10));
+  await ctx5.close();
+  await ctx3.close();
+  ok("new words under an old reading, saved and opened in a new session: the old clip is never played and the reading is confirmed first");
 
   assert.deepEqual(errors, [], "no page errors");
   console.log(`\nALL ${passed} DRAFT / SAVE SAFETY CHECKS PASSED (no page errors)`);

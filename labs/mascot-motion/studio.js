@@ -942,11 +942,10 @@
   let _audioCtx = null;
   function playEventSfx(ev) {
     if (!ST.sfxOn || !ev) return;
-    const fname = `audio/sfx_${ev}.wav`;
-    let el = _sfxAudio.get(fname);
-    if (!el) { el = new Audio(fname); el.volume = 0.45; _sfxAudio.set(fname, el); }
-    el.currentTime = 0;
-    el.play().catch(() => {
+    // the episodes' sound of the event (MM.Lesson.eventSfx: strand → step, reel → loom…); an event with no sound
+    // file blips instead of asking for audio/sfx_<event> that does not exist
+    const name = MM.Lesson.eventSfx(ev);
+    const blip = () => {
       try {
         _audioCtx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = _audioCtx.createOscillator(), g = _audioCtx.createGain();
@@ -956,7 +955,13 @@
         osc.connect(g); g.connect(_audioCtx.destination);
         osc.start(); osc.stop(_audioCtx.currentTime + 0.08);
       } catch (e) { /* audio blocked */ }
-    });
+    };
+    if (!name) { blip(); return; }
+    const fname = `audio/sfx_${name}.wav`;
+    let el = _sfxAudio.get(fname);
+    if (!el) { el = new Audio(fname); el.volume = 0.45; _sfxAudio.set(fname, el); }
+    el.currentTime = 0;
+    el.play().catch(blip);
   }
   const parseVvMouth = (s) => (s || "").split(/\s+/).filter(Boolean).map((tok) => { const [a, b] = tok.split(":"); return [Number(a), b]; });
   function updateKanaLip() {
@@ -2083,9 +2088,9 @@
   // audioBase: audioUrl → the words / voice its clip was made for (from story.json on disk when opened; see
   // MM.Lesson.audioBaseline): a line whose words changed is flagged and previewed without its old clip
   // session: which opening of a lesson the editor holds (a save / check / package answered after another lesson —
-  // or this one again — was opened must not touch it); draftMark: the draft this page owns
+  // or this one again — was opened must not touch it)
   let lessonSessions = 0;
-  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, session: 0, draftMark: null, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null,
+  const LS = { list: null, id: null, story: null, saved: null, version: null, downloaded: null, saving: false, audioBase: {}, session: 0, indent: 1, generator: null, scene: 0, quick: null, full: null, fullFor: null, parseErr: null, previewOrigin: null,
     view: "preview", pick: null, voicing: false };
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
@@ -2099,13 +2104,14 @@
 
   // Drafts: every unsaved lesson edit (raw editor text included) is kept in this browser per lesson, until it is saved
   // or explicitly thrown away, so a reload, a closed tab or opening another lesson never loses it.
-  // A draft has an owner (`tab` + `at`): a page deletes only the draft it wrote itself or took over by restoring it, or
-  // one the user chose to throw away — never another tab's (a clean tab leaving the lesson used to delete it).
-  // It also keeps audioBase: which words each clip made in this session was made for (a restored draft would
+  // Each tab writes its OWN draft (studio.lessonDraft.<lesson>.<tab>): two tabs editing one lesson used to share one
+  // key, and the second tab to leave wrote over the first one's edits. A page deletes only its own draft (or one the
+  // user restored into it or chose to throw away); opening a lesson with several drafts lets the user pick one.
+  // A draft also keeps audioBase: which words each clip made in this session was made for (a restored draft would
   // otherwise play a clip of old words again).
-  const LESSON_DRAFT = (id) => `studio.lessonDraft.${id}`;
   const TAB = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const draftMark = (d) => (d && d.tab ? `${d.tab}:${d.at}` : null);
+  const LESSON_DRAFT = (id, tab = TAB) => `studio.lessonDraft.${id}.${tab}`;
+  const OLD_LESSON_DRAFT = (id) => `studio.lessonDraft.${id}`; // one draft per lesson (the Studio before per-tab drafts)
   let lessonDraftTimer = 0;
   function saveLessonDraft() { clearTimeout(lessonDraftTimer); lessonDraftTimer = setTimeout(writeLessonDraft, 300); }
   function writeLessonDraft() {
@@ -2114,16 +2120,66 @@
     if (!lessonDirty()) { dropOwnDraft(LS.id); return; }
     const draft = { at: Date.now(), tab: TAB, base: MM.Lesson.hashText(LS.saved), version: LS.version, story: LS.story, scene: LS.scene, editor: LS.parseErr ? $("#lessonJson").value : null, audioBase: LS.audioBase };
     if (!store.set(LESSON_DRAFT(LS.id), JSON.stringify(draft))) setStatus("không giữ được nháp bài học trong trình duyệt (bộ nhớ đầy hoặc bị chặn) — nhớ Lưu", "dirty");
-    else LS.draftMark = draftMark(draft);
   }
-  /** delete lesson id's draft only when it is the one this page wrote or restored (LS.draftMark) */
-  function dropOwnDraft(id) {
-    const d = readLessonDraft(id);
-    if (d && LS.draftMark && draftMark(d) === LS.draftMark) store.del(LESSON_DRAFT(id));
-    if (id === LS.id) LS.draftMark = null;
+  /** delete this page's own draft of lesson id (another tab's is never touched) */
+  function dropOwnDraft(id) { store.del(LESSON_DRAFT(id)); }
+  /** the storage keys of every draft of lesson id: each tab's, and the one of an older Studio */
+  function lessonDraftKeys(id) {
+    const out = [], prefix = `${OLD_LESSON_DRAFT(id)}.`;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k === OLD_LESSON_DRAFT(id) || (k && k.startsWith(prefix) && !k.slice(prefix.length).includes("."))) out.push(k);
+      }
+    } catch (e) { /* storage blocked */ }
+    return out;
   }
-  function readLessonDraft(id) {
-    try { const o = JSON.parse(store.get(LESSON_DRAFT(id)) || "null"); return o && o.story && Array.isArray(o.story.scenes) ? o : null; } catch (e) { return null; }
+  /** every readable draft of lesson id, newest first ({…draft, key}) */
+  function lessonDrafts(id) {
+    const out = [];
+    for (const key of lessonDraftKeys(id)) {
+      try { const o = JSON.parse(store.get(key) || "null"); if (o && o.story && Array.isArray(o.story.scenes)) out.push({ ...o, key }); } catch (e) { /* not a draft */ }
+    }
+    return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  }
+  function dropAllDrafts(id) { for (const k of lessonDraftKeys(id)) store.del(k); }
+  /** what a draft changed against story.json on disk, in a few words: the lines (id 「new words」), else JSON paths */
+  function draftSummary(disk, story) {
+    const was = ML.linesById(disk), lines = [];
+    for (const [lid, ln] of Object.entries(ML.linesById(story))) {
+      if (JSON.stringify(was[lid]) === JSON.stringify(ln)) continue;
+      lines.push(`${lid}「${ML.shownWords(ln).slice(0, 18) || "…"}」${was[lid] ? "" : " (mới)"}`);
+    }
+    const paths = MM.Lesson.diffPaths(disk, story, 8);
+    return lines.length ? lines.slice(0, 5).join(" · ") + (lines.length > 5 ? ` · +${lines.length - 5} câu` : "") : paths.slice(0, 4).join(", ") || "(chỉ có JSON đang gõ dở)";
+  }
+  /**
+   * Several drafts of one lesson (two tabs edited it, or a draft of an older Studio): the user picks the one to restore.
+   * Resolves {pick: draft} | {disk: true} (open story.json, keep every draft) | {drop: true} (throw them all away).
+   */
+  function chooseLessonDraft(id, drafts, savedText) {
+    return new Promise((resolve) => {
+      let disk = null;
+      try { disk = JSON.parse(savedText); } catch (e) { disk = { scenes: [] }; }
+      const base = MM.Lesson.hashText(savedText);
+      const dlg = h("dialog", { id: "draftPick", class: "draft-pick" });
+      const done = (v) => { if (dlg.open) dlg.close(); dlg.remove(); resolve(v); };
+      dlg.addEventListener("cancel", (e) => { e.preventDefault(); done({ disk: true }); });
+      dlg.append(
+        h("h3", {}, `Có ${drafts.length} bản nháp chưa lưu của bài ${id}`),
+        h("p", { class: "hint" }, "Mỗi tab giữ nháp riêng của nó. Chọn bản cần khôi phục — các bản còn lại vẫn được giữ, mở lại bài là thấy."),
+        h("ul", { class: "list" }, drafts.map((d, i) => h("li", { "data-draft": String(i), "data-tab": d.tab || "" },
+          h("div", { class: "grow" },
+            h("div", {}, `${new Date(d.at || 0).toLocaleString()}${d.tab === TAB ? " · tab này" : d.tab ? "" : " · Studio cũ"}${d.base !== base ? " · story.json đã đổi từ lúc đó" : ""}`),
+            h("div", { class: "hint" }, draftSummary(disk, d.story))),
+          h("button", { class: "primary", onclick: () => done({ pick: d }) }, "Khôi phục")))),
+        h("div", { class: "row" },
+          h("button", { class: "mini", "data-act": "disk", onclick: () => done({ disk: true }) }, "Mở bản trên đĩa (giữ các nháp)"),
+          h("span", { class: "grow" }),
+          h("button", { class: "mini", "data-act": "drop", onclick: () => { if (confirm(`Bỏ cả ${drafts.length} bản nháp của bài ${id}? (không lấy lại được)`)) done({ drop: true }); } }, "Bỏ tất cả nháp")));
+      document.body.append(dlg);
+      dlg.showModal();
+    });
   }
   function lessonQuick() {
     if (!LS.story) return null;
@@ -2148,6 +2204,7 @@
     // clicking the open lesson reloads it from disk: only after asking when that would throw edits away
     if (reload && lessonDirty() && !confirm(`Bài ${id} có sửa đổi chưa lưu. Tải lại bản trên đĩa và BỎ các sửa đổi đó?`)) return;
     if (LS.id && !reload) writeLessonDraft(); // the lesson we leave keeps its draft in this browser
+    const asked = LS.story ? JSON.stringify(LS.story) : null; // the lesson on screen as it was when this one was asked for
     const session = ++lessonSessions; // a slower open of another lesson (or of this one again) wins over this one
     let res = null;
     if (ST.server) res = await getJSON(`api/story?id=${encodeURIComponent(id)}`, null);
@@ -2161,27 +2218,55 @@
     }
     if (!res || !res.story || !Array.isArray(res.story.scenes)) { setStatus(`không mở được bài ${id}`, "dirty"); return; }
     if (session !== lessonSessions) return;
+    // The lesson on screen kept taking edits while this one loaded (form, stage, JSON): they go into ITS draft now,
+    // right before the editor shows the new lesson — a word typed in that pause used to vanish with no draft.
+    let typedMeanwhile = false;
+    if (LS.id && LS.story) {
+      applyLessonEditor(); // JSON typed and not applied yet
+      typedMeanwhile = JSON.stringify(LS.story) !== asked || !!LS.parseErr;
+      if (!reload || typedMeanwhile) writeLessonDraft();
+    }
     const savedText = JSON.stringify(res.story);
-    let story = res.story, scene = 0, editor = null, version = res.version || null, mark = null;
+    let story = res.story, scene = 0, editor = null, version = res.version || null;
     let audioBase = MM.Lesson.audioBaseline(res.story);
-    if (reload) dropOwnDraft(id); // asked above: this page's edits are thrown away (another tab's draft is offered below)
-    const draft = readLessonDraft(id);
-    if (draft && JSON.stringify(draft.story) === savedText && draft.editor == null) store.del(LESSON_DRAFT(id)); // nothing in it
-    else if (draft) {
+    // asked above: this page's edits are thrown away (another tab's draft — and anything typed since — is offered below)
+    if (reload && !typedMeanwhile) dropOwnDraft(id);
+    const same = new Set();
+    const drafts = lessonDrafts(id).filter((d) => {
+      const body = JSON.stringify([d.story, typeof d.editor === "string" ? d.editor : null]);
+      // nothing in it, or the same edits as a newer draft (a tab that restored another tab's draft): one is enough
+      const keep = (JSON.stringify(d.story) !== savedText || typeof d.editor === "string") && !same.has(body);
+      same.add(body);
+      if (!keep) store.del(d.key);
+      return keep;
+    });
+    let take = null;
+    if (drafts.length === 1) {
+      const draft = drafts[0];
       const moved = draft.base !== MM.Lesson.hashText(savedText);
       const when = new Date(draft.at).toLocaleString();
-      if (confirm(`Có bản nháp chưa lưu của bài ${id} (${when}). Khôi phục?${moved ? "\n\nstory.json trên đĩa đã đổi từ lúc đó: khi Lưu, Studio sẽ cho xem chỗ khác và hỏi trước khi ghi đè." : ""}\n\n(Huỷ = bỏ nháp, mở bản trên đĩa)`)) {
-        story = draft.story; scene = draft.scene | 0; editor = typeof draft.editor === "string" ? draft.editor : null;
-        if (moved) version = draft.version || version; // saving checks against the version the draft started from
-        audioBase = restoredAudioBase(story, audioBase, draft.audioBase);
-        mark = draftMark(draft); // restored: this page now owns it (writes over it, drops it when saved)
-      } else store.del(LESSON_DRAFT(id)); // the user chose to throw it away
+      if (confirm(`Có bản nháp chưa lưu của bài ${id} (${when}). Khôi phục?${moved ? "\n\nstory.json trên đĩa đã đổi từ lúc đó: khi Lưu, Studio sẽ cho xem chỗ khác và hỏi trước khi ghi đè." : ""}\n\n(Huỷ = bỏ nháp, mở bản trên đĩa)`)) take = draft;
+      else store.del(draft.key); // the user chose to throw it away
+    } else if (drafts.length > 1) {
+      const choice = await chooseLessonDraft(id, drafts, savedText);
+      if (choice.pick) take = choice.pick;
+      else if (choice.drop) dropAllDrafts(id);
+      // choice.disk: story.json, every draft kept for later
+    }
+    if (take) {
+      const moved = take.base !== MM.Lesson.hashText(savedText);
+      story = take.story; scene = take.scene | 0; editor = typeof take.editor === "string" ? take.editor : null;
+      if (moved) version = take.version || version; // saving checks against the version the draft started from
+      audioBase = restoredAudioBase(story, audioBase, take.audioBase);
     }
     if (session !== lessonSessions) return;
-    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, audioBase, draftMark: mark, session, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
+    Object.assign(LS, { id, story, saved: savedText, version, downloaded: null, audioBase, session, indent: res.indent || 1, generator: res.generator || null, scene: scene < story.scenes.length ? scene : 0, full: null, fullFor: null, parseErr: null });
     LS.quick = lessonQuick();
     renderLesson(true);
     if (editor != null) { $("#lessonJson").value = editor; lessonTimer = -1; applyLessonEditor(); renderLesson(false); }
+    // restored: the draft is this page's own now (its key moves to this tab; the other tab, if still open, writes a
+    // new draft of its own the next time it changes something — never over this one)
+    if (take) { writeLessonDraft(); if (take.key !== LESSON_DRAFT(id) && store.get(LESSON_DRAFT(id))) store.del(take.key); }
   }
   /**
    * the clips' words for a restored draft: the disk's (a clip on disk is what story.json on disk says, even when it was
@@ -2274,7 +2359,8 @@
     const r = MM.Lesson.parseScene($("#lessonJson").value);
     if (r.error) { LS.parseErr = r.error; return; }
     LS.parseErr = null;
-    LS.story.scenes[LS.scene] = r.scene;
+    // a reading (ttsText) typed in the JSON is the reading of the words the line has now (its ttsFor follows)
+    LS.story.scenes[LS.scene] = MM.Lesson.confirmEditedReadings(LS.story.scenes[LS.scene], r.scene);
     LS.quick = lessonQuick();
   }
   function onLessonInput() {
@@ -2305,10 +2391,23 @@
     renderLesson(false);
     window.__lastLessonCheck = { quick: LS.quick, full: LS.full, parseErr: LS.parseErr };
   }
+  /**
+   * story.json never pairs new words with an old clip: before a save (or a download), the clips of lines whose words or
+   * voice changed come off those lines (a reading kept from the old words stays marked by its ttsFor). Reopened, the
+   * lesson plays them silent and asks for the reading / a new voice, as it did before the save.
+   */
+  function dropStaleClipsForSave() {
+    const gone = ML.dropStaleClips(LS.story, LS.audioBase);
+    if (gone.length) { LS.quick = lessonQuick(); renderLesson(true); }
+    window.__lastDroppedClips = gone;
+    return gone;
+  }
   async function saveLesson() {
     if (!LS.story || LS.saving) return;
     applyLessonEditor();
     if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi lưu", "dirty"); renderLesson(false); return; }
+    const gone = dropStaleClipsForSave();
+    const goneNote = gone.length ? ` · gỡ giọng cũ của ${gone.length} câu đã đổi chữ (${gone.slice(0, 3).join(", ")}) — bấm 🔊 để tạo lại` : "";
     // what is saved is the story as it is NOW; edits typed while the request runs stay unsaved (and in the draft)
     const sent = JSON.stringify(LS.story);
     const id = LS.id, session = LS.session;
@@ -2328,7 +2427,7 @@
       store.set(LOCAL_LESSONS, JSON.stringify(list));
       LS.saved = sent; LS.downloaded = null; writeLessonDraft();
       const issues = (LS.quick && LS.quick.issues) || [];
-      setStatus(`đã lưu ${id} trong trình duyệt này${issues.length ? ` (còn ${issues.length} lỗi)` : " ✓"} · Tải story.json hoặc 🔗 Chia sẻ để đưa cho người khác`, issues.length ? "dirty" : "");
+      setStatus(`đã lưu ${id} trong trình duyệt này${issues.length ? ` (còn ${issues.length} lỗi)` : " ✓"}${goneNote} · Tải story.json hoặc 🔗 Chia sẻ để đưa cho người khác`, issues.length || gone.length ? "dirty" : "");
       await loadLessons(true); renderLesson(false);
       return;
     }
@@ -2337,7 +2436,7 @@
       if (issues.length && !confirm(`Kiểm tra nhanh còn ${issues.length} lỗi:\n\n${issues.slice(0, 8).join("\n")}\n\nVẫn tải story.json?`)) return;
       download("story.json", JSON.stringify(JSON.parse(sent), null, LS.indent) + "\n");
       LS.downloaded = sent; renderLesson(false); writeLessonDraft();
-      setStatus(`đã tải story.json — chép vào web/public/stories/${id}/ (nháp vẫn giữ trong trình duyệt tới khi bài trên site đổi theo)`);
+      setStatus(`đã tải story.json — chép vào web/public/stories/${id}/ (nháp vẫn giữ trong trình duyệt tới khi bài trên site đổi theo)${goneNote}`, gone.length ? "dirty" : "");
       return;
     }
     const put = async (opts) => {
@@ -2380,7 +2479,7 @@
         LS.saved = sent; LS.version = res.version || LS.version; LS.downloaded = null;
         writeLessonDraft(); // drops the draft unless something was typed during the save
         const newer = lessonDirty() ? " · còn sửa đổi gõ sau khi bấm Lưu, chưa lưu" : "";
-        setStatus(`đã lưu ${res.path} ✓${(res.issues || []).length ? " (còn lỗi)" : ""}${newer}`, newer ? "dirty" : "");
+        setStatus(`đã lưu ${res.path} ✓${(res.issues || []).length ? " (còn lỗi)" : ""}${goneNote}${newer}`, newer || gone.length ? "dirty" : "");
       } else setStatus("chưa lưu bài: content_validator còn báo lỗi", "dirty");
       window.__lastLessonSave = res;
     } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
@@ -2431,7 +2530,7 @@
   function deleteLocalLesson(id) {
     if (!confirm(`Xoá bài ${id} khỏi trình duyệt này? (không lấy lại được — tải story.json trước nếu cần)`)) return;
     store.set(LOCAL_LESSONS, JSON.stringify(localLessons().filter((x) => x.id !== id)));
-    store.del(LOCAL_LESSON(id)); store.del(LESSON_DRAFT(id));
+    store.del(LOCAL_LESSON(id)); dropAllDrafts(id);
     if (LS.id === id) Object.assign(LS, { id: null, story: null, saved: null, version: null, quick: null, full: null, parseErr: null });
     loadLessons(true).then(() => renderLesson(true));
   }
@@ -2797,7 +2896,7 @@
         const ln = now[lid]; if (!ln) continue;
         // typed again while VOICEVOX worked: that clip is for the old words
         if (ML.voiceSig(ln, LS.story.voices) !== asked[lid]) { moved++; continue; }
-        Object.assign(ln, v); if (!v.mouth) delete ln.mouth;
+        Object.assign(ln, v); if (!v.mouth) delete ln.mouth; if (!v.ttsFor) delete ln.ttsFor;
         LS.audioBase[v.audioUrl] = ML.voiceSig(ln, LS.story.voices);
         n++;
       }
@@ -2835,7 +2934,9 @@
     const play = ML.previewStory(LS.story, LS.audioBase); // a clip of old words is never packaged
     if (play.stale.length && !confirm(`${play.stale.length} câu đã đổi chữ nhưng chưa tạo giọng lại (${play.stale.slice(0, 4).join(", ")}) — trong gói các câu này không có giọng.\n\nOK = vẫn xuất · Huỷ = bấm 🔊 trước`)) return;
     const id = LS.id, session = LS.session, sent = JSON.stringify(LS.story); // the check result is about THIS content
-    const post = (force) => fetch("api/story/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, story: play.story, force }) });
+    // + the Studio's motions / characters as they are now (unsaved edits too): the ones the lesson plays go into the
+    // package, so it moves as the author saw it in the preview (the site's bundled copy may be older)
+    const post = (force) => fetch("api/story/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, story: play.story, force, motions: ST.data, characters: ST.chars }) });
     LS.packing = true;
     try {
       let r = await post(false);
@@ -2915,7 +3016,13 @@
     $("#lessonCheck").onclick = checkLesson;
     $("#lessonSave").onclick = saveLesson;
     $("#lessonPlay").onclick = () => previewLesson(0);
-    $("#lessonDownload").onclick = () => { applyLessonEditor(); if (LS.story) download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n"); };
+    $("#lessonDownload").onclick = () => {
+      applyLessonEditor();
+      if (!LS.story || LS.parseErr) return;
+      const gone = dropStaleClipsForSave();
+      download("story.json", JSON.stringify(LS.story, null, LS.indent) + "\n");
+      if (gone.length) { saveLessonDraft(); setStatus(`đã tải story.json · gỡ giọng cũ của ${gone.length} câu đã đổi chữ (${gone.slice(0, 3).join(", ")})`, "dirty"); }
+    };
     $("#lessonRevert").onclick = () => {
       if (!LS.story || !lessonDirty() || !confirm(`Bỏ mọi sửa đổi chưa lưu của ${LS.id}?`)) return;
       clearTimeout(lessonTimer); lessonTimer = 0;
@@ -2929,6 +3036,7 @@
     window.addEventListener("pagehide", flushLessonDraft);
     window.addEventListener("beforeunload", (e) => { flushLessonDraft(); if (lessonDirty() && ST.server) { e.preventDefault(); e.returnValue = ""; } });
     window.__lesson = LS;
+    window.__studioTab = TAB; // which drafts are this page's own (tests)
   }
 
   // ---------------------------------------------------------------------------------- loop

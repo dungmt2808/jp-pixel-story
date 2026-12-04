@@ -19,13 +19,16 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
                      entry (refused when the id exists or the story's shape is broken) -> {path, version}
   POST /api/story/voice  {"id", "story", "lines": [line ids]}   VOICEVOX clips for the lines the author changed:
                      stories/<id>/audio/<line id>-<ttsHash>.<mp3|wav> -> {voiced: {line id: {audioUrl, durationSec,
-                     ttsHash, mouth}}, errors}. story.json is not written (the Studio merges them into its edit).
+                     ttsHash, mouth, ttsFor (a line with a ttsText: the words the clip was made for)}}, errors}; a line
+                     whose ttsText is still the reading of other words (ttsFor) is an error, never voiced. story.json
+                     is not written (the Studio merges them into its edit).
   PUT  /api/story?id=<id>  {"story", "force", "baseVersion", "overwrite"}
                      validated, then written (refused while it has errors unless force). With baseVersion (the
                      `version` it was opened at) a file changed on disk since is not overwritten: 409
                      {conflict, version, story} unless overwrite. Studio clips the saved story no longer uses are
                      deleted (`pruned`).
-  POST /api/story/package  {"id", "story", "force"}   a lesson package of the (unsaved) draft: story.json + every clip /
+  POST /api/story/package  {"id", "story", "force", "motions", "characters"}   a lesson package of the (unsaved)
+                     draft: story.json (+ the Studio's motions / guests it plays, unsaved edits too) + every clip /
                      picture it plays + credits (mcp-server/lesson_package.py) -> application/zip, summary in the
                      X-Lesson-Package header; 422 {issues} when content_validator finds errors (unless force), 400 {error}
                      with the missing media
@@ -451,12 +454,18 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
         if spec is None:
             errors[lid] = "câu chưa có chữ tiếng Nhật"
             continue
+        if tts.old_reading(line):
+            # ttsText is the reading of the words in ttsFor: a clip of it would say the old sentence
+            errors[lid] = f"cách đọc (ttsText) là của câu cũ 「{line.get('ttsFor')}」 — sửa cách đọc hoặc bỏ trống trước"
+            continue
+        # a reading's clip records the words it was made for (ttsFor): a later edit of the words shows as an old clip
+        made_for = {"ttsFor": tts.shown_words(line)} if line.get("ttsText") else {}
         tts_hash = spec.fingerprint()
         name = f"{lid}-{tts_hash}.{ext}"
         url = f"/stories/{story_id}/audio/{name}"
         path = folder / "audio" / name
         if line.get("audioUrl") == url and line.get("ttsHash") == tts_hash and line.get("durationSec") and path.is_file():
-            voiced[lid] = {k: line[k] for k in ("audioUrl", "durationSec", "ttsHash", "mouth") if line.get(k) is not None}
+            voiced[lid] = {**{k: line[k] for k in ("audioUrl", "durationSec", "ttsHash", "mouth") if line.get(k) is not None}, **made_for}
             continue
         try:
             dur, mouth = render_line_clip(spec, path)
@@ -465,7 +474,7 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
         except (OSError, subprocess.CalledProcessError, ValueError) as exc:
             errors[lid] = str(exc)
             continue
-        voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {})}
+        voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {}), **made_for}
     return {"voiced": voiced, "errors": errors, "format": ext}
 
 
@@ -534,14 +543,19 @@ def _lesson_package():
     return _packager
 
 
-def package_lesson(story_id: str, story: dict, force: bool = False) -> dict:
-    """the draft as a lesson package (zip bytes + manifest), checked by content_validator first"""
+def package_lesson(story_id: str, story: dict, force: bool = False, motions: dict | None = None,
+                   characters: dict | None = None) -> dict:
+    """the draft as a lesson package (zip bytes + manifest), checked by content_validator first. `motions` /
+    `characters`: the Studio's motions.json / characters.json as they are now (unsaved edits too) — the motions and
+    guests the lesson plays go INTO the package (lesson_package.with_mascot_packs), checked as they will play."""
     if not isinstance(story, dict) or story.get("id") != story_id:
         raise ValueError("story.id must be the lesson's id")
+    lp = _lesson_package()
+    story, _ = lp.with_mascot_packs(story, motions if isinstance(motions, dict) else None,
+                                    characters if isinstance(characters, dict) else None)
     res = validate_lesson(story_id, story)
     if res["issues"] and not force:
         return {**res, "packaged": False}
-    lp = _lesson_package()
     entry = None
     try:
         catalog = json.loads((STORIES_DIR / "index.json").read_text(encoding="utf-8")).get("stories", [])
@@ -666,7 +680,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(503, {"error": str(e)})
         if self.path == "/api/story/package":
             try:
-                res = package_lesson(str(req.get("id", "")), req.get("story"), force=bool(req.get("force")))
+                res = package_lesson(str(req.get("id", "")), req.get("story"), force=bool(req.get("force")),
+                                     motions=req.get("motions"), characters=req.get("characters"))
             except ValueError as e:
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:
@@ -674,7 +689,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not res["packaged"]:
                 return self.reply(422, {k: v for k, v in res.items() if k != "zip"})
             m = res["manifest"]
-            summary = {"id": m["id"], "files": len(m["files"]), "bytes": len(res["zip"]),
+            summary = {"id": m["id"], "files": len(m["files"]), "bytes": len(res["zip"]), "motions": m.get("motions", []),
                        "credits": [c["credit"] for c in m["credits"] if c["group"] == "voice"],
                        "issues": len(res["issues"]), "warnings": len(res["warnings"])}
             self.send_response(200)

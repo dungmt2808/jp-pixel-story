@@ -319,3 +319,58 @@ def test_convert_wav_to_mp3_uses_mono_and_48k_speech_default(tmp_path: Path, mon
 
     voicevox_client._convert_wav_to_mp3(wav_in, mp3_out, bitrate="32k")
     assert recorded_cmds[1][recorded_cmds[1].index("-b:a") + 1] == "32k"
+
+
+def test_a_reading_records_the_words_it_was_made_for(tmp_path: Path, fake_engine: list) -> None:
+    """ttsFor (PR #12 review): gongitsune g05 kept its ttsText while its words became こんにちは。 — the ttsHash (the
+    reading's) still matched, every check passed, and the reopened lesson played the old 7.68 s sentence. The clip of a
+    reading now records the words it was made for, and new words under it are a stale clip / an old reading."""
+    from tts_spec import old_reading, shown_words
+
+    pub, story_path = _story(tmp_path)
+    data = json.loads(story_path.read_text(encoding="utf-8"))
+    l1 = data["scenes"][0]["lines"][0]
+    l1["jaRuby"], l1["jaPlain"], l1["ttsText"] = "{兵十|ひょうじゅう}は {川|かわ}へ。", "兵十は川へ。", "ひょうじゅうは川へ。"
+    story_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert shown_words(l1) == "兵十は川へ。"
+    assert shown_words({"jaRuby": [{"t": "雨", "r": "あめ"}, {"t": "です"}]}) == "雨です"
+    assert shown_words({"ja": "{雨|あめ}", "jaRuby": "{雪|ゆき}", "jaPlain": "x"}) == "雨"
+    assert shown_words({"jaRuby": "", "jaPlain": "傘 です"}) == "傘です"
+
+    _run(story_path)
+    data = json.loads(story_path.read_text(encoding="utf-8"))
+    l1, l2 = data["scenes"][0]["lines"]
+    assert l1["ttsFor"] == "兵十は川へ。" and "ttsFor" not in l2  # only a reading needs it
+    assert not validate_story_folder(story_path.parent, web_public_dir=pub)["issues"]
+
+    # new words, the reading left as it was: the clip says the old sentence
+    l1["jaRuby"], l1["jaPlain"] = "こんにちは。", "こんにちは。"
+    story_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert old_reading(l1) and not old_reading(l2)
+    issues = validate_story_folder(story_path.parent, web_public_dir=pub)["issues"]
+    assert [i for i in issues if "ttsFor" in i and i.startswith("[Stale Audio] story/l1")], issues
+    # the generator never voices it (nor touches its clip / record) until the reading is confirmed
+    calls = len(fake_engine)
+    res = _run(story_path)
+    assert not res["ok"] and res["old_readings"] == ["l1"] and "ttsText" in res["error"]
+    assert len(fake_engine) == calls
+    after = json.loads(story_path.read_text(encoding="utf-8"))["scenes"][0]["lines"][0]
+    assert after["ttsFor"] == "兵十は川へ。" and after["audioUrl"] == l1["audioUrl"]
+    # the clip taken off (as a Studio save does): still the old reading — [Old Reading], not a missing clip
+    for k in ("audioUrl", "ttsHash", "mouth"):
+        l1.pop(k, None)
+    story_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    issues = validate_story_folder(story_path.parent, web_public_dir=pub)["issues"]
+    assert [i for i in issues if i.startswith("[Old Reading] story/l1")], issues
+    # confirmed: a new reading for the new words — voiced, recorded, clean
+    l1["ttsText"], l1["ttsFor"] = "こんにちは。", "こんにちは。"
+    story_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    res = _run(story_path)
+    assert res["ok"] and [c["text"] for c in fake_engine if "text" in c][-1] == "こんにちは。"
+    assert json.loads(story_path.read_text(encoding="utf-8"))["scenes"][0]["lines"][0]["ttsFor"] == "こんにちは。"
+    assert not validate_story_folder(story_path.parent, web_public_dir=pub)["issues"]
+    # a ttsFor that is not text is a structure problem
+    data = json.loads(story_path.read_text(encoding="utf-8"))
+    data["scenes"][0]["lines"][0]["ttsFor"] = 3
+    story_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert [i for i in validate_story_folder(story_path.parent, web_public_dir=pub)["issues"] if i.startswith("[Structure] story/l1.ttsFor")]

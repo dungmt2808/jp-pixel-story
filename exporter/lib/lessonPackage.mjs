@@ -55,10 +55,13 @@ export function readZip(buf) {
   return out;
 }
 
+/** text the app shows and never loads (lesson_package.TEXT_KEYS): a source link ending in .png is a credit */
+const TEXT_KEYS = new Set(["author", "license", "source", "series", "credit"]);
+
 function walkStrings(o, fn) {
   if (typeof o === "string") fn(o.trim());
   else if (Array.isArray(o)) o.forEach((v) => walkStrings(v, fn));
-  else if (o && typeof o === "object") Object.values(o).forEach((v) => walkStrings(v, fn));
+  else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) if (!TEXT_KEYS.has(k)) walkStrings(v, fn);
 }
 
 export function mediaRefs(story) {

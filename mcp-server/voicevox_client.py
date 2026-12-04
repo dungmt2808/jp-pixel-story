@@ -22,6 +22,8 @@ from tts_spec import (
     cache_decision,
     dokkai_sentence_spec,
     iter_story_lines,
+    old_reading,
+    shown_words,
     standalone_spec,
     story_line_spec,
 )
@@ -223,12 +225,14 @@ class _ClipCache:
 
     async def ensure(
         self, clip_id: str, spec: TtsSpec, stored_hash: str | None, stored_duration: Any, stored_mouth: Any = None,
-        *, want_mouth: bool = False, existing: str | None = None,
+        *, want_mouth: bool = False, existing: str | None = None, keep_unnamed: bool = True,
     ) -> tuple[str, float, str, str | None]:
         """Return (file_name, duration_sec, ttsHash, mouth), synthesizing only when needed.
 
         `want_mouth`: a kept clip without a lip-sync timeline gets one from a single audio_query
-        (the audio file itself is not touched)."""
+        (the audio file itself is not touched).
+        `keep_unnamed=False`: the entry names no clip, so a file at its default name is not its clip (タヌ Studio
+        takes a clip of old words off its line but the file stays): it is made again, never kept as a "legacy" one."""
         out_name = f"{clip_id}.{self.ext}"
         # a clip already recorded under another name (older stories: line_00.mp3, s01_l01.wav) is kept
         if existing and (self.audio_dir / existing).exists():
@@ -236,7 +240,8 @@ class _ClipCache:
         out_path = self.audio_dir / out_name
         new_hash = spec.fingerprint()
         decision = cache_decision(
-            exists=out_path.exists(), stored_hash=stored_hash, new_hash=new_hash, force=self.force
+            exists=out_path.exists() and (keep_unnamed or existing is not None), stored_hash=stored_hash,
+            new_hash=new_hash, force=self.force,
         )
         if decision in ("fresh", "legacy"):
             duration = float(stored_duration) if stored_duration else (get_audio_duration_sec(out_path) or 0.0)
@@ -296,27 +301,44 @@ async def generate_story_audio(
     voices: dict[str, dict[str, Any]] = story.get("voices", {})
     cache = _ClipCache(audio_dir, _pick_ext(audio_format), force, base_url)
 
+    old_readings: list[str] = []
     try:
         for line, default_id in iter_story_lines(story):
             spec = story_line_spec(line, voices)
             if spec is None:
                 continue
+            if old_reading(line):
+                # the reading is the old words' (ttsFor): a clip of it would say the old sentence — the author
+                # confirms the reading (edits ttsText and ttsFor, or drops ttsText) first
+                old_readings.append(line.get("id") or default_id)
+                continue
             same = line.get("ttsHash") == spec.fingerprint()
             name, duration, tts_hash, mouth = await cache.ensure(
                 line.get("id") or default_id, spec, line.get("ttsHash"), line.get("durationSec"),
                 line.get("mouth") if same else None, want_mouth=True,
-                existing=Path(str(line.get("audioUrl") or "")).name or None,
+                existing=Path(str(line.get("audioUrl") or "")).name or None, keep_unnamed=False,
             )
             line["audioUrl"] = f"/stories/{story_id}/audio/{name}"
             line["durationSec"] = duration
             line["ttsHash"] = tts_hash
             if mouth:
                 line["mouth"] = mouth
+            # a reading records the words it (and this clip) was made for
+            if line.get("ttsText"):
+                line["ttsFor"] = shown_words(line)
+            else:
+                line.pop("ttsFor", None)
     finally:
         # Persist progress even if the engine fails mid-batch: finished clips keep their hash,
         # so a re-run only synthesizes what is still missing.
         story_file.write_text(json.dumps(story, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {"ok": True, "story_json": str(story_file), "audio_dir": str(audio_dir), **cache.summary()}
+    out = {"ok": not old_readings, "story_json": str(story_file), "audio_dir": str(audio_dir), **cache.summary()}
+    if old_readings:
+        out["old_readings"] = old_readings
+        out["error"] = (f"{len(old_readings)} line(s) show new words under a ttsText written for others (ttsFor): "
+                        f"{', '.join(old_readings[:8])} — fix the reading (ttsText, then ttsFor = the new words) or "
+                        "drop ttsText, then run again")
+    return out
 
 
 _RUBY_BRACE_RE = RUBY_BRACE_RE

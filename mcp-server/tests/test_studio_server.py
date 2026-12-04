@@ -597,6 +597,22 @@ def test_lesson_package_of_the_unsaved_draft(tmp_path: Path, monkeypatch) -> Non
         assert sorted(p for p in files if p.endswith((".mp3", ".wav"))) == clips
         assert zipfile.ZipFile(io.BytesIO(blob)).namelist()[0] == "manifest.json"
         # a clip deleted on disk: the package names it; another id's story is refused
+        # a motion the lesson plays, as the Studio has it NOW (edited, not saved): inside the package (PR #12 review)
+        motions = json.loads((Path(studio_server.HERE) / "motions.json").read_text(encoding="utf-8"))
+        motions["weave_hat"]["dur"] = 3.25
+        story["scenes"][1]["people"][next(iter(story["scenes"][1]["people"]))]["pose"] = "weave_hat"
+        code, blob, headers = post_zip({"id": "tsutsumu", "story": story, "motions": motions, "characters": {"palette": {}, "guests": {}}})
+        assert code == 200, blob
+        assert json.loads(headers["X-Lesson-Package"])["motions"] == ["weave_hat"]
+        packed = json.loads(lesson_package.read_package(blob)[1]["stories/tsutsumu/story.json"])
+        assert packed["mascotMotions"] == {"weave_hat": motions["weave_hat"]}
+        # a motion only the Studio has (new, unsaved) is checked as it will play: no [Mascot Action] refusal
+        motions["kasa_twirl"] = {**motions["weave_hat"]}
+        story["scenes"][1]["people"][next(iter(story["scenes"][1]["people"]))]["pose"] = "kasa_twirl"
+        code, blob, _ = post_zip({"id": "tsutsumu", "story": story, "motions": motions})
+        assert code == 200, blob
+        assert "kasa_twirl" in json.loads(lesson_package.read_package(blob)[1]["stories/tsutsumu/story.json"])["mascotMotions"]
+        assert post_zip({"id": "tsutsumu", "story": story})[0] == 422  # without it: an unknown action
         (tmp_path / "public" / clips[0]).unlink()
         code, res, _ = post_zip({"id": "tsutsumu", "story": story, "force": True})
         assert code == 400 and Path(clips[0]).name in res["error"], res
@@ -605,3 +621,37 @@ def test_lesson_package_of_the_unsaved_draft(tmp_path: Path, monkeypatch) -> Non
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_voice_of_a_reading_records_its_words_and_an_old_reading_is_refused(tmp_path: Path, monkeypatch) -> None:
+    """ttsFor (PR #12 review): 🔊 on a line with a ttsText returns the words its clip was made for; a line whose
+    reading is still the old words' (ttsFor) is never voiced — the clip would say the old sentence."""
+    stories = tmp_path / "stories"
+    (stories / "yomi").mkdir(parents=True)
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    spoken: list[str] = []
+
+    def fake_render(spec, out_path: Path):
+        spoken.append(spec.text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"ID3 clip")
+        return 1.0, None
+
+    monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
+    line = {"id": "l01", "voice": "narr", "jaRuby": "{兵十|ひょうじゅう}は {川|かわ}へ。", "jaPlain": "兵十は川へ。", "ttsText": "ひょうじゅうは川へ。"}
+    plain = {"id": "l02", "voice": "narr", "jaRuby": "はい。", "jaPlain": "はい。", "ttsFor": "stray"}
+    story = {"id": "yomi", "voices": {"narr": {"speakerId": 13}}, "scenes": [{"id": "a", "lines": [line, plain]}]}
+    (stories / "yomi" / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    res = studio_server.voice_lines("yomi", story, ["l01", "l02"])
+    assert res["voiced"]["l01"]["ttsFor"] == "兵十は川へ。" and "ttsFor" not in res["voiced"]["l02"]
+    line.update(res["voiced"]["l01"])
+    assert studio_server.voice_lines("yomi", story, ["l01"])["voiced"]["l01"]["ttsFor"] == "兵十は川へ。"  # kept clip too
+    # new words, the old reading: an error, nothing made
+    line["jaRuby"] = line["jaPlain"] = "こんにちは。"
+    n = len(spoken)
+    res = studio_server.voice_lines("yomi", story, ["l01"])
+    assert res["voiced"] == {} and "cách đọc" in res["errors"]["l01"] and len(spoken) == n
+    # the reading confirmed for the new words: voiced
+    line["ttsText"] = line["ttsFor"] = "こんにちは。"
+    res = studio_server.voice_lines("yomi", story, ["l01"])
+    assert res["voiced"]["l01"]["ttsFor"] == "こんにちは。" and spoken[-1] == "こんにちは。"

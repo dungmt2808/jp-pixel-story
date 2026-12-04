@@ -173,10 +173,13 @@ export async function sha256Hex(data: Uint8Array): Promise<string> {
 }
 
 // ------------------------------------------------------------------------------------------------ what a story plays
+/** text the app shows and never loads (lesson_package.TEXT_KEYS): a source link ending in .png is a credit */
+export const TEXT_KEYS: ReadonlySet<string> = new Set(["author", "license", "source", "series", "credit"]);
+
 function walkStrings(o: unknown, fn: (s: string) => void): void {
   if (typeof o === "string") fn(o.trim());
   else if (Array.isArray(o)) o.forEach((v) => walkStrings(v, fn));
-  else if (o && typeof o === "object") Object.values(o).forEach((v) => walkStrings(v, fn));
+  else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) if (!TEXT_KEYS.has(k)) walkStrings(v, fn);
 }
 
 /** every local media path a story names, without the leading slash (lesson_package.media_refs) */

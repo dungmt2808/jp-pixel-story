@@ -47,9 +47,9 @@ node export_video.mjs --package e2e-goi-bai.lesson.zip [--url http://127.0.0.1:4
 ```bash
 cd web && npm run build:site && cd ../exporter         # site như trên GitHub Pages (app + labs/, WAV → MP3)
 npm run test:site      # trang chủ dưới /jp-pixel-story/ không thiếu file; "Mở Studio" mở タヌ Studio; vite preview phục vụ labs/
-npm run test:package   # bản nháp trong Studio → 📦 gói → trình duyệt sạch chơi hết (chuột + cảm ứng) → MP4 từ gói
+npm run test:package   # bản nháp trong Studio (+ động tác sửa chưa lưu) → 📦 gói → trình duyệt sạch chơi hết (chuột + cảm ứng), Nghe chép của gói → MP4 từ gói
 npm run test:studio && npm run test:authoring && npm run test:props   # タヌ Studio: sửa động tác, soạn bài mới, ôm + thả phao → MP4
-npm run test:drafts    # タヌ Studio không mất / lẫn bản soạn: 2 tab một bài, lưu / kiểm tra trả lời muộn, ttsText, nháp + clip
+npm run test:drafts    # タヌ Studio không mất / lẫn bản soạn: 2 tab một bài (nháp riêng, chọn bản khôi phục), chữ gõ lúc đổi bài, lưu / kiểm tra trả lời muộn, ttsText, nháp + clip, lưu chữ mới thì gỡ giọng cũ
 ```
 `test:package` so MP4 làm từ gói với MP4 làm từ thư mục bài của Studio: cùng mốc cảnh và mốc câu, khung hình bằng nhau
 ở các cue quan trọng (đầu mỗi cảnh, mỗi câu, lúc thắng trò chơi, khoá ôm — có tim), mỗi câu bắt đầu nói lệch ≤ 50 ms.

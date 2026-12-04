@@ -191,3 +191,57 @@ def test_content_rights_follow_the_lesson():
     assert m["license"]["content"] == lp.NO_LICENSE
     assert lp.content_license({"id": "x", "license": "CC BY 4.0"}) == "CC BY 4.0"
     assert lp.content_license({"id": "jlpt-x"}) == lp.JLPT_NOTE
+
+
+def _mascot_story(**extra) -> dict:
+    """a lesson with no media: タヌ weaving a hat, then the hug duet on a line, a guest neko watching"""
+    return {"id": "m-pack", "engine": "cinema", "titleJa": "あみもの", "scenes": [{
+        "id": "a", "backdrop": "set:plain",
+        "people": {"tanu": {"kind": "mascot:tanu", "x": 120, "y": 176, "pose": "weave_hat"},
+                   "piyo": {"kind": "mascot:piyo", "x": 180, "y": 176, "pose": "idle", "onTap": {"do": "bow"}},
+                   "neko": {"kind": "mascot:neko2", "x": 260, "y": 176, "pose": "idle"}},
+        "cues": [{"line": 0, "people": [{"who": "tanu", "do": "hug_duet.A"}, {"who": "piyo", "do": "hug_duet.B"}]}],
+        "lines": [{"id": "l01", "voice": "narr", "jaRuby": "あめ", "jaPlain": "あめ", "vi": "mưa"}]}], **extra}
+
+
+def test_package_carries_the_motions_and_guests_it_plays():
+    """PR #12 review: a motion just edited in タヌ Studio was missing from the .lesson.zip — whoever opened the package
+    saw the site's (older) version. The motions a lesson plays, and the guests it shows, travel with it now."""
+    shared = json.loads(lp.SHARED_MOTIONS.read_text(encoding="utf-8"))
+    studio = json.loads(json.dumps(shared))
+    studio["weave_hat"]["dur"] = 2.5  # edited in the Studio, not saved
+    studio["weave_hat"]["base"] = "sway_sit"  # now built on another pack motion …
+    studio["sway_sit"] = {"dur": 1.0, "loop": True, "base": "sit", "keys": [{"t": 0, "lean": 0.1}]}  # … made in the Studio
+    guests = {"palette": {}, "guests": {"neko2": {"base": "neko", "name": "ネコ2"}, "unused": {"base": "neko"}}}
+    assert lp.story_mascot_actions(_mascot_story()) == {"weave_hat", "idle", "bow", "hug_duet.A", "hug_duet.B"}
+    data, manifest = lp.build_package(_mascot_story(), motions=studio, characters=guests)
+    packed = json.loads(_entries(data)["stories/m-pack/story.json"])
+    # code actions (idle, bow, sit) are the app's; the pack motions it plays — with their base — come along
+    assert sorted(packed["mascotMotions"]) == ["hug_duet", "sway_sit", "weave_hat"] == manifest["motions"]
+    assert packed["mascotMotions"]["weave_hat"]["dur"] == 2.5 and packed["mascotMotions"]["hug_duet"] == shared["hug_duet"]
+    assert packed["mascotCast"]["guests"] == {"neko2": guests["guests"]["neko2"]}
+    # the story's own motion wins over the Studio's; without the Studio's data, the repo's motions.json is used
+    own = {"weave_hat": {"dur": 9.0, "keys": [{"t": 0}]}}
+    data, _ = lp.build_package(_mascot_story(mascotMotions=own), motions=studio)
+    assert json.loads(_entries(data)["stories/m-pack/story.json"])["mascotMotions"]["weave_hat"] == own["weave_hat"]
+    data, _ = lp.build_package(_mascot_story())
+    assert json.loads(_entries(data)["stories/m-pack/story.json"])["mascotMotions"]["weave_hat"] == shared["weave_hat"]
+    # the package still opens: the app reads it as it reads any other
+    manifest2, files = lp.read_package(data)
+    assert manifest2["id"] == "m-pack" and "stories/m-pack/story.json" in files
+
+
+def test_a_credit_link_is_text_not_media():
+    """PR #12 review: a source link ending in .png (a scan of the original) stopped the package (media outside it)."""
+    story = _mascot_story(source="https://example.org/scans/gon_cover.png", author="新美南吉",
+                          license="https://creativecommons.org/licenses/by/4.0/legalcode.png")
+    story["scenes"][0]["titleCard"] = {"title": "あみもの", "credit": "https://example.org/a.jpg"}
+    assert lp.remote_refs(story) == []
+    data, manifest = lp.build_package(story)
+    text = next(c for c in manifest["credits"] if c["group"] == "text")
+    assert "gon_cover.png" in text["detail"]
+    lp.read_package(data)
+    # media that really is outside the package is still refused
+    story["scenes"][0]["lines"][0]["audioUrl"] = "https://example.org/l01.mp3"
+    with pytest.raises(lp.PackageError, match="http"):
+        lp.build_package(story)

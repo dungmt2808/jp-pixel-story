@@ -444,6 +444,10 @@ test("studio preview: only inside a frame, only from the same origin or between 
     const st = { a: "/stories/x/audio/l01.mp3", b: ["stories/x/assets/bg.png", " /shared/k/s.png "], c: "https://cdn/x.mp3", d: "nope.mp3", e: "/stories/x/a b.mp3" };
     assert.deepEqual(pkgMod.mediaRefs(st), ["shared/k/s.png", "stories/x/assets/bg.png", "stories/x/audio/l01.mp3"]);
     assert.deepEqual(pkgMod.remoteRefs(st), ["https://cdn/x.mp3"]);
+    // credits are text, never loaded: a source link ending in .png does not stop a package (PR #12 review)
+    const credited = { ...st, source: "https://example.org/scan.png", author: "/stories/x/me.png", scenes: [{ titleCard: { credit: "https://e.org/c.jpg" } }] };
+    assert.deepEqual(pkgMod.remoteRefs(credited), ["https://cdn/x.mp3"]);
+    assert.deepEqual(pkgMod.mediaRefs(credited), pkgMod.mediaRefs(st));
     const enc = (o) => new TextEncoder().encode(JSON.stringify(o));
     assert.deepEqual(pkgMod.companionFiles("stories/x/s/meta.json", enc({ frameWidth: 8, clips: {}, spritesheet: "sheet.png" })), ["stories/x/s/sheet.png"]);
     assert.deepEqual(pkgMod.companionFiles("stories/x/r/rig.json", enc({ frameWidth: 8, neckRow: 3, body: { image: "b.png" }, head: { sheet: "h.png" } })), ["stories/x/r/b.png", "stories/x/r/h.png"]);
