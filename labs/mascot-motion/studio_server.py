@@ -159,14 +159,18 @@ def synthesize_voicevox(text: str, speaker_id: int = 3, speed_scale: float = 1.0
     return {"audioDataUrl": data_url, "durationSec": dur, "mouth": mouth, "peaks": peaks}
 
 
-def find_usages(name: str, root: Path = HERE, stories_dir: Path = STORIES_DIR) -> list[str]:
+def find_usages(name: str, root: Path = HERE, stories_dir: Path = STORIES_DIR, guest: bool = False) -> list[str]:
     """Files that name this motion as a quoted string: the episode scripts and every lesson's story.json.
+    With guest=True: the lessons that cast this guest character ("kind": "mascot:<name>").
     (motions.json `base` and scenes.json actors are checked by the studio itself, on the unsaved data.)"""
     if not re.fullmatch(r"[A-Za-z_][\w.]{0,63}", name or ""):
         return []
-    pat = re.compile(r"""["']""" + re.escape(name) + r"""(?:\.[AB])?["']""")
+    if guest:
+        pat = re.compile(r"""["']mascot:""" + re.escape(name) + r"""["']""")
+    else:
+        pat = re.compile(r"""["']""" + re.escape(name) + r"""(?:\.[AB])?["']""")
     hits: list[str] = []
-    for fname in EPISODE_SOURCES:
+    for fname in [] if guest else EPISODE_SOURCES:
         f = root / fname
         if f.exists() and pat.search(f.read_text(encoding="utf-8")):
             hits.append(fname)
@@ -621,7 +625,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(404, {"error": str(e)})
         if route == "/api/usage":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            return self.reply(200, {"usedBy": find_usages((q.get("name") or [""])[0], self.root)})
+            guest = (q.get("kind") or [""])[0] == "guest"
+            return self.reply(200, {"usedBy": find_usages((q.get("name") or [""])[0], self.root, guest=guest)})
         return super().do_GET()
 
     def do_PUT(self):

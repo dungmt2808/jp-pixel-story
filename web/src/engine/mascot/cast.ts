@@ -31,6 +31,13 @@ export const BUILTIN_MASCOT_KEYS = ["tanu", "piyo", "daifuku", "neko", "tsuru"] 
 export const MASCOT_COSTUME_KEYS = ["ojiisan", "ojiisan+kasa", "obaasan", "musume"] as const;
 export const OUTLINE = "#3a2620";
 export const SHOULDER: readonly [number, number] = [7.6, -12.2];
+/**
+ * `armLTurn` (0..1, a hug): the body turns toward where it faces, so the far shoulder comes round to the front of the
+ * chest (SHOULDER_TURNED, under the chin) and the far arm swings forward with it, the same length as ever (armL is
+ * then its angle like the near arm's). The turn and the swing happen behind the body (0..0.5); from 0.5 the arm is in
+ * front, already reaching where it points. It never leaves its shoulder.
+ */
+export const SHOULDER_TURNED: readonly [number, number] = [2.4, -11.8];
 export const RASTER_CACHE_MAX = 128;
 
 export const DEFAULT_COLORS: Record<string, string> = {
@@ -347,6 +354,13 @@ export function solveTwoBoneIK(
   return { elbow, hand };
 }
 
+/**
+ * The near arm's duet layer: tag armN (drawn over the partner) unless armMain hands that role to the far arm, or the
+ * body is turned for a hug (armLTurn): then it stays in front of its own body but under the partner (round its back).
+ */
+export const nearTag = (p: MascotPose): "armN" | undefined =>
+  (p.armMain || 0) > 0.5 || (p.armLTurn || 0) > 0 ? undefined : "armN";
+
 function nearArmParts(
   sh: [number, number],
   h: [number, number],
@@ -360,7 +374,7 @@ function nearArmParts(
   const out: PartShape[] = [];
   const support = (p.armMain || 0) > 0.5;
   const z0 = support ? 1.1 : 10;
-  const tg = support ? undefined : "armN";
+  const tg = nearTag(p);
   if (paw) out.push(E(z0 + 0.06, h[0], h[1], r * 1.08, r * 1.0, paw[0], paw[1], { tag: tg }));
   if (Math.abs(bend) < 0.05) {
     out.push(K(z0, sh[0], sh[1], h[0], h[1], r, fill, shade, { tag: tg }));
@@ -376,11 +390,28 @@ function nearArmParts(
 }
 
 function farArm(p: MascotPose): { shF: [number, number]; hF: [number, number]; fz: number; ftag?: string } {
+  const sh0: [number, number] = [-SHOULDER[0], SHOULDER[1]];
+  const k = p.armLLen || 1;
+  const turn = Math.max(0, Math.min(1, p.armLTurn || 0));
+  if (turn > 0) {
+    const a = p.armL || 0;
+    const ST = SHOULDER_TURNED;
+    const v = Math.min(1, turn * 2);
+    const sh: [number, number] = [sh0[0] + (ST[0] - sh0[0]) * v, sh0[1] + (ST[1] - sh0[1]) * v];
+    const th = (0.35 + a) * (2 * v - 1);
+    const front = turn > 0.5;
+    const main = (p.armMain || 0) > 0.5;
+    // in front it is the arm drawn over the partner (tag armN); the near arm then stays under the partner
+    return {
+      shF: sh,
+      hF: [sh[0] + Math.sin(th) * 5.2 * k, sh[1] + Math.cos(th) * 5.2 * k],
+      fz: main || front ? 9.9 : 1,
+      ftag: main || front ? "armN" : undefined,
+    };
+  }
   const fr = Math.max(0, Math.min(1, p.armFront || 0));
   const a = p.armL || 0;
-  const sh0: [number, number] = [-SHOULDER[0], SHOULDER[1]];
   const sh1: [number, number] = [-2.2, SHOULDER[1] + 0.6];
-  const k = p.armLLen || 1;
   const h0 = arm(sh0, a, 5.2 * k, -1);
   const h1 = arm(sh1, a * 0.9, 5.0 * k, 1);
   const L = (u: number, v: number) => u + (v - u) * fr;
@@ -578,11 +609,12 @@ export const COSTUMES: Record<string, CostumeFn> = {
       sh[1] + (h[1] - sh[1]) * k,
     ];
     const farMain = (p.armMain || 0) > 0.5;
+    // the sleeves are on the arms' layers (a hug turns them: see nearTag / farArm)
     if (g.shF && g.hF) {
-      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? "armN" : undefined }));
+      parts.push(K((g.fz || 1) + 0.05, ...sl(g.shF, g.hF, 0.62), 2.7, W.navy, W.navyD, { tag: g.ftag }));
     }
     if (g.shN && g.hN) {
-      parts.push(K(farMain ? 1.15 : 10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: farMain ? undefined : "armN" }));
+      parts.push(K(farMain ? 1.15 : 10.05, ...sl(g.shN, g.hN, 0.62), 2.7, W.navy, W.navyD, { tag: nearTag(p) }));
     }
     const [bx, by] = f(fx * 1.2, -15.2);
     parts.push(E(8.6, bx, by, 5.4, 3.9, W.white, W.whiteD, { rot: f.rot }));
@@ -789,7 +821,7 @@ export function makeBiped(spec: BipedGuestSpec): MascotDef {
         parts,
         feats,
         anchors,
-        geo: { f, t, fx, shN, hN, shF, hF, fz, eyes: [[-ex + fx, ey], [ex + fx, ey]] },
+        geo: { f, t, fx, shN, hN, shF, hF, fz, ftag, eyes: [[-ex + fx, ey], [ex + fx, ey]] },
       };
     },
   };
@@ -936,7 +968,7 @@ function makeBuiltinDefs(C: Record<string, string>): Record<string, MascotDef> {
           parts,
           feats,
           anchors,
-          geo: { f, t, fx, shN, hN, shF, hF, fz, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] },
+          geo: { f, t, fx, shN, hN, shF, hF, fz, ftag, eyes: [[-ex + fx, ey], [ex + fx, ey]], muzzle: [fx * 1.2, -18.2] },
         };
       },
     },
@@ -983,7 +1015,7 @@ function makeBuiltinDefs(C: Record<string, string>): Record<string, MascotDef> {
         parts.push(
           E(farMain ? 1.5 : 10, 9.6 + (p.armR || 0) * 0.8, -7.4 - (p.armR || 0) * 2.4, 2.8, 4.2, C.yel, C.yelD, {
             rot: -0.15 - (p.armR || 0) * 1.0,
-            tag: farMain ? undefined : "armN",
+            tag: nearTag(p),
           })
         );
         const ex = 3.6;
@@ -1036,7 +1068,7 @@ function makeBuiltinDefs(C: Record<string, string>): Record<string, MascotDef> {
         parts.push(
           E(farMain ? 1.1 : 10, 12.4 + Math.sin(aN) * 0.6, -7.4 - aN * 3.4, 2.5, 2.0, C.mochi, C.mochiD, {
             rot: aN * 0.6,
-            tag: farMain ? undefined : "armN",
+            tag: nearTag(p),
           })
         );
         const ex = 4.3;
@@ -1554,6 +1586,14 @@ export function applyReach(m: MascotInstance, target: readonly [number, number],
     const vy = H[1] - sh[1];
     p.armR = Math.atan2(vx, vy) - 0.35;
     p.armRLen = Math.min(maxLen || 1.9, Math.max(1, Math.hypot(vx, vy) / 5.2));
+  } else if ((p.armLTurn || 0) > 0.5) {
+    // the turned far arm (a hug): aimed at the target, its own length unless maxLen lets it grow
+    const { shF, hF } = farArm(p);
+    const H: [number, number] = [hF[0] + (T[0] - hF[0]) * w, hF[1] + (T[1] - hF[1]) * w];
+    const vx = H[0] - shF[0];
+    const vy = H[1] - shF[1];
+    p.armL = Math.atan2(vx, vy) - 0.35;
+    p.armLLen = Math.min(maxLen || 1, Math.max(1, Math.hypot(vx, vy) / 5.2));
   } else {
     const { shF, hF } = farArm(p);
     const front = (p.armFront || 0) > 0.5;

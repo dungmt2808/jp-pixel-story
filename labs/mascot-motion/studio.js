@@ -422,10 +422,13 @@
     $("#play").textContent = ST.playing ? "❚❚" : "▶";
   }
   function onKey(e) {
-    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const el = document.activeElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName);
+    // a box being typed in (a name, a number, a prompt) keeps the browser's own undo of what was typed
+    const textEntry = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|number|search|)$/.test(el.type || ""));
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (ST.tab === "lesson") saveLesson(); else save(); return; }
     if (ST.tab === "lesson") return; // the JSON editor keeps its own undo
+    if (textEntry && mod && /^[zy]$/i.test(e.key)) return;
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
     if (typing || ST.tab !== "motion") return;
@@ -452,9 +455,8 @@
       al.append(h("li", { class: ST.sel && ST.sel.kind === "act" && ST.sel.name === n ? "on" : "", onclick: () => select("act", n) }, h("span", { class: "grow" }, n), h("span", { class: "tag" }, "code")));
     }
   }
-  function uniqueName(base) {
-    base = (base || "motion").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "motion";
-    if (!/^[a-z]/.test(base)) base = "m_" + base;
+  function uniqueName(want) {
+    const base = motionKey(want);
     let n = base, i = 2;
     while (ST.data[n] || MM.ACT[n]) n = `${base}_${i++}`;
     return n;
@@ -495,7 +497,9 @@
         h("p", { class: "hint" }, "Xem trên bất kỳ nhân vật nào. Muốn chỉnh bằng chuột thì chuyển thành keyframe ở dưới dòng thời gian; bản keyframe sẽ nằm trong motions.json."));
       return;
     }
-    const name = ST.sel.name, m = ST.data[name], duet = !!m.tracks;
+    const name = ST.sel.name, m = ST.data[name];
+    if (!m) { card.append(h("h3", {}, "Chưa chọn động tác")); return; }
+    const duet = !!m.tracks;
     const nameIn = h("input", { type: "text", value: name, onchange: (e) => renameMotion(name, e.target.value) });
     const durIn = h("input", { type: "number", value: m.dur, step: 0.05, min: 0.1, max: 20, onchange: (e) => setDur(Number(e.target.value)) });
     const stretch = h("input", { type: "checkbox", checked: true, id: "stretchKeys" });
@@ -514,7 +518,7 @@
       opt("hold", "hold (kiểu cũ)", (m.interp || "hold") === "hold"),
       opt("channel", "channel (mượt từng kênh)", m.interp === "channel"));
     const layerSel = duet ? h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "auto") delete m.layerOrder; else m.layerOrder = e.target.value; }) },
-      ...(MM.DUET_LAYERS || ["auto", "AB", "BA", "splitA", "splitB"]).map((v) => opt(v, v, (m.layerOrder || "auto") === v))) : null;
+      ...(MM.DUET_LAYERS || ["auto", "AB", "BA", "splitA", "splitB", "wrapA", "wrapB"]).map((v) => opt(v, v, (m.layerOrder || "auto") === v))) : null;
     const form = h("div", { class: "form" },
       field("tên", nameIn),
       field("dài (s)", h("div", { class: "row", style: "margin:0" }, durIn, h("label", { class: "chk", title: "Giãn thời điểm các key theo độ dài mới" }, stretch, "giãn key"))),
@@ -579,8 +583,14 @@
   }
   window.__studioUsages = usagesOf;
 
+  /** the name a typed one becomes (lower case, a-z 0-9 _) */
+  const motionKey = (want) => {
+    const base = (want || "motion").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "motion";
+    return /^[a-z]/.test(base) ? base : "m_" + base;
+  };
   async function renameMotion(old, want) {
-    if (want === old) return;
+    // "Hug_One" or "hug_one " is still hug_one: nothing to rename (it used to become a copy named hug_one_2)
+    if (want === old || motionKey(want) === old) { renderMotionCard(); return; }
     const name = uniqueName(want);
     const used = (await usagesOf(old)).filter((u) => !u.startsWith("motions.json") && !u.startsWith("scenes.json"));
     if (used.length && !confirm(`"${old}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nCác kịch bản / bài học này KHÔNG tự đổi theo tên mới "${name}" — chỗ đó sẽ thành đứng yên. Vẫn đổi tên?`)) { renderMotionCard(); return; }
@@ -591,6 +601,9 @@
       for (const v of Object.values(out)) if (v && v.base === old) v.base = name;
       ST.data = out;
       delete ST.errors[old];
+      // selected before the card is drawn again: the old name has no data now (the card threw, the scenes below were
+      // never renamed and the draft never written)
+      ST.sel = { kind: "kf", name };
     });
     // scenes that cast this motion follow the new name too
     let sceneHit = false;
@@ -603,12 +616,34 @@
   }
   function setDur(dur) {
     const m = curMotion(); if (!m || !(dur > 0)) return;
-    const stretch = ($("#stretchKeys") || {}).checked !== false, k = dur / m.dur;
+    const stretch = ($("#stretchKeys") || {}).checked !== false, k = dur / m.dur, name = ST.sel.name;
+    // a cut (giãn key off, shorter) plays as before up to the new end, where a key holds the pose of that moment;
+    // the keys after it go (they used to pile up at the end, one on another)
+    const cutKey = (keys, action) => {
+      if (keys.some((q) => Math.abs(q.t - dur) < 0.005)) return null;
+      const mo = MM.MOTIONS[action]; if (!mo || !mo._filled) return null;
+      const pose = MM.playKeys(mo, dur), key = { t: r3(dur) };
+      for (const f of new Set(keys.flatMap((q) => Object.keys(q)))) {
+        if (MM.RANGE[f] && typeof pose[f] === "number") key[f] = r3(clamp(pose[f], ...MM.RANGE[f]));
+        else if ((f === "eyes" || f === "mouth") && pose[f]) key[f] = pose[f];
+      }
+      return key;
+    };
+    const cuts = !stretch && dur < m.dur
+      ? (m.tracks ? Object.entries(m.tracks) : [[null, m.keys]]).map(([role, keys]) => [keys, cutKey(keys, role ? `${name}.${role}` : name)])
+      : [];
     edit("motions.json", null, () => {
       const tracks = m.tracks ? Object.values(m.tracks) : [m.keys];
-      for (const keys of tracks) for (const key of keys) key.t = r3(stretch ? key.t * k : Math.min(key.t, dur));
+      if (stretch) for (const keys of tracks) for (const key of keys) key.t = r3(key.t * k);
+      for (const [keys, ck] of cuts) {
+        const keep = keys.filter((q) => q.t <= dur + 1e-6);
+        if (ck) keep.push(ck);
+        keys.splice(0, keys.length, ...keep.sort((p, q) => p.t - q.t));
+      }
       m.dur = r3(dur);
     });
+    ST.key = Math.min(ST.key, Math.max(0, (curKeys() || []).length - 1));
+    renderKeyCard();
   }
   function duplicateMotion(name) {
     const n = uniqueName(name + "_copy");
@@ -625,6 +660,8 @@
       if (MM.unregisterMotion) MM.unregisterMotion(name);
       delete ST.data[name]; delete ST.errors[name];
       for (const v of Object.values(ST.data)) if (v && v.base === name) delete v.base;
+      // off the deleted motion before the card is drawn again (it threw on the missing data)
+      if (ST.sel && ST.sel.name === name) ST.sel = null;
     });
     select("kf", motionNames()[0] || null);
   }
@@ -1858,6 +1895,19 @@
     const errs = MM.checkCharacter(k, spec);
     card.append(errs.length ? h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))) : h("div", { class: "check-ok", style: "margin-top:6px" }, "✓ Hợp lệ: làm được mọi động tác của thư viện"));
   }
+  /** where a guest character is cast: scenes.json actors (unsaved data) and the lessons ("kind": "mascot:<key>") */
+  async function guestUsagesOf(k) {
+    const scenes = Object.entries(ST.scenes.scenes || {}).filter(([, sc]) => (sc.actors || []).some((a) => a.who === k)).map(([n]) => `scenes.json: ${n}`);
+    const lessons = [];
+    if (ST.server) {
+      try { const r = await fetch(`api/usage?kind=guest&name=${encodeURIComponent(k)}`, { cache: "no-store" }); if (r.ok) lessons.push(...(await r.json()).usedBy); } catch (e) { /* offline */ }
+    } else {
+      const pat = new RegExp(`["']mascot:${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`);
+      for (const [f, t] of Object.entries(await sourceTexts())) if (f.startsWith("stories/") && pat.test(t)) lessons.push(f);
+    }
+    return { scenes, lessons };
+  }
+  window.__studioGuestUsages = guestUsagesOf;
   function uniqueGuest(base) {
     base = (base || "guest").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "guest";
     if (!/^[a-z]/.test(base)) base = "g_" + base;
@@ -1872,16 +1922,27 @@
     ST.charSel = key; renderCharLists(); renderCharCard();
   }
   function newGuest(kind) { cloneGuest(kind === "bird" ? "tsuru" : "neko"); }
-  function renameGuest(old, want) {
+  async function renameGuest(old, want) {
+    const norm = (want || "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+    if (want === old || norm === old) { renderCharCard(); return; }
     const key = uniqueGuest(want);
-    if (want === old) return;
+    const { lessons } = await guestUsagesOf(old);
+    if (lessons.length && !confirm(`Khách "${old}" đang có trong bài:\n  ${lessons.join("\n  ")}\n\nCác bài này KHÔNG tự đổi theo mã mới "${key}" — nhân vật đó sẽ không hiện. Vẫn đổi mã?`)) { renderCharCard(); return; }
     edit("characters.json", null, () => { const out = {}; for (const [k, v] of Object.entries(ST.chars.guests)) out[k === old ? key : k] = v; ST.chars.guests = out; delete MM.DEFS[old]; });
+    // the scenes that cast it follow the new key (they drew タヌ in its place, and saved the dead key)
+    let sceneHit = false;
+    for (const sc of Object.values(ST.scenes.scenes || {})) for (const a of sc.actors || []) if (a.who === old) { a.who = key; sceneHit = true; }
+    if (sceneHit) { ST.dirty.add("scenes.json"); saveDraft(); markDirty(); renderSceneCards(); }
     if (ST.charA === old) ST.charA = key;
     if (ST.charB === old) ST.charB = key;
     ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
   }
-  function deleteGuest(k) {
-    if (!confirm(`Xoá khách "${k}"?`)) return;
+  async function deleteGuest(k) {
+    const { scenes, lessons } = await guestUsagesOf(k), used = [...scenes, ...lessons];
+    const msg = used.length
+      ? `Khách "${k}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nXoá thì những chỗ đó không còn nhân vật này (cảnh vẽ タヌ thay vào). Vẫn xoá?`
+      : `Xoá khách "${k}"?`;
+    if (!confirm(msg)) return;
     edit("characters.json", null, () => { delete ST.chars.guests[k]; delete MM.DEFS[k]; });
     if (ST.charA === k) ST.charA = "tanu";
     if (ST.charB === k) ST.charB = "piyo";
@@ -2234,7 +2295,8 @@
   }
   function lessonQuick() {
     if (!LS.story) return null;
-    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data, audioBaseline: LS.audioBase });
+    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data, audioBaseline: LS.audioBase,
+      mascots: Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")) });
   }
   const indentOf = (text) => { const l = String(text).split("\n", 2)[1] || ""; return (l.length - l.trimStart().length) || 2; };
   async function loadLessons(force) {

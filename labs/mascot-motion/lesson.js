@@ -264,6 +264,9 @@
     const actions = actionSet(opts, story);
     const sceneIds = new Set(), lineIds = new Set();
     const near = (a) => [...actions].filter((n) => n.split(".")[0].slice(0, 3) === String(a).slice(0, 3)).sort().slice(0, 5);
+    // opts.mascots: the characters the studio knows (cast + guests); a lesson's own guests travel in story.mascotCast
+    const ownGuests = isObj(story.mascotCast) && isObj(story.mascotCast.guests) ? Object.keys(story.mascotCast.guests) : [];
+    const mascots = Array.isArray(opts.mascots) ? new Set([...opts.mascots, ...ownGuests]) : null;
     const action = (where, a) => {
       if (!a || actions.has(a) || PERSON_POSES.includes(a)) return;
       const n = near(a);
@@ -307,6 +310,8 @@
       const people = sc.people || {};
       for (const [pid, p] of Object.entries(people)) {
         if (!p || !String(p.kind || "").startsWith("mascot:")) continue;
+        const key = String(p.kind).slice(7);
+        if (mascots && !mascots.has(key)) issues.push(`[Unknown Mascot] ${sid}/${pid}: nhân vật '${key}' không có (dàn chính, khách ở tab Nhân vật hay story.mascotCast) — khách bị xoá / đổi mã?`);
         action(`${sid}/${pid}.pose`, p.pose);
         if (p.onTap) { action(`${sid}/${pid}.onTap.do`, p.onTap.do); action(`${sid}/${pid}.onTap.over`, p.onTap.over); }
       }

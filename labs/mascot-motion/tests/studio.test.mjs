@@ -387,8 +387,23 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   assert.ok(catalog.length >= 5);
   for (const entry of catalog) {
     const story = JSON.parse(fs.readFileSync(path.join(storiesDir, entry.id, "story.json"), "utf8"));
-    const res = MM.Lesson.quickCheck(story, { codeActions, motions });
+    const res = MM.Lesson.quickCheck(story, { codeActions, motions, mascots: Object.keys(MM.DEFS) });
     assert.deepEqual([...res.issues], [], `${entry.id}: ${res.issues.join(" | ")}`);
+  }
+  {
+    // a guest deleted or renamed in the Nhân vật tab: the lesson that casts it is red (the validator's [Unknown Mascot])
+    const st = JSON.parse(fs.readFileSync(path.join(storiesDir, "tsukimi", "story.json"), "utf8"));
+    const sc = st.scenes.find((x) => x.people && Object.values(x.people).some((p) => String(p.kind).startsWith("mascot:")));
+    const pid = Object.keys(sc.people).find((k) => String(sc.people[k].kind).startsWith("mascot:"));
+    sc.people[pid].kind = "mascot:mimi";
+    const miss = MM.Lesson.quickCheck(st, { codeActions, motions, mascots: Object.keys(MM.DEFS) });
+    assert.ok(miss.issues.some((m) => m.startsWith(`[Unknown Mascot] ${sc.id}/${pid}`)), miss.issues.join(" | "));
+    assert.equal(MM.Lesson.sceneOf(miss.issues.find((m) => m.startsWith("[Unknown Mascot]")), st), st.scenes.indexOf(sc));
+    // the lesson's own guest (story.mascotCast) or one the studio knows is fine
+    st.mascotCast = { guests: { mimi: { kind: "biped", name: "ミミ", colors: {} } } };
+    assert.ok(!MM.Lesson.quickCheck(st, { codeActions, motions, mascots: Object.keys(MM.DEFS) }).issues.some((m) => m.startsWith("[Unknown Mascot]")));
+    delete st.mascotCast;
+    assert.ok(!MM.Lesson.quickCheck(st, { codeActions, motions, mascots: [...Object.keys(MM.DEFS), "mimi"] }).issues.some((m) => m.startsWith("[Unknown Mascot]")));
   }
   const story = JSON.parse(fs.readFileSync(path.join(storiesDir, "tsukimi", "story.json"), "utf8"));
   // the studio renames count_up: the lesson that counts dango lights up, with the scene to go to

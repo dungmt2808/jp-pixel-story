@@ -78,6 +78,24 @@ thông số — luôn trong giới hạn an toàn (`MM.RANGE`; rê chuột lên 
 **Động tác đôi:** hai track A / B, tay chính từng vai, khoảng cách hai đầu (`sep`), **điểm chạm** (`contact`, *+ điểm
 chạm*) để tay đặt đúng lên vai bạn diễn.
 
+**Lớp vẽ của hai nhân vật (`layerOrder`, ô *lớp vẽ* của động tác đôi).** Mỗi nhân vật là nhiều phần có thứ tự trước / sau
+(đuôi, tay xa, chân, thân, đầu, mặt, tay gần…). Khi hai người chạm nhau, Studio chỉ tách được **một lớp: tay mang nhãn
+`armN`** (tay vẽ đè lên bạn diễn):
+
+| `layerOrder` | Vẽ theo thứ tự |
+|---|---|
+| `AB` / `BA` | cả A rồi cả B (hoặc ngược lại) |
+| `splitA` / `splitB` | tay `armN` của B, thân A, thân B, tay `armN` của A (hai người cùng ôm nhau) |
+| `wrapA` / `wrapB` | A (trừ tay `armN`), cả B, rồi tay `armN` của A: **chỉ A ôm**, B đứng yên |
+| `auto` | tự chọn theo ai đang với tay |
+
+**Ôm một phía (`hug_one`, `armLTurn`).** A (bên trái) đi tới ôm, B đứng nhận. Lúc đầu tay xa (trái màn hình) ở sau
+thân, tay gần (phải) ở trước. Khi tới gần, thông số **`armLTurn`** (0→1) xoay người A về phía bạn diễn: vai xa chuyển ra
+trước ngực (dưới cằm) và tay xa đi theo, từ 0,5 trở lên là tay ở phía trước. Tay gần mất nhãn `armN` nên vòng ra sau
+lưng B (vẽ dưới B); tay xa mang `armN` nên đặt lên thân B (vẽ trên B). Hai tay luôn dính vai và giữ đúng độ dài:
+điểm chạm của `hug_one` có `maxLen` = 1 (chỉ hướng tay, không kéo dài). Cách dùng cho động tác đôi khác: đặt
+`"layerOrder": "wrapA"`, cho A key `armLTurn: 1` lúc ôm và `contact.A.L` là chỗ đặt bàn tay trên thân B.
+
 **Động tác viết bằng code** (`idle`, `bow`, `wave`…) không sửa key trực tiếp được: chọn *dài*, *số key*, *lặp* rồi
 **→ Keyframe** để lấy mẫu thành key và chỉnh tiếp.
 
@@ -93,6 +111,11 @@ Aseprite / Phaser / Godot). Trên máy file vào `labs/mascot-motion/export/<tê
 
 **Xoá / đổi tên động tác:** Studio liệt kê mọi nơi đang dùng nó (động tác khác lấy nó làm `base`, `scenes.json`, kịch
 bản các tập, `story.json` của bài học) và hỏi lại.
+- Đổi tên: `base` và các cảnh ở tab Cảnh tự đổi theo; kịch bản và bài học thì không.
+- Tên chỉ khác chữ hoa hay dấu cách (`Count_Up ` với `count_up`) là cùng một tên: không đổi gì.
+
+**Rút ngắn độ dài khi bỏ chọn *giãn key*:** động tác bị cắt ở điểm mới. Trước điểm cắt chuyển động giữ nguyên; ở điểm cắt
+có một key mang tư thế của lúc đó; các key sau điểm cắt bị bỏ.
 
 ## 4. Tab Nhân vật
 
@@ -102,7 +125,11 @@ Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhâ
 - **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (`mascots.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
   **Nhân bản thành khách mới để sửa**.
 - **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
-  Nhân bản từ ネコ座長 / つる để có điểm khởi đầu. Đổi tên khách thì mọi nơi dùng tên cũ được báo.
+  Nhân bản từ ネコ座長 / つる để có điểm khởi đầu.
+  - **Đổi mã** khách: các cảnh ở tab Cảnh tự đổi theo mã mới. Bài học nào có khách đó (`"kind": "mascot:<mã>"`) được
+    liệt kê và Studio hỏi trước, vì bài học không tự đổi theo.
+  - **Xoá** khách: Studio liệt kê cảnh và bài đang dùng nó rồi mới hỏi.
+  - Bài có nhân vật không còn tồn tại bị báo `[Unknown Mascot]` ngay ở Kiểm tra nhanh của tab Bài học.
 - **AI tạo nhân vật khách:** xem [mục 9](#9-dùng-ai-với-studio).
 - **Trang phục** (おじいさん, おじいさん + nón, おばあさん, むすめ) mặc được cho mọi nhân vật:
   - nón và khăn trùm đặt trên đầu;
@@ -281,7 +308,7 @@ Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert
 | Phím | Việc |
 | :-- | :-- |
 | Ctrl+S | Lưu (tab Bài học: lưu bài) |
-| Ctrl+Z / Ctrl+Shift+Z | Hoàn tác / làm lại (tab Chuyển động, Nhân vật, Cảnh) |
+| Ctrl+Z / Ctrl+Shift+Z | Hoàn tác / làm lại (tab Chuyển động, Nhân vật, Cảnh); đang gõ trong một ô chữ hay ô số thì chỉ hoàn tác chữ trong ô đó |
 | Space | Phát / dừng |
 | ← / → | Lùi / tiến một khung |
 | K | Thêm key ở đầu phát |

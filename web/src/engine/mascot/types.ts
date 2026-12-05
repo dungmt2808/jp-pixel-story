@@ -6,7 +6,7 @@ import type { Ctx } from "../proc/pixelKit";
 export type EaseName = "linear" | "in" | "out" | "inOut" | "back" | "bounce" | "step";
 export type CubicBezierTuple = [number, number, number, number];
 export type EaseSpec = EaseName | CubicBezierTuple;
-export type DuetLayerOrder = "auto" | "AB" | "BA" | "splitA" | "splitB";
+export type DuetLayerOrder = "auto" | "AB" | "BA" | "splitA" | "splitB" | "wrapA" | "wrapB";
 export type EyeMode =
   | "dot"
   | "blink"
@@ -50,6 +50,8 @@ export interface MascotPose {
   armL: number;
   armR: number;
   armFront: number;
+  /** 0..1: the body turns toward its partner, the far arm comes to the front from its shoulder (a hug) */
+  armLTurn?: number;
   armMain?: number;
   armRLen?: number;
   armLLen?: number;
@@ -203,6 +205,8 @@ export interface BuiltMascotGeometry {
     shF?: [number, number];
     hF?: [number, number];
     fz?: number;
+    /** the far arm's duet layer tag ("armN" when it is drawn over the partner) */
+    ftag?: string;
     tb?: [number, number];
     eyes?: [number, number][];
     muzzle?: [number, number];

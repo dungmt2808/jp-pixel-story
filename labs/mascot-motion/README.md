@@ -163,6 +163,9 @@ Như clip Veo: **tay chính vẽ trước thân, tay phụ vẽ sau thân**. M�
 `"main": "R"` hoặc `"L"` (theo phía màn hình); `keyframes.js` đổi thành `armMain` theo hướng nhân vật đang quay,
 `mascots.js` đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
 phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ ngược lại (`"main": {"A": "R", "B": "L"}`).
+Ôm một phía (`hug_one`): chỉ A ôm. `armLTurn` = 1 xoay người A: vai xa ra trước ngực (`MM.SHOULDER_TURNED`), tay xa đặt
+lên thân B; tay gần vòng sau lưng B. `"layerOrder": "wrapA"` vẽ A (trừ tay `armN`), B, rồi tay `armN` của A. Hai tay
+không rời vai và không dài ra (`maxLen` 1).
 `MM.checkMotion` báo lỗi nếu `main` không phải `R`/`L`.
 
 ## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)

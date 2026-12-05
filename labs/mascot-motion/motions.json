@@ -1638,6 +1638,221 @@
    }
   }
  },
+ "hug_one": {
+  "_doc": "A one-sided hug: A (on the left) walks up and hugs, B stands and takes it. A starts with its far (left) arm behind the body and its near (right) arm in front; on the way in the body turns, the near arm goes round B's back (under B) and the far arm comes to the front and rests its paw on B's body. Both arms stay on their shoulders at their own length.",
+  "_contact": "reachR: the near (right) arm's paw goes round behind B (drawn under B); reachL with armLTurn = 1: the far (left) arm, turned to the front, rests its paw on B's chest (drawn over B: layerOrder wrapA). maxLen 1 = aim only, the arms never stretch.",
+  "dur": 6.4,
+  "sep": 34,
+  "layerOrder": "wrapA",
+  "contact": {
+   "A": {
+    "R": [
+     -3,
+     -11,
+     1
+    ],
+    "L": [
+     4,
+     -10.5,
+     1
+    ]
+   }
+  },
+  "tracks": {
+   "A": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.15,
+     "armL": 0.05,
+     "armLTurn": 0,
+     "reachR": 0,
+     "reachL": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "turn": 0.8,
+     "lean": 0,
+     "headTilt": 0,
+     "sq": 0
+    },
+    {
+     "t": 0.5,
+     "eyes": "happy",
+     "mouth": "open"
+    },
+    {
+     "t": 0.8,
+     "x": 0,
+     "gait": 1
+    },
+    {
+     "t": 1.5,
+     "x": 8,
+     "gait": 1,
+     "armR": 0.9,
+     "armL": 0.3,
+     "armLTurn": 0.02,
+     "ease": "linear",
+     "turn": 1
+    },
+    {
+     "t": 2.1,
+     "x": 15,
+     "gait": 0.6,
+     "armR": 1.3,
+     "armL": 0.6,
+     "armLTurn": 0.3,
+     "reachR": 0,
+     "reachL": 0,
+     "ease": "linear"
+    },
+    {
+     "t": 2.25,
+     "armLTurn": 0.8,
+     "armL": 1.1,
+     "reachL": 0,
+     "reachR": 0.6
+    },
+    {
+     "t": 2.4,
+     "x": 16.5,
+     "gait": 0,
+     "armLTurn": 1,
+     "reachL": 0.6,
+     "reachR": 1,
+     "ease": "out"
+    },
+    {
+     "t": 2.6,
+     "reachL": 1,
+     "lean": 0.06,
+     "headTilt": 0.12,
+     "sq": -0.04,
+     "eyes": "happy",
+     "mouth": "w",
+     "emit": "hug",
+     "ease": "back"
+    },
+    {
+     "t": 3.3,
+     "lean": 0.1,
+     "headTilt": 0.18
+    },
+    {
+     "t": 4.0,
+     "lean": 0.04,
+     "headTilt": 0.1
+    },
+    {
+     "t": 4.6,
+     "lean": 0.08,
+     "headTilt": 0.16,
+     "armLTurn": 1,
+     "reachL": 1,
+     "reachR": 1
+    },
+    {
+     "t": 4.75,
+     "armLTurn": 0.6,
+     "reachL": 0,
+     "armL": 0.6
+    },
+    {
+     "t": 4.95,
+     "armLTurn": 0.3,
+     "armL": 0.5,
+     "lean": 0,
+     "headTilt": 0,
+     "sq": 0,
+     "mouth": "smile",
+     "ease": "inOut"
+    },
+    {
+     "t": 5.1,
+     "x": 16.5,
+     "gait": 0,
+     "reachR": 0,
+     "armR": 1.1
+    },
+    {
+     "t": 5.7,
+     "x": 11,
+     "gait": 1,
+     "armR": 0.5,
+     "armL": 0.2,
+     "armLTurn": 0.02
+    },
+    {
+     "t": 5.8,
+     "armLTurn": 0
+    },
+    {
+     "t": 6.4,
+     "x": 10,
+     "gait": 0,
+     "armR": 0.15,
+     "armL": 0.05,
+     "eyes": "happy",
+     "mouth": "smile"
+    }
+   ],
+   "B": [
+    {
+     "t": 0,
+     "x": 0,
+     "gait": 0,
+     "armR": 0.1,
+     "armL": 0.05,
+     "eyes": "dot",
+     "mouth": "smile",
+     "turn": 0.8,
+     "lean": 0,
+     "headTilt": 0,
+     "sq": 0,
+     "blush": 0
+    },
+    {
+     "t": 1.0,
+     "eyes": "happy"
+    },
+    {
+     "t": 2.4,
+     "eyes": "dot",
+     "mouth": "smile"
+    },
+    {
+     "t": 2.6,
+     "eyes": "happy",
+     "mouth": "w",
+     "sq": -0.05,
+     "headTilt": 0.1,
+     "blush": 1.2,
+     "ease": "back"
+    },
+    {
+     "t": 3.3,
+     "headTilt": 0.16
+    },
+    {
+     "t": 4.0,
+     "headTilt": 0.08
+    },
+    {
+     "t": 4.95,
+     "sq": 0,
+     "headTilt": 0,
+     "mouth": "smile",
+     "blush": 0.6
+    },
+    {
+     "t": 6.4,
+     "eyes": "happy",
+     "mouth": "smile"
+    }
+   ]
+  }
+ },
  "tearful_gaze": {
   "_doc": "またね: standing, looking up at the moon with tears and a small smile (loops)",
   "dur": 3.0,

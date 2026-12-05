@@ -3,7 +3,7 @@
  * - Named easing curves + CSS cubic-bezier([x1, y1, x2, y2])
  * - Per-channel interpolation (`interp: "channel"`) or legacy snapshot hold (`interp: "hold"`)
  * - Per-field easing overrides (`key.eases[field]`)
- * - Data-driven duet layer ordering (`"auto" | "AB" | "BA" | "splitA" | "splitB"`)
+ * - Data-driven duet layer ordering (`"auto" | "AB" | "BA" | "splitA" | "splitB" | "wrapA" | "wrapB"`)
  */
 import type {
   CubicBezierTuple,
@@ -121,6 +121,7 @@ export const RANGE: Record<string, [number, number]> = {
   armL: [-1.2, 3.2],
   armR: [-1.2, 3.2],
   armFront: [0, 1],
+  armLTurn: [0, 1],
   armMain: [0, 1],
   armRLen: [0.6, 2.8],
   armLLen: [0.6, 6],
@@ -174,12 +175,15 @@ export const MOUTHS = [
   "wail",
 ] as const;
 
-export const DUET_LAYERS: readonly DuetLayerOrder[] = ["auto", "AB", "BA", "splitA", "splitB"];
+// wrapA: A, then B, then A's front arm over B (a one-sided hug: A's other arm goes round B's back, under it)
+export const DUET_LAYERS: readonly DuetLayerOrder[] = ["auto", "AB", "BA", "splitA", "splitB", "wrapA", "wrapB"];
 
 export const FIELD_DOC: Record<string, string> = {
   armR: "near/right arm angle, rad (0 down, 1.57 forward, 3 straight up)",
   armL: "far/left arm angle, rad (same as armR)",
   armFront: '1 = far arm comes in front too (two-handed work)',
+  armLTurn:
+    "1 = the body turns toward its partner: the far shoulder comes to the front of the chest and the far arm reaches forward from it, full length (a hug)",
   armMain: '1 = far arm is the main one (set by "main")',
   armRLen: "right arm length x",
   armLLen: "left arm length x",
@@ -616,6 +620,18 @@ export class MotionRegistry {
       draw(A, { skip: "armN" });
       draw(B, { only: "armN" });
     };
+    if (mode === "wrapA") {
+      draw(A, { skip: "armN" });
+      draw(B);
+      draw(A, { only: "armN" });
+      return;
+    }
+    if (mode === "wrapB") {
+      draw(B, { skip: "armN" });
+      draw(A);
+      draw(B, { only: "armN" });
+      return;
+    }
     if (mode === "splitA") {
       splitA();
       return;
