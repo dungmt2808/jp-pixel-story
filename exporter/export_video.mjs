@@ -30,6 +30,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchChromium } from "./lib/browser.mjs";
 import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
 import { pinStageSize } from "./lib/stage.mjs";
 import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "./lib/timeline.mjs";
@@ -123,11 +124,9 @@ async function main() {
   }
 
   const errors = [];
-  const browser = await chromium.launch({
-    channel: process.env.PW_CHANNEL || undefined, // PW_CHANNEL=chrome: use an installed Chrome instead of Playwright's download
-    executablePath: process.env.PW_EXECUTABLE || undefined, // PW_EXECUTABLE=/path/to/chromium: a browser of another Playwright version
-    args: ["--autoplay-policy=no-user-gesture-required"],
-  });
+  // PW_CHANNEL=chrome: an installed Chrome; PW_EXECUTABLE=/path/to/chromium: a browser of another Playwright version;
+  // neither and Playwright's own browser missing: a Chromium already on this machine (lib/browser.mjs)
+  const browser = await launchChromium(chromium, { channel: process.env.PW_CHANNEL || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
   let report;
   try {
     const context = await browser.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 1 });

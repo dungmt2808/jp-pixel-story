@@ -82,12 +82,15 @@ Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by
 **A mascot lesson by commands (タヌ Studio's MCP tools, the same code as its buttons):** for a lesson with the
 procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on the Studio's sets, drive it with `lesson_*` instead of
 hand-writing story.json:
-`lesson_list` (voices, sets + ground y, characters, costumes, actions, staged scenes, every op) → `lesson_create` →
-`lesson_edit` (ops: `add_line` with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop`,
-`insert_staged_scene`, `add_drag_game` / `add_tap_game` with a voiced `doneLine`, `put_scene` for anything else; pass
-the `version` you read as `base_version` — a lesson changed since is never overwritten) → `lesson_voice` →
-`lesson_check` → `lesson_preview` (OPEN the PNGs: characters on their marks, game cards clear of faces) →
-`lesson_package` → `lesson_export_mp4` (open its frames). A guest character for another AI: `character_export_card` /
+`lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
+every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
+with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop`, `insert_staged_scene`, `add_drag_game` /
+`add_tap_game` with a voiced `doneLine`, then `set_game` / `set_game_item` / `add_game_item` to change it in place,
+`put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
+overwritten) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
+`reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
+320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces) → `lesson_package` →
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames). A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
 
 Read schema references before creating files:

@@ -64,7 +64,7 @@ export const OPS = {
   set_scene: "{scene, fields: {id, holdSec, titleCard, actionLabel, stamp, light, overlays, …}} — scene fields (null deletes); lines / people / cues / interaction have their own ops",
   remove_scene: "{scene}",
   move_scene: "{scene, to} — to index `to`",
-  set_backdrop: "{scene, set, params?} — a Studio set (see sets); people on the old ground stand on the new one",
+  set_backdrop: "{scene, set, params?} — a Studio set (see sets: each knob's range and meaning); people on the old ground stand on the new one",
   add_person: "{scene, who, id?, x?, y?, face?: left|right, pose?, scale?, costume?} — a character (cast or guest) on the 320×200 stage; y is the feet (default: the set's ground)",
   set_person: "{scene, person, x?, y?, face?, pose?, scale?, costume?} — move / turn / re-pose (alias move_person)",
   remove_person: "{scene, person} — with their moves in the cues",
@@ -75,8 +75,11 @@ export const OPS = {
   move_line: "{line, by} — up (-1) or down (1), what is anchored on it moves along",
   add_cue: "{line, who, action, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s)",
   remove_cue: "{line, who} — the plain moves of `who` on that line",
-  add_drag_game: "{scene, hint?, items: [{label, labelVi?, from: [x, y], to: [x, y], id?}], doneLine?: {ja, vi?, voice?}} — word cards dragged to their places (> 18 px apart)",
-  add_tap_game: "{scene, hint?, spots: [{label, labelVi?, x, y, r?, id?, line?: {ja, vi?, voice?}}], mode?: one, doneLine?} — tap the right places",
+  add_drag_game: "{scene, hint?, items: [{label, labelVi?, from: [x, y], to: [x, y], id?}], doneLine?: {ja, vi?, voice?}, replace?} — word cards dragged to their places (> 18 px apart; a placed card keeps its word)",
+  add_tap_game: "{scene, hint?, spots: [{label, labelVi?, x, y, r?, id?, line?: {ja, vi?, voice?}}], mode?: one, doneLine?, replace?} — tap the right places",
+  set_game: "{scene, hint?, mode?: one | null, doneLine?: {ja, vi?, voice?} | null} — the game's hint, pick-one mode, closing line (its words: set_line)",
+  set_game_item: "{scene, item, from?, to?, x?, y?, r?, label?, labelVi?, remove?: true} — move / relabel / remove one drag card (from, to) or tap spot (x, y, r) by its id; a spot's line: set_line",
+  add_game_item: "{scene, label, labelVi?, from + to (drag) | x, y, r?, line? (tap), id?} — one more card / spot",
   remove_game: "{scene} — the scene's interaction",
 };
 const ALIASES = { move_person: "set_person", set_text: "set_line", set_reading: "set_line", set_voice: "set_line" };
@@ -180,6 +183,31 @@ function makeOps(MM, motions, staged) {
       else obj[k] = clone(v);
     }
   };
+  const gameOf = (sc) => {
+    if (!isObj(sc.interaction)) fail(`scene ${sc.id} has no game (add_drag_game / add_tap_game)`);
+    return sc.interaction;
+  };
+  const itemsOf = (sc, inter) => {
+    const key = inter.type === "drag" ? "items" : inter.type === "tap" ? "spots" : null;
+    if (!key || !Array.isArray(inter[key])) fail(`scene ${sc.id}: its ${inter.type || "?"} game has no cards or spots (put_scene edits it)`);
+    return inter[key];
+  };
+  /** a card's from / to or a spot's x, y, r and their words, from an op's fields */
+  const placeItem = (sc, inter, it, a, what) => {
+    if (inter.type === "drag") {
+      for (const k of ["x", "y", "r"]) if (a[k] !== undefined) fail(`${what}${k}: a drag card moves by from / to`);
+      if (a.from !== undefined) it.from = point(a.from, `${what}from`);
+      if (a.to !== undefined) it.to = point(a.to, `${what}to`);
+    } else {
+      for (const k of ["from", "to"]) if (a[k] !== undefined) fail(`${what}${k}: a tap spot moves by x, y`);
+      if (a.x !== undefined || a.y !== undefined) [it.x, it.y] = point([a.x ?? it.x, a.y ?? it.y], `${what}x, y`);
+      if (a.r !== undefined) {
+        if (typeof a.r !== "number" || !(a.r >= 6 && a.r <= 60)) fail(`${what}r: 6…60 px`);
+        it.r = Math.round(a.r);
+      }
+    }
+    for (const k of ["label", "labelVi"]) if (a[k] !== undefined) it[k] = String(a[k]);
+  };
   const game = (story, sc, kind, a) => {
     if (a.hint !== undefined) sc.interaction.hint = String(a.hint);
     if (a.mode !== undefined) sc.interaction.mode = a.mode;
@@ -240,6 +268,8 @@ function makeOps(MM, motions, staged) {
     set_backdrop(story, a) {
       const sc = sceneOf(story, a.scene);
       if (!(a.set in ML.SET_FEET)) fail(`set '${a.set}': ${Object.keys(ML.SET_FEET).join(", ")}`);
+      const bad = ML.knobProblems(a.set, a.params);
+      if (bad.length) fail(bad.join("; ")); // a knob typed wrong was dropped without a word, a value off range drew nonsense
       const s = ML.setBackdrop(sc, a.set, a.params);
       return { scene: sc.id, backdrop: sc.backdrop, set: s.values, feet: ML.feetOf(sc) };
     },
@@ -344,6 +374,7 @@ function makeOps(MM, motions, staged) {
     },
     add_drag_game(story, a) {
       const sc = sceneOf(story, a.scene);
+      if (isObj(sc.interaction) && a.replace !== true) fail(`scene ${sc.id} has a ${sc.interaction.type || "?"} game: set_game / set_game_item / add_game_item change it, replace: true starts over (its lines lose their voices)`);
       ML.addDragGame(sc);
       if (a.items !== undefined) {
         if (!Array.isArray(a.items) || !a.items.length) fail("items: [{label, labelVi?, from: [x, y], to: [x, y]}, …]");
@@ -360,6 +391,7 @@ function makeOps(MM, motions, staged) {
     },
     add_tap_game(story, a) {
       const sc = sceneOf(story, a.scene);
+      if (isObj(sc.interaction) && a.replace !== true) fail(`scene ${sc.id} has a ${sc.interaction.type || "?"} game: set_game / set_game_item / add_game_item change it, replace: true starts over (its lines lose their voices)`);
       ML.addTapGame(sc);
       if (a.spots !== undefined) {
         if (!Array.isArray(a.spots) || !a.spots.length) fail("spots: [{label, labelVi?, x, y, r?}, …]");
@@ -375,6 +407,52 @@ function makeOps(MM, motions, staged) {
         });
       }
       return game(story, sc, "tap", a);
+    },
+    set_game(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const inter = gameOf(sc);
+      if (a.hint !== undefined) { if (a.hint === null) delete inter.hint; else inter.hint = String(a.hint); }
+      if (a.mode !== undefined) {
+        if (a.mode === null) delete inter.mode;
+        else if (a.mode !== "one") fail("mode: \"one\" (pick one spot) or null (every spot)");
+        else inter.mode = "one";
+      }
+      if (a.doneLine === null) delete inter.doneLine;
+      else if (a.doneLine !== undefined) {
+        if (isObj(inter.doneLine) && inter.doneLine.id) fail(`doneLine is ${inter.doneLine.id}: set_line changes its words, doneLine: null removes it`);
+        inter.doneLine = newLine(story, sc, a.doneLine, "doneLine");
+      }
+      return { scene: sc.id, type: inter.type, hint: inter.hint, mode: inter.mode ?? null, doneLine: isObj(inter.doneLine) ? inter.doneLine.id : null };
+    },
+    set_game_item(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const inter = gameOf(sc);
+      const list = itemsOf(sc, inter);
+      const it = list.find((x) => isObj(x) && x.id === a.item);
+      if (!it) fail(`item '${a.item}': ${list.map((x) => x.id).join(", ")}`);
+      if (a.remove === true) {
+        if (list.length < 2) fail(`${it.id} is the game's last ${inter.type === "drag" ? "card" : "spot"} (remove_game removes the game)`);
+        list.splice(list.indexOf(it), 1);
+        return { scene: sc.id, removed: it.id, left: list.map((x) => x.id) };
+      }
+      placeItem(sc, inter, it, a, "");
+      return { scene: sc.id, item: it.id, ...(inter.type === "drag" ? { from: it.from, to: it.to, clashes: ML.dragClashes(sc) } : { x: it.x, y: it.y, r: it.r }) };
+    },
+    add_game_item(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const inter = gameOf(sc);
+      const list = itemsOf(sc, inter);
+      if (!a.label) fail("label: the card's / spot's word");
+      const it = inter.type === "drag" ? ML.addDragItem(sc) : ML.addTapSpot(sc);
+      if (a.id !== undefined) {
+        if (list.some((x) => x !== it && x.id === String(a.id))) fail(`id '${a.id}' is taken`);
+        it.id = String(a.id);
+      }
+      if (inter.type === "drag" && (a.from === undefined || a.to === undefined)) fail("from: [x, y] and to: [x, y]");
+      if (inter.type === "tap" && (a.x === undefined || a.y === undefined)) fail("x, y: where to tap");
+      placeItem(sc, inter, it, a, "");
+      if (inter.type === "tap" && a.line !== undefined) it.line = newLine(story, sc, a.line, "line");
+      return { scene: sc.id, item: it.id, ...(inter.type === "drag" ? { clashes: ML.dragClashes(sc) } : {}) };
     },
     remove_game(story, a) {
       const sc = sceneOf(story, a.scene);
@@ -434,11 +512,11 @@ export function run(req, studio = loadStudio()) {
   };
   switch (req && req.cmd) {
     case "info": {
-      const knobs = { village: ["cam", "tod"], engawa: ["clear", "plate", "dango"], moon: ["rabbit"], snow: ["cam", "night"], house: ["fusuma", "door"], stage: ["curtain"], closeup: ["tod"], pond: [], plain: [] };
       return {
         stage: "320×200 px; x left→right, y down; a person's y is where their feet are",
         voices: Object.fromEntries(Object.entries(ML.VOICES).map(([k, v]) => [k, v.label])),
-        sets: Object.fromEntries(Object.entries(ML.SET_FEET).map(([k, feet]) => [k, { feet, params: knobs[k] || [] }])),
+        sets: Object.fromEntries(Object.entries(ML.SET_FEET).map(([k, feet]) => [k, {
+          feet, params: Object.fromEntries(Object.entries(ML.SET_KNOBS[k] || {}).map(([n, [min, max, step, what]]) => [n, { min, max, step, what }])) }])),
         characters: Object.fromEntries(Object.entries(MM.DEFS).filter(([k]) => !k.startsWith("__")).map(([k, d]) => [k, `${d.name || k}${d.kind ? ` (${d.kind})` : ""}`])),
         costumes: Object.keys(MM.COSTUMES),
         actions: [...new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions)])].sort(),
@@ -448,7 +526,10 @@ export function run(req, studio = loadStudio()) {
       };
     }
     case "new": {
-      const story = ML.newStory({ id: req.id, titleJa: req.titleJa, titleVi: req.titleVi, level: req.level || "JLPT N5" });
+      let story;
+      try {
+        story = ML.newStory({ id: req.id, titleJa: req.titleJa, titleVi: req.titleVi, level: req.level || "JLPT N5" });
+      } catch (err) { throw new OpError(err.message); }
       return { story, entry: ML.catalogEntry(story) };
     }
     case "check": {

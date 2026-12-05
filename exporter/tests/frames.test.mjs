@@ -1,0 +1,80 @@
+/**
+ * Unit tests of lesson_frames.mjs (what lesson_preview asks: --grid / --marks, the 320×200 grid it lays over the stage)
+ * and of lib/browser.mjs (the Chromium the exporter's scripts start when Playwright's own was never installed).
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { gridSvg, parseFrameArgs } from "../lesson_frames.mjs";
+import { launchChromium, machineBrowsers } from "../lib/browser.mjs";
+
+let passed = 0;
+const test = async (name, fn) => {
+  await fn();
+  passed++;
+  console.log(`  ✓ ${name}`);
+};
+
+await test("--grid and --marks: marks are kept with a number x and y; anything else is left out", () => {
+  const argv = ["node", "lesson_frames.mjs", "--url", "http://x/", "--story", "aisatsu", "--grid", "--marks",
+    JSON.stringify([{ label: "tanu", x: 120, y: 174 }, { label: "つき", x: 58, y: 30, r: 12 }, { label: "bad", x: "a", y: 3 }, null])];
+  const o = parseFrameArgs(argv);
+  assert.equal(o.grid, true);
+  assert.equal(o.url, "http://x");
+  assert.deepEqual(o.marks, [{ label: "tanu", x: 120, y: 174, r: 0 }, { label: "つき", x: 58, y: 30, r: 12 }]);
+  assert.equal(parseFrameArgs(["node", "f", "--url", "u", "--story", "s"]).grid, false);
+  assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--marks", "{}"]), /--marks: a JSON list/);
+});
+
+await test("the grid: lines every 20 px (yellow every 40) with their numbers, each mark a cross + its coordinates, a radius a circle", () => {
+  const svg = gridSvg([{ label: "<w1>", x: 70.4, y: 104, r: 0 }, { label: "つき", x: 58, y: 30, r: 12 }]);
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 320 200"/);
+  assert.equal((svg.match(/<line /g) || []).length, 17 + 11, "x 0…320 and y 0…200 every 20");
+  assert.equal((svg.match(/stroke="#ffe14a"/g) || []).length, 9 + 6, "every 40 px in yellow");
+  assert.ok(svg.includes(">&lt;w1&gt; 70,104</text>"), "a label is escaped, its coordinates rounded");
+  assert.ok(svg.includes('<circle cx="58" cy="30" r="12"') && svg.includes(">つき 58,30</text>"));
+  assert.equal((svg.match(/<circle /g) || []).length, 1, "a mark without a radius has no circle");
+  assert.ok(/pointer-events:none/.test(svg), "the grid never takes a click from the stage");
+});
+
+await test("browsers on the machine: Playwright's newest chromium-N first, then system ones; only files that are there", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pwb-"));
+  for (const n of [1100, 1255]) {
+    fs.mkdirSync(path.join(root, `chromium-${n}`, "chrome-linux"), { recursive: true });
+    fs.writeFileSync(path.join(root, `chromium-${n}`, "chrome-linux", "chrome"), "");
+  }
+  fs.mkdirSync(path.join(root, "chromium_headless_shell-1300"));
+  const found = machineBrowsers({ PLAYWRIGHT_BROWSERS_PATH: root }).filter((p) => p.startsWith(root));
+  assert.deepEqual(found, [path.join(root, "chromium-1255", "chrome-linux", "chrome"), path.join(root, "chromium-1100", "chrome-linux", "chrome")]);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+await test("launchChromium: PW_EXECUTABLE outright; Playwright's own browser; on 'Executable doesn't exist' the next one that starts", async () => {
+  const calls = [];
+  const fake = (fail) => ({ launch: async (o) => { calls.push(o.executablePath || "default"); if (fail(o)) throw new Error(o.executablePath ? "bad exe" : "Executable doesn't exist at /x"); return { exe: o.executablePath || "default" }; } });
+  assert.deepEqual(await launchChromium(fake(() => false), { headless: true }, { PW_EXECUTABLE: "/opt/c" }), { exe: "/opt/c" });
+  assert.deepEqual(await launchChromium(fake(() => false), {}, {}), { exe: "default" });
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pwb-"));
+  for (const n of [1, 2]) {
+    fs.mkdirSync(path.join(root, `chromium-${n}`, "chrome-linux"), { recursive: true });
+    fs.writeFileSync(path.join(root, `chromium-${n}`, "chrome-linux", "chrome"), "");
+  }
+  const newest = path.join(root, "chromium-2", "chrome-linux", "chrome"), older = path.join(root, "chromium-1", "chrome-linux", "chrome");
+  calls.length = 0;
+  const quiet = console.error;
+  console.error = () => {};
+  try {
+    const b = await launchChromium(fake((o) => !o.executablePath || o.executablePath === newest), {}, { PLAYWRIGHT_BROWSERS_PATH: root });
+    assert.deepEqual(b, { exe: older });
+    assert.deepEqual(calls.slice(0, 3), ["default", newest, older]);
+    // any other launch error is Playwright's to report, not a reason to try another browser
+    await assert.rejects(launchChromium({ launch: async () => { throw new Error("crashed"); } }, {}, { PLAYWRIGHT_BROWSERS_PATH: root }), /crashed/);
+  } finally {
+    console.error = quiet;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+console.log(`\nALL ${passed} FRAMES / BROWSER TESTS PASSED!`);

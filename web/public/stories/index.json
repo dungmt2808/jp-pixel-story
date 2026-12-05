@@ -810,6 +810,18 @@
       "grammarCount": 4,
       "quizCount": 3,
       "theme": "midnight_tokyo"
+    },
+    {
+      "id": "aisatsu-ichinichi",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "一日のあいさつ",
+      "titleVi": "Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ.",
+      "sceneCount": 7,
+      "vocabCount": 0
     }
   ]
 }

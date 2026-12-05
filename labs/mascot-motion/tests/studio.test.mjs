@@ -887,6 +887,64 @@ test("lesson_cli: the Studio's operations by command, all or nothing", () => {
   assert.ok(info.actions.includes("hug_one.A") && info.ops.add_drag_game);
 });
 
+test("lesson tools: one table of set knobs (SET_KNOBS) for the Studio's sliders and the MCP's checks", () => {
+  const L = MM.Lesson;
+  assert.deepEqual(Object.keys(L.SET_KNOBS).sort(), Object.keys(L.SET_FEET).sort(), "every set has its knobs (maybe none)");
+  for (const [set, knobs] of Object.entries(L.SET_KNOBS))
+    for (const [k, [a, b, step, what]] of Object.entries(knobs)) assert.ok(a < b && step > 0 && what, `${set}.${k}`);
+  const src = fs.readFileSync(path.join(rootDir, "studio.js"), "utf8");
+  const block = src.slice(src.indexOf("const BACKDROPS = {"), src.indexOf("\n  };", src.indexOf("const BACKDROPS = {")));
+  const sliders = [...block.matchAll(/knobs: ([^\s,}]+)/g)].map((m) => m[1]);
+  assert.ok(sliders.length >= 7 && sliders.every((k) => /^MM\.Lesson\.SET_KNOBS\.\w+$/.test(k)), `the Studio's sliders read SET_KNOBS: ${sliders}`);
+  assert.deepEqual(plain(L.knobProblems("village", { tod: 1.7, cam: 250 })), []);
+  assert.deepEqual(plain(L.knobProblems("village", { todd: 1, tod: 3, cam: "x" })), [
+    "village has no knob 'todd' (tod, cam)", "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)", 'cam "x": 0…900 — máy quay x']);
+  assert.deepEqual(plain(L.knobProblems("pond", { x: 1 })), ["pond has no knob 'x' (none)"]);
+  assert.match(L.knobProblems("castle", {})[0], /^set 'castle': plain, village/);
+});
+
+test("lesson tools: a title with furigana — the card shows it, the catalog the plain words; bare kanji are refused", () => {
+  const L = MM.Lesson;
+  const st = L.newStory({ id: "ichinichi", titleJa: "{一日|いちにち}のあいさつ", titleVi: "Chào hỏi" });
+  assert.equal(st.titleJa, "一日のあいさつ");
+  assert.equal(st.scenes[0].titleCard.title, "{一日|いちにち}のあいさつ");
+  assert.equal(st.reading.sectionTitle, "一日のあいさつ");
+  const ruby = L.quickCheck(st, { codeActions: Object.keys(MM.ACT), motions: MM.MOTIONS }).issues.filter((m) => /Furigana|Ruby/.test(m));
+  assert.deepEqual(plain(ruby), []);
+  assert.throws(() => L.newStory({ id: "ichinichi", titleJa: "一日のあいさつ" }), /tên bài: .*一日.* — viết \{漢字\|かんじ\}/);
+  assert.throws(() => lessonCli({ cmd: "new", id: "asa", titleJa: "朝" }), /^Error: tên bài: kanji chưa có furigana: 朝/);
+});
+
+test("lesson_cli: a game is changed in place — set_game, set_game_item, add_game_item; add_* again only with replace", () => {
+  const { story } = lessonCli({ cmd: "new", id: "game-test", titleJa: "ゲーム", titleVi: "Trò chơi" });
+  const made = lessonCli({ cmd: "edit", story, ops: [
+    { op: "add_drag_game", scene: "talk", items: [{ label: "おはよう", from: [200, 190], to: [88, 104] }, { label: "こんばんは", from: [120, 190], to: [232, 104] }], doneLine: { ja: "できた！" } },
+  ] }).story;
+  const r = lessonCli({ cmd: "edit", story: made, ops: [
+    { op: "set_game_item", scene: "talk", item: "w1", to: [70, 100], labelVi: "bạn bè" },
+    { op: "add_game_item", scene: "talk", label: "おやすみ", from: [160, 186], to: [160, 60] },
+    { op: "set_game", scene: "talk", hint: "KÉO CÂU CHÀO", mode: "one" },
+    { op: "set_game_item", scene: "talk", item: "w2", remove: true },
+  ] });
+  const game = r.story.scenes[1].interaction;
+  assert.deepEqual(plain(game.items.map((it) => [it.id, it.from, it.to])), [["w1", [200, 190], [70, 100]], ["w3", [160, 186], [160, 60]]]);
+  assert.equal(game.items[0].labelVi, "bạn bè");
+  assert.equal(game.hint, "KÉO CÂU CHÀO");
+  assert.equal(game.mode, "one");
+  assert.ok(r.quick.ok, r.quick.issues.join(" | "));
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "add_tap_game", scene: "talk", spots: [{ label: "つき", x: 58, y: 30 }] }] }),
+    /has a drag game: set_game \/ set_game_item \/ add_game_item change it, replace: true starts over/);
+  const tap = lessonCli({ cmd: "edit", story: made, ops: [{ op: "add_tap_game", scene: "talk", replace: true, spots: [{ label: "つき", x: 58, y: 30, r: 12 }] }] }).story.scenes[1].interaction;
+  assert.equal(tap.type, "tap");
+  assert.equal(tap.spots[0].r, 12);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_game_item", scene: "talk", item: "w1", x: 3 }] }), /x: a drag card moves by from \/ to/);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_game", scene: "talk", doneLine: { ja: "また" } }] }), /set_line changes its words/);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_backdrop", scene: "talk", set: "village", params: { tod: 5 } }] }), /tod 5: 0…2/);
+  const info = lessonCli({ cmd: "info" });
+  assert.deepEqual(plain(info.sets.village.params.tod), { min: 0, max: 2, step: 0.01, what: "giờ (0 ngày → 1 hoàng hôn → 2 đêm)" });
+  assert.ok(info.ops.set_game && info.ops.set_game_item && info.ops.add_game_item);
+});
+
 test("character cards: a card, {key, spec} or a bare spec; main-cast keys and flat shadows are caught", () => {
   const C = MM.CharacterCard;
   const spec = JSON.parse(JSON.stringify(MM.DEFS.neko.spec));

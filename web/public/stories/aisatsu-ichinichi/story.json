@@ -1,0 +1,681 @@
+{
+ "id": "aisatsu-ichinichi",
+ "engine": "cinema",
+ "series": "タヌ Studio",
+ "titleJa": "一日のあいさつ",
+ "titleVi": "Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ",
+ "level": "JLPT N5",
+ "author": "jp-pixel-studio (soạn bằng MCP của タヌ Studio)",
+ "palette": "tsukimi",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {}
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": []
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "type": "cinema_intro",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 0.25
+   },
+   "titleCard": {
+    "title": "{一日|いちにち}のあいさつ",
+    "subtitle": "Chào hỏi suốt một ngày",
+    "credit": "タヌ劇場 · N5"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "lines": [
+    {
+     "id": "l01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "一日のあいさつを覚えましょう。",
+     "jaRuby": "{一日|いちにち}の あいさつを {覚|おぼ}えましょう。",
+     "vi": "Cùng học cách chào hỏi trong một ngày nhé.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l01-5c4c978c8925.mp3",
+     "durationSec": 2.229,
+     "ttsHash": "5c4c978c8925",
+     "mouth": "0.00:n 0.10:i 0.66:o 0.75:a 0.85:i 1.01:a 1.19:u 1.24:o 1.42:n 1.48:o 1.56:e 1.63:n 1.68:a 1.86:o 2.05:n"
+    }
+   ]
+  },
+  {
+   "id": "asa",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 0.05
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 120,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 200,
+     "y": 176,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "l04",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "朝です。タヌとピヨが会いました。",
+     "jaRuby": "{朝|あさ}です。タヌと ピヨが {会|あ}いました。",
+     "vi": "Buổi sáng. Tanu gặp Piyo.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l04-0ac8a64e0578.mp3",
+     "durationSec": 2.741,
+     "ttsHash": "0ac8a64e0578",
+     "mouth": "0.00:n 0.10:a 0.41:e 0.65:n 1.35:a 1.44:u 1.55:o 1.61:n 1.71:i 1.78:o 1.91:a 2.09:i 2.15:n 2.21:a 2.34:n 2.42:a 2.56:n"
+    },
+    {
+     "id": "l02",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "おはよう、ピヨ！",
+     "jaRuby": "おはよう、ピヨ！",
+     "vi": "Chào buổi sáng, Piyo!",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l02-ec79096dc5a8.mp3",
+     "durationSec": 1.845,
+     "ttsHash": "ec79096dc5a8",
+     "mouth": "0.00:n 0.10:o 0.30:a 0.47:o 0.69:n 1.27:i 1.43:o 1.67:n"
+    },
+    {
+     "id": "l03",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "おはよう、タヌ！",
+     "jaRuby": "おはよう、タヌ！",
+     "vi": "Chào buổi sáng, Tanu!",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l03-694f74298ca2.mp3",
+     "durationSec": 1.621,
+     "ttsHash": "694f74298ca2",
+     "mouth": "0.00:n 0.10:o 0.24:a 0.38:o 0.62:n 1.18:a 1.33:u 1.45:n"
+    }
+   ]
+  },
+  {
+   "id": "asa_teinei",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l05",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ダイフクさん、おはようございます。",
+     "jaRuby": "ダイフクさん、おはようございます。",
+     "vi": "Chào buổi sáng ạ, bà Daifuku.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l05-817ac0eef445.mp3",
+     "durationSec": 2.805,
+     "ttsHash": "817ac0eef445",
+     "mouth": "0.00:n 0.17:a 0.31:i 0.47:n 0.59:u 0.74:a 0.86:n 1.34:o 1.54:a 1.71:o 2.10:a 2.21:i 2.27:n 2.34:a 2.53:n"
+    },
+    {
+     "id": "l06",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "おはよう。元気だね。",
+     "jaRuby": "おはよう。{元気|げんき}だね。",
+     "vi": "Chào cháu. Cháu khỏe nhỉ.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l06-2fdb72075199.mp3",
+     "durationSec": 3.04,
+     "ttsHash": "2fdb72075199",
+     "mouth": "0.00:n 0.08:o 0.32:a 0.49:o 0.93:n 2.03:e 2.15:n 2.34:i 2.48:a 2.63:e 2.89:n"
+    },
+    {
+     "id": "l07",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "目上の人には「おはようございます」と言います。",
+     "jaRuby": "{目上|めうえ}の {人|ひと}には「おはようございます」と {言|い}います。",
+     "vi": "Với người lớn hơn mình, ta nói 「おはようございます」.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l07-cba3da45c153.mp3",
+     "durationSec": 4.277,
+     "ttsHash": "cba3da45c153",
+     "mouth": "0.00:n 0.11:e 0.33:u 0.54:e 0.68:o 0.84:n 0.92:o 1.02:i 1.14:a 1.34:n 1.75:o 1.95:a 2.05:o 2.38:a 2.46:i 2.52:n 2.57:a 2.77:n 3.44:o 3.52:i 3.71:n 3.79:a 4.02:n"
+    }
+   ],
+   "set": {
+    "cam": 430,
+    "tod": 0.05
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 120,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 205,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57,
+     "costume": "obaasan"
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "bow"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "nod"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hiru",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l08",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "お昼です。ピヨはネコ座長に会いました。",
+     "jaRuby": "お{昼|ひる}です。ピヨは ネコ{座長|ざちょう}に {会|あ}いました。",
+     "vi": "Buổi trưa. Piyo gặp Mèo trưởng đoàn.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l08-68f6f99e2a50.mp3",
+     "durationSec": 3.157,
+     "ttsHash": "68f6f99e2a50",
+     "mouth": "0.00:n 0.10:o 0.37:i 0.45:u 0.54:e 0.77:n 1.39:i 1.47:o 1.59:a 1.71:e 1.86:o 1.97:a 2.13:o 2.32:i 2.41:a 2.52:i 2.57:n 2.62:a 2.75:n 2.84:a 2.98:n"
+    },
+    {
+     "id": "l09",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "こんにちは、ネコさん！",
+     "jaRuby": "こんにちは、ネコさん！",
+     "vi": "Chào bác Mèo!",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l09-be11394c3158.mp3",
+     "durationSec": 1.909,
+     "ttsHash": "be11394c3158",
+     "mouth": "0.00:n 0.16:o 0.24:n 0.35:i 0.62:a 0.79:n 1.23:e 1.37:o 1.50:a 1.61:n"
+    },
+    {
+     "id": "l10",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "お昼は「こんにちは」です。",
+     "jaRuby": "お{昼|ひる}は「こんにちは」です。",
+     "vi": "Buổi trưa thì nói 「こんにちは」.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l10-860d436e774a.mp3",
+     "durationSec": 3.051,
+     "ttsHash": "860d436e774a",
+     "mouth": "0.00:n 0.10:o 0.36:i 0.43:u 0.55:a 0.72:n 1.17:o 1.25:n 1.36:i 1.64:a 1.82:n 2.48:e 2.80:n"
+    }
+   ],
+   "set": {
+    "cam": 250,
+    "tod": 0
+   },
+   "people": {
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 115,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "neko": {
+     "kind": "mascot:neko",
+     "x": 205,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 0.6,
+     "people": [
+      {
+       "who": "neko",
+       "do": "hat_up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yoru",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l11",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "夜になりました。お月さまが出ています。",
+     "jaRuby": "{夜|よる}に なりました。お{月|つき}さまが {出|で}ています。",
+     "vi": "Trời đã tối. Trăng đã lên.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l11-b3b438fa9916.mp3",
+     "durationSec": 2.859,
+     "ttsHash": "b3b438fa9916",
+     "mouth": "0.00:n 0.16:o 0.28:u 0.39:i 0.49:a 0.60:i 0.64:n 0.68:a 0.81:n 0.90:a 1.04:n 1.34:o 1.52:n 1.60:i 1.73:a 1.78:n 1.82:a 2.04:e 2.25:i 2.32:n 2.38:a 2.60:n"
+    },
+    {
+     "id": "l12",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ダイフクさん、こんばんは。",
+     "jaRuby": "ダイフクさん、こんばんは。",
+     "vi": "Chào buổi tối ạ, bà Daifuku.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l12-ee0580bb9ea4.mp3",
+     "durationSec": 2.261,
+     "ttsHash": "ee0580bb9ea4",
+     "mouth": "0.00:n 0.17:a 0.31:i 0.47:n 0.59:u 0.74:a 0.85:n 1.37:o 1.52:n 1.65:a 1.79:n 1.93:a 2.08:n"
+    },
+    {
+     "id": "l13",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "こんばんは。気をつけて帰ってね。",
+     "jaRuby": "こんばんは。{気|き}をつけて {帰|かえ}ってね。",
+     "vi": "Chào cháu. Về nhà cẩn thận nhé.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l13-6e8435cda26c.mp3",
+     "durationSec": 4.053,
+     "ttsHash": "6e8435cda26c",
+     "mouth": "0.00:n 0.14:o 0.29:n 0.46:a 0.62:n 0.85:a 1.10:n 2.08:i 2.17:o 2.44:n 2.56:e 2.93:a 3.06:e 3.19:n 3.39:e 3.90:n"
+    }
+   ],
+   "set": {
+    "cam": 430,
+    "tod": 1.7
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 110,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 210,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57,
+     "costume": "obaasan"
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "bow"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "wave_bye"
+      }
+     ]
+    }
+   ],
+   "interaction": {
+    "type": "tap",
+    "hint": "CHẠM VÀO TRĂNG VÀ NHÀ",
+    "spots": [
+     {
+      "id": "s1",
+      "x": 58,
+      "y": 30,
+      "r": 13,
+      "label": "つき",
+      "labelVi": "trăng",
+      "line": {
+       "id": "l17",
+       "voice": "tanu",
+       "speakerLabel": "タヌ",
+       "jaPlain": "お月さまがきれいですね。",
+       "jaRuby": "お{月|つき}さまが きれいですね。",
+       "vi": "Trăng đẹp quá bà nhỉ.",
+       "audioUrl": "/stories/aisatsu-ichinichi/audio/l17-6c74f74da06b.mp3",
+       "durationSec": 2.037,
+       "ttsHash": "6c74f74da06b",
+       "mouth": "0.00:n 0.10:o 0.30:n 0.45:i 0.59:a 0.67:n 0.72:a 1.03:i 1.13:e 1.24:i 1.36:e 1.50:n 1.63:e 1.86:n"
+      }
+     },
+     {
+      "id": "s2",
+      "x": 30,
+      "y": 118,
+      "r": 13,
+      "label": "いえ",
+      "labelVi": "nhà",
+      "line": {
+       "id": "l18",
+       "voice": "daifuku",
+       "speakerLabel": "ダイフク",
+       "jaPlain": "もう家に帰る時間ですよ。",
+       "jaRuby": "もう {家|いえ}に {帰|かえ}る {時間|じかん}ですよ。",
+       "vi": "Đến giờ về nhà rồi đấy.",
+       "audioUrl": "/stories/aisatsu-ichinichi/audio/l18-6fd0b31bcf9b.mp3",
+       "durationSec": 2.699,
+       "ttsHash": "6fd0b31bcf9b",
+       "mouth": "0.00:n 0.14:o 0.49:i 0.64:e 0.81:i 1.07:a 1.22:e 1.35:u 1.49:i 1.63:a 1.75:n 1.86:e 2.13:n 2.27:o 2.55:n"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "oyasumi",
+   "type": "cinema_dialogue",
+   "backdrop": "set:house",
+   "actors": [],
+   "set": {
+    "fusuma": 0.4,
+    "door": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 96,
+     "y": 190,
+     "scale": 2,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 176,
+     "y": 190,
+     "scale": 2,
+     "face": "left",
+     "pose": "nod",
+     "seed": 0.57,
+     "costume": "obaasan"
+    }
+   },
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l14",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "もう寝る時間だよ。",
+     "jaRuby": "もう {寝|ね}る {時間|じかん}だよ。",
+     "vi": "Đến giờ ngủ rồi đấy.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l14-93701e6cbfbe.mp3",
+     "durationSec": 1.781,
+     "ttsHash": "93701e6cbfbe",
+     "mouth": "0.00:n 0.14:o 0.44:e 0.62:u 0.77:i 0.91:a 1.04:n 1.16:a 1.40:o 1.63:n"
+    },
+    {
+     "id": "l15",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "おやすみなさい。",
+     "jaRuby": "おやすみなさい。",
+     "vi": "Chúc bà ngủ ngon.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l15-c884815952c6.mp3",
+     "durationSec": 1.333,
+     "ttsHash": "c884815952c6",
+     "mouth": "0.00:n 0.10:o 0.29:a 0.47:u 0.54:n 0.60:i 0.71:a 1.02:i 1.16:n"
+    },
+    {
+     "id": "l16",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "おやすみ。",
+     "jaRuby": "おやすみ。",
+     "vi": "Ngủ ngon nhé.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l16-b8793e1630c6.mp3",
+     "durationSec": 1.109,
+     "ttsHash": "b8793e1630c6",
+     "mouth": "0.00:n 0.08:o 0.29:a 0.51:u 0.55:n 0.67:i 0.96:n"
+    }
+   ],
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "yawn"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 0.4,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sleep"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fukushuu",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l19",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "ふくしゅうです。朝、ピヨとダイフクさんに会いました。",
+     "jaRuby": "ふくしゅうです。{朝|あさ}、ピヨと ダイフクさんに {会|あ}いました。",
+     "vi": "Ôn tập. Buổi sáng, bạn gặp Piyo và bà Daifuku.",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l19-5bd04bd1e724.mp3",
+     "durationSec": 4.149,
+     "ttsHash": "5bd04bd1e724",
+     "mouth": "0.00:n 0.29:u 0.63:e 0.87:n 1.58:a 1.96:n 2.40:i 2.46:o 2.69:a 2.77:i 2.91:n 3.02:u 3.14:a 3.21:n 3.33:i 3.42:a 3.52:i 3.57:n 3.63:a 3.75:n 3.84:a 3.97:n"
+    }
+   ],
+   "set": {
+    "cam": 430,
+    "tod": 0.05
+   },
+   "people": {
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 232,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57,
+     "costume": "obaasan"
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 70,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.57
+    }
+   },
+   "interaction": {
+    "type": "drag",
+    "hint": "KÉO CÂU CHÀO ĐẾN ĐÚNG NGƯỜI",
+    "items": [
+     {
+      "id": "w1",
+      "from": [
+       200,
+       190
+      ],
+      "to": [
+       70,
+       104
+      ],
+      "label": "おはよう",
+      "labelVi": "bạn bè"
+     },
+     {
+      "id": "w2",
+      "from": [
+       126,
+       190
+      ],
+      "to": [
+       232,
+       104
+      ],
+      "label": "おはようございます",
+      "labelVi": "người lớn"
+     }
+    ],
+    "doneLine": {
+     "id": "l20",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "よくできました！",
+     "jaRuby": "よく できました！",
+     "vi": "Giỏi lắm!",
+     "audioUrl": "/stories/aisatsu-ichinichi/audio/l20-4a0b3facf947.mp3",
+     "durationSec": 1.088,
+     "ttsHash": "4a0b3facf947",
+     "mouth": "0.00:n 0.16:o 0.32:u 0.37:e 0.51:i 0.53:n 0.57:a 0.70:n 0.78:a 0.91:n"
+    }
+   }
+  }
+ ],
+ "reading": {
+  "sectionTitle": "一日のあいさつ",
+  "subtitle": "Bài đọc · Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ",
+  "sentences": [],
+  "vocab": [],
+  "grammar": [],
+  "quiz": []
+ },
+ "license": "CC BY 4.0"
+}

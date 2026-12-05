@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 49 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 50 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)

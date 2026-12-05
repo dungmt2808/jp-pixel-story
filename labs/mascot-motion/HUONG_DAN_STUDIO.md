@@ -312,25 +312,29 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 
 | Công cụ MCP | Làm gì | Giống nút nào |
 |---|---|---|
-| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
+| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
 | `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
-| `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công | + Bài mới, Ghi công |
+| `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
 | `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
-| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu | 🔊 Giọng câu đã đổi |
-| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước | ▶ Xem thử |
+| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`) | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
-| `lesson_export_mp4` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu | (exporter) |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | (exporter) |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
 Các thao tác của `lesson_edit`:
 - **Bài:** `set_story` (tên, cấp độ, `author`, `license`…).
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
-  `remove_scene`, `move_scene`, `set_backdrop`.
+  `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
+  "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)").
 - **Người:** `add_person`, `set_person` (`move_person`), `remove_person`.
 - **Câu thoại:** `add_line`, `set_line` (`set_text`, `set_reading`, `set_voice`), `add_ruby`, `remove_line`, `move_line`,
   `add_cue` / `remove_cue` (động tác khi câu bắt đầu).
-- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng), `remove_game`.
+- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng), `remove_game`. Sửa trò đang có mà không mất
+  giọng: `set_game` (gợi ý, `mode: "one"`, thêm / bỏ `doneLine`), `set_game_item` (dời một thẻ `from` / `to`, một điểm
+  chạm `x` / `y` / `r`, đổi chữ, `remove: true`), `add_game_item`. Gọi `add_*_game` lần nữa trên cảnh đã có trò thì bị
+  từ chối, trừ `replace: true` (làm lại từ đầu, các câu của trò cũ mất giọng).
 
 Ví dụ một lần sửa:
 ```json
@@ -348,15 +352,21 @@ Quy tắc an toàn:
 - **Lỗi chặn lưu:** bài còn lỗi `content_validator` thì không lưu, trừ `force`. Câu chưa có giọng không tính, vì
   `lesson_voice` sẽ tạo sau.
 - **Đổi chữ:** câu đổi chữ thì bỏ giọng cũ y như khi Studio lưu, và chỉ câu đó được tạo giọng lại.
+- **Cách đọc:** VOICEVOX đọc từ chữ thường, không từ furigana, nên có thể đọc khác: {日本|にほん} thành ニッポン,
+  {十分|じゅっぷん} thành ジュウブン, {一日|ついたち} thành イチニチ. `lesson_voice` (và nút 🔊) so cách đọc của VOICEVOX
+  với furigana, câu nào lệch thì nằm trong `readings`. Đúng thì bỏ qua; sai thì `set_line` `reading` (ô Cách đọc) rồi
+  tạo giọng lại.
 - **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
   `allow_generated`. Muốn đổi thì sửa script.
 - **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
 
 Phải tự nhìn kết quả:
-- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG.
+- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG. Đặt người, thẻ, điểm chạm thì xem ảnh `grid: true`
+  trước: toạ độ đọc thẳng trên lưới.
 - AI phải mở các ảnh đó trước khi báo xong. Kiểm tra: nhân vật đứng đúng chỗ, thẻ chữ không đè mặt, đúng trang phục,
   phụ đề có furigana.
-- Cần `web/dist` (`cd web && npm run build`), Chromium của Playwright (`PW_EXECUTABLE`) và ffmpeg.
+- Cần `web/dist` (`cd web && npm run build`) và ffmpeg. Chromium: của Playwright; máy chưa cài thì lệnh tự dùng một
+  Chromium / Chrome có sẵn trên máy, hoặc chỉ thẳng bằng `PW_EXECUTABLE` (trong `env` của `.mcp.json`).
 
 Kiểm thử:
 - `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,

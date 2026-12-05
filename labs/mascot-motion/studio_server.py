@@ -385,6 +385,11 @@ _tts = None
 _lipsync = None
 
 
+def _reading_check():
+    _speech_modules()  # mcp-server on sys.path
+    return importlib.import_module("reading_check")
+
+
 def _speech_modules():
     global _tts, _lipsync
     if _tts is None:
@@ -397,9 +402,13 @@ def _speech_modules():
     return _tts, _lipsync
 
 
+# what VOICEVOX said in the clip last rendered to a path (audio_query moras): voice_lines checks it against the furigana
+_HEARD: dict[str, str] = {}
+
+
 def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
     """The same synthesis as voicevox_client.synthesize_line (the spec's prosody, 0.1 s / 0.18 s padding), WAV or
-    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline)."""
+    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline); what it says goes to _HEARD[out_path]."""
     _, lipsync = _speech_modules()
     kw = spec.synth_kwargs()
     vv_url = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").rstrip("/")
@@ -417,6 +426,7 @@ def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise VoicevoxUnavailableError(f"VOICEVOX không chạy tại {vv_url}: {exc}") from exc
     dur, _ = wav_duration_and_peaks(wav_bytes)
+    _HEARD[str(out_path)] = _reading_check().heard_kana(query)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.suffix == ".mp3":
         with tempfile.TemporaryDirectory() as td:
@@ -448,7 +458,7 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
     voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
     ext = "mp3" if shutil.which("ffmpeg") else "wav"
     by_id = {lid: line for line, lid in _story_lines(story)}
-    voiced, errors = {}, {}
+    voiced, errors, readings = {}, {}, {}
     for lid in dict.fromkeys(line_ids):
         line = by_id.get(lid)
         if line is None:
@@ -479,7 +489,14 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
             errors[lid] = str(exc)
             continue
         voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {}), **made_for}
-    return {"voiced": voiced, "errors": errors, "format": ext}
+        heard = _HEARD.pop(str(path), None)
+        shown = line.get("jaRuby") if isinstance(line.get("jaRuby"), str) else line.get("ja")
+        if heard and isinstance(shown, str):
+            rc = _reading_check()
+            misses = rc.reading_mismatches(shown, heard)
+            if misses:  # furigana the clip does not say: {日本|にほん} heard ニッポン
+                readings[lid] = rc.mismatch_note(misses, heard)
+    return {"voiced": voiced, "errors": errors, "format": ext, "readings": readings}
 
 
 def prune_studio_clips(story_id: str, story: dict, previous: dict | None = None) -> list[str]:
@@ -529,8 +546,47 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
         except ValueError:
             previous = None
         pruned = prune_studio_clips(story_id, story, previous)
+        catalog = sync_catalog_entry(story_id, story, previous)
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
-    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned}
+    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned,
+            **({"catalog": catalog} if catalog else {})}
+
+
+STUDIO_BADGE = "🐾 TẠO TRONG STUDIO"
+
+
+def sync_catalog_entry(story_id: str, story: dict, previous: dict | None = None) -> dict:
+    """the lesson's stories/index.json entry after a save: its scene count always (a Studio lesson made from the 2-scene
+    template kept "2 cảnh" for good); a lesson made in the Studio (its badge) also its titles, level, word count and the
+    description the Studio wrote. A hand-written entry's own words (a longer titleVi, a description) stay. What changed
+    ({field: [before, after]}), nothing written when nothing did."""
+    index_path = STORIES_DIR / "index.json"
+    try:
+        index_text = index_path.read_text(encoding="utf-8")
+        catalog = json.loads(index_text)
+    except (OSError, ValueError):
+        return {}
+    entry = next((e for e in catalog.get("stories", []) if isinstance(e, dict) and e.get("id") == story_id), None)
+    if entry is None or not isinstance(story, dict):
+        return {}
+    want: dict = {"sceneCount": len(story.get("scenes") or [])}
+    if entry.get("artBadge") == STUDIO_BADGE:
+        old_vi = (previous or {}).get("titleVi") if isinstance(previous, dict) else None
+        for k in ("titleJa", "titleVi", "level"):
+            if isinstance(story.get(k), str) and story[k]:
+                want[k] = story[k]
+        want["vocabCount"] = len(((story.get("reading") or {}).get("vocab")) or [])
+        if old_vi is not None and entry.get("description") == f"Bài soạn trong タヌ Studio: {old_vi}." and story.get("titleVi"):
+            want["description"] = f"Bài soạn trong タヌ Studio: {story['titleVi']}."
+    changed = {k: [entry.get(k), v] for k, v in want.items() if entry.get(k) != v and (k in entry or k == "sceneCount")}
+    if not changed:
+        return {}
+    for k, (_, v) in changed.items():
+        entry[k] = v
+    tmp = index_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n", encoding="utf-8")
+    tmp.replace(index_path)
+    return changed
 
 
 _packager = None

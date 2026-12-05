@@ -28,6 +28,7 @@ import socketserver
 import subprocess
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
@@ -242,7 +243,7 @@ def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: b
     if res.get("conflict"):
         return {**out, "saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
     return {**out, "saved": True, "version": res["version"], "path": res["path"], "pruned": res.get("pruned", []),
-            **({"note": blocked} if blocked else {})}
+            **({"catalog": res["catalog"]} if res.get("catalog") else {}), **({"note": blocked} if blocked else {})}
 
 
 def lesson_check(lesson_id: str) -> dict:
@@ -288,8 +289,11 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
     saved = studio().save_lesson(lesson_id, story, force=True, base_version=version)
     if saved.get("conflict"):
         return {"saved": False, "conflict": True, "version": saved["version"], "error": saved.get("error")}
+    readings = res.get("readings") or {}
     return {"saved": True, "version": saved["version"], "voiced": sorted(voiced), "errors": res.get("errors", {}), "format": res.get("format"),
-            "durations": {k: v.get("durationSec") for k, v in voiced.items()}, "issues": saved.get("issues", [])}
+            "durations": {k: v.get("durationSec") for k, v in voiced.items()}, "issues": saved.get("issues", []),
+            # furigana the clip does not say: listen, then set_line reading (kana) + lesson_voice that line again
+            **({"readings": readings} if readings else {})}
 
 
 # ------------------------------------------------------------------ packages, pictures, videos
@@ -347,18 +351,54 @@ def _serve_app() -> Iterator[str]:
         srv.server_close()
 
 
-def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 960) -> dict:
-    """PNG pictures of a scene at chosen seconds, played from the lesson's package (voices or not)"""
+def stage_marks(sc: dict) -> list[dict]:
+    """what a scene places on the 320×200 stage, as lesson_preview(grid=True) marks it: people's feet, drag cards
+    (from → to), tap spots (with their radius), hold boxes"""
+    marks: list[dict] = []
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    for pid, p in (sc.get("people") or {}).items():
+        if isinstance(p, dict) and num(p.get("x")) and num(p.get("y")):
+            marks.append({"label": pid, "x": p["x"], "y": p["y"]})
+    inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else {}
+    items = inter.get("items")
+    for it in (items if isinstance(items, list) else []):
+        if not isinstance(it, dict):
+            continue
+        name = str(it.get("label") or it.get("id") or "")
+        for key, tag in (("from", ""), ("to", "→")):
+            xy = it.get(key)
+            if isinstance(xy, list) and len(xy) == 2 and all(num(v) for v in xy):
+                marks.append({"label": f"{tag}{name}", "x": xy[0], "y": xy[1]})
+    spots = inter.get("spots")
+    for sp in (spots if isinstance(spots, list) else []):
+        if isinstance(sp, dict) and num(sp.get("x")) and num(sp.get("y")):
+            marks.append({"label": str(sp.get("label") or sp.get("id") or ""), "x": sp["x"], "y": sp["y"], "r": sp.get("r") or 14})
+    hold = inter.get("box") if inter.get("type") == "hold" else None
+    if isinstance(hold, list) and len(hold) == 4 and all(num(v) for v in hold):
+        marks.append({"label": "hold", "x": (hold[0] + hold[2]) / 2, "y": (hold[1] + hold[3]) / 2, "r": max(hold[2] - hold[0], hold[3] - hold[1]) / 2})
+    return marks
+
+
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 960,
+                   grid: bool = False) -> dict:
+    """PNG pictures of a scene at chosen seconds, played from the lesson's package (voices or not). grid: the stage's
+    320×200 coordinates over each picture, with the scene's people, game cards and spots marked"""
     res = _package_bytes(lesson_id, force=True)
     out = Path(out_dir).expanduser().resolve() if out_dir else OUT_DIR / "frames" / lesson_id
     out.mkdir(parents=True, exist_ok=True)
+    extra: list[str] = []
+    if grid:
+        scenes = (_read(lesson_id)[0].get("scenes") or [])
+        sc = scenes[int(scene)] if 0 <= int(scene) < len(scenes) and isinstance(scenes[int(scene)], dict) else {}
+        extra = ["--grid", "--marks", json.dumps(stage_marks(sc), ensure_ascii=False)]
     with tempfile.TemporaryDirectory(prefix="lesson-preview-") as td:
         zpath = Path(td) / f"{lesson_id}.lesson.zip"
         zpath.write_bytes(res["zip"])
         with _serve_app() as url:
             code, frames, log = _run_node_multiline(EXPORTER / "lesson_frames.mjs", [
                 "--package", str(zpath), "--url", url, "--scene", str(int(scene)),
-                "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), "--width", str(int(width))], timeout=300)
+                "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), "--width", str(int(width)),
+                *extra], timeout=300)
     if "error" in frames or not frames.get("frames"):
         raise LessonToolError(f"lesson_frames.mjs: {frames.get('error') or log}")
     return {**frames, "ok": code == 0, "issues": res.get("issues", []),
@@ -371,24 +411,21 @@ def _frame_png(mp4: Path, sec: float, out: Path) -> bool:
     return r.returncode == 0 and out.is_file()
 
 
-def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 960, force: bool = False,
-                      voice_only: bool = False, max_sec: int = 600) -> dict:
-    res = _package_bytes(lesson_id, force)
-    if not res.get("packaged"):
-        return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
-    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.mp4"
-    out.parent.mkdir(parents=True, exist_ok=True)
+def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width: int, voice_only: bool, max_sec: int,
+                    log_path: Path) -> dict:
+    """export_video.mjs on the package, then what to look at: frames of every scene, every line, the end"""
     with tempfile.TemporaryDirectory(prefix="lesson-mp4-") as td:
         zpath = Path(td) / f"{lesson_id}.lesson.zip"
-        zpath.write_bytes(res["zip"])
-        with _serve_app() as url:
+        zpath.write_bytes(zip_bytes)
+        with _serve_app() as url, log_path.open("w", encoding="utf-8") as log:
             args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), "--width", str(int(width)),
                     "--max-sec", str(int(max_sec))] + (["--voice-only"] if voice_only else [])
-            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], capture_output=True, text=True,
-                               timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
+            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], stdout=log, stderr=subprocess.STDOUT,
+                               text=True, timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
+    tail = log_path.read_text(encoding="utf-8", errors="replace")[-1500:]
     tl_path = Path(f"{out}.timeline.json")
     if not tl_path.is_file():
-        raise LessonToolError(f"export_video.mjs failed ({r.returncode}): {(r.stderr + r.stdout)[-2000:]}")
+        raise LessonToolError(f"export_video.mjs failed ({r.returncode}): {tail}")
     tl = json.loads(tl_path.read_text(encoding="utf-8"))
     frames_dir = Path(f"{out}.frames")
     frames_dir.mkdir(exist_ok=True)
@@ -411,7 +448,78 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
     return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "timeline": str(tl_path),
             "durationSec": tl.get("durationSec"), "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
             "credits": tl.get("credits", {}).get("lines", []), "problems": problems,
-            **({"log": (r.stderr + r.stdout)[-1500:]} if r.returncode else {})}
+            **({"log": tail} if r.returncode else {})}
+
+
+# An MP4 takes minutes (every frame is rendered on the virtual clock) and an MCP client gives a tool call about a
+# minute: the export runs as a job of this server, and lesson_export_mp4 / lesson_export_status each wait for it at most
+# `wait_sec` before they answer with where it is.
+_JOBS: dict[str, dict[str, Any]] = {}
+_JOBS_LOCK = threading.Lock()
+MAX_WAIT_SEC = 50
+
+
+def _job_view(job: dict[str, Any]) -> dict:
+    view: dict[str, Any] = {"job": job["id"], "lesson": job["lesson"], "elapsed_sec": round(time.monotonic() - job["t0"], 1)}
+    if job.get("error"):
+        return {**view, "done": True, "exported": False, "error": job["error"]}
+    if job.get("result") is not None:
+        return {**view, "done": True, **job["result"]}
+    log = Path(job["log"])
+    progress = ""
+    try:
+        lines = [ln for ln in log.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+        progress = next((ln.strip() for ln in reversed(lines) if "rendered" in ln or "Rendering" in ln), lines[-1].strip() if lines else "")
+    except OSError:
+        pass
+    return {**view, "done": False, "running": True, "mp4": job["out"], "progress": progress,
+            "next": f"lesson_export_status(job=\"{job['id']}\") waits for it again (up to wait_sec each call)"}
+
+
+def _wait(job: dict[str, Any], wait_sec: float) -> dict:
+    job["thread"].join(max(0.0, min(float(wait_sec), MAX_WAIT_SEC)))
+    return _job_view(job)
+
+
+def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 960, force: bool = False,
+                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40) -> dict:
+    res = _package_bytes(lesson_id, force)
+    if not res.get("packaged"):
+        return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
+    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with _JOBS_LOCK:
+        busy = next((j for j in _JOBS.values() if j["out"] == str(out) and j["thread"].is_alive()), None)
+        if busy is None:
+            job_id = f"{lesson_id}-{int(time.time())}-{len(_JOBS) + 1}"
+            job: dict[str, Any] = {"id": job_id, "lesson": lesson_id, "out": str(out), "t0": time.monotonic(),
+                                   "log": str(out) + ".log", "result": None, "error": None}
+
+            def run(job=job) -> None:
+                try:
+                    job["result"] = _export_mp4_run(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, Path(job["log"]))
+                except Exception as exc:  # noqa: BLE001 — the job answers with it instead of a lost traceback
+                    job["error"] = str(exc)[-2000:]
+
+            job["thread"] = threading.Thread(target=run, name=f"mp4-{job_id}", daemon=True)
+            _JOBS[job_id] = job
+            job["thread"].start()
+    if busy is not None:
+        return {**_wait(busy, wait_sec), "note": f"{out.name} is being made already: this is that job"}
+    return _wait(job, wait_sec)
+
+
+def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40) -> dict:
+    """the MP4 job `job` (or the latest of `lesson_id`): waits up to wait_sec, then its result or where it is"""
+    with _JOBS_LOCK:
+        found = _JOBS.get(job) if job else None
+        if found is None and lesson_id:
+            mine = [j for j in _JOBS.values() if j["lesson"] == lesson_id]
+            found = max(mine, key=lambda j: j["t0"]) if mine else None
+    if found is None:
+        known = ", ".join(_JOBS) or "none"
+        raise LessonToolError(f"no MP4 job '{job or lesson_id}' in this server (jobs: {known}) — lesson_export_mp4 starts one")
+    return _wait(found, wait_sec)
 
 
 # ------------------------------------------------------------------ character cards

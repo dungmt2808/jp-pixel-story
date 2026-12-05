@@ -28,6 +28,8 @@ class _FakeVoicevox(BaseHTTPRequestHandler):
     """audio_query + synthesis: a real WAV of 0.12 s per mora (a 220 Hz tone)"""
 
     spoken: list[str] = []
+    # how this VOICEVOX reads kanji (its moras are the text with these words in katakana): 日本 as ニッポン, as the real one
+    yomi = {"今日": "キョオ", "天気": "テンキ", "元気": "ゲンキ", "月": "ツキ", "一日": "イチニチ", "日本": "ニッポン", "朝": "アサ", "来": "キ"}
 
     def log_message(self, *args) -> None:  # noqa: D401
         pass
@@ -38,8 +40,11 @@ class _FakeVoicevox(BaseHTTPRequestHandler):
         if u.path == "/audio_query":
             text = parse_qs(u.query).get("text", [""])[0]
             _FakeVoicevox.spoken.append(text)
+            said = text
+            for word, kana in sorted(_FakeVoicevox.yomi.items(), key=lambda kv: -len(kv[0])):
+                said = said.replace(word, kana)
             moras = [{"text": c, "consonant": "k", "consonant_length": 0.04, "vowel": "a", "vowel_length": 0.08, "pitch": 5.5}
-                     for c in text if c not in "、。！？!? "]
+                     for c in said if c not in "、。！？!? "]
             out = json.dumps({"accent_phrases": [{"moras": moras, "accent": 1, "pause_mora": None}], "speedScale": 1, "pitchScale": 0,
                               "intonationScale": 1, "volumeScale": 1, "prePhonemeLength": 0.1, "postPhonemeLength": 0.1,
                               "outputSamplingRate": 24000, "outputStereo": False, "kana": text}).encode()
@@ -93,7 +98,10 @@ def test_list_says_what_a_lesson_can_use(studio) -> None:
     info = res["studio"]
     assert res["lessons"] == []
     assert set(info["voices"]) == {"narr", "tanu", "piyo", "daifuku"}
-    assert info["sets"]["village"] == {"feet": 174, "params": ["cam", "tod"]}
+    assert info["sets"]["village"] == {"feet": 174, "params": {"tod": {"min": 0, "max": 2, "step": 0.01, "what": "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"},
+                                                                "cam": {"min": 0, "max": 900, "step": 1, "what": "máy quay x"}}}
+    assert info["sets"]["plain"]["params"] == {} and set(info["sets"]["engawa"]["params"]) == {"clear", "dango", "plate"}
+    assert {"set_game", "set_game_item", "add_game_item"} <= set(info["ops"])
     assert info["sets"]["snow"]["feet"] == 168
     assert {"tanu", "piyo", "daifuku", "neko", "tsuru"} <= set(info["characters"])
     assert {"wave", "nod", "hug_one.A", "hug_one.B"} <= set(info["actions"])
@@ -153,6 +161,7 @@ def test_a_lesson_made_by_commands_voiced_checked_and_packaged(studio) -> None:
     assert not lt.lesson_package("aisatsu", out_path=str(studio["out"] / "x.zip"))["packaged"]
     vo = lt.lesson_voice("aisatsu")
     assert vo["saved"] and vo["voiced"] == ["l01", "l02", "l03", "l04", "l05", "l06"] and vo["errors"] == {}
+    assert "readings" not in vo, vo  # every clip says its furigana
     assert len(_FakeVoicevox.spoken) == 6 and "お月さま、きれい！" in _FakeVoicevox.spoken
     ck = lt.lesson_check("aisatsu")
     assert ck["ok"] and ck["issues"] == [] and ck["needs_voice"] == [], ck
@@ -276,3 +285,133 @@ def test_character_card_round_trip(studio) -> None:
     assert ed["saved"] and ed["quick"]["ok"]
     again = lt.character_import_card(str(card_path), as_key="kaeru")
     assert again["action"] == "updated" and again["lessons"] == ["stories/kaeru-no-uta"]
+
+
+def test_title_with_furigana_set_knobs_and_game_edits(studio) -> None:
+    # the title card shows furigana; the catalog and titleJa take the plain words; bare kanji are refused at once
+    made = lt.lesson_create("ichinichi", "{一日|いちにち}のあいさつ", "Chào hỏi")
+    st = _story(studio["stories"], "ichinichi")
+    assert (st["titleJa"], st["scenes"][0]["titleCard"]["title"], made["entry"]["titleJa"]) == ("一日のあいさつ", "{一日|いちにち}のあいさつ", "一日のあいさつ")
+    assert not any("Furigana" in m for m in lt.lesson_check("ichinichi")["issues"])
+    with pytest.raises(lt.LessonToolError, match="tên bài: kanji chưa có furigana: 一日"):
+        lt.lesson_create("ichinichi-2", "一日のあいさつ")
+    assert not (studio["stories"] / "ichinichi-2").exists()
+
+    # a set's knobs: a name it has not, a value off its range — refused with the range and its meaning
+    with pytest.raises(lt.LessonToolError, match="village has no knob 'todd' \\(tod, cam\\)"):
+        lt.lesson_edit("ichinichi", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"todd": 1}}])
+    with pytest.raises(lt.LessonToolError, match="tod 3: 0…2 — giờ \\(0 ngày → 1 hoàng hôn → 2 đêm\\)"):
+        lt.lesson_edit("ichinichi", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"tod": 3}}])
+
+    ops = [
+        {"op": "add_drag_game", "scene": "talk", "items": [{"label": "おはよう", "from": [200, 190], "to": [88, 104]},
+                                                          {"label": "こんばんは", "from": [120, 190], "to": [232, 104]}],
+         "doneLine": {"ja": "できた！", "voice": "tanu"}},
+        {"op": "set_game_item", "scene": "talk", "item": "w1", "to": [70, 100], "labelVi": "bạn bè"},
+        {"op": "add_game_item", "scene": "talk", "label": "おやすみ", "from": [160, 186], "to": [160, 60]},
+        {"op": "set_game", "scene": "talk", "hint": "KÉO CÂU CHÀO"},
+    ]
+    ed = lt.lesson_edit("ichinichi", ops, base_version=made["version"])
+    assert ed["saved"], ed
+    game = _story(studio["stories"], "ichinichi")["scenes"][1]["interaction"]
+    assert [(it["id"], it["from"], it["to"]) for it in game["items"]] == [("w1", [200, 190], [70, 100]), ("w2", [120, 190], [232, 104]), ("w3", [160, 186], [160, 60])]
+    assert game["items"][0]["labelVi"] == "bạn bè" and game["hint"] == "KÉO CÂU CHÀO" and game["doneLine"]["id"] == "l04"
+    # a second add_* would drop the game and its voiced lines: refused without replace
+    with pytest.raises(lt.LessonToolError, match="has a drag game: set_game / set_game_item / add_game_item change it, replace: true"):
+        lt.lesson_edit("ichinichi", [{"op": "add_drag_game", "scene": "talk", "items": [{"label": "x", "from": [10, 10], "to": [30, 30]}]}])
+    with pytest.raises(lt.LessonToolError, match="doneLine is l04: set_line changes its words"):
+        lt.lesson_edit("ichinichi", [{"op": "set_game", "scene": "talk", "doneLine": {"ja": "また"}}])
+    with pytest.raises(lt.LessonToolError, match="item 'w9': w1, w2, w3"):
+        lt.lesson_edit("ichinichi", [{"op": "set_game_item", "scene": "talk", "item": "w9", "to": [1, 1]}])
+    with pytest.raises(lt.LessonToolError, match="x: a drag card moves by from / to"):
+        lt.lesson_edit("ichinichi", [{"op": "set_game_item", "scene": "talk", "item": "w1", "x": 5}])
+    gone = lt.lesson_edit("ichinichi", [{"op": "set_game_item", "scene": "talk", "item": "w3", "remove": True}], base_version=ed["version"])
+    assert gone["results"][0] == {"op": "set_game_item", "scene": "talk", "removed": "w3", "left": ["w1", "w2"]}
+    again = lt.lesson_edit("ichinichi", [{"op": "add_tap_game", "scene": "talk", "replace": True, "mode": "one",
+                                          "spots": [{"label": "つき", "x": 58, "y": 30, "r": 12}]}], base_version=gone["version"])
+    tap = _story(studio["stories"], "ichinichi")["scenes"][1]["interaction"]
+    assert again["saved"] and tap["type"] == "tap" and tap["mode"] == "one" and tap["spots"][0]["r"] == 12
+    with pytest.raises(lt.LessonToolError, match="s1 is the game's last spot"):
+        lt.lesson_edit("ichinichi", [{"op": "set_game_item", "scene": "talk", "item": "s1", "remove": True}])
+    with pytest.raises(lt.LessonToolError, match="r: 6…60 px"):
+        lt.lesson_edit("ichinichi", [{"op": "set_game_item", "scene": "talk", "item": "s1", "r": 200}])
+    # what lesson_preview(grid=True) marks on the stage
+    marks = lt.stage_marks(_story(studio["stories"], "ichinichi")["scenes"][1])
+    assert {"label": "tanu", "x": 120, "y": 174} in marks and {"label": "つき", "x": 58, "y": 30, "r": 12} in marks
+
+
+def test_reading_check_warns_when_a_clip_does_not_say_its_furigana(studio) -> None:
+    import reading_check as rc
+    # spellings as VOICEVOX 0.26 answered them (audio_query moras)
+    assert rc.reading_mismatches("{日本|にほん}へ {行|い}きます。", "ニッポンエイキマス") == [{"word": "日本", "reading": "にほん"}]
+    assert rc.reading_mismatches("{十分|じゅっぷん} まちます。", "ジュウブンマチマス") == [{"word": "十分", "reading": "じゅっぷん"}]
+    assert rc.reading_mismatches("{一日|ついたち}に {会|あ}いましょう。", "イチニチニアイマショオ") == [{"word": "一日", "reading": "ついたち"}]
+    for ja, heard in [("{時計|とけい}と {先生|せんせい}と {東京|とうきょう}。", "トケエトセンセエトトオキョオ"), ("{経営|けいえい}の {話|はなし}。", "ケエエエノハナシ"),
+                      ("{英語|えいご}を {勉強|べんきょう}します。", "エエゴオベンキョオシマス"), ("{妹|いもうと}と {弟|おとうと}", "イモオトトオトオト"),
+                      ("{今日|きょう}は {映画|えいが}を {見|み}ます。", "キョオワエエガオミマス"), ("{十分|じゅうぶん}", "ジュウブン"), ("{三|みっ}つ", "ミッツ")]:
+        assert rc.reading_mismatches(ja, heard) == [], ja
+    assert rc.heard_kana({"accent_phrases": [{"moras": [{"text": "ニ"}, {"text": "ッ"}], "pause_mora": {"text": "、"}}, {"moras": [{"text": "ポン"}]}]}) == "ニッポン"
+
+    # lesson_voice (as 🔊) says which line's clip misses its furigana; a reading fixes it
+    made = lt.lesson_create("kuni", "くに", "Đất nước")
+    ed = lt.lesson_edit("kuni", [{"op": "add_line", "scene": "talk", "ja": "{日本|にほん}の {朝|あさ}です。", "vi": "Buổi sáng ở Nhật."}], base_version=made["version"])
+    vo = lt.lesson_voice("kuni", base_version=ed["version"])
+    assert vo["saved"] and set(vo["readings"]) == {"l04"} and "ニッポン" in vo["readings"]["l04"] and "日本=にほん" in vo["readings"]["l04"]
+    fix = lt.lesson_edit("kuni", [{"op": "set_line", "line": "l04", "reading": "にほんの あさです。"}], base_version=vo["version"])
+    assert fix["needs_voice"] == ["l04"]
+    vo2 = lt.lesson_voice("kuni", base_version=fix["version"])
+    assert vo2["voiced"] == ["l04"] and "readings" not in vo2 and _FakeVoicevox.spoken[-1] == "にほんの あさです。"
+
+
+def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
+    import threading
+    import time
+
+    gate = threading.Event()
+    calls = []
+
+    def fake_run(lesson_id, zip_bytes, out, fps, width, voice_only, max_sec, log_path):
+        calls.append(lesson_id)
+        log_path.write_text("Rendering x (30 fps)\n  15s rendered (40s wall)\n", encoding="utf-8")
+        gate.wait(10)
+        if lesson_id == "boom":
+            raise lt.LessonToolError("export_video.mjs failed (1): no web/dist")
+        return {"exported": True, "mp4": str(out), "durationSec": 12.5, "voices": [], "frames": [], "problems": []}
+
+    monkeypatch.setattr(lt, "_package_bytes", lambda lesson_id, force: {"packaged": True, "zip": b"PK", "issues": []})
+    monkeypatch.setattr(lt, "_export_mp4_run", fake_run)
+    out = studio["out"] / "a.mp4"
+    first = lt.lesson_export_mp4("aisatsu", out_path=str(out), wait_sec=0.2)
+    assert first["running"] and not first["done"] and first["progress"] == "15s rendered (40s wall)" and first["mp4"] == str(out)
+    # the same video asked for again while it is made: that job, not a second render
+    same = lt.lesson_export_mp4("aisatsu", out_path=str(out), wait_sec=0)
+    assert same["job"] == first["job"] and "being made already" in same["note"] and calls == ["aisatsu"]
+    gate.set()
+    done = lt.lesson_export_status(job=first["job"], wait_sec=5)
+    assert done["done"] and done["exported"] and done["durationSec"] == 12.5
+    assert lt.lesson_export_status(lesson_id="aisatsu", wait_sec=0)["job"] == first["job"]
+    boom = lt.lesson_export_mp4("boom", out_path=str(studio["out"] / "b.mp4"), wait_sec=5)
+    assert boom["done"] and not boom["exported"] and "no web/dist" in boom["error"]
+    with pytest.raises(lt.LessonToolError, match="no MP4 job 'nope'"):
+        lt.lesson_export_status(job="nope", wait_sec=0)
+
+
+def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:
+    made = lt.lesson_create("mukashi", "むかし", "Ngày xưa")
+    ed = lt.lesson_edit("mukashi", [{"op": "add_scene", "id": "yoru"}, {"op": "set_story", "fields": {"titleVi": "Chuyện xưa", "level": "JLPT N4"}}],
+                        base_version=made["version"])
+    assert ed["saved"] and ed["catalog"] == {"sceneCount": [2, 3], "titleVi": ["Ngày xưa", "Chuyện xưa"], "level": ["JLPT N5", "JLPT N4"],
+                                             "description": ["Bài soạn trong タヌ Studio: Ngày xưa.", "Bài soạn trong タヌ Studio: Chuyện xưa."]}
+    entry = next(e for e in json.loads((studio["stories"] / "index.json").read_text(encoding="utf-8"))["stories"] if e["id"] == "mukashi")
+    assert (entry["sceneCount"], entry["titleVi"], entry["level"]) == (3, "Chuyện xưa", "JLPT N4")
+    # nothing to change: index.json is not written; a hand-written entry keeps its own words, only its scene count follows
+    stamp = (studio["stories"] / "index.json").stat().st_mtime_ns
+    again = lt.lesson_edit("mukashi", [{"op": "set_line", "line": "l02", "vi": "Chào!"}], base_version=ed["version"])
+    assert again["saved"] and "catalog" not in again and (studio["stories"] / "index.json").stat().st_mtime_ns == stamp
+    index = json.loads((studio["stories"] / "index.json").read_text(encoding="utf-8"))
+    for e in index["stories"]:
+        if e["id"] == "mukashi":
+            e.update(artBadge="🎎 BÀI VIẾT TAY", titleVi="Ngày xưa ngày xưa (bản dài)", sceneCount=9)
+    (studio["stories"] / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+    hand = lt.lesson_edit("mukashi", [{"op": "set_story", "fields": {"titleVi": "Khác"}}], base_version=again["version"])
+    assert hand["catalog"] == {"sceneCount": [9, 3]}

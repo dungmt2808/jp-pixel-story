@@ -6,13 +6,14 @@
  * tools/call is used:
  *   1. character_export_card ネコ座長 → the "other AI" makes it a frog → character_import_card (a flat shadow is refused
  *      first) → a guest カエル.
- *   2. lesson_create → lesson_edit (the frog joins the talk scene, lines with furigana and cues, a word-card drag game
- *      with a done line, the Scene tab's お月見 scene inserted with a line) → an edit from the old version is refused
- *      (conflict) → lesson_voice → lesson_check passes.
- *   3. lesson_preview: PNGs of the talk scene — the frog's green is on the stage.
+ *   2. lesson_create (a title without furigana refused, then one with it) → lesson_edit (the frog joins the talk scene,
+ *      lines with furigana and cues, a word-card drag game with a done line and a card moved, the Scene tab's お月見
+ *      scene inserted with a line) → an edit from the old version is refused (conflict), a knob off its range too →
+ *      lesson_voice → lesson_check passes.
+ *   3. lesson_preview: PNGs of the talk scene — the frog's green is on the stage; with grid, the 320×200 grid and marks.
  *   4. lesson_package: the zip (every file's sha256, the frog travels in story.mascotCast, VOICEVOX:<character> credits).
- *   5. lesson_export_mp4 (a clean browser with web/dist only plays the package to the end): every line heard once, in
- *      order; no page error, missing clip or overlap; a frame of every scene and line; every voice within 50 ms of its plan.
+ *   5. lesson_export_mp4 as a job, lesson_export_status until it is done (a clean browser with web/dist only plays the
+ *      package to the end): every line heard once, in order; no page error, missing clip or overlap; a frame of every scene and line; every voice within 50 ms of its plan.
  *
  * Usage: node tests/mcp.e2e.mjs   (needs web/dist — npm run build — ffmpeg, uv or STUDIO_PYTHON; PW_EXECUTABLE for another
  *        Playwright's Chromium; KEEP_E2E=1 keeps the scratch folder)
@@ -102,14 +103,15 @@ try {
   const init = await srv.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "mcp-e2e", version: "1" } });
   srv.notify("notifications/initialized");
   const { tools } = await srv.request("tools/list", {});
-  const studioTools = ["lesson_list", "lesson_get", "lesson_create", "lesson_edit", "lesson_check", "lesson_voice", "lesson_preview", "lesson_package", "lesson_export_mp4", "character_export_card", "character_import_card"];
+  const studioTools = ["lesson_list", "lesson_get", "lesson_create", "lesson_edit", "lesson_check", "lesson_voice", "lesson_preview", "lesson_package", "lesson_export_mp4", "lesson_export_status", "character_export_card", "character_import_card"];
   for (const t of studioTools) assert.ok(tools.some((x) => x.name === t), `tool ${t}`);
   ok(`${init.serverInfo.name}: ${tools.length} tools over stdio, the ${studioTools.length} Studio tools among them`);
 
   const list = await srv.call("lesson_list");
   assert.deepEqual(list.lessons, []);
   assert.equal(list.studio.sets.engawa.feet, 186);
-  assert.ok(list.studio.ops.add_drag_game && list.studio.stagedScenes.engawa_tsukimi);
+  assert.ok(list.studio.ops.add_drag_game && list.studio.ops.set_game_item && list.studio.stagedScenes.engawa_tsukimi);
+  assert.deepEqual(list.studio.sets.village.params.tod, { min: 0, max: 2, step: 0.01, what: "giờ (0 ngày → 1 hoàng hôn → 2 đêm)" }, "a knob's range and meaning");
 
   // ---------------------------------------------------------------- 1. a guest character through a card
   const ex = await srv.call("character_export_card", { key: "neko", out_dir: path.join(OUT, "cards"), request: "make it a green frog" });
@@ -130,8 +132,11 @@ try {
   ok("character card: ネコ座長 exported (card + sheet + prompt), made a frog by the other AI, a flat shadow refused, カエル imported");
 
   // ---------------------------------------------------------------- 2. a lesson by commands
-  const made = await srv.call("lesson_create", { lesson_id: ID, title_ja: "カエルとおつきみ", title_vi: "Ếch ngắm trăng", author: "Lớp cô Lan", license: "CC BY 4.0" });
+  const bare = await srv.call("lesson_create", { lesson_id: ID, title_ja: "カエルとお月見", title_vi: "Ếch ngắm trăng" }, { allowError: true });
+  assert.match(bare.error, /tên bài: kanji chưa có furigana: 月見/);
+  const made = await srv.call("lesson_create", { lesson_id: ID, title_ja: "カエルとお{月見|つきみ}", title_vi: "Ếch ngắm trăng", author: "Lớp cô Lan", license: "CC BY 4.0" });
   assert.ok(made.created);
+  assert.equal(made.entry.titleJa, "カエルとお月見", "the catalog: the plain title");
   const ops = [
     { op: "add_person", scene: "talk", who: "kaeru", x: 262, face: "left" },
     { op: "set_person", scene: "talk", person: "piyo", x: 196 },
@@ -143,6 +148,7 @@ try {
       { label: "つき", labelVi: "trăng", from: [70, 186], to: [160, 70] },
       { label: "だんご", labelVi: "bánh dango", from: [130, 186], to: [230, 90] }],
       doneLine: { voice: "piyo", ja: "よくできました！", vi: "Giỏi lắm!" } },
+    { op: "set_game_item", scene: "talk", item: "w2", to: [232, 92], labelVi: "bánh dango" },
     { op: "insert_staged_scene", name: "engawa_tsukimi", id: "tsukimi" },
     { op: "add_line", scene: "tsukimi", voice: "narr", ja: "お{月|つき}さまが きれいです。", vi: "Trăng đẹp quá." },
   ];
@@ -160,6 +166,8 @@ try {
   assert.equal(vv.spoken.length, 7);
   const ck = await srv.call("lesson_check", { lesson_id: ID });
   assert.ok(ck.ok && ck.issues.length === 0 && ck.needs_voice.length === 0, JSON.stringify(ck).slice(0, 1500));
+  const tooBig = await srv.call("lesson_edit", { lesson_id: ID, ops: [{ op: "set_backdrop", scene: "talk", set: "village", params: { tod: 4 } }] }, { allowError: true });
+  assert.match(tooBig.error, /tod 4: 0…2 — giờ/);
   const got = await srv.call("lesson_get", { lesson_id: ID });
   assert.deepEqual(got.scenes.map((s) => s.id), ["intro", "talk", "tsukimi"]);
   assert.deepEqual(got.scenes[1].lines.map((l) => [l.id, l.voiced]), [["l02", true], ["l03", true], ["l04", true], ["l05", true], ["l06", true]]);
@@ -173,6 +181,13 @@ try {
   const green = colourShare(pv.frames[1].file, FROG);
   assert.ok(green > 0.002, `the frog's green on the talk scene: ${(green * 100).toFixed(2)}%`);
   ok(`lesson_preview: 2 PNGs of the talk scene, the guest frog on stage (${(green * 100).toFixed(2)}% of the pixels its green)`);
+  const gp = await srv.call("lesson_preview", { lesson_id: ID, scene: 1, at: [2.4], grid: true, out_dir: path.join(OUT, "frames") });
+  assert.ok(gp.ok && gp.frames.length === 1 && gp.frames[0].file.endsWith("-grid.png"), JSON.stringify(gp));
+  // (the lines are half see-through: their numbers and the marks' words are the solid colours)
+  assert.ok(colourShare(gp.frames[0].file, [0xff, 0xe1, 0x4a]) > 0.0002, "the grid's yellow numbers over the stage");
+  assert.ok(colourShare(gp.frames[0].file, [0xff, 0xb8, 0xf0]) > 0.0003, "the marks' words (people's feet, the cards and where they go) in pink");
+  assert.equal(colourShare(pv.frames[1].file, [0xff, 0xb8, 0xf0]), 0, "no marks without grid");
+  ok("lesson_preview grid: the 320×200 grid and the stage marks over the picture, in a -grid.png");
 
   // ---------------------------------------------------------------- 4. the package
   const pk = await srv.call("lesson_package", { lesson_id: ID, out_path: path.join(OUT, `${ID}.lesson.zip`) });
@@ -186,7 +201,15 @@ try {
 
   // ---------------------------------------------------------------- 5. the MP4 (a clean browser plays the package to the end)
   const mp4 = path.join(OUT, `${ID}.mp4`);
-  const vid = await srv.call("lesson_export_mp4", { lesson_id: ID, out_path: mp4, fps: 10, width: 640, voice_only: true });
+  // a job: a call answers within its wait (an MCP client gives up on a call after about a minute), the status says the rest
+  let vid = await srv.call("lesson_export_mp4", { lesson_id: ID, out_path: mp4, fps: 10, width: 640, voice_only: true, wait_sec: 2 });
+  assert.ok(vid.job && vid.mp4 === mp4, JSON.stringify(vid));
+  const polls = [];
+  while (!vid.done) {
+    assert.ok(vid.running, JSON.stringify(vid));
+    if (vid.progress) polls.push(vid.progress);
+    vid = await srv.call("lesson_export_status", { job: vid.job, wait_sec: 20 });
+  }
   assert.ok(vid.exported, JSON.stringify(vid).slice(0, 2000));
   assert.deepEqual(vid.problems, []);
   assert.deepEqual(vid.voices.map((v) => v.line), ["l01", "l02", "l03", "l04", "l05", "l06", "l07"], "every line heard once, in order (the game played itself)");
@@ -215,7 +238,7 @@ try {
     worst = Math.max(worst, Math.abs(diffMs));
     assert.ok(Math.abs(diffMs) <= TOLERANCE_MS, `${v.line}: starts ${diffMs} ms off its plan`);
   }
-  ok(`lesson_export_mp4: ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS})`);
+  ok(`lesson_export_mp4 (a job, ${polls.length} status answers on the way): ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS})`);
 
   for (const [f, h] of untouched) assert.equal(hashOf(f), h, `${path.relative(REPO, f)} untouched`);
   assert.ok(!fs.existsSync(path.join(REPO, "web/public/stories", ID)), "nothing written into web/public");

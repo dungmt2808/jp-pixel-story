@@ -11,26 +11,42 @@ Người dùng nói "làm bài chào hỏi 3 cảnh với タヌ và ピヨ, xu�
 
 ## Đã làm
 
-11 công cụ mới trong `mcp-server/server.py` (từ 38 lên 49), viết ở `mcp-server/lesson_tools.py`:
+12 công cụ mới trong `mcp-server/server.py` (từ 38 lên 50), viết ở `mcp-server/lesson_tools.py`:
 
 | Công cụ | Làm gì | Chạy bằng |
 |---|---|---|
 | `lesson_list` / `lesson_get` | danh sách bài + những gì bài dùng được; một bài tóm tắt theo cảnh + `version` | `studio_server.list_lessons`, `lesson_cli.mjs info` |
 | `lesson_create` | bài mới từ mẫu (+ Bài mới) | `MM.Lesson.newStory` + `studio_server.create_lesson` |
-| `lesson_edit` | 21 thao tác (+ tên gọi khác), tất cả hoặc không, trả chỗ đổi + kiểm tra nhanh, lưu theo `base_version` | `lesson_cli.mjs edit` (lesson.js) + `studio_server.save_lesson` |
+| `lesson_edit` | 24 thao tác (+ tên gọi khác), tất cả hoặc không, trả chỗ đổi + kiểm tra nhanh, lưu theo `base_version` | `lesson_cli.mjs edit` (lesson.js) + `studio_server.save_lesson` |
 | `lesson_check` | kiểm tra nhanh + `content_validator` | `MM.Lesson.quickCheck` + `studio_server.validate_lesson` |
-| `lesson_voice` | giọng cho câu chưa có / đã đổi chữ | `studio_server.voice_lines` (như nút 🔊) |
-| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước | `exporter/lesson_frames.mjs` (đồng hồ ảo, từ gói bài) |
+| `lesson_voice` | giọng cho câu chưa có / đã đổi chữ; câu VOICEVOX đọc khác furigana (`readings`) | `studio_server.voice_lines` (như nút 🔊) + `mcp-server/reading_check.py` |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước, có thể kèm lưới 320×200 + dấu toạ độ | `exporter/lesson_frames.mjs` (đồng hồ ảo, từ gói bài) |
 | `lesson_package` | `.lesson.zip` | `studio_server.package_lesson` |
-| `lesson_export_mp4` | MP4 + ảnh từng cảnh / từng câu + thời điểm từng câu | `exporter/export_video.mjs --package` |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 + ảnh từng cảnh / từng câu + thời điểm từng câu, chạy nền (một lần gọi MCP chỉ chờ được khoảng 1 phút) | `exporter/export_video.mjs --package` |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách `tanu-character/1` | `labs/mascot-motion/character_card.mjs` (`MM.CharacterCard`) |
 
 Dùng chung với Studio, không viết lại:
-- `lesson.js` thêm `SET_FEET`, `feetOf`, `setBackdrop`, `addPerson`. Nút đổi bối cảnh và "+ nhân vật" của Studio gọi
-  đúng các hàm này.
+- `lesson.js` thêm `SET_FEET`, `SET_KNOBS` (núm chỉnh của từng bối cảnh: khoảng + nghĩa), `feetOf`, `setBackdrop`,
+  `addPerson`. Nút đổi bối cảnh, thanh trượt núm và "+ nhân vật" của Studio dùng đúng các hàm và bảng này.
 - `motioncard.js` thêm `MM.CharacterCard`. Prompt ✨ nhân vật và ô dán JSON của Studio dùng nó.
 - `mascot_schema.py` đọc `MOTIONS_JSON` / `CHARACTERS_JSON` như các lệnh Node, nên khi làm trên bản sao dữ liệu thì
   validator cũng nhìn đúng bản sao đó.
+
+## Chạy thử thật (VOICEVOX 0.26, bài `aisatsu-ichinichi`)
+
+Một bài 7 cảnh làm hoàn toàn bằng lệnh MCP với VOICEVOX thật lộ ra 10 lỗi, đã sửa:
+- tên bài có kanji bị `[Missing Furigana]` → `lesson_create` nhận `{一日|いちにち}…`, từ chối kanji trần ngay lúc tạo;
+- `lesson_preview` hỏng khi máy chưa cài Chromium của Playwright → `exporter/lib/browser.mjs` tìm trình duyệt có sẵn;
+- không biết núm `tod` 0.45 là trưa hay chiều → `lesson_list` trả khoảng + nghĩa từng núm, `set_backdrop` từ chối giá
+  trị sai;
+- đoán toạ độ thẻ kéo / điểm chạm → `lesson_preview(grid=True)`;
+- thẻ chữ kéo xong thì mất chữ → thẻ chữ giữ chữ ở chỗ đã thả (`StageOverlays.tsx`);
+- dời một thẻ phải xoá cả trò (mất giọng) → `set_game`, `set_game_item`, `add_game_item`; `add_*_game` lần hai cần
+  `replace: true`;
+- `lesson_export_mp4` quá 1 phút thì client MCP bỏ cuộc → chạy nền + `lesson_export_status`;
+- VOICEVOX đọc khác furigana (日本 → ニッポン) mà không ai biết → `readings`;
+- lỗi của `lesson_create` ra cả stack trace → một dòng lỗi;
+- thông báo "chưa có giọng" chỉ nói tới nút Studio → nói cả `lesson_voice`.
 
 ## Thiết kế (giữ nguyên khi sửa)
 

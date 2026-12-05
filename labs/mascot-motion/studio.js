@@ -57,21 +57,21 @@
   const BACKDROPS = {
     plain: { label: "Trơn", feet: MM.Lesson.SET_FEET.plain, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
     village: { label: "Làng", feet: MM.Lesson.SET_FEET.village, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
-      knobs: { tod: [0, 2, 0.01, "giờ (ngày → hoàng hôn → đêm)"], cam: [0, 900, 1, "máy quay x"] } },
+      knobs: MM.Lesson.SET_KNOBS.village },
     snow: { label: "Đồng tuyết", feet: MM.Lesson.SET_FEET.snow, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
-      knobs: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] } },
+      knobs: MM.Lesson.SET_KNOBS.snow },
     house: { label: "Trong nhà", feet: MM.Lesson.SET_FEET.house, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
-      knobs: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] } },
-    stage: { label: "Sân khấu", feet: MM.Lesson.SET_FEET.stage, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
+      knobs: MM.Lesson.SET_KNOBS.house },
+    stage: { label: "Sân khấu", feet: MM.Lesson.SET_FEET.stage, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: MM.Lesson.SET_KNOBS.stage },
     pond: { label: "Ao câu", feet: MM.Lesson.SET_FEET.pond, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
-    closeup: { label: "Cận cảnh", feet: MM.Lesson.SET_FEET.closeup, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
+    closeup: { label: "Cận cảnh", feet: MM.Lesson.SET_FEET.closeup, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: MM.Lesson.SET_KNOBS.closeup },
     engawa: { label: "Hiên nhà đêm trăng", feet: MM.Lesson.SET_FEET.engawa, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
         const clear = p.clear ?? 1, E = MM.ENGAWA;
         MM.drawEngawa(c, t, { moonClear: clear, clouds: MM.TSUKI_CLOUDS.map((_, i) => ({ off: clear * 120, a: 1 - clear })) });
         MM.drawSusukiVase(c, E.vase[0], E.vase[1], t); MM.drawPlate(c, E.plate[0], E.plate[1], Math.round(p.plate ?? 1)); MM.drawSanbo(c, E.tray[0], E.tray[1], Math.round(p.dango ?? 6));
       },
-      knobs: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] } },
-    moon: { label: "Trăng (cận cảnh)", feet: MM.Lesson.SET_FEET.moon, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] } },
+      knobs: MM.Lesson.SET_KNOBS.engawa },
+    moon: { label: "Trăng (cận cảnh)", feet: MM.Lesson.SET_FEET.moon, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: MM.Lesson.SET_KNOBS.moon },
   };
 
   // ---------------------------------------------------------------------------------- server + data
@@ -3027,9 +3027,11 @@
         n++;
       }
       const errs = Object.entries(j.errors || {});
+      // furigana the clip does not say ({日本|にほん} heard ニッポン): the reading box fixes it
+      const reads = Object.entries(j.readings || {});
       LS.quick = lessonQuick(); renderLesson(true); saveLessonDraft();
-      window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {} };
-      setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved ? "dirty" : "");
+      window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {}, readings: j.readings || {} };
+      setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""}${reads.length ? ` · cách đọc: ${reads.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved || reads.length ? "dirty" : "");
     } catch (e) { setStatus(`không tạo được giọng: ${e.message || e}`, "dirty"); }
     finally { LS.voicing = false; }
   }

@@ -667,8 +667,9 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
                   license: str = "") -> str:
     """A new lesson from the Studio's template (+ Bài mới): web/public/stories/<id>/story.json + its catalog entry.
     Two scenes to start from: "intro" (a title card over ころころ村, one narrator line) and "talk" (タヌ and ピヨ greet).
-    id: 2-41 of a-z 0-9 -. author / license: the credits a lesson for others carries (Studio's Ghi công). Refused
-    when the id exists. Returns the version to edit from."""
+    id: 2-41 of a-z 0-9 -. title_ja with furigana: {一日|いちにち}のあいさつ (the title card shows it; bare kanji are
+    refused). author / license: the credits a lesson for others carries (Studio's Ghi công). Refused when the id
+    exists. Returns the version to edit from."""
     return _studio_call(lesson_tools.lesson_create, lesson_id, title_ja, title_vi, level, author, license)
 
 
@@ -705,19 +706,24 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
                  allow_generated: bool = False) -> str:
     """VOICEVOX voices (+ mouth shapes) for every line that has no clip of its words — or only `lines` — as the
     Studio's 🔊 makes them (stories/<id>/audio/<line>-<hash>.mp3), merged into story.json and saved. A line whose
-    reading (ttsText) still belongs to its old words is an error: set_line reading first. Needs VOICEVOX running."""
+    reading (ttsText) still belongs to its old words is an error: set_line reading first. `readings` lists lines whose
+    clip does not say their furigana ({日本|にほん} heard ニッポン): if VOICEVOX is wrong, set_line reading (kana) and
+    voice that line again. Needs VOICEVOX running."""
     return _studio_call(lesson_tools.lesson_voice, lesson_id, lines=lines, base_version=base_version,
                         allow_generated=allow_generated)
 
 
 @mcp.tool()
 def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
-                   width: int = 960) -> str:
+                   width: int = 960, grid: bool = False) -> str:
     """Look at a lesson: PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the
     exporter's virtual clock (games play themselves), from the lesson's package (the Studio's motions and guests
     included). Open the PNGs and check the characters, costumes, game cards, captions before saying a lesson is
-    done. Needs web/dist (cd web && npm run build)."""
-    return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width)
+    done. grid=True draws the 320×200 stage coordinates over them (numbers every 40 px) and marks the scene's
+    people (feet), drag cards (from, →to) and tap spots: read where an object of the set is before putting a game
+    on it. Needs web/dist (cd web && npm run build)."""
+    return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
+                        grid=grid)
 
 
 @mcp.tool()
@@ -730,13 +736,22 @@ def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> s
 
 @mcp.tool()
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 960, force: bool = False,
-                      voice_only: bool = False, max_sec: int = 600) -> str:
+                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40) -> str:
     """An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact
-    times, credits in the metadata), default exporter/out/<id>.mp4. Returns the scene starts, when each line is
-    heard, PNG frames of every scene, every line (halfway through) and the end — look at them — and problems (page
-    errors, missing audio, voices overlapping). Needs web/dist; refused while content_validator has issues unless force=True."""
+    times, credits in the metadata), default exporter/out/<id>.mp4. It takes minutes (every frame is rendered), so it
+    runs as a job: this call waits up to wait_sec (≤ 50) and answers either the result or {running, job, progress} —
+    then call lesson_export_status(job) until done. The result: the scene starts, when each line is heard, PNG frames
+    of every scene, every line (halfway through) and the end — look at them — and problems (page errors, missing
+    audio, voices overlapping). Needs web/dist; refused while content_validator has issues unless force=True."""
     return _studio_call(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
-                        force=force, voice_only=voice_only, max_sec=max_sec)
+                        force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec)
+
+
+@mcp.tool()
+def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40) -> str:
+    """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
+    its result (as lesson_export_mp4 gives it) or {running, progress} — call again until done."""
+    return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
 
 
 @mcp.tool()

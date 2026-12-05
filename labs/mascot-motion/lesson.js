@@ -296,9 +296,9 @@
         if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
         if (oldReading(line, story, opts.audioBaseline)) {
           issues.push(`[ttsText] ${sid}/${line.id || where}: chữ đã đổi nhưng ttsText "${line.ttsText}" vẫn là cách đọc của câu cũ — sửa cách đọc (hoặc bỏ để đọc theo chữ mới) rồi tạo giọng lại (xem thử: phát không tiếng)`);
-        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
+        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có giọng (nút 🔊 — lesson_voice qua MCP)`);
         else if (isStale(line, story, opts.audioBaseline)) {
-          issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
+          issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — tạo lại giọng: nút 🔊 (lesson_voice qua MCP) (xem thử: phát không tiếng)`);
         }
       }
       for (const [a, b] of dragClashes(sc)) issues.push(`[Drag Clash] ${sid}: '${a}' và '${b}' cách nhau ≤ 18 px — bấm vào sẽ nhặt nhầm món; để xa nhau hơn`);
@@ -452,7 +452,12 @@
 
   function newStory({ id, titleJa, titleVi, level = "JLPT N5" }) {
     if (!LESSON_ID.test(id || "")) throw new Error("id: 2-41 ký tự a-z 0-9 -, bắt đầu bằng chữ hoặc số");
-    const title = String(titleJa || "").trim() || "はじめまして";
+    // the title card shows furigana ({一日|いちにち}のあいさつ); the catalog and the reader take the plain words. Bare
+    // kanji made a lesson the validator refused at its first save ([Missing Furigana] intro/titleCard)
+    const titleRuby = String(titleJa || "").trim() || "はじめまして";
+    const bad = rubyProblems(titleRuby);
+    if (bad.length) throw new Error(`tên bài: ${bad.join("; ")} — viết {漢字|かんじ}, ví dụ {一日|いちにち}のあいさつ`);
+    const title = plainOf(titleRuby);
     const vi = String(titleVi || "").trim() || "Bài mới";
     const village = { cam: 430, tod: 0.25 };
     const mascot = (who, x, face, seed) => ({ kind: `mascot:${who}`, x, y: MASCOT_Y[who] || 176, scale: 1.4, face, pose: "idle", seed });
@@ -464,7 +469,7 @@
       characterCard: { nameJa: "タヌ・ピヨ", subtitle: "ころころ{村|むら}の なかよし", facts: [] },
       scenes: [
         { id: "intro", type: "cinema_intro", backdrop: "set:village", actors: [], set: { ...village },
-          titleCard: { title, subtitle: vi, credit: `タヌ劇場 · ${level.replace("JLPT ", "")}` }, actionLabel: "BẮT ĐẦU",
+          titleCard: { title: titleRuby, subtitle: vi, credit: `タヌ劇場 · ${level.replace("JLPT ", "")}` }, actionLabel: "BẮT ĐẦU",
           lines: [makeLine("l01", "narr", "{今日|きょう}は いい {天気|てんき}です。", "Hôm nay trời đẹp.")] },
         { id: "talk", type: "cinema_dialogue", backdrop: "set:village", actors: [], set: { ...village },
           people: { tanu: mascot("tanu", 120, "right", 0.2), piyo: mascot("piyo", 200, "left", 1.1) },
@@ -534,6 +539,30 @@
 
   /** where people stand on each Studio backdrop (the y of their feet, 320×200): studio.js BACKDROPS reads it too */
   const SET_FEET = { plain: 182, village: MM.FEET ?? 174, snow: MM.SNOW_GROUND ?? 168, house: 190, stage: 192, pond: 151, closeup: 196, engawa: 186, moon: 196 };
+  /** each Studio set's knobs, [min, max, step, what]: the Studio's sliders, lesson_list and set_backdrop read them */
+  const SET_KNOBS = {
+    plain: {},
+    village: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"], cam: [0, 900, 1, "máy quay x"] },
+    snow: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] },
+    house: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] },
+    stage: { curtain: [0, 1, 0.01, "mở rèm"] },
+    pond: {},
+    closeup: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"] },
+    engawa: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] },
+    moon: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] },
+  };
+  /** what is wrong with a set's knobs as typed (a name the set has not, a value off its range): [] when fine */
+  function knobProblems(set, params) {
+    const knobs = SET_KNOBS[set];
+    if (!knobs) return [`set '${set}': ${Object.keys(SET_KNOBS).join(", ")}`];
+    const out = [];
+    for (const [k, v] of Object.entries(isObj(params) ? params : {})) {
+      const kn = knobs[k];
+      if (!kn) out.push(`${set} has no knob '${k}' (${Object.keys(knobs).join(", ") || "none"})`);
+      else if (typeof v !== "number" || !Number.isFinite(v) || v < kn[0] || v > kn[1]) out.push(`${k} ${JSON.stringify(v)}: ${kn[0]}…${kn[1]} — ${kn[3]}`);
+    }
+    return out;
+  }
   /** the ground of a scene's set (176 on a painted background or a set the Studio does not draw) */
   function feetOf(sc) {
     const b = backdropOfScene(sc);
@@ -878,7 +907,7 @@
     return SFX_FILES.includes(name) ? name : null;
   }
 
-  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
     setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);
