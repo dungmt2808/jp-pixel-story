@@ -243,6 +243,14 @@ Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví d�
   `CREDITS.md`, giấy phép. Câu chưa có giọng mới hoặc bài còn lỗi thì Studio hỏi trước.
 - **Mở gói:** trang chủ → **📦 Mở gói bài** (không cần server).
 - **MP4:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
+- **Video dọc cho TikTok / Reels / Shorts:** thêm `--aspect 9:16` (1080×1920: phụ đề ở trên, mỗi cảnh tự phóng vào các
+  nhân vật, ghi công VOICEVOX ở dưới); xem thử trên web bằng `?story=<id>&aspect=9:16`. Cảnh muốn khung khác: trường
+  `portrait: {"w": 136}` (bề rộng vùng sân khấu được thấy, nhỏ hơn là gần hơn) trong JSON cảnh (§6.5). Qua MCP:
+  `lesson_preview` / `lesson_export_mp4` với `aspect: "9:16"`.
+- **Nhảy:** động tác `dance_wassup` (16 phách, lặp) + nhạc cảnh `club` (Soạn cảnh → JSON: `"bgm": "club"`): nhạc và điệu
+  nhảy bắt đầu cùng cảnh nên khớp phách; `holdSec` 13.7 = hai lượt. Đăng kèm âm thanh trend: xuất thêm `--voice-only`
+  rồi chọn âm thanh trong TikTok. Đổi nhịp: `node labs/mascot-motion/dances.mjs --bpm 150 --write` và
+  `gen_bgm_club.py --bpm 150` (cả `loopSec` của `club` trong `web/src/audio/themes.ts`).
 - Kiểm tra một gói bằng dòng lệnh:
   ```bash
   cd mcp-server && uv run python lesson_package.py verify <bài>.lesson.zip --validate

@@ -3538,6 +3538,136 @@ a.washi-card-thumb {
   display: none;
 }
 
+/* the stage's wrapper: nothing in landscape; the phone-shaped frame in portrait */
+.cine-frame {
+  display: contents;
+}
+
+/* =============================================================================================
+   Portrait (9:16, `?aspect=9:16`; the exporter's `--aspect 9:16` → 1080x1920 for TikTok / Reels / Shorts).
+   Title, then the caption, then a frame holding a WINDOW of the stage round the people (engine/portrait.ts sets the
+   stage's box in it), then the voice credits. The caption sits high and the frame ends at 78% of the height (1500 of
+   1920 px), where the apps' bottom text begins: it covers the credits band, not the feet or the subtitles.
+   ============================================================================================= */
+.cine-player.portrait {
+  position: relative;
+  width: min(100%, calc((100dvh - 16px) * 9 / 16));
+  max-width: none;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(#070a14, #0d1226 55%, #070a14);
+}
+
+.cine-player.portrait .cine-topbar {
+  order: 0;
+  flex: none;
+  height: 9cqw;
+  padding: 0 4cqw;
+  justify-content: center;
+  background: transparent;
+}
+
+.cine-player.portrait .cine-title {
+  font-size: 3cqw;
+  color: #9fb0d4;
+}
+
+.cine-player.portrait.record .cine-tools {
+  display: none;
+}
+
+.cine-player.portrait .cine-caption {
+  order: 1;
+  flex: none;
+  height: 30cqw;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 0;
+  background: transparent;
+  gap: 1cqw;
+  padding: 1cqw 5cqw;
+}
+
+.cine-player.portrait .cine-cap-speaker {
+  font-size: 2.9cqw;
+}
+
+.cine-player.portrait .cine-cap-ja {
+  font-size: 5.6cqw;
+  line-height: 1.45;
+  text-wrap: balance;
+  text-shadow: 0 0.4cqw 0 #000;
+}
+
+/* break at the spaces between phrases (the lessons' jaRuby has them), never inside one: お / 月さま */
+.cine-player.portrait .cine-cap-ja .ruby-phrase {
+  white-space: nowrap;
+}
+
+.cine-player.portrait .cine-cap-vi {
+  font-size: 3.4cqw;
+}
+
+.cine-player.portrait .cine-cap-hint {
+  font-size: 4.4cqw;
+}
+
+.cine-player.portrait .cine-cap-summary,
+.cine-player.portrait .cine-cap-actions .cine-btn {
+  font-size: 3cqw;
+}
+
+.cine-player.portrait .cine-frame {
+  order: 2;
+  display: block;
+  position: relative;
+  flex: none;
+  height: 100cqw;
+  overflow: hidden;
+  background: #101322;
+  border-top: 0.8cqw solid #241712;
+  border-bottom: 0.8cqw solid #241712;
+}
+
+/* the stage's box comes from portraitBox (inline left/top/width/height); its tags scale with the stage, as landscape */
+.cine-player.portrait .cine-stage {
+  position: absolute;
+  aspect-ratio: auto;
+  container-type: inline-size;
+}
+
+.cine-player.portrait .cine-stage::after {
+  display: none;
+}
+
+.cine-portrait-foot {
+  order: 3;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1cqw;
+  padding: 3cqw 5cqw 0;
+  font-family: var(--font-jp);
+  text-align: center;
+}
+
+.cine-portrait-brand {
+  font-size: 3cqw;
+  color: #ffe38c;
+  letter-spacing: 0.06em;
+}
+
+.cine-portrait-credits {
+  font-family: var(--font-mono);
+  font-size: 2.6cqw;
+  color: #7d8bb0;
+}
+
 /* parchment info card */
 .cine-card-backdrop {
   position: absolute;

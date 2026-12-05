@@ -98,6 +98,9 @@ export const BGM_FILES: Record<string, BgmFileTheme> = {
   rain_eaves: { file: "/audio/bgm/rain_eaves.mp3", loopSec: 30, gain: 0.75 },
   // snowy bells (winter)
   winter: { file: "/audio/bgm/winter.mp3", loopSec: 16, gain: 0.6 },
+  // jersey club, F minor, 140 BPM, 8 bars (labs/mascot-motion/gen_bgm_club.py): the dances' beat (dances.mjs); a
+  // period starts on the downbeat, so a dance started with the scene stays on it
+  club: { file: "/audio/bgm/club.mp3", loopSec: (32 * 60) / 140, gain: 0.58 },
 };
 
 /** Mood names writers use in story.json -> the theme that plays. */
@@ -111,6 +114,7 @@ const BGM_ALIASES: Record<string, string> = {
   rain: "rain_eaves",
   snow: "winter",
   chiptune: "default",
+  dance: "club",
 };
 
 /** What plays when a story names no music (or an unknown theme). */

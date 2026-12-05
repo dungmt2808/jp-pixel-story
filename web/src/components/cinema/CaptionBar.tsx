@@ -114,7 +114,7 @@ export function CaptionBar({
               );
             })
           ) : (
-            <RubyText segments={activeLine.jaRuby} showFurigana={furiganaMode} />
+            <RubyText segments={activeLine.jaRuby} showFurigana={furiganaMode} phrases />
           )}
         </div>
         <div className="cine-cap-vi">{activeLine.vi}</div>

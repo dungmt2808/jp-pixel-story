@@ -45,12 +45,14 @@ import { drawMascotDuet, drawPerson, duetPair, personAt, personBox, type DuetSid
 import { duetRole, eventSoundsBetween } from "../engine/proc/mascotProps";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
+import { isPortraitMode, portraitBox } from "../engine/portrait";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { poseFrames } from "../engine/spriteAnimator";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import type { DialogueLine, LineTelop, StoryData, VocabItem } from "../types/story";
 import { furiganaShortLabel, type FuriganaMode } from "../utils/furigana";
+import { voiceCredits } from "../utils/credits";
 import { rubyToPlain } from "../utils/ruby";
 import { createSrsCard, loadSrsDeck, saveSrsDeck, srsCardId, toggleSrsCard, type SrsCard } from "../utils/srsDeck";
 import { CaptionBar } from "./cinema/CaptionBar";
@@ -148,6 +150,27 @@ export function CinemaStage({
   if (activeLine) lastSpokenRef.current = activeLine;
 
   const currentScene = story.scenes[sceneIdx];
+
+  // Portrait (9:16, `?aspect=9:16`): the stage sits in a phone-shaped frame and each scene shows a window of it
+  // round its people (engine/portrait.ts); the caption goes above the stage, the voice credits under it.
+  const portrait = useMemo(() => isPortraitMode(), []);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!portrait || !el) return;
+    // the padding box: what the absolutely placed stage is positioned in (the frame's borders are outside it)
+    const measure = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      setFrameSize((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [portrait]);
+  const stageBox = portrait && frameSize && frameSize.w > 0 ? portraitBox(currentScene, story, frameSize, window.devicePixelRatio || 1) : null;
+  const portraitVoices = useMemo(() => (portrait ? voiceCredits(story).map((v) => v.credit) : []), [portrait, story]);
   const kind = cinemaSceneKind(currentScene.type);
   const cast = useMemo(() => ({ ...resolveCast(story), ...(currentScene.cast ?? {}) }), [story, currentScene]);
   const interaction = currentScene.interaction;
@@ -912,7 +935,7 @@ export function CinemaStage({
   };
 
   return (
-    <div className={`cine-player ${showVi ? "" : "hide-vi"}`}>
+    <div className={`cine-player${portrait ? " portrait" : ""}${recordMode ? " record" : ""} ${showVi ? "" : "hide-vi"}`}>
       <div className="cine-topbar">
         <span className="cine-title">
           {story.titleJa} · {story.level}
@@ -975,62 +998,74 @@ export function CinemaStage({
         </div>
       </div>
 
-      <div className="cine-stage canvas-viewport">
-        <canvas
-          ref={canvasRef}
-          width={VIRTUAL_W}
-          height={VIRTUAL_H}
-          className="pixel-canvas"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            const p = interactionCtrl.toVirtual(e);
-            if (phaseRef.current !== "interact" && tapPerson(p)) return;
-            interactionCtrl.pressAt(p);
-          }}
-          onPointerMove={(e) => interactionCtrl.moveTo(interactionCtrl.toVirtual(e))}
-          onPointerUp={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}
-          onPointerCancel={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}
-        />
+      <div className="cine-frame" ref={frameRef}>
+        <div
+          className="cine-stage canvas-viewport"
+          style={stageBox ? { left: stageBox.left, top: stageBox.top, width: stageBox.width, height: stageBox.height } : undefined}
+        >
+          <canvas
+            ref={canvasRef}
+            width={VIRTUAL_W}
+            height={VIRTUAL_H}
+            className="pixel-canvas"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              const p = interactionCtrl.toVirtual(e);
+              if (phaseRef.current !== "interact" && tapPerson(p)) return;
+              interactionCtrl.pressAt(p);
+            }}
+            onPointerMove={(e) => interactionCtrl.moveTo(interactionCtrl.toVirtual(e))}
+            onPointerUp={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}
+            onPointerCancel={(e) => interactionCtrl.releaseAt(interactionCtrl.toVirtual(e))}
+          />
 
-        <StageOverlays
-          story={story}
-          sceneIdx={sceneIdx}
-          currentScene={currentScene}
-          kind={kind}
-          phase={phase}
-          furiganaMode={furiganaMode}
-          stageHint={stageHint}
-          stamp={stamp}
-          visibleLabels={visibleLabels}
-          progress={interactionCtrl.progress}
-          total={total}
-          draggingId={interactionCtrl.draggingId}
-          foundIds={interactionCtrl.foundIds}
-          turnReadout={interactionCtrl.turnReadout}
-          pumpPop={interactionCtrl.pumpPop}
-          dragRef={interactionCtrl.dragRef}
-          spritesRef={spritesRef}
-          peopleStateRef={peopleStateRef}
-          telop={telop}
-          telopOn={playback.telopOn}
-          activeLineId={activeLine?.id}
-          tip={playback.tip}
-          title={title}
-          subtitle={subtitle}
-          checklistChoices={playback.checklistChoices}
-          checkedIds={playback.checkedIds}
-          pickOne={playback.pickOne}
-          allChecked={playback.allChecked}
-          isLast={isLast}
-          showVi={showVi}
-          showCard={showCard}
-          reachedEnd={reachedEnd}
-          onStartMusic={playback.startMusic}
-          onGoScene={go}
-          onSelectChoice={playback.selectChoice}
-          onCloseCard={() => setShowCard(false)}
-        />
+          <StageOverlays
+            story={story}
+            sceneIdx={sceneIdx}
+            currentScene={currentScene}
+            kind={kind}
+            phase={phase}
+            furiganaMode={furiganaMode}
+            stageHint={stageHint}
+            stamp={stamp}
+            visibleLabels={visibleLabels}
+            progress={interactionCtrl.progress}
+            total={total}
+            draggingId={interactionCtrl.draggingId}
+            foundIds={interactionCtrl.foundIds}
+            turnReadout={interactionCtrl.turnReadout}
+            pumpPop={interactionCtrl.pumpPop}
+            dragRef={interactionCtrl.dragRef}
+            spritesRef={spritesRef}
+            peopleStateRef={peopleStateRef}
+            telop={telop}
+            telopOn={playback.telopOn}
+            activeLineId={activeLine?.id}
+            tip={playback.tip}
+            title={title}
+            subtitle={subtitle}
+            checklistChoices={playback.checklistChoices}
+            checkedIds={playback.checkedIds}
+            pickOne={playback.pickOne}
+            allChecked={playback.allChecked}
+            isLast={isLast}
+            showVi={showVi}
+            showCard={showCard}
+            reachedEnd={reachedEnd}
+            onStartMusic={playback.startMusic}
+            onGoScene={go}
+            onSelectChoice={playback.selectChoice}
+            onCloseCard={() => setShowCard(false)}
+          />
+        </div>
       </div>
+
+      {portrait && (
+        <div className="cine-portrait-foot">
+          <span className="cine-portrait-brand">🐾 {story.titleJa}</span>
+          {portraitVoices.length > 0 && <span className="cine-portrait-credits">{portraitVoices.join(" · ")}</span>}
+        </div>
+      )}
 
       <CaptionBar
         currentScene={currentScene}

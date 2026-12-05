@@ -20,3 +20,52 @@ export async function pinStageSize(page, width) {
     console.warn(`! stage is ${JSON.stringify(box)}, wanted ${width}x${height}`);
   }
 }
+
+/** the player in portrait (9:16), CSS px: the video is this times the device pixel ratio (1080x1920 = 2x) */
+export const PORTRAIT_CSS = { w: 540, h: 960 };
+export const ASPECTS = ["16:10", "9:16"];
+
+/**
+ * How to capture a player at `aspect` for frames `width` px wide: the browser's viewport and device pixel ratio,
+ * what to add to the app's URL. 16:10 is the landscape player (the stage pinned to `width`, ratio 1); 9:16 is the
+ * phone player (web engine/portrait.ts) of PORTRAIT_CSS at ratio width / 540, so 1080 gives 1080x1920.
+ */
+export function captureLayout(aspect = "16:10", width = 960) {
+  if (!ASPECTS.includes(aspect)) throw new Error(`--aspect ${aspect}: one of ${ASPECTS.join(", ")}`);
+  if (aspect === "9:16") {
+    return {
+      aspect,
+      width,
+      height: Math.round((width * 16) / 9),
+      dpr: width / PORTRAIT_CSS.w,
+      viewport: { width: PORTRAIT_CSS.w + 60, height: PORTRAIT_CSS.h + 60 },
+      query: "&aspect=9:16",
+    };
+  }
+  return { aspect, width, height: null, dpr: 1, viewport: { width: Math.max(1100, width + 140), height: 1000 }, query: "" };
+}
+
+/** pin the player as `captureLayout` says (the stage for 16:10, the whole phone-shaped player for 9:16) */
+export async function pinPlayer(page, layout) {
+  if (layout.aspect !== "9:16") return pinStageSize(page, layout.width);
+  const { w, h } = PORTRAIT_CSS;
+  await page.addStyleTag({
+    content: `.cine-player.portrait{width:${w}px!important;height:${h}px!important;max-width:none!important;aspect-ratio:auto!important;flex:none!important}`,
+  });
+  // the frame's size is measured by a ResizeObserver: wait (in real time: the page's clock is paused) until the stage
+  // is placed in the pinned frame
+  const placed = () =>
+    page.evaluate((w) => {
+      const frame = document.querySelector(".cine-player.portrait .cine-frame");
+      const stage = frame?.querySelector(".cine-stage");
+      return !!stage && frame.clientWidth === w && stage.style.width !== "";
+    }, w);
+  for (let i = 0; i < 50 && !(await placed()); i++) await new Promise((r) => setTimeout(r, 50));
+  const box = await page.evaluate(() => {
+    const r = document.querySelector(".cine-player.portrait")?.getBoundingClientRect();
+    return r ? { w: r.width, h: r.height } : null;
+  });
+  if (!box || Math.round(box.w) !== w || Math.round(box.h) !== h) {
+    console.warn(`! portrait player is ${JSON.stringify(box)}, wanted ${w}x${h} (is the page a cinema lesson?)`);
+  }
+}

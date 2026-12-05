@@ -18,6 +18,8 @@
  *   node export_video.mjs --story jlpt-n4-2025-12-japan-life [--fps 30] [--width 960] [--out out.mp4]
  *   node export_video.mjs --story konbini-onigiri --check      # fast timeline check, no video (CI)
  *   node export_video.mjs --story konbini-onigiri --voice-only # voices only (no BGM / SFX), e.g. the A/V sync test
+ *   node export_video.mjs --story my-lesson --aspect 9:16      # vertical 1080x1920 (TikTok / Reels / Shorts): the
+ *       phone-shaped player (web engine/portrait.ts), each scene framed round its people, the caption above the stage
  *   node export_video.mjs --story my-lesson --url http://… --public /tmp/x/public  # clips of a lesson served from elsewhere
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
  *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
@@ -32,7 +34,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium } from "./lib/browser.mjs";
 import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
-import { pinStageSize } from "./lib/stage.mjs";
+import { captureLayout, pinPlayer } from "./lib/stage.mjs";
 import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "./lib/timeline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -129,7 +131,8 @@ async function main() {
   const browser = await launchChromium(chromium, { channel: process.env.PW_CHANNEL || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
   let report;
   try {
-    const context = await browser.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 1 });
+    const layout = captureLayout(opts.aspect, opts.width);
+    const context = await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr });
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
@@ -147,7 +150,7 @@ async function main() {
     // grid, differently in every run, so a frame in a scene's dither dissolve could be one dither level apart between
     // two MP4s of the same lesson (4.31% of the pixels at 9.31 s in the release E2E).
     await page.clock.pauseAt(1000);
-    let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1`;
+    let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1${layout.query}`;
     if (pkg) {
       // the page fetches the package from its own origin; nothing of the lesson needs to be on the site
       await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
@@ -168,7 +171,7 @@ async function main() {
       if (!opened || opened.id !== pkg.manifest.id) throw new Error(`the page did not open the package (${JSON.stringify(opened)})`);
     }
     const credits = creditsOf(shown, pkg);
-    if (!opts.check) await pinStageSize(page, opts.width);
+    if (!opts.check) await pinPlayer(page, layout);
     const t0 = await page.evaluate(() => performance.now());
 
     // record the whole cinematic player (tool bar + stage + caption bar) when present
@@ -258,6 +261,7 @@ async function main() {
     report = {
       story: opts.story,
       mode: opts.check ? "check" : "video",
+      aspect: opts.aspect,
       fps: stepFps,
       frames,
       durationSec: Number(durationSec.toFixed(3)),

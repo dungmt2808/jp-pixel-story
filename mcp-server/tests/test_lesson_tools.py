@@ -370,7 +370,7 @@ def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
     gate = threading.Event()
     calls = []
 
-    def fake_run(lesson_id, zip_bytes, out, fps, width, voice_only, max_sec, log_path):
+    def fake_run(lesson_id, zip_bytes, out, fps, width, voice_only, max_sec, log_path, aspect="16:10"):
         calls.append(lesson_id)
         log_path.write_text("Rendering x (30 fps)\n  15s rendered (40s wall)\n", encoding="utf-8")
         gate.wait(10)
@@ -394,6 +394,11 @@ def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
     assert boom["done"] and not boom["exported"] and "no web/dist" in boom["error"]
     with pytest.raises(lt.LessonToolError, match="no MP4 job 'nope'"):
         lt.lesson_export_status(job="nope", wait_sec=0)
+    # vertical: the exporter is asked for 9:16 (and its own 1080 width unless one is given); a wrong aspect is refused
+    assert lt._aspect_args("9:16", 0) == ["--aspect", "9:16"] and lt._aspect_args("vertical", 720) == ["--aspect", "9:16", "--width", "720"]
+    assert lt._aspect_args("16:10", 0) == [] and lt._aspect_args("16:10", 960) == ["--width", "960"]
+    with pytest.raises(lt.LessonToolError, match="aspect '1:1'"):
+        lt.lesson_export_mp4("aisatsu", out_path=str(studio["out"] / "c.mp4"), aspect="1:1", wait_sec=0)
 
 
 def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:

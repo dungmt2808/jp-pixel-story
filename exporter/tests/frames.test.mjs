@@ -8,6 +8,8 @@ import os from "node:os";
 import path from "node:path";
 import { gridSvg, parseFrameArgs } from "../lesson_frames.mjs";
 import { launchChromium, machineBrowsers } from "../lib/browser.mjs";
+import { captureLayout } from "../lib/stage.mjs";
+import { parseArgs } from "../lib/timeline.mjs";
 
 let passed = 0;
 const test = async (name, fn) => {
@@ -75,6 +77,23 @@ await test("launchChromium: PW_EXECUTABLE outright; Playwright's own browser; on
     console.error = quiet;
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+await test("--aspect 9:16: a 1080x1920 phone player (540x960 CSS px at 2x), the app asked for it; 16:10 unchanged", () => {
+  const v = captureLayout("9:16", 1080);
+  assert.deepEqual([v.width, v.height, v.dpr, v.query], [1080, 1920, 2, "&aspect=9:16"]);
+  assert.ok(v.viewport.width >= 540 && v.viewport.height >= 960);
+  const l = captureLayout("16:10", 960);
+  assert.deepEqual([l.dpr, l.query, l.height], [1, "", null]);
+  assert.throws(() => captureLayout("4:3", 960), /--aspect 4:3/);
+  // the exporter's options: 9:16 defaults to 1080 wide, --width still wins; 9x16 is the same
+  assert.equal(parseArgs(["node", "x", "--aspect", "9:16"]).width, 1080);
+  assert.equal(parseArgs(["node", "x", "--aspect", "9x16", "--width", "720"]).width, 720);
+  assert.equal(parseArgs(["node", "x"]).aspect, "16:10");
+  assert.throws(() => parseArgs(["node", "x", "--aspect", "1:1"]), /--aspect 1:1/);
+  const f = parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--aspect", "9:16"]);
+  assert.deepEqual([f.aspect, f.width], ["9:16", 1080]);
+  assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--aspect", "2:1"]), /--aspect 2:1/);
 });
 
 console.log(`\nALL ${passed} FRAMES / BROWSER TESTS PASSED!`);

@@ -27,7 +27,8 @@ VIBE_SFX = {"pop", "ding", "whoosh", "boing", "shock", "sparkle", "thud", "gloom
 VIBE_LIGHTS = {"day", "morning", "golden", "dusk", "night", "moonlit", "rain", "warm", "dark"}
 # web/src/audio/themes.ts: chiptune themes, recorded loops (BGM_FILES) and mood aliases
 VIBE_BGM = {"default", "depato_sunny", "depato_rain", "ukulele", "koto", "musicbox", "musicbox_night", "musicbox_sad",
-            "rain_eaves", "winter", "calm", "night", "happy", "bright", "sad", "tender", "rain", "snow", "chiptune", "none"}
+            "rain_eaves", "winter", "club", "calm", "night", "happy", "bright", "sad", "tender", "rain", "snow", "dance",
+            "chiptune", "none"}
 MOTION_TYPES = {"scroll", "sweep", "glow", "shimmer", "steam", "mover", "rumble"}
 PERSON_KINDS = {"dog", "bronze-dog", "sensei", "person", "stackchan"}
 OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", "light_rays"}  # cinemaBackdrops.ts
@@ -975,6 +976,17 @@ def _validate_story_folder(
                 issues.append(f"[Unknown Light] {sc.get('id')}: '{sc['light']}' (use one of {sorted(VIBE_LIGHTS)})")
             if sc.get("bgm") and sc["bgm"] not in VIBE_BGM:
                 warnings.append(f"[Unknown BGM] {sc.get('id')}: '{sc['bgm']}' falls back to the koto loop ('calm')")
+            # the vertical (9:16) window, stage px (web/src/engine/portrait.ts)
+            if "portrait" in sc:
+                pw = sc["portrait"]
+                limits = {"x": (0, 320), "w": (80, 320), "y": (0, 200)}
+                if not isinstance(pw, dict) or set(pw) - set(limits):
+                    issues.append(f"[Portrait] {sc.get('id')}: portrait is {{x?, w?, y?}} (stage px), not {json.dumps(pw, ensure_ascii=False)}")
+                else:
+                    for k, (lo, hi) in limits.items():
+                        v = pw.get(k)
+                        if v is not None and not (isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi):
+                            issues.append(f"[Portrait] {sc.get('id')}: portrait.{k} {v!r} is not a number in {lo}…{hi}")
 
         card = data.get("characterCard") or {}
         card_issues: list[str] = []

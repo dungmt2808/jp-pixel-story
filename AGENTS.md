@@ -19,6 +19,8 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd web && npm run build` / `cd web && npm run build:site`
 - The site under `/jp-pixel-story/` ("Mở Studio" opens タヌ Studio) / a release end to end (Studio draft → 📦 `.lesson.zip` → a clean browser plays it to the end by mouse and touch → MP4 from the package: frames at key cues + voice onsets ≤ 50 ms), both after `build:site`:
   `cd exporter && npm run test:site && npm run test:package`
+- A vertical 9:16 video (1080×1920, TikTok / Reels / Shorts; the app's `?aspect=9:16` player, `web/src/engine/portrait.ts`) / the dances' beat and motions (`dance_wassup` at a tempo, the `club` loop):
+  `cd exporter && node export_video.mjs --story <id> --aspect 9:16 [--voice-only]` / `node labs/mascot-motion/dances.mjs --bpm 140 --write && cd mcp-server && uv run python ../labs/mascot-motion/gen_bgm_club.py --bpm 140`
 - Package / check one lesson (`<id>.lesson.zip`: manifest + sha256, credits `VOICEVOX:<character>`, licence; format in `story-schema.md`):
   `cd mcp-server && uv run python lesson_package.py build <id> --out x.zip && uv run python lesson_package.py verify x.zip --validate`
 - Media size budget of the built site + tracked files (CI fails over `media-budget.json` failMB; `--since origin/main` lists what a branch adds):

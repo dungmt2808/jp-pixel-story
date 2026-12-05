@@ -417,6 +417,12 @@ export interface StoryScene {
   cues?: SceneCue[];
   /** Minimum time on screen (s) — scenes without lines (a season passing) still breathe. */
   holdSec?: number;
+  /**
+   * Portrait (9:16) player / MP4: the window of the stage shown, stage px — `x` its centre, `w` its width (80…320,
+   * 320 = the whole stage), `y` the centre when the window crops top and bottom. Default: round the people
+   * (engine/portrait.ts).
+   */
+  portrait?: { x?: number; w?: number; y?: number };
   outroLabels?: CinemaOutroLabels;
   whoButtonLabel?: string;
   actionLabel?: string;

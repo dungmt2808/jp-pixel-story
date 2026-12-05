@@ -5,8 +5,9 @@
  * exporter (autoplay, record mode: games play themselves), and the player is captured at each time.
  *
  *   node lesson_frames.mjs --story <id> --url <app url> [--package x.lesson.zip] [--scene 2] [--at 0.5,2,4]
- *                          [--out dir] [--width 960] [--grid] [--marks '[{"label":"tanu","x":120,"y":174}]']
+ *                          [--out dir] [--width 960] [--aspect 9:16] [--grid] [--marks '[{"label":"tanu","x":120,"y":174}]']
  *
+ * --aspect 9:16: the phone-shaped player of a vertical video (--width is then the picture's width, default 1080).
  * --at: seconds from the start of --scene (default 0.5, 2, 4). With --package the lesson comes from the package (as in
  * export_video.mjs: the site needs nothing of it), else from <url>/stories/<id>/.
  * --grid: the 320×200 stage coordinates drawn over it (a line every 20 px, numbers every 40) and --marks (people's
@@ -22,13 +23,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium } from "./lib/browser.mjs";
 import { readPackage } from "./lib/lessonPackage.mjs";
-import { pinStageSize } from "./lib/stage.mjs";
+import { captureLayout, pinPlayer } from "./lib/stage.mjs";
 
 const require = createRequire(import.meta.url);
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function parseFrameArgs(argv) {
-  const opts = { story: "", url: "", package: "", scene: 0, at: [0.5, 2, 4], out: "", width: 960, grid: false, marks: [] };
+  const opts = { story: "", url: "", package: "", scene: 0, at: [0.5, 2, 4], out: "", width: 960, aspect: "16:10", grid: false, marks: [] };
+  let widthGiven = false;
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === "--story") opts.story = next();
@@ -37,7 +39,10 @@ export function parseFrameArgs(argv) {
     else if (a === "--scene") opts.scene = Math.max(0, Number.parseInt(next(), 10) || 0);
     else if (a === "--at") opts.at = next().split(",").map(Number).filter((t) => Number.isFinite(t) && t >= 0);
     else if (a === "--out") opts.out = next();
-    else if (a === "--width") opts.width = Math.max(320, Number.parseInt(next(), 10) || 960);
+    else if (a === "--width") {
+      opts.width = Math.max(320, Number.parseInt(next(), 10) || 960);
+      widthGiven = true;
+    } else if (a === "--aspect") opts.aspect = next() === "9x16" ? "9:16" : argv[i];
     else if (a === "--grid") opts.grid = true;
     else if (a === "--marks") {
       const m = JSON.parse(next());
@@ -49,6 +54,8 @@ export function parseFrameArgs(argv) {
   if (!opts.url) throw new Error("--url: the app (web/dist served, e.g. by the MCP tool or npm run preview)");
   if (!opts.story && !opts.package) throw new Error("--story <id> or --package <file>");
   if (!opts.at.length) throw new Error("--at: seconds, e.g. 0.5,2,4");
+  if (opts.aspect !== "16:10" && opts.aspect !== "9:16") throw new Error(`--aspect ${opts.aspect}: 16:10 or 9:16`);
+  if (opts.aspect === "9:16" && !widthGiven) opts.width = 1080;
   opts.at.sort((a, b) => a - b);
   return opts;
 }
@@ -86,7 +93,8 @@ async function main() {
   const frames = [];
   let done = false;
   try {
-    const page = await (await browser.newContext({ viewport: { width: Math.max(1100, opts.width + 140), height: 1000 }, deviceScaleFactor: 1 })).newPage();
+    const layout = captureLayout(opts.aspect, opts.width);
+    const page = await (await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr })).newPage();
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
       if (m.type() === "error" && !/\/favicon\.ico$/.test(m.location()?.url ?? "")) errors.push(`console: ${m.text()}`);
@@ -95,7 +103,7 @@ async function main() {
       if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
     });
     await page.clock.pauseAt(1000);
-    let target = `${opts.url}/?story=${encodeURIComponent(opts.story)}&scene=${opts.scene}&autoplay=true&record=1`;
+    let target = `${opts.url}/?story=${encodeURIComponent(opts.story)}&scene=${opts.scene}&autoplay=true&record=1${layout.query}`;
     if (pkg) {
       await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
       target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
@@ -107,7 +115,7 @@ async function main() {
       await realSleep(100);
     }
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    await pinStageSize(page, opts.width);
+    await pinPlayer(page, layout);
     if (opts.grid) {
       await page.evaluate((svg) => {
         const vp = document.querySelector(".canvas-viewport");
@@ -129,7 +137,7 @@ async function main() {
         await page.clock.runFor(step);
         nowMs += step;
       }
-      const file = path.join(out, `${opts.story}-s${opts.scene}-${at.toFixed(2)}s${opts.grid ? "-grid" : ""}.png`);
+      const file = path.join(out, `${opts.story}-s${opts.scene}-${at.toFixed(2)}s${opts.aspect === "9:16" ? "-9x16" : ""}${opts.grid ? "-grid" : ""}.png`);
       await el.screenshot({ path: file, type: "png", animations: "disabled", caret: "hide" });
       const where = await page.evaluate(() => {
         const ev = window.__JP_STORY_EVENTS__ || [];

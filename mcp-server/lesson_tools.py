@@ -379,10 +379,23 @@ def stage_marks(sc: dict) -> list[dict]:
     return marks
 
 
-def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 960,
-                   grid: bool = False) -> dict:
+ASPECTS = ("16:10", "9:16")
+
+
+def _aspect_args(aspect: str, width: int) -> list[str]:
+    """--aspect / --width of export_video.mjs and lesson_frames.mjs (width 0: theirs, 960 or 1080 for 9:16)"""
+    a = "9:16" if aspect in ("9:16", "9x16", "portrait", "vertical") else aspect
+    if a not in ASPECTS:
+        raise LessonToolError(f"aspect '{aspect}': 16:10 (the player) or 9:16 (vertical, 1080×1920 for TikTok / Reels / Shorts)")
+    return (["--aspect", a] if a != "16:10" else []) + (["--width", str(int(width))] if width else [])
+
+
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 0,
+                   grid: bool = False, aspect: str = "16:10") -> dict:
     """PNG pictures of a scene at chosen seconds, played from the lesson's package (voices or not). grid: the stage's
-    320×200 coordinates over each picture, with the scene's people, game cards and spots marked"""
+    320×200 coordinates over each picture, with the scene's people, game cards and spots marked. aspect "9:16": the
+    vertical player (the window of the stage a phone video shows)"""
+    size = _aspect_args(aspect, width)
     res = _package_bytes(lesson_id, force=True)
     out = Path(out_dir).expanduser().resolve() if out_dir else OUT_DIR / "frames" / lesson_id
     out.mkdir(parents=True, exist_ok=True)
@@ -397,7 +410,7 @@ def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None
         with _serve_app() as url:
             code, frames, log = _run_node_multiline(EXPORTER / "lesson_frames.mjs", [
                 "--package", str(zpath), "--url", url, "--scene", str(int(scene)),
-                "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), "--width", str(int(width)),
+                "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), *size,
                 *extra], timeout=300)
     if "error" in frames or not frames.get("frames"):
         raise LessonToolError(f"lesson_frames.mjs: {frames.get('error') or log}")
@@ -412,13 +425,13 @@ def _frame_png(mp4: Path, sec: float, out: Path) -> bool:
 
 
 def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width: int, voice_only: bool, max_sec: int,
-                    log_path: Path) -> dict:
+                    log_path: Path, aspect: str = "16:10") -> dict:
     """export_video.mjs on the package, then what to look at: frames of every scene, every line, the end"""
     with tempfile.TemporaryDirectory(prefix="lesson-mp4-") as td:
         zpath = Path(td) / f"{lesson_id}.lesson.zip"
         zpath.write_bytes(zip_bytes)
         with _serve_app() as url, log_path.open("w", encoding="utf-8") as log:
-            args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), "--width", str(int(width)),
+            args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), *_aspect_args(aspect, width),
                     "--max-sec", str(int(max_sec))] + (["--voice-only"] if voice_only else [])
             r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], stdout=log, stderr=subprocess.STDOUT,
                                text=True, timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
@@ -445,7 +458,7 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
               for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
     problems = list(tl.get("errors", [])) + [f"missing audio: {u}" for u in tl.get("missingAudio", [])] + \
         [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in tl.get("overlaps", [])]
-    return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "timeline": str(tl_path),
+    return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "aspect": tl.get("aspect", aspect), "timeline": str(tl_path),
             "durationSec": tl.get("durationSec"), "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
             "credits": tl.get("credits", {}).get("lines", []), "problems": problems,
             **({"log": tail} if r.returncode else {})}
@@ -481,8 +494,9 @@ def _wait(job: dict[str, Any], wait_sec: float) -> dict:
     return _job_view(job)
 
 
-def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 960, force: bool = False,
-                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40) -> dict:
+def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
+                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> dict:
+    _aspect_args(aspect, width)  # a wrong aspect is refused now, not minutes later in the job
     res = _package_bytes(lesson_id, force)
     if not res.get("packaged"):
         return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
@@ -497,7 +511,8 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
 
             def run(job=job) -> None:
                 try:
-                    job["result"] = _export_mp4_run(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, Path(job["log"]))
+                    job["result"] = _export_mp4_run(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, Path(job["log"]),
+                                                    aspect=aspect)
                 except Exception as exc:  # noqa: BLE001 — the job answers with it instead of a lost traceback
                     job["error"] = str(exc)[-2000:]
 

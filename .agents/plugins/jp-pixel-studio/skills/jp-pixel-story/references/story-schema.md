@@ -209,7 +209,7 @@ after one answer) — `"all"` (default) asks to try every answer. `autoPick` is 
 `prompt` is shown in the caption bar until a choice is made.
 
 Per scene: `light` (`day`, `morning`, `golden`, `dusk`, `night`, `rain`, `warm`, `dark` = lights out) — one grade over
-backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
+backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells, club/dance = a 140 BPM jersey-club beat for the dances; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
 The MP4 exporter renders the same BGM themes and SFX into the video, with the music ducked under the voices.
 
 ### Series mascot: StackChan (`mascot`, scene `tips`, cast `mascot`, people kind `stackchan`)
@@ -250,6 +250,13 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
   sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
   (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+- Dances: `dance_wassup` (16 beats, looped: groove, a hand-to-forehead "wassup" salute, a point at the camera, the
+  jersey arm pump, hands on the head, a jump — an original routine in the spirit of the 2026 jersey-club trend) is
+  written in BEATS by `labs/mascot-motion/dances.mjs` and stored at 140 BPM. Dance to the beat with the scene's
+  `bgm: "club"` (an original 140 BPM jersey-club loop, `gen_bgm_club.py`; alias `dance`): the music and a `pose`
+  of the dance both start with the scene, so they stay on the beat for as long as the scene holds (`holdSec`: 6.857 s a
+  loop). Another tempo: `node dances.mjs --bpm 150 --write` and `gen_bgm_club.py --bpm 150` (and `loopSec` of `club`
+  in `themes.ts`). Two dancers mirror each other by `face`.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
@@ -327,6 +334,14 @@ the world changes with the story. Example: `hachiko` (ported from the old standa
 - Lines: `emoteWho` puts the emote (and camera focus) on a person. Interactions: `doneLines` (several lines after the
   game, cues can anchor on them), `doneDelaySec` (let the cues play first), drag `items[].person` drags a person.
 - `holdSec`: minimum time on screen (scenes without lines, e.g. seasons passing).
+- `portrait: { x, w, y }` (optional): the window of the stage a VERTICAL video shows (stage px: its centre x, its width
+  80…320, the centre y when it crops top and bottom). The 9:16 player (`?aspect=9:16`; `export_video.mjs --aspect 9:16`
+  → 1080×1920 for TikTok / Reels / Shorts; `lesson_preview` / `lesson_export_mp4` `aspect: "9:16"`) puts the caption
+  above the stage and the `VOICEVOX:<character>` credits under it; by default a dialogue scene is framed round its
+  people (at least as tall as the frame, a stage pixel a whole number of video pixels, the feet kept in) and a scene
+  with a mini-game, a title card or nobody on stage shows the whole stage (`web/src/engine/portrait.ts`). Give
+  `portrait` only to frame something else (a prop, a sign) or when people stand far apart (their window grows to keep
+  them all, smaller on the phone).
 
 ### Acting with key poses (`kind: "poses"` sheets, `interaction.actors`, `interaction.drive`)
 

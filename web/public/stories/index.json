@@ -822,6 +822,18 @@
       "description": "Bài soạn trong タヌ Studio: Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ.",
       "sceneCount": 7,
       "vocabCount": 0
+    },
+    {
+      "id": "yo-hisashiburi",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "よっ、久しぶり！",
+      "titleVi": "Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？.",
+      "sceneCount": 3,
+      "vocabCount": 0
     }
   ]
 }

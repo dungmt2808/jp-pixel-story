@@ -21,6 +21,7 @@ npx playwright install chromium   # cần thêm ffmpeg trong PATH
 ```bash
 node export_video.mjs --story hanami-first [--fps 30] [--width 960] [--out out/x.mp4] [--url http://127.0.0.1:4173]
 node export_video.mjs --story hanami-first --check   # chạy hết truyện thật nhanh, không xuất video
+node export_video.mjs --story yo-hisashiburi --aspect 9:16 [--voice-only]  # video DỌC 1080×1920 (TikTok / Reels / Shorts)
 npm run check:all -- --url http://127.0.0.1:4173       # mọi truyện kind=engine trong index.json
 npm test                                               # unit test timeline/audio plan
 npm run test:e2e -- --url http://127.0.0.1:4173        # xuất MP4 thật rồi đo lệch tiếng-hình (≤ 50 ms)
@@ -32,6 +33,20 @@ Có sẵn một Chromium của bản Playwright khác (môi trường cloud): `P
 Kết quả: `out/<id>.mp4` + `out/<id>.mp4.timeline.json` (mốc từng cảnh và từng câu thoại, cảnh báo chồng tiếng / thiếu
 file / lỗi trang) + `out/<id>.mp4.credits.txt`. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
 (`web/scripts/audio_synth.mjs`) và trộn cùng giọng đọc, hiệu ứng; `--voice-only` chỉ giữ giọng (đo đồng bộ, lồng tiếng).
+
+## Video dọc 9:16 (TikTok / Reels / Shorts)
+
+`--aspect 9:16` quay trình phát dạng điện thoại (`?aspect=9:16` của app, `web/src/engine/portrait.ts`): tên bài trên cùng,
+phụ đề JA + VI **trên** sân khấu, rồi khung sân khấu, dưới cùng là ghi công `VOICEVOX:<nhân vật>`. Mỗi cảnh tự cắt một
+vùng của sân khấu 320×200 quanh các nhân vật (đủ đầu và chân, mỗi điểm ảnh của sân khấu là số nguyên điểm ảnh video,
+cảnh có trò chơi / thẻ tiêu đề / không có ai thì hiện cả sân khấu); cảnh muốn khác thì ghi `portrait: { x, w, y }`
+(`story-schema.md`). Khung sân khấu kết thúc ở 78% chiều cao (1500/1920 px): chữ mô tả và nút của app che phần ghi công,
+không che chân nhân vật hay phụ đề. `--width` là bề rộng video (mặc định 1080; 720 → 720×1280).
+
+Nhảy theo trend: cảnh có `bgm: "club"` (nhịp 140 BPM tự tổng hợp) và nhân vật `pose: "dance_wassup"` thì nhạc và điệu
+nhảy cùng bắt đầu với cảnh, nên đúng phách suốt cảnh. Muốn dùng âm thanh trend của TikTok: xuất thêm bản `--voice-only`
+(chỉ giọng, không nhạc) rồi chọn âm thanh trong app TikTok — nhạc có bản quyền không nằm trong video hay repo. Bài mẫu:
+`yo-hisashiburi` (よっ、久しぶり！).
 
 ## Gói bài `.lesson.zip` → MP4
 ```bash

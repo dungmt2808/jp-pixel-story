@@ -385,6 +385,11 @@ def test_vibe_names_match_the_web_engine() -> None:
     assert cameras == cv.VIBE_CAMERAS
     assert lights == cv.VIBE_LIGHTS
     assert sfx == cv.VIBE_SFX
+    # every recorded loop and mood name the player knows is one the validator accepts (club / dance were missing)
+    files = set(re.findall(r"^\s{2}([a-z_]+): \{ file:", re.search(r"BGM_FILES[^=]*= \{(.*?)\n\};", themes, re.S).group(1), re.M))
+    aliases = set(re.findall(r"^\s{2}([a-z_]+):", re.search(r"BGM_ALIASES[^=]*= \{(.*?)\n\};", themes, re.S).group(1), re.M))
+    assert {"club", "ukulele"} <= files and {"dance", "happy"} <= aliases
+    assert files | aliases <= cv.VIBE_BGM, sorted((files | aliases) - cv.VIBE_BGM)
     motion = (web / "engine" / "sceneMotion.ts").read_text(encoding="utf-8")
     assert quoted(re.search(r"MOTION_TYPES = \[(.*?)\]", motion, re.S).group(1)) == cv.MOTION_TYPES
 
@@ -399,6 +404,7 @@ def test_validator_flags_unknown_vibe_names_and_telop_furigana(tmp_path: Path) -
             {
                 "id": "sc1",
                 "light": "neon",
+                "portrait": {"w": 400, "zoom": 2},
                 "cast": {"right": {"voice": "b", "portrait": "phantom"}},
                 "lines": [
                     {"id": "l1", "voice": "narrator", "jaPlain": "あ", "jaRuby": "あ", "vi": "a",
@@ -414,8 +420,12 @@ def test_validator_flags_unknown_vibe_names_and_telop_furigana(tmp_path: Path) -
     joined = " | ".join(res["issues"])
     for tag in ("[Unknown Emote]", "[Unknown Camera]", "[Unknown SFX]", "[Unknown Light]", "l1/telop",
                 "[Missing Portrait] l1/castPortrait.left", "[Unknown Side] l1/castPortrait", "[Unknown Side] l1/castExit",
-                "[Missing Portrait] cast.left", "[Missing Portrait] sc1/cast.right"):
+                "[Missing Portrait] cast.left", "[Missing Portrait] sc1/cast.right", "[Portrait] sc1: portrait is {x?, w?, y?}"):
         assert tag in joined, tag
+    story["scenes"][0]["portrait"] = {"x": 160, "w": 400}
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    joined = " | ".join(validate_story_folder(sdir, web_public_dir=pub)["issues"])
+    assert "[Portrait] sc1: portrait.w 400 is not a number in 80…320" in joined and "portrait.x" not in joined
 
 
 def test_validator_checks_motion_layers(tmp_path: Path) -> None:

@@ -90,7 +90,11 @@ with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop
 overwritten) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
 `reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces) → `lesson_package` →
-`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames). A guest character for another AI: `character_export_card` /
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames). For TikTok / Reels / Shorts pass
+`aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, caption
+above; a scene's own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
+`dance_wassup` in a scene with `bgm: "club"` (they start together, so they stay on the beat; `voice_only: true` for a
+copy to put a trend sound on in the app — never put copyrighted music in a lesson). A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
 
 Read schema references before creating files:

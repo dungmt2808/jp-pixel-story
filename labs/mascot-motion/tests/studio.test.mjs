@@ -8,6 +8,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { loadStudio, run as lessonCli } from "../lesson_cli.mjs";
+import { DANCES, danceMotion } from "../dances.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -960,6 +961,41 @@ test("character cards: a card, {key, spec} or a bare spec; main-cast keys and fl
   assert.match(C.validate("mike", flat).warnings[0], /colors\.furD .* is not darker than fur/);
   assert.match(C.prompt("làm nó thành mèo tam thể", card), /Change requested: làm nó thành mèo tam thể/);
   assert.match(C.prompt("một chú ếch"), /Request \(may be Vietnamese or Japanese\): một chú ếch/);
+});
+
+test("dances: written in beats, motions.json holds exactly what dances.mjs makes, on the beat at any tempo", () => {
+  const stored = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  for (const name of Object.keys(DANCES)) {
+    const m = stored[name];
+    assert.ok(m, `${name} is in motions.json (node dances.mjs --write)`);
+    assert.deepEqual(m, danceMotion(name, m.bpm), `${name}: motions.json is not dances.mjs's output at ${m.bpm} BPM — run node dances.mjs --bpm ${m.bpm} --write`);
+    assert.equal(MM.checkMotion(name, m).join("\n"), ""); // (an array of the vm's realm: compare its text)
+    assert.equal(m.loop, true);
+    const beat = 60 / m.bpm;
+    assert.ok(Math.abs(m.dur - m.beats * beat) < 1e-3);
+    for (const k of m.keys) assert.ok(Math.abs(k.t / beat * 4 - Math.round(k.t / beat * 4)) < 0.01, `${name} key at ${k.t} s is off the quarter beats`);
+  }
+  const fast = danceMotion("dance_wassup", 150);
+  assert.equal(fast.dur, 6.4);
+  assert.equal(MM.checkMotion("w150", fast).join("\n"), "");
+  assert.throws(() => danceMotion("dance_wassup", 20), /bpm 20/);
+  assert.throws(() => danceMotion("dance_x"), /no dance 'dance_x'/);
+  // each part keeps its own ease where beats meet: the salute snaps ("back") on beat 4 while the body sways ("inOut")
+  const w = danceMotion("dance_wassup", 140);
+  const b4 = w.keys.find((k) => k.t === Math.round(4 * 60 / 140 * 1000) / 1000);
+  assert.equal(b4.armR, 3.1);
+  assert.equal(b4.eases.armR, "back");
+  assert.equal(b4.ease ?? "inOut", "inOut");
+  MM.defineMotion("w140_check", w);
+  // the knees go down on every groove beat and up between them
+  for (let b = 0; b < 4; b++) {
+    const on = MM.playKeys(MM.MOTIONS.w140_check, (b * 60) / 140);
+    const off = MM.playKeys(MM.MOTIONS.w140_check, ((b + 0.5) * 60) / 140);
+    assert.ok(on.sq > 0.06 && off.sq < 0 && off.hop > 2, `beat ${b}: down on the beat, up on the "and"`);
+  }
+  // the jump: up on 14.5, in the air with both arms up
+  const air = MM.playKeys(MM.MOTIONS.w140_check, (14.5 * 60) / 140);
+  assert.ok(air.hop > 10 && air.armR > 3 && air.armL > 3 && air.eyes === "star");
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

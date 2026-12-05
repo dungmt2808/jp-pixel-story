@@ -42,6 +42,7 @@ const rig = await loadTsModule("src/engine/rigAnimator.ts");
 const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
 const procMascot = await loadTsModule("src/engine/mascot/index.ts");
+const portrait = await loadTsModule("src/engine/portrait.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -1193,5 +1194,66 @@ test("lip-sync clock: clip seconds, stopped while paused, at the playback rate; 
   c.resume(12000);
   assert.equal(c.age(12500), 0.5);
 });
+
+// --- portrait (9:16) framing ---------------------------------------------------------------
+
+test("portrait mode: ?aspect=9:16 (or 9x16, or portrait=1) only", () => {
+  assert.equal(portrait.isPortraitMode("?story=a&aspect=9:16"), true);
+  assert.equal(portrait.isPortraitMode("?aspect=9x16"), true);
+  assert.equal(portrait.isPortraitMode("?portrait=1"), true);
+  assert.equal(portrait.isPortraitMode("?story=a"), false);
+  assert.equal(portrait.isPortraitMode("?aspect=16:10"), false);
+});
+
+{
+  // the frame of the exporter's 1080x1920: a 540 CSS px wide player at 2x, its frame 540 x 531.36 (100cqw less borders)
+  const frame = { w: 540, h: 531.36 };
+  const story = { cast: {}, assets: {} };
+  const dlg = (people, extra = {}) => ({ id: "s", type: "cinema_dialogue", lines: [], people, ...extra });
+
+  test("portrait: two people close together fill the phone screen, crisp, heads and feet kept in", () => {
+    const b = portrait.portraitBox(dlg({ a: { kind: "mascot:tanu", x: 150, y: 174 }, b: { kind: "mascot:piyo", x: 180, y: 174 } }), story, frame, 2);
+    assert.equal(b.scale, 4.5, "the narrowest window (120 px): 9 device pixels per stage pixel");
+    assert.equal(b.window.w, 120);
+    assert.ok(Math.abs(b.top + b.height - frame.h) < 1e-6, "the bottom of the stage (the feet) at the frame's bottom");
+    const shownTop = -b.top / b.scale;
+    assert.ok(shownTop < 174 - 56 - 10, `the heads are in (the window starts at y ${shownTop.toFixed(1)})`);
+    assert.ok(Math.abs(b.window.x - 165) < 1e-6, "centred between the two");
+    // a sprite person is taller: the window grows to keep the head in
+    const tall = portrait.portraitBox(dlg({ a: { kind: "sprite:ojiisan", x: 160, y: 190 } }), story, frame, 2);
+    assert.ok(-tall.top / tall.scale <= 190 - 110, "a 110 px tall person's head is in");
+  });
+
+  test("portrait: people far apart widen the window to keep both (and a margin), still whole device pixels", () => {
+    const b = portrait.portraitBox(dlg({ a: { kind: "mascot:tanu", x: 100 }, b: { kind: "mascot:piyo", x: 220 } }), story, frame, 2);
+    assert.equal(b.scale, 2.5);
+    assert.ok(b.window.w >= 220 - 100 + 36, "both people inside");
+    assert.ok(Math.abs(b.window.x - 160) < 1e-6);
+    assert.ok(b.top > 0 && b.height < frame.h, "shorter than the frame: centred");
+    assert.equal(Number.isInteger(b.scale * 2), true);
+  });
+
+  test("portrait: a mini-game, a title card or an empty stage shows the whole stage", () => {
+    for (const sc of [
+      dlg({ a: { x: 150 } }, { interaction: { type: "tap", spots: [] } }),
+      { id: "t", type: "cinema_intro", lines: [] },
+      dlg({}),
+    ]) {
+      const b = portrait.portraitBox(sc, story, frame, 2);
+      assert.equal(b.width, 540);
+      assert.equal(b.left, 0);
+      assert.equal(b.window.w, 320);
+    }
+  });
+
+  test("portrait: a scene's own window, kept inside the stage; hidden people do not count", () => {
+    const b = portrait.portraitBox(dlg({ a: { x: 150 } }, { portrait: { x: 20, w: 120 } }), story, frame, 2);
+    assert.equal(b.left, 0, "a window past the stage's left edge is moved in");
+    assert.equal(b.scale, 4.5);
+    const hid = portrait.portraitWindow(dlg({ a: { x: 60 }, b: { x: 260, hidden: true } }), story, 195);
+    assert.equal(hid.x, 60);
+    assert.equal(portrait.portraitWindow(dlg({ a: { x: 150 } }, { portrait: { w: 999 } }), story, 195).w, 320);
+  });
+}
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);
