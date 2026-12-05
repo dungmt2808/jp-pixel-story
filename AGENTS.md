@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 38 tools)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 49 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -11,8 +11,8 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd mcp-server && PYTHONPATH=. uv run pytest -v`
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
-- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props`
+- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4) / a lesson made by MCP tool calls only (server.py over stdio → package → MP4):
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props && npm run test:mcp`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle / the whole site as GitHub Pages serves it (app + `labs/`, WAV → MP3; CI uses it):

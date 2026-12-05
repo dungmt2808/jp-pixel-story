@@ -382,4 +382,95 @@
   }
 
   MM.MotionCard = { FORMAT, make, parse, diff, validate, problems, prompt, timeline, guide, RULES, CHECK_GUIDE, sampleAt: (name, motion, t, who) => withMotion(motion, (tmp, m) => sampleAt(tmp, m, t, who || { A: "tanu", B: "piyo" })) };
+
+  // ------------------------------------------------------------------------------ character cards
+  // A guest character (characters.json "guests") packed the same way, format "tanu-character/1":
+  //   { "format": "tanu-character/1", "key": "kaeru", "spec": { kind, name, colors, … }, "guide": { fields, rules },
+  //     "preview": { "frames": "kaeru.sheet.png", "cells": ["idle", "walk", …] } }
+  // The studio's ✨ AI character prompt, its paste box and character_card.mjs (the MCP tools) read and check it here.
+  const CHAR_FORMAT = "tanu-character/1";
+  const KEY = /^[a-z][a-z0-9_]{1,23}$/;
+  function charGuide() {
+    const S = MM.GUEST_SCHEMA;
+    return {
+      kinds: {
+        biped: `"biped" (a round chibi animal on short legs): {"kind": "biped", "name": katakana, "ears": ${JSON.stringify(S.biped.ears)}, "tail": ${JSON.stringify(S.biped.tail)}, "whiskers": bool, "stripes": bool, "bowtie": "#rrggbb" or omit, "height": 24-44 (default 34), "colors": {${S.biped.colors.join(", ")}}}`,
+        bird: `"bird" (a tall wading bird): {"kind": "bird", "name": katakana, "colors": {${S.bird.colors.join(", ")}}}`,
+      },
+      colors: {
+        biped: "fur = main colour, furD = its shadow (darker, a bit more saturated), furL = highlight, belly / bellyD = muzzle and belly, dark / darkD = ear tips, stripes, tail tip; ear (inner ear), nose, paw are optional",
+        bird: "body / bodyD = feathers and their shadow, tail / tip = tail feathers, neck, crown = the cap, beak / beakD, leg",
+      },
+      rules: [
+        "Colours are #rrggbb, soft and friendly (pastel body, readable against the dark outline #3a2620).",
+        "Every shadow tone (furD, bellyD, darkD, bodyD, beakD) is clearly darker than its base.",
+        "key: lowercase letters, digits and _ (2-24), not one of the main cast.",
+      ],
+      schema: S,
+    };
+  }
+  function makeCharacter(key, spec, opts = {}) {
+    return { format: CHAR_FORMAT, key, spec: clone(spec), guide: charGuide(), ...(opts.preview ? { preview: opts.preview } : {}) };
+  }
+  /** a card, {key, spec}, or a bare spec (as text or object) -> {key, spec}; a missing kind is a biped */
+  function parseCharacter(input, fallbackKey = "guest") {
+    let js = input;
+    if (typeof input === "string") {
+      try { js = JSON.parse(input); } catch (e) {
+        const m = input.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error("không đọc được JSON");
+        js = JSON.parse(m[0]);
+      }
+    }
+    if (Array.isArray(js)) js = js[0];
+    if (!js || typeof js !== "object") throw new Error("không đọc được JSON");
+    if (js.format && js.format !== CHAR_FORMAT) throw new Error(`định dạng ${js.format} (cần ${CHAR_FORMAT})`);
+    let key = js.key || fallbackKey;
+    let spec = js.spec;
+    if (!spec && (js.colors || js.kind)) { spec = { ...js }; delete spec.key; delete spec.format; }
+    if (!spec || typeof spec !== "object") throw new Error("JSON không có spec nhân vật");
+    spec = clone(spec);
+    if (!spec.kind) spec.kind = "biped";
+    return { key: String(key), spec };
+  }
+  const lum = (hex) => { const n = parseInt(String(hex).slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };
+  /** errors (it cannot be cast: mascots.js checkCharacter, a main-cast key) and warnings (shadows not darker) */
+  function validateCharacter(key, spec) {
+    const errors = MM.checkCharacter(key, spec || {});
+    if ((MM.BUILTIN_DEFS || []).includes(key)) errors.push(`${key}: a main-cast character — pick another key`);
+    const warnings = [];
+    const c = (spec && spec.colors) || {};
+    const pairs = spec && spec.kind === "bird" ? [["body", "bodyD"], ["beak", "beakD"]] : [["fur", "furD"], ["belly", "bellyD"], ["dark", "darkD"]];
+    for (const [a, b] of pairs) if (/^#[0-9a-f]{6}$/i.test(c[a] || "") && /^#[0-9a-f]{6}$/i.test(c[b] || "") && lum(c[b]) >= lum(c[a]) - 6) warnings.push(`${key}: colors.${b} ${c[b]} is not darker than ${a} ${c[a]} (the shading reads flat)`);
+    return { ok: !errors.length, errors, warnings };
+  }
+  /** the studio's ✨ prompt: a new character from a description, or (card) a change to this one */
+  function characterPrompt(request, card) {
+    const g = charGuide();
+    const ex = ["neko", "tsuru"].filter((k) => MM.DEFS[k] && MM.DEFS[k].spec).map((k) => `"${k}": ${JSON.stringify(MM.DEFS[k].spec)}`).join("\n");
+    if (card) {
+      return [
+        `You are editing a guest character of a procedural pixel-art mascot cast (round chibi animals about 32 px tall, two-tone shading, dark outline). Below is a character card (format ${CHAR_FORMAT}):`,
+        "- `spec` is the data to edit (the exact entry of characters.json guests), `guide` lists every field and the rules.",
+        card.preview ? `- the image ${card.preview.frames} shows it as ${card.preview.cells.join(", ")} (left to right).` : "",
+        "",
+        `Change requested: ${request || "make it more charming, keep who it is"}`,
+        "",
+        "Answer with ONLY the whole card as JSON, the same format, `key` unchanged unless asked. Use only the fields of the guide.",
+        "",
+        JSON.stringify(card, null, 1),
+      ].filter((l) => l !== "").join("\n");
+    }
+    return [
+      "You design a guest character for a procedural pixel-art mascot cast (round chibi animals about 32 px tall, two-tone shading, dark outline).",
+      'Answer with ONLY one JSON object: {"key": "lowercase_id", "spec": SPEC}.',
+      `SPEC for kind ${g.kinds.biped}`,
+      `  ${g.colors.biped}.`,
+      `SPEC for kind ${g.kinds.bird}`,
+      ...g.rules.slice(0, 2),
+      "Examples:", ex,
+      `Request (may be Vietnamese or Japanese): ${request}`,
+    ].join("\n");
+  }
+  MM.CharacterCard = { FORMAT: CHAR_FORMAT, KEY, make: makeCharacter, parse: parseCharacter, validate: validateCharacter, prompt: characterPrompt, guide: charGuide };
 })();

@@ -1,0 +1,437 @@
+"""タヌ Studio's lesson tab as MCP tools: an AI makes, edits, checks, voices, previews, packages and films a lesson
+with the same code as the Studio's buttons.
+
+- Edits run labs/mascot-motion/lesson.js (MM.Lesson, the Studio's lesson tab) through lesson_cli.mjs: a command and a
+  click make the same lesson.
+- Reading, saving (with the version a lesson was read at: a lesson changed since is never overwritten), validating,
+  voicing and packaging go through labs/mascot-motion/studio_server.py, the Studio's own server code.
+- Pictures (lesson_preview) and videos (lesson_export_mp4) come from the built app (web/dist) on the exporter's virtual
+  clock, played from the lesson's package: the motions and guest characters the Studio has now travel with it.
+- Only web/public/stories/<id>/ (STUDIO_STORIES_DIR) is written; a lesson made by art-src/<id>/build_story.py is not
+  edited here (AGENTS.md rule 14: change the script) unless allow_generated.
+
+Environment: STUDIO_STORIES_DIR (another lessons folder), MOTIONS_JSON / CHARACTERS_JSON / SCENES_JSON (other copies of
+the Studio's data), PW_EXECUTABLE (a Chromium for Playwright), VOICEVOX_URL.
+"""
+
+from __future__ import annotations
+
+import functools
+import hashlib
+import http.server
+import importlib.util
+import json
+import os
+import re
+import shutil
+import socketserver
+import subprocess
+import tempfile
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LABS = REPO_ROOT / "labs" / "mascot-motion"
+EXPORTER = REPO_ROOT / "exporter"
+WEB_DIST = REPO_ROOT / "web" / "dist"
+OUT_DIR = EXPORTER / "out"  # git-ignored: packages, frames and videos made by the tools
+# a validator issue that lesson_voice fixes: a lesson being written is saved without its voices yet
+VOICE_LATER = re.compile(r"^\[Missing audioUrl\]")
+
+
+class LessonToolError(RuntimeError):
+    """A request the tools cannot do (bad op, unknown lesson, no node / web/dist): the message says why."""
+
+
+@functools.lru_cache(maxsize=1)
+def studio():
+    """labs/mascot-motion/studio_server.py as a module (its STORIES_DIR follows STUDIO_STORIES_DIR)."""
+    path = LABS / "studio_server.py"
+    spec = importlib.util.spec_from_file_location("studio_server_for_mcp", path)
+    if not spec or not spec.loader:
+        raise LessonToolError(f"cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def stories_dir() -> Path:
+    return Path(studio().STORIES_DIR)
+
+
+def _data_file(env: str, name: str) -> Path:
+    return Path(os.environ[env]).expanduser().resolve() if os.environ.get(env) else LABS / name
+
+
+def _node() -> str:
+    node = shutil.which("node")
+    if not node:
+        raise LessonToolError("node is not installed (the lesson tools run the Studio's JavaScript)")
+    return node
+
+
+def _run_node(script: Path, args: list[str], stdin: str | None = None, timeout: int = 180) -> tuple[int, dict]:
+    res = subprocess.run([_node(), str(script), *args], input=stdin, capture_output=True, text=True, timeout=timeout,
+                         env=dict(os.environ), cwd=str(script.parent))
+    try:
+        out = json.loads(res.stdout.strip().splitlines()[-1]) if res.stdout.strip() else {}
+    except ValueError:
+        out = {}
+    if not out and res.returncode:
+        raise LessonToolError(f"{script.name} failed ({res.returncode}): {(res.stderr or res.stdout).strip()[-1500:]}")
+    return res.returncode, out
+
+
+def _run_node_multiline(script: Path, args: list[str], timeout: int) -> tuple[int, dict, str]:
+    """a script that prints a pretty JSON object last (lesson_frames.mjs, character_card.mjs) or logs then exits"""
+    res = subprocess.run([_node(), str(script), *args], capture_output=True, text=True, timeout=timeout,
+                         env=dict(os.environ), cwd=str(script.parent))
+    text = res.stdout.strip()
+    start = text.find("{")
+    try:
+        out = json.loads(text[start:]) if start >= 0 else {}
+    except ValueError:
+        out = {}
+    return res.returncode, out, (res.stderr + res.stdout)[-3000:]
+
+
+def cli(request: dict) -> dict:
+    """labs/mascot-motion/lesson_cli.mjs: info / new / check / edit with the Studio's lesson.js"""
+    code, out = _run_node(LABS / "lesson_cli.mjs", [], stdin=json.dumps(request, ensure_ascii=False))
+    if code or "error" in out:
+        raise LessonToolError(out.get("error") or f"lesson_cli.mjs exit {code}")
+    return out
+
+
+def _read(lesson_id: str) -> tuple[dict, str, str]:
+    try:
+        path = studio().story_folder(lesson_id) / "story.json"
+    except (ValueError, FileNotFoundError) as exc:
+        raise LessonToolError(f"lesson '{lesson_id}': {exc}") from exc
+    text = path.read_text(encoding="utf-8")
+    return json.loads(text), text, studio().file_version(text)
+
+
+def _shown(path: Path) -> str:
+    return str(path.relative_to(REPO_ROOT)) if path.is_relative_to(REPO_ROOT) else str(path)
+
+
+def _rule14(lesson_id: str) -> str | None:
+    gen = studio().story_generator(lesson_id)
+    if not gen:
+        return None
+    return (f"{lesson_id} is written by {gen} (AGENTS.md rule 14): edits to story.json are overwritten by its next run "
+            f"and pytest fails while the two differ. Change the script and run it (with --force after hand edits), or "
+            f"pass allow_generated=True and copy the change into the script yourself.")
+
+
+# ------------------------------------------------------------------ reading
+def lesson_list() -> dict:
+    """The cinema lessons (what the Studio's lesson tab opens) + what a lesson can use (voices, sets, characters,
+    costumes, actions, staged scenes) + every lesson_edit op."""
+    info = cli({"cmd": "info"})
+    return {"stories_dir": _shown(stories_dir()), "lessons": studio().list_lessons(), "studio": info}
+
+
+def _summary(story: dict) -> list[dict]:
+    out = []
+    for i, sc in enumerate(story.get("scenes") or []):
+        if not isinstance(sc, dict):
+            out.append({"index": i, "error": "not an object"})
+            continue
+        lines = []
+        for where, ln in _spoken(sc):
+            if isinstance(ln, dict):
+                lines.append({"id": ln.get("id"), "where": where, "voice": ln.get("voice"), "ja": ln.get("jaRuby") or ln.get("ja"),
+                              "vi": ln.get("vi"), **({"reading": ln["ttsText"]} if ln.get("ttsText") else {}),
+                              "voiced": bool(ln.get("audioUrl"))})
+        people = {pid: {k: p.get(k) for k in ("kind", "x", "y", "face", "pose", "scale", "costume") if p.get(k) is not None}
+                  for pid, p in (sc.get("people") or {}).items() if isinstance(p, dict)}
+        cues = [c for c in (sc.get("cues") or []) if isinstance(c, dict)]
+        inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else None
+        out.append({"index": i, "id": sc.get("id"), "type": sc.get("type"), "backdrop": sc.get("backdrop"), "set": sc.get("set"),
+                    "people": people, "lines": lines, **({"cues": cues} if cues else {}),
+                    **({"game": {k: inter.get(k) for k in ("type", "hint", "mode", "items", "spots") if inter.get(k) is not None}} if inter else {}),
+                    **({"holdSec": sc["holdSec"]} if "holdSec" in sc else {})})
+    return out
+
+
+def _spoken(sc: dict) -> Iterator[tuple[str, Any]]:
+    """lesson.js spokenLines: lines, choice responses, done / step lines, tap-spot lines, onTap lines"""
+    for i, ln in enumerate(sc.get("lines") or []):
+        yield f"lines[{i}]", ln
+    mg = sc.get("minigame") if isinstance(sc.get("minigame"), dict) else {}
+    for i, ch in enumerate(mg.get("choices") or []):
+        if isinstance(ch, dict) and ch.get("responseLine"):
+            yield f"minigame.choices[{i}].responseLine", ch["responseLine"]
+    inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else {}
+    if inter.get("doneLine"):
+        yield "interaction.doneLine", inter["doneLine"]
+    for key in ("doneLines", "stepLines"):
+        for i, ln in enumerate(inter.get(key) or []):
+            if ln:
+                yield f"interaction.{key}[{i}]", ln
+    for i, sp in enumerate(inter.get("spots") or []):
+        if isinstance(sp, dict) and sp.get("line"):
+            yield f"interaction.spots[{i}].line", sp["line"]
+    for pid, p in (sc.get("people") or {}).items():
+        if isinstance(p, dict) and isinstance(p.get("onTap"), dict) and p["onTap"].get("line"):
+            yield f"{pid}.onTap.line", p["onTap"]["line"]
+
+
+def lesson_get(lesson_id: str, full: bool = False, scene: str | int | None = None) -> dict:
+    story, _, version = _read(lesson_id)
+    out: dict[str, Any] = {"id": lesson_id, "version": version, "path": _shown(stories_dir() / lesson_id / "story.json"),
+                           "generator": studio().story_generator(lesson_id),
+                           "title": {"ja": story.get("titleJa"), "vi": story.get("titleVi")}, "level": story.get("level"),
+                           "author": story.get("author"), "license": story.get("license"),
+                           "voices": {k: (v or {}).get("speakerId") for k, v in (story.get("voices") or {}).items()},
+                           "scenes": _summary(story)}
+    if scene is not None:
+        scenes = story.get("scenes") or []
+        idx = scene if isinstance(scene, int) else next((i for i, sc in enumerate(scenes) if isinstance(sc, dict) and sc.get("id") == scene), -1)
+        if not 0 <= idx < len(scenes):
+            raise LessonToolError(f"scene '{scene}': no such scene")
+        out["scene_json"] = scenes[idx]
+    if full:
+        out["story"] = story
+    return out
+
+
+# ------------------------------------------------------------------ writing
+def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str = "JLPT N5", author: str = "",
+                  license: str = "") -> dict:
+    made = cli({"cmd": "new", "id": lesson_id, "titleJa": title_ja, "titleVi": title_vi, "level": level})
+    story, entry = made["story"], made["entry"]
+    fields = {k: v for k, v in (("author", author), ("license", license)) if v}
+    if fields:
+        story = cli({"cmd": "edit", "story": story, "ops": [{"op": "set_story", "fields": fields}]})["story"]
+    try:
+        res = studio().create_lesson(story, entry)
+    except (ValueError, FileExistsError) as exc:
+        raise LessonToolError(str(exc)) from exc
+    checked = cli({"cmd": "check", "story": story})
+    return {**res, "id": lesson_id, "scenes": _summary(story), "quick": checked["quick"], "needs_voice": checked["needsVoice"],
+            "next": "lesson_edit to write the scenes (version above as base_version), then lesson_voice, lesson_check, lesson_preview"}
+
+
+def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: bool = True, force: bool = False,
+                allow_generated: bool = False) -> dict:
+    story, _, version = _read(lesson_id)
+    if base_version and base_version != version:
+        return {"saved": False, "conflict": True, "version": version,
+                "error": f"stories/{lesson_id}/story.json changed since version {base_version} (the Studio, a script, git): read it "
+                         f"again with lesson_get and redo the edit on version {version}"}
+    edited = cli({"cmd": "edit", "story": story, "ops": ops})
+    out: dict[str, Any] = {"results": edited["results"], "changes": edited["changes"], "dropped_clips": edited["dropped"],
+                           "quick": edited["quick"], "needs_voice": edited["needsVoice"]}
+    if not save:
+        return {**out, "saved": False, "version": version, "story": edited["story"]}
+    blocked = _rule14(lesson_id)
+    if blocked and not allow_generated:
+        return {**out, "saved": False, "version": version, "error": blocked}
+    full = studio().validate_lesson(lesson_id, edited["story"])
+    blocking = [m for m in full["issues"] if not VOICE_LATER.match(m)]
+    out.update(issues=full["issues"], warnings=full["warnings"])
+    if blocking and not force:
+        return {**out, "saved": False, "version": version,
+                "error": f"content_validator: {len(blocking)} issue(s) — fix them with more ops (or force=True); lines without a voice yet do not block a save"}
+    res = studio().save_lesson(lesson_id, edited["story"], force=True, base_version=version)
+    if res.get("conflict"):
+        return {**out, "saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
+    return {**out, "saved": True, "version": res["version"], "path": res["path"], "pruned": res.get("pruned", []),
+            **({"note": blocked} if blocked else {})}
+
+
+def lesson_check(lesson_id: str) -> dict:
+    story, _, version = _read(lesson_id)
+    quick = cli({"cmd": "check", "story": story})
+    full = studio().validate_lesson(lesson_id, story)
+    return {"id": lesson_id, "version": version, "ok": quick["quick"]["ok"] and full["ok"], "quick": quick["quick"],
+            "issues": full["issues"], "warnings": full["warnings"], "stats": full.get("stats", {}), "needs_voice": quick["needsVoice"],
+            "generator": studio().story_generator(lesson_id)}
+
+
+def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "", allow_generated: bool = False) -> dict:
+    """VOICEVOX clips for the lines that have none of their words (or `lines`), merged into story.json and saved."""
+    story, _, version = _read(lesson_id)
+    if base_version and base_version != version:
+        return {"saved": False, "conflict": True, "version": version, "error": "story.json changed since that version: lesson_get again"}
+    blocked = _rule14(lesson_id)
+    if blocked and not allow_generated:
+        return {"saved": False, "version": version, "error": f"{blocked} (generated lessons: voicevox_generate_story_audio after the script)"}
+    ids = list(dict.fromkeys(lines or cli({"cmd": "check", "story": story})["needsVoice"]))
+    if not ids:
+        return {"saved": False, "version": version, "voiced": [], "note": "every line already has the voice of its words"}
+    try:
+        res = studio().voice_lines(lesson_id, story, ids)
+    except studio().VoicevoxUnavailableError as exc:
+        raise LessonToolError(f"{exc} — start VOICEVOX (voicevox_health) and try again") from exc
+    except ValueError as exc:
+        raise LessonToolError(str(exc)) from exc
+    voiced = res.get("voiced", {})
+    for sc in story.get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        for _, ln in _spoken(sc):
+            v = voiced.get(ln.get("id")) if isinstance(ln, dict) else None
+            if v:
+                ln.update(v)  # as the Studio merges them (studio.js voiceLines)
+                if not v.get("mouth"):
+                    ln.pop("mouth", None)
+                if not v.get("ttsFor"):
+                    ln.pop("ttsFor", None)
+    if not voiced:
+        return {"saved": False, "version": version, "voiced": [], "errors": res.get("errors", {})}
+    saved = studio().save_lesson(lesson_id, story, force=True, base_version=version)
+    if saved.get("conflict"):
+        return {"saved": False, "conflict": True, "version": saved["version"], "error": saved.get("error")}
+    return {"saved": True, "version": saved["version"], "voiced": sorted(voiced), "errors": res.get("errors", {}), "format": res.get("format"),
+            "durations": {k: v.get("durationSec") for k, v in voiced.items()}, "issues": saved.get("issues", [])}
+
+
+# ------------------------------------------------------------------ packages, pictures, videos
+def _studio_data() -> tuple[dict, dict]:
+    motions = json.loads(_data_file("MOTIONS_JSON", "motions.json").read_text(encoding="utf-8"))
+    chars_path = _data_file("CHARACTERS_JSON", "characters.json")
+    characters = json.loads(chars_path.read_text(encoding="utf-8")) if chars_path.exists() else {"palette": {}, "guests": {}}
+    return motions, characters
+
+
+def _package_bytes(lesson_id: str, force: bool) -> dict:
+    story, _, version = _read(lesson_id)
+    motions, characters = _studio_data()
+    try:
+        res = studio().package_lesson(lesson_id, story, force=force, motions=motions, characters=characters)
+    except ValueError as exc:
+        raise LessonToolError(str(exc)) from exc
+    return {**res, "version": version}
+
+
+def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> dict:
+    res = _package_bytes(lesson_id, force)
+    if not res.get("packaged"):
+        return {"packaged": False, "issues": res["issues"], "warnings": res["warnings"],
+                "error": "content_validator has issues: fix them (lesson_voice for missing voices) or force=True"}
+    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.lesson.zip"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(res["zip"])
+    m = res["manifest"]
+    return {"packaged": True, "path": str(out), "bytes": len(res["zip"]), "sha256": hashlib.sha256(res["zip"]).hexdigest(),
+            "files": len(m.get("files", [])), "credits": m.get("credits", []), "license": m.get("license", {}),
+            "motions": m.get("motions", []), "warnings": res["warnings"], "version": res["version"],
+            "check": "cd mcp-server && uv run python lesson_package.py verify <path> --validate"}
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args: Any) -> None:  # noqa: D401 - silence
+        pass
+
+
+@contextmanager
+def _serve_app() -> Iterator[str]:
+    """web/dist (the built app) on a free local port"""
+    if not (WEB_DIST / "index.html").is_file():
+        raise LessonToolError("web/dist is missing: cd web && npm run build (lesson pictures and videos play the built app)")
+    handler = functools.partial(_Quiet, directory=str(WEB_DIST))
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    srv.daemon_threads = True
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        yield f"http://127.0.0.1:{srv.server_address[1]}"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 960) -> dict:
+    """PNG pictures of a scene at chosen seconds, played from the lesson's package (voices or not)"""
+    res = _package_bytes(lesson_id, force=True)
+    out = Path(out_dir).expanduser().resolve() if out_dir else OUT_DIR / "frames" / lesson_id
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="lesson-preview-") as td:
+        zpath = Path(td) / f"{lesson_id}.lesson.zip"
+        zpath.write_bytes(res["zip"])
+        with _serve_app() as url:
+            code, frames, log = _run_node_multiline(EXPORTER / "lesson_frames.mjs", [
+                "--package", str(zpath), "--url", url, "--scene", str(int(scene)),
+                "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), "--width", str(int(width))], timeout=300)
+    if "error" in frames or not frames.get("frames"):
+        raise LessonToolError(f"lesson_frames.mjs: {frames.get('error') or log}")
+    return {**frames, "ok": code == 0, "issues": res.get("issues", []),
+            "look_at": "open each PNG: characters on their marks, faces clear of game cards, costumes, captions"}
+
+
+def _frame_png(mp4: Path, sec: float, out: Path) -> bool:
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, sec):.3f}", "-i", str(mp4), "-frames:v", "1", str(out)],
+                       capture_output=True, text=True, timeout=60)
+    return r.returncode == 0 and out.is_file()
+
+
+def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 960, force: bool = False,
+                      voice_only: bool = False, max_sec: int = 600) -> dict:
+    res = _package_bytes(lesson_id, force)
+    if not res.get("packaged"):
+        return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
+    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="lesson-mp4-") as td:
+        zpath = Path(td) / f"{lesson_id}.lesson.zip"
+        zpath.write_bytes(res["zip"])
+        with _serve_app() as url:
+            args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), "--width", str(int(width)),
+                    "--max-sec", str(int(max_sec))] + (["--voice-only"] if voice_only else [])
+            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], capture_output=True, text=True,
+                               timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
+    tl_path = Path(f"{out}.timeline.json")
+    if not tl_path.is_file():
+        raise LessonToolError(f"export_video.mjs failed ({r.returncode}): {(r.stderr + r.stdout)[-2000:]}")
+    tl = json.loads(tl_path.read_text(encoding="utf-8"))
+    frames_dir = Path(f"{out}.frames")
+    frames_dir.mkdir(exist_ok=True)
+    # what to look at: each scene once its dissolve is over (≈ 0.6 s), each line halfway through, the last frame
+    starts = [s["atSec"] for s in tl.get("scenes", [])] + [tl.get("durationSec", 0)]
+    picks = [(f"scene {s['sceneIdx']}", min(s["atSec"] + 1.0, (s["atSec"] + starts[i + 1]) / 2)) for i, s in enumerate(tl.get("scenes", []))]
+    picks += [(f"line {c.get('lineId')}", c.get("offsetMs", 0) / 1000 + (c.get("durationSec") or 1.0) / 2)
+              for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
+    picks.append(("the end", max(0.0, tl.get("durationSec", 0) - 0.2)))
+    picks.sort(key=lambda p: p[1])
+    frames = []
+    for label, sec in picks:
+        f = frames_dir / f"{sec:07.2f}s-{re.sub(r'[^a-z0-9]+', '_', label)}.png"
+        if _frame_png(out, sec, f):
+            frames.append({"label": label, "at": round(sec, 2), "file": str(f)})
+    voices = [{"line": c.get("lineId"), "at": round(c.get("offsetMs", 0) / 1000, 3), "sec": c.get("durationSec")}
+              for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
+    problems = list(tl.get("errors", [])) + [f"missing audio: {u}" for u in tl.get("missingAudio", [])] + \
+        [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in tl.get("overlaps", [])]
+    return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "timeline": str(tl_path),
+            "durationSec": tl.get("durationSec"), "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
+            "credits": tl.get("credits", {}).get("lines", []), "problems": problems,
+            **({"log": (r.stderr + r.stdout)[-1500:]} if r.returncode else {})}
+
+
+# ------------------------------------------------------------------ character cards
+def character_export_card(key: str, out_dir: str = "", request: str = "") -> dict:
+    out = Path(out_dir).expanduser().resolve() if out_dir else OUT_DIR / "cards"
+    args = ["export", key, "--out", str(out)] + (["--request", request] if request else [])
+    code, res, log = _run_node_multiline(LABS / "character_card.mjs", args, timeout=120)
+    if code or "error" in res:
+        raise LessonToolError(res.get("error") or log)
+    return {**res, "next": "edit <key>.character.json (or hand <key>.prompt.md + <key>.sheet.png to another AI), then character_import_card"}
+
+
+def character_import_card(card_path: str, as_key: str = "", write: bool = True, force: bool = False) -> dict:
+    card = Path(card_path).expanduser().resolve()
+    args = ["import" if write else "check", str(card)] + (["--as", as_key] if as_key else []) + (["--force"] if force and write else [])
+    if not write:
+        args += ["--sheet", str(card.with_suffix("").with_suffix("")) + ".check.png"]
+    code, res, log = _run_node_multiline(LABS / "character_card.mjs", args, timeout=120)
+    if not res:
+        raise LessonToolError(log)
+    if res.get("written") and res.get("key"):
+        res["lessons"] = [u for u in studio().find_usages(res["key"], stories_dir=stories_dir(), guest=True)]
+    return res

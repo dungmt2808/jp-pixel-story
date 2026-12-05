@@ -1,0 +1,499 @@
+#!/usr/bin/env node
+/**
+ * タヌ Studio's lesson tab on the command line: the same lesson.js the Studio's buttons call (MM.Lesson), run on a
+ * story.json given on stdin. The MCP tools (mcp-server/lesson_tools.py: lesson_create, lesson_edit, lesson_check)
+ * call this, so a command and a click make the same lesson.
+ *
+ *   echo '{"cmd": "info"}' | node labs/mascot-motion/lesson_cli.mjs
+ *        -> what a lesson can use: voices, sets (+ their ground y), characters, costumes, actions, staged scenes, ops
+ *   echo '{"cmd": "new", "id": "aisatsu", "titleJa": "あいさつ", "titleVi": "Chào hỏi"}' | node …/lesson_cli.mjs
+ *        -> {story, entry}: a new lesson from the Studio's template (+ Bài mới) and its stories/index.json entry
+ *   echo '{"cmd": "edit", "story": {…}, "ops": [{"op": "add_line", …}, …]}' | node …/lesson_cli.mjs
+ *        -> {story, results, dropped, changes, quick, needsVoice}: every op applied in order (none if one fails), the
+ *           clips of lines whose words or voice changed taken off (as a Studio save does), what changed, the quick
+ *           check, the lines that have no voice of their words yet
+ *   echo '{"cmd": "check", "story": {…}}' | node …/lesson_cli.mjs   -> {quick, needsVoice}
+ *
+ * The answer is one JSON object on stdout; {error} (exit code 2) when the request cannot be done.
+ * MOTIONS_JSON / CHARACTERS_JSON / SCENES_JSON: other copies of the Studio's data (tests, a scratch copy).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const dataFile = (env, name) => (process.env[env] ? path.resolve(process.env[env]) : path.join(HERE, name));
+const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
+
+// ------------------------------------------------------------------ the Studio's code in a sandbox (no drawing)
+function noCanvas() {
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) })), set: (t, k, v) => { t[k] = v; return true; } });
+  return { width: 1, height: 1, getContext: () => ctx };
+}
+export function loadStudio() {
+  const sandbox = {
+    window: { MM: {} }, document: { createElement: noCanvas }, console, Math, Object, Array, Number, String, Set, Map, Uint8Array, Uint32Array,
+    Int16Array, Uint8ClampedArray, Float32Array, JSON, Error, performance, URL,
+  };
+  vm.createContext(sandbox);
+  // the sets' code too: SET_FEET reads the ground of the village (MM.FEET) and the snowfield (MM.SNOW_GROUND) from them
+  for (const f of ["mascots.js", "world.js", "world2.js", "world3.js", "props.js", "keyframes.js", "motioncard.js", "lesson.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
+  }
+  const MM = sandbox.window.MM;
+  const characters = readJson(dataFile("CHARACTERS_JSON", "characters.json"), { palette: {}, guests: {} });
+  MM.loadCharacters(characters);
+  const motions = readJson(dataFile("MOTIONS_JSON", "motions.json"), {});
+  MM.loadMotions(JSON.parse(JSON.stringify(motions)));
+  const staged = readJson(dataFile("SCENES_JSON", "scenes.json"), { scenes: {} }).scenes || {};
+  return { MM, motions, characters, staged };
+}
+
+const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const clone = (v) => JSON.parse(JSON.stringify(v));
+class OpError extends Error {}
+const fail = (msg) => { throw new OpError(msg); };
+
+// ------------------------------------------------------------------ what the ops are (also the `info` answer)
+export const OPS = {
+  set_story: "{fields: {titleJa, titleVi, level, author, license, series, characterCard, reading}} — the lesson's own fields (null deletes); author + license are the Studio's Ghi công",
+  add_scene: "{after?, like?, id?} — a new dialogue scene after `after` (default: the last) with the set and people of `like` (default: `after`), no lines yet (+ Cảnh)",
+  insert_staged_scene: "{name | staged: {set, params, actors}, after?, id?} — a scene staged in the Scene tab (scenes.json) with its set and mascots where they stand",
+  put_scene: "{scene?, after?, json} — a whole scene as JSON: replaces `scene`, or is inserted after `after` (default: at the end)",
+  set_scene: "{scene, fields: {id, holdSec, titleCard, actionLabel, stamp, light, overlays, …}} — scene fields (null deletes); lines / people / cues / interaction have their own ops",
+  remove_scene: "{scene}",
+  move_scene: "{scene, to} — to index `to`",
+  set_backdrop: "{scene, set, params?} — a Studio set (see sets); people on the old ground stand on the new one",
+  add_person: "{scene, who, id?, x?, y?, face?: left|right, pose?, scale?, costume?} — a character (cast or guest) on the 320×200 stage; y is the feet (default: the set's ground)",
+  set_person: "{scene, person, x?, y?, face?, pose?, scale?, costume?} — move / turn / re-pose (alias move_person)",
+  remove_person: "{scene, person} — with their moves in the cues",
+  add_line: "{scene, ja, vi?, voice?, at?} — a spoken line ({漢字|かんじ} furigana in ja); voice: narr or a mascot of the scene (default: the first mascot); at: its index",
+  set_line: "{line, ja?, vi?, voice?, reading?} — a line's words (jaPlain follows), translation, voice, reading for VOICEVOX ('' = read the words) (aliases set_text, set_reading, set_voice)",
+  add_ruby: "{line, word, reading, nth?} — furigana for the nth (0) `word` of the line not already in {…|…}",
+  remove_line: "{line} — with its cues; tips and labels anchored after it move up",
+  move_line: "{line, by} — up (-1) or down (1), what is anchored on it moves along",
+  add_cue: "{line, who, action, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s)",
+  remove_cue: "{line, who} — the plain moves of `who` on that line",
+  add_drag_game: "{scene, hint?, items: [{label, labelVi?, from: [x, y], to: [x, y], id?}], doneLine?: {ja, vi?, voice?}} — word cards dragged to their places (> 18 px apart)",
+  add_tap_game: "{scene, hint?, spots: [{label, labelVi?, x, y, r?, id?, line?: {ja, vi?, voice?}}], mode?: one, doneLine?} — tap the right places",
+  remove_game: "{scene} — the scene's interaction",
+};
+const ALIASES = { move_person: "set_person", set_text: "set_line", set_reading: "set_line", set_voice: "set_line" };
+const STORY_FIELDS = new Set(["titleJa", "titleVi", "level", "author", "license", "series", "characterCard", "reading"]);
+const OWN_OPS = new Set(["lines", "people", "cues", "interaction"]);
+
+// ------------------------------------------------------------------ the ops
+function makeOps(MM, motions, staged) {
+  const ML = MM.Lesson;
+  const mascots = (story) => new Set([...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")), ...Object.keys((isObj(story.mascotCast) && story.mascotCast.guests) || {})]);
+  const actions = (story) => new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions), ...ML.packActions(story.mascotMotions), ...ML.PERSON_POSES]);
+  const near = (set, a) => [...set].filter((n) => n.split(".")[0].slice(0, 3) === String(a).slice(0, 3)).sort().slice(0, 6);
+
+  const sceneIndex = (story, ref, what = "scene") => {
+    if (ref === undefined || ref === null) fail(`${what}: missing (a scene id or index)`);
+    const i = typeof ref === "number" ? ref : story.scenes.findIndex((sc) => isObj(sc) && sc.id === ref);
+    if (!Number.isInteger(i) || i < 0 || i >= story.scenes.length) fail(`${what} '${ref}': no such scene (${story.scenes.map((sc, k) => `${k}:${(sc && sc.id) || "?"}`).join(", ")})`);
+    if (!isObj(story.scenes[i])) fail(`${what} '${ref}': not an object`);
+    return i;
+  };
+  const sceneOf = (story, ref) => story.scenes[sceneIndex(story, ref)];
+  /** a line by id: its scene, and its index in scene.lines (-1: a done / step / tap line) */
+  const findLine = (story, id) => {
+    if (typeof id !== "string" || !id) fail("line: missing (a line id such as l03)");
+    for (const sc of story.scenes) {
+      if (!isObj(sc)) continue;
+      for (const { line } of ML.spokenLines(sc)) if (isObj(line) && line.id === id) return { sc, line, index: Array.isArray(sc.lines) ? sc.lines.indexOf(line) : -1 };
+    }
+    fail(`line '${id}': no such line`);
+  };
+  const person = (sc, pid) => {
+    const p = isObj(sc.people) ? sc.people[pid] : null;
+    if (!isObj(p)) fail(`person '${pid}' is not in scene ${sc.id} (${Object.keys(sc.people || {}).join(", ") || "nobody"})`);
+    return p;
+  };
+  const checkVoice = (story, sc, voice) => {
+    if (!voice) return ML.speakersOf(story, sc)[1] || "narr";
+    if (!ML.VOICES[voice] && !(isObj(story.voices) && story.voices[voice])) fail(`voice '${voice}': not a Studio voice (${Object.keys(ML.VOICES).join(", ")}) nor in story.voices`);
+    return voice;
+  };
+  const checkJa = (ja, what) => {
+    if (typeof ja !== "string" || !ja.trim()) fail(`${what}: the Japanese words are missing`);
+    const bad = ML.rubyProblems(ja);
+    if (bad.length) fail(`${what}: ${bad.join("; ")} — write {漢字|かんじ}`);
+    return ja.trim();
+  };
+  const newLine = (story, sc, spec, what) => {
+    if (!isObj(spec)) fail(`${what}: {ja, vi?, voice?}`);
+    const voice = checkVoice(story, sc, spec.voice);
+    ML.ensureVoice(story, voice);
+    return ML.makeLine(ML.nextLineId(story), voice, checkJa(spec.ja, what), String(spec.vi || ""));
+  };
+  const insertAt = (story, sc, after) => {
+    const at = after === undefined ? story.scenes.length : sceneIndex(story, after, "after") + 1;
+    story.scenes.splice(at, 0, sc);
+    return at;
+  };
+  const sceneId = (story, want, sc) => {
+    if (want === undefined) return;
+    const v = String(want).trim().replace(/[^\w-]+/g, "_");
+    if (!v) fail("id: empty");
+    if (story.scenes.some((x) => x !== sc && isObj(x) && x.id === v)) fail(`scene id '${v}' is taken`);
+    sc.id = v;
+  };
+  const point = (v, what) => {
+    if (!Array.isArray(v) || v.length !== 2 || !v.every((n) => typeof n === "number" && Number.isFinite(n))) fail(`${what}: [x, y] on the 320×200 stage`);
+    if (v[0] < 0 || v[0] > 320 || v[1] < 0 || v[1] > 200) fail(`${what}: [${v}] is off the 320×200 stage`);
+    return v.map(Math.round);
+  };
+  const placePerson = (story, sc, pid, a) => {
+    const p = person(sc, pid);
+    for (const k of ["x", "y", "scale"]) {
+      if (a[k] === undefined) continue;
+      if (typeof a[k] !== "number" || !Number.isFinite(a[k])) fail(`${k}: a number`);
+      if (k === "x" && (a.x < -40 || a.x > 360)) fail(`x ${a.x}: off stage (0…320)`);
+      if (k === "y" && (a.y < 0 || a.y > 200)) fail(`y ${a.y}: off stage (0…200, the feet)`);
+      if (k === "scale" && (a.scale < 0.4 || a.scale > 4)) fail(`scale ${a.scale}: 0.4…4`);
+      p[k] = k === "scale" ? Math.round(a.scale * 100) / 100 : Math.round(a[k]);
+    }
+    if (a.face !== undefined) {
+      if (a.face !== "left" && a.face !== "right") fail("face: left or right");
+      p.face = a.face;
+    }
+    if (a.pose !== undefined) {
+      const acts = actions(story);
+      if (!acts.has(a.pose)) fail(`pose '${a.pose}': no such action${near(acts, a.pose).length ? ` (near: ${near(acts, a.pose).join(", ")})` : ""}`);
+      p.pose = a.pose;
+    }
+    if (a.costume !== undefined) {
+      if (a.costume === null || a.costume === "") delete p.costume;
+      else if (!MM.COSTUMES[a.costume]) fail(`costume '${a.costume}': ${Object.keys(MM.COSTUMES).join(", ")}`);
+      else p.costume = a.costume;
+    }
+    return p;
+  };
+  const setFields = (obj, fields, allowed, what) => {
+    if (!isObj(fields)) fail(`${what}: fields {…}`);
+    for (const [k, v] of Object.entries(fields)) {
+      if (!allowed(k)) fail(`${what}: '${k}' cannot be set here`);
+      if (v === null) delete obj[k];
+      else obj[k] = clone(v);
+    }
+  };
+  const game = (story, sc, kind, a) => {
+    if (a.hint !== undefined) sc.interaction.hint = String(a.hint);
+    if (a.mode !== undefined) sc.interaction.mode = a.mode;
+    if (a.doneLine !== undefined) sc.interaction.doneLine = newLine(story, sc, a.doneLine, "doneLine");
+    return { scene: sc.id, type: kind, ...(kind === "drag" ? { items: sc.interaction.items.map((it) => it.id), clashes: ML.dragClashes(sc) } : { spots: sc.interaction.spots.map((s) => s.id) }) };
+  };
+
+  return {
+    set_story(story, a) {
+      setFields(story, a.fields, (k) => STORY_FIELDS.has(k), "set_story");
+      return { fields: Object.keys(a.fields) };
+    },
+    add_scene(story, a) {
+      const like = a.like !== undefined ? sceneOf(story, a.like) : a.after !== undefined ? sceneOf(story, a.after) : story.scenes[story.scenes.length - 1];
+      const sc = ML.sceneLike(story, like);
+      sceneId(story, a.id, sc);
+      return { scene: sc.id, index: insertAt(story, sc, a.after) };
+    },
+    insert_staged_scene(story, a) {
+      const s = isObj(a.staged) ? a.staged : staged[a.name];
+      if (!isObj(s)) fail(`staged scene '${a.name}': none in scenes.json (${Object.keys(staged).join(", ")})`);
+      const sc = ML.stagedToScene(story, a.id || a.name || "scene", s, MM.MOTIONS);
+      return { scene: sc.id, index: insertAt(story, sc, a.after), people: Object.keys(sc.people), holdSec: sc.holdSec };
+    },
+    put_scene(story, a) {
+      if (!isObj(a.json)) fail("json: a scene object {id, type, lines, …}");
+      if (a.scene !== undefined) {
+        const i = sceneIndex(story, a.scene);
+        const next = ML.confirmEditedReadings(story.scenes[i], clone(a.json));
+        if (story.scenes.some((x, k) => k !== i && isObj(x) && x.id === next.id)) fail(`scene id '${next.id}' is taken`);
+        story.scenes[i] = next;
+        return { scene: next.id, index: i };
+      }
+      const sc = ML.confirmEditedReadings(null, clone(a.json));
+      if (story.scenes.some((x) => isObj(x) && x.id === sc.id)) fail(`scene id '${sc.id}' is taken`);
+      return { scene: sc.id, index: insertAt(story, sc, a.after) };
+    },
+    set_scene(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const { id, ...rest } = isObj(a.fields) ? a.fields : fail("fields: {…}");
+      sceneId(story, id, sc);
+      setFields(sc, rest, (k) => !OWN_OPS.has(k), "set_scene");
+      return { scene: sc.id };
+    },
+    remove_scene(story, a) {
+      const i = sceneIndex(story, a.scene);
+      if (story.scenes.length < 2) fail("a lesson keeps at least one scene");
+      const [sc] = story.scenes.splice(i, 1);
+      return { removed: sc.id };
+    },
+    move_scene(story, a) {
+      const i = sceneIndex(story, a.scene);
+      if (!Number.isInteger(a.to) || a.to < 0 || a.to >= story.scenes.length) fail(`to: 0…${story.scenes.length - 1}`);
+      const [sc] = story.scenes.splice(i, 1);
+      story.scenes.splice(a.to, 0, sc);
+      return { scene: sc.id, index: a.to };
+    },
+    set_backdrop(story, a) {
+      const sc = sceneOf(story, a.scene);
+      if (!(a.set in ML.SET_FEET)) fail(`set '${a.set}': ${Object.keys(ML.SET_FEET).join(", ")}`);
+      const s = ML.setBackdrop(sc, a.set, a.params);
+      return { scene: sc.id, backdrop: sc.backdrop, set: s.values, feet: ML.feetOf(sc) };
+    },
+    add_person(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const cast = mascots(story);
+      if (!cast.has(a.who)) fail(`who '${a.who}': ${[...cast].join(", ")}`);
+      const n = Object.keys(sc.people || {}).length;
+      let pid = ML.addPerson(sc, a.who, (0.2 + n * 0.37) % 1);
+      if (a.id !== undefined && a.id !== pid) {
+        const want = String(a.id).trim();
+        if (!/^[\w-]{1,40}$/.test(want) || sc.people[want]) fail(`id '${a.id}': taken or not a-z 0-9 _ -`);
+        sc.people[want] = sc.people[pid];
+        delete sc.people[pid];
+        pid = want;
+      }
+      const p = placePerson(story, sc, pid, a);
+      return { scene: sc.id, person: pid, x: p.x, y: p.y };
+    },
+    set_person(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const p = placePerson(story, sc, a.person, a);
+      return { scene: sc.id, person: a.person, x: p.x, y: p.y, face: p.face, pose: p.pose };
+    },
+    remove_person(story, a) {
+      const sc = sceneOf(story, a.scene);
+      person(sc, a.person);
+      ML.removePerson(sc, a.person);
+      return { scene: sc.id, removed: a.person };
+    },
+    add_line(story, a) {
+      const sc = sceneOf(story, a.scene);
+      const voice = checkVoice(story, sc, a.voice);
+      const ln = ML.addLine(story, sc, voice, checkJa(a.ja, "ja"), String(a.vi || ""));
+      let i = sc.lines.length - 1;
+      if (a.at !== undefined) {
+        if (!Number.isInteger(a.at) || a.at < 0 || a.at > i) fail(`at: 0…${i}`);
+        for (; i > a.at; i -= 1) ML.moveLine(sc, i, -1);
+      }
+      return { scene: sc.id, line: ln.id, index: i, voice: ln.voice };
+    },
+    set_line(story, a) {
+      const { sc, line } = findLine(story, a.line);
+      if (a.ja !== undefined) ML.setLineText(line, checkJa(a.ja, "ja"));
+      if (a.vi !== undefined) line.vi = String(a.vi);
+      if (a.voice !== undefined) ML.setLineVoice(story, line, checkVoice(story, sc, a.voice));
+      if (a.reading !== undefined) ML.setLineReading(line, a.reading);
+      return { line: line.id, jaRuby: line.jaRuby, ...(line.ttsText ? { reading: line.ttsText } : {}), voice: line.voice };
+    },
+    add_ruby(story, a) {
+      const { line } = findLine(story, a.line);
+      const text = String(line.jaRuby || "");
+      const word = String(a.word || "");
+      if (!word) fail("word: the kanji to give furigana");
+      // the nth occurrence outside {…|…}
+      let from = 0, hit = -1;
+      for (let k = 0; k <= (a.nth || 0); k++) {
+        for (hit = text.indexOf(word, from); hit >= 0; hit = text.indexOf(word, hit + 1)) {
+          let depth = 0;
+          for (let j = 0; j < hit; j++) depth += text[j] === "{" ? 1 : text[j] === "}" ? -1 : 0;
+          if (depth === 0) break;
+        }
+        if (hit < 0) fail(`'${word}' (#${k}) is not in ${line.id} outside {…|…}: ${text}`);
+        from = hit + word.length;
+      }
+      const next = ML.addRuby(text, hit, hit + word.length, a.reading);
+      if (!next) fail(`cannot add {${word}|${a.reading}}: empty reading or braces`);
+      ML.setLineText(line, next);
+      return { line: line.id, jaRuby: line.jaRuby };
+    },
+    remove_line(story, a) {
+      const { sc, line, index } = findLine(story, a.line);
+      if (index < 0) fail(`line '${line.id}' is a done / tap / step line: change its scene's interaction (put_scene or a game op)`);
+      ML.removeLine(sc, index);
+      return { scene: sc.id, removed: line.id };
+    },
+    move_line(story, a) {
+      const { sc, line, index } = findLine(story, a.line);
+      if (index < 0) fail(`line '${line.id}' is not in the scene's lines`);
+      const by = Number(a.by) || 0;
+      const to = index + by;
+      if (!by || to < 0 || to >= sc.lines.length) fail(`by: the line is ${index} of 0…${sc.lines.length - 1}`);
+      for (let i = index; i !== to; i += Math.sign(by)) ML.moveLine(sc, i, Math.sign(by));
+      return { scene: sc.id, line: line.id, index: to };
+    },
+    add_cue(story, a) {
+      const { sc, line, index } = findLine(story, a.line);
+      if (index < 0) fail(`line '${line.id}' is not in the scene's lines: cues follow scene.lines`);
+      person(sc, a.who);
+      const acts = actions(story);
+      if (!acts.has(a.action)) fail(`action '${a.action}': no such action${near(acts, a.action).length ? ` (near: ${near(acts, a.action).join(", ")})` : ""}`);
+      ML.addLineAction(sc, index, a.who, a.action, a.delay || 0);
+      return { scene: sc.id, line: line.id, cues: ML.lineActions(sc, index).map((x) => `${x.who} · ${x.label}${x.delay ? ` +${x.delay}s` : ""}`) };
+    },
+    remove_cue(story, a) {
+      const { sc, line, index } = findLine(story, a.line);
+      const mine = ML.lineActions(sc, index).filter((x) => x.who === a.who && x.editable);
+      if (!mine.length) fail(`${a.who} does nothing of their own on ${line.id}`);
+      // from the last: indexes of earlier moves stay right
+      for (const x of mine.sort((p, q) => q.ci - p.ci || q.mi - p.mi)) ML.removeLineAction(sc, x.ci, x.mi);
+      return { scene: sc.id, line: line.id, removed: mine.length };
+    },
+    add_drag_game(story, a) {
+      const sc = sceneOf(story, a.scene);
+      ML.addDragGame(sc);
+      if (a.items !== undefined) {
+        if (!Array.isArray(a.items) || !a.items.length) fail("items: [{label, labelVi?, from: [x, y], to: [x, y]}, …]");
+        sc.interaction.items = [];
+        a.items.forEach((spec, k) => {
+          if (!isObj(spec) || !spec.label) fail(`items[${k}]: {label, labelVi?, from, to}`);
+          const it = ML.addDragItem(sc);
+          const { from, to, id, ...rest } = spec;
+          Object.assign(it, clone(rest), { from: point(from, `items[${k}].from`), to: point(to, `items[${k}].to`) });
+          if (id !== undefined) it.id = String(id);
+        });
+      }
+      return game(story, sc, "drag", a);
+    },
+    add_tap_game(story, a) {
+      const sc = sceneOf(story, a.scene);
+      ML.addTapGame(sc);
+      if (a.spots !== undefined) {
+        if (!Array.isArray(a.spots) || !a.spots.length) fail("spots: [{label, labelVi?, x, y, r?}, …]");
+        sc.interaction.spots = [];
+        a.spots.forEach((spec, k) => {
+          if (!isObj(spec) || !spec.label) fail(`spots[${k}]: {label, labelVi?, x, y, r?}`);
+          const sp = ML.addTapSpot(sc);
+          const { line, id, ...rest } = spec;
+          const [x, y] = point([spec.x, spec.y], `spots[${k}] x, y`);
+          Object.assign(sp, clone(rest), { x, y });
+          if (id !== undefined) sp.id = String(id);
+          if (line !== undefined) sp.line = newLine(story, sc, line, `spots[${k}].line`);
+        });
+      }
+      return game(story, sc, "tap", a);
+    },
+    remove_game(story, a) {
+      const sc = sceneOf(story, a.scene);
+      if (!sc.interaction) fail(`scene ${sc.id} has no game`);
+      delete sc.interaction;
+      return { scene: sc.id };
+    },
+  };
+}
+
+// ------------------------------------------------------------------ what changed (paths with the values before / after)
+function changes(a, b, limit = 80) {
+  const out = [];
+  const short = (v) => {
+    if (v === undefined) return undefined;
+    const s = JSON.stringify(v);
+    return s.length > 240 ? `${s.slice(0, 237)}…` : JSON.parse(JSON.stringify(v));
+  };
+  const walk = (x, y, p) => {
+    if (out.length >= limit || x === y) return;
+    const ox = x && typeof x === "object", oy = y && typeof y === "object";
+    if (!ox || !oy || Array.isArray(x) !== Array.isArray(y)) { out.push({ path: p || "(story)", before: short(x), after: short(y) }); return; }
+    if (Array.isArray(x) && x.length !== y.length) {
+      // a list that grew or shrank (lines, scenes): show it by ids where it has them
+      const ids = (l) => (l.every((e) => isObj(e) && typeof e.id === "string") ? l.map((e) => e.id) : null);
+      if (ids(x) && ids(y)) {
+        out.push({ path: p, before: ids(x), after: ids(y) });
+        const was = new Map(x.map((e) => [e.id, e]));
+        y.forEach((e, k) => { if (was.has(e.id)) walk(was.get(e.id), e, `${p}[${k} ${e.id}]`); else out.push({ path: `${p}[${k} ${e.id}]`, before: undefined, after: short(e) }); });
+        return;
+      }
+    }
+    const keys = Array.isArray(x) ? [...Array(Math.max(x.length, y.length)).keys()] : [...new Set([...Object.keys(x), ...Object.keys(y)])];
+    for (const k of keys) {
+      const sub = Array.isArray(x) ? `${p}[${k}${isObj(y[k] ?? x[k]) && (y[k] ?? x[k]).id ? ` ${(y[k] ?? x[k]).id}` : ""}]` : p ? `${p}.${k}` : k;
+      if (!(k in x) || !(k in y)) out.push({ path: sub, before: short(x[k]), after: short(y[k]) });
+      else walk(x[k], y[k], sub);
+    }
+  };
+  walk(a, b, "");
+  return out;
+}
+
+// ------------------------------------------------------------------ commands
+export function run(req, studio = loadStudio()) {
+  const { MM, motions, staged } = studio;
+  const ML = MM.Lesson;
+  const quick = (story, baseline) => ML.quickCheck(story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions, audioBaseline: baseline,
+    mascots: Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")) });
+  // the lines 🔊 "Giọng câu đã đổi" would voice (studio.js linesNeedingVoice): words to say, no clip of these words
+  const needsVoice = (story, baseline) => {
+    const out = new Set();
+    for (const sc of story.scenes || []) if (isObj(sc)) for (const { line } of ML.spokenLines(sc)) {
+      if (isObj(line) && line.id && ML.spokenText(line).trim() && ML.lineAudioState(line, story, baseline) !== "ok") out.add(line.id);
+    }
+    return [...out];
+  };
+  switch (req && req.cmd) {
+    case "info": {
+      const knobs = { village: ["cam", "tod"], engawa: ["clear", "plate", "dango"], moon: ["rabbit"], snow: ["cam", "night"], house: ["fusuma", "door"], stage: ["curtain"], closeup: ["tod"], pond: [], plain: [] };
+      return {
+        stage: "320×200 px; x left→right, y down; a person's y is where their feet are",
+        voices: Object.fromEntries(Object.entries(ML.VOICES).map(([k, v]) => [k, v.label])),
+        sets: Object.fromEntries(Object.entries(ML.SET_FEET).map(([k, feet]) => [k, { feet, params: knobs[k] || [] }])),
+        characters: Object.fromEntries(Object.entries(MM.DEFS).filter(([k]) => !k.startsWith("__")).map(([k, d]) => [k, `${d.name || k}${d.kind ? ` (${d.kind})` : ""}`])),
+        costumes: Object.keys(MM.COSTUMES),
+        actions: [...new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions)])].sort(),
+        personPoses: ML.PERSON_POSES,
+        stagedScenes: Object.fromEntries(Object.entries(staged).map(([k, s]) => [k, `${s.set}: ${(s.actors || []).map((x) => `${x.who} ${x.action}`).join(", ")}`])),
+        ops: OPS,
+      };
+    }
+    case "new": {
+      const story = ML.newStory({ id: req.id, titleJa: req.titleJa, titleVi: req.titleVi, level: req.level || "JLPT N5" });
+      return { story, entry: ML.catalogEntry(story) };
+    }
+    case "check": {
+      if (!isObj(req.story)) throw new OpError("story: the story.json object");
+      const baseline = ML.audioBaseline(isObj(req.baseline) ? req.baseline : req.story);
+      return { quick: quick(req.story, baseline), needsVoice: needsVoice(req.story, baseline) };
+    }
+    case "edit": {
+      if (!isObj(req.story) || !Array.isArray(req.story.scenes)) throw new OpError("story: the story.json object (with scenes)");
+      if (!Array.isArray(req.ops) || !req.ops.length) throw new OpError("ops: a list of {op, …} (see info.ops)");
+      const before = clone(req.story);
+      const story = clone(req.story);
+      const baseline = ML.audioBaseline(isObj(req.baseline) ? req.baseline : before);
+      const ops = makeOps(MM, motions, staged);
+      const results = [];
+      req.ops.forEach((o, k) => {
+        const name = isObj(o) ? ALIASES[o.op] || o.op : null;
+        if (!name || !ops[name]) throw new OpError(`ops[${k}]: unknown op '${isObj(o) ? o.op : o}' (${Object.keys(OPS).join(", ")})`);
+        try {
+          results.push({ op: o.op, ...ops[name](story, o) });
+        } catch (e) {
+          throw new OpError(`ops[${k}] ${o.op}: ${e.message}`);
+        }
+      });
+      // what a Studio save does first: a clip of other words or another voice comes off its line
+      const dropped = ML.dropStaleClips(story, baseline);
+      return { story, results, dropped, changes: changes(before, story), quick: quick(story, baseline), needsVoice: needsVoice(story, baseline) };
+    }
+    default:
+      throw new OpError(`cmd: info, new, check or edit (got ${JSON.stringify(req && req.cmd)})`);
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let input = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (d) => (input += d));
+  process.stdin.on("end", () => {
+    let out, code = 0;
+    try {
+      out = run(JSON.parse(input || "{}"));
+    } catch (e) {
+      out = { error: e instanceof OpError || e instanceof SyntaxError ? e.message : String((e && e.stack) || e) };
+      code = 2;
+    }
+    process.stdout.write(JSON.stringify(out) + "\n", () => process.exit(code));
+  });
+}

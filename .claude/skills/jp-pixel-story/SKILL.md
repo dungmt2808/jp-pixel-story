@@ -79,6 +79,17 @@ first frame from `pixellab_stage_clip_input`, frames picked on `pixellab_clip_sh
 §4b. Plan a new story's images and clips (quota) from `art-src/PROMPTS-TEMPLATE.md`.
 Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by story id.
 
+**A mascot lesson by commands (タヌ Studio's MCP tools, the same code as its buttons):** for a lesson with the
+procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on the Studio's sets, drive it with `lesson_*` instead of
+hand-writing story.json:
+`lesson_list` (voices, sets + ground y, characters, costumes, actions, staged scenes, every op) → `lesson_create` →
+`lesson_edit` (ops: `add_line` with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop`,
+`insert_staged_scene`, `add_drag_game` / `add_tap_game` with a voiced `doneLine`, `put_scene` for anything else; pass
+the `version` you read as `base_version` — a lesson changed since is never overwritten) → `lesson_voice` →
+`lesson_check` → `lesson_preview` (OPEN the PNGs: characters on their marks, game cards clear of faces) →
+`lesson_package` → `lesson_export_mp4` (open its frames). A guest character for another AI: `character_export_card` /
+`character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
+
 Read schema references before creating files:
 - Stories & Cinema format: [references/story-schema.md](./references/story-schema.md)
 - JLPT `choukai.json`, `dokkai.json`, `gengo.json`: [references/jlpt-schemas.md](./references/jlpt-schemas.md)
@@ -116,6 +127,6 @@ Read schema references before creating files:
    - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
    - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
-   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files).
+   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at).
    - Releasing one lesson on its own: `cd mcp-server && uv run python lesson_package.py build <id>` (or タヌ Studio's 📦 Xuất gói) → `<id>.lesson.zip` with its credits (author + licence, `VOICEVOX:<character>` per voice); it opens from the home page's 📦 Mở gói bài and records with `exporter --package` (format: `references/story-schema.md`).
    - Deploy live to GitHub Pages via `git push origin main` (CI re-runs all of the above before deploying).

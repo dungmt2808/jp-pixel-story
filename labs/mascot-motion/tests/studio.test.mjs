@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { loadStudio, run as lessonCli } from "../lesson_cli.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -834,6 +835,73 @@ test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a cras
   assert.ok(Array.isArray(sc.interaction.items) && sc.interaction.items.length === 1);
   L.addTapSpot(sc);
   assert.deepEqual(sc.interaction.spots.map((s) => s.id), ["s1", "s2"], "a keyed object keeps its spots");
+});
+
+/** a value made in the vm sandbox as a plain value of this realm (deepStrictEqual compares prototypes) */
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test("lesson tools: SET_FEET is the ground the sets draw (world.js, world2.js), and the Studio's backdrops read it", () => {
+  const { MM: W } = loadStudio(); // lesson_cli.mjs: the sets' code loaded too
+  assert.equal(W.Lesson.SET_FEET.village, W.FEET);
+  assert.equal(W.Lesson.SET_FEET.snow, W.SNOW_GROUND);
+  const src = fs.readFileSync(path.join(rootDir, "studio.js"), "utf8");
+  const block = src.slice(src.indexOf("const BACKDROPS = {"), src.indexOf("\n  };", src.indexOf("const BACKDROPS = {")));
+  const feet = [...block.matchAll(/^ {4}(\w+): \{ label: "[^"]*", feet: ([^,]+),/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(feet.map(([k]) => k).sort(), Object.keys(W.Lesson.SET_FEET).sort(), "one ground per Studio backdrop");
+  for (const [k, v] of feet) assert.equal(v, `MM.Lesson.SET_FEET.${k}`, `${k}: the Studio reads lesson.js SET_FEET`);
+});
+
+test("lesson tools: setBackdrop keeps people on the ground; addPerson puts one where + nhân vật does", () => {
+  const L = MM.Lesson;
+  const sc = { id: "s", backdrop: "set:village", set: { cam: 40, tod: 0 }, people: { a: { kind: "mascot:tanu", x: 100, y: 176 }, b: { kind: "mascot:piyo", x: 200, y: 120 } } };
+  L.setBackdrop(sc, "house", { fusuma: 0.5 });
+  assert.equal(sc.backdrop, "set:house");
+  assert.deepEqual(plain(sc.set), { fusuma: 0.5, door: 0 });
+  assert.equal(sc.people.a.y, 192, "2 px under the village ground stays 2 px under the house's (190)");
+  assert.equal(sc.people.b.y, 120, "someone in the air stays there");
+  assert.equal(L.addPerson(sc, "tanu", 0.25), "tanu");
+  assert.equal(L.addPerson(sc, "tanu", 0.5), "tanu_2");
+  assert.deepEqual(plain(sc.people.tanu_2), { kind: "mascot:tanu", x: 160, y: 190, scale: 1.4, face: "left", pose: "idle", seed: 0.5 });
+  assert.equal(L.feetOf({ backdrop: "bg_room" }), 176, "a painted background: the default ground");
+});
+
+test("lesson_cli: the Studio's operations by command, all or nothing", () => {
+  const { story } = lessonCli({ cmd: "new", id: "cli-test", titleJa: "テスト", titleVi: "Thử" });
+  const r = lessonCli({ cmd: "edit", story, ops: [
+    { op: "add_line", scene: "talk", voice: "piyo", ja: "{元気|げんき}？", vi: "Khỏe không?", at: 0 },
+    { op: "add_cue", line: "l04", who: "piyo", action: "happy" },
+  ] });
+  const talk = r.story.scenes[1];
+  assert.deepEqual(plain(talk.lines.map((l) => l.id)), ["l04", "l02", "l03"]);
+  // the cue the template had on l02 (line 0) moved with it; the new one is on line 0
+  assert.deepEqual(plain(talk.cues), [{ line: 1, people: [{ who: "tanu", do: "wave" }] }, { line: 0, people: [{ who: "piyo", do: "happy" }] }]);
+  assert.deepEqual(plain(r.needsVoice), ["l01", "l04", "l02", "l03"]);
+  assert.ok(r.quick.ok, r.quick.issues.join(" | "));
+  assert.deepEqual(plain(r.changes.find((c) => c.path === "scenes[1 talk].lines")), { path: "scenes[1 talk].lines", before: ["l02", "l03"], after: ["l04", "l02", "l03"] });
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "add_line", scene: "talk", ja: "ok" }, { op: "fly" }] }), /ops\[1\]: unknown op 'fly'/);
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "add_line", scene: "nowhere", ja: "はい" }] }), /scene 'nowhere': no such scene \(0:intro, 1:talk\)/);
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "set_person", scene: "talk", person: "tanu", pose: "dance" }] }), /pose 'dance': no such action/);
+  assert.deepEqual(plain(story.scenes[1].lines.map((l) => l.id)), ["l02", "l03"], "the story given is never changed");
+  const info = lessonCli({ cmd: "info" });
+  assert.equal(info.sets.village.feet, 174);
+  assert.ok(info.actions.includes("hug_one.A") && info.ops.add_drag_game);
+});
+
+test("character cards: a card, {key, spec} or a bare spec; main-cast keys and flat shadows are caught", () => {
+  const C = MM.CharacterCard;
+  const spec = JSON.parse(JSON.stringify(MM.DEFS.neko.spec));
+  const card = C.make("neko", spec, { preview: { frames: "neko.sheet.png", cells: ["idle"] } });
+  assert.equal(card.format, "tanu-character/1");
+  assert.deepEqual(plain(C.parse(JSON.stringify(card))), { key: "neko", spec });
+  assert.deepEqual(plain(C.parse(`Here it is: {"key": "mike", "spec": ${JSON.stringify(spec)}}`)), { key: "mike", spec });
+  assert.equal(C.parse({ ...spec, kind: undefined }).spec.kind, "biped");
+  assert.throws(() => C.parse({ format: "tanu-motion/1" }), /tanu-character\/1/);
+  assert.deepEqual(plain(C.validate("neko", spec).errors), ["neko: a main-cast character — pick another key"]);
+  assert.deepEqual(plain(C.validate("mike", spec)), { ok: true, errors: [], warnings: [] });
+  const flat = { ...spec, colors: { ...spec.colors, furD: spec.colors.furL } };
+  assert.match(C.validate("mike", flat).warnings[0], /colors\.furD .* is not darker than fur/);
+  assert.match(C.prompt("làm nó thành mèo tam thể", card), /Change requested: làm nó thành mèo tam thể/);
+  assert.match(C.prompt("một chú ếch"), /Request \(may be Vietnamese or Japanese\): một chú ếch/);
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

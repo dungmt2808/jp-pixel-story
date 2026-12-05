@@ -111,6 +111,12 @@ jobs:
         working-directory: exporter
         run: npm run test:package
 
+      # タヌ Studio by MCP: mcp-server/server.py over stdio on a scratch lessons folder + a stand-in VOICEVOX; a guest
+      # character card, a lesson made / voiced / checked / previewed / packaged / filmed by tool calls only
+      - name: Studio MCP E2E - a lesson made by MCP tool calls only, to its package and its MP4
+        working-directory: exporter
+        run: npm run test:mcp
+
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json
       - name: Media size budget (site, lessons, files, repository)

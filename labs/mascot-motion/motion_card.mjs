@@ -25,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MOTIONS = process.env.MOTIONS_JSON ? path.resolve(process.env.MOTIONS_JSON) : path.join(HERE, "motions.json");
 
 // ------------------------------------------------------------------ a canvas that keeps pixels (enough for the cast)
-class PixelCanvas {
+export class PixelCanvas {
   constructor(w = 1, h = 1, buffered = false) {
     this.width = w; this.height = h; this.img = null;
     this.buf = buffered ? new Uint8ClampedArray(w * h * 4) : null;
@@ -61,7 +61,8 @@ export function loadCore() {
   vm.createContext(sandbox);
   for (const f of ["mascots.js", "keyframes.js", "motioncard.js"]) vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
   const MM = sandbox.window.MM;
-  const chars = path.join(HERE, "characters.json");
+  // CHARACTERS_JSON: another characters.json (tests, character_card.mjs on a copy)
+  const chars = process.env.CHARACTERS_JSON ? path.resolve(process.env.CHARACTERS_JSON) : path.join(HERE, "characters.json");
   if (fs.existsSync(chars)) MM.loadCharacters(JSON.parse(fs.readFileSync(chars, "utf8")));
   const data = JSON.parse(fs.readFileSync(MOTIONS, "utf8"));
   MM.loadMotions(JSON.parse(JSON.stringify(data)));

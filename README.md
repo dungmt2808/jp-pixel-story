@@ -24,7 +24,7 @@
 - **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác**, trang Bài đọc và phòng luyện JLPT.
 - **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt.
 
-### 3. Local MCP Server 38 công cụ (`mcp-server/server.py`)
+### 3. Local MCP Server 49 công cụ (`mcp-server/server.py`)
 Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`) và **Claude Code** (`.mcp.json` & `.claude/skills/jp-pixel-story/`):
 - **VOICEVOX TTS (6 tools):** `voicevox_health`, `voicevox_list_speakers`, `voicevox_synthesize_line`, `voicevox_generate_story_audio`, `voicevox_generate_dokkai_audio`, `voicevox_generate_standalone_pack` — cache theo `ttsHash`, nén giọng mono mặc định `VOICEVOX_MP3_BITRATE=48k`, lưu tiến độ khi engine lỗi giữa chừng, gói standalone không ghi đè dữ liệu viết tay.
 - **Lip sync cho giọng không phải VOICEVOX (1 tool):** `audio_mouth_timeline` — giọng thu âm / TTS khác → chuỗi `mouth` (`"0.00:n 0.12:a …"`, cùng dạng VOICEVOX sinh từ mora). Có [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`RHUBARB_BIN=/đường/dẫn/rhubarb`) thì dùng bộ nhận dạng `phonetic` (chạy được tiếng Nhật, câu thoại làm gợi ý) và đổi hình miệng A–H/X → n/i/e/a/o/u; không có thì mở/đóng miệng theo độ to của giọng (mở trên âm tiết, khép khi ngừng, không nháy < 50 ms). `story_dir=` điền cho mọi câu có audio mà chưa có `mouth`.
@@ -35,6 +35,7 @@ Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`)
 - **Mini-PixelLab — nhân vật (3 tools):** `pixellab_lock_expressions` (áo/tóc không rung giữa các frame), `pixellab_add_expression` (thêm biểu cảm từ mảnh mắt/miệng), `pixellab_build_rig` (tách đầu/thân → thở, gật đầu, nhún khi nói).
 - **Mini-PixelLab — tư thế từ video & cỡ tư thế (5 tools):** `pixellab_stage_clip_input` (khung đầu cho clip image-to-video: nhân vật từ ảnh tham chiếu trên một đường mặt đất, ghép đạo cụ vào tay), `pixellab_clip_sheet` (xem khung theo giây để chọn), `pixellab_poses_from_clip` (khung đã chọn → tư thế đúng tỉ lệ ảnh tham chiếu, nhiều nhân vật một clip, bù camera tự phóng to), `pixellab_pose_beside_master` (tư thế vẽ cạnh nhân vật gốc → cắt đúng cỡ), `pixellab_measure_prescale` (đo `prescale` theo cỡ đầu); art.json cũng nhận thẳng `"prescale": "auto"` và tư thế `{"clip": ..., "t": [...]}`.
 - **JLPT (1 tool):** `jlpt_clean_exam_image`.
+- **タヌ Studio bằng lệnh (11 tools, `mcp-server/lesson_tools.py`):** `lesson_list`, `lesson_get`, `lesson_create`, `lesson_edit`, `lesson_check`, `lesson_voice`, `lesson_preview`, `lesson_package`, `lesson_export_mp4`, `character_export_card` / `character_import_card` — AI soạn bài mascot bằng chính mã của các nút trong tab Bài học (`labs/mascot-motion/lesson.js` qua `lesson_cli.mjs`): thêm câu `{漢字|かんじ}`, động tác theo câu, nhân vật, bối cảnh, cảnh dựng sẵn, trò kéo / chạm; mỗi lần sửa trả về chỗ đổi + kiểm tra nhanh, chỉ lưu lên đúng `version` đã đọc (bài vừa bị sửa ở chỗ khác thì không ghi đè), không sửa bài sinh từ `build_story.py`. Rồi tạo giọng VOICEVOX, ảnh PNG xem thử cảnh, gói `.lesson.zip`, MP4 kèm ảnh từng cảnh / từng câu để AI tự nhìn. Thẻ nhân vật khách (`tanu-character/1` + ảnh + prompt) cho AI khác sửa rồi nhập lại có kiểm tra. Hướng dẫn: `labs/mascot-motion/HUONG_DAN_STUDIO.md` §9.4.
 
 ### 4. Engine hoạt hình dùng chung (`web/src/engine/`)
 - **`useStageRuntime`**: 1 runtime cho cả 5 stage (tải asset/sprite, phát giọng — nếu trình duyệt chặn autoplay vẫn giữ đúng `durationSec`, chuyển cảnh Bayer, vòng lặp render, tín hiệu cho exporter).
@@ -64,7 +65,7 @@ jp-pixel-story/
 ├── .claude/skills/jp-pixel-story/     # Bản đồng bộ 100% cho Claude Code
 ├── art-src/                           # Ảnh gốc (không deploy) để dựng lại asset từ provenance.json
 ├── .github/workflows/deploy-pages.yml # CI tự chạy pytest + npm test + npm run build → GitHub Pages
-├── mcp-server/                        # Local Python MCP Server (38 tools + pytest)
+├── mcp-server/                        # Local Python MCP Server (49 tools + pytest)
 ├── web/                               # React + Vite + HTML5 Canvas App + unit tests (npm test)
 │   ├── public/stories/                # 51 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...

@@ -532,6 +532,32 @@
     }
   }
 
+  /** where people stand on each Studio backdrop (the y of their feet, 320×200): studio.js BACKDROPS reads it too */
+  const SET_FEET = { plain: 182, village: MM.FEET ?? 174, snow: MM.SNOW_GROUND ?? 168, house: 190, stage: 192, pond: 151, closeup: 196, engawa: 186, moon: 196 };
+  /** the ground of a scene's set (176 on a painted background or a set the Studio does not draw) */
+  function feetOf(sc) {
+    const b = backdropOfScene(sc);
+    return b && SET_FEET[b.set] != null ? SET_FEET[b.set] : 176;
+  }
+  /** another Studio backdrop for a scene: people standing on the old ground (±14 px) stand on the new one */
+  function setBackdrop(sc, set, params) {
+    const cur = backdropOfScene(sc);
+    const oldFeet = cur && SET_FEET[cur.set] != null ? SET_FEET[cur.set] : null;
+    const s = setOfBackdrop(set, params);
+    sc.backdrop = `set:${s.name}`;
+    sc.set = s.values;
+    const feet = feetOf(sc);
+    if (oldFeet != null) for (const p of Object.values(isObj(sc.people) ? sc.people : {})) if (isObj(p) && Math.abs((p.y ?? oldFeet) - oldFeet) <= 14) p.y = Math.round(feet + ((p.y ?? oldFeet) - oldFeet));
+    return s;
+  }
+  /** a mascot joins a scene where "+ nhân vật" puts one: id `who` (who_2 …), mid-stage on the set's ground, idle */
+  function addPerson(sc, who, seed = Math.random()) {
+    sc.people = isObj(sc.people) ? sc.people : {};
+    const pid = uniqueId(who, new Set(Object.keys(sc.people)));
+    sc.people[pid] = { kind: `mascot:${who}`, x: 160, y: feetOf(sc), scale: 1.4, face: "left", pose: "idle", seed: Math.round(seed * 100) / 100 };
+    return pid;
+  }
+
   function uniqueId(base, taken) {
     const b = String(base || "x").replace(/[^\w-]+/g, "_") || "x";
     if (!taken.has(b)) return b;
@@ -852,7 +878,7 @@
     return SFX_FILES.includes(name) ? name : null;
   }
 
-  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
     setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -170,7 +170,7 @@ không rời vai và không dài ra (`maxLen` 1).
 
 ## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)
 
-**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md). Ý tưởng MCP cho Studio (AI tự soạn bài, tự xuất video — chưa làm, chờ Studio hoàn chỉnh): [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
+**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md). MCP cho Studio (AI soạn bài, xem thử, đóng gói, xuất MP4 bằng lệnh — 11 công cụ `lesson_*` / `character_*`): hướng dẫn §9.4, thiết kế ở [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
 
 ```bash
 python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/studio.html

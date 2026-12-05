@@ -284,24 +284,90 @@ node labs/mascot-motion/motion_card.mjs import /tmp/cards/count_up.motion.json  
 ```
 Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert_motion`.
 
-### 9.3. Nhân vật cho AI khác
-- **Khách mời** là một mục JSON trong `characters.json` (`guests.<tên>`: tai, đuôi, màu, chiều cao…). Có thể chép mục đó
-  cho AI khác sửa, rồi dán lại qua *Dán JSON từ chatbot khác* dạng `{"key": "<tên>", "spec": {…}}`; Studio kiểm tra
-  trước khi nhập. Agent dùng MCP `mascot_register_guest`.
-- **Dàn chính** vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ đổi được **bảng
-  màu**; đổi hình khối là sửa code, không qua Studio.
+### 9.3. Nhân vật cho AI khác — thẻ nhân vật (`tanu-character/1`)
+- **Khách mời** là một mục JSON trong `characters.json` (`guests.<tên>`: tai, đuôi, màu, chiều cao…). Xuất thành thẻ để
+  AI khác (hay một người) sửa:
+  ```bash
+  node labs/mascot-motion/character_card.mjs export neko --out /tmp/cards --request "thành một chú ếch xanh"
+  node labs/mascot-motion/character_card.mjs check  /tmp/cards/neko.character.json --as kaeru --sheet /tmp/kaeru.png
+  node labs/mascot-motion/character_card.mjs import /tmp/cards/neko.character.json --as kaeru
+  ```
+  - `<tên>.character.json` — thẻ: `spec`, ý nghĩa từng trường và từng màu, luật;
+  - `<tên>.sheet.png` — nhân vật đứng / đi / vẫy / vui / ngồi và mặc từng bộ trang phục;
+  - `<tên>.prompt.md` — lời dặn cho AI.
+- Khi nhập, thẻ được kiểm tra bằng đúng luật của Studio (`MM.CharacterCard`, `MM.checkCharacter`):
+  - **lỗi** thì luôn bị từ chối: thiếu màu, sai dạng, trùng tên một nhân vật dàn chính;
+  - **cảnh báo** thì bị từ chối trừ khi `--force`: màu bóng (`furD`, `bellyD`…) không tối hơn màu gốc nên nhân vật trông phẳng.
+- ネコ座長 và つる có spec, nên xuất được làm mẫu cho một khách mới (nhập lại bằng `--as <tên mới>`).
+- Trong Studio vẫn dán được `{"key": "<tên>", "spec": {…}}` vào *Dán JSON từ chatbot khác*: chung một cách đọc và kiểm
+  tra với dòng lệnh.
+- Agent dùng MCP: `character_export_card` / `character_import_card` (hoặc `mascot_register_guest` khi đã có sẵn spec).
+- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ
+  đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio.
 
-### 9.4. AI soạn bài học
-- **Agent (Claude Code…) trong repo:** theo skill `jp-pixel-story`
-  (`.claude/skills/jp-pixel-story/SKILL.md`) + MCP server (`mcp-server/server.py`): viết kịch bản `story.json` (hoặc
-  `art-src/<bài>/build_story.py`), tạo giọng VOICEVOX, làm hình pixel, kiểm tra bằng validator, rồi mở bài trong Studio
-  để chỉnh tay và xem thử.
-- **AI bất kỳ (chatbot):** mở bài trong Studio, chép JSON của cảnh (*JSON của cảnh*) cùng
-  `references/story-schema.md` cho AI, nhờ nó sửa / thêm câu, rồi dán lại vào ô JSON — **Kiểm tra** sẽ báo mọi chỗ sai
-  (furigana, động tác không có, vùng chơi đè mặt…). Hoặc *Tải story.json* cả bài cho AI sửa rồi mở lại.
-- Tab Bài học chưa có nút "AI soạn cảnh" như tab Chuyển động.
-- Sau này: MCP cho Studio để AI tự soạn bài, xem thử và xuất video bằng lệnh — ý tưởng (chưa làm) ghi ở
-  [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
+### 9.4. AI soạn bài học — MCP cho Studio
+Một agent (Claude Code…) làm bằng lệnh những gì người soạn bài làm bằng chuột trong tab Bài học. Các lệnh gọi **chính mã**
+của các nút (`lesson.js` qua `lesson_cli.mjs`; đọc, lưu, giọng, gói qua `studio_server.py`), nên kết quả y như bấm tay.
+Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
+
+| Công cụ MCP | Làm gì | Giống nút nào |
+|---|---|---|
+| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
+| `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
+| `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công | + Bài mới, Ghi công |
+| `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
+| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
+| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu | 🔊 Giọng câu đã đổi |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước | ▶ Xem thử |
+| `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
+| `lesson_export_mp4` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu | (exporter) |
+| `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
+
+Các thao tác của `lesson_edit`:
+- **Bài:** `set_story` (tên, cấp độ, `author`, `license`…).
+- **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
+  `remove_scene`, `move_scene`, `set_backdrop`.
+- **Người:** `add_person`, `set_person` (`move_person`), `remove_person`.
+- **Câu thoại:** `add_line`, `set_line` (`set_text`, `set_reading`, `set_voice`), `add_ruby`, `remove_line`, `move_line`,
+  `add_cue` / `remove_cue` (động tác khi câu bắt đầu).
+- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng), `remove_game`.
+
+Ví dụ một lần sửa:
+```json
+[{"op": "add_person", "scene": "talk", "who": "kaeru", "x": 262, "face": "left"},
+ {"op": "add_line", "scene": "talk", "voice": "tanu", "ja": "いっしょに お{月見|つきみ}しよう！", "vi": "Cùng ngắm trăng nhé!"},
+ {"op": "add_cue", "line": "l05", "who": "tanu", "action": "wave"},
+ {"op": "insert_staged_scene", "name": "engawa_tsukimi", "id": "tsukimi"}]
+```
+
+Quy tắc an toàn:
+- **Tất cả hoặc không:** một thao tác sai thì không thao tác nào được ghi. Lệnh báo thao tác nào sai và vì sao, ví dụ
+  "action 'flyy': no such action (near: …)", "kanji chưa có furigana: 元気", "person 'neko' is not in scene talk".
+- **Không ghi đè:** chỉ lưu lên đúng `base_version` đã đọc. Nếu bài vừa được sửa ở Studio, bằng tay hay bằng script,
+  lệnh trả `conflict`: đọc lại rồi sửa lại.
+- **Lỗi chặn lưu:** bài còn lỗi `content_validator` thì không lưu, trừ `force`. Câu chưa có giọng không tính, vì
+  `lesson_voice` sẽ tạo sau.
+- **Đổi chữ:** câu đổi chữ thì bỏ giọng cũ y như khi Studio lưu, và chỉ câu đó được tạo giọng lại.
+- **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
+  `allow_generated`. Muốn đổi thì sửa script.
+- **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
+
+Phải tự nhìn kết quả:
+- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG.
+- AI phải mở các ảnh đó trước khi báo xong. Kiểm tra: nhân vật đứng đúng chỗ, thẻ chữ không đè mặt, đúng trang phục,
+  phụ đề có furigana.
+- Cần `web/dist` (`cd web && npm run build`), Chromium của Playwright (`PW_EXECUTABLE`) và ffmpeg.
+
+Kiểm thử:
+- `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
+  tạo bài, sửa, giọng, xem thử, gói, MP4.
+- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py` kiểm tra các tool.
+
+Không dùng MCP thì vẫn có hai cách:
+- **Agent trong repo:** theo skill `jp-pixel-story` (`.claude/skills/jp-pixel-story/SKILL.md`), viết `story.json` hoặc
+  `art-src/<bài>/build_story.py`, tạo giọng bằng `voicevox_generate_story_audio`.
+- **AI bất kỳ (chatbot):** chép *JSON của cảnh* cùng `references/story-schema.md` cho AI, rồi dán lại. **Kiểm tra** báo
+  mọi chỗ sai.
 
 ## 10. Phím tắt
 

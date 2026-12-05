@@ -55,23 +55,23 @@
   window.__studio = ST;
 
   const BACKDROPS = {
-    plain: { label: "Trơn", feet: 182, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
-    village: { label: "Làng", feet: MM.FEET, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
+    plain: { label: "Trơn", feet: MM.Lesson.SET_FEET.plain, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
+    village: { label: "Làng", feet: MM.Lesson.SET_FEET.village, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
       knobs: { tod: [0, 2, 0.01, "giờ (ngày → hoàng hôn → đêm)"], cam: [0, 900, 1, "máy quay x"] } },
-    snow: { label: "Đồng tuyết", feet: MM.SNOW_GROUND, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
+    snow: { label: "Đồng tuyết", feet: MM.Lesson.SET_FEET.snow, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
       knobs: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] } },
-    house: { label: "Trong nhà", feet: 190, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
+    house: { label: "Trong nhà", feet: MM.Lesson.SET_FEET.house, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
       knobs: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] } },
-    stage: { label: "Sân khấu", feet: 192, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
-    pond: { label: "Ao câu", feet: 151, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
-    closeup: { label: "Cận cảnh", feet: 196, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
-    engawa: { label: "Hiên nhà đêm trăng", feet: 186, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
+    stage: { label: "Sân khấu", feet: MM.Lesson.SET_FEET.stage, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
+    pond: { label: "Ao câu", feet: MM.Lesson.SET_FEET.pond, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
+    closeup: { label: "Cận cảnh", feet: MM.Lesson.SET_FEET.closeup, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
+    engawa: { label: "Hiên nhà đêm trăng", feet: MM.Lesson.SET_FEET.engawa, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
         const clear = p.clear ?? 1, E = MM.ENGAWA;
         MM.drawEngawa(c, t, { moonClear: clear, clouds: MM.TSUKI_CLOUDS.map((_, i) => ({ off: clear * 120, a: 1 - clear })) });
         MM.drawSusukiVase(c, E.vase[0], E.vase[1], t); MM.drawPlate(c, E.plate[0], E.plate[1], Math.round(p.plate ?? 1)); MM.drawSanbo(c, E.tray[0], E.tray[1], Math.round(p.dango ?? 6));
       },
       knobs: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] } },
-    moon: { label: "Trăng (cận cảnh)", feet: 196, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] } },
+    moon: { label: "Trăng (cận cảnh)", feet: MM.Lesson.SET_FEET.moon, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] } },
   };
 
   // ---------------------------------------------------------------------------------- server + data
@@ -1965,31 +1965,9 @@
     for (let i = 0; i < DEMO_ACTS.length; i++) D.fillText(DEMO_ACTS[i], (40 + (i % 4) * 80) * SC, (88 + Math.floor(i / 4) * 100) * SC + 22);
     D.restore();
   }
-  function characterPrompt(text) {
-    const ex = ["neko", "tsuru"].map((k) => `"${k}": ${JSON.stringify(MM.DEFS[k].spec)}`).join("\n");
-    return [
-      "You design a guest character for a procedural pixel-art mascot cast (round chibi animals about 32 px tall, two-tone shading, dark outline).",
-      'Answer with ONLY one JSON object: {"key": "lowercase_id", "spec": SPEC}.',
-      `SPEC for kind "biped" (round body, short legs): {"kind": "biped", "name": Japanese katakana name, "ears": ${JSON.stringify(MM.GUEST_SCHEMA.biped.ears)}, "tail": ${JSON.stringify(MM.GUEST_SCHEMA.biped.tail)}, "whiskers": bool, "stripes": bool, "bowtie": "#rrggbb" or omit, "height": 24-44, "colors": {${MM.GUEST_SCHEMA.biped.colors.map((c) => `"${c}"`).join(", ")}}}`,
-      "  fur = main colour, furD = its shadow (darker, a bit more saturated), furL = highlight, belly / bellyD = muzzle and belly, dark / darkD = ears tips, stripes, tail tip; ear (inner ear), nose, paw are optional.",
-      `SPEC for kind "bird" (tall wading bird): {"kind": "bird", "name": ..., "colors": {${MM.GUEST_SCHEMA.bird.colors.map((c) => `"${c}"`).join(", ")}}}`,
-      "Colours are #rrggbb, soft and friendly (pastel body, readable contrast with the dark outline #3a2620). Shadow tones are clearly darker than their base.",
-      "Examples:", ex,
-      `Request (may be Vietnamese or Japanese): ${text}`,
-    ].join("\n");
-  }
-  function parseCharacterAnswer(text) {
-    let js;
-    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
-    if (!js) throw new Error("không đọc được JSON");
-    if (Array.isArray(js)) js = js[0];
-    let key = js.key || "guest";
-    let spec = js.spec;
-    if (!spec && (js.colors || js.kind)) { spec = js; key = js.key || "guest"; }
-    if (!spec || typeof spec !== "object") throw new Error("JSON không có spec nhân vật");
-    if (!spec.kind) spec.kind = "biped";
-    return { key, spec };
-  }
+  /** the ✨ prompt for a new guest character (motioncard.js MM.CharacterCard: the same text as character_card.mjs) */
+  const characterPrompt = (text) => MM.CharacterCard.prompt(text);
+  const parseCharacterAnswer = (text) => MM.CharacterCard.parse(text);
   function showCharCards(cards, model) {
     const out = $("#aiCharOut"); out.innerHTML = "";
     ST.charCards = [];
@@ -2785,10 +2763,7 @@
     // backdrop (a set the Studio draws: changing it keeps people on the ground)
     const cur = ML.backdropOfScene(sc);
     const bdSel = h("select", { onchange: (e) => lessonEdit((st2, s2) => {
-      const oldFeet = cur && BACKDROPS[cur.set] ? BACKDROPS[cur.set].feet : null, nb = BACKDROPS[e.target.value];
-      const set = ML.setOfBackdrop(e.target.value, {});
-      s2.backdrop = `set:${set.name}`; s2.set = set.values;
-      if (oldFeet != null) for (const p of Object.values(s2.people || {})) if (p && Math.abs((p.y ?? oldFeet) - oldFeet) <= 14) p.y = Math.round(nb.feet + (p.y - oldFeet));
+      ML.setBackdrop(s2, e.target.value, {});
     }) }, cur ? null : opt("", `(${sc.backdrop || "—"})`, true), ...Object.entries(BACKDROPS).map(([k, v]) => opt(k, v.label, cur && cur.set === k)));
     box.append(h("div", { class: "form" }, ...field("bối cảnh", bdSel)));
 
@@ -2809,11 +2784,7 @@
     const addWho = h("select", { onchange: (e) => {
       const who = e.target.value; if (!who) return;
       lessonEdit((st2, s2) => {
-        s2.people = s2.people || {};
-        const taken = new Set(Object.keys(s2.people)); let pid = who; for (let k = 2; taken.has(pid); k++) pid = `${who}_${k}`;
-        const b = ML.backdropOfScene(s2), feet = b && BACKDROPS[b.set] ? BACKDROPS[b.set].feet : 176;
-        s2.people[pid] = { kind: `mascot:${who}`, x: 160, y: feet, scale: 1.4, face: "left", pose: "idle", seed: Math.round(Math.random() * 100) / 100 };
-        LS.pick = { what: "person", key: pid };
+        LS.pick = { what: "person", key: ML.addPerson(s2, who) };
       });
       LS.view = "stage"; updateLessonView();
     } }, opt("", "+ nhân vật…", true), ...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")).map((k) => opt(k, MM.DEFS[k].name || k)));
