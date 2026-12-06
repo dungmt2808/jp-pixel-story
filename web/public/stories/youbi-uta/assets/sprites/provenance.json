@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "assets": {
+    "week_board": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "week_board"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "5144e6beef495f94"
+      }
+    }
+  }
+}

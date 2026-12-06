@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "assets": {
+    "card_mon.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_mon.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "60f4c851cf2d6afb"
+      }
+    },
+    "card_tue.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_tue.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "723efbfb6408b156"
+      }
+    },
+    "card_wed.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_wed.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "b5599f00046da85d"
+      }
+    },
+    "card_thu.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_thu.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "943294229b487b85"
+      }
+    },
+    "card_fri.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_fri.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "42f30f09ae48b756"
+      }
+    },
+    "card_sat.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_sat.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "b109bdb70b403b2c"
+      }
+    },
+    "card_sun.png": {
+      "steps": [
+        {
+          "op": "script",
+          "params": {
+            "script": "art-src/youbi-uta/make_art.py",
+            "asset": "card_sun.png"
+          },
+          "input": {
+            "path": "art-src/youbi-uta/make_art.py",
+            "sha": "b936ba2c3de32326"
+          },
+          "at": "2026-12-06T01:35:18+00:00",
+          "extra_inputs": {
+            "font": {
+              "path": "labs/mascot-motion/fonts/DotGothic16-Regular.ttf",
+              "sha": "3ad9af88726d42b4"
+            }
+          }
+        }
+      ],
+      "output": {
+        "sha": "be9f2c1f99b7a0f5"
+      }
+    }
+  }
+}

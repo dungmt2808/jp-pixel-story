@@ -7,6 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { loadStudio, run as lessonCli } from "../lesson_cli.mjs";
+import { DANCES, allDances, danceMotion } from "../dances.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -387,8 +389,23 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   assert.ok(catalog.length >= 5);
   for (const entry of catalog) {
     const story = JSON.parse(fs.readFileSync(path.join(storiesDir, entry.id, "story.json"), "utf8"));
-    const res = MM.Lesson.quickCheck(story, { codeActions, motions });
+    const res = MM.Lesson.quickCheck(story, { codeActions, motions, mascots: Object.keys(MM.DEFS) });
     assert.deepEqual([...res.issues], [], `${entry.id}: ${res.issues.join(" | ")}`);
+  }
+  {
+    // a guest deleted or renamed in the Nhân vật tab: the lesson that casts it is red (the validator's [Unknown Mascot])
+    const st = JSON.parse(fs.readFileSync(path.join(storiesDir, "tsukimi", "story.json"), "utf8"));
+    const sc = st.scenes.find((x) => x.people && Object.values(x.people).some((p) => String(p.kind).startsWith("mascot:")));
+    const pid = Object.keys(sc.people).find((k) => String(sc.people[k].kind).startsWith("mascot:"));
+    sc.people[pid].kind = "mascot:mimi";
+    const miss = MM.Lesson.quickCheck(st, { codeActions, motions, mascots: Object.keys(MM.DEFS) });
+    assert.ok(miss.issues.some((m) => m.startsWith(`[Unknown Mascot] ${sc.id}/${pid}`)), miss.issues.join(" | "));
+    assert.equal(MM.Lesson.sceneOf(miss.issues.find((m) => m.startsWith("[Unknown Mascot]")), st), st.scenes.indexOf(sc));
+    // the lesson's own guest (story.mascotCast) or one the studio knows is fine
+    st.mascotCast = { guests: { mimi: { kind: "biped", name: "ミミ", colors: {} } } };
+    assert.ok(!MM.Lesson.quickCheck(st, { codeActions, motions, mascots: Object.keys(MM.DEFS) }).issues.some((m) => m.startsWith("[Unknown Mascot]")));
+    delete st.mascotCast;
+    assert.ok(!MM.Lesson.quickCheck(st, { codeActions, motions, mascots: [...Object.keys(MM.DEFS), "mimi"] }).issues.some((m) => m.startsWith("[Unknown Mascot]")));
   }
   const story = JSON.parse(fs.readFileSync(path.join(storiesDir, "tsukimi", "story.json"), "utf8"));
   // the studio renames count_up: the lesson that counts dango lights up, with the scene to go to
@@ -819,6 +836,183 @@ test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a cras
   assert.ok(Array.isArray(sc.interaction.items) && sc.interaction.items.length === 1);
   L.addTapSpot(sc);
   assert.deepEqual(sc.interaction.spots.map((s) => s.id), ["s1", "s2"], "a keyed object keeps its spots");
+});
+
+/** a value made in the vm sandbox as a plain value of this realm (deepStrictEqual compares prototypes) */
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test("lesson tools: SET_FEET is the ground the sets draw (world.js, world2.js), and the Studio's backdrops read it", () => {
+  const { MM: W } = loadStudio(); // lesson_cli.mjs: the sets' code loaded too
+  assert.equal(W.Lesson.SET_FEET.village, W.FEET);
+  assert.equal(W.Lesson.SET_FEET.snow, W.SNOW_GROUND);
+  const src = fs.readFileSync(path.join(rootDir, "studio.js"), "utf8");
+  const block = src.slice(src.indexOf("const BACKDROPS = {"), src.indexOf("\n  };", src.indexOf("const BACKDROPS = {")));
+  const feet = [...block.matchAll(/^ {4}(\w+): \{ label: "[^"]*", feet: ([^,]+),/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(feet.map(([k]) => k).sort(), Object.keys(W.Lesson.SET_FEET).sort(), "one ground per Studio backdrop");
+  for (const [k, v] of feet) assert.equal(v, `MM.Lesson.SET_FEET.${k}`, `${k}: the Studio reads lesson.js SET_FEET`);
+});
+
+test("lesson tools: setBackdrop keeps people on the ground; addPerson puts one where + nhân vật does", () => {
+  const L = MM.Lesson;
+  const sc = { id: "s", backdrop: "set:village", set: { cam: 40, tod: 0 }, people: { a: { kind: "mascot:tanu", x: 100, y: 176 }, b: { kind: "mascot:piyo", x: 200, y: 120 } } };
+  L.setBackdrop(sc, "house", { fusuma: 0.5 });
+  assert.equal(sc.backdrop, "set:house");
+  assert.deepEqual(plain(sc.set), { fusuma: 0.5, door: 0 });
+  assert.equal(sc.people.a.y, 192, "2 px under the village ground stays 2 px under the house's (190)");
+  assert.equal(sc.people.b.y, 120, "someone in the air stays there");
+  assert.equal(L.addPerson(sc, "tanu", 0.25), "tanu");
+  assert.equal(L.addPerson(sc, "tanu", 0.5), "tanu_2");
+  assert.deepEqual(plain(sc.people.tanu_2), { kind: "mascot:tanu", x: 160, y: 190, scale: 1.4, face: "left", pose: "idle", seed: 0.5 });
+  assert.equal(L.feetOf({ backdrop: "bg_room" }), 176, "a painted background: the default ground");
+});
+
+test("lesson_cli: the Studio's operations by command, all or nothing", () => {
+  const { story } = lessonCli({ cmd: "new", id: "cli-test", titleJa: "テスト", titleVi: "Thử" });
+  const r = lessonCli({ cmd: "edit", story, ops: [
+    { op: "add_line", scene: "talk", voice: "piyo", ja: "{元気|げんき}？", vi: "Khỏe không?", at: 0 },
+    { op: "add_cue", line: "l04", who: "piyo", action: "happy" },
+  ] });
+  const talk = r.story.scenes[1];
+  assert.deepEqual(plain(talk.lines.map((l) => l.id)), ["l04", "l02", "l03"]);
+  // the cue the template had on l02 (line 0) moved with it; the new one is on line 0
+  assert.deepEqual(plain(talk.cues), [{ line: 1, people: [{ who: "tanu", do: "wave" }] }, { line: 0, people: [{ who: "piyo", do: "happy" }] }]);
+  assert.deepEqual(plain(r.needsVoice), ["l01", "l04", "l02", "l03"]);
+  assert.ok(r.quick.ok, r.quick.issues.join(" | "));
+  assert.deepEqual(plain(r.changes.find((c) => c.path === "scenes[1 talk].lines")), { path: "scenes[1 talk].lines", before: ["l02", "l03"], after: ["l04", "l02", "l03"] });
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "add_line", scene: "talk", ja: "ok" }, { op: "fly" }] }), /ops\[1\]: unknown op 'fly'/);
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "add_line", scene: "nowhere", ja: "はい" }] }), /scene 'nowhere': no such scene \(0:intro, 1:talk\)/);
+  assert.throws(() => lessonCli({ cmd: "edit", story, ops: [{ op: "set_person", scene: "talk", person: "tanu", pose: "dance" }] }), /pose 'dance': no such action/);
+  assert.deepEqual(plain(story.scenes[1].lines.map((l) => l.id)), ["l02", "l03"], "the story given is never changed");
+  const info = lessonCli({ cmd: "info" });
+  assert.equal(info.sets.village.feet, 174);
+  assert.ok(info.actions.includes("hug_one.A") && info.ops.add_drag_game);
+});
+
+test("lesson tools: one table of set knobs (SET_KNOBS) for the Studio's sliders and the MCP's checks", () => {
+  const L = MM.Lesson;
+  assert.deepEqual(Object.keys(L.SET_KNOBS).sort(), Object.keys(L.SET_FEET).sort(), "every set has its knobs (maybe none)");
+  for (const [set, knobs] of Object.entries(L.SET_KNOBS))
+    for (const [k, [a, b, step, what]] of Object.entries(knobs)) assert.ok(a < b && step > 0 && what, `${set}.${k}`);
+  const src = fs.readFileSync(path.join(rootDir, "studio.js"), "utf8");
+  const block = src.slice(src.indexOf("const BACKDROPS = {"), src.indexOf("\n  };", src.indexOf("const BACKDROPS = {")));
+  const sliders = [...block.matchAll(/knobs: ([^\s,}]+)/g)].map((m) => m[1]);
+  assert.ok(sliders.length >= 7 && sliders.every((k) => /^MM\.Lesson\.SET_KNOBS\.\w+$/.test(k)), `the Studio's sliders read SET_KNOBS: ${sliders}`);
+  assert.deepEqual(plain(L.knobProblems("village", { tod: 1.7, cam: 250 })), []);
+  assert.deepEqual(plain(L.knobProblems("village", { todd: 1, tod: 3, cam: "x" })), [
+    "village has no knob 'todd' (tod, cam, matsuri)", "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)", 'cam "x": 0…900 — máy quay x']);
+  assert.deepEqual(plain(L.knobProblems("pond", { x: 1 })), ["pond has no knob 'x' (none)"]);
+  assert.match(L.knobProblems("castle", {})[0], /^set 'castle': plain, village/);
+});
+
+test("lesson tools: a title with furigana — the card shows it, the catalog the plain words; bare kanji are refused", () => {
+  const L = MM.Lesson;
+  const st = L.newStory({ id: "ichinichi", titleJa: "{一日|いちにち}のあいさつ", titleVi: "Chào hỏi" });
+  assert.equal(st.titleJa, "一日のあいさつ");
+  assert.equal(st.scenes[0].titleCard.title, "{一日|いちにち}のあいさつ");
+  assert.equal(st.reading.sectionTitle, "一日のあいさつ");
+  const ruby = L.quickCheck(st, { codeActions: Object.keys(MM.ACT), motions: MM.MOTIONS }).issues.filter((m) => /Furigana|Ruby/.test(m));
+  assert.deepEqual(plain(ruby), []);
+  assert.throws(() => L.newStory({ id: "ichinichi", titleJa: "一日のあいさつ" }), /tên bài: .*一日.* — viết \{漢字\|かんじ\}/);
+  assert.throws(() => lessonCli({ cmd: "new", id: "asa", titleJa: "朝" }), /^Error: tên bài: kanji chưa có furigana: 朝/);
+});
+
+test("lesson_cli: a game is changed in place — set_game, set_game_item, add_game_item; add_* again only with replace", () => {
+  const { story } = lessonCli({ cmd: "new", id: "game-test", titleJa: "ゲーム", titleVi: "Trò chơi" });
+  const made = lessonCli({ cmd: "edit", story, ops: [
+    { op: "add_drag_game", scene: "talk", items: [{ label: "おはよう", from: [200, 190], to: [88, 104] }, { label: "こんばんは", from: [120, 190], to: [232, 104] }], doneLine: { ja: "できた！" } },
+  ] }).story;
+  const r = lessonCli({ cmd: "edit", story: made, ops: [
+    { op: "set_game_item", scene: "talk", item: "w1", to: [70, 100], labelVi: "bạn bè" },
+    { op: "add_game_item", scene: "talk", label: "おやすみ", from: [160, 186], to: [160, 60] },
+    { op: "set_game", scene: "talk", hint: "KÉO CÂU CHÀO", mode: "one" },
+    { op: "set_game_item", scene: "talk", item: "w2", remove: true },
+  ] });
+  const game = r.story.scenes[1].interaction;
+  assert.deepEqual(plain(game.items.map((it) => [it.id, it.from, it.to])), [["w1", [200, 190], [70, 100]], ["w3", [160, 186], [160, 60]]]);
+  assert.equal(game.items[0].labelVi, "bạn bè");
+  assert.equal(game.hint, "KÉO CÂU CHÀO");
+  assert.equal(game.mode, "one");
+  assert.ok(r.quick.ok, r.quick.issues.join(" | "));
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "add_tap_game", scene: "talk", spots: [{ label: "つき", x: 58, y: 30 }] }] }),
+    /has a drag game: set_game \/ set_game_item \/ add_game_item change it, replace: true starts over/);
+  const tap = lessonCli({ cmd: "edit", story: made, ops: [{ op: "add_tap_game", scene: "talk", replace: true, spots: [{ label: "つき", x: 58, y: 30, r: 12 }] }] }).story.scenes[1].interaction;
+  assert.equal(tap.type, "tap");
+  assert.equal(tap.spots[0].r, 12);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_game_item", scene: "talk", item: "w1", x: 3 }] }), /x: a drag card moves by from \/ to/);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_game", scene: "talk", doneLine: { ja: "また" } }] }), /set_line changes its words/);
+  assert.throws(() => lessonCli({ cmd: "edit", story: made, ops: [{ op: "set_backdrop", scene: "talk", set: "village", params: { tod: 5 } }] }), /tod 5: 0…2/);
+  const info = lessonCli({ cmd: "info" });
+  assert.deepEqual(plain(info.sets.village.params.tod), { min: 0, max: 2, step: 0.01, what: "giờ (0 ngày → 1 hoàng hôn → 2 đêm)" });
+  assert.ok(info.ops.set_game && info.ops.set_game_item && info.ops.add_game_item);
+});
+
+test("character cards: a card, {key, spec} or a bare spec; main-cast keys and flat shadows are caught", () => {
+  const C = MM.CharacterCard;
+  const spec = JSON.parse(JSON.stringify(MM.DEFS.neko.spec));
+  const card = C.make("neko", spec, { preview: { frames: "neko.sheet.png", cells: ["idle"] } });
+  assert.equal(card.format, "tanu-character/1");
+  assert.deepEqual(plain(C.parse(JSON.stringify(card))), { key: "neko", spec });
+  assert.deepEqual(plain(C.parse(`Here it is: {"key": "mike", "spec": ${JSON.stringify(spec)}}`)), { key: "mike", spec });
+  assert.equal(C.parse({ ...spec, kind: undefined }).spec.kind, "biped");
+  assert.throws(() => C.parse({ format: "tanu-motion/1" }), /tanu-character\/1/);
+  assert.deepEqual(plain(C.validate("neko", spec).errors), ["neko: a main-cast character — pick another key"]);
+  assert.deepEqual(plain(C.validate("mike", spec)), { ok: true, errors: [], warnings: [] });
+  const flat = { ...spec, colors: { ...spec.colors, furD: spec.colors.furL } };
+  assert.match(C.validate("mike", flat).warnings[0], /colors\.furD .* is not darker than fur/);
+  assert.match(C.prompt("làm nó thành mèo tam thể", card), /Change requested: làm nó thành mèo tam thể/);
+  assert.match(C.prompt("một chú ếch"), /Request \(may be Vietnamese or Japanese\): một chú ếch/);
+});
+
+test("dances: written in beats, motions.json holds exactly what dances.mjs makes, on the beat at any tempo", () => {
+  const stored = JSON.parse(fs.readFileSync(path.join(rootDir, "motions.json"), "utf8"));
+  for (const name of Object.keys(DANCES)) {
+    const m = stored[name];
+    assert.ok(m, `${name} is in motions.json (node dances.mjs --write)`);
+    assert.deepEqual(m, danceMotion(name, m.bpm), `${name}: motions.json is not dances.mjs's output at ${m.bpm} BPM — run node dances.mjs --bpm ${m.bpm} --write`);
+    assert.equal(MM.checkMotion(name, m).join("\n"), ""); // (an array of the vm's realm: compare its text)
+    assert.equal(m.loop, true);
+    const beat = 60 / m.bpm;
+    assert.ok(Math.abs(m.dur - m.beats * beat) < 1e-3);
+    for (const k of m.keys) assert.ok(Math.abs(k.t / beat * 4 - Math.round(k.t / beat * 4)) < 0.01, `${name} key at ${k.t} s is off the quarter beats`);
+  }
+  const fast = danceMotion("dance_wassup", 150);
+  assert.equal(fast.dur, 6.4);
+  assert.equal(MM.checkMotion("w150", fast).join("\n"), "");
+  assert.throws(() => danceMotion("dance_wassup", 20), /bpm 20/);
+  assert.throws(() => danceMotion("dance_x"), /no dance 'dance_x'/);
+  // each part keeps its own ease where beats meet: the salute snaps ("back") on beat 4 while the body sways ("inOut")
+  const w = danceMotion("dance_wassup", 140);
+  const b4 = w.keys.find((k) => k.t === Math.round(4 * 60 / 140 * 1000) / 1000);
+  assert.equal(b4.armR, 3.1);
+  assert.equal(b4.eases.armR, "back");
+  assert.equal(b4.ease ?? "inOut", "inOut");
+  MM.defineMotion("w140_check", w);
+  // the knees go down on every groove beat and up between them
+  for (let b = 0; b < 4; b++) {
+    const on = MM.playKeys(MM.MOTIONS.w140_check, (b * 60) / 140);
+    const off = MM.playKeys(MM.MOTIONS.w140_check, ((b + 0.5) * 60) / 140);
+    assert.ok(on.sq > 0.06 && off.sq < 0 && off.hop > 2, `beat ${b}: down on the beat, up on the "and"`);
+  }
+  // the jump: up on 14.5, in the air with both arms up
+  const air = MM.playKeys(MM.MOTIONS.w140_check, (14.5 * 60) / 140);
+  assert.ok(air.hop > 10 && air.armR > 3 && air.armL > 3 && air.eyes === "star");
+  // a song's dance keeps its song's tempo (sing_sway: the 120 BPM of 「ようびの うた」, beat 0 = the clip's start) when
+  // the club dances are re-timed; --dance re-times only the one named
+  const all = allDances(150);
+  assert.equal(all.dance_wassup.bpm, 150);
+  assert.equal(all.sing_sway.bpm, 120);
+  assert.equal(danceMotion("sing_sway").bpm, 120);
+  assert.deepEqual(Object.keys(allDances(100, "sing_sway")), ["sing_sway"]);
+  assert.equal(allDances(100, "sing_sway").sing_sway.bpm, 100);
+  assert.throws(() => allDances(120, "dance_x"), /no dance 'dance_x'/);
+  MM.defineMotion("sway_check", danceMotion("sing_sway"));
+  for (let b = 0; b < 8; b++) {
+    const on = MM.playKeys(MM.MOTIONS.sway_check, (b * 60) / 120);
+    const off = MM.playKeys(MM.MOTIONS.sway_check, ((b + 0.5) * 60) / 120);
+    assert.ok(on.hop < 0.01 && off.hop > 1, `sing_sway beat ${b}: down on the beat, up between`);
+  }
+  const wave = MM.playKeys(MM.MOTIONS.sway_check, (5 * 60) / 120);
+  assert.ok(wave.armR > 2 && wave.armL > 2, "bar 2: both arms up, waving");
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

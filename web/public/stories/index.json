@@ -646,6 +646,23 @@
       "theme": "jlpt_exam"
     },
     {
+      "id": "youbi-uta",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/youbi-uta/thumb.png",
+      "artBadge": "🎵 BÀI HÁT",
+      "titleJa": "ようびの うた",
+      "titleVi": "Bài hát các thứ trong tuần — 月曜日〜日曜日",
+      "level": "JLPT N5",
+      "description": "Bài học có hát: タヌ tưởng hôm nay là lễ hội, nhưng mới thứ Tư! ピヨ dạy cả nhóm một bài hát các thứ (lời và nhạc gốc, VOICEVOX hát, lời chạy theo giai điệu), kéo 7 thẻ 月火水木金土日 lên bảng, rồi cả ba cùng hát trên sân khấu lễ hội thứ Bảy. Có ふりがな / Dịch, đọc bài, quiz và Daily Dictation.",
+      "sceneCount": 7,
+      "vocabCount": 16,
+      "grammarCount": 5,
+      "quizCount": 4,
+      "theme": "youbi_uta"
+    },
+    {
       "id": "tsukimi",
       "category": "story",
       "kind": "engine",
@@ -810,6 +827,42 @@
       "grammarCount": 4,
       "quizCount": 3,
       "theme": "midnight_tokyo"
+    },
+    {
+      "id": "aisatsu-ichinichi",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "一日のあいさつ",
+      "titleVi": "Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Chào hỏi suốt một ngày — おはよう・こんにちは・こんばんは・おやすみ.",
+      "sceneCount": 7,
+      "vocabCount": 0
+    },
+    {
+      "id": "yo-hisashiburi",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "よっ、久しぶり！",
+      "titleVi": "Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？.",
+      "sceneCount": 3,
+      "vocabCount": 0
+    },
+    {
+      "id": "natsu-matsuri",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "夏祭りの夜",
+      "titleVi": "Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか.",
+      "sceneCount": 7,
+      "vocabCount": 0
     }
   ]
 }

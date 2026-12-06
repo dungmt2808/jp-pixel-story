@@ -24,6 +24,13 @@ export function StoryCredits({ story, pkg }: { story: StoryData; pkg: OpenedPack
       story: story.id,
       title: `${story.titleJa ?? story.id}${story.titleVi ? ` — ${story.titleVi}` : ""}`,
       voices: voices.map((v) => v.credit),
+      // the video's end card and description (exporter/lib/endCredits.mjs): who voices whom, who wrote it, its licence
+      voiceRoles: voices.map((v) => ({ credit: v.credit, roles: v.roles })),
+      titleJa: story.titleJa ?? story.id,
+      titleVi: story.titleVi ?? "",
+      level: story.level ?? "",
+      author: story.author ?? "",
+      license: story.license ?? "",
       package: fromPkg ? fromPkg.name : null,
     };
   }, [story, voices, fromPkg]);

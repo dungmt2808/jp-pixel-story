@@ -9,6 +9,7 @@ mouths. The shared motion pack is タヌ Studio's `labs/mascot-motion/motions.js
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = REPO_ROOT / "web" / "src" / "engine" / "mascot" / "schema.json"
 SHARED_MOTIONS_PATH = REPO_ROOT / "labs" / "mascot-motion" / "motions.json"
 SHARED_CHARACTERS_PATH = REPO_ROOT / "labs" / "mascot-motion" / "characters.json"
+
+
+def _studio_file(env: str, default: Path) -> Path:
+    """タヌ Studio's data, or the copy MOTIONS_JSON / CHARACTERS_JSON names (the Studio's CLIs read the same variables:
+    a scratch copy is then checked against itself, e.g. a guest the MCP tools just imported into it)"""
+    return Path(os.environ[env]).expanduser().resolve() if os.environ.get(env) else default
 
 # generic people poses the stage maps onto mascot actions ("stand" -> idle; jump has no mascot action and idles)
 PERSON_POSES = {"stand", "walk", "run", "sit", "wave", "jump"}
@@ -41,15 +48,17 @@ def motion_pack_actions(pack: Any) -> set[str]:
 
 
 def shared_motion_pack() -> dict[str, Any]:
-    if not SHARED_MOTIONS_PATH.exists():
+    path = _studio_file("MOTIONS_JSON", SHARED_MOTIONS_PATH)
+    if not path.exists():
         return {}
-    return json.loads(SHARED_MOTIONS_PATH.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def shared_guest_keys() -> set[str]:
-    if not SHARED_CHARACTERS_PATH.exists():
+    path = _studio_file("CHARACTERS_JSON", SHARED_CHARACTERS_PATH)
+    if not path.exists():
         return set()
-    guests = json.loads(SHARED_CHARACTERS_PATH.read_text(encoding="utf-8")).get("guests") or {}
+    guests = json.loads(path.read_text(encoding="utf-8")).get("guests") or {}
     return set(guests) if isinstance(guests, dict) else set()
 
 

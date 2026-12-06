@@ -42,6 +42,10 @@ const rig = await loadTsModule("src/engine/rigAnimator.ts");
 const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
 const procMascot = await loadTsModule("src/engine/mascot/index.ts");
+const portrait = await loadTsModule("src/engine/portrait.ts");
+const lyrics = await loadTsModule("src/engine/lyrics.ts");
+const pages = await loadTsModule("src/engine/captionPages.ts");
+const studioSets = await loadTsModule("src/engine/proc/studioSets.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -1192,6 +1196,177 @@ test("lip-sync clock: clip seconds, stopped while paused, at the playback rate; 
   assert.equal(c.age(12000), 0);
   c.resume(12000);
   assert.equal(c.age(12500), 0.5);
+});
+
+// --- portrait (9:16) framing ---------------------------------------------------------------
+
+test("portrait mode: ?aspect=9:16 (or 9x16, or portrait=1) only", () => {
+  assert.equal(portrait.isPortraitMode("?story=a&aspect=9:16"), true);
+  assert.equal(portrait.isPortraitMode("?aspect=9x16"), true);
+  assert.equal(portrait.isPortraitMode("?portrait=1"), true);
+  assert.equal(portrait.isPortraitMode("?story=a"), false);
+  assert.equal(portrait.isPortraitMode("?aspect=16:10"), false);
+});
+
+{
+  // the frame of the exporter's 1080x1920: a 540 CSS px wide player at 2x, its frame 540 x 531.36 (100cqw less borders)
+  const frame = { w: 540, h: 531.36 };
+  const story = { cast: {}, assets: {} };
+  const dlg = (people, extra = {}) => ({ id: "s", type: "cinema_dialogue", lines: [], people, ...extra });
+
+  test("portrait: two people close together fill the phone screen, crisp, heads and feet kept in", () => {
+    const b = portrait.portraitBox(dlg({ a: { kind: "mascot:tanu", x: 150, y: 174 }, b: { kind: "mascot:piyo", x: 180, y: 174 } }), story, frame, 2);
+    assert.equal(b.scale, 4.5, "the narrowest window (120 px): 9 device pixels per stage pixel");
+    assert.equal(b.window.w, 120);
+    assert.ok(Math.abs(b.top + b.height - frame.h) < 1e-6, "the bottom of the stage (the feet) at the frame's bottom");
+    const shownTop = -b.top / b.scale;
+    assert.ok(shownTop < 174 - 56 - 10, `the heads are in (the window starts at y ${shownTop.toFixed(1)})`);
+    assert.ok(Math.abs(b.window.x - 165) < 1e-6, "centred between the two");
+    // a sprite person is taller: the window grows to keep the head in
+    const tall = portrait.portraitBox(dlg({ a: { kind: "sprite:ojiisan", x: 160, y: 190 } }), story, frame, 2);
+    assert.ok(-tall.top / tall.scale <= 190 - 110, "a 110 px tall person's head is in");
+  });
+
+  test("portrait: people far apart widen the window to keep both (and a margin), still whole device pixels", () => {
+    const b = portrait.portraitBox(dlg({ a: { kind: "mascot:tanu", x: 100 }, b: { kind: "mascot:piyo", x: 220 } }), story, frame, 2);
+    assert.equal(b.scale, 2.5);
+    assert.ok(b.window.w >= 220 - 100 + 36, "both people inside");
+    assert.ok(Math.abs(b.window.x - 160) < 1e-6);
+    assert.ok(b.top > 0 && b.height < frame.h, "shorter than the frame: centred");
+    assert.equal(Number.isInteger(b.scale * 2), true);
+  });
+
+  test("portrait: a mini-game, a title card or an empty stage shows the whole stage", () => {
+    for (const sc of [
+      dlg({ a: { x: 150 } }, { interaction: { type: "tap", spots: [] } }),
+      { id: "t", type: "cinema_intro", lines: [] },
+      dlg({}),
+    ]) {
+      const b = portrait.portraitBox(sc, story, frame, 2);
+      assert.equal(b.width, 540);
+      assert.equal(b.left, 0);
+      assert.equal(b.window.w, 320);
+    }
+  });
+
+  test("portrait: a scene's own window, kept inside the stage; hidden people do not count", () => {
+    const b = portrait.portraitBox(dlg({ a: { x: 150 } }, { portrait: { x: 20, w: 120 } }), story, frame, 2);
+    assert.equal(b.left, 0, "a window past the stage's left edge is moved in");
+    assert.equal(b.scale, 4.5);
+    const hid = portrait.portraitWindow(dlg({ a: { x: 60 }, b: { x: 260, hidden: true } }), story, 195);
+    assert.equal(hid.x, 60);
+    assert.equal(portrait.portraitWindow(dlg({ a: { x: 150 } }, { portrait: { w: 999 } }), story, 195).w, 320);
+  });
+}
+
+// --- sung lines (a song is one clip: its captions follow the clip's clock) ---------------------------------------
+
+{
+  const song = {
+    id: "y10", speakerId: "piyo", jaRuby: "{月曜日|げつようび} {火曜日|かようび}", vi: "Thứ Hai, thứ Ba", durationSec: 20,
+    lyrics: [
+      { at: 0, jaRuby: "♪ {曜日|ようび}の うた ♪", vi: "♪ Bài hát các thứ ♪" },
+      { at: 1.65, jaRuby: "{月曜日|げつようび}", vi: "Thứ Hai", speakerLabel: "みんな", telop: { ja: "月" } },
+      { at: 5.65, jaRuby: "{火曜日|かようび}", vi: "Thứ Ba" },
+    ],
+  };
+
+  test("lyricIndexAt: the lyric whose `at` has passed, -1 before the first or with none", () => {
+    assert.equal(lyrics.lyricIndexAt(undefined, 3), -1);
+    assert.equal(lyrics.lyricIndexAt([], 3), -1);
+    assert.equal(lyrics.lyricIndexAt([{ at: 0.5, jaRuby: "a", vi: "a" }], 0.2), -1);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 0), 0);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 1.649), 0);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 1.65), 1, "a cue shows from its own time (float noise tolerated)");
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 5.7), 2);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 99), 2, "the last lyric stays until the clip ends");
+  });
+
+  test("lineAtLyric: the caption bar shows the lyric's words, singer and telop, else the line's own", () => {
+    const one = lyrics.lineAtLyric(song, 1);
+    assert.equal(one.jaRuby, "{月曜日|げつようび}");
+    assert.equal(one.vi, "Thứ Hai");
+    assert.equal(one.speakerLabel, "みんな");
+    assert.deepEqual(one.telop, { ja: "月" });
+    assert.equal(one.id, "y10", "still the same line (voice, mouths and id unchanged)");
+    const two = lyrics.lineAtLyric({ ...song, speakerLabel: "ピヨ" }, 2);
+    assert.equal(two.speakerLabel, "ピヨ", "no singer on the cue: the line's");
+    assert.equal(two.telop, undefined);
+    assert.equal(lyrics.lineAtLyric(song, -1), song, "before the first cue: the line itself");
+    assert.equal(lyrics.lineAtLyric({ ...song, lyrics: undefined }, 0).jaRuby, song.jaRuby);
+  });
+
+  test("hasTelop: a line's own telop or any lyric's", () => {
+    assert.equal(lyrics.hasTelop(song), true);
+    assert.equal(lyrics.hasTelop({ ...song, lyrics: song.lyrics.map(({ telop, ...l }) => l) }), false);
+    assert.equal(lyrics.hasTelop({ id: "a", telop: { ja: "x" } }), true);
+    assert.equal(lyrics.hasTelop(null), false);
+  });
+}
+
+test("captionPages: a long line in parts cut at its punctuation, each shown from the pause the voice makes there", () => {
+  const P = pages.PAGE_BUDGET.portrait;
+  // gongitsune g41: two sentences, a pause of 0.55 s between them on the mouth timeline
+  const line = {
+    id: "g41", voice: "n", jaPlain: "",
+    jaRuby: "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}をばたりと{取|と}り{落|お}としました。{青|あお}いけむりが、まだつつ{口|ぐち}から{細|ほそ}く{出|で}ていました。",
+    vi: "Hyōjū buông rơi khẩu súng. Làn khói xanh vẫn còn bay lên mảnh mai từ nòng súng.",
+    mouth: "0.00:n 0.10:o 0.40:u 0.80:a 1.20:i 1.60:o 2.00:a 2.40:i 2.80:a 3.10:n 3.65:a 4.00:o 4.40:i 4.80:a 5.20:u 5.60:o 6.00:i 6.40:a 6.80:i 7.20:n",
+    durationSec: 7.4,
+  };
+  const ps = pages.captionPages(line, P);
+  assert.equal(ps.length, 2);
+  assert.equal(ps[0].at, 0);
+  assert.equal(ps[0].jaRuby, "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}をばたりと{取|と}り{落|お}としました。", "cut at the sentence end, ruby kept whole");
+  assert.equal(ps[1].jaRuby, "{青|あお}いけむりが、まだつつ{口|ぐち}から{細|ほそ}く{出|で}ていました。");
+  assert.deepEqual(ps.map((p) => p.vi), ["Hyōjū buông rơi khẩu súng.", "Làn khói xanh vẫn còn bay lên mảnh mai từ nòng súng."], "the matching sentence");
+  assert.equal(ps[1].at, 3.1, "from the pause between the sentences (the mouth shut at 3.10 s for 0.55 s)");
+  // short lines, songs and lines without a voice to time the parts on stay whole
+  assert.equal(pages.captionPages({ ...line, jaRuby: "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}を{落|お}としました。", vi: "Hyōjū buông rơi khẩu súng." }, P), null);
+  assert.equal(pages.captionPages({ ...line, lyrics: [{ at: 0, jaRuby: "a", vi: "a" }] }, P), null);
+  assert.equal(pages.captionPages({ ...line, mouth: undefined, durationSec: undefined }, P), null);
+  // no mouth: the share of the morae of the clip's length
+  const byLength = pages.captionPages({ ...line, mouth: undefined }, P);
+  assert.ok(byLength[1].at > 2.5 && byLength[1].at < 4.5, String(byLength[1].at));
+  // never inside 「」: a quote with commas is not cut, and with no other place to cut the line stays whole
+  const quoted = { ...line, jaRuby: "おじいさんは「{町|まち}で{笠|かさ}を{売|う}って、お{餅|もち}を{買|か}ってきますよ、ばあさん」と{言|い}ってでかけて{行|い}きました", vi: "Ông lão nói 'Tôi sẽ ra chợ bán nón rồi mua bánh mochi về nhé, bà nó' rồi lên đường đi ra chợ thật xa." };
+  assert.equal(pages.captionPages(quoted, P), null);
+  // a 16:10 video lets a line be longer before it is split
+  assert.equal(pages.captionPages(line, pages.PAGE_BUDGET.landscape), null);
+  // the same line object gives the same parts (made once)
+  assert.equal(pages.captionPagesOf(line, P), pages.captionPagesOf(line, P));
+});
+
+test("captionPages: three parts for a very long line, the Vietnamese cut at the clause nearest the same share", () => {
+  const P = pages.PAGE_BUDGET.portrait;
+  const line = {
+    id: "x", voice: "n", jaPlain: "",
+    jaRuby: "{春子|はるこ}さんたちは、{私|わたし}を{喜|よろこ}ばせるために、いつもはしていない「{日本|にほん}の{生活|せいかつ}」をしてくれたのです。{私|わたし}は、{春子|はるこ}さんたちの{気持|きも}ちを{知|し}って、うれしくなりました。",
+    vi: "Gia đình Haruko đã làm 'cuộc sống kiểu Nhật' mà bình thường họ chẳng làm, chỉ để khiến tôi vui. Hiểu được tấm lòng của họ, tôi càng thấy hạnh phúc hơn.",
+    mouth: "0.00:n 0.25:a 1.52:n 2.07:a 4.11:n 4.60:i 5.86:n 6.41:i 7.67:n 8.51:o 9.72:n 10.35:a 11.07:n 11.67:a 14.04:n 14.73:u 15.80:n",
+    durationSec: 16.2,
+  };
+  const ps = pages.captionPages(line, P);
+  assert.equal(ps.length, 3);
+  for (const p of ps) assert.ok(p.jaRuby.replace(/\{([^|}]*)\|[^}]*\}/g, "$1").length <= 36, p.jaRuby);
+  assert.ok(ps.every((p) => p.vi.length > 10), JSON.stringify(ps.map((p) => p.vi)));
+  assert.equal(ps.map((p) => p.vi).join(" "), line.vi, "every word of the Vietnamese, in order");
+  assert.ok(ps[1].at > 0 && ps[2].at > ps[1].at && ps[2].at < 16.2, JSON.stringify(ps.map((p) => p.at)));
+  assert.ok([1.52, 4.11, 5.86, 7.67, 9.72, 11.07, 14.04].includes(ps[1].at) && [4.11, 5.86, 7.67, 9.72, 11.07, 14.04].includes(ps[2].at), "on pauses");
+  assert.ok(!ps[0].jaRuby.includes("「") || ps[0].jaRuby.includes("」"), "a quote is never cut");
+});
+
+test("easedValue: a set value a cue changed eases over its time (the stage curtains open, never jump)", () => {
+  const st = (t, extra = {}) => ({ t, values: { curtain: 0 }, prev: { curtain: 1 }, since: { curtain: 2 }, ...extra });
+  assert.equal(studioSets.easedValue(st(2), "curtain", 1, 1.8), 1, "at the cue: what it was");
+  assert.ok(Math.abs(studioSets.easedValue(st(2.9), "curtain", 1, 1.8) - 0.5) < 1e-9, "halfway: half (smoothstep)");
+  const early = studioSets.easedValue(st(2.2), "curtain", 1, 1.8);
+  assert.ok(early > 0.9 && early < 1, "slow at the start");
+  assert.equal(studioSets.easedValue(st(3.8), "curtain", 1, 1.8), 0);
+  assert.equal(studioSets.easedValue(st(10), "curtain", 1, 1.8), 0, "done: stays at the new value");
+  assert.equal(studioSets.easedValue({ t: 5, values: {}, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "never set: the default");
+  assert.equal(studioSets.easedValue({ t: 5, values: { curtain: 3 }, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "clamped to 0..1");
+  assert.ok(Math.abs(studioSets.easedValue(st(2.9, { prev: {} }), "curtain", 1, 1.8) - 0.5) < 1e-9, "no previous value: from the default");
 });
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

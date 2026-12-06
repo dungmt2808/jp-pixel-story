@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
 import type { DialogueLine, StoryScene, VocabItem } from "../../types/story";
@@ -6,6 +6,34 @@ import type { FuriganaMode } from "../../utils/furigana";
 import { chunkByVocab } from "../../utils/readingText";
 import { RubyText } from "../RubyText";
 import type { CinemaPhase } from "./stageActor";
+
+/** the smallest the caption's text is shrunk to (× its size) before it may be cut */
+export const MIN_CAPTION_FIT = 0.6;
+
+/**
+ * Shrink a caption's text (`--cap-fit`: 1, 0.95, … ≥ MIN_CAPTION_FIT) until it fits its box. The box has a fixed
+ * height in a video (`record`) and in portrait, where a long line (two lines of Japanese, a Vietnamese line that
+ * wraps) used to be cut; in the landscape app the box grows with its text, so it always fits at 1.
+ * Layout is synchronous: the same line in the same box gives the same scale (the exporter's frames are deterministic).
+ * Returns the scale and whether the text fits at it.
+ */
+export function fitCaption(box: HTMLElement | null, inner: HTMLElement | null): { fit: number; fits: boolean } | null {
+  if (!box || !inner) return null;
+  const cs = getComputedStyle(box);
+  const roomH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const roomW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const fits = () => inner.scrollHeight <= roomH + 0.5 && inner.scrollWidth <= roomW + 0.5;
+  let fit = 1;
+  box.style.setProperty("--cap-fit", "1");
+  while (!fits() && fit > MIN_CAPTION_FIT + 1e-6) {
+    fit = Math.max(MIN_CAPTION_FIT, Math.round((fit - 0.05) * 100) / 100);
+    box.style.setProperty("--cap-fit", String(fit));
+  }
+  const ok = fits();
+  box.dataset.fit = String(fit);
+  box.dataset.fits = ok ? "1" : "0";
+  return { fit, fits: ok };
+}
 
 interface CaptionBarProps {
   currentScene: StoryScene;
@@ -42,6 +70,22 @@ export function CaptionBar({
   onOpenCard,
   onReplayStory,
 }: CaptionBarProps) {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const refit = useCallback(() => void fitCaption(boxRef.current, innerRef.current), []);
+  // after every render (a new line, a lyric, furigana or JA·VI toggled) and when the player is resized or a font loads
+  useLayoutEffect(refit);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : null;
+    ro?.observe(box);
+    document.fonts?.addEventListener?.("loadingdone", refit);
+    return () => {
+      ro?.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", refit);
+    };
+  }, [refit]);
   const labels = currentScene.outroLabels ?? {};
   const choicePrompt =
     kind === "checklist" && phase === "ready" && checkedCount === 0 ? currentScene.minigame?.prompt : undefined;
@@ -114,7 +158,7 @@ export function CaptionBar({
               );
             })
           ) : (
-            <RubyText segments={activeLine.jaRuby} showFurigana={furiganaMode} />
+            <RubyText segments={activeLine.jaRuby} showFurigana={furiganaMode} phrases />
           )}
         </div>
         <div className="cine-cap-vi">{activeLine.vi}</div>
@@ -124,5 +168,11 @@ export function CaptionBar({
     caption = <div className="cine-cap-hint">{currentScene.instruction.toLocaleUpperCase("vi-VN")}</div>;
   }
 
-  return <div className="cine-caption">{caption}</div>;
+  return (
+    <div className="cine-caption" ref={boxRef}>
+      <div className="cine-cap-fit" ref={innerRef}>
+        {caption}
+      </div>
+    </div>
+  );
 }

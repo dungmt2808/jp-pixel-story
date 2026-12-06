@@ -459,7 +459,9 @@ export function useStageRuntime({
       }
       rafId = window.requestAnimationFrame(frame);
     };
-    rafId = window.requestAnimationFrame(frame);
+    // the first frame now, not at the next animation frame: a recording's frame 0 (the clock is paused until the
+    // exporter steps it) showed an empty stage under the title card — the thumbnail a video site picks
+    frame(performance.now());
     return () => {
       stopped = true;
       window.cancelAnimationFrame(rafId);

@@ -474,6 +474,42 @@ test("studio preview: only inside a frame, only from the same origin or between 
     const unknown = creditsMod.voiceCredits({ voices: { n: { speakerId: 999 } }, scenes: [{ lines: [{ voice: "n", jaRuby: "あ", audioUrl: "/a.mp3" }, { voice: "n", jaRuby: "い" }] }] });
     assert.deepEqual(unknown.map((c) => [c.credit, c.lines]), [["VOICEVOX (speaker 999)", 1]]);
   });
+
+  test("voice credits: a song's singers are credited with its voice (ようびの うた: ずんだもん 3003, もち子さん 3080 sing along)", () => {
+    const youbi = JSON.parse(fs.readFileSync(path.join(webRoot, "public/stories/youbi-uta/story.json"), "utf8"));
+    const got = creditsMod.voiceCredits(youbi).map((c) => [c.credit, c.roles.join(","), c.speakerIds.join(",")]);
+    assert.deepEqual(got, [
+      ["VOICEVOX:春日部つむぎ", "ピヨ", "8,3008"],
+      ["VOICEVOX:ずんだもん", "タヌ", "3,3003"],
+      ["VOICEVOX:青山龍星", "ナレーター", "84"],
+      ["VOICEVOX:もち子さん", "ダイフク", "80,3080"],
+    ]);
+    const only = creditsMod.voiceCredits({
+      voices: { a: { speakerId: 8, label: "A" } },
+      scenes: [{ lines: [{ voice: "a", speakerLabel: "みんな ♪", jaRuby: "ら", audioUrl: "/s.mp3", lyrics: [{ at: 0, jaRuby: "ら", vi: "la" }], singers: { b: 3080 } }] }],
+    });
+    assert.deepEqual(only.map((c) => [c.credit, c.roles.join(","), c.lines]), [["VOICEVOX:もち子さん", "b", 1], ["VOICEVOX:春日部つむぎ", "A", 1]]);
+  });
+}
+
+{
+  // the portrait caption keeps a phrase on one line (.ruby-phrase is nowrap there): phrases end at spaces and after
+  // 、。！？, and a long one (a sentence without spaces: the JLPT lessons) may wrap inside — kept whole, it ran
+  // past the caption's edges and was cut even shrunk to ×0.6
+  const rt = await loadTsModule("src/components/RubyText.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const html = (text) => renderToStaticMarkup(createElement(rt.RubyText, { segments: text, showFurigana: true, phrases: true }));
+  const spans = (h) => [...h.matchAll(/<span class="(ruby-phrase[^"]*)">(.*?)<\/span>(?=<span class="ruby-phrase|<wbr|\s|$)/g)].map((m) => [m[1], m[2].replace(/<rt>.*?<\/rt>|<rp>.*?<\/rp>|<[^>]+>/g, "")]);
+  test("RubyText phrases: at spaces and after 、。！？; a phrase longer than LONG_PHRASE may wrap", () => {
+    assert.deepEqual(spans(html("夜に なりました。お{月|つき}さまが")), [["ruby-phrase", "夜に"], ["ruby-phrase", "なりました。"], ["ruby-phrase", "お月さまが"]]);
+    const long = spans(html("ええ、{親切|しんせつ}な{心|こころ}は、いつでも{温|あたた}かい{春|はる}を{運|はこ}んできてくれますね。"));
+    assert.deepEqual(long.map((x) => x[1]), ["ええ、", "親切な心は、", "いつでも温かい春を運んできてくれますね。"]);
+    assert.deepEqual(long.map((x) => x[0]), ["ruby-phrase", "ruby-phrase", "ruby-phrase long"]);
+    assert.ok(rt.LONG_PHRASE >= 10 && rt.LONG_PHRASE <= 16);
+    // a break between phrases that touch (no space): <wbr>
+    assert.equal((html("ええ、{親切|しんせつ}な{心|こころ}は、いつも").match(/<wbr\/>/g) || []).length, 2);
+  });
 }
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

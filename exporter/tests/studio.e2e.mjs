@@ -2,7 +2,9 @@
  * タヌ Studio end to end (labs/mascot-motion/studio.html, website mode: a static server laid out like the site —
  * the app from web/dist at /, the studio at /labs/mascot-motion/ — no studio_server.py):
  *   - boots with no page errors, every motion of motions.json compiles;
- *   - edit a key, undo, redo;
+ *   - edit a key, undo, redo (Ctrl+Z in a text box is the box's own undo);
+ *   - rename a motion (its scenes follow; its own name in other letters is no rename), delete it, cut it shorter;
+ *   - a guest character renamed (its scenes follow) or deleted (the question names them);
  *   - motion cards: export (card + frames PNG + prompt), another AI's edited card pasted back, checked
  *     (structure, the motion's own checks on the drawn character, diff) and applied; a broken card is refused;
  *   - AI: a Gemini answer that fails a check goes back to the model and the repaired one is kept (Gemini is mocked);
@@ -56,6 +58,7 @@ try {
   page.on("dialog", (d) => { dialogs.push(d.message()); return answer(d.message()) ? d.accept() : d.dismiss(); });
   const downloads = [];
   page.on("download", (d) => downloads.push(d));
+  const expectDialog = async (cond, ms = 5000) => { for (const t0 = Date.now(); !cond(); ) { if (Date.now() - t0 > ms) throw new Error("no question asked"); await new Promise((r) => setTimeout(r, 50)); } };
 
   // Gemini, mocked: the first answer breaks its own check (the paw cannot pass the top of the head), the repair is fine
   let geminiCalls = 0;
@@ -76,6 +79,50 @@ try {
   assert.deepEqual(st.bad, [], "every motion compiles");
   ok(`boots: ${st.n} motions, none with errors`);
 
+  // the village's static layers come from layer canvases (world.js layerOf) and the foreground grass draws a blade's
+  // run of pixels as one rect: both only to draw faster (youbi-uta had gone over check_all's 2.5 ms a frame), never
+  // other pixels — compared with the plain draw over cams, times of day, festival / full moon, on a CPU and a GPU canvas
+  const px = await page.evaluate(() => {
+    const MM = window.MM;
+    const mk = (wrf) => Object.assign(document.createElement("canvas"), { width: 320, height: 200 }).getContext("2d", wrf ? { willReadFrequently: true } : {});
+    const same = (a, b) => { const A = a.getImageData(0, 0, 320, 200).data, B = b.getImageData(0, 0, 320, 200).data; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return false; return true; };
+    const hash = MM.hash;
+    const grass = (c, cam, t, tod) => { // the foreground as it was: one fillRect per grass pixel, then the leaf clumps
+      const P = MM.palette(tod), fcam = cam * 1.3;
+      for (let x = -2; x < 322; x += 2) {
+        const wx = x + fcam, h = 4 + Math.floor(hash(Math.floor(wx / 2)) * 6), sway = Math.round(Math.sin(t * 2.2 + wx * 0.08) * 1.4);
+        c.fillStyle = hash(Math.floor(wx / 2) * 3.7) > 0.5 ? P.grassD : P.grass;
+        for (let k = 0; k < h; k++) c.fillRect(x + Math.round((sway * k) / h), 200 - k - 1, 1, 1);
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = i * 170 + 60 - fcam;
+        if (x < -30 || x > 350) continue;
+        const sway = Math.sin(t * 1.6 + i) * 1.5;
+        MM.disc(c, x + sway, 202, 14, P.grassD, 9);
+        MM.disc(c, x + 8 + sway, 201, 9, P.grass, 7);
+      }
+    };
+    const bad = [];
+    let n = 0;
+    for (const wrf of [true, false]) for (const cam of [0, 37.5, 260, 430, 812.3]) for (const tod of [0, 0.15, 1, 1.6, 2]) for (const t of [0, 7.3]) {
+      const state = cam === 260 ? { shake: 0, fruitsOn: [1, 1], matsuri: true, fullMoon: true } : { shake: 0, fruitsOn: [] };
+      const plain = mk(wrf), layered = mk(wrf);
+      MM.WORLD_LAYERS = false;
+      MM.drawWorld(plain, cam, t, tod, state);
+      MM.WORLD_LAYERS = true;
+      for (let k = 0; k < 3; k++) MM.drawWorld(layered, cam, t, tod, state); // the 2nd paints the layers, the 3rd reuses them
+      const g0 = mk(wrf), g1 = mk(wrf);
+      grass(g0, cam, t + tod, tod);
+      MM.drawForeground(g1, cam, t + tod, tod);
+      n++;
+      if (!same(plain, layered)) bad.push(`world cam ${cam} tod ${tod} t ${t}${wrf ? "" : " (GPU canvas)"}`);
+      if (!same(g0, g1)) bad.push(`grass cam ${cam} tod ${tod} t ${t}`);
+    }
+    return { n, bad };
+  });
+  assert.deepEqual(px.bad, [], "the layer canvases and the merged grass draw the plain draw's pixels");
+  ok(`the village from its layer canvases and the merged foreground grass: the same pixels in ${px.n} views`);
+
   // edit, undo, redo
   await page.click('#motionList li:has-text("count_up")');
   const keys = () => page.evaluate(() => window.__studio.data.count_up.keys.length);
@@ -89,6 +136,87 @@ try {
   assert.equal(await keys(), k0 + 1);
   await page.keyboard.press("Control+z");
   ok("add a key, undo, redo");
+
+  // a motion renamed to its own name in other letters stays itself (it used to become a copy, count_up_2)
+  const named = () => page.evaluate(() => Object.keys(window.__studio.data).filter((k) => k.startsWith("count_up")));
+  const nameBox = "#motionCard .form input[type=text]";
+  await page.click("#addKey");
+  assert.equal(await keys(), k0 + 1);
+  await page.click(nameBox);
+  await page.keyboard.type("x");
+  await page.keyboard.press("Control+z");
+  assert.equal(await keys(), k0 + 1, "Ctrl+Z in a text box undoes the typing there, not the last edit");
+  await page.fill(nameBox, "Count_Up ");
+  await page.press(nameBox, "Tab");
+  assert.deepEqual(await named(), ["count_up"]);
+  assert.equal(await page.inputValue(nameBox), "count_up");
+  await page.focus("#addKey");
+  await page.keyboard.press("Control+z");
+  assert.equal(await keys(), k0, "outside a text box Ctrl+Z is the studio's undo");
+  ok("renaming a motion to its own name (other case, a space) changes nothing; Ctrl+Z in a text box is the box's own");
+
+  // a shorter motion with "giãn key" off is cut: the same pose at the new end, no keys piled up there
+  const cut = await page.evaluate(() => { const m = window.__studio.data.count_up; return { dur: m.dur, t: Math.round(m.dur * 0.55 * 100) / 100 }; });
+  const poseAt = (t) => page.evaluate((t) => { const p = window.MM.playKeys(window.MM.MOTIONS.count_up, t); return Object.fromEntries(Object.entries(p).filter(([, v]) => typeof v === "number")); }, t);
+  const want = await poseAt(cut.t);
+  await page.uncheck("#stretchKeys");
+  await page.fill("#motionCard .form input[type=number] >> nth=0", String(cut.t));
+  await page.press("#motionCard .form input[type=number] >> nth=0", "Tab");
+  const after = await page.evaluate(() => window.__studio.data.count_up);
+  assert.equal(after.dur, cut.t);
+  const ts = after.keys.map((q) => q.t);
+  assert.ok(ts.every((t, i) => i === 0 || t > ts[i - 1]), `keys one after another: ${ts}`);
+  assert.equal(ts[ts.length - 1], cut.t, "a key at the cut");
+  const got = await poseAt(cut.t);
+  for (const [f, v] of Object.entries(want)) if (f in got) assert.ok(Math.abs(got[f] - v) < 0.002, `${f} at the cut: ${got[f]} vs ${v}`);
+  await page.focus("#addKey");
+  await page.keyboard.press("Control+z");
+  assert.equal(await page.evaluate(() => window.__studio.data.count_up.dur), cut.dur, "undone");
+  ok("a shorter motion without \"giãn key\" is cut: same pose at the new end, no keys piled up");
+
+  // rename a motion a scene casts: the card and the scene follow; delete it: another motion is shown (both threw before)
+  await page.click('#motionCard button:has-text("Nhân bản")');
+  await page.waitForFunction(() => window.__studio.sel.name === "count_up_copy");
+  await page.evaluate(() => { window.__studio.scenes.scenes.e2e_mv = { set: "village", params: {}, actors: [{ who: "tanu", action: "count_up_copy", x: 120, y: 160, s: 1.4, facing: 1 }] }; });
+  await page.fill(nameBox, "Count Twice");
+  await page.press(nameBox, "Tab");
+  await page.waitForFunction(() => window.__studio.sel.name === "count_twice");
+  assert.equal(await page.evaluate(() => window.__studio.scenes.scenes.e2e_mv.actors[0].action), "count_twice", "the scene follows the new name");
+  assert.equal(await page.inputValue(nameBox), "count_twice", "the card shows the renamed motion");
+  dialogs.length = 0;
+  await page.click('#motionCard button.danger:has-text("Xoá")');
+  await page.waitForFunction(() => !window.__studio.data.count_twice);
+  assert.match(dialogs[0] || "", /scenes\.json: e2e_mv/, "the delete question names the scene");
+  assert.ok(await page.evaluate(() => { const S = window.__studio; return !!(S.sel && S.data[S.sel.name]); }), "another motion is shown");
+  await page.evaluate(() => { delete window.__studio.scenes.scenes.e2e_mv; });
+  assert.deepEqual(errors, [], "no page error while renaming / deleting");
+  await page.click('#motionList li:has-text("count_up")');
+  ok("rename a motion: the card and its scenes follow; delete it: the next one is shown, no page error");
+
+  // a guest character: renamed, the scenes that cast it follow; deleted, the question names those scenes
+  await page.click('.tabs button[data-tab="char"]');
+  await page.click("#newBiped");
+  const guest = await page.evaluate(() => window.__studio.charSel);
+  assert.ok(guest && guest !== "neko", "+ 2 chân makes a guest");
+  await page.evaluate((g) => { const S = window.__studio; S.scenes.scenes.e2e_guest = { set: "village", params: {}, actors: [{ who: g, action: "idle", x: 120, y: 160, s: 1.4, facing: 1 }] }; }, guest);
+  await page.fill('#charCard .form input[type=text] >> nth=0', "Mimi Neko");
+  await page.press('#charCard .form input[type=text] >> nth=0', "Tab");
+  await page.waitForFunction(() => window.__studio.charSel === "mimi_neko");
+  const who = await page.evaluate(() => window.__studio.scenes.scenes.e2e_guest.actors[0].who);
+  assert.equal(who, "mimi_neko", "the scene casts the renamed guest, not a dead key (drawn as タヌ)");
+  assert.ok(await page.evaluate(() => window.__studio.dirty.has("scenes.json")), "scenes.json is to be saved");
+  dialogs.length = 0;
+  answer = () => false;
+  await page.click('#charCard button.danger:has-text("Xoá")');
+  await expectDialog(() => dialogs.length > 0);
+  assert.match(dialogs[0], /scenes\.json: e2e_guest/, "the delete question names the scene that casts it");
+  assert.ok(await page.evaluate(() => !!window.__studio.chars.guests.mimi_neko), "answered no: kept");
+  answer = () => true;
+  await page.click('#charCard button.danger:has-text("Xoá")');
+  await page.waitForFunction(() => !window.__studio.chars.guests.mimi_neko);
+  await page.evaluate(() => { delete window.__studio.scenes.scenes.e2e_guest; });
+  await page.click('.tabs button[data-tab="motion"]');
+  ok("a guest renamed: its scenes follow; deleted: the question lists them first");
 
   // export a card for another AI
   downloads.length = 0;

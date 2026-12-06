@@ -197,6 +197,8 @@ try {
   assert.deepEqual(saved.issues, [], `validator issues: ${saved.issues.join(" | ")}`);
   const disk = readStory();
   assert.equal(disk.scenes.length, 3);
+  const entry = JSON.parse(fs.readFileSync(path.join(STORIES, "index.json"), "utf8")).stories.find((e) => e.id === ID);
+  assert.equal(entry.sceneCount, 3, "the catalog follows the saved lesson (it said 2 scenes, the template's, for good)");
   assert.equal(disk.scenes[1].lines[1].audioUrl, l03.url);
   assert.equal(disk.scenes[1].interaction.items[0].label, "{元気|げんき}");
   assert.equal(await page.textContent("#lessonDirty"), "");

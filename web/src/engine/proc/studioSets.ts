@@ -6,7 +6,7 @@
  *   set:plain    a plain meadow (the Studio's "Trơn")
  *   set:snow     { cam: 200, night: 0..1 }
  *   set:house    { fusuma: 0..1, door: 0..1 }  the farmhouse inside at night, lit by the hearth
- *   set:stage    { curtain: 0..1 }             the theatre; curtains closed (0) to open (1)
+ *   set:stage    { curtain: 0..1 }             the theatre; curtains closed (0) to open (1), a cue opens them over 1.8 s
  *   set:pond     the fishing pond and the pier
  *   set:closeup  { tod: 0..2 }
  *
@@ -20,6 +20,15 @@ import type { SetLayers, SetProp } from "./tsukimi";
 
 const num = (v: unknown, d: number): number => (typeof v === "number" && Number.isFinite(v) ? v : d);
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+/** a 0..1 set value a cue changed, eased from what it was over `sec` (curtains open, they do not jump) */
+export const easedValue = (st: SetState, key: string, d: number, sec: number): number => {
+  const v = clamp01(num(st.values[key], d));
+  const since = st.since[key];
+  if (since === undefined) return v;
+  const from = clamp01(num(st.prev[key], d));
+  const u = Math.max(0, Math.min(1, (st.t - since) / sec));
+  return from + (v - from) * u * u * (3 - 2 * u);
+};
 const house = (st: SetState) => ({ doorOpen: clamp01(num(st.values.door, 0)), fusumaOpen: clamp01(num(st.values.fusuma, 0)), cloth: 0, weaving: 0 });
 
 /** drawn after every person (feet are never this deep) over the whole frame */
@@ -54,7 +63,7 @@ export const STUDIO_SETS: Record<string, (c: Ctx, st: SetState) => void> = {
 export const STUDIO_LAYERS: Record<string, SetLayers> = {
   snow: { props: (st) => [front((c) => LABS.drawSnowFront(c, num(st.values.cam, 200), st.t, { night: clamp01(num(st.values.night, 0)) }))] },
   house: { props: (st) => [front((c) => LABS.houseLight(c, st.t))] },
-  stage: { props: (st) => [front((c) => LABS.drawCurtains(c, st.t, clamp01(num(st.values.curtain, 1))))] },
+  stage: { props: (st) => [front((c) => LABS.drawCurtains(c, st.t, easedValue(st, "curtain", 1, 1.8)))] },
 };
 
 /** where the Studio's backdrops put the feet (BACKDROPS[..].feet): a staged scene keeps its people on the ground */

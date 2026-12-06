@@ -97,11 +97,15 @@ export async function startStudioServer(stories, env = {}) {
   return { url, proc, log: () => log };
 }
 
-/** VOICEVOX stand-in: /audio_query gives a mora per character, /synthesis a WAV as long as the query says; `spoken` lists what it was asked to say */
+/**
+ * VOICEVOX stand-in: /audio_query gives a mora per character, /synthesis a WAV as long as the query says; `spoken` lists
+ * what it was asked to say. The song API too (song_maker.py): /sing_frame_audio_query turns each note into its frames
+ * (a rest "pau", a sung note "k" + its vowel, a flat f0), /frame_synthesis a WAV of those frames; `sung` lists the notes.
+ */
 export async function startFakeVoicevox() {
-  const spoken = [];
-  const wav = (seconds) => {
-    const rate = 24000, n = Math.round(seconds * rate), buf = Buffer.alloc(44 + n * 2);
+  const spoken = [], sung = [];
+  const wav = (seconds, rate = 24000) => {
+    const n = Math.round(seconds * rate), buf = Buffer.alloc(44 + n * 2);
     buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
     buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
     for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.sin((i / rate) * 2 * Math.PI * 220) * 6000), 44 + i * 2);
@@ -120,6 +124,37 @@ export async function startFakeVoicevox() {
         res.end(JSON.stringify({ accent_phrases: [{ moras, accent: 1, pause_mora: null }], speedScale: 1, pitchScale: 0, intonationScale: 1, volumeScale: 1, prePhonemeLength: 0.1, postPhonemeLength: 0.1, outputSamplingRate: 24000, outputStereo: false, kana: text }));
         return;
       }
+      if (u.pathname === "/sing_frame_audio_query") {
+        const notes = JSON.parse(body || "{}").notes || [];
+        sung.push(notes);
+        const vowel = { あ: "a", い: "i", う: "u", え: "e", お: "o" };
+        const phonemes = [], f0 = [], volume = [];
+        for (const n of notes) {
+          const L = n.frame_length;
+          if (n.key == null) { phonemes.push({ phoneme: "pau", frame_length: L, note_id: null }); for (let i = 0; i < L; i++) { f0.push(0); volume.push(0); } continue; }
+          const c = Math.min(2, L - 1);
+          phonemes.push({ phoneme: "k", frame_length: c, note_id: null }, { phoneme: vowel[String(n.lyric).slice(-1)] || "a", frame_length: L - c, note_id: null });
+          for (let i = 0; i < L; i++) { f0.push(440 * 2 ** ((n.key - 69) / 12)); volume.push(0.5); }
+        }
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ f0, volume, phonemes, volumeScale: 1, outputSamplingRate: 24000, outputStereo: false }));
+        return;
+      }
+      if (u.pathname === "/frame_synthesis") {
+        // sung on the query's pitch, frame by frame (song_maker's pitch check hears it in tune), silent on the rests
+        const q = JSON.parse(body || "{}");
+        const rate = q.outputSamplingRate || 24000, per = (rate * 256) / 24000, f0 = q.f0 || [];
+        const n = Math.round(f0.length * per), buf = wav(n / rate, rate);
+        let phase = 0;
+        for (let i = 0; i < n; i++) {
+          const hz = f0[Math.min(f0.length - 1, Math.floor(i / per))] || 0;
+          phase += (2 * Math.PI * hz) / rate;
+          buf.writeInt16LE(hz > 0 ? Math.round(Math.sin(phase) * 6000) : 0, 44 + i * 2);
+        }
+        res.writeHead(200, { "Content-Type": "audio/wav" });
+        res.end(buf);
+        return;
+      }
       if (u.pathname === "/synthesis") {
         const q = JSON.parse(body || "{}");
         const n = (q.accent_phrases?.[0]?.moras || []).length;
@@ -132,5 +167,5 @@ export async function startFakeVoicevox() {
     });
   });
   const url = await listen(srv);
-  return { url, spoken, close: () => srv.close() };
+  return { url, spoken, sung, close: () => srv.close() };
 }

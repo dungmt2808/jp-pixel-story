@@ -1,6 +1,9 @@
 """A build script (art-src/<id>/build_story.py) never silently overwrites an edit made to the story.json it wrote."""
 
 import json
+from pathlib import Path
+
+import pytest
 
 from story_build_guard import diff_paths, write_built_story
 
@@ -60,18 +63,28 @@ def test_diff_paths_matches_list_items_by_id():
     assert diff_paths([1, 2], [1, 3]) == ["[1]"]
 
 
-def test_the_tsukimi_script_is_guarded():
-    from pathlib import Path
-
+def _guarded_lessons() -> list[str]:
     root = Path(__file__).resolve().parents[2]
-    src = (root / "art-src" / "tsukimi" / "build_story.py").read_text(encoding="utf-8")
+    return sorted(p.parent.name for p in (root / "art-src").glob("*/build_state.json"))
+
+
+def test_every_generated_lesson_is_guarded():
+    # お月見 and ようびの うた at least: a lesson with a build_state.json is made by its script
+    assert {"tsukimi", "youbi-uta"} <= set(_guarded_lessons())
+
+
+
+@pytest.mark.parametrize("sid", _guarded_lessons())
+def test_the_script_is_guarded(sid):
+    root = Path(__file__).resolve().parents[2]
+    src = (root / "art-src" / sid / "build_story.py").read_text(encoding="utf-8")
     assert "write_built_story(" in src and "--force" in src
-    state = json.loads((root / "art-src" / "tsukimi" / "build_state.json").read_text())
+    state = json.loads((root / "art-src" / sid / "build_state.json").read_text())
     from story_build_guard import sha256
 
-    disk = (root / "web" / "public" / "stories" / "tsukimi" / "story.json").read_text(encoding="utf-8")
+    disk = (root / "web" / "public" / "stories" / sid / "story.json").read_text(encoding="utf-8")
     # the committed story.json is the script's output (an edit committed without the script would fail here)
     assert state["story_sha256"] == sha256(disk), (
-        "web/public/stories/tsukimi/story.json is not what art-src/tsukimi/build_story.py wrote: copy the edit into "
+        f"web/public/stories/{sid}/story.json is not what art-src/{sid}/build_story.py wrote: copy the edit into "
         "the script and run it (with --force once the script carries it)"
     )

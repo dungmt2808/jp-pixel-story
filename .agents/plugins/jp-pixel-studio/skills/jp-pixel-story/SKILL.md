@@ -79,6 +79,106 @@ first frame from `pixellab_stage_clip_input`, frames picked on `pixellab_clip_sh
 §4b. Plan a new story's images and clips (quota) from `art-src/PROMPTS-TEMPLATE.md`.
 Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by story id.
 
+**A mascot lesson by commands (タヌ Studio's MCP tools, the same code as its buttons):** for a lesson with the
+procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on the Studio's sets, drive it with `lesson_*` instead of
+hand-writing story.json:
+`lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
+every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
+with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop` (`lesson_get` shows each set scene's own
+`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`, `add_drag_game` /
+`add_tap_game` with a voiced `doneLine` (game words in furigana too), then `set_game` / `set_game_item` / `add_game_item` to change it in place,
+`put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
+overwritten. A new scene keeps the people of the one before: `set_person` moves them (`add_person` of someone already
+there is refused — a second ダイフク needs its own `id`). Someone arrives or leaves by walking: place them off stage
+(x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
+character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
+`add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
+`reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
+320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
+`running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
+minute) → `lesson_package` →
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
+voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
+is credited over the lesson itself). For TikTok / Reels / Shorts pass
+`aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, the
+caption under the frame, shrunk to fit — a layout probe fails the export when a caption or TIẾP TỤC is cut; a scene's
+own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
+`dance_wassup` in a scene with `bgm: "club"` (they start together, so they stay on the beat; `voice_only: true` for a
+copy to put a trend sound on in the app — never put copyrighted music in a lesson). A song of the lesson's own is ONE
+clip (VOICEVOX singing + a band) on one line with `lyrics` (captions on the clip), `chorus` (the mascots singing along,
+each with its own mouth) and `singers` (their singing voices, credited) — written by `song_check` → `lesson_song`
+from a score you write ("Songs" below), or by a script, as `art-src/youbi-uta/song.py` + `build_story.py`
+(「ようびの うた」); `lesson_song(…, sway: true)` has its singers sway to the song's own beat (the `dance` it
+returns: `sing_sway` at 120 BPM in 4/4, `sing_sway_waltz` in 3/4, re-timed `sing_sway[_waltz]_<bpm>` at another tempo,
+kept in `story.mascotMotions`; `lesson_check` warns on a sway out of time with its song). A guest character for another AI: `character_export_card` /
+`character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
+
+## Songs: writing one a lesson can sing (`song_check` → `lesson_song`)
+
+A song of a lesson's own is a score you write (JSON: the melody note by note, the lyrics, the chords) that
+`mcp-server/song_maker.py` checks, has VOICEVOX sing and a small numpy band play, into ONE clip on one line. No
+samples, no other song: write it from nothing (never a known tune, not even "a version of" one).
+
+1. **What it teaches first.** One idea per song (the days of the week, greetings, counting), the words a learner should
+   keep in the chorus or repeated in every phrase. 2-bar phrases (8 beats), 4-8 of them: 30-70 s at 110-126 BPM.
+   Each phrase is one caption (`jaRuby` with furigana + `vi`); a `telop` puts the key word over the stage.
+2. **A tune a child can sing back.** Major key (C) by default, the tune mostly in steps within C4…C5 (`song_check` warns on a leap
+   of 8+ semitones and on notes outside G3…G5). Repeat: phrase 1 and 3 begin alike, 2 and 4 answer them; the chorus sits
+   higher (G4…D5) than the verse (E4…A4). End each phrase on a long note or a rest (a breath), end the song on the tonic
+   (C) on beat 1. Put the words' accent and the important syllable on beats 1 and 3, the little ones (particles, っ) on
+   half beats. Cute = short notes (.5) bouncing in pairs, a held note after them, "ラララ" or a name to close.
+3. **Japanese as songs sing it.** ONE mora a note (か, しゅ, っ, ん); a long vowel is the note held, never ー
+   (ようび → よ-び with よ longer; おはよう → お-は-よ); the particle は is sung わ, を お, へ え (written that way in the
+   note; the caption keeps は). `song_check` compares the notes with the caption's furigana and warns on anything else.
+4. **Chords.** One string a phrase, bars split by `|`, 1-4 chords a bar. Children's-song progressions: `C | F G`,
+   `C | G C`, `F | G C`, `Am | F G`, `Dm G | C`; the last bar of a phrase that ends the song `G | C` or `G7 | C`. A
+   chord should hold the tune's long notes (a held E or G over C, an A over F or Am).
+5. **Who sings.** The singers are mascots of the scene (`people` with `kind: mascot:*`); each sings with the singing
+   style of the voice it talks with (ずんだもん 3 → 3003; any style 3000-6999 in `voicevox_characters.json`). Give
+   solos (`who: "tanu"`) and "all" phrases; each mascot's mouth moves only on its own parts. A second part:
+   `"harmony": {"who": "piyo", "third": "below"}` on a phrase sung by someone else — ピヨ sings the same words a third
+   under the tune, in the key (or `"above"`; or write its `notes`, the same beats as the tune). Save it for one or two
+   phrases (a chorus, the last line): a learner hears the tune best alone.
+6. **A colour for the idea.** `"band"`: `ukulele` (bright, the default), `lullaby` (night, sleep, the moon), `piano`
+   (a gentle song, a story), `brass` (a march: walking, sports day, counting). `"time": "3/4"` is a waltz (bars of 3
+   beats, `Am | Dm E7` a bar split 2 + 1; good for swaying, the moon, the sea); a minor key (`"key": "Am"`: `Am | Dm |
+   E7 | Am`, the tonic opens and ends the song) is for a wistful or mysterious song — keep most songs in a major key.
+7. **Check, sing, look, listen.** `song_check(score, lesson_id, scene)` until `ok` with no warnings you did not mean
+   (its `summary.lyrics` gives each caption's time) → `lesson_song(lesson_id, score, scene, base_version=…,
+   sway=True)` (each singer cued with the `dance` of the song's tempo and time) → `lesson_preview` →
+   `lesson_export_mp4`.
+   `lesson_song` measures what VOICEVOX sang against the notes: `pitch` (each phrase's median in cents; the notes more
+   than 50 cents off are warnings — move a note that strains, usually one too high or too short). Listen to the clip
+   (or read `durationSec` and the lyric times) before shipping. Change the score and call `lesson_song` again with
+   `line:` the song's line id to sing it in place (the score is kept on the line as `songScore`). A person does the
+   same in タヌ Studio: **♪ Bài hát** (Kiểm tra → ▶ Hát thử → ♪ Hát vào bài).
+
+The score format (story-schema.md "Songs: writing one"):
+
+```json
+{"id": "aisatsu", "bpm": 116, "key": "C", "band": "ukulele",
+ "title": {"jaRuby": "♪ あいさつの うた ♪", "vi": "♪ Bài hát chào hỏi ♪"},
+ "phrases": [
+  {"who": "tanu", "jaRuby": "おはよう おはよう", "vi": "Chào buổi sáng!",
+   "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", "chords": "C | C"},
+  {"who": "all", "jaRuby": "こんにちは みんな", "vi": "Xin chào mọi người!",
+   "notes": "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", "chords": "F | G C"}]}
+```
+
+A waltz in A minor with a harmony (score fields that change nothing of a song without them):
+
+```json
+{"id": "tsuki", "bpm": 132, "time": "3/4", "key": "Am", "band": "piano",
+ "title": {"jaRuby": "♪ おつきさま ♪", "vi": "♪ Ông trăng ♪"},
+ "phrases": [
+  {"who": "tanu", "jaRuby": "まるい まるい", "vi": "Tròn ơi là tròn",
+   "notes": "ま:A4 る:C5 い:B4 ま:A4:2 る:E4 い:E4:3 _:3", "chords": "Am | Am | E7 | Am"},
+  {"who": "tanu", "jaRuby": "おつきさま", "vi": "Ông trăng ơi", "harmony": {"who": "piyo", "third": "below"},
+   "notes": "お:C5 つ:B4 き:A4 さ:B4:2 ま:A4:4 _:3", "chords": "F | E7 | Am | Dm E7"}]}
+```
+
+A worked song: `art-src/youbi-uta/song.py` (「ようびの うた」: a verse of the seven days, a chorus a part each).
+
 Read schema references before creating files:
 - Stories & Cinema format: [references/story-schema.md](./references/story-schema.md)
 - JLPT `choukai.json`, `dokkai.json`, `gengo.json`: [references/jlpt-schemas.md](./references/jlpt-schemas.md)
@@ -116,6 +216,6 @@ Read schema references before creating files:
    - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
    - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
-   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files).
+   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at).
    - Releasing one lesson on its own: `cd mcp-server && uv run python lesson_package.py build <id>` (or タヌ Studio's 📦 Xuất gói) → `<id>.lesson.zip` with its credits (author + licence, `VOICEVOX:<character>` per voice); it opens from the home page's 📦 Mở gói bài and records with `exporter --package` (format: `references/story-schema.md`).
    - Deploy live to GitHub Pages via `git push origin main` (CI re-runs all of the above before deploying).

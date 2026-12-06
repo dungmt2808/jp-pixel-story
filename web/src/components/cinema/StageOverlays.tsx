@@ -1,4 +1,5 @@
-import type { MutableRefObject } from "react";
+import type { MutableRefObject, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
 import { jaClockRuby, tagEdge, toPct, type DragItemState } from "../../engine/cinemaUi";
@@ -52,6 +53,11 @@ interface StageOverlaysProps {
   showVi: boolean;
   showCard: boolean;
   reachedEnd: boolean;
+  /**
+   * Portrait (9:16): the frame showing a window of the stage. The stage there is larger than the frame and its edges
+   * are cut, so what must stay in sight whatever the window (TIẾP TỤC, a reveal note) is put in the frame instead.
+   */
+  frameHost?: HTMLElement | null;
   onStartMusic: () => void;
   onGoScene: (idx: number) => void;
   onSelectChoice: (choice: MiniGameChoice) => void;
@@ -91,12 +97,14 @@ export function StageOverlays({
   showVi,
   showCard,
   reachedEnd,
+  frameHost,
   onStartMusic,
   onGoScene,
   onSelectChoice,
   onCloseCard,
 }: StageOverlaysProps) {
   const interaction = currentScene.interaction;
+  const inSight = (node: ReactNode) => (frameHost ? createPortal(node, frameHost) : node);
 
   return (
     <>
@@ -119,12 +127,16 @@ export function StageOverlays({
       {interaction?.type === "drag" &&
         phase === "interact" &&
         (interaction.items ?? []).map((it, i) => {
-          if (!it.label || dragRef.current[i]?.placed || draggingId === it.id) return null;
+          // a word card (no picture, no person) keeps its word where it was put: the learner sees which word went
+          // where (a blank card on each target told nothing); a picture or a person placed speaks for itself
+          const placed = !!dragRef.current[i]?.placed;
+          if (!it.label || draggingId === it.id || (placed && (it.item || it.person))) return null;
           const pdef = it.person ? currentScene.people?.[it.person] : undefined;
           // a word card (no picture) is small: its label sits just above it
           const lift = pdef ? personBox(pdef.kind, spritesRef.current).h + 12 : !it.item ? 14 : 22;
+          const [ax, ay] = placed ? it.to : it.from;
           return (
-            <div key={it.id} className={`cine-tag ${tagEdge(it.from[0])}`} style={toPct(it.from[0], it.from[1] - lift)}>
+            <div key={it.id} className={`cine-tag ${tagEdge(ax)}${placed ? " placed" : ""}`} style={toPct(ax, ay - lift)}>
               <RubyText segments={it.label} showFurigana={furiganaMode} />
               {it.labelVi && <span className="cine-tag-sub">{it.labelVi}</span>}
             </div>
@@ -235,7 +247,7 @@ export function StageOverlays({
         </div>
       )}
 
-      {currentScene.revealNote && phase === "ready" && (
+      {currentScene.revealNote && phase === "ready" && inSight(
         <div className="cine-note">
           {currentScene.revealNote.map((note, i) => (
             <div key={i}>
@@ -262,7 +274,7 @@ export function StageOverlays({
         </div>
       )}
 
-      {phase === "ready" && !isLast && kind !== "intro" && (kind !== "checklist" || allChecked) && (
+      {phase === "ready" && !isLast && kind !== "intro" && (kind !== "checklist" || allChecked) && inSight(
         <div className="cine-stage-actions">
           <button
             type="button"

@@ -1,7 +1,7 @@
 /**
  * The mascot cast's worlds as route-B sets, drawn by タヌ Studio's own code (labsWorlds.ts):
  *
- *   set:village        ころころ村 (world.js)    { cam: 430, tod: 1, todTo: 1.8, todSpeed: 0.085, fullMoon: true }
+ *   set:village        ころころ村 (world.js)    { cam: 430, tod: 1, todTo: 1.8, todSpeed: 0.085, fullMoon: true, matsuri: true }
  *                      tod 0 = day, 1 = sunset, 2 = night; it eases from `tod` to `todTo` at `todSpeed` per second
  *                      from the moment `todTo` was set (scene start, or a cue).
  *   set:engawa         お月見 veranda (world3.js) { plate: 7, tray: 0, cloud1|cloud2|cloud3: true (a cue: blown away),
@@ -75,7 +75,7 @@ export const TSUKIMI_SETS: Record<string, (c: Ctx, st: SetState) => void> = {
   village: (c, st) => {
     const cam = num(st.values.cam, 430);
     const tod = todAt(st);
-    LABS.drawWorld(c, cam, st.t, tod, { shake: 0, fruitsOn: LABS.FRUITS.map(() => true), fullMoon: on(st.values.fullMoon) });
+    LABS.drawWorld(c, cam, st.t, tod, { shake: 0, fruitsOn: LABS.FRUITS.map(() => true), fullMoon: on(st.values.fullMoon), matsuri: on(st.values.matsuri) });
     if (tod > 1.4) drawGardenFireflies(c, st.t, 120);
     LABS.drawForeground(c, cam, st.t, tod);
   },

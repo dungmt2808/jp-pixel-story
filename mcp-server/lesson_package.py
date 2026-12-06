@@ -261,27 +261,36 @@ def voice_credits(story: dict, table: dict | None = None) -> list[dict]:
         spec = story_line_spec(line, voices)
         if spec is None:
             continue
-        known = styles.get(str(spec.speaker_id))
-        character, style = (known if known else (None, None))
-        key = character or f"#{spec.speaker_id}"
-        entry = by_char.setdefault(key, {
-            "group": "voice",
-            "credit": table.get("credit", "VOICEVOX:{character}").format(character=character) if character
-            else f"VOICEVOX (speaker {spec.speaker_id}: chưa có trong bảng ghi công)",
-            "character": character, "styles": [], "speakerIds": [], "roles": [], "clips": [], "url": table.get("terms"),
-        })
-        if not character:
-            entry["unknown"] = True
-        if style and style not in entry["styles"]:
-            entry["styles"].append(style)
-        if spec.speaker_id not in entry["speakerIds"]:
-            entry["speakerIds"].append(spec.speaker_id)
-        role = line.get("speakerLabel") or (voices.get(line.get("voice", "")) or {}).get("label") or line.get("voice")
-        role = re.sub(r"\s*\(.*\)\s*$", "", str(role or "")).strip()
-        if role and role not in entry["roles"]:
-            entry["roles"].append(role)
-        if line["audioUrl"] not in entry["clips"]:
-            entry["clips"].append(line["audioUrl"])
+        # the line's voice, then the voices that sing along on its clip (a song's `singers`: {person: style}); a
+        # song's caption label ("みんな ♪") is no role: its voice's name is
+        sung = isinstance(line.get("lyrics"), list)
+        heard = [(spec.speaker_id, (not sung and line.get("speakerLabel"))
+                  or (voices.get(line.get("voice", "")) or {}).get("label") or line.get("voice"))]
+        singers = line.get("singers") if isinstance(line.get("singers"), dict) else {}
+        heard += [(sid, (voices.get(who) or {}).get("label") or who) for who, sid in singers.items()
+                  if isinstance(sid, int) and not isinstance(sid, bool)]
+        for speaker_id, role in heard:
+            known = styles.get(str(speaker_id))
+            character, style = (known if known else (None, None))
+            key = character or f"#{speaker_id}"
+            entry = by_char.setdefault(key, {
+                "group": "voice",
+                "credit": table.get("credit", "VOICEVOX:{character}").format(character=character) if character
+                else f"VOICEVOX (speaker {speaker_id}: chưa có trong bảng ghi công)",
+                "character": character, "styles": [], "speakerIds": [], "roles": [], "clips": [],
+                "url": table.get("terms"),
+            })
+            if not character:
+                entry["unknown"] = True
+            if style and style not in entry["styles"]:
+                entry["styles"].append(style)
+            if speaker_id not in entry["speakerIds"]:
+                entry["speakerIds"].append(speaker_id)
+            role = re.sub(r"\s*\(.*\)\s*$", "", str(role or "")).strip()
+            if role and role not in entry["roles"]:
+                entry["roles"].append(role)
+            if line["audioUrl"] not in entry["clips"]:
+                entry["clips"].append(line["audioUrl"])
     out = []
     for e in by_char.values():
         clips = e.pop("clips")

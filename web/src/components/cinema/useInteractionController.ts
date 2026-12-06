@@ -144,8 +144,19 @@ export function useInteractionController({
     [anchorsRef, particlesRef, pauseableSleep, playVoiceLine, scene.interaction, sceneStartRef, setPhase]
   );
 
+  /** a line said after whatever is still being said (the voice chain the step lines share) */
+  const queueLine = useCallback(
+    (line: DialogueLine) => {
+      const prev = voiceChainRef.current;
+      // a failed clip must not stop the lines queued after it
+      voiceChainRef.current = prev.then(() => (cancelledRef.current ? undefined : playVoiceLine(line))).catch(() => undefined);
+    },
+    [playVoiceLine]
+  );
+
   const registerProgress = useCallback(
-    (n: number, leadLine?: DialogueLine) => {
+    (n: number, leadLine?: DialogueLine, itemLine?: DialogueLine) => {
+      if (itemLine && n > stepCountRef.current) queueLine(itemLine);
       if (n > stepCountRef.current) {
         stepAtRef.current = performance.now();
         const at = (stepAtRef.current - sceneStartRef.current) / 1000;
@@ -153,11 +164,7 @@ export function useInteractionController({
         for (let k = stepCountRef.current; k < n; k++) {
           steps[k] = at;
           const line = scene.interaction?.stepLines?.[k];
-          if (line) {
-            const prev = voiceChainRef.current;
-            // a failed clip must not stop the lines queued after it
-            voiceChainRef.current = prev.then(() => (cancelledRef.current ? undefined : playVoiceLine(line))).catch(() => undefined);
-          }
+          if (line) queueLine(line);
         }
         anchorsRef.current.steps = steps;
       }
@@ -165,7 +172,7 @@ export function useInteractionController({
       setProgress(n);
       if (n >= total) void completeInteraction(leadLine);
     },
-    [anchorsRef, completeInteraction, playVoiceLine, scene.interaction, sceneStartRef, total]
+    [anchorsRef, completeInteraction, queueLine, scene.interaction, sceneStartRef, total]
   );
 
   const registerProgressRef = useRef(registerProgress);
@@ -286,10 +293,10 @@ export function useInteractionController({
       if (r.placed) {
         retroAudio.playBeepScan();
         spawnBurst(particlesRef.current, r.items[i].target, ["#c78b56", "#f6eed8", "#995f39"], 12, 40);
-        registerProgress(r.items.filter((it) => it.placed).length);
+        registerProgress(r.items.filter((it) => it.placed).length, undefined, interaction?.type === "drag" ? interaction.items?.[i]?.line : undefined);
       }
     },
-    [particlesRef, registerProgress]
+    [interaction, particlesRef, registerProgress]
   );
 
   // pump: Space / Enter is a beat too

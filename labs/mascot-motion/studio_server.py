@@ -32,6 +32,18 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
                      picture it plays + credits (mcp-server/lesson_package.py) -> application/zip, summary in the
                      X-Lesson-Package header; 422 {issues} when content_validator finds errors (unless force), 400 {error}
                      with the missing media
+  POST /api/story/video  {"id", "story", "force", "motions", "characters", "aspect": "16:10" | "9:16", "voiceOnly"}
+                     🎬 an MP4 of the (unsaved) draft, made from its package as a job (mcp-server/lesson_tools.py, the
+                     same as the MCP tool lesson_export_mp4) -> {job, running, progress} | 422 {issues}
+  GET  /api/story/video?job=<job>           where it is: {running, progress} or its result (scenes, problems,
+                     description_text, …) + files {mp4, description}
+  GET  /api/story/video/file?job=<job>&kind=mp4|description   the video / the text to post with it
+  POST /api/song/check    {"story", "score", "scene"}   ♪ song_check against the draft's scene (no VOICEVOX)
+  POST /api/song/preview  {"story", "score", "scene"}   the song sung into a scratch clip to listen to: {url, durationSec,
+                     lyrics} (exporter/out/song-preview/, nothing of the lesson changes; needs VOICEVOX)
+  GET  /api/song/audio?f=<fingerprint>.mp3
+  POST /api/song/sing     {"id", "story", "score", "scene", "line", "voice"}   the song sung as the clip of line `line`
+                     (stories/<id>/audio/<line>-<hash>): the line's fields come back for the Studio to merge
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
@@ -159,14 +171,18 @@ def synthesize_voicevox(text: str, speaker_id: int = 3, speed_scale: float = 1.0
     return {"audioDataUrl": data_url, "durationSec": dur, "mouth": mouth, "peaks": peaks}
 
 
-def find_usages(name: str, root: Path = HERE, stories_dir: Path = STORIES_DIR) -> list[str]:
+def find_usages(name: str, root: Path = HERE, stories_dir: Path = STORIES_DIR, guest: bool = False) -> list[str]:
     """Files that name this motion as a quoted string: the episode scripts and every lesson's story.json.
+    With guest=True: the lessons that cast this guest character ("kind": "mascot:<name>").
     (motions.json `base` and scenes.json actors are checked by the studio itself, on the unsaved data.)"""
     if not re.fullmatch(r"[A-Za-z_][\w.]{0,63}", name or ""):
         return []
-    pat = re.compile(r"""["']""" + re.escape(name) + r"""(?:\.[AB])?["']""")
+    if guest:
+        pat = re.compile(r"""["']mascot:""" + re.escape(name) + r"""["']""")
+    else:
+        pat = re.compile(r"""["']""" + re.escape(name) + r"""(?:\.[AB])?["']""")
     hits: list[str] = []
-    for fname in EPISODE_SOURCES:
+    for fname in [] if guest else EPISODE_SOURCES:
         f = root / fname
         if f.exists() and pat.search(f.read_text(encoding="utf-8")):
             hits.append(fname)
@@ -381,6 +397,11 @@ _tts = None
 _lipsync = None
 
 
+def _reading_check():
+    _speech_modules()  # mcp-server on sys.path
+    return importlib.import_module("reading_check")
+
+
 def _speech_modules():
     global _tts, _lipsync
     if _tts is None:
@@ -393,9 +414,13 @@ def _speech_modules():
     return _tts, _lipsync
 
 
+# what VOICEVOX said in the clip last rendered to a path (audio_query moras): voice_lines checks it against the furigana
+_HEARD: dict[str, str] = {}
+
+
 def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
     """The same synthesis as voicevox_client.synthesize_line (the spec's prosody, 0.1 s / 0.18 s padding), WAV or
-    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline)."""
+    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline); what it says goes to _HEARD[out_path]."""
     _, lipsync = _speech_modules()
     kw = spec.synth_kwargs()
     vv_url = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").rstrip("/")
@@ -413,6 +438,7 @@ def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise VoicevoxUnavailableError(f"VOICEVOX không chạy tại {vv_url}: {exc}") from exc
     dur, _ = wav_duration_and_peaks(wav_bytes)
+    _HEARD[str(out_path)] = _reading_check().heard_kana(query)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.suffix == ".mp3":
         with tempfile.TemporaryDirectory() as td:
@@ -444,11 +470,15 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
     voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
     ext = "mp3" if shutil.which("ffmpeg") else "wav"
     by_id = {lid: line for line, lid in _story_lines(story)}
-    voiced, errors = {}, {}
+    voiced, errors, readings = {}, {}, {}
     for lid in dict.fromkeys(line_ids):
         line = by_id.get(lid)
         if line is None:
             errors[lid] = "không có câu này trong bài"
+            continue
+        if line.get("lyrics"):
+            # a song is its own clip (♪ Bài hát sings it again): a spoken clip would replace the singing
+            errors[lid] = "câu hát: sửa và hát lại bằng ♪ Bài hát, không đọc bằng giọng nói"
             continue
         spec = tts.story_line_spec(line, voices)
         if spec is None:
@@ -475,7 +505,14 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
             errors[lid] = str(exc)
             continue
         voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {}), **made_for}
-    return {"voiced": voiced, "errors": errors, "format": ext}
+        heard = _HEARD.pop(str(path), None)
+        shown = line.get("jaRuby") if isinstance(line.get("jaRuby"), str) else line.get("ja")
+        if heard and isinstance(shown, str):
+            rc = _reading_check()
+            misses = rc.reading_mismatches(shown, heard)
+            if misses:  # furigana the clip does not say: {日本|にほん} heard ニッポン
+                readings[lid] = rc.mismatch_note(misses, heard)
+    return {"voiced": voiced, "errors": errors, "format": ext, "readings": readings}
 
 
 def prune_studio_clips(story_id: str, story: dict, previous: dict | None = None) -> list[str]:
@@ -525,8 +562,87 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
         except ValueError:
             previous = None
         pruned = prune_studio_clips(story_id, story, previous)
+        catalog = sync_catalog_entry(story_id, story, previous)
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
-    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned}
+    return {**res, "saved": True, "path": str(shown), "generator": story_generator(story_id), "version": file_version(out), "pruned": pruned,
+            **({"catalog": catalog} if catalog else {})}
+
+
+STUDIO_BADGE = "🐾 TẠO TRONG STUDIO"
+
+
+def sync_catalog_entry(story_id: str, story: dict, previous: dict | None = None) -> dict:
+    """the lesson's stories/index.json entry after a save: its scene count always (a Studio lesson made from the 2-scene
+    template kept "2 cảnh" for good); a lesson made in the Studio (its badge) also its titles, level, word count and the
+    description the Studio wrote. A hand-written entry's own words (a longer titleVi, a description) stay. What changed
+    ({field: [before, after]}), nothing written when nothing did."""
+    index_path = STORIES_DIR / "index.json"
+    try:
+        index_text = index_path.read_text(encoding="utf-8")
+        catalog = json.loads(index_text)
+    except (OSError, ValueError):
+        return {}
+    entry = next((e for e in catalog.get("stories", []) if isinstance(e, dict) and e.get("id") == story_id), None)
+    if entry is None or not isinstance(story, dict):
+        return {}
+    want: dict = {"sceneCount": len(story.get("scenes") or [])}
+    if entry.get("artBadge") == STUDIO_BADGE:
+        old_vi = (previous or {}).get("titleVi") if isinstance(previous, dict) else None
+        for k in ("titleJa", "titleVi", "level"):
+            if isinstance(story.get(k), str) and story[k]:
+                want[k] = story[k]
+        want["vocabCount"] = len(((story.get("reading") or {}).get("vocab")) or [])
+        if old_vi is not None and entry.get("description") == f"Bài soạn trong タヌ Studio: {old_vi}." and story.get("titleVi"):
+            want["description"] = f"Bài soạn trong タヌ Studio: {story['titleVi']}."
+    changed = {k: [entry.get(k), v] for k, v in want.items() if entry.get(k) != v and (k in entry or k == "sceneCount")}
+    if not changed:
+        return {}
+    for k, (_, v) in changed.items():
+        entry[k] = v
+    tmp = index_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n", encoding="utf-8")
+    tmp.replace(index_path)
+    return changed
+
+
+_tools = None
+
+
+def _lesson_tools():
+    """mcp-server/lesson_tools.py, working on THIS server's lessons (its `studio()` is this module, not a second copy)"""
+    global _tools
+    if _tools is None:
+        import sys
+        mcp = str(REPO_ROOT / "mcp-server")
+        if mcp not in sys.path:
+            sys.path.insert(0, mcp)
+        _tools = importlib.import_module("lesson_tools")
+        this = sys.modules[__name__]
+        _tools.studio = lambda: this
+    return _tools
+
+
+SONG_AUDIO = re.compile(r"[0-9a-f]{6,64}\.(mp3|wav)")
+
+
+def _jsonable(obj):
+    """a tool's answer as JSON (paths as text)"""
+    if isinstance(obj, dict):
+        return {k: _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    return str(obj) if isinstance(obj, Path) else obj
+
+
+def video_view(job_id: str) -> dict:
+    """an MP4 job as the Studio shows it: where it is, then its result and the links to its files"""
+    lt = _lesson_tools()
+    view = _jsonable(lt.export_job_view(job_id, 0))
+    if view.get("done") and view.get("exported"):
+        q = urllib.parse.quote(job_id)
+        view["files"] = {"mp4": f"api/story/video/file?job={q}&kind=mp4",
+                         **({"description": f"api/story/video/file?job={q}&kind=description"} if view.get("description") else {})}
+    return view
 
 
 _packager = None
@@ -594,6 +710,20 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def send_file(self, path: Path, ctype: str, attachment: str | None = None) -> None:
+        if not path.is_file():
+            return self.reply(404, {"error": f"{path.name}: not made (yet)"})
+        size = path.stat().st_size
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(size))
+        if attachment:
+            self.send_header("Content-Disposition", f'inline; filename="{attachment}"')
+        self.end_headers()
+        with path.open("rb") as f:
+            shutil.copyfileobj(f, self.wfile)
+        return None
+
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64 * 1024 * 1024:
@@ -619,9 +749,31 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:
                 return self.reply(404, {"error": str(e)})
+        if route in ("/api/story/video", "/api/story/video/file", "/api/song/audio"):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            try:
+                if route == "/api/story/video":
+                    return self.reply(200, video_view((q.get("job") or [""])[0]))
+                if route == "/api/song/audio":
+                    name = (q.get("f") or [""])[0]
+                    if not SONG_AUDIO.fullmatch(name):
+                        return self.reply(400, {"error": "f: <fingerprint>.mp3"})
+                    path = _lesson_tools().OUT_DIR / "song-preview" / name
+                    ctype = "audio/mpeg" if name.endswith(".mp3") else "audio/wav"
+                    return self.send_file(path, ctype)
+                job = _lesson_tools().export_job((q.get("job") or [""])[0])
+                if job is None or not (job.get("result") or {}).get("exported"):
+                    return self.reply(404, {"error": "no finished video of that job"})
+                kind = (q.get("kind") or ["mp4"])[0]
+                if kind == "description":
+                    return self.send_file(Path(f"{job['out']}.description.txt"), "text/plain; charset=utf-8")
+                return self.send_file(Path(job["out"]), "video/mp4", attachment=Path(job["out"]).name)
+            except _lesson_tools().LessonToolError as e:
+                return self.reply(404, {"error": str(e)})
         if route == "/api/usage":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            return self.reply(200, {"usedBy": find_usages((q.get("name") or [""])[0], self.root)})
+            guest = (q.get("kind") or [""])[0] == "guest"
+            return self.reply(200, {"usedBy": find_usages((q.get("name") or [""])[0], self.root, guest=guest)})
         return super().do_GET()
 
     def do_PUT(self):
@@ -700,6 +852,54 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(res["zip"])
             return None
+        if self.path == "/api/story/video":
+            try:
+                story_id = str(req.get("id", ""))
+                res = package_lesson(story_id, req.get("story"), force=bool(req.get("force")),
+                                     motions=req.get("motions"), characters=req.get("characters"))
+                if not res["packaged"]:
+                    return self.reply(422, {k: v for k, v in res.items() if k != "zip"})
+                lt = _lesson_tools()
+                aspect = "9:16" if str(req.get("aspect", "")) in ("9:16", "9x16") else "16:10"
+                voice_only = bool(req.get("voiceOnly"))
+                name = f"{story_id}{'-9x16' if aspect == '9:16' else ''}{'-voice' if voice_only else ''}.mp4"
+                job, already = lt.start_export(story_id, res["zip"], lt.OUT_DIR / "studio" / name, aspect=aspect,
+                                               voice_only=voice_only)
+                return self.reply(200, {**video_view(job["id"]), "already": already, "issues": len(res["issues"])})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
+            except RuntimeError as e:  # LessonToolError: no node, no web/dist …
+                return self.reply(400, {"error": str(e)})
+        if self.path in ("/api/song/check", "/api/song/preview", "/api/song/sing"):
+            lt = _lesson_tools()
+            story, score, scene = req.get("story"), req.get("score"), req.get("scene")
+            if not isinstance(story, dict) or not isinstance(story.get("scenes"), list):
+                return self.reply(400, {"error": "story: the lesson (with its scenes)"})
+            if isinstance(scene, str) and scene.isdigit():
+                scene = int(scene)
+            try:
+                if self.path == "/api/song/check":
+                    return self.reply(200, lt.song_check_story(story, score, scene))
+                if self.path == "/api/song/preview":
+                    res = lt.song_preview(story, score, scene)
+                    if res.get("ok"):
+                        res = {**res, "url": f"api/song/audio?f={res['name']}"}
+                        res.pop("file", None)
+                    return self.reply(200, _jsonable(res))
+                story_id = str(req.get("id", ""))
+                story_folder(story_id)  # a lesson of this server
+                res = lt.sing_line(story_id, story, score, scene, str(req.get("line", "")), voice=str(req.get("voice", "") or ""))
+                res.pop("audio", None)
+                return self.reply(200, _jsonable(res))
+            except lt.LessonToolError as e:
+                msg = str(e)
+                return self.reply(503 if "VOICEVOX" in msg and "start" in msg else 400, {"error": msg})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
         if self.path == "/api/validate":
             try:
                 return self.reply(200, validate_lesson(str(req.get("id", "")), req.get("story")))

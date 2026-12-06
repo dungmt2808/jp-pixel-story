@@ -118,6 +118,10 @@ async function playToTheEnd(page, item, holdSec, { touch = null } = {}) {
       await page.waitForTimeout(16);
     }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // a finger lifting off a quick swipe starts a fling, and Chrome swallows a tap that lands within its tap-suppression
+    // window (touchstart / touchend, no click). The lesson's TIẾP TỤC shows ~5 ms after the drop (no line after the
+    // game), so the test tapped ~40 ms after lifting — faster than a person can — and lost the click now and then.
+    await page.waitForTimeout(400);
   } else {
     await page.mouse.move(x0, y0);
     await page.mouse.down();
@@ -337,7 +341,7 @@ try {
     ...voiceClips(rp).map((c) => [`line ${c.lineId}`, c.offsetMs / 1000 + 0.3]),
     ["the game won (before the next scene)", start(2) - 0.6],
     ["the hug key", start(2) + 3.9],
-    ["the end", rp.durationSec - 0.2],
+    ["the end", rp.lessonSec - 0.2],
   ];
   // the same picture: < 0.5% of the pixels differ and the mean difference < 1.5 / 255 — a missing image, another text or
   // a wrong scene changes far more. Two exports of one lesson are the same frames now (0 px): export_video.mjs starts
@@ -351,6 +355,21 @@ try {
     if (d.mean > 0.05) console.log(`    (${label} @ ${t.toFixed(2)} s: mean diff ${d.mean.toFixed(2)}, ${(d.changed * 100).toFixed(2)}% px)`);
     assert.ok(d.mean < 1.5 && d.changed < 0.005, `${label} @ ${t.toFixed(2)} s: frames differ (mean ${d.mean.toFixed(2)}, ${(d.changed * 100).toFixed(2)}% px)`);
   }
+  // then the credits card (the voices, the author, the licence: nothing is credited over the lesson). Not compared: the
+  // package's card also lists the manifest's credits (script, art, sound), which a lesson folder has not got
+  for (const [name, file] of [["package", mp4Pkg], ["folder", mp4Src]]) {
+    const card = frameAt(file, rp.durationSec - 0.2);
+    let dark = 0, bright = 0;
+    for (let i = 0; i < card.length; i += 3) {
+      const y = 0.299 * card[i] + 0.587 * card[i + 1] + 0.114 * card[i + 2];
+      if (y < 40) dark++;
+      else if (y > 160) bright++;
+    }
+    assert.ok(dark / (card.length / 3) > 0.6 && bright > 300, `${name}: the credits card at the end (${((dark / (card.length / 3)) * 100).toFixed(0)}% dark, ${bright} bright px)`);
+  }
+  assert.ok(rp.endCreditsSec >= 3 && rp.lessonSec + rp.endCreditsSec - rp.durationSec < 0.1, JSON.stringify([rp.lessonSec, rp.endCreditsSec, rp.durationSec]));
+  const desc = fs.readFileSync(`${mp4Pkg}.description.txt`, "utf8");
+  assert.ok(desc.includes("VOICEVOX:") && desc.includes("#tiengnhat"), desc);
   const h0 = count(frameAt(mp4Pkg, start(2) + 2.6), HEART, 40), h1 = count(frameAt(mp4Pkg, start(2) + 4.0), HEART, 40);
   assert.ok(h1 >= h0 + 40, `the hearts at the hug key in the package's MP4 (${h0} → ${h1} px)`);
   // equal frames could both be blank: a picture (many colours) with its caption drawn (bright text in the bottom band).

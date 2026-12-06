@@ -265,6 +265,75 @@ function drawFireflies(ctx: CanvasRenderingContext2D, t: number): void {
   }
 }
 
+/** a number in [0, 1) from two integers: where and what colour the n-th shell of a slot is, the same every time */
+function hash01(a: number, b: number): number {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+const FIREWORK_COLOURS = ["#ff6b6b", "#ffd36b", "#6bb8ff", "#9dff8a", "#ff9ce0"];
+
+/**
+ * 花火: shells rise from behind the set and burst in the sky (x 88-292, y 20-60), four slots 0.75 s apart, each
+ * a new place and colour every cycle. A pure function of t (videos and the live player draw the same sky): the rise is
+ * a spark with a short trail, the burst a ring of sparks that spreads, falls a little and fades, with a soft glow at its
+ * heart for its first moment — soft gradients and pixels, no dither.
+ */
+function drawFireworks(ctx: CanvasRenderingContext2D, t: number): void {
+  const PERIOD = 3.0, RISE = 0.6, LIFE = 2.3;
+  for (let k = 0; k < 4; k++) {
+    const off = k * 0.75;
+    if (t < off) continue;
+    const n = Math.floor((t - off) / PERIOD);
+    const u = t - off - n * PERIOD;
+    const x0 = 88 + hash01(n, k) * 204; // clear of a wall on the left (the engawa's shoji)
+    const y0 = 20 + hash01(n + 7, k + 3) * 40;
+    const colour = FIREWORK_COLOURS[Math.floor(hash01(n + 3, k + 11) * FIREWORK_COLOURS.length)];
+    const inner = FIREWORK_COLOURS[Math.floor(hash01(n + 5, k + 17) * FIREWORK_COLOURS.length)];
+    const big = 0.8 + hash01(n + 13, k + 5) * 0.45; // shells of a few sizes
+    if (u < RISE) {
+      const q = u / RISE;
+      const y = 120 - (120 - y0) * (1 - (1 - q) * (1 - q));
+      for (let j = 0; j < 5; j++) {
+        ctx.fillStyle = `rgba(255, 236, 190, ${(0.85 - j * 0.16).toFixed(2)})`;
+        ctx.fillRect(Math.round(x0 + Math.sin(q * 9 + j) * 0.6), Math.round(y + j * 3), 1, j ? 2 : 2);
+      }
+      continue;
+    }
+    const a = u - RISE;
+    if (a > LIFE) continue;
+    const fade = Math.pow(1 - a / LIFE, 1.25);
+    if (a < 0.45) { // the flash: a soft glow at the burst's heart
+      const g = ctx.createRadialGradient(x0, y0, 0, x0, y0, 34 * big);
+      g.addColorStop(0, `rgba(255, 244, 214, ${(0.5 * (1 - a / 0.45)).toFixed(3)})`);
+      g.addColorStop(1, "rgba(255, 244, 214, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(Math.round(x0 - 34 * big), Math.round(y0 - 34 * big), Math.round(68 * big), Math.round(68 * big));
+    }
+    const spread = 1 - Math.exp(-a * 2.6);
+    const fall = 8 * a * a;
+    for (const [ring, count, radius, col] of [[0, 32, 34, colour], [1, 18, 17, inner]] as const) {
+      const r = radius * big * spread;
+      for (let i = 0; i < count; i++) {
+        if (a > 1.3 && (i + ring + Math.floor(t * 14)) % 3 === 0) continue; // the last sparks twinkle out
+        const ang = (i / count) * Math.PI * 2 + ring * 0.1 + hash01(n + i, k + ring) * 0.12;
+        const ri = r * (0.9 + hash01(i, n + k + ring) * 0.16);
+        const x = x0 + Math.cos(ang) * ri;
+        const y = y0 + Math.sin(ang) * ri + fall;
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = a < 0.15 ? "#fff6dc" : col;
+        const size = a < 0.9 ? 2 : 1;
+        ctx.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+        if (a < 1.1) { // a trail back toward the heart
+          ctx.globalAlpha = fade * 0.5;
+          for (const back of [0.86, 0.74]) ctx.fillRect(Math.round(x0 + Math.cos(ang) * ri * back), Math.round(y0 + Math.sin(ang) * ri * back + fall * back), 1, 1);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
 export const PROCEDURAL_BACKDROPS: Record<string, BackdropFn> = {
   washoku_table: (ctx, t, imgs) => drawWashokuTableScene(ctx, imgs["bg:washitsu"], t),
   airport_train: (ctx, t) => drawAirportTrainScene(ctx, t),
@@ -277,11 +346,12 @@ export const OVERLAYS: Record<string, OverlayFn> = {
   petals: drawPetals,
   leaves: drawLeaves,
   fireflies: drawFireflies,
+  fireworks: drawFireworks,
   light_rays: (ctx, t) => drawLightRays(ctx, t),
 };
 
 /** Overlays that are light themselves: drawn over the scene's light grade so they glow at night. */
-export const OVERLAYS_OVER_GRADE = new Set(["fireflies"]);
+export const OVERLAYS_OVER_GRADE = new Set(["fireflies", "fireworks"]);
 
 /** Legacy `locationBadge` values that implied an overlay before `overlay` existed. */
 export const LEGACY_BADGE_OVERLAY: Record<string, string> = { "bg:ofuro": "bath_steam" };

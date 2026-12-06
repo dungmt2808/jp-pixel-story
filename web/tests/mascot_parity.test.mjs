@@ -223,4 +223,52 @@ test("a hug holds a crane by its body, not its legs; a short mochi hugs the legs
   assert.deepEqual(bad, []);
 });
 
+// ------------------------------------------------------------------------------------ a one-sided hug
+test("hug_one: only A hugs — near arm in front then round B's back (under B), far arm from behind to B's front (over B), both on their shoulders at their own length", () => {
+  const name = "hug_one", d = motions[name];
+  assert.ok(d && d.layerOrder === "wrapA", "hug_one draws A, then B, then A's front arm (wrapA)");
+  const near = (a, b, e = 0.01) => Math.abs(a - b) <= e;
+  const SH = L.SHOULDER, ST = L.SHOULDER_TURNED;
+  const bad = [];
+  for (const ka of ["tanu", "neko"]) for (const kb of ["tanu", "piyo", "daifuku", "neko", "tsuru"]) {
+    const s = 2, sep = d.sep * s;
+    for (let t = 0; t <= d.dur + 1e-9; t += 0.1) {
+      const A = L.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = L.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
+      B.facing = -1;
+      A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
+      for (const [m, role] of [[A, "A"], [B, "B"]]) {
+        m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
+        L.updatePose(m, t);
+        m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
+      }
+      L.duetContact(name, A, B);
+      const P = A.pose, g = A.def.build(P), G = g.geo, at = `${ka}&${kb} t${t.toFixed(1)}`;
+      // never stretched, never pulled off the shoulder
+      if ((P.armRLen || 1) > 1 + 1e-9 || (P.armLLen || 1) > 1 + 1e-9) bad.push(`${at}: arm stretched (${P.armRLen}, ${P.armLLen})`);
+      if (P.armRX || P.armRY) bad.push(`${at}: near shoulder shifted`);
+      if (!near(G.shN[0], SH[0]) || !near(G.shN[1], SH[1])) bad.push(`${at}: near arm off its shoulder`);
+      if (!near(Math.hypot(G.hN[0] - G.shN[0], G.hN[1] - G.shN[1]), 5.2)) bad.push(`${at}: near arm length`);
+      if (!near(Math.hypot(G.hF[0] - G.shF[0], G.hF[1] - G.shF[1]), 5.2)) bad.push(`${at}: far arm length`);
+      const armN = g.parts.filter((q) => q.tag === "armN");
+      if (t < 0.05) {
+        // the start: far arm behind the body, near arm in front (and over the partner)
+        if (!near(G.shF[0], -SH[0]) || G.fz !== 1 || G.ftag) bad.push(`${at}: far arm not behind at the start`);
+        if (!armN.length || armN.some((q) => q.z < 10)) bad.push(`${at}: near arm not the front arm at the start`);
+      }
+      if (t >= 2.6 && t <= 4.6) {
+        // the hug: far shoulder turned to the front, its paw on B's body; the near arm round B's back (untagged: under B)
+        if (!near(G.shF[0], ST[0]) || !near(G.shF[1], ST[1]) || G.ftag !== "armN") bad.push(`${at}: far arm not turned to the front`);
+        if (!armN.length || armN.some((q) => q.z >= 10)) bad.push(`${at}: the near arm is drawn over B`);
+        const lx = ((A.x + G.hF[0] * s - B.x) / B.s) * B.facing, ly = (A.y + G.hF[1] * s - B.y) / B.s;
+        if (lx < 0 || lx > 12.5 || ly < -30 || ly > -4) bad.push(`${at}: far paw off B's body (${lx.toFixed(1)}, ${ly.toFixed(1)})`);
+      }
+    }
+  }
+  // wrapA: A without its front arm, then B, then A's front arm
+  const calls = [];
+  L.drawDuet({ key: "A", pose: {} }, { key: "B", pose: {} }, (m, o = {}) => calls.push(`${m.key}${o.only ? "+" + o.only : ""}${o.skip ? "-" + o.skip : ""}`), name);
+  assert.deepEqual(calls, ["A-armN", "B", "A+armN"]);
+  assert.deepEqual(bad, []);
+});
+
 console.log(`\nALL ${passed} MASCOT PARITY TESTS PASSED!`);

@@ -1,0 +1,252 @@
+{
+ "id": "yo-hisashiburi",
+ "engine": "cinema",
+ "series": "タヌ Studio",
+ "titleJa": "よっ、久しぶり！",
+ "titleVi": "Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？",
+ "level": "JLPT N5",
+ "author": "jp-pixel-studio (soạn bằng MCP của タヌ Studio)",
+ "palette": "tsukimi",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {}
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": []
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "type": "cinema_intro",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 0.25
+   },
+   "titleCard": {
+    "title": "よっ、{久|ひさ}しぶり！",
+    "subtitle": "Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？",
+    "credit": "タヌ劇場 · N5"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "lines": [
+    {
+     "id": "l01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "久しぶりに友だちに会います。",
+     "jaRuby": "{久|ひさ}しぶりに {友|とも}だちに {会|あ}います。",
+     "vi": "Hôm nay gặp lại bạn cũ sau một thời gian dài.",
+     "audioUrl": "/stories/yo-hisashiburi/audio/l01-8bc5c47672e5.mp3",
+     "durationSec": 2.027,
+     "ttsHash": "8bc5c47672e5",
+     "mouth": "0.00:n 0.28:a 0.45:i 0.48:n 0.53:u 0.61:i 0.84:o 0.88:n 0.92:o 1.01:a 1.18:i 1.33:a 1.44:i 1.50:n 1.56:a 1.78:n"
+    }
+   ],
+   "bgm": "happy"
+  },
+  {
+   "id": "meet",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 0.25
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 120,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 200,
+     "y": 176,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    }
+   },
+   "lines": [
+    {
+     "id": "l02",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "よっ、タヌ！久しぶり！",
+     "jaRuby": "よっ、タヌ！{久|ひさ}しぶり！",
+     "vi": "Ê, Tanu! Lâu rồi không gặp!",
+     "audioUrl": "/stories/yo-hisashiburi/audio/l02-7dc0bde52818.mp3",
+     "durationSec": 2.443,
+     "ttsHash": "7dc0bde52818",
+     "mouth": "0.00:n 0.15:o 0.29:n 0.85:a 1.00:u 1.15:n 1.75:a 1.89:i 1.95:n 2.00:u 2.10:i 2.27:n"
+    },
+    {
+     "id": "l03",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ピヨ！元気だった？",
+     "jaRuby": "ピヨ！{元気|げんき}だった？",
+     "vi": "Piyo! Dạo này khỏe không?",
+     "audioUrl": "/stories/yo-hisashiburi/audio/l03-8e634110928b.mp3",
+     "durationSec": 2.219,
+     "ttsHash": "8e634110928b",
+     "mouth": "0.00:n 0.22:i 0.38:o 0.59:n 1.10:e 1.26:n 1.42:i 1.54:a 1.69:n 1.83:a 2.03:n"
+    },
+    {
+     "id": "l04",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "うん、元気だよ！",
+     "jaRuby": "うん、{元気|げんき}だよ！",
+     "vi": "Ừ, mình khỏe lắm!",
+     "audioUrl": "/stories/yo-hisashiburi/audio/l04-45417dd6ac36.mp3",
+     "durationSec": 1.792,
+     "ttsHash": "45417dd6ac36",
+     "mouth": "0.00:n 0.10:u 0.18:n 1.01:e 1.08:n 1.21:i 1.31:a 1.46:o 1.62:n"
+    }
+   ],
+   "bgm": "happy",
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "hop"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dance",
+   "type": "cinema_dialogue",
+   "backdrop": "set:stage",
+   "actors": [],
+   "holdSec": 13.7,
+   "lines": [
+    {
+     "id": "l05",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "みんな、おどろう！",
+     "jaRuby": "みんな、おどろう！",
+     "vi": "Cả nhà ơi, nhảy nào!",
+     "audioUrl": "/stories/yo-hisashiburi/audio/l05-3d687853dc93.mp3",
+     "durationSec": 2.72,
+     "ttsHash": "3d687853dc93",
+     "mouth": "0.00:n 0.14:i 0.31:n 0.48:a 0.82:n 1.79:o 2.57:n"
+    }
+   ],
+   "set": {
+    "curtain": 1
+   },
+   "people": {
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 198,
+     "y": 185,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "dance_wassup",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 122,
+     "y": 184,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "dance_wassup",
+     "seed": 0.94
+    },
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 160,
+     "y": 194,
+     "scale": 1.8,
+     "face": "right",
+     "pose": "dance_wassup",
+     "seed": 0.94
+    }
+   },
+   "bgm": "club",
+   "portrait": {
+    "w": 136
+   }
+  }
+ ],
+ "reading": {
+  "sectionTitle": "よっ、久しぶり！",
+  "subtitle": "Bài đọc · Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？",
+  "sentences": [],
+  "vocab": [],
+  "grammar": [],
+  "quiz": []
+ },
+ "license": "CC BY 4.0"
+}

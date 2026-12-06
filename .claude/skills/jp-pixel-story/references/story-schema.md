@@ -145,6 +145,8 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
 - `interaction` runs after the scene's lines; `hint` shows in uppercase at the top of the frame with progress (`1/3`).
   `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot),
   `hold` (press-and-hold meter for `durationSec`, optional `item` sprite + pixel `streamTo`). `doneLine` plays on completion.
+  A drag item may carry its own voiced `line` (`sXX_dNN`: ピヨ names each day card as it lands in ようびの うた): it is
+  queued on the voice chain, so quick drops never talk over each other, and autoplay waits for it before the next drag.
   In `autoplay` / exported videos a pixel cursor performs the interaction, so MP4s show the whole game.
 - Objects that change with the player's hand (the reference player's lever / dial / gauges):
   - `slide` `{ from, to, label?, panel?, reveal? }`: drag a handle along a track (a sliding door, a lever, a
@@ -174,7 +176,7 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
   (a scene person), else `side` (a bust), else `emoteWho` / the speaker.
 - `assets.items`: small palette-locked object sprites (`pixellab_clean_sprite` on an `art-src/` raw image) used by interactions.
 - `titleCard`: intro panel `{ title, subtitle, credit }` (falls back to `bannerTitle` / `bannerSubtitle` / story title).
-- `overlays[]`: several atmospheric layers in order (`light_rays`, `petals`, `snow`, `rain`, `bath_steam`); `overlay` still works.
+- `overlays[]`: several atmospheric layers in order (`light_rays`, `petals`, `leaves`, `snow`, `rain`, `bath_steam`, `fireflies`, `fireworks` — 花火 bursting in the sky, x 88-292 and y 20-60 (± 40 px of sparks), lit over a night grade); `overlay` still works.
 - `summary`: one-line recap (ruby allowed) shown above the end buttons of `cinema_outro`.
 - `characterCard` (parchment info card, opened with `?`): `nameJa`, `subtitle` and fact values accept ruby; `locked: true`
   facts show "??? — hoàn thành truyện để mở khoá" until the outro is reached.
@@ -209,7 +211,7 @@ after one answer) — `"all"` (default) asks to try every answer. `autoPick` is 
 `prompt` is shown in the caption bar until a choice is made.
 
 Per scene: `light` (`day`, `morning`, `golden`, `dusk`, `night`, `rain`, `warm`, `dark` = lights out) — one grade over
-backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
+backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells, club/dance = a 140 BPM jersey-club beat for the dances; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
 The MP4 exporter renders the same BGM themes and SFX into the video, with the music ducked under the voices.
 
 ### Series mascot: StackChan (`mascot`, scene `tips`, cast `mascot`, people kind `stackchan`)
@@ -250,16 +252,70 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
   sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
   (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+- Dances: `dance_wassup` (16 beats, looped: groove, a hand-to-forehead "wassup" salute, a point at the camera, the
+  jersey arm pump, hands on the head, a jump — an original routine in the spirit of the 2026 jersey-club trend) is
+  written in BEATS by `labs/mascot-motion/dances.mjs` and stored at 140 BPM. Dance to the beat with the scene's
+  `bgm: "club"` (an original 140 BPM jersey-club loop, `gen_bgm_club.py`; alias `dance`): the music and a `pose`
+  of the dance both start with the scene, so they stay on the beat for as long as the scene holds (`holdSec`: 6.857 s a
+  loop). Another tempo: `node dances.mjs --bpm 150 --write` and `gen_bgm_club.py --bpm 150` (and `loopSec` of `club`
+  in `themes.ts`). Two dancers mirror each other by `face`. `sing_sway` (8 beats at 120 BPM: a bounce on every beat, a
+  sway every two, arms low then up and waving) is the dance of a song: it keeps its song's tempo when `--bpm` re-times
+  the club dances (`node dances.mjs --dance sing_sway --bpm 100 --write` re-times it alone). Start it with a cue on the
+  sung line (`{ "line": i, "people": [{ "who": "piyo", "do": "sing_sway" }] }`) so its beat 0 is the clip's first beat.
+- Songs (`art-src/youbi-uta/song.py`, 「ようびの うた」): a song is ONE clip — the voices sung by VOICEVOX's song API
+  (`/sing_frame_audio_query` with the teacher style 6000 波音リツ, `/frame_synthesis` with a singer's singing style:
+  ずんだもん 3003, 春日部つむぎ 3008, もち子さん 3080 …, all in `voicevox_characters.json`) mixed with a band — so it plays
+  as one line whatever the player's line gaps are:
+  `{ "id": "y10", "voice": "piyo", "speakerId": 3008, "jaRuby": "<the whole lyric>", "audioUrl": "…/song_a.mp3",
+  "durationSec": 20.64, "mouth": "<the voice's mora timeline>", "lyrics": [ { "at": 1.65, "jaRuby": "{月曜日|げつようび}…",
+  "vi": "…", "speakerLabel"?: "みんな", "telop"?: { "text": "{月|げつ}・{火|か}", "sub": "…" } } ],
+  "chorus": { "tanu": "<tanu's mora timeline>", "daifuku": "…" }, "singers": { "tanu": 3003, "daifuku": 3080 } }`.
+  `lyrics` are captions timed on the clip (seconds into it; increasing, each with `jaRuby` + `vi`, before the clip's end):
+  the caption bar, the singer's name and the telop follow the clip's own clock (the mouths' clock; the virtual clock in
+  an MP4). `chorus` = the mascot people singing along, each with ITS OWN mouth timeline (rendered alone, with rests where
+  the others sing, so a mouth is shut during another's solo; `""` = the line's `mouth`); `singers` = the VOICEVOX style
+  each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
+  `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
+  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score.
+- Caption pages: in a fixed caption box (the 9:16 player, and every recording / MP4) a line too long for it is shown in
+  2-3 pages, cut at its sentences or clauses (never inside 「」), the Vietnamese cut at the matching sentence (or the
+  clause nearest the same share), each page timed on the voice's own pauses (its `mouth`): `web/src/engine/captionPages.ts`,
+  the same mechanism as a song's `lyrics`. Nothing to write: a line keeps one `jaRuby` / `vi`; two short sentences
+  read better than one long one all the same.
+- Songs: writing one (`mcp-server/song_maker.py`; MCP `song_check` / `lesson_song`; the method: SKILL.md "Songs"):
+  `{ "id": "aisatsu", "bpm": 116, "key"?: "C" | "Am" (a minor key), "time"?: "4/4" | "3/4",
+  "band"?: "ukulele" | "lullaby" | "piano" | "brass", "title": { "jaRuby", "vi" },
+  "singers"?: { "<person>": <singing style> } | ["<person>", …], "names"?: { "<person>": "タヌ" }, "everyone"?: [ids],
+  "intro"?: 4, "outro"?: 4, "introChords"?: "C | G7", "outroChord"?: "C", "phrases": [ { "who": "all" | "<person>",
+  "jaRuby", "vi", "telop"?: { "text", "sub" }, "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ …", "chords": "C | F G",
+  "harmony"?: { "who": "<another singer>", "third": "below" | "above" } | { "who", "notes" } } ] }`.
+  A note is `lyric:pitch:beats` (beats 1 when left out; a pitch is C4 = middle C, F#4, Bb3 or a MIDI number), `_` /
+  `_:2` a rest, or a list `[lyric, pitch, beats]` (`["", null, 1]` a rest). One mora a note, a long vowel the note held
+  (never ー), the particle は sung わ (を お, へ え). A phrase is whole bars (4/4, or 3/4 for `"time": "3/4"`); its chords
+  one string, bars split by `|`, 1-4 chords a bar (1 → 4 beats, 2 → 2 + 2, 3 → 2 + 1 + 1, 4 → 1 each; in 3/4 1-3: 1 → 3,
+  2 → 2 + 1, 3 → 1 each). A waltz's intro is 6 beats and its outro 3 by default. A minor key opens and ends on its tonic
+  chord (`introChords` / `outroChord` default to the key's tonic: C, Am …) and its runs climb its natural minor scale.
+  `harmony`: a second singer (not one singing the tune) on the same words a diatonic third below / above the tune, or
+  written `notes` (the same beats; a long 2nd, tritone or 7th against the tune is warned about); the caption names both.
+  In a lesson the singers default to the scene's mascots, each with style 3000 + the talk style of its lesson voice. The
+  clip is `audio/<line>-<fingerprint>.mp3`: the fingerprint is the sound only (notes, chords, tempo, band, singers, and
+  the time / key mode / harmony when given), so a caption edit keeps the clip. After singing, each singer's take is
+  measured against its notes (`pitch`: each phrase's median in cents, the notes more than 50 cents off as warnings).
+  The sung line keeps its score as `songScore` (and `songFingerprint`), which タヌ Studio's ♪ Bài hát and `lesson_song`
+  (`line:`) open to change the song; the app does not read them.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
 - タヌ Studio's worlds are sets drawn by the lab's own code (`labs/mascot-motion/world*.js` via
-  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon }` (tod 0 day → 1 sunset → 2
-  night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
-  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
+  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon, matsuri }` (tod 0 day → 1 sunset
+  → 2 night, easing from `tod` to `todTo`; `matsuri: true` a summer festival: yatai stalls on the back of the path at
+  world x 250-800 (cam 230-820 shows them) and strings of chōchin lanterns at y 86-104, lit at night), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
+  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }` (the MCP's
+  `set_backdrop` names two of them as the Studio's knobs do: engawa's `tray` is the knob `dango`, `set:moon_close` the set
+  `moon`; `lesson_get` shows each set scene's `set_backdrop` args, and the stored names are taken too). Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
 - More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`
-  `{ fusuma, door }`, `set:stage` `{ curtain }`, `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
+  `{ fusuma, door }`, `set:stage` `{ curtain }` (1 shut, 0 open; a cue eases it over 1.8 s), `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
   "→ Chèn vào bài" turns a staged scene into such a scene (set, places, facing, action, costume; `holdSec` long enough for
   a one-shot action to play out).
 - Duets: two mascot people posed `hug_duet.A` and `hug_duet.B` are one pair: they start `sep` apart around the middle
@@ -327,6 +383,15 @@ the world changes with the story. Example: `hachiko` (ported from the old standa
 - Lines: `emoteWho` puts the emote (and camera focus) on a person. Interactions: `doneLines` (several lines after the
   game, cues can anchor on them), `doneDelaySec` (let the cues play first), drag `items[].person` drags a person.
 - `holdSec`: minimum time on screen (scenes without lines, e.g. seasons passing).
+- `portrait: { x, w, y }` (optional): the window of the stage a VERTICAL video shows (stage px: its centre x, its width
+  80…320, the centre y when it crops top and bottom). The 9:16 player (`?aspect=9:16`; `export_video.mjs --aspect 9:16`
+  → 1080×1920 for TikTok / Reels / Shorts; `lesson_preview` / `lesson_export_mp4` `aspect: "9:16"`) puts the title
+  over the stage and the caption under it (the bottom left free for the app's own text and buttons); the voices are
+  credited on the video's end card and in `<out>.description.txt`, never over the lesson. By default a dialogue scene is framed round its
+  people (at least as tall as the frame, a stage pixel a whole number of video pixels, the feet kept in) and a scene
+  with a mini-game, a title card or nobody on stage shows the whole stage (`web/src/engine/portrait.ts`). Give
+  `portrait` only to frame something else (a prop, a sign) or when people stand far apart (their window grows to keep
+  them all, smaller on the phone).
 
 ### Acting with key poses (`kind: "poses"` sheets, `interaction.actors`, `interaction.drive`)
 

@@ -31,6 +31,7 @@ Mục lục
 | Kiểm tra bài | kiểm tra nhanh trong trình duyệt | + `content_validator` thật (âm thanh, hình, bảng màu…) |
 | Tạo giọng 🔊 | — | cần VOICEVOX chạy ở máy (`VOICEVOX_URL`, mặc định `http://127.0.0.1:50021`) |
 | 📦 Xuất gói | — | có |
+| 🎬 Xuất video, ♪ Bài hát | — | có (video cần `web/dist`: `cd web && npm run build:site`; hát cần VOICEVOX) |
 | AI (Gemini) | dán khoá Gemini của bạn trong thẻ AI | đặt `GEMINI_API_KEY` khi chạy server (hoặc dán khoá như trên web) |
 
 Ở máy, muốn xem thử bài trong app chính thì chạy thêm app:
@@ -78,6 +79,24 @@ thông số — luôn trong giới hạn an toàn (`MM.RANGE`; rê chuột lên 
 **Động tác đôi:** hai track A / B, tay chính từng vai, khoảng cách hai đầu (`sep`), **điểm chạm** (`contact`, *+ điểm
 chạm*) để tay đặt đúng lên vai bạn diễn.
 
+**Lớp vẽ của hai nhân vật (`layerOrder`, ô *lớp vẽ* của động tác đôi).** Mỗi nhân vật là nhiều phần có thứ tự trước / sau
+(đuôi, tay xa, chân, thân, đầu, mặt, tay gần…). Khi hai người chạm nhau, Studio chỉ tách được **một lớp: tay mang nhãn
+`armN`** (tay vẽ đè lên bạn diễn):
+
+| `layerOrder` | Vẽ theo thứ tự |
+|---|---|
+| `AB` / `BA` | cả A rồi cả B (hoặc ngược lại) |
+| `splitA` / `splitB` | tay `armN` của B, thân A, thân B, tay `armN` của A (hai người cùng ôm nhau) |
+| `wrapA` / `wrapB` | A (trừ tay `armN`), cả B, rồi tay `armN` của A: **chỉ A ôm**, B đứng yên |
+| `auto` | tự chọn theo ai đang với tay |
+
+**Ôm một phía (`hug_one`, `armLTurn`).** A (bên trái) đi tới ôm, B đứng nhận. Lúc đầu tay xa (trái màn hình) ở sau
+thân, tay gần (phải) ở trước. Khi tới gần, thông số **`armLTurn`** (0→1) xoay người A về phía bạn diễn: vai xa chuyển ra
+trước ngực (dưới cằm) và tay xa đi theo, từ 0,5 trở lên là tay ở phía trước. Tay gần mất nhãn `armN` nên vòng ra sau
+lưng B (vẽ dưới B); tay xa mang `armN` nên đặt lên thân B (vẽ trên B). Hai tay luôn dính vai và giữ đúng độ dài:
+điểm chạm của `hug_one` có `maxLen` = 1 (chỉ hướng tay, không kéo dài). Cách dùng cho động tác đôi khác: đặt
+`"layerOrder": "wrapA"`, cho A key `armLTurn: 1` lúc ôm và `contact.A.L` là chỗ đặt bàn tay trên thân B.
+
 **Động tác viết bằng code** (`idle`, `bow`, `wave`…) không sửa key trực tiếp được: chọn *dài*, *số key*, *lặp* rồi
 **→ Keyframe** để lấy mẫu thành key và chỉnh tiếp.
 
@@ -93,6 +112,11 @@ Aseprite / Phaser / Godot). Trên máy file vào `labs/mascot-motion/export/<tê
 
 **Xoá / đổi tên động tác:** Studio liệt kê mọi nơi đang dùng nó (động tác khác lấy nó làm `base`, `scenes.json`, kịch
 bản các tập, `story.json` của bài học) và hỏi lại.
+- Đổi tên: `base` và các cảnh ở tab Cảnh tự đổi theo; kịch bản và bài học thì không.
+- Tên chỉ khác chữ hoa hay dấu cách (`Count_Up ` với `count_up`) là cùng một tên: không đổi gì.
+
+**Rút ngắn độ dài khi bỏ chọn *giãn key*:** động tác bị cắt ở điểm mới. Trước điểm cắt chuyển động giữ nguyên; ở điểm cắt
+có một key mang tư thế của lúc đó; các key sau điểm cắt bị bỏ.
 
 ## 4. Tab Nhân vật
 
@@ -102,7 +126,11 @@ Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhâ
 - **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (`mascots.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
   **Nhân bản thành khách mới để sửa**.
 - **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
-  Nhân bản từ ネコ座長 / つる để có điểm khởi đầu. Đổi tên khách thì mọi nơi dùng tên cũ được báo.
+  Nhân bản từ ネコ座長 / つる để có điểm khởi đầu.
+  - **Đổi mã** khách: các cảnh ở tab Cảnh tự đổi theo mã mới. Bài học nào có khách đó (`"kind": "mascot:<mã>"`) được
+    liệt kê và Studio hỏi trước, vì bài học không tự đổi theo.
+  - **Xoá** khách: Studio liệt kê cảnh và bài đang dùng nó rồi mới hỏi.
+  - Bài có nhân vật không còn tồn tại bị báo `[Unknown Mascot]` ngay ở Kiểm tra nhanh của tab Bài học.
 - **AI tạo nhân vật khách:** xem [mục 9](#9-dùng-ai-với-studio).
 - **Trang phục** (おじいさん, おじいさん + nón, おばあさん, むすめ) mặc được cho mọi nhân vật:
   - nón và khăn trùm đặt trên đầu;
@@ -161,6 +189,25 @@ vàng: thử sửa ở đây được, nhưng phải chép thay đổi vào scri
 - ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu: động tác, mẹo ngữ pháp (`tips`), nhãn (`labels`).
 - Mỗi câu có dấu trạng thái giọng: **chưa có**, **✓** (clip đúng chữ), **♪ cũ** (chữ đã đổi sau khi tạo giọng — xem thử
   sẽ không phát clip cũ).
+- Câu dài: trong video (và khung dọc 9:16) phụ đề có chiều cao cố định, nên câu dài tự được chia 2–3 trang, cắt ở dấu câu
+  (không cắt trong 「」), mỗi trang đổi đúng chỗ giọng ngắt hơi. Không cần làm gì; hai câu ngắn vẫn dễ đọc hơn một câu dài.
+
+### 6.3b. Bài hát (♪ Bài hát, trên máy)
+Mascot trong cảnh hát một bài **tự sáng tác**: VOICEVOX hát từng người + một ban nhạc nhỏ, thành **một** câu của cảnh (lời
+chạy theo clip, miệng từng mascot mở đúng phần của mình, giọng hát được ghi công).
+1. Chọn cảnh có mascot (タヌ, ピヨ, ダイフク), bấm **♪ Bài hát**. Hộp mở với một bản nhạc mẫu cho các mascot của cảnh.
+2. Viết bản nhạc (JSON): mỗi `phrases` là một dòng phụ đề — `notes` là `âm tiết:nốt:số phách` (`よ:E4:2`, `_` là nghỉ),
+   `chords` theo ô nhịp chia bởi `|`, `who` là người hát (id trong cảnh) hoặc `"all"`. Thêm màu: `"band"` `ukulele` /
+   `lullaby` / `piano` / `brass`; `"time": "3/4"` (valse); giọng thứ `"key": "Am"`; bè hai cho một câu:
+   `"harmony": {"who": "piyo", "third": "below"}`. Cách viết đầy đủ: skill jp-pixel-story, mục "Songs".
+3. **Kiểm tra** (không cần VOICEVOX): đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề (は hát là わ), quãng,
+   hợp âm, và giây hiện của từng dòng phụ đề.
+4. **▶ Hát thử**: VOICEVOX hát vào một file nháp để nghe — bài học không đổi. Studio đo cao độ từng nốt đã hát so với bản
+   nhạc ("✓ cao độ: N nốt hát đúng"; nốt lệch hơn 50 cent được liệt kê để sửa).
+5. **♪ Hát vào bài**: thành câu mới cuối cảnh (hoặc hát lại câu đang chọn ở ô *Câu*); ô *nhún theo nhạc* cho từng người
+   hát nhún đúng nhịp bài: `sing_sway` (120 BPM, 4/4), `sing_sway_waltz` (3/4), nhịp khác thì một bản chỉnh theo nhịp
+   (`sing_sway_waltz_132`…, lưu trong bài). Kiểm tra báo khi một người nhún lệch nhịp bài hát của câu. Bản nhạc được giữ trong câu (`songScore`): mở lại ♪ Bài hát, chọn câu đó, sửa và hát lại.
+   Rồi ▶ Xem thử cảnh và **Lưu bài**. Nút 🔊 không đọc câu hát.
 
 ### 6.4. Trò chơi trong cảnh
 - **+ Trò kéo thả:** thêm món (**+ món**) và chỗ thả; kéo vị trí trên sân khấu. Các món phải cách nhau > 18 px.
@@ -215,7 +262,21 @@ Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví d�
   động tác / khách mời bài dùng đúng như trong Studio lúc đó (kể cả chưa lưu), `manifest.json` (sha256 từng file),
   `CREDITS.md`, giấy phép. Câu chưa có giọng mới hoặc bài còn lỗi thì Studio hỏi trước.
 - **Mở gói:** trang chủ → **📦 Mở gói bài** (không cần server).
-- **MP4:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
+- **🎬 Xuất video** (trên máy, cần `web/dist`): chọn khung **ngang 16:10** hoặc **dọc 9:16** (1080×1920) rồi bấm. Studio
+  đóng gói **bản đang sửa** (chưa cần lưu) và quay MP4 từ gói (mất vài phút; đóng hộp vẫn quay tiếp). Xong thì hộp hiện
+  video để xem, nút **⬇ Tải MP4**, đoạn **mô tả để đăng** (tên bài, ghi công giọng VOICEVOX, tác giả, giấy phép — nút
+  *Chép mô tả*) và các vấn đề nếu có (phụ đề bị cắt, giọng chồng nhau, thiếu file). File nằm ở `exporter/out/studio/`.
+- **MP4 bằng dòng lệnh:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
+- **Ghi công trong video:** không có dòng ghi công nào đè lên bài; MP4 kết thúc bằng thẻ ghi công 4 giây (giọng
+  `VOICEVOX:<nhân vật>`, tác giả, giấy phép) và có thêm `<mp4>.description.txt` — đoạn chữ để dán vào phần mô tả khi đăng.
+- **Video dọc cho TikTok / Reels / Shorts:** thêm `--aspect 9:16` (1080×1920: khung sân khấu, phụ đề ở dưới khung, mỗi
+  cảnh tự phóng vào các nhân vật, nút TIẾP TỤC luôn trong khung); xem thử trên web bằng `?story=<id>&aspect=9:16`. Cảnh muốn khung khác: trường
+  `portrait: {"w": 136}` (bề rộng vùng sân khấu được thấy, nhỏ hơn là gần hơn) trong JSON cảnh (§6.5). Qua MCP:
+  `lesson_preview` / `lesson_export_mp4` với `aspect: "9:16"`.
+- **Nhảy:** động tác `dance_wassup` (16 phách, lặp) + nhạc cảnh `club` (Soạn cảnh → JSON: `"bgm": "club"`): nhạc và điệu
+  nhảy bắt đầu cùng cảnh nên khớp phách; `holdSec` 13.7 = hai lượt. Đăng kèm âm thanh trend: xuất thêm `--voice-only`
+  rồi chọn âm thanh trong TikTok. Đổi nhịp: `node labs/mascot-motion/dances.mjs --bpm 150 --write` và
+  `gen_bgm_club.py --bpm 150` (cả `loopSec` của `club` trong `web/src/audio/themes.ts`).
 - Kiểm tra một gói bằng dòng lệnh:
   ```bash
   cd mcp-server && uv run python lesson_package.py verify <bài>.lesson.zip --validate
@@ -257,31 +318,116 @@ node labs/mascot-motion/motion_card.mjs import /tmp/cards/count_up.motion.json  
 ```
 Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert_motion`.
 
-### 9.3. Nhân vật cho AI khác
-- **Khách mời** là một mục JSON trong `characters.json` (`guests.<tên>`: tai, đuôi, màu, chiều cao…). Có thể chép mục đó
-  cho AI khác sửa, rồi dán lại qua *Dán JSON từ chatbot khác* dạng `{"key": "<tên>", "spec": {…}}`; Studio kiểm tra
-  trước khi nhập. Agent dùng MCP `mascot_register_guest`.
-- **Dàn chính** vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ đổi được **bảng
-  màu**; đổi hình khối là sửa code, không qua Studio.
+### 9.3. Nhân vật cho AI khác — thẻ nhân vật (`tanu-character/1`)
+- **Khách mời** là một mục JSON trong `characters.json` (`guests.<tên>`: tai, đuôi, màu, chiều cao…). Xuất thành thẻ để
+  AI khác (hay một người) sửa:
+  ```bash
+  node labs/mascot-motion/character_card.mjs export neko --out /tmp/cards --request "thành một chú ếch xanh"
+  node labs/mascot-motion/character_card.mjs check  /tmp/cards/neko.character.json --as kaeru --sheet /tmp/kaeru.png
+  node labs/mascot-motion/character_card.mjs import /tmp/cards/neko.character.json --as kaeru
+  ```
+  - `<tên>.character.json` — thẻ: `spec`, ý nghĩa từng trường và từng màu, luật;
+  - `<tên>.sheet.png` — nhân vật đứng / đi / vẫy / vui / ngồi và mặc từng bộ trang phục;
+  - `<tên>.prompt.md` — lời dặn cho AI.
+- Khi nhập, thẻ được kiểm tra bằng đúng luật của Studio (`MM.CharacterCard`, `MM.checkCharacter`):
+  - **lỗi** thì luôn bị từ chối: thiếu màu, sai dạng, trùng tên một nhân vật dàn chính;
+  - **cảnh báo** thì bị từ chối trừ khi `--force`: màu bóng (`furD`, `bellyD`…) không tối hơn màu gốc nên nhân vật trông phẳng.
+- ネコ座長 và つる có spec, nên xuất được làm mẫu cho một khách mới (nhập lại bằng `--as <tên mới>`).
+- Trong Studio vẫn dán được `{"key": "<tên>", "spec": {…}}` vào *Dán JSON từ chatbot khác*: chung một cách đọc và kiểm
+  tra với dòng lệnh.
+- Agent dùng MCP: `character_export_card` / `character_import_card` (hoặc `mascot_register_guest` khi đã có sẵn spec).
+- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ
+  đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio.
 
-### 9.4. AI soạn bài học
-- **Agent (Claude Code…) trong repo:** theo skill `jp-pixel-story`
-  (`.claude/skills/jp-pixel-story/SKILL.md`) + MCP server (`mcp-server/server.py`): viết kịch bản `story.json` (hoặc
-  `art-src/<bài>/build_story.py`), tạo giọng VOICEVOX, làm hình pixel, kiểm tra bằng validator, rồi mở bài trong Studio
-  để chỉnh tay và xem thử.
-- **AI bất kỳ (chatbot):** mở bài trong Studio, chép JSON của cảnh (*JSON của cảnh*) cùng
-  `references/story-schema.md` cho AI, nhờ nó sửa / thêm câu, rồi dán lại vào ô JSON — **Kiểm tra** sẽ báo mọi chỗ sai
-  (furigana, động tác không có, vùng chơi đè mặt…). Hoặc *Tải story.json* cả bài cho AI sửa rồi mở lại.
-- Tab Bài học chưa có nút "AI soạn cảnh" như tab Chuyển động.
-- Sau này: MCP cho Studio để AI tự soạn bài, xem thử và xuất video bằng lệnh — ý tưởng (chưa làm) ghi ở
-  [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
+### 9.4. AI soạn bài học — MCP cho Studio
+Một agent (Claude Code…) làm bằng lệnh những gì người soạn bài làm bằng chuột trong tab Bài học. Các lệnh gọi **chính mã**
+của các nút (`lesson.js` qua `lesson_cli.mjs`; đọc, lưu, giọng, gói qua `studio_server.py`), nên kết quả y như bấm tay.
+Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
+
+| Công cụ MCP | Làm gì | Giống nút nào |
+|---|---|---|
+| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
+| `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
+| `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
+| `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
+| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
+| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
+| `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
+| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
+| `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
+
+Các thao tác của `lesson_edit`:
+- **Bài:** `set_story` (tên, cấp độ, `author`, `license`…).
+- **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
+  `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
+  "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"). Tên núm và tên lưu trong bài có chỗ khác nhau (hiên nhà: núm
+  `dango` lưu thành `set.tray`; set `moon` lưu thành `set:moon_close`; `clear: 1` lưu thành `true`): `lesson_get` cho mỗi
+  cảnh dựng sẵn `set_backdrop` = đúng tham số để gọi lại, và `set_backdrop` nhận cả tên đã lưu.
+- **Người:** `add_person`, `set_person` (`move_person`), `remove_person`. Cảnh mới giữ người của cảnh trước: dời họ bằng
+  `set_person`; `add_person` một nhân vật đã có trong cảnh bị từ chối (người thứ hai cùng loại cần `id` riêng). Đứng ngoài
+  sân khấu được (x -60…0 hay 320…380) để rồi đi vào: `add_cue {line, who, walkTo: 250}` (`speed`, `then: "wave"` hay
+  `"exit"` để đi ra).
+- **Giọng:** mọi nhân vật của Studio có giọng sẵn (タヌ, ピヨ, ダイフク, ネコ座長, つる…); giọng VOICEVOX khác:
+  `add_voice {voice, speakerId, name}` rồi `add_line {voice}`.
+- **Câu thoại:** `add_line`, `set_line` (`set_text`, `set_reading`, `set_voice`), `add_ruby`, `remove_line`, `move_line`,
+  `add_cue` / `remove_cue` (động tác, hay đi tới `walkTo`, khi câu bắt đầu).
+- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng; chữ trên thẻ / điểm chạm cũng viết furigana
+  `{鳥居|とりい}`), `remove_game`. Sửa trò đang có mà không mất
+  giọng: `set_game` (gợi ý, `mode: "one"`, thêm / bỏ `doneLine`), `set_game_item` (dời một thẻ `from` / `to`, một điểm
+  chạm `x` / `y` / `r`, đổi chữ, `remove: true`), `add_game_item`. Gọi `add_*_game` lần nữa trên cảnh đã có trò thì bị
+  từ chối, trừ `replace: true` (làm lại từ đầu, các câu của trò cũ mất giọng).
+
+Ví dụ một lần sửa:
+```json
+[{"op": "add_person", "scene": "talk", "who": "kaeru", "x": 262, "face": "left"},
+ {"op": "add_line", "scene": "talk", "voice": "tanu", "ja": "いっしょに お{月見|つきみ}しよう！", "vi": "Cùng ngắm trăng nhé!"},
+ {"op": "add_cue", "line": "l05", "who": "tanu", "action": "wave"},
+ {"op": "insert_staged_scene", "name": "engawa_tsukimi", "id": "tsukimi"}]
+```
+
+Quy tắc an toàn:
+- **Tất cả hoặc không:** một thao tác sai thì không thao tác nào được ghi. Lệnh báo thao tác nào sai và vì sao, ví dụ
+  "action 'flyy': no such action (near: …)", "kanji chưa có furigana: 元気", "person 'neko' is not in scene talk".
+- **Không ghi đè:** chỉ lưu lên đúng `base_version` đã đọc. Nếu bài vừa được sửa ở Studio, bằng tay hay bằng script,
+  lệnh trả `conflict`: đọc lại rồi sửa lại.
+- **Lỗi chặn lưu:** bài còn lỗi `content_validator` thì không lưu, trừ `force`. Câu chưa có giọng không tính, vì
+  `lesson_voice` sẽ tạo sau.
+- **Đổi chữ:** câu đổi chữ thì bỏ giọng cũ y như khi Studio lưu, và chỉ câu đó được tạo giọng lại.
+- **Cách đọc:** VOICEVOX đọc từ chữ thường, không từ furigana, nên có thể đọc khác: {日本|にほん} thành ニッポン,
+  {十分|じゅっぷん} thành ジュウブン, {一日|ついたち} thành イチニチ. `lesson_voice` (và nút 🔊) so cách đọc của VOICEVOX
+  với furigana, câu nào lệch thì nằm trong `readings`. Đúng thì bỏ qua; sai thì `set_line` `reading` (ô Cách đọc) rồi
+  tạo giọng lại.
+- **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
+  `allow_generated`. Muốn đổi thì sửa script.
+- **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
+
+Phải tự nhìn kết quả:
+- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG. Đặt người, thẻ, điểm chạm thì xem ảnh `grid: true`
+  trước: toạ độ đọc thẳng trên lưới.
+- AI phải mở các ảnh đó trước khi báo xong. Kiểm tra: nhân vật đứng đúng chỗ, thẻ chữ không đè mặt, đúng trang phục,
+  phụ đề có furigana.
+- Cần `web/dist` (`cd web && npm run build`) và ffmpeg. Chromium: của Playwright; máy chưa cài thì lệnh tự dùng một
+  Chromium / Chrome có sẵn trên máy, hoặc chỉ thẳng bằng `PW_EXECUTABLE` (trong `env` của `.mcp.json`).
+
+Kiểm thử:
+- `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
+  tạo bài, sửa, giọng, xem thử, gói, MP4.
+- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py` kiểm tra các tool.
+
+Không dùng MCP thì vẫn có hai cách:
+- **Agent trong repo:** theo skill `jp-pixel-story` (`.claude/skills/jp-pixel-story/SKILL.md`), viết `story.json` hoặc
+  `art-src/<bài>/build_story.py`, tạo giọng bằng `voicevox_generate_story_audio`.
+- **AI bất kỳ (chatbot):** chép *JSON của cảnh* cùng `references/story-schema.md` cho AI, rồi dán lại. **Kiểm tra** báo
+  mọi chỗ sai.
 
 ## 10. Phím tắt
 
 | Phím | Việc |
 | :-- | :-- |
 | Ctrl+S | Lưu (tab Bài học: lưu bài) |
-| Ctrl+Z / Ctrl+Shift+Z | Hoàn tác / làm lại (tab Chuyển động, Nhân vật, Cảnh) |
+| Ctrl+Z / Ctrl+Shift+Z | Hoàn tác / làm lại (tab Chuyển động, Nhân vật, Cảnh); đang gõ trong một ô chữ hay ô số thì chỉ hoàn tác chữ trong ô đó |
 | Space | Phát / dừng |
 | ← / → | Lùi / tiến một khung |
 | K | Thêm key ở đầu phát |

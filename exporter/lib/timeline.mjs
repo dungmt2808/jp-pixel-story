@@ -147,14 +147,18 @@ export function parseArgs(argv) {
     out: "",
     fps: 30,
     width: 960,
+    aspect: "16:10",
     maxSec: 600,
     tailSec: 1.2,
+    // the end card (lib/endCredits.mjs): the voices, the author and the licence after the lesson; 0 = none
+    creditsSec: 4,
     check: false,
     voiceOnly: false,
     publicDir: "",
     package: "",
     storyGiven: false,
   };
+  let widthGiven = false;
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i];
@@ -165,14 +169,23 @@ export function parseArgs(argv) {
     else if (a === "--url") args.url = next();
     else if (a === "--out") args.out = next();
     else if (a === "--fps") args.fps = Number(next());
-    else if (a === "--width") args.width = Number(next());
+    else if (a === "--width") {
+      args.width = Number(next());
+      widthGiven = true;
+    } else if (a === "--aspect") args.aspect = next();
     else if (a === "--max-sec" || a === "--timeout") args.maxSec = Number(next());
     else if (a === "--tail") args.tailSec = Number(next());
+    else if (a === "--credits-sec") args.creditsSec = Number(next());
+    else if (a === "--no-end-credits") args.creditsSec = 0;
     else if (a === "--check") args.check = true;
     else if (a === "--voice-only") args.voiceOnly = true;
     else if (a === "--public") args.publicDir = next();
     else throw new Error(`Unknown argument: ${a}`);
   }
+  if (args.aspect === "9x16") args.aspect = "9:16";
+  if (args.aspect !== "16:10" && args.aspect !== "9:16") throw new Error(`--aspect ${args.aspect}: 16:10 or 9:16`);
+  // 9:16: --width is the video's width (1080 → 1080x1920, the size TikTok / Reels / Shorts ask for)
+  if (args.aspect === "9:16" && !widthGiven) args.width = 1080;
   if (!(args.fps > 0 && args.fps <= 60)) throw new Error("--fps must be in 1..60");
   if (!(args.width >= 320)) throw new Error("--width must be >= 320");
   return args;

@@ -172,7 +172,7 @@
 
   /** a list field as typed in JSON: anything that is not a list ({} …) is no list — structureIssues reports it */
   const listOf = (v) => (Array.isArray(v) ? v : []);
-  /** every spoken line of a scene with where it sits: lines, doneLine, stepLines, tap lines */
+  /** every spoken line of a scene with where it sits: lines, doneLine, stepLines, tap lines, drag item lines */
   function spokenLines(sc) {
     const out = [];
     listOf(sc.lines).forEach((l, i) => out.push({ where: `lines[${i}]`, line: l }));
@@ -181,6 +181,7 @@
     if (inter.doneLine) out.push({ where: "interaction.doneLine", line: inter.doneLine });
     listOf(inter.doneLines).forEach((l, i) => l && out.push({ where: `interaction.doneLines[${i}]`, line: l }));
     listOf(inter.spots).forEach((sp, i) => sp && sp.line && out.push({ where: `interaction.spots[${i}].line`, line: sp.line }));
+    listOf(inter.items).forEach((it, i) => it && it.line && out.push({ where: `interaction.items[${i}].line`, line: it.line }));
     listOf(inter.stepLines).forEach((l, i) => l && out.push({ where: `interaction.stepLines[${i}]`, line: l }));
     for (const [pid, p] of Object.entries(isObj(sc.people) ? sc.people : {})) if (p && p.onTap && p.onTap.line) out.push({ where: `${pid}.onTap.line`, line: p.onTap.line });
     return out;
@@ -264,6 +265,9 @@
     const actions = actionSet(opts, story);
     const sceneIds = new Set(), lineIds = new Set();
     const near = (a) => [...actions].filter((n) => n.split(".")[0].slice(0, 3) === String(a).slice(0, 3)).sort().slice(0, 5);
+    // opts.mascots: the characters the studio knows (cast + guests); a lesson's own guests travel in story.mascotCast
+    const ownGuests = isObj(story.mascotCast) && isObj(story.mascotCast.guests) ? Object.keys(story.mascotCast.guests) : [];
+    const mascots = Array.isArray(opts.mascots) ? new Set([...opts.mascots, ...ownGuests]) : null;
     const action = (where, a) => {
       if (!a || actions.has(a) || PERSON_POSES.includes(a)) return;
       const n = near(a);
@@ -293,11 +297,16 @@
         if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
         if (oldReading(line, story, opts.audioBaseline)) {
           issues.push(`[ttsText] ${sid}/${line.id || where}: chữ đã đổi nhưng ttsText "${line.ttsText}" vẫn là cách đọc của câu cũ — sửa cách đọc (hoặc bỏ để đọc theo chữ mới) rồi tạo giọng lại (xem thử: phát không tiếng)`);
-        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có audio (chạy voicevox_generate_story_audio)`);
+        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có giọng (nút 🔊 — lesson_voice qua MCP)`);
         else if (isStale(line, story, opts.audioBaseline)) {
-          issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — lưu rồi chạy voicevox_generate_story_audio (xem thử: phát không tiếng)`);
+          issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — tạo lại giọng: nút 🔊 (lesson_voice qua MCP) (xem thử: phát không tiếng)`);
         }
       }
+      // a card's / spot's word is drawn with furigana like a line: a bare 鳥居 passed here and the validator refused the save
+      const inter = isObj(sc.interaction) ? sc.interaction : null;
+      if (inter) [...(Array.isArray(inter.items) ? inter.items : []), ...(Array.isArray(inter.spots) ? inter.spots : [])].forEach((it, k) => {
+        if (isObj(it) && typeof it.label === "string") for (const p of rubyProblems(it.label)) issues.push(`[Furigana] ${sid}/interaction ${it.id || k}.label: ${p}`);
+      });
       for (const [a, b] of dragClashes(sc)) issues.push(`[Drag Clash] ${sid}: '${a}' và '${b}' cách nhau ≤ 18 px — bấm vào sẽ nhặt nhầm món; để xa nhau hơn`);
       if (typeof sc.stamp === "string" && HAS_RUBY.test(sc.stamp)) issues.push(`[Raw Ruby] ${sid}.stamp: trường chữ thường, viết không có {…|…}`);
       for (const fld of ["subtitle", "credit"]) {
@@ -307,11 +316,19 @@
       const people = sc.people || {};
       for (const [pid, p] of Object.entries(people)) {
         if (!p || !String(p.kind || "").startsWith("mascot:")) continue;
+        const key = String(p.kind).slice(7);
+        if (mascots && !mascots.has(key)) issues.push(`[Unknown Mascot] ${sid}/${pid}: nhân vật '${key}' không có (dàn chính, khách ở tab Nhân vật hay story.mascotCast) — khách bị xoá / đổi mã?`);
         action(`${sid}/${pid}.pose`, p.pose);
         if (p.onTap) { action(`${sid}/${pid}.onTap.do`, p.onTap.do); action(`${sid}/${pid}.onTap.over`, p.onTap.over); }
       }
       (sc.cues || []).forEach((cue, ci) => {
         const nLines = Array.isArray(sc.lines) ? sc.lines.length : 0;
+        // a song line's dancers sway in its time: sing_sway is 120 BPM in 4/4, a 132 BPM waltz bounced off the beat
+        const sung = cue && Number.isInteger(cue.line) && Array.isArray(sc.lines) && isObj(sc.lines[cue.line]) && isObj(sc.lines[cue.line].songScore) ? sc.lines[cue.line] : null;
+        const want = sung ? songDanceName(sung.songScore) : null;
+        if (want) for (const mv of (cue && cue.people) || []) {
+          if (isObj(mv) && typeof mv.do === "string" && /^sing_sway/.test(mv.do) && mv.do !== want) warnings.push(`[Dance] ${sid}/${sung.id}: ${mv.who} nhún '${mv.do}' nhưng bài hát ${sung.songScore.bpm} BPM ${sung.songScore.time || "4/4"} — dùng '${want}' (lesson_song / ♪ Bài hát tạo nó)`);
+        }
         if (cue && Number.isInteger(cue.line) && !(cue.line >= 0 && cue.line < nLines)) issues.push(`[Bad Cue] ${sid}/cues[${ci}]: câu ${cue.line} không có (cảnh có ${nLines} câu) — không bao giờ chạy`);
         for (const mv of (cue && cue.people) || []) {
           if (!mv || !mv.who) continue;
@@ -436,8 +453,14 @@
     tanu: { label: "タヌ (ずんだもん)", speakerId: 3, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.15, pauseLengthScale: 1.08 },
     piyo: { label: "ピヨ (春日部つむぎ)", speakerId: 8, speedScale: 1.05, pitchScale: 0.02, intonationScale: 1.2, pauseLengthScale: 1.08 },
     daifuku: { label: "ダイフク (もち子さん)", speakerId: 80, speedScale: 1.2, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 },
+    // the rest of the cast speaks too (a stall keeper, the crane of a folk tale): before, only the three mascots had a
+    // voice, and a line of ネコ座長 could not be written at all
+    neko: { label: "ネコ座長 (猫使アル)", speakerId: 56, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.15, pauseLengthScale: 1.08 },
+    tsuru: { label: "つる (冥鳴ひまり)", speakerId: 14, speedScale: 0.95, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.1 },
   };
-  const SPEAKER = { narr: "ナレーター", tanu: "タヌ", piyo: "ピヨ", daifuku: "ダイフク" };
+  const SPEAKER = { narr: "ナレーター", tanu: "タヌ", piyo: "ピヨ", daifuku: "ダイフク", neko: "ネコ座長", tsuru: "つる" };
+  /** the name a caption shows for a voice: the cast's own, else the `name` a lesson voice was given (add_voice) */
+  const speakerName = (story, voice) => SPEAKER[voice] || (isObj(story) && isObj(story.voices) && isObj(story.voices[voice]) && story.voices[voice].name) || voice;
   const MASCOT_Y = { tanu: 174, piyo: 176, daifuku: 178 };
 
   /** a line object: jaPlain is the text of jaRuby (what VOICEVOX reads) */
@@ -447,7 +470,12 @@
 
   function newStory({ id, titleJa, titleVi, level = "JLPT N5" }) {
     if (!LESSON_ID.test(id || "")) throw new Error("id: 2-41 ký tự a-z 0-9 -, bắt đầu bằng chữ hoặc số");
-    const title = String(titleJa || "").trim() || "はじめまして";
+    // the title card shows furigana ({一日|いちにち}のあいさつ); the catalog and the reader take the plain words. Bare
+    // kanji made a lesson the validator refused at its first save ([Missing Furigana] intro/titleCard)
+    const titleRuby = String(titleJa || "").trim() || "はじめまして";
+    const bad = rubyProblems(titleRuby);
+    if (bad.length) throw new Error(`tên bài: ${bad.join("; ")} — viết {漢字|かんじ}, ví dụ {一日|いちにち}のあいさつ`);
+    const title = plainOf(titleRuby);
     const vi = String(titleVi || "").trim() || "Bài mới";
     const village = { cam: 430, tod: 0.25 };
     const mascot = (who, x, face, seed) => ({ kind: `mascot:${who}`, x, y: MASCOT_Y[who] || 176, scale: 1.4, face, pose: "idle", seed });
@@ -459,7 +487,7 @@
       characterCard: { nameJa: "タヌ・ピヨ", subtitle: "ころころ{村|むら}の なかよし", facts: [] },
       scenes: [
         { id: "intro", type: "cinema_intro", backdrop: "set:village", actors: [], set: { ...village },
-          titleCard: { title, subtitle: vi, credit: `タヌ劇場 · ${level.replace("JLPT ", "")}` }, actionLabel: "BẮT ĐẦU",
+          titleCard: { title: titleRuby, subtitle: vi, credit: `タヌ劇場 · ${level.replace("JLPT ", "")}` }, actionLabel: "BẮT ĐẦU",
           lines: [makeLine("l01", "narr", "{今日|きょう}は いい {天気|てんき}です。", "Hôm nay trời đẹp.")] },
         { id: "talk", type: "cinema_dialogue", backdrop: "set:village", actors: [], set: { ...village },
           people: { tanu: mascot("tanu", 120, "right", 0.2), piyo: mascot("piyo", 200, "left", 1.1) },
@@ -493,7 +521,7 @@
     const p = isObj(params) ? params : {};
     const n = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
     switch (set) {
-      case "village": return { name: "village", values: { cam: n(p.cam, 40), tod: n(p.tod, 0) } };
+      case "village": return { name: "village", values: { cam: n(p.cam, 40), tod: n(p.tod, 0), ...(n(p.matsuri, 0) >= 0.5 ? { matsuri: true } : {}) } };
       case "engawa": {
         const v = { plate: Math.round(n(p.plate, 1)), tray: Math.round(n(p.dango, 6)) };
         if (n(p.clear, 1) >= 0.5) v.clear = true;
@@ -514,7 +542,7 @@
     if (!bd.startsWith("set:")) return null;
     const v = isObj(sc.set) ? sc.set : {};
     switch (bd.slice(4)) {
-      case "village": return { set: "village", params: { cam: v.cam ?? 430, tod: v.tod ?? 0 } };
+      case "village": return { set: "village", params: { cam: v.cam ?? 430, tod: v.tod ?? 0, matsuri: v.matsuri ? 1 : 0 } };
       case "engawa": return { set: "engawa", params: { clear: v.clear ? 1 : 0, plate: v.plate ?? 7, dango: v.tray ?? 0 } };
       case "moon_close": return { set: "moon", params: { rabbit: v.rabbit ?? 1 } };
       case "snow": return { set: "snow", params: { cam: v.cam ?? 200, night: v.night ?? 0 } };
@@ -525,6 +553,68 @@
       case "plain": return { set: "plain", params: {} };
       default: return null;
     }
+  }
+
+  /** where people stand on each Studio backdrop (the y of their feet, 320×200): studio.js BACKDROPS reads it too */
+  const SET_FEET = { plain: 182, village: MM.FEET ?? 174, snow: MM.SNOW_GROUND ?? 168, house: 190, stage: 192, pond: 151, closeup: 196, engawa: 186, moon: 196 };
+  /** each Studio set's knobs, [min, max, step, what]: the Studio's sliders, lesson_list and set_backdrop read them */
+  const SET_KNOBS = {
+    plain: {},
+    village: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"], cam: [0, 900, 1, "máy quay x"],
+      matsuri: [0, 1, 1, "lễ hội: quầy 屋台 (máy quay x 230…820) và đèn lồng 提灯, sáng về đêm"] },
+    snow: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] },
+    house: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] },
+    stage: { curtain: [0, 1, 0.01, "mở rèm"] },
+    pond: {},
+    closeup: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"] },
+    engawa: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō (bài lưu là set.tray)"], plate: [0, 7, 1, "dango trên đĩa"] },
+    moon: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] },
+  };
+  /** what is wrong with a set's knobs as typed (a name the set has not, a value off its range): [] when fine */
+  function knobProblems(set, params) {
+    const knobs = SET_KNOBS[set];
+    if (!knobs) return [`set '${set}': ${Object.keys(SET_KNOBS).join(", ")}`];
+    const out = [];
+    for (const [k, v] of Object.entries(isObj(params) ? params : {})) {
+      const kn = knobs[k];
+      if (!kn) out.push(`${set} has no knob '${k}' (${Object.keys(knobs).join(", ") || "none"})`);
+      else if (typeof v !== "number" || !Number.isFinite(v) || v < kn[0] || v > kn[1]) out.push(`${k} ${JSON.stringify(v)}: ${kn[0]}…${kn[1]} — ${kn[3]}`);
+    }
+    return out;
+  }
+  /** a set and its knobs as story.json stores them (backdrop "set:moon_close", set.tray, clear: true) read as the
+   *  Studio's own (set_backdrop: "moon", dango, clear 1): what lesson_get shows of a scene can be passed back as it is */
+  const SET_ALIASES = { moon_close: "moon" };
+  const KNOB_ALIASES = { engawa: { tray: "dango" } };
+  function knobArgs(set, params) {
+    const raw = String(set ?? "").replace(/^set:/, "");
+    const name = SET_ALIASES[raw] || raw;
+    const out = {};
+    for (const [k, v] of Object.entries(isObj(params) ? params : {})) out[(KNOB_ALIASES[name] || {})[k] || k] = typeof v === "boolean" ? (v ? 1 : 0) : v;
+    return { set: name, params: out };
+  }
+  /** the ground of a scene's set (176 on a painted background or a set the Studio does not draw) */
+  function feetOf(sc) {
+    const b = backdropOfScene(sc);
+    return b && SET_FEET[b.set] != null ? SET_FEET[b.set] : 176;
+  }
+  /** another Studio backdrop for a scene: people standing on the old ground (±14 px) stand on the new one */
+  function setBackdrop(sc, set, params) {
+    const cur = backdropOfScene(sc);
+    const oldFeet = cur && SET_FEET[cur.set] != null ? SET_FEET[cur.set] : null;
+    const s = setOfBackdrop(set, params);
+    sc.backdrop = `set:${s.name}`;
+    sc.set = s.values;
+    const feet = feetOf(sc);
+    if (oldFeet != null) for (const p of Object.values(isObj(sc.people) ? sc.people : {})) if (isObj(p) && Math.abs((p.y ?? oldFeet) - oldFeet) <= 14) p.y = Math.round(feet + ((p.y ?? oldFeet) - oldFeet));
+    return s;
+  }
+  /** a mascot joins a scene where "+ nhân vật" puts one: id `who` (who_2 …), mid-stage on the set's ground, idle */
+  function addPerson(sc, who, seed = Math.random()) {
+    sc.people = isObj(sc.people) ? sc.people : {};
+    const pid = uniqueId(who, new Set(Object.keys(sc.people)));
+    sc.people[pid] = { kind: `mascot:${who}`, x: 160, y: feetOf(sc), scale: 1.4, face: "left", pose: "idle", seed: Math.round(seed * 100) / 100 };
+    return pid;
   }
 
   function uniqueId(base, taken) {
@@ -630,13 +720,14 @@
   function setLineVoice(story, line, voice) {
     ensureVoice(story, voice);
     line.voice = voice;
-    line.speakerLabel = SPEAKER[voice] || line.speakerLabel || voice;
+    line.speakerLabel = SPEAKER[voice] || (isObj(story.voices) && isObj(story.voices[voice]) && story.voices[voice].name) || line.speakerLabel || voice;
     return line;
   }
   function addLine(story, sc, voice, jaRuby, vi) {
     const v = voice || speakersOf(story, sc)[1] || "narr";
     ensureVoice(story, v);
     const ln = makeLine(nextLineId(story), v, jaRuby || "", vi || "");
+    ln.speakerLabel = speakerName(story, v);
     if (!Array.isArray(sc.lines)) sc.lines = [];
     sc.lines.push(ln);
     return ln;
@@ -681,6 +772,46 @@
     const mv = { who, do: action };
     cue.people.push(mv);
     return mv;
+  }
+  /** the sways (sing_sway…) cued on line i go, before a song sung again cues its singers anew: someone who no longer
+   *  sings stops swaying. Returns who stopped. */
+  function clearSongSway(sc, i) {
+    const out = [];
+    if (!isObj(sc) || !Array.isArray(sc.cues)) return out;
+    for (const cue of sc.cues) {
+      if (!isObj(cue) || cue.line !== i || !Array.isArray(cue.people)) continue;
+      cue.people = cue.people.filter((mv) => {
+        const sway = isObj(mv) && typeof mv.do === "string" && /^sing_sway/.test(mv.do) && Object.keys(mv).every((k) => k === "who" || k === "do");
+        if (sway) out.push(mv.who);
+        return !sway;
+      });
+    }
+    sc.cues = sc.cues.filter((c) => !(isObj(c) && c.line === i && Array.isArray(c.people) && !c.people.length && Object.keys(c).every((k) => LINE_CUE_KEYS.has(k))));
+    return out;
+  }
+  /** a song's sway re-timed to its tempo (sing_sway_132, sing_sway_waltz_96 — lesson_song / ♪ Bài hát put them in
+   *  story.mascotMotions): the ones no cue or pose plays any more go, `keep` stays */
+  const SONG_DANCE = /^sing_sway(_waltz)?_\d+(_\d)?$/;
+  function pruneSongDances(story, keep) {
+    if (!isObj(story) || !isObj(story.mascotMotions)) return [];
+    const used = new Set([keep]);
+    for (const sc of story.scenes || []) {
+      if (!isObj(sc)) continue;
+      for (const cue of Array.isArray(sc.cues) ? sc.cues : []) for (const mv of (isObj(cue) && cue.people) || []) if (isObj(mv)) for (const k of ["do", "over", "pose", "then"]) if (mv[k]) used.add(String(mv[k]));
+      for (const p of Object.values(sc.people || {})) if (isObj(p) && p.pose) used.add(String(p.pose));
+    }
+    const gone = Object.keys(story.mascotMotions).filter((k) => SONG_DANCE.test(k) && !used.has(k));
+    for (const k of gone) delete story.mascotMotions[k];
+    if (!Object.keys(story.mascotMotions).length) delete story.mascotMotions;
+    return gone;
+  }
+  /** the sway a song line's dancers should play: sing_sway (4/4) / sing_sway_waltz (3/4), `_<bpm>` off 120 BPM */
+  function songDanceName(score) {
+    if (!isObj(score)) return null;
+    const bpm = Math.round(Number(score.bpm) * 10) / 10;
+    if (!(bpm > 0)) return null;
+    const base = String(score.time || "4/4") === "3/4" || score.time === 3 ? "sing_sway_waltz" : "sing_sway";
+    return Math.abs(bpm - 120) < 0.05 ? base : `${base}_${String(bpm).replace(".", "_")}`;
   }
   /** a cue that does nothing any more (no people, no set / backdrop / cut) goes */
   const cueDoesSomething = (c) => isObj(c) && Object.keys(c).some((k) => !["line", "doneLine", "done", "at", "delay", "choice", "spot", "step", "ifChoice", "people"].includes(k) || (k === "people" && c.people.length));
@@ -847,7 +978,7 @@
     return SFX_FILES.includes(name) ? name : null;
   }
 
-  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, knobArgs, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

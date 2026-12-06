@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA MCP Server** (`mcp-server/server.py`, 38 tools)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 52 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`; `song_check` / `lesson_song` sing a score an agent writes: `mcp-server/song_maker.py`)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -11,14 +11,18 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd mcp-server && PYTHONPATH=. uv run pytest -v`
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
-- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props`
+- Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4) / a lesson made by MCP tool calls only (server.py over stdio → package → MP4):
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props && npm run test:media && npm run test:mcp`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle / the whole site as GitHub Pages serves it (app + `labs/`, WAV → MP3; CI uses it):
   `cd web && npm run build` / `cd web && npm run build:site`
 - The site under `/jp-pixel-story/` ("Mở Studio" opens タヌ Studio) / a release end to end (Studio draft → 📦 `.lesson.zip` → a clean browser plays it to the end by mouse and touch → MP4 from the package: frames at key cues + voice onsets ≤ 50 ms), both after `build:site`:
   `cd exporter && npm run test:site && npm run test:package`
+- A vertical 9:16 video (`out/<id>-9x16.mp4`, 1080×1920, TikTok / Reels / Shorts; the app's `?aspect=9:16` player, `web/src/engine/portrait.ts`; every MP4 ends on a credits card and writes `<out>.description.txt`, nothing credited over the lesson; a caption or TIẾP TỤC cut by the layout fails the export) / the dances' beat and motions (`dance_wassup` at a tempo, the `club` loop; a song's sway keeps the song's own time: `sing_sway` (4/4) / `sing_sway_waltz` (3/4) at 120 BPM, `--song <bpm>/<beats>` re-timed, as `lesson_song` / ♪ Bài hát put it in the lesson):
+  `cd exporter && node export_video.mjs --story <id> --aspect 9:16 [--voice-only]` / `node labs/mascot-motion/dances.mjs --bpm 140 --write && cd mcp-server && uv run python ../labs/mascot-motion/gen_bgm_club.py --bpm 140`
+- An original song sung by VOICEVOX (one clip: voices + band; `lyrics` / `chorus` / `singers` on its line, story-schema.md "Songs"; a score of notes + chords rendered by `mcp-server/song_maker.py` — 4/4 or 3/4, major or minor, a harmony part, ukulele / lullaby / piano / brass, the pitch sung measured against the notes — the method in the skill's "Songs"; タヌ Studio's ♪ Bài hát does the same by hand) and its lesson, with the engine running:
+  `cd mcp-server && uv run python ../art-src/youbi-uta/song.py && uv run python ../art-src/youbi-uta/build_story.py`
 - Package / check one lesson (`<id>.lesson.zip`: manifest + sha256, credits `VOICEVOX:<character>`, licence; format in `story-schema.md`):
   `cd mcp-server && uv run python lesson_package.py build <id> --out x.zip && uv run python lesson_package.py verify x.zip --validate`
 - Media size budget of the built site + tracked files (CI fails over `media-budget.json` failMB; `--since origin/main` lists what a branch adds):

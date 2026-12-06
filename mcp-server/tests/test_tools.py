@@ -385,6 +385,11 @@ def test_vibe_names_match_the_web_engine() -> None:
     assert cameras == cv.VIBE_CAMERAS
     assert lights == cv.VIBE_LIGHTS
     assert sfx == cv.VIBE_SFX
+    # every recorded loop and mood name the player knows is one the validator accepts (club / dance were missing)
+    files = set(re.findall(r"^\s{2}([a-z_]+): \{ file:", re.search(r"BGM_FILES[^=]*= \{(.*?)\n\};", themes, re.S).group(1), re.M))
+    aliases = set(re.findall(r"^\s{2}([a-z_]+):", re.search(r"BGM_ALIASES[^=]*= \{(.*?)\n\};", themes, re.S).group(1), re.M))
+    assert {"club", "ukulele"} <= files and {"dance", "happy"} <= aliases
+    assert files | aliases <= cv.VIBE_BGM, sorted((files | aliases) - cv.VIBE_BGM)
     motion = (web / "engine" / "sceneMotion.ts").read_text(encoding="utf-8")
     assert quoted(re.search(r"MOTION_TYPES = \[(.*?)\]", motion, re.S).group(1)) == cv.MOTION_TYPES
 
@@ -399,6 +404,7 @@ def test_validator_flags_unknown_vibe_names_and_telop_furigana(tmp_path: Path) -
             {
                 "id": "sc1",
                 "light": "neon",
+                "portrait": {"w": 400, "zoom": 2},
                 "cast": {"right": {"voice": "b", "portrait": "phantom"}},
                 "lines": [
                     {"id": "l1", "voice": "narrator", "jaPlain": "あ", "jaRuby": "あ", "vi": "a",
@@ -414,8 +420,12 @@ def test_validator_flags_unknown_vibe_names_and_telop_furigana(tmp_path: Path) -
     joined = " | ".join(res["issues"])
     for tag in ("[Unknown Emote]", "[Unknown Camera]", "[Unknown SFX]", "[Unknown Light]", "l1/telop",
                 "[Missing Portrait] l1/castPortrait.left", "[Unknown Side] l1/castPortrait", "[Unknown Side] l1/castExit",
-                "[Missing Portrait] cast.left", "[Missing Portrait] sc1/cast.right"):
+                "[Missing Portrait] cast.left", "[Missing Portrait] sc1/cast.right", "[Portrait] sc1: portrait is {x?, w?, y?}"):
         assert tag in joined, tag
+    story["scenes"][0]["portrait"] = {"x": 160, "w": 400}
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    joined = " | ".join(validate_story_folder(sdir, web_public_dir=pub)["issues"])
+    assert "[Portrait] sc1: portrait.w 400 is not a number in 80…320" in joined and "portrait.x" not in joined
 
 
 def test_validator_checks_motion_layers(tmp_path: Path) -> None:
@@ -725,6 +735,57 @@ def test_validator_catches_drag_items_stacked_under_each_other(tmp_path: Path) -
     assert "'f1'" in clashes[0] and "'f2'" in clashes[0] and "'s1'" in clashes[1]
 
 
+def test_sung_lines_and_drag_item_lines_are_checked(tmp_path: Path) -> None:
+    """A song is one clip: `lyrics` timed on it (each with jaRuby + vi, increasing, inside the clip), `chorus` the
+    mascots singing along. A drag card's own `line` (ピヨ naming the day as it lands) is a voiced line like any other."""
+    from tts_spec import iter_story_lines
+
+    pub, sdir = _setup_mock_catalog(tmp_path, "song", category="story")
+    people = {"piyo": {"kind": "mascot:piyo", "x": 160, "y": 186}, "tanu": {"kind": "mascot:tanu", "x": 80, "y": 186},
+              "girl": {"kind": "sprite", "x": 240, "y": 186}}
+    song = {"id": "y10", "speakerId": 3008, "jaRuby": "{月曜日|げつようび}", "vi": "Thứ Hai", "durationSec": 10, "mouth": "a",
+            "lyrics": [{"at": 0, "jaRuby": "{月曜日|げつようび}", "vi": "Thứ Hai"},
+                       {"at": 0, "jaRuby": "{火曜日|かようび}", "vi": "Thứ Ba"},  # not after the one before
+                       {"at": 4, "jaRuby": "火曜日", "vi": "Thứ Ba"},  # no furigana
+                       {"at": 6, "jaRuby": "{水曜日|すいようび}"},  # no vi
+                       {"at": 12, "jaRuby": "{木曜日|もくようび}", "vi": "Thứ Năm"}],  # past the clip's end
+            "chorus": {"tanu": "a", "girl": "a", "ghost": "a"}, "singers": {"tanu": 3003, "piyo": 3008}}
+    card = {"id": "mon", "image": "x.png", "from": [100, 166], "to": [94, 113],
+            "line": {"id": "y14a", "jaRuby": "{月曜日|げつようび}！", "vi": "Thứ Hai!"}}
+    story = {"id": "song", "scenes": [
+        {"id": "sing", "people": people, "lines": [song]},
+        {"id": "board", "lines": [], "interaction": {"type": "drag", "items": [card]}},
+        {"id": "bad", "people": people, "lines": [{**song, "id": "y11", "lyrics": [], "chorus": ["tanu"], "singers": {"tanu": "3003"}}]},
+    ], "reading": {"sentences": [], "grammar": [], "quiz": []}}
+    assert [i for ln, i in iter_story_lines(story) if ln.get("id") == "y14a"] == ["s02_d01"]
+    (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
+    lyr = [i for i in issues if i.startswith("[Lyrics]")]
+    assert any("lyrics[1]: at 0 is not after" in i for i in lyr), lyr
+    assert any("lyrics[3]: needs jaRuby and vi" in i for i in lyr), lyr
+    assert any("lyrics[4]: at 12 s is past the end of the clip (10 s)" in i for i in lyr), lyr
+    assert any("lyrics is a non-empty list" in i for i in lyr), lyr
+    assert any("Missing Furigana" in i and "lyrics[2]" in i for i in issues), issues
+    chorus = [i for i in issues if i.startswith("[Bad Chorus]")]
+    assert any("'girl' is no mascot" in i for i in chorus), chorus
+    assert any("'ghost' sings along but is not in scene.people" in i for i in chorus), chorus
+    assert any("chorus is {person: mora timeline}" in i for i in chorus), chorus
+    assert not any("'tanu'" in i for i in chorus), "a mascot of the scene may sing along"
+    assert any("singer 'piyo' is not in chorus" in i for i in chorus), chorus
+    assert any("singers is {person: VOICEVOX style id}" in i for i in chorus), chorus
+    # the card's line is checked like a spoken one: here it has no audio
+    assert "[Missing audioUrl] board/item0 (y14a)" in issues, issues
+
+
+def test_the_singing_voices_are_credited() -> None:
+    """The VOICEVOX singing styles (3000-3085, 6000) are in the credits table: no entry, no `VOICEVOX:<character>` credit."""
+    table = json.loads((Path(__file__).resolve().parents[2] / "web" / "src" / "data" / "voicevox_characters.json").read_text(encoding="utf-8"))
+    styles = table["styles"]
+    assert {"3003", "3008", "3080", "6000"} <= set(styles)
+    keys = [int(k) for k in styles]
+    assert keys == sorted(keys)
+
+
 def test_validator_catches_ruby_braces_in_a_stamp(tmp_path: Path) -> None:
     pub, sdir = _setup_mock_catalog(tmp_path, "brace-stamp", category="story")
     story = {"id": "brace-stamp", "scenes": [{"id": "intro", "titleCard": {"title": "{川|かわ}", "credit": "{原作|げんさく}"}, "lines": []},
@@ -752,7 +813,7 @@ def test_validator_checks_step_anchors_following_glows_and_overlays(tmp_path: Pa
         "lines": []}], "reading": {"sentences": [], "grammar": [], "quiz": []}}
     (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
     issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
-    assert "[Unknown Overlay] moon: 'glitter' (use one of ['bath_steam', 'fireflies', 'leaves', 'light_rays', 'petals', 'rain', 'snow'])" in issues
+    assert "[Unknown Overlay] moon: 'glitter' (use one of ['bath_steam', 'fireflies', 'fireworks', 'leaves', 'light_rays', 'petals', 'rain', 'snow'])" in issues
     assert "[Bad Motion] moon/motion[1]: follows 'hyoju', who is not in this scene's people" in issues
     assert "[Bad Anchor] moon/motion[2].endOn: step 9, but the interaction has 6 step(s)" in issues
     assert not [i for i in issues if "motion[0]" in i or "cues[0]" in i or "motion[2].startOn" in i]

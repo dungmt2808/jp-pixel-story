@@ -55,23 +55,23 @@
   window.__studio = ST;
 
   const BACKDROPS = {
-    plain: { label: "Trơn", feet: 182, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
-    village: { label: "Làng", feet: MM.FEET, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
-      knobs: { tod: [0, 2, 0.01, "giờ (ngày → hoàng hôn → đêm)"], cam: [0, 900, 1, "máy quay x"] } },
-    snow: { label: "Đồng tuyết", feet: MM.SNOW_GROUND, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
-      knobs: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] } },
-    house: { label: "Trong nhà", feet: 190, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
-      knobs: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] } },
-    stage: { label: "Sân khấu", feet: 192, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: { curtain: [0, 1, 0.01, "mở rèm"] } },
-    pond: { label: "Ao câu", feet: 151, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
-    closeup: { label: "Cận cảnh", feet: 196, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: { tod: [0, 2, 0.01, "giờ"] } },
-    engawa: { label: "Hiên nhà đêm trăng", feet: 186, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
+    plain: { label: "Trơn", feet: MM.Lesson.SET_FEET.plain, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
+    village: { label: "Làng", feet: MM.Lesson.SET_FEET.village, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1], matsuri: (p.matsuri ?? 0) >= 0.5 }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
+      knobs: MM.Lesson.SET_KNOBS.village },
+    snow: { label: "Đồng tuyết", feet: MM.Lesson.SET_FEET.snow, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
+      knobs: MM.Lesson.SET_KNOBS.snow },
+    house: { label: "Trong nhà", feet: MM.Lesson.SET_FEET.house, draw: (c, t, p) => { const s = { doorOpen: p.door || 0, fusumaOpen: p.fusuma || 0, cloth: 0, weaving: 0 }; MM.drawHouse(c, t, s); MM.drawFusuma(c, t, s); MM.drawHearth(c, t, s); }, front: (c, t) => MM.houseLight(c, t),
+      knobs: MM.Lesson.SET_KNOBS.house },
+    stage: { label: "Sân khấu", feet: MM.Lesson.SET_FEET.stage, draw: (c) => MM.drawStageSet(c), front: (c, t, p) => MM.drawCurtains(c, t, p.curtain ?? 0), knobs: MM.Lesson.SET_KNOBS.stage },
+    pond: { label: "Ao câu", feet: MM.Lesson.SET_FEET.pond, draw: (c, t) => { MM.drawPond(c, t); MM.drawPier(c, t); } },
+    closeup: { label: "Cận cảnh", feet: MM.Lesson.SET_FEET.closeup, draw: (c, t, p) => MM.drawCloseup(c, t, p.tod ?? 0), knobs: MM.Lesson.SET_KNOBS.closeup },
+    engawa: { label: "Hiên nhà đêm trăng", feet: MM.Lesson.SET_FEET.engawa, draw: (c, t, p) => { // お月見 (world3.js): clouds over the moon, susuki, plate, sanbō
         const clear = p.clear ?? 1, E = MM.ENGAWA;
         MM.drawEngawa(c, t, { moonClear: clear, clouds: MM.TSUKI_CLOUDS.map((_, i) => ({ off: clear * 120, a: 1 - clear })) });
         MM.drawSusukiVase(c, E.vase[0], E.vase[1], t); MM.drawPlate(c, E.plate[0], E.plate[1], Math.round(p.plate ?? 1)); MM.drawSanbo(c, E.tray[0], E.tray[1], Math.round(p.dango ?? 6));
       },
-      knobs: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] } },
-    moon: { label: "Trăng (cận cảnh)", feet: 196, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] } },
+      knobs: MM.Lesson.SET_KNOBS.engawa },
+    moon: { label: "Trăng (cận cảnh)", feet: MM.Lesson.SET_FEET.moon, draw: (c, t, p) => MM.drawMoonClose(c, t, { rabbit: p.rabbit ?? 1 }), knobs: MM.Lesson.SET_KNOBS.moon },
   };
 
   // ---------------------------------------------------------------------------------- server + data
@@ -422,10 +422,13 @@
     $("#play").textContent = ST.playing ? "❚❚" : "▶";
   }
   function onKey(e) {
-    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const el = document.activeElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName);
+    // a box being typed in (a name, a number, a prompt) keeps the browser's own undo of what was typed
+    const textEntry = el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|number|search|)$/.test(el.type || ""));
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (ST.tab === "lesson") saveLesson(); else save(); return; }
     if (ST.tab === "lesson") return; // the JSON editor keeps its own undo
+    if (textEntry && mod && /^[zy]$/i.test(e.key)) return;
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
     if (typing || ST.tab !== "motion") return;
@@ -452,9 +455,8 @@
       al.append(h("li", { class: ST.sel && ST.sel.kind === "act" && ST.sel.name === n ? "on" : "", onclick: () => select("act", n) }, h("span", { class: "grow" }, n), h("span", { class: "tag" }, "code")));
     }
   }
-  function uniqueName(base) {
-    base = (base || "motion").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "motion";
-    if (!/^[a-z]/.test(base)) base = "m_" + base;
+  function uniqueName(want) {
+    const base = motionKey(want);
     let n = base, i = 2;
     while (ST.data[n] || MM.ACT[n]) n = `${base}_${i++}`;
     return n;
@@ -495,7 +497,9 @@
         h("p", { class: "hint" }, "Xem trên bất kỳ nhân vật nào. Muốn chỉnh bằng chuột thì chuyển thành keyframe ở dưới dòng thời gian; bản keyframe sẽ nằm trong motions.json."));
       return;
     }
-    const name = ST.sel.name, m = ST.data[name], duet = !!m.tracks;
+    const name = ST.sel.name, m = ST.data[name];
+    if (!m) { card.append(h("h3", {}, "Chưa chọn động tác")); return; }
+    const duet = !!m.tracks;
     const nameIn = h("input", { type: "text", value: name, onchange: (e) => renameMotion(name, e.target.value) });
     const durIn = h("input", { type: "number", value: m.dur, step: 0.05, min: 0.1, max: 20, onchange: (e) => setDur(Number(e.target.value)) });
     const stretch = h("input", { type: "checkbox", checked: true, id: "stretchKeys" });
@@ -514,7 +518,7 @@
       opt("hold", "hold (kiểu cũ)", (m.interp || "hold") === "hold"),
       opt("channel", "channel (mượt từng kênh)", m.interp === "channel"));
     const layerSel = duet ? h("select", { onchange: (e) => edit("motions.json", null, () => { if (e.target.value === "auto") delete m.layerOrder; else m.layerOrder = e.target.value; }) },
-      ...(MM.DUET_LAYERS || ["auto", "AB", "BA", "splitA", "splitB"]).map((v) => opt(v, v, (m.layerOrder || "auto") === v))) : null;
+      ...(MM.DUET_LAYERS || ["auto", "AB", "BA", "splitA", "splitB", "wrapA", "wrapB"]).map((v) => opt(v, v, (m.layerOrder || "auto") === v))) : null;
     const form = h("div", { class: "form" },
       field("tên", nameIn),
       field("dài (s)", h("div", { class: "row", style: "margin:0" }, durIn, h("label", { class: "chk", title: "Giãn thời điểm các key theo độ dài mới" }, stretch, "giãn key"))),
@@ -579,8 +583,14 @@
   }
   window.__studioUsages = usagesOf;
 
+  /** the name a typed one becomes (lower case, a-z 0-9 _) */
+  const motionKey = (want) => {
+    const base = (want || "motion").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "motion";
+    return /^[a-z]/.test(base) ? base : "m_" + base;
+  };
   async function renameMotion(old, want) {
-    if (want === old) return;
+    // "Hug_One" or "hug_one " is still hug_one: nothing to rename (it used to become a copy named hug_one_2)
+    if (want === old || motionKey(want) === old) { renderMotionCard(); return; }
     const name = uniqueName(want);
     const used = (await usagesOf(old)).filter((u) => !u.startsWith("motions.json") && !u.startsWith("scenes.json"));
     if (used.length && !confirm(`"${old}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nCác kịch bản / bài học này KHÔNG tự đổi theo tên mới "${name}" — chỗ đó sẽ thành đứng yên. Vẫn đổi tên?`)) { renderMotionCard(); return; }
@@ -591,6 +601,9 @@
       for (const v of Object.values(out)) if (v && v.base === old) v.base = name;
       ST.data = out;
       delete ST.errors[old];
+      // selected before the card is drawn again: the old name has no data now (the card threw, the scenes below were
+      // never renamed and the draft never written)
+      ST.sel = { kind: "kf", name };
     });
     // scenes that cast this motion follow the new name too
     let sceneHit = false;
@@ -603,12 +616,34 @@
   }
   function setDur(dur) {
     const m = curMotion(); if (!m || !(dur > 0)) return;
-    const stretch = ($("#stretchKeys") || {}).checked !== false, k = dur / m.dur;
+    const stretch = ($("#stretchKeys") || {}).checked !== false, k = dur / m.dur, name = ST.sel.name;
+    // a cut (giãn key off, shorter) plays as before up to the new end, where a key holds the pose of that moment;
+    // the keys after it go (they used to pile up at the end, one on another)
+    const cutKey = (keys, action) => {
+      if (keys.some((q) => Math.abs(q.t - dur) < 0.005)) return null;
+      const mo = MM.MOTIONS[action]; if (!mo || !mo._filled) return null;
+      const pose = MM.playKeys(mo, dur), key = { t: r3(dur) };
+      for (const f of new Set(keys.flatMap((q) => Object.keys(q)))) {
+        if (MM.RANGE[f] && typeof pose[f] === "number") key[f] = r3(clamp(pose[f], ...MM.RANGE[f]));
+        else if ((f === "eyes" || f === "mouth") && pose[f]) key[f] = pose[f];
+      }
+      return key;
+    };
+    const cuts = !stretch && dur < m.dur
+      ? (m.tracks ? Object.entries(m.tracks) : [[null, m.keys]]).map(([role, keys]) => [keys, cutKey(keys, role ? `${name}.${role}` : name)])
+      : [];
     edit("motions.json", null, () => {
       const tracks = m.tracks ? Object.values(m.tracks) : [m.keys];
-      for (const keys of tracks) for (const key of keys) key.t = r3(stretch ? key.t * k : Math.min(key.t, dur));
+      if (stretch) for (const keys of tracks) for (const key of keys) key.t = r3(key.t * k);
+      for (const [keys, ck] of cuts) {
+        const keep = keys.filter((q) => q.t <= dur + 1e-6);
+        if (ck) keep.push(ck);
+        keys.splice(0, keys.length, ...keep.sort((p, q) => p.t - q.t));
+      }
       m.dur = r3(dur);
     });
+    ST.key = Math.min(ST.key, Math.max(0, (curKeys() || []).length - 1));
+    renderKeyCard();
   }
   function duplicateMotion(name) {
     const n = uniqueName(name + "_copy");
@@ -625,6 +660,8 @@
       if (MM.unregisterMotion) MM.unregisterMotion(name);
       delete ST.data[name]; delete ST.errors[name];
       for (const v of Object.values(ST.data)) if (v && v.base === name) delete v.base;
+      // off the deleted motion before the card is drawn again (it threw on the missing data)
+      if (ST.sel && ST.sel.name === name) ST.sel = null;
     });
     select("kf", motionNames()[0] || null);
   }
@@ -1858,6 +1895,19 @@
     const errs = MM.checkCharacter(k, spec);
     card.append(errs.length ? h("ul", { class: "check-bad" }, ...errs.map((e) => h("li", {}, e))) : h("div", { class: "check-ok", style: "margin-top:6px" }, "✓ Hợp lệ: làm được mọi động tác của thư viện"));
   }
+  /** where a guest character is cast: scenes.json actors (unsaved data) and the lessons ("kind": "mascot:<key>") */
+  async function guestUsagesOf(k) {
+    const scenes = Object.entries(ST.scenes.scenes || {}).filter(([, sc]) => (sc.actors || []).some((a) => a.who === k)).map(([n]) => `scenes.json: ${n}`);
+    const lessons = [];
+    if (ST.server) {
+      try { const r = await fetch(`api/usage?kind=guest&name=${encodeURIComponent(k)}`, { cache: "no-store" }); if (r.ok) lessons.push(...(await r.json()).usedBy); } catch (e) { /* offline */ }
+    } else {
+      const pat = new RegExp(`["']mascot:${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`);
+      for (const [f, t] of Object.entries(await sourceTexts())) if (f.startsWith("stories/") && pat.test(t)) lessons.push(f);
+    }
+    return { scenes, lessons };
+  }
+  window.__studioGuestUsages = guestUsagesOf;
   function uniqueGuest(base) {
     base = (base || "guest").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "guest";
     if (!/^[a-z]/.test(base)) base = "g_" + base;
@@ -1872,16 +1922,27 @@
     ST.charSel = key; renderCharLists(); renderCharCard();
   }
   function newGuest(kind) { cloneGuest(kind === "bird" ? "tsuru" : "neko"); }
-  function renameGuest(old, want) {
+  async function renameGuest(old, want) {
+    const norm = (want || "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+    if (want === old || norm === old) { renderCharCard(); return; }
     const key = uniqueGuest(want);
-    if (want === old) return;
+    const { lessons } = await guestUsagesOf(old);
+    if (lessons.length && !confirm(`Khách "${old}" đang có trong bài:\n  ${lessons.join("\n  ")}\n\nCác bài này KHÔNG tự đổi theo mã mới "${key}" — nhân vật đó sẽ không hiện. Vẫn đổi mã?`)) { renderCharCard(); return; }
     edit("characters.json", null, () => { const out = {}; for (const [k, v] of Object.entries(ST.chars.guests)) out[k === old ? key : k] = v; ST.chars.guests = out; delete MM.DEFS[old]; });
+    // the scenes that cast it follow the new key (they drew タヌ in its place, and saved the dead key)
+    let sceneHit = false;
+    for (const sc of Object.values(ST.scenes.scenes || {})) for (const a of sc.actors || []) if (a.who === old) { a.who = key; sceneHit = true; }
+    if (sceneHit) { ST.dirty.add("scenes.json"); saveDraft(); markDirty(); renderSceneCards(); }
     if (ST.charA === old) ST.charA = key;
     if (ST.charB === old) ST.charB = key;
     ST.charSel = key; fillCharSelects(); renderCharLists(); renderCharCard();
   }
-  function deleteGuest(k) {
-    if (!confirm(`Xoá khách "${k}"?`)) return;
+  async function deleteGuest(k) {
+    const { scenes, lessons } = await guestUsagesOf(k), used = [...scenes, ...lessons];
+    const msg = used.length
+      ? `Khách "${k}" đang được dùng ở:\n  ${used.join("\n  ")}\n\nXoá thì những chỗ đó không còn nhân vật này (cảnh vẽ タヌ thay vào). Vẫn xoá?`
+      : `Xoá khách "${k}"?`;
+    if (!confirm(msg)) return;
     edit("characters.json", null, () => { delete ST.chars.guests[k]; delete MM.DEFS[k]; });
     if (ST.charA === k) ST.charA = "tanu";
     if (ST.charB === k) ST.charB = "piyo";
@@ -1904,31 +1965,9 @@
     for (let i = 0; i < DEMO_ACTS.length; i++) D.fillText(DEMO_ACTS[i], (40 + (i % 4) * 80) * SC, (88 + Math.floor(i / 4) * 100) * SC + 22);
     D.restore();
   }
-  function characterPrompt(text) {
-    const ex = ["neko", "tsuru"].map((k) => `"${k}": ${JSON.stringify(MM.DEFS[k].spec)}`).join("\n");
-    return [
-      "You design a guest character for a procedural pixel-art mascot cast (round chibi animals about 32 px tall, two-tone shading, dark outline).",
-      'Answer with ONLY one JSON object: {"key": "lowercase_id", "spec": SPEC}.',
-      `SPEC for kind "biped" (round body, short legs): {"kind": "biped", "name": Japanese katakana name, "ears": ${JSON.stringify(MM.GUEST_SCHEMA.biped.ears)}, "tail": ${JSON.stringify(MM.GUEST_SCHEMA.biped.tail)}, "whiskers": bool, "stripes": bool, "bowtie": "#rrggbb" or omit, "height": 24-44, "colors": {${MM.GUEST_SCHEMA.biped.colors.map((c) => `"${c}"`).join(", ")}}}`,
-      "  fur = main colour, furD = its shadow (darker, a bit more saturated), furL = highlight, belly / bellyD = muzzle and belly, dark / darkD = ears tips, stripes, tail tip; ear (inner ear), nose, paw are optional.",
-      `SPEC for kind "bird" (tall wading bird): {"kind": "bird", "name": ..., "colors": {${MM.GUEST_SCHEMA.bird.colors.map((c) => `"${c}"`).join(", ")}}}`,
-      "Colours are #rrggbb, soft and friendly (pastel body, readable contrast with the dark outline #3a2620). Shadow tones are clearly darker than their base.",
-      "Examples:", ex,
-      `Request (may be Vietnamese or Japanese): ${text}`,
-    ].join("\n");
-  }
-  function parseCharacterAnswer(text) {
-    let js;
-    try { js = JSON.parse(text); } catch (e) { const m = text.match(/\{[\s\S]*\}/); js = m ? JSON.parse(m[0]) : null; }
-    if (!js) throw new Error("không đọc được JSON");
-    if (Array.isArray(js)) js = js[0];
-    let key = js.key || "guest";
-    let spec = js.spec;
-    if (!spec && (js.colors || js.kind)) { spec = js; key = js.key || "guest"; }
-    if (!spec || typeof spec !== "object") throw new Error("JSON không có spec nhân vật");
-    if (!spec.kind) spec.kind = "biped";
-    return { key, spec };
-  }
+  /** the ✨ prompt for a new guest character (motioncard.js MM.CharacterCard: the same text as character_card.mjs) */
+  const characterPrompt = (text) => MM.CharacterCard.prompt(text);
+  const parseCharacterAnswer = (text) => MM.CharacterCard.parse(text);
   function showCharCards(cards, model) {
     const out = $("#aiCharOut"); out.innerHTML = "";
     ST.charCards = [];
@@ -2234,7 +2273,8 @@
   }
   function lessonQuick() {
     if (!LS.story) return null;
-    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data, audioBaseline: LS.audioBase });
+    return MM.Lesson.quickCheck(LS.story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions: ST.data, audioBaseline: LS.audioBase,
+      mascots: Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")) });
   }
   const indentOf = (text) => { const l = String(text).split("\n", 2)[1] || ""; return (l.length - l.trimStart().length) || 2; };
   async function loadLessons(force) {
@@ -2667,6 +2707,13 @@
     $("#lessonShare").disabled = !LS.story;
     $("#lessonPackage").disabled = !ST.server || !LS.story;
     if (!ST.server) $("#lessonPackage").title = "Cần chạy studio_server.py trên máy: gói lấy file giọng / hình của bài từ đĩa";
+    $("#lessonVideo").disabled = !ST.server || !LS.story;
+    $("#lessonVideoAspect").disabled = !ST.server || !LS.story;
+    $("#lessonSong").disabled = !ST.server || !LS.story;
+    if (!ST.server) {
+      $("#lessonVideo").title = "Cần chạy studio_server.py trên máy (+ web/dist: cd web && npm run build:site): video được quay từ gói bài";
+      $("#lessonSong").title = "Cần chạy studio_server.py + VOICEVOX trên máy để hát";
+    }
   }
 
   // ---- the form: scene, people, lines, mini-game
@@ -2723,10 +2770,7 @@
     // backdrop (a set the Studio draws: changing it keeps people on the ground)
     const cur = ML.backdropOfScene(sc);
     const bdSel = h("select", { onchange: (e) => lessonEdit((st2, s2) => {
-      const oldFeet = cur && BACKDROPS[cur.set] ? BACKDROPS[cur.set].feet : null, nb = BACKDROPS[e.target.value];
-      const set = ML.setOfBackdrop(e.target.value, {});
-      s2.backdrop = `set:${set.name}`; s2.set = set.values;
-      if (oldFeet != null) for (const p of Object.values(s2.people || {})) if (p && Math.abs((p.y ?? oldFeet) - oldFeet) <= 14) p.y = Math.round(nb.feet + (p.y - oldFeet));
+      ML.setBackdrop(s2, e.target.value, {});
     }) }, cur ? null : opt("", `(${sc.backdrop || "—"})`, true), ...Object.entries(BACKDROPS).map(([k, v]) => opt(k, v.label, cur && cur.set === k)));
     box.append(h("div", { class: "form" }, ...field("bối cảnh", bdSel)));
 
@@ -2747,11 +2791,7 @@
     const addWho = h("select", { onchange: (e) => {
       const who = e.target.value; if (!who) return;
       lessonEdit((st2, s2) => {
-        s2.people = s2.people || {};
-        const taken = new Set(Object.keys(s2.people)); let pid = who; for (let k = 2; taken.has(pid); k++) pid = `${who}_${k}`;
-        const b = ML.backdropOfScene(s2), feet = b && BACKDROPS[b.set] ? BACKDROPS[b.set].feet : 176;
-        s2.people[pid] = { kind: `mascot:${who}`, x: 160, y: feet, scale: 1.4, face: "left", pose: "idle", seed: Math.round(Math.random() * 100) / 100 };
-        LS.pick = { what: "person", key: pid };
+        LS.pick = { what: "person", key: ML.addPerson(s2, who) };
       });
       LS.view = "stage"; updateLessonView();
     } }, opt("", "+ nhân vật…", true), ...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")).map((k) => opt(k, MM.DEFS[k].name || k)));
@@ -2775,7 +2815,7 @@
         reading.firstChild.textContent = old ? "⚠ cách đọc của câu cũ:" : "cách đọc:";
       };
       const spk = h("select", { title: "người nói", onchange: (e) => lessonEdit((st2) => ML.setLineVoice(st2, ln, e.target.value)) },
-        ...(speakers.includes(ln.voice) ? [] : [opt(ln.voice || "", ln.voice || "?", true)]), ...speakers.map((v) => opt(v, ML.SPEAKER[v] || v, ln.voice === v)));
+        ...(speakers.includes(ln.voice) ? [] : [opt(ln.voice || "", ln.voice || "?", true)]), ...speakers.map((v) => opt(v, ML.speakerName(LS.story, v), ln.voice === v)));
       const isText = typeof ln.jaRuby === "string" || ln.jaRuby == null;
       const view = rubyView(isText ? ln.jaRuby || "" : "");
       const probs = h("div", { class: "hint bad-text" }, ML.rubyProblems(ln.jaRuby).join(" · "));
@@ -2955,7 +2995,8 @@
   function linesNeedingVoice() {
     const out = [];
     for (const sc of LS.story.scenes) if (sc && typeof sc === "object") for (const { line } of ML.spokenLines(sc)) {
-      if (line && line.id && ML.spokenText(line).trim() && ML.lineAudioState(line, LS.story, LS.audioBase) !== "ok") out.push(line.id);
+      // a sung line (lyrics) is made again by ♪ Bài hát, never read aloud
+      if (line && line.id && !(Array.isArray(line.lyrics) && line.lyrics.length) && ML.spokenText(line).trim() && ML.lineAudioState(line, LS.story, LS.audioBase) !== "ok") out.push(line.id);
     }
     return [...new Set(out)];
   }
@@ -2994,9 +3035,11 @@
         n++;
       }
       const errs = Object.entries(j.errors || {});
+      // furigana the clip does not say ({日本|にほん} heard ニッポン): the reading box fixes it
+      const reads = Object.entries(j.readings || {});
       LS.quick = lessonQuick(); renderLesson(true); saveLessonDraft();
-      window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {} };
-      setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved ? "dirty" : "");
+      window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {}, readings: j.readings || {} };
+      setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""}${reads.length ? ` · cách đọc: ${reads.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved || reads.length ? "dirty" : "");
     } catch (e) { setStatus(`không tạo được giọng: ${e.message || e}`, "dirty"); }
     finally { LS.voicing = false; }
   }
@@ -3054,6 +3097,228 @@
     finally { LS.packing = false; }
   }
 
+  const postJSON = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  /** a modal of the lesson tab; `keep`: closing only hides it (a video still being made, its result to see again) */
+  const studioDialog = (id, title, keep = false) => {
+    $(`#${id}`)?.remove();
+    const dlg = h("dialog", { id, class: "studio-dialog" });
+    if (!keep) dlg.addEventListener("close", () => dlg.remove());
+    dlg.append(h("h3", {}, title));
+    document.body.append(dlg);
+    return dlg;
+  };
+  const clockOf = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+
+  /** 🎬 an MP4 of the draft (unsaved too), made from its package by exporter/export_video.mjs as a job of the server */
+  async function videoLesson() {
+    if (!LS.story || !ST.server) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi xuất video", "dirty"); return; }
+    const aspect = $("#lessonVideoAspect").value === "9:16" ? "9:16" : "16:10";
+    // one video at a time: the one being made (or just made of this very draft) is shown again, not made twice
+    const last = LS.video;
+    if (last && last.dlg.isConnected && (LS.filming || (last.id === LS.id && last.aspect === aspect && last.sent === JSON.stringify(LS.story)))) {
+      if (!last.dlg.open) last.dlg.showModal();
+      return;
+    }
+    if (LS.filming) return;
+    if (last) last.dlg.remove();
+    const play = ML.previewStory(LS.story, LS.audioBase);
+    if (play.stale.length && !confirm(`${play.stale.length} câu đã đổi chữ nhưng chưa tạo giọng lại (${play.stale.slice(0, 4).join(", ")}) — trong video các câu này không có giọng.\n\nOK = vẫn xuất · Huỷ = bấm 🔊 trước`)) return;
+    const id = LS.id, session = LS.session, sent = JSON.stringify(LS.story);
+    const post = (force) => postJSON("api/story/video", { id, story: play.story, force, aspect, motions: ST.data, characters: ST.chars });
+    const dlg = studioDialog("lessonVideoDlg", `🎬 Video ${aspect === "9:16" ? "dọc 9:16 (1080×1920)" : "ngang 16:10"} · ${id}`, true);
+    LS.video = { dlg, id, aspect, sent };
+    const state = h("p", { class: "progress" }, "đang đóng gói bài…");
+    const body = h("div", {});
+    const close = h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng (video vẫn được làm tiếp — bấm 🎬 để xem lại)");
+    dlg.append(state, body, h("div", { class: "row" }, h("span", { class: "grow" }), close));
+    dlg.showModal();
+    LS.filming = true;
+    try {
+      let r = await post(false);
+      if (r.status === 422) {
+        const j = await r.json().catch(() => ({ issues: [] }));
+        if (session === LS.session) { LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = sent; renderLesson(false); }
+        if (!confirm(`content_validator báo ${(j.issues || []).length} lỗi:\n\n${(j.issues || []).slice(0, 8).join("\n")}\n\nVẫn xuất video?`)) {
+          dlg.remove(); LS.video = null; setStatus("chưa xuất video: bài còn lỗi", "dirty"); return;
+        }
+        r = await post(true);
+      }
+      let j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      const t0 = Date.now();
+      setStatus(`đang làm video ${id} (${aspect})… — có thể mất vài phút; đóng hộp này vẫn được`);
+      while (!j.done) {
+        state.textContent = `đang quay từng khung hình (${clockOf((Date.now() - t0) / 1000)})${j.progress ? ` · ${j.progress}` : ""}${j.already ? " · video này đang được làm từ trước" : ""}`;
+        await new Promise((res) => setTimeout(res, 2000));
+        const q = await fetch(`api/story/video?job=${encodeURIComponent(j.job)}`, { cache: "no-store" });
+        const next = await q.json().catch(() => ({}));
+        if (!q.ok) throw new Error(next.error || `HTTP ${q.status}`);
+        j = { ...next, already: j.already };
+      }
+      window.__lastLessonVideo = j;
+      if (!j.exported) throw new Error(j.error || j.log || "export_video.mjs không ra file MP4");
+      const problems = j.problems || [], shrunk = j.captions_shrunk || [];
+      state.textContent = `xong: ${clockOf(j.durationSec || 0)} (bài ${clockOf(j.lessonSec || 0)} + thẻ ghi công ${Math.round(j.endCreditsSec || 0)} s)${problems.length ? ` · ${problems.length} vấn đề` : " · không có vấn đề"}`;
+      state.className = problems.length ? "progress" : "";
+      const desc = h("textarea", { rows: 7, readonly: true }, j.description_text || "");
+      body.append(
+        h("video", { src: `${j.files.mp4}&t=${Date.now()}`, controls: true, preload: "metadata", playsinline: true }),
+        h("div", { class: "row" },
+          h("a", { class: "button", href: j.files.mp4, download: (j.mp4 || "").split(/[\\/]/).pop() || `${id}.mp4` }, "⬇ Tải MP4"),
+          j.files.description ? h("a", { class: "button alt", href: j.files.description, download: `${id}.description.txt` }, "⬇ mô tả .txt") : "",
+          h("span", { class: "hint" }, j.mp4 || "")),
+        ...(problems.length ? [h("div", { class: "out bad" }, problems.join("\n"))] : []),
+        // {fit, text} of the exporter: how small, and the start of the line (its speaker and Japanese)
+        ...(shrunk.length ? [h("p", { class: "hint" }, `phụ đề thu nhỏ cho vừa khung: ${shrunk.map((s) => (s && typeof s === "object"
+          ? `${Math.round((Number(s.fit) || 1) * 100)}% «${String(s.text || "").slice(0, 28)}…»` : String(s))).join(" · ")}`)] : []),
+        ...(j.description_text ? [h("p", { class: "hint" }, "Đoạn mô tả để đăng kèm (tên bài, ghi công giọng đọc VOICEVOX, tác giả, giấy phép):"), desc,
+          h("div", { class: "row" }, h("button", { class: "mini", onclick: async () => {
+            try { await navigator.clipboard.writeText(desc.value); setStatus("đã chép đoạn mô tả"); } catch (e) { desc.select(); setStatus("chọn sẵn đoạn mô tả — Ctrl+C để chép", "dirty"); }
+          } }, "Chép mô tả"))] : []));
+      close.textContent = "Đóng";
+      setStatus(`đã xuất video ${id} (${aspect}, ${clockOf(j.durationSec || 0)})${problems.length ? ` · ${problems.length} vấn đề` : ""}${dlg.open ? "" : " — bấm 🎬 để xem"}`, problems.length ? "dirty" : "");
+    } catch (e) {
+      state.textContent = `không xuất được video: ${e.message || e}`; state.className = "";
+      body.append(h("div", { class: "out bad" }, String(e.message || e)));
+      close.textContent = "Đóng";
+      LS.video = null; // a failed one is not shown again: 🎬 tries anew
+      if (!dlg.open) dlg.remove();
+      else dlg.addEventListener("close", () => dlg.remove(), { once: true });
+      setStatus(`không xuất được video: ${e.message || e}`, "dirty");
+    } finally { LS.filming = false; }
+  }
+
+  // ---- ♪ songs: a score (melody, chords, lyrics) checked, sung to listen to, then sung as a line of the scene
+  /** a first score for the scene: its mascots, two phrases to change (mcp-server/song_maker.py, the skill's "Songs") */
+  function songTemplate(story, sc) {
+    const mascots = Object.entries((sc && sc.people) || {}).filter(([, p]) => p && String(p.kind || "").startsWith("mascot:")).map(([pid]) => pid);
+    const solo = mascots[0] || "tanu";
+    return {
+      id: `${story.id || "lesson"}-song`, bpm: 116, key: "C", band: "ukulele",
+      title: { jaRuby: "♪ あいさつの うた ♪", vi: "♪ Bài hát chào hỏi ♪" },
+      phrases: [
+        { who: solo, jaRuby: "おはよう おはよう", vi: "Chào buổi sáng!", notes: "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", chords: "C | C" },
+        { who: mascots.length > 1 ? "all" : solo, jaRuby: "こんにちは みんな", vi: "Xin chào mọi người!", notes: "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", chords: "F | G C" },
+        { who: mascots.length > 1 ? "all" : solo, jaRuby: "さようなら またね", vi: "Tạm biệt, hẹn gặp lại!", notes: "さ:E4:.5 よ:D4:.5 お:E4 な:G4:.5 ら:E4:.5 _ ま:D4:.5 た:D4:.5 ね:C4:2 _", chords: "C | G7 C" },
+      ],
+    };
+  }
+  const songLinesOf = (sc) => ((sc && sc.lines) || []).filter((ln) => ln && Array.isArray(ln.lyrics) && ln.lyrics.length);
+  function songReport(j) {
+    const out = [];
+    if (j.error) out.push(`✗ ${j.error}`);
+    for (const e of j.errors || []) out.push(`✗ ${e}`);
+    for (const w of j.warnings || []) out.push(`! ${w}`);
+    const sum = j.summary || {};
+    const singers = j.singers || sum.singers || [];
+    const who = Array.isArray(singers) ? singers.join(", ") : Object.entries(singers).map(([k, v]) => `${k} (giọng hát ${v})`).join(", ");
+    if (j.ok) out.unshift(`✓ ${sum.seconds ? `${sum.seconds} s, ` : j.durationSec ? `${j.durationSec} s, ` : ""}${sum.phrases ? `${sum.phrases} câu, ` : ""}người hát: ${who || "?"}`);
+    // what VOICEVOX sang, measured against the notes (the notes off are in the warnings)
+    if (j.pitch && j.pitch.checked) out.push(j.pitch.ok ? `✓ cao độ: ${j.pitch.checked} nốt hát đúng (lệch dưới ${j.pitch.offCents} cent)` : `! cao độ: ${j.pitch.off.length}/${j.pitch.checked} nốt lệch hơn ${j.pitch.offCents} cent`);
+    for (const l of sum.lyrics || j.lyrics || []) if (l && l.jaRuby) out.push(`  ${Number(l.at ?? l.atSec ?? 0).toFixed(1).padStart(5)} s  ${plainLabel(l.jaRuby)}${l.vi ? ` — ${l.vi}` : ""}`);
+    return out.join("\n");
+  }
+  function songDialog() {
+    if (!LS.story) return;
+    if (!ST.server) { setStatus("hát cần chạy studio_server.py (+ VOICEVOX) trên máy", "dirty"); return; }
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước", "dirty"); return; }
+    const id = LS.id, session = LS.session, sceneIdx = LS.scene, sc0 = LS.story.scenes[sceneIdx];
+    if (!sc0 || typeof sc0 !== "object") return;
+    const sceneId = sc0.id;
+    const dlg = studioDialog("lessonSongDlg", `♪ Bài hát · cảnh ${sceneIdx} · ${sceneId || "?"}`);
+    const pick = h("select", { title: "Câu hát của cảnh: sửa bản nhạc của câu có sẵn, hoặc viết bài mới (một câu mới cuối cảnh)" },
+      h("option", { value: "" }, "+ câu hát mới (cuối cảnh)"),
+      ...songLinesOf(sc0).map((ln) => h("option", { value: ln.id }, `${ln.id} · ${plainLabel(ln.jaRuby).slice(0, 24)}${ln.songScore ? "" : " (chưa có bản nhạc)"}`)));
+    const score = h("textarea", { rows: 16, spellcheck: false });
+    const note = h("p", { class: "hint" });
+    const out = h("div", { class: "out" }, "Bấm Kiểm tra: số phách, lời so với furigana, quãng, hợp âm — chưa cần VOICEVOX.");
+    const audio = h("audio", { controls: true, hidden: true });
+    const sway = h("input", { type: "checkbox", checked: true });
+    const busy = (b) => { for (const x of dlg.querySelectorAll("button[data-song]")) x.disabled = b; };
+    const load = () => {
+      const ln = pick.value ? songLinesOf(LS.story.scenes[sceneIdx]).find((l) => l.id === pick.value) : null;
+      score.value = JSON.stringify(ln && ln.songScore ? ln.songScore : songTemplate(LS.story, LS.story.scenes[sceneIdx]), null, 1);
+      note.textContent = ln && !ln.songScore ? `câu ${ln.id} được hát từ một script (không lưu bản nhạc trong bài) — đây là bản mẫu: hát lại sẽ thay cả bài hát của câu này` :
+        "Một câu (phrase) = một dòng phụ đề: notes là âm tiết:nốt:số phách (_ = nghỉ), chords theo ô nhịp chia bởi |, who = người hát (id trong cảnh) hoặc \"all\". Cách viết: skill jp-pixel-story, mục Songs.";
+    };
+    pick.onchange = load; load();
+    const read = () => { try { return JSON.parse(score.value); } catch (e) { out.className = "out bad"; out.textContent = `bản nhạc không phải JSON: ${e.message}`; return null; } };
+    const stillHere = () => LS.session === session && LS.story && LS.story.scenes[sceneIdx] && LS.story.scenes[sceneIdx].id === sceneId;
+    // the singers speak as lesson voices (tanu, piyo, daifuku): added to story.voices before the server looks
+    const withVoices = () => {
+      const sc = LS.story.scenes[sceneIdx], need = Object.keys((sc && sc.people) || {}).filter((pid) => ML.VOICES[pid] && !(LS.story.voices || {})[pid]);
+      if (need.length) lessonEdit((story) => { for (const pid of need) ML.ensureVoice(story, pid); }, { form: false });
+      return LS.story;
+    };
+    const call = async (url, extra, label) => {
+      const s = read(); if (!s) return null;
+      busy(true); out.className = "out"; out.textContent = label;
+      try {
+        applyLessonEditor();
+        const r = await postJSON(url, { id, story: withVoices(), score: s, scene: sceneIdx, ...extra });
+        const j = await r.json().catch(() => ({}));
+        out.className = `out ${r.ok && j.ok ? "ok" : "bad"}`;
+        out.textContent = r.ok ? songReport(j) : `✗ ${j.error || `HTTP ${r.status}`}`;
+        return r.ok ? { score: s, ...j } : null;
+      } catch (e) { out.className = "out bad"; out.textContent = `✗ ${e.message || e}`; return null; }
+      finally { busy(false); }
+    };
+    const check = () => call("api/song/check", {}, "đang kiểm tra…");
+    const listen = async () => {
+      const j = await call("api/song/preview", {}, "VOICEVOX đang hát thử (lần đầu ~10-40 s)…");
+      if (j && j.ok && j.url) { audio.hidden = false; audio.src = `${j.url}&t=${Date.now()}`; audio.play().catch(() => {}); }
+    };
+    const sing = async () => {
+      if (!stillHere()) { out.className = "out bad"; out.textContent = "bài hoặc cảnh đã đổi — mở lại ♪ Bài hát"; return; }
+      const existing = pick.value || "", lineId = existing || ML.nextLineId(LS.story);
+      const j = await call("api/song/sing", { line: lineId }, `VOICEVOX đang hát câu ${lineId}…`);
+      if (!j || !j.ok) return;
+      if (!stillHere()) { out.className = "out bad"; out.textContent = `hát xong sau khi bài / cảnh đã đổi — clip ${j.fields.audioUrl} chưa được gắn vào câu nào`; return; }
+      const fields = j.fields;
+      let lineIdx = -1;
+      lessonEdit((story) => {
+        const sc = story.scenes[sceneIdx];
+        let ln = existing ? (sc.lines || []).find((l) => l && l.id === existing) : null;
+        if (!ln) {
+          ln = ML.addLine(story, sc, j.voice, fields.jaRuby, fields.vi);
+          if (ln.id !== lineId && !ML.linesById(story)[lineId]) ln.id = lineId;
+        }
+        // the clip is the song: what a spoken clip kept (its reading, an old song's mouths) goes
+        for (const k of ["ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"]) delete ln[k];
+        Object.assign(ln, fields);
+        lineIdx = sc.lines.indexOf(ln);
+        // the sway in the song's time (sing_sway 4/4, sing_sway_waltz 3/4, re-timed to its BPM: a motion the lesson carries)
+        const dance = (j.dance && j.dance.name) || "sing_sway";
+        if (j.dance && j.dance.motion) story.mascotMotions = { ...(story.mascotMotions && typeof story.mascotMotions === "object" ? story.mascotMotions : {}), [dance]: j.dance.motion };
+        if (sway.checked) {
+          ML.clearSongSway(sc, lineIdx); // sung again: who no longer sings stops swaying
+          for (const who of Object.keys(j.singers || {})) if (sc.people && sc.people[who]) ML.addLineAction(sc, lineIdx, who, dance);
+        }
+        ML.pruneSongDances(story, dance);
+        LS.audioBase[fields.audioUrl] = ML.voiceSig(ln, story.voices);
+      });
+      window.__lastLessonSong = { line: existing || lineId, lineIdx, voice: j.voice, singers: j.singers, durationSec: j.durationSec, audioUrl: fields.audioUrl, dance: j.dance && j.dance.name };
+      if (!existing) { pick.append(h("option", { value: lineId }, `${lineId} · ${plainLabel(fields.jaRuby).slice(0, 24)}`)); pick.value = lineId; }
+      out.textContent += `\n\n✓ đã gắn vào câu ${existing || lineId} (${j.durationSec} s)${sway.checked ? ` · người hát nhún theo nhạc (${(j.dance && j.dance.name) || "sing_sway"})` : ""} — ▶ Xem thử cảnh, rồi Lưu bài`;
+      setStatus(`♪ đã hát câu ${existing || lineId} (${j.durationSec} s) — nhớ Lưu bài`, "dirty");
+    };
+    dlg.append(
+      h("div", { class: "row" }, h("label", {}, "Câu ", pick), h("span", { class: "grow" }),
+        h("label", { title: "mỗi người hát nhún đúng nhịp bài hát (BPM, 4/4 hay 3/4) khi câu bắt đầu (thêm vào mục ai làm gì của câu; hát lại thì người không còn hát thôi nhún)" }, sway, " nhún theo nhạc")),
+      note, score,
+      h("div", { class: "row" },
+        h("button", { "data-song": "check", onclick: check }, "Kiểm tra"),
+        h("button", { "data-song": "listen", onclick: listen, title: "VOICEVOX hát thử vào một file nháp — bài học không đổi" }, "▶ Hát thử"),
+        h("button", { class: "primary", "data-song": "sing", onclick: sing, title: "hát thành clip của câu (câu mới cuối cảnh, hoặc câu đang chọn), rồi Lưu bài" }, "♪ Hát vào bài"),
+        h("span", { class: "grow" }),
+        h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng")),
+      audio, out);
+    dlg.showModal();
+  }
+
   // ---- + Bài mới
   async function createLesson(e) {
     e.preventDefault();
@@ -3102,6 +3367,8 @@
     $("#lessonVoiceAll").onclick = () => { if (LS.story) voiceLines(linesNeedingVoice()); };
     $("#lessonShare").onclick = shareLesson;
     $("#lessonPackage").onclick = packageLesson;
+    $("#lessonVideo").onclick = videoLesson;
+    $("#lessonSong").onclick = songDialog;
     for (const [sel, key] of CREDIT_FIELDS) {
       $(sel).addEventListener("input", (e) => lessonEdit((story) => {
         const v = e.target.value.trim();

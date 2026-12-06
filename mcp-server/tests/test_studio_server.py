@@ -655,3 +655,20 @@ def test_voice_of_a_reading_records_its_words_and_an_old_reading_is_refused(tmp_
     line["ttsText"] = line["ttsFor"] = "こんにちは。"
     res = studio_server.voice_lines("yomi", story, ["l01"])
     assert res["voiced"]["l01"]["ttsFor"] == "こんにちは。" and spoken[-1] == "こんにちは。"
+
+
+def test_usage_of_a_guest_character_finds_the_lessons_that_cast_it(tmp_path: Path) -> None:
+    """Renaming / deleting a guest in the Studio asks first when a lesson casts it ("kind": "mascot:<key>")."""
+    stories = tmp_path / "stories"
+    for sid, kind, do in (("uses_mimi", "mascot:mimi", "idle"), ("uses_neko", "mascot:neko", "idle"), ("names_motion", "mascot:tanu", "mimi")):
+        (stories / sid).mkdir(parents=True)
+        story = {"scenes": [{"id": "s1", "people": {"p": {"kind": kind}}, "cues": [{"people": [{"who": "p", "do": do}]}]}]}
+        (stories / sid / "story.json").write_text(json.dumps(story), encoding="utf-8")
+    labs = tmp_path / "labs"
+    labs.mkdir()
+    find = studio_server.find_usages
+    assert find("mimi", labs, stories, guest=True) == ["stories/uses_mimi"]
+    # a motion called "mimi" is another thing: the lesson that plays it, not the one that casts the guest
+    assert find("mimi", labs, stories) == ["stories/names_motion"]
+    assert find("mimi_2", labs, stories, guest=True) == []
+    assert find("bad name!", labs, stories, guest=True) == []

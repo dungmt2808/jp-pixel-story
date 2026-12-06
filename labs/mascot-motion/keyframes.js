@@ -72,7 +72,7 @@
     return EASE.inOut;
   };
   // ranges an AI-written motion must stay inside (checked before it plays)
-  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armMain: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 4.5], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
+  const RANGE = { armL: [-1.2, 3.2], armR: [-1.2, 3.2], armFront: [0, 1], armLTurn: [0, 1], armMain: [0, 1], armRLen: [0.6, 2.8], armLLen: [0.6, 6], reachR: [0, 1], reachL: [0, 1], armRX: [-3, 4.5], armRY: [-3, 4], armRBend: [-1, 1], x: [-80, 80], gait: [0, 1], lean: [-0.8, 0.8], sq: [-0.3, 0.3], hop: [0, 30], headTilt: [-0.5, 0.5], headX: [-3, 3], headY: [-4, 4],
     legL: [-2, 5], legR: [-2, 5], footLx: [-5, 5], footRx: [-5, 5], tail: [-2, 2], leaf: [-1.5, 1.5], turn: [0, 1], lookX: [-1, 1], lookY: [-1, 1], blush: [0, 2], cheek: [0, 1.5],
     rodA: [-3.2, 1.2], rodBend: [0, 1.2], tears: [0, 1.5], worry: [0, 1] };
   const EYES = ["dot", "blink", "happy", "closed", "wide", "squeeze", "sad", "spiral", "star", "teary"];
@@ -81,7 +81,7 @@
   // what each field does (the studio's tooltips and the AI prompt read this)
   MM.FIELD_DOC = {
     armR: "near/right arm angle, rad (0 down, 1.57 forward, 3 straight up)", armL: "far/left arm angle, rad (same as armR)",
-    armFront: "1 = far arm comes in front too (two-handed work)", armMain: "1 = far arm is the main one (set by \"main\")",
+    armFront: "1 = far arm comes in front too (two-handed work)", armLTurn: "1 = the body turns toward its partner: the far shoulder comes to the front of the chest and the far arm reaches forward from it, full length (a hug)", armMain: "1 = far arm is the main one (set by \"main\")",
     armRLen: "right arm length x", armLLen: "left arm length x", reachR: "weight of the right hand on the contact point (duets)",
     reachL: "weight of the left hand on the contact point (duets)", armRX: "right shoulder shift x (px)", armRY: "right shoulder shift y (px)",
     armRBend: "right elbow bend", x: "duets: units walked toward the partner", gait: "duets: 1 = feet walk",
@@ -92,7 +92,8 @@
     tears: "tears: 0.25 a pool on the lower lid, 0.7+ a stream down the cheek and falling drops, 1.2+ a wider stream",
     worry: "sad brows: 1 = the inner ends raised (sad / teary eyes always have them)",
   };
-  const DUET_LAYERS = ["auto", "AB", "BA", "splitA", "splitB"];
+  // wrapA: A, then B, then A's front arm over B (a one-sided hug: A's other arm goes round B's back, under it)
+  const DUET_LAYERS = ["auto", "AB", "BA", "splitA", "splitB", "wrapA", "wrapB"];
   MM.DUET_LAYERS = DUET_LAYERS;
   MM.checkMotion = function checkMotion(name, m) {
     const errs = [];
@@ -313,7 +314,7 @@
       }
     }
   };
-  /** draw a duet in contact order: data-driven layerOrder ("auto" | "AB" | "BA" | "splitA" | "splitB") */
+  /** draw a duet in contact order: data-driven layerOrder ("auto" | "AB" | "BA" | "splitA" | "splitB" | "wrapA" | "wrapB") */
   MM.drawDuet = function drawDuet(A, B, draw, duetNameOrOrder) {
     const d = duetNameOrOrder && MM.DUETS[duetNameOrOrder];
     const mode = d ? (d.layerOrder || "auto") : (DUET_LAYERS.includes(duetNameOrOrder) ? duetNameOrOrder : "auto");
@@ -321,6 +322,8 @@
     if (mode === "BA") { draw(B); draw(A); return; }
     const splitA = () => { draw(B, { only: "armN" }); draw(A, { skip: "armN" }); draw(B, { skip: "armN" }); draw(A, { only: "armN" }); };
     const splitB = () => { draw(A, { only: "armN" }); draw(B, { skip: "armN" }); draw(A, { skip: "armN" }); draw(B, { only: "armN" }); };
+    if (mode === "wrapA") { draw(A, { skip: "armN" }); draw(B); draw(A, { only: "armN" }); return; }
+    if (mode === "wrapB") { draw(B, { skip: "armN" }); draw(A); draw(B, { only: "armN" }); return; }
     if (mode === "splitA") { splitA(); return; }
     if (mode === "splitB") { splitB(); return; }
     const aReaches = (A.pose.reachR || 0) > 0.3 || ((A.pose.reachL || 0) > 0.3 && (A.pose.armMain || 0) > 0.5);

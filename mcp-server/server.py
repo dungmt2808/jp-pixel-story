@@ -4,6 +4,8 @@ Exposes two local toolkits to AI Coding Agents (Antigravity & Claude Code):
 1. VOICEVOX Japanese TTS tools (powered by your local VOICEVOX engine on port 50021).
 2. Mini-PixelLab tools (background removal, pixel-grid snapping, Lospec palette lock, spritesheet slicing,
    key poses from image-to-video clips and pose-size measuring).
+3. タヌ Studio tools (lesson_* / character_*): make, edit, check, voice, preview, package and film a lesson with the
+   Studio's own code (lesson_tools.py), and hand a guest character to another AI as a card.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
 from lipsync import fill_story_mouths, mouth_from_audio
+import lesson_tools
 from mascot_tools import (
     export_motion_card,
     import_motion_card,
@@ -625,6 +628,200 @@ def mascot_export_to_story(
         ensure_ascii=False,
         indent=2,
     )
+
+
+# ---------------------------------------------------------------------------
+# タヌ Studio: lessons by command (lesson_tools.py → labs/mascot-motion/lesson.js + studio_server.py)
+# ---------------------------------------------------------------------------
+
+
+def _studio_call(fn, *args: Any, **kw: Any) -> str:
+    try:
+        res = fn(*args, **kw)
+    except lesson_tools.LessonToolError as exc:
+        res = {"error": str(exc)}
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def lesson_list() -> str:
+    """タヌ Studio: the cinema lessons (id, titles, scene count, the build_story.py that writes it, if any) and what a
+    lesson can use — voices (narr, tanu, piyo, daifuku), sets with their ground y and knobs, characters (cast +
+    guests), costumes, every mascot action, the Scene tab's staged scenes — and every lesson_edit op with its fields.
+    Start here."""
+    return _studio_call(lesson_tools.lesson_list)
+
+
+@mcp.tool()
+def lesson_get(lesson_id: str, full: bool = False, scene: str = "") -> str:
+    """One lesson: its `version` (pass it to lesson_edit as base_version), the script that writes it (if any), and
+    each scene in short — people (where they stand, pose, costume), every line (id, voice, {漢字|かんじ} text,
+    translation, voiced or not), cues, the game; a set scene's `set_backdrop` is the {set, params} that makes it again
+    (the knob names: engawa's dango is stored as set.tray, moon as set:moon_close). scene="<id or index>" adds that scene's whole JSON; full=True the
+    whole story.json."""
+    sc: str | int | None = int(scene) if scene.isdigit() else (scene or None)
+    return _studio_call(lesson_tools.lesson_get, lesson_id, full=full, scene=sc)
+
+
+@mcp.tool()
+def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str = "JLPT N5", author: str = "",
+                  license: str = "") -> str:
+    """A new lesson from the Studio's template (+ Bài mới): web/public/stories/<id>/story.json + its catalog entry.
+    Two scenes to start from: "intro" (a title card over ころころ村, one narrator line) and "talk" (タヌ and ピヨ greet).
+    id: 2-41 of a-z 0-9 -. title_ja with furigana: {一日|いちにち}のあいさつ (the title card shows it; bare kanji are
+    refused). author / license: the credits a lesson for others carries (Studio's Ghi công). Refused when the id
+    exists. Returns the version to edit from."""
+    return _studio_call(lesson_tools.lesson_create, lesson_id, title_ja, title_vi, level, author, license)
+
+
+@mcp.tool()
+def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "", save: bool = True,
+                force: bool = False, allow_generated: bool = False, full: bool = False) -> str:
+    """Edit a lesson with the Studio's own operations (labs/mascot-motion/lesson.js), applied in order — all or none.
+    Scenes are named by id or index, lines by id (l01…), people by their id in the scene. Ops (fields: lesson_list):
+      set_story, add_scene, insert_staged_scene, put_scene, set_scene, remove_scene, move_scene, set_backdrop,
+      add_person, set_person (move_person), remove_person, add_line, set_line (set_text, set_reading, set_voice),
+      add_ruby, remove_line, move_line, add_cue, remove_cue, add_drag_game, add_tap_game, remove_game.
+    Japanese is written with furigana: {漢字|かんじ} (add_line refuses bare kanji). The stage is 320×200, y = feet.
+    Example: [{"op": "add_line", "scene": "talk", "voice": "tanu", "ja": "お{月|つき}さまだ！", "vi": "Trăng kìa!"},
+              {"op": "add_cue", "line": "l04", "who": "tanu", "action": "wave"}]
+    Returns what each op did, the changed JSON paths with their values before / after, the quick check, and the lines
+    that need a voice (lesson_voice). Saved when content_validator passes (lines without a voice yet do not block;
+    force=True saves anyway) and only onto base_version (the version lesson_get / lesson_create / the last edit
+    returned): a lesson changed since is never overwritten — read it again. save=False: a dry run (the changes and
+    checks; full=True adds the whole edited story). A lesson written by art-src/<id>/build_story.py is not saved (AGENTS.md rule 14) unless allow_generated."""
+    return _studio_call(lesson_tools.lesson_edit, lesson_id, ops, base_version=base_version, save=save, force=force,
+                        allow_generated=allow_generated, full=full)
+
+
+@mcp.tool()
+def lesson_check(lesson_id: str) -> str:
+    """The Studio's quick check (actions that exist, people in cues, furigana, drag cards > 18 px apart, unknown
+    characters, stale voices) + the full content_validator (credits, media, overlaps with faces …) of a saved lesson,
+    and the lines that still need a voice."""
+    return _studio_call(lesson_tools.lesson_check, lesson_id)
+
+
+@mcp.tool()
+def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "",
+                 allow_generated: bool = False) -> str:
+    """VOICEVOX voices (+ mouth shapes) for every line that has no clip of its words — or only `lines` — as the
+    Studio's 🔊 makes them (stories/<id>/audio/<line>-<hash>.mp3), merged into story.json and saved. A line whose
+    reading (ttsText) still belongs to its old words is an error: set_line reading first. `readings` lists lines whose
+    clip does not say their furigana ({日本|にほん} heard ニッポン): if VOICEVOX is wrong, set_line reading (kana) and
+    voice that line again. Needs VOICEVOX running."""
+    return _studio_call(lesson_tools.lesson_voice, lesson_id, lines=lines, base_version=base_version,
+                        allow_generated=allow_generated)
+
+
+@mcp.tool()
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
+                   width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "") -> str:
+    """Look at a lesson: PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the
+    exporter's virtual clock (games play themselves), from the lesson's package (the Studio's motions and guests
+    included). Open the PNGs and check the characters, costumes, game cards, captions before saying a lesson is
+    done. grid=True draws the 320×200 stage coordinates over them (numbers every 40 px) and marks the scene's
+    people (feet), drag cards (from, →to) and tap spots: read where an object of the set is before putting a game
+    on it. aspect="9:16": the vertical player of a TikTok / Reels / Shorts video (each scene framed round its people,
+    the caption under it). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build).
+    Runs as a job of this server: it waits up to wait_sec (≤ 50), then answers done with the PNGs, or
+    {running, job} — the first browser of a fresh container takes about a minute; lesson_preview(lesson_id,
+    job=<that job>) waits for it again, and the same preview asked again joins the job already running."""
+    return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
+                        grid=grid, aspect=aspect, wait_sec=wait_sec, job=job)
+
+
+@mcp.tool()
+def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> str:
+    """The lesson as <id>.lesson.zip (story.json, every clip and picture it plays, the motions and guest characters
+    it uses, credits VOICEVOX:<character>, licence; format in story-schema.md), default exporter/out/. Refused
+    while content_validator has issues unless force=True."""
+    return _studio_call(lesson_tools.lesson_package, lesson_id, out_path=out_path, force=force)
+
+
+@mcp.tool()
+def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
+                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> str:
+    """An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact
+    times, credits in the metadata), default exporter/out/<id>.mp4 (<id>-9x16.mp4, <id>-voice.mp4). It takes minutes (every frame is rendered), so it
+    runs as a job: this call waits up to wait_sec (≤ 50) and answers either the result or {running, job, progress} —
+    then call lesson_export_status(job) until done. The result: the scene starts, when each line is heard, PNG frames
+    of every scene, every line (halfway through), the lesson's end and the end card — look at them — and problems
+    (page errors, missing audio, voices overlapping, a caption cut or a button outside the picture). The video ends
+    with a card crediting the voices (VOICEVOX:<character>), the author and the licence; `description` is
+    <mp4>.description.txt, the text to post with it (title, what it teaches, the credits, hashtags). aspect="9:16": a
+    vertical 1080×1920 video for TikTok / Reels / Shorts (each scene framed round its people, the caption under it);
+    voice_only=True leaves the music out (to add a sound in the app). width 0 = 960 (1080 for 9:16). Needs web/dist; refused while content_validator has issues
+    unless force=True."""
+    return _studio_call(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
+                        force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec, aspect=aspect)
+
+
+@mcp.tool()
+def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40) -> str:
+    """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
+    its result (as lesson_export_mp4 gives it) or {running, progress} — call again until done."""
+    return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
+
+
+@mcp.tool()
+def song_check(score: dict[str, Any], lesson_id: str = "", scene: str = "") -> str:
+    """Check a song's score before singing it (no VOICEVOX needed): errors (it cannot be sung) and warnings (a note
+    that does not sing the caption's words, the particle は sung わ, a leap, a note out of range), and when it can be
+    sung its length, bars, singers and when each caption shows. The score (mcp-server/song_maker.py):
+      {"id": "days", "bpm": 120, "key": "C" (or a minor key: "Am"), "time": "4/4" | "3/4",
+       "band": "ukulele" | "lullaby" | "piano" | "brass",
+       "title": {"jaRuby": "♪ {曜日|ようび}の うた ♪", "vi": "♪ …"}, "singers": ["piyo", "tanu"],
+       "everyone": ["piyo", "tanu"], "intro": 4, "outro": 4, "introChords": "C G7", "outroChord": "C",
+       "phrases": [{"who": "all" | "<singer>", "jaRuby": "{月曜日|げつようび}　{火曜日|かようび}", "vi": "Thứ Hai, thứ Ba",
+                    "telop": {"text": "{月|げつ}・{火|か}", "sub": "Thứ Hai · Thứ Ba"},
+                    "notes": "げ:E4:.5 つ:E4:.5 よ:G4 び:E4 _ か:F4 よ:A4 び:G4 _", "chords": "C | F G",
+                    "harmony": {"who": "<another singer>", "third": "below" | "above"} (or its "notes")}]}
+    notes: lyric:pitch:beats (beats default 1), _ or _:2 a rest; ONE mora per note, a long vowel is a held note (never
+    ー), the particle は is sung わ. A phrase is whole bars (4 beats, 3 in "3/4"); chords: its bars split by |, 1-4
+    chords a bar (1-3 in 3/4). A harmony is a second singer on the same words, a third below / above in the key.
+    Write it like a children's song: 2-bar phrases, the tune mostly in steps within C4…C5, each phrase ending on a
+    long note or a rest, the words' accent on the strong beats; the skill's "Songs" section has the method.
+    lesson_id + scene: the singers come from the lesson as lesson_song takes them (the scene's mascots, each with the
+    singing style of its voice) — "singers" may then be left out."""
+    sc: str | int | None = (int(scene) if scene.isdigit() else scene) if scene else None
+    return _studio_call(lesson_tools.song_check, score, lesson_id=lesson_id, scene=sc)
+
+
+@mcp.tool()
+def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = "", line: str = "", at: int = -1,
+                vi: str = "", base_version: str = "", allow_generated: bool = False, sway: bool = False) -> str:
+    """Sing a song in a lesson: the score (song_check) is sung by VOICEVOX — each singer its parts, with the singing
+    style of the voice it talks with (ずんだもん 3 → 3003; or singers: {who: style}) — over a small band, into ONE clip
+    (stories/<id>/audio/<line>-<hash>.mp3), played as a line of `scene` (id or index): a new line at index `at`
+    (default the end) or `line` replaced. The singers are the scene's mascots (person ids that are also lesson voices);
+    the line's voice (default: who sings most) moves its mouth with `mouth`, the others with `chorus`; their voices are
+    credited (`singers`). While it plays the caption follows the lyrics, each phrase with its telop. What each singer
+    sang is measured against the notes: `pitch` (each phrase's median cents, the notes more than 50 cents off, also in
+    warnings). `dance` is the sway that keeps the song's time (sing_sway in 4/4, sing_sway_waltz in 3/4, re-timed to its
+    BPM as e.g. sing_sway_waltz_132, a motion the lesson carries): sway=True cues it on every singer, else
+    lesson_edit add_cue {line, who, action: <dance>}. Then lesson_preview the scene. Needs VOICEVOX."""
+    sc: str | int = int(scene) if scene.isdigit() else scene
+    return _studio_call(lesson_tools.lesson_song, lesson_id, score, sc, voice=voice, line=line,
+                        at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated, sway=sway)
+
+
+@mcp.tool()
+def character_export_card(key: str, out_dir: str = "", request: str = "") -> str:
+    """A guest character (or ネコ座長 / つる as a base for a new one) as a card for another AI or a person:
+    <key>.character.json (format tanu-character/1: the spec, every field and colour, the rules), <key>.sheet.png
+    (it idle / walking / waving / happy / sitting and in each costume) and <key>.prompt.md (`request` = the change
+    to ask for). Take it back with character_import_card."""
+    return _studio_call(lesson_tools.character_export_card, key, out_dir=out_dir, request=request)
+
+
+@mcp.tool()
+def character_import_card(card_path: str, as_key: str = "", write: bool = True, force: bool = False) -> str:
+    """Check an edited character card (or {key, spec}, or a bare spec) with the Studio's rules and write it into
+    labs/mascot-motion/characters.json guests. Errors (a missing colour, a main-cast key …) always refuse; warnings
+    (a shadow colour not darker than its base) refuse unless force=True. write=False only checks and draws
+    <key>.check.png beside the card. Lists the lessons that already cast the key."""
+    return _studio_call(lesson_tools.character_import_card, card_path, as_key=as_key, write=write, force=force)
 
 
 def main() -> None:

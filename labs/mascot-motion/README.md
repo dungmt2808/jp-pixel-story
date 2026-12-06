@@ -163,11 +163,14 @@ Như clip Veo: **tay chính vẽ trước thân, tay phụ vẽ sau thân**. M�
 `"main": "R"` hoặc `"L"` (theo phía màn hình); `keyframes.js` đổi thành `armMain` theo hướng nhân vật đang quay,
 `mascots.js` đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
 phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ ngược lại (`"main": {"A": "R", "B": "L"}`).
+Ôm một phía (`hug_one`): chỉ A ôm. `armLTurn` = 1 xoay người A: vai xa ra trước ngực (`MM.SHOULDER_TURNED`), tay xa đặt
+lên thân B; tay gần vòng sau lưng B. `"layerOrder": "wrapA"` vẽ A (trừ tay `armN`), B, rồi tay `armN` của A. Hai tay
+không rời vai và không dài ra (`maxLen` 1).
 `MM.checkMotion` báo lỗi nếu `main` không phải `R`/`L`.
 
 ## タヌ Studio — chỉnh dữ liệu bằng chuột (`studio.html`)
 
-**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md). Ý tưởng MCP cho Studio (AI tự soạn bài, tự xuất video — chưa làm, chờ Studio hoàn chỉnh): [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
+**Hướng dẫn sử dụng từng bước (cho người soạn bài):** [`HUONG_DAN_STUDIO.md`](HUONG_DAN_STUDIO.md). MCP cho Studio (AI soạn bài, xem thử, đóng gói, xuất MP4 bằng lệnh — 12 công cụ `lesson_*` / `character_*`): hướng dẫn §9.4, thiết kế ở [`Y_TUONG_MCP_STUDIO.md`](Y_TUONG_MCP_STUDIO.md).
 
 ```bash
 python3 labs/mascot-motion/studio_server.py      # mở http://127.0.0.1:8765/studio.html
