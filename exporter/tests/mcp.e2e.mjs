@@ -10,7 +10,8 @@
  *      lines with furigana and cues, a word-card drag game with a done line and a card moved, the Scene tab's お月見
  *      scene inserted with a line) → an edit from the old version is refused (conflict), a knob off its range too →
  *      lesson_voice → lesson_check passes.
- *   3. lesson_preview: PNGs of the talk scene — the frog's green is on the stage; with grid, the 320×200 grid and marks.
+ *   3. lesson_preview: PNGs of the talk scene (a job: asked again it is the same job, job= waits for it) — the frog's
+ *      green is on the stage; with grid, the 320×200 grid and marks.
  *   4. lesson_package: the zip (every file's sha256, the frog travels in story.mascotCast, VOICEVOX:<character> credits).
  *   5. lesson_export_mp4 as a job, lesson_export_status until it is done (a clean browser with web/dist only plays the
  *      package to the end): every line heard once, in order; no page error, missing clip or overlap; a frame of every scene and line; every voice within 50 ms of its plan.
@@ -174,7 +175,13 @@ try {
   ok(`lesson by commands: ${ops.length} ops in one edit (the frog cast, cues, a drag game, the お月見 scene), an old-version edit refused, a typo'd action refused, 7 lines voiced, lesson_check clean`);
 
   // ---------------------------------------------------------------- 3. pictures
-  const pv = await srv.call("lesson_preview", { lesson_id: ID, scene: 1, at: [0.6, 2.4], out_dir: path.join(OUT, "frames") });
+  // a job too: a fresh container's first browser took 66 s, over the minute an MCP client waits for a call
+  const ask = { lesson_id: ID, scene: 1, at: [0.6, 2.4], out_dir: path.join(OUT, "frames") };
+  let pv = await srv.call("lesson_preview", { ...ask, wait_sec: 0 });
+  assert.ok(pv.running && pv.job && !pv.done, JSON.stringify(pv));
+  const same = await srv.call("lesson_preview", { ...ask, wait_sec: 0 });
+  assert.ok(same.job === pv.job && /being made already/.test(same.note), JSON.stringify(same)); // asked again: the same job
+  while (!pv.done) pv = await srv.call("lesson_preview", { lesson_id: ID, job: pv.job, wait_sec: 20 });
   assert.ok(pv.ok && pv.errors.length === 0, JSON.stringify(pv));
   assert.equal(pv.frames.length, 2);
   for (const f of pv.frames) assert.equal(f.sceneIdx, 1);

@@ -352,7 +352,7 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
 | `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
 | `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
-| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`) | ▶ Xem thử |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
 | `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
 | `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
@@ -362,7 +362,9 @@ Các thao tác của `lesson_edit`:
 - **Bài:** `set_story` (tên, cấp độ, `author`, `license`…).
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
   `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
-  "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)").
+  "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"). Tên núm và tên lưu trong bài có chỗ khác nhau (hiên nhà: núm
+  `dango` lưu thành `set.tray`; set `moon` lưu thành `set:moon_close`; `clear: 1` lưu thành `true`): `lesson_get` cho mỗi
+  cảnh dựng sẵn `set_backdrop` = đúng tham số để gọi lại, và `set_backdrop` nhận cả tên đã lưu.
 - **Người:** `add_person`, `set_person` (`move_person`), `remove_person`. Cảnh mới giữ người của cảnh trước: dời họ bằng
   `set_person`; `add_person` một nhân vật đã có trong cảnh bị từ chối (người thứ hai cùng loại cần `id` riêng). Đứng ngoài
   sân khấu được (x -60…0 hay 320…380) để rồi đi vào: `add_cue {line, who, walkTo: 250}` (`speed`, `then: "wave"` hay

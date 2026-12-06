@@ -448,6 +448,47 @@ def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
         lt.lesson_export_mp4("aisatsu", out_path=str(studio["out"] / "c.mp4"), aspect="1:1", wait_sec=0)
 
 
+def test_a_preview_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
+    """the first lesson_preview of a fresh container took 66 s (Chromium's first start), over the minute an MCP client
+    waits: the answer was lost and the agent asked again, starting a second browser. Now it answers {running, job}
+    within wait_sec, lesson_preview(job=) waits again, the same preview asked again is that job"""
+    import threading
+
+    gate = threading.Event()
+    runs = []
+
+    def fake_run(lesson_id, zip_bytes, out, args):
+        runs.append(args)
+        gate.wait(10)
+        if "--grid" in args:
+            raise lt.LessonToolError("lesson_frames.mjs: no web/dist")
+        return {"frames": [{"file": str(out / "a.png"), "sceneIdx": 1}], "errors": [], "ok": True}
+
+    monkeypatch.setattr(lt, "_package_bytes", lambda lesson_id, force: {"packaged": True, "zip": b"PK", "issues": ["[Audio] x"]})
+    monkeypatch.setattr(lt, "_preview_run", fake_run)
+    out = str(studio["out"] / "frames")
+    lt.lesson_create("aisatsu", "あいさつ", "Chào hỏi")  # grid reads the scene's people from story.json
+    first = lt.lesson_preview("aisatsu", scene=1, at=[0.6], out_dir=out, wait_sec=0.1)
+    assert first["running"] and not first["done"] and 'job="' in first["next"] and "frames" not in first, first
+    same = lt.lesson_preview("aisatsu", scene=1, at=[0.6], out_dir=out, wait_sec=0)
+    assert same["job"] == first["job"] and "being made already" in same["note"] and len(runs) == 1
+    other = lt.lesson_preview("aisatsu", scene=1, at=[2.0], out_dir=out, wait_sec=0)  # other seconds: a picture of its own
+    assert other["job"] != first["job"] and len(runs) == 2
+    gate.set()
+    done = lt.lesson_preview("aisatsu", job=first["job"], wait_sec=5)
+    assert done["done"] and done["ok"] and done["frames"][0]["sceneIdx"] == 1 and done["issues"] == ["[Audio] x"], done
+    assert "look_at" in done and lt.lesson_preview("aisatsu", job=first["job"], wait_sec=0)["frames"] == done["frames"]
+    # a finished preview asked again is made again (the lesson may have changed)
+    again = lt.lesson_preview("aisatsu", scene=1, at=[0.6], out_dir=out, wait_sec=5)
+    assert again["done"] and again["job"] != first["job"] and len(runs) == 3
+    with pytest.raises(lt.LessonToolError, match="no web/dist"):
+        lt.lesson_preview("aisatsu", scene=1, grid=True, out_dir=out, wait_sec=5)
+    with pytest.raises(lt.LessonToolError, match=r"no preview job 'nope' of 'aisatsu'"):
+        lt.lesson_preview("aisatsu", job="nope", wait_sec=0)
+    with pytest.raises(lt.LessonToolError, match="no preview job"):  # another lesson's job
+        lt.lesson_preview("other", job=first["job"], wait_sec=0)
+
+
 def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:
     made = lt.lesson_create("mukashi", "むかし", "Ngày xưa")
     ed = lt.lesson_edit("mukashi", [{"op": "add_scene", "id": "yoru"}, {"op": "set_story", "fields": {"titleVi": "Chuyện xưa", "level": "JLPT N4"}}],
@@ -700,3 +741,31 @@ def test_a_festival_village(studio) -> None:
     # off again: the key goes (a plain village)
     off = lt.lesson_edit("matsuri", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"cam": 260, "tod": 2, "matsuri": 0}}])
     assert "matsuri" not in _story(studio["stories"], "matsuri")["scenes"][1]["set"], off
+
+
+def test_set_backdrop_takes_what_lesson_get_shows(studio) -> None:
+    """engawa's knob is dango but the scene stores set.tray, the moon set is stored as set:moon_close, clear as true:
+    an agent that passed the stored names back got 'unknown knob tray' / 'set moon_close'. lesson_get now shows each set
+    scene's set_backdrop args, and set_backdrop takes the stored names too — the same scene either way"""
+    made = lt.lesson_create("engawa", "えんがわ", "Hiên nhà")
+    ed = lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": "talk", "set": "engawa", "params": {"dango": 3, "clear": 1, "plate": 2}},
+                                   {"op": "set_backdrop", "scene": "intro", "set": "moon", "params": {"rabbit": 1}}],
+                        base_version=made["version"])
+    assert ed["saved"], ed
+    knob = ed["results"][0]
+    assert knob["set"] == {"plate": 2, "tray": 3, "clear": True}, knob
+    assert knob["set_backdrop"] == {"set": "engawa", "params": {"clear": 1, "plate": 2, "dango": 3}}, knob
+    got = lt.lesson_get("engawa")
+    by_id = {s["id"]: s for s in got["scenes"]}
+    assert by_id["talk"]["set_backdrop"] == knob["set_backdrop"], by_id["talk"]
+    assert by_id["intro"]["backdrop"] == "set:moon_close" and by_id["intro"]["set_backdrop"] == {"set": "moon", "params": {"rabbit": 1}}
+    before = _story(studio["stories"], "engawa")["scenes"]
+    # the stored names back in: the same scenes
+    again = lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": "talk", "set": "set:engawa", "params": by_id["talk"]["set"]},
+                                      {"op": "set_backdrop", "scene": "intro", "set": by_id["intro"]["backdrop"], "params": by_id["intro"]["set"]}])
+    assert again["saved"] and _story(studio["stories"], "engawa")["scenes"] == before, again
+    # and lesson_get's own args round-trip
+    lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": s["id"], **s["set_backdrop"]} for s in got["scenes"] if s.get("set_backdrop")])
+    assert _story(studio["stories"], "engawa")["scenes"] == before
+    with pytest.raises(lt.LessonToolError, match=r"dango 9"):
+        lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": "talk", "set": "engawa", "params": {"tray": 9}}])

@@ -656,7 +656,8 @@ def lesson_list() -> str:
 def lesson_get(lesson_id: str, full: bool = False, scene: str = "") -> str:
     """One lesson: its `version` (pass it to lesson_edit as base_version), the script that writes it (if any), and
     each scene in short — people (where they stand, pose, costume), every line (id, voice, {漢字|かんじ} text,
-    translation, voiced or not), cues, the game. scene="<id or index>" adds that scene's whole JSON; full=True the
+    translation, voiced or not), cues, the game; a set scene's `set_backdrop` is the {set, params} that makes it again
+    (the knob names: engawa's dango is stored as set.tray, moon as set:moon_close). scene="<id or index>" adds that scene's whole JSON; full=True the
     whole story.json."""
     sc: str | int | None = int(scene) if scene.isdigit() else (scene or None)
     return _studio_call(lesson_tools.lesson_get, lesson_id, full=full, scene=sc)
@@ -715,16 +716,19 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
 
 @mcp.tool()
 def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
-                   width: int = 0, grid: bool = False, aspect: str = "16:10") -> str:
+                   width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "") -> str:
     """Look at a lesson: PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the
     exporter's virtual clock (games play themselves), from the lesson's package (the Studio's motions and guests
     included). Open the PNGs and check the characters, costumes, game cards, captions before saying a lesson is
     done. grid=True draws the 320×200 stage coordinates over them (numbers every 40 px) and marks the scene's
     people (feet), drag cards (from, →to) and tap spots: read where an object of the set is before putting a game
     on it. aspect="9:16": the vertical player of a TikTok / Reels / Shorts video (each scene framed round its people,
-    the caption under it). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build)."""
+    the caption under it). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build).
+    Runs as a job of this server: it waits up to wait_sec (≤ 50), then answers done with the PNGs, or
+    {running, job} — the first browser of a fresh container takes about a minute; lesson_preview(lesson_id,
+    job=<that job>) waits for it again, and the same preview asked again joins the job already running."""
     return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
-                        grid=grid, aspect=aspect)
+                        grid=grid, aspect=aspect, wait_sec=wait_sec, job=job)
 
 
 @mcp.tool()

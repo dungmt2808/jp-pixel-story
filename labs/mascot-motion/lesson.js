@@ -567,7 +567,7 @@
     stage: { curtain: [0, 1, 0.01, "mở rèm"] },
     pond: {},
     closeup: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"] },
-    engawa: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō"], plate: [0, 7, 1, "dango trên đĩa"] },
+    engawa: { clear: [0, 1, 0.01, "mây tan"], dango: [0, 6, 1, "dango trên sanbō (bài lưu là set.tray)"], plate: [0, 7, 1, "dango trên đĩa"] },
     moon: { rabbit: [0, 1, 0.01, "thỏ giã bánh"] },
   };
   /** what is wrong with a set's knobs as typed (a name the set has not, a value off its range): [] when fine */
@@ -581,6 +581,17 @@
       else if (typeof v !== "number" || !Number.isFinite(v) || v < kn[0] || v > kn[1]) out.push(`${k} ${JSON.stringify(v)}: ${kn[0]}…${kn[1]} — ${kn[3]}`);
     }
     return out;
+  }
+  /** a set and its knobs as story.json stores them (backdrop "set:moon_close", set.tray, clear: true) read as the
+   *  Studio's own (set_backdrop: "moon", dango, clear 1): what lesson_get shows of a scene can be passed back as it is */
+  const SET_ALIASES = { moon_close: "moon" };
+  const KNOB_ALIASES = { engawa: { tray: "dango" } };
+  function knobArgs(set, params) {
+    const raw = String(set ?? "").replace(/^set:/, "");
+    const name = SET_ALIASES[raw] || raw;
+    const out = {};
+    for (const [k, v] of Object.entries(isObj(params) ? params : {})) out[(KNOB_ALIASES[name] || {})[k] || k] = typeof v === "boolean" ? (v ? 1 : 0) : v;
+    return { set: name, params: out };
   }
   /** the ground of a scene's set (176 on a painted background or a set the Studio does not draw) */
   function feetOf(sc) {
@@ -968,6 +979,6 @@
   }
 
   MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, knobArgs, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

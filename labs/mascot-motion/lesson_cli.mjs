@@ -64,7 +64,7 @@ export const OPS = {
   set_scene: "{scene, fields: {id, holdSec, titleCard, actionLabel, stamp, light, overlays, …}} — scene fields (null deletes); lines / people / cues / interaction have their own ops",
   remove_scene: "{scene}",
   move_scene: "{scene, to} — to index `to`",
-  set_backdrop: "{scene, set, params?} — a Studio set (see sets: each knob's range and meaning); people on the old ground stand on the new one",
+  set_backdrop: "{scene, set, params?} — a Studio set (see sets: each knob's range and meaning); people on the old ground stand on the new one. lesson_get gives each set scene's own args (set_backdrop); the stored names (set:moon_close, tray, clear: true) are taken too",
   add_person: "{scene, who, id?, x?, y?, face?: left|right, pose?, scale?, costume?} — a character (cast or guest) on the 320×200 stage; y is the feet (default: the set's ground). One already there (add_scene copies the people) is moved with set_person; a second one needs its own id",
   set_person: "{scene, person, x?, y?, face?, pose?, scale?, costume?} — move / turn / re-pose (alias move_person)",
   remove_person: "{scene, person} — with their moves in the cues",
@@ -275,11 +275,14 @@ function makeOps(MM, motions, staged) {
     },
     set_backdrop(story, a) {
       const sc = sceneOf(story, a.scene);
-      if (!(a.set in ML.SET_FEET)) fail(`set '${a.set}': ${Object.keys(ML.SET_FEET).join(", ")}`);
-      const bad = ML.knobProblems(a.set, a.params);
+      // the stored names (backdrop set:moon_close, set.tray, set.clear true) are taken as the knobs' (moon, dango, clear 1)
+      const { set, params } = ML.knobArgs(a.set, a.params);
+      if (!(set in ML.SET_FEET)) fail(`set '${a.set}': ${Object.keys(ML.SET_FEET).join(", ")}`);
+      const bad = ML.knobProblems(set, params);
       if (bad.length) fail(bad.join("; ")); // a knob typed wrong was dropped without a word, a value off range drew nonsense
-      const s = ML.setBackdrop(sc, a.set, a.params);
-      return { scene: sc.id, backdrop: sc.backdrop, set: s.values, feet: ML.feetOf(sc) };
+      const s = ML.setBackdrop(sc, set, params);
+      // stored values next to the knob args that make them again (the names differ: dango → set.tray)
+      return { scene: sc.id, backdrop: sc.backdrop, set: s.values, set_backdrop: ML.backdropOfScene(sc), feet: ML.feetOf(sc) };
     },
     add_person(story, a) {
       const sc = sceneOf(story, a.scene);
@@ -564,6 +567,8 @@ export function run(req, studio = loadStudio()) {
     return [...out];
   };
   switch (req && req.cmd) {
+    case "backdrops": // each scene's set as set_backdrop takes it (null: a painted background)
+      return { scenes: (isObj(req.story) && Array.isArray(req.story.scenes) ? req.story.scenes : []).map((sc) => ML.backdropOfScene(sc)) };
     case "info": {
       return {
         stage: "320×200 px; x left→right, y down; a person's y is where their feet are",

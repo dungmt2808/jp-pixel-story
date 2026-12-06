@@ -84,7 +84,8 @@ procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on 
 hand-writing story.json:
 `lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
 every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
-with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop`, `insert_staged_scene`, `add_drag_game` /
+with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop` (`lesson_get` shows each set scene's own
+`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`, `add_drag_game` /
 `add_tap_game` with a voiced `doneLine` (game words in furigana too), then `set_game` / `set_game_item` / `add_game_item` to change it in place,
 `put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
 overwritten. A new scene keeps the people of the one before: `set_person` moves them (`add_person` of someone already
@@ -93,7 +94,9 @@ there is refused — a second ダイフク needs its own `id`). Someone arrives 
 character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
 `add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
 `reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
-320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces) → `lesson_package` →
+320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
+`running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
+minute) → `lesson_package` →
 `lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
 voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
 is credited over the lesson itself). For TikTok / Reels / Shorts pass

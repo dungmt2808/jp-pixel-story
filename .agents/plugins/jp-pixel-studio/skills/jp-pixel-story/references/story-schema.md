@@ -310,7 +310,9 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon, matsuri }` (tod 0 day → 1 sunset
   → 2 night, easing from `tod` to `todTo`; `matsuri: true` a summer festival: yatai stalls on the back of the path at
   world x 250-800 (cam 230-820 shows them) and strings of chōchin lanterns at y 86-104, lit at night), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
-  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
+  お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }` (the MCP's
+  `set_backdrop` names two of them as the Studio's knobs do: engawa's `tray` is the knob `dango`, `set:moon_close` the set
+  `moon`; `lesson_get` shows each set scene's `set_backdrop` args, and the stored names are taken too). Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
 - More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`
   `{ fusuma, door }`, `set:stage` `{ curtain }` (1 shut, 0 open; a cue eases it over 1.8 s), `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
