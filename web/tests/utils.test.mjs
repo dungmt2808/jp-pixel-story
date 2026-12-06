@@ -474,6 +474,22 @@ test("studio preview: only inside a frame, only from the same origin or between 
     const unknown = creditsMod.voiceCredits({ voices: { n: { speakerId: 999 } }, scenes: [{ lines: [{ voice: "n", jaRuby: "あ", audioUrl: "/a.mp3" }, { voice: "n", jaRuby: "い" }] }] });
     assert.deepEqual(unknown.map((c) => [c.credit, c.lines]), [["VOICEVOX (speaker 999)", 1]]);
   });
+
+  test("voice credits: a song's singers are credited with its voice (ようびの うた: ずんだもん 3003, もち子さん 3080 sing along)", () => {
+    const youbi = JSON.parse(fs.readFileSync(path.join(webRoot, "public/stories/youbi-uta/story.json"), "utf8"));
+    const got = creditsMod.voiceCredits(youbi).map((c) => [c.credit, c.roles.join(","), c.speakerIds.join(",")]);
+    assert.deepEqual(got, [
+      ["VOICEVOX:春日部つむぎ", "ピヨ", "8,3008"],
+      ["VOICEVOX:ずんだもん", "タヌ", "3,3003"],
+      ["VOICEVOX:青山龍星", "ナレーター", "84"],
+      ["VOICEVOX:もち子さん", "ダイフク", "80,3080"],
+    ]);
+    const only = creditsMod.voiceCredits({
+      voices: { a: { speakerId: 8, label: "A" } },
+      scenes: [{ lines: [{ voice: "a", speakerLabel: "みんな ♪", jaRuby: "ら", audioUrl: "/s.mp3", lyrics: [{ at: 0, jaRuby: "ら", vi: "la" }], singers: { b: 3080 } }] }],
+    });
+    assert.deepEqual(only.map((c) => [c.credit, c.roles.join(","), c.lines]), [["VOICEVOX:もち子さん", "b", 1], ["VOICEVOX:春日部つむぎ", "A", 1]]);
+  });
 }
 
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

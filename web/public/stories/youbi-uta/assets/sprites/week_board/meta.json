@@ -1,0 +1,33 @@
+{
+  "spritesheet": "spritesheet.png",
+  "frameWidth": 172,
+  "frameHeight": 58,
+  "frameCount": 2,
+  "palette": "youbi_uta",
+  "frames": [
+    "frame_00.png",
+    "frame_01.png"
+  ],
+  "pivot": {
+    "x": 86,
+    "y": 57
+  },
+  "fps": 4.0,
+  "clips": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "full": {
+      "frames": [
+        1
+      ],
+      "fps": 4.0,
+      "loop": true
+    }
+  },
+  "facing": "right"
+}

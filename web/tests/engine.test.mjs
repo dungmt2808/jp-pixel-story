@@ -43,6 +43,8 @@ const lip = await loadTsModule("src/engine/lipSync.ts");
 const ui = await loadTsModule("src/engine/cinemaUi.ts");
 const procMascot = await loadTsModule("src/engine/mascot/index.ts");
 const portrait = await loadTsModule("src/engine/portrait.ts");
+const lyrics = await loadTsModule("src/engine/lyrics.ts");
+const studioSets = await loadTsModule("src/engine/proc/studioSets.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -1255,5 +1257,63 @@ test("portrait mode: ?aspect=9:16 (or 9x16, or portrait=1) only", () => {
     assert.equal(portrait.portraitWindow(dlg({ a: { x: 150 } }, { portrait: { w: 999 } }), story, 195).w, 320);
   });
 }
+
+// --- sung lines (a song is one clip: its captions follow the clip's clock) ---------------------------------------
+
+{
+  const song = {
+    id: "y10", speakerId: "piyo", jaRuby: "{月曜日|げつようび} {火曜日|かようび}", vi: "Thứ Hai, thứ Ba", durationSec: 20,
+    lyrics: [
+      { at: 0, jaRuby: "♪ {曜日|ようび}の うた ♪", vi: "♪ Bài hát các thứ ♪" },
+      { at: 1.65, jaRuby: "{月曜日|げつようび}", vi: "Thứ Hai", speakerLabel: "みんな", telop: { ja: "月" } },
+      { at: 5.65, jaRuby: "{火曜日|かようび}", vi: "Thứ Ba" },
+    ],
+  };
+
+  test("lyricIndexAt: the lyric whose `at` has passed, -1 before the first or with none", () => {
+    assert.equal(lyrics.lyricIndexAt(undefined, 3), -1);
+    assert.equal(lyrics.lyricIndexAt([], 3), -1);
+    assert.equal(lyrics.lyricIndexAt([{ at: 0.5, jaRuby: "a", vi: "a" }], 0.2), -1);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 0), 0);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 1.649), 0);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 1.65), 1, "a cue shows from its own time (float noise tolerated)");
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 5.7), 2);
+    assert.equal(lyrics.lyricIndexAt(song.lyrics, 99), 2, "the last lyric stays until the clip ends");
+  });
+
+  test("lineAtLyric: the caption bar shows the lyric's words, singer and telop, else the line's own", () => {
+    const one = lyrics.lineAtLyric(song, 1);
+    assert.equal(one.jaRuby, "{月曜日|げつようび}");
+    assert.equal(one.vi, "Thứ Hai");
+    assert.equal(one.speakerLabel, "みんな");
+    assert.deepEqual(one.telop, { ja: "月" });
+    assert.equal(one.id, "y10", "still the same line (voice, mouths and id unchanged)");
+    const two = lyrics.lineAtLyric({ ...song, speakerLabel: "ピヨ" }, 2);
+    assert.equal(two.speakerLabel, "ピヨ", "no singer on the cue: the line's");
+    assert.equal(two.telop, undefined);
+    assert.equal(lyrics.lineAtLyric(song, -1), song, "before the first cue: the line itself");
+    assert.equal(lyrics.lineAtLyric({ ...song, lyrics: undefined }, 0).jaRuby, song.jaRuby);
+  });
+
+  test("hasTelop: a line's own telop or any lyric's", () => {
+    assert.equal(lyrics.hasTelop(song), true);
+    assert.equal(lyrics.hasTelop({ ...song, lyrics: song.lyrics.map(({ telop, ...l }) => l) }), false);
+    assert.equal(lyrics.hasTelop({ id: "a", telop: { ja: "x" } }), true);
+    assert.equal(lyrics.hasTelop(null), false);
+  });
+}
+
+test("easedValue: a set value a cue changed eases over its time (the stage curtains open, never jump)", () => {
+  const st = (t, extra = {}) => ({ t, values: { curtain: 0 }, prev: { curtain: 1 }, since: { curtain: 2 }, ...extra });
+  assert.equal(studioSets.easedValue(st(2), "curtain", 1, 1.8), 1, "at the cue: what it was");
+  assert.ok(Math.abs(studioSets.easedValue(st(2.9), "curtain", 1, 1.8) - 0.5) < 1e-9, "halfway: half (smoothstep)");
+  const early = studioSets.easedValue(st(2.2), "curtain", 1, 1.8);
+  assert.ok(early > 0.9 && early < 1, "slow at the start");
+  assert.equal(studioSets.easedValue(st(3.8), "curtain", 1, 1.8), 0);
+  assert.equal(studioSets.easedValue(st(10), "curtain", 1, 1.8), 0, "done: stays at the new value");
+  assert.equal(studioSets.easedValue({ t: 5, values: {}, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "never set: the default");
+  assert.equal(studioSets.easedValue({ t: 5, values: { curtain: 3 }, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "clamped to 0..1");
+  assert.ok(Math.abs(studioSets.easedValue(st(2.9, { prev: {} }), "curtain", 1, 1.8) - 0.5) < 1e-9, "no previous value: from the default");
+});
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

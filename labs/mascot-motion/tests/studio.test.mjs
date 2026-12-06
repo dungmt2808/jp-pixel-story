@@ -8,7 +8,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { loadStudio, run as lessonCli } from "../lesson_cli.mjs";
-import { DANCES, danceMotion } from "../dances.mjs";
+import { DANCES, allDances, danceMotion } from "../dances.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -996,6 +996,23 @@ test("dances: written in beats, motions.json holds exactly what dances.mjs makes
   // the jump: up on 14.5, in the air with both arms up
   const air = MM.playKeys(MM.MOTIONS.w140_check, (14.5 * 60) / 140);
   assert.ok(air.hop > 10 && air.armR > 3 && air.armL > 3 && air.eyes === "star");
+  // a song's dance keeps its song's tempo (sing_sway: the 120 BPM of 「ようびの うた」, beat 0 = the clip's start) when
+  // the club dances are re-timed; --dance re-times only the one named
+  const all = allDances(150);
+  assert.equal(all.dance_wassup.bpm, 150);
+  assert.equal(all.sing_sway.bpm, 120);
+  assert.equal(danceMotion("sing_sway").bpm, 120);
+  assert.deepEqual(Object.keys(allDances(100, "sing_sway")), ["sing_sway"]);
+  assert.equal(allDances(100, "sing_sway").sing_sway.bpm, 100);
+  assert.throws(() => allDances(120, "dance_x"), /no dance 'dance_x'/);
+  MM.defineMotion("sway_check", danceMotion("sing_sway"));
+  for (let b = 0; b < 8; b++) {
+    const on = MM.playKeys(MM.MOTIONS.sway_check, (b * 60) / 120);
+    const off = MM.playKeys(MM.MOTIONS.sway_check, ((b + 0.5) * 60) / 120);
+    assert.ok(on.hop < 0.01 && off.hop > 1, `sing_sway beat ${b}: down on the beat, up between`);
+  }
+  const wave = MM.playKeys(MM.MOTIONS.sway_check, (5 * 60) / 120);
+  assert.ok(wave.armR > 2 && wave.armL > 2, "bar 2: both arms up, waving");
 });
 
 console.log(`\nALL ${passed} STUDIO TESTS PASSED!`);

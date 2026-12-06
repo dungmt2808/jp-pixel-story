@@ -100,6 +100,50 @@ def _resolve_palette(story: dict[str, Any], catalog_entry: dict[str, Any] | None
     return str(name)
 
 
+def _check_sung_line(where: str, ln: dict[str, Any], people: dict[str, Any], issues: list[str]) -> None:
+    """A song as one clip: `lyrics` timed on the clip, `chorus` = people singing along with their own mouths."""
+    ch = ln.get("chorus")
+    if ch is not None:
+        if not isinstance(ch, dict) or not all(isinstance(v, str) for v in ch.values()):
+            issues.append(f"[Bad Chorus] {where}: chorus is {{person: mora timeline}} (\"\" = the line's mouth)")
+        else:
+            for who in ch:
+                if who not in people:
+                    issues.append(f"[Bad Chorus] {where}: '{who}' sings along but is not in scene.people")
+                elif not str((people[who] or {}).get("kind", "")).startswith("mascot:"):
+                    issues.append(f"[Bad Chorus] {where}: '{who}' is no mascot (only a mascot person lip-syncs)")
+    sg = ln.get("singers")
+    if sg is not None:
+        if not isinstance(sg, dict) or not all(isinstance(v, int) and not isinstance(v, bool) for v in sg.values()):
+            issues.append(f"[Bad Chorus] {where}: singers is {{person: VOICEVOX style id}} (the voices heard besides speakerId)")
+        else:
+            for who in sg:
+                if not isinstance(ch, dict) or who not in ch:
+                    issues.append(f"[Bad Chorus] {where}: singer '{who}' is not in chorus (whose mouth sings it?)")
+    lyr = ln.get("lyrics")
+    if lyr is None:
+        return
+    if not isinstance(lyr, list) or not lyr or not all(isinstance(x, dict) for x in lyr):
+        issues.append(f"[Lyrics] {where}: lyrics is a non-empty list of {{at, jaRuby, vi}}")
+        return
+    dur = ln.get("durationSec")
+    last = -1.0
+    for i, cue in enumerate(lyr):
+        at = cue.get("at")
+        if not isinstance(at, (int, float)) or isinstance(at, bool) or at < 0:
+            issues.append(f"[Lyrics] {where}/lyrics[{i}]: at must be seconds into the clip (>= 0)")
+            continue
+        if at <= last:
+            issues.append(f"[Lyrics] {where}/lyrics[{i}]: at {at} is not after the lyric before ({last})")
+        if isinstance(dur, (int, float)) and at >= dur:
+            issues.append(f"[Lyrics] {where}/lyrics[{i}]: at {at} s is past the end of the clip ({dur} s)")
+        last = float(at)
+        if not cue.get("jaRuby") or not isinstance(cue.get("vi"), str):
+            issues.append(f"[Lyrics] {where}/lyrics[{i}]: needs jaRuby and vi")
+        else:
+            _check_ruby_segments(f"{where}/lyrics[{i}]", cue["jaRuby"], issues)
+
+
 DEFAULT_ART_QUALITY = {"outlineColor": "#241712", "minOutlineCompliance": 0.9, "maxOrphanRatio": 0.08}
 
 
@@ -539,6 +583,8 @@ def _validate_story_folder(
                 ] + [
                     (f"spot{i}", sp.get("line")) for i, sp in enumerate(inter.get("spots") or [])
                 ] + [
+                    (f"item{i}", it.get("line")) for i, it in enumerate(inter.get("items") or []) if isinstance(it, dict)
+                ] + [
                     (f"step{i + 1}", ln) for i, ln in enumerate(inter.get("stepLines") or [])
                 ]
                 for tag, ln in extra:
@@ -920,6 +966,7 @@ def _validate_story_folder(
                     issues.append(f"[Bad Interaction] {sc.get('id')}: drag person '{item['person']}' is not in scene.people")
             spoken = [*(sc.get("lines") or []), *(inter.get("doneLines") or []), *([inter["doneLine"]] if inter.get("doneLine") else []),
                       *[sp["line"] for sp in inter.get("spots") or [] if sp.get("line")],
+                      *[it["line"] for it in inter.get("items") or [] if isinstance(it, dict) and isinstance(it.get("line"), dict)],
                       *[ln for ln in inter.get("stepLines") or [] if isinstance(ln, dict)],
                       *[pd["onTap"]["line"] for pd in people.values() if isinstance(pd, dict) and isinstance((pd.get("onTap") or {}).get("line"), dict)],
                       *[ch["responseLine"] for ch in (sc.get("minigame") or {}).get("choices") or [] if ch.get("responseLine")]]
@@ -934,6 +981,7 @@ def _validate_story_folder(
                     issues.append(f"[Bad Thought] {sc.get('id')}/{ln.get('id')}: who '{th['who']}' is not in scene.people")
                 if ln.get("emoteWho") and ln["emoteWho"] not in people:
                     issues.append(f"[Bad Cue] {sc.get('id')}/{ln.get('id')}: emoteWho '{ln['emoteWho']}' is not in scene.people")
+                _check_sung_line(f"{sc.get('id')}/{ln.get('id')}", ln, people, issues)
             bd = str(sc.get("backdrop", ""))
             if bd.startswith("set:") and bd[4:] not in PROC_SETS:
                 issues.append(f"[Unknown Set] {sc.get('id')}: '{bd}' (known: {sorted(PROC_SETS)})")

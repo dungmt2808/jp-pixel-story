@@ -172,7 +172,7 @@
 
   /** a list field as typed in JSON: anything that is not a list ({} …) is no list — structureIssues reports it */
   const listOf = (v) => (Array.isArray(v) ? v : []);
-  /** every spoken line of a scene with where it sits: lines, doneLine, stepLines, tap lines */
+  /** every spoken line of a scene with where it sits: lines, doneLine, stepLines, tap lines, drag item lines */
   function spokenLines(sc) {
     const out = [];
     listOf(sc.lines).forEach((l, i) => out.push({ where: `lines[${i}]`, line: l }));
@@ -181,6 +181,7 @@
     if (inter.doneLine) out.push({ where: "interaction.doneLine", line: inter.doneLine });
     listOf(inter.doneLines).forEach((l, i) => l && out.push({ where: `interaction.doneLines[${i}]`, line: l }));
     listOf(inter.spots).forEach((sp, i) => sp && sp.line && out.push({ where: `interaction.spots[${i}].line`, line: sp.line }));
+    listOf(inter.items).forEach((it, i) => it && it.line && out.push({ where: `interaction.items[${i}].line`, line: it.line }));
     listOf(inter.stepLines).forEach((l, i) => l && out.push({ where: `interaction.stepLines[${i}]`, line: l }));
     for (const [pid, p] of Object.entries(isObj(sc.people) ? sc.people : {})) if (p && p.onTap && p.onTap.line) out.push({ where: `${pid}.onTap.line`, line: p.onTap.line });
     return out;

@@ -646,6 +646,23 @@
       "theme": "jlpt_exam"
     },
     {
+      "id": "youbi-uta",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/youbi-uta/thumb.png",
+      "artBadge": "🎵 BÀI HÁT",
+      "titleJa": "ようびの うた",
+      "titleVi": "Bài hát các thứ trong tuần — 月曜日〜日曜日",
+      "level": "JLPT N5",
+      "description": "Bài học có hát: タヌ tưởng hôm nay là lễ hội, nhưng mới thứ Tư! ピヨ dạy cả nhóm một bài hát các thứ (lời và nhạc gốc, VOICEVOX hát, lời chạy theo giai điệu), kéo 7 thẻ 月火水木金土日 lên bảng, rồi cả ba cùng hát trên sân khấu lễ hội thứ Bảy. Có ふりがな / Dịch, đọc bài, quiz và Daily Dictation.",
+      "sceneCount": 7,
+      "vocabCount": 16,
+      "grammarCount": 5,
+      "quizCount": 4,
+      "theme": "youbi_uta"
+    },
+    {
       "id": "tsukimi",
       "category": "story",
       "kind": "engine",

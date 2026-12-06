@@ -34,6 +34,7 @@ export function voicedObjects(story: unknown): Obj[] {
       push(inter.doneLine);
       arr(inter.doneLines).forEach(push);
       for (const s of arr(inter.spots)) if (isObj(s)) push(s.line);
+      for (const it of arr(inter.items)) if (isObj(it)) push(it.line);
       arr(inter.stepLines).forEach(push);
     }
   }
@@ -53,27 +54,34 @@ export function voiceCredits(story: unknown): VoiceCredit[] {
     if (!hasText) continue;
     const voiceKey = typeof line.voice === "string" ? line.voice : "narrator";
     const cfg = isObj(voices[voiceKey]) ? (voices[voiceKey] as Obj) : { speakerId: 13 };
-    const id = Number(line.speakerId ?? cfg.speakerId ?? 13);
-    const known = styles[String(id)];
-    const character = known ? known[0] : null;
-    const key = character ?? `#${id}`;
-    let e = byChar.get(key);
-    if (!e) {
-      e = {
-        credit: character ? `VOICEVOX:${character}` : `VOICEVOX (speaker ${id})`,
-        character,
-        roles: [],
-        lines: 0,
-        speakerIds: [],
-        clips: new Set(),
-      };
-      byChar.set(key, e);
+    const labelOf = (key: string) => (isObj(voices[key]) ? (voices[key] as Obj).label : undefined);
+    // the line's voice, then the voices that sing along on its clip (a song's `singers`); a song's caption label
+    // ("みんな ♪") is no role: its voice's name is
+    const sung = Array.isArray(line.lyrics);
+    const heard: [number, unknown][] = [[Number(line.speakerId ?? cfg.speakerId ?? 13), (!sung && line.speakerLabel) || labelOf(voiceKey) || line.voice]];
+    if (isObj(line.singers)) for (const [who, sid] of Object.entries(line.singers)) heard.push([Number(sid), labelOf(who) || who]);
+    for (const [id, label] of heard) {
+      if (!Number.isFinite(id)) continue;
+      const known = styles[String(id)];
+      const character = known ? known[0] : null;
+      const key = character ?? `#${id}`;
+      let e = byChar.get(key);
+      if (!e) {
+        e = {
+          credit: character ? `VOICEVOX:${character}` : `VOICEVOX (speaker ${id})`,
+          character,
+          roles: [],
+          lines: 0,
+          speakerIds: [],
+          clips: new Set(),
+        };
+        byChar.set(key, e);
+      }
+      if (!e.speakerIds.includes(id)) e.speakerIds.push(id);
+      const role = String(label ?? "").replace(/\s*\(.*\)\s*$/, "").trim();
+      if (role && !e.roles.includes(role)) e.roles.push(role);
+      e.clips.add(line.audioUrl);
     }
-    if (!e.speakerIds.includes(id)) e.speakerIds.push(id);
-    const label = (line.speakerLabel || (isObj(voices[voiceKey]) ? (voices[voiceKey] as Obj).label : undefined) || line.voice) as unknown;
-    const role = String(label ?? "").replace(/\s*\(.*\)\s*$/, "").trim();
-    if (role && !e.roles.includes(role)) e.roles.push(role);
-    e.clips.add(line.audioUrl);
   }
   return [...byChar.values()]
     .map(({ clips, ...rest }) => ({ ...rest, lines: clips.size }))

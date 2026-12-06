@@ -145,6 +145,8 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
 - `interaction` runs after the scene's lines; `hint` shows in uppercase at the top of the frame with progress (`1/3`).
   `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot),
   `hold` (press-and-hold meter for `durationSec`, optional `item` sprite + pixel `streamTo`). `doneLine` plays on completion.
+  A drag item may carry its own voiced `line` (`sXX_dNN`: ピヨ names each day card as it lands in ようびの うた): it is
+  queued on the voice chain, so quick drops never talk over each other, and autoplay waits for it before the next drag.
   In `autoplay` / exported videos a pixel cursor performs the interaction, so MP4s show the whole game.
 - Objects that change with the player's hand (the reference player's lever / dial / gauges):
   - `slide` `{ from, to, label?, panel?, reveal? }`: drag a handle along a track (a sliding door, a lever, a
@@ -256,7 +258,25 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   `bgm: "club"` (an original 140 BPM jersey-club loop, `gen_bgm_club.py`; alias `dance`): the music and a `pose`
   of the dance both start with the scene, so they stay on the beat for as long as the scene holds (`holdSec`: 6.857 s a
   loop). Another tempo: `node dances.mjs --bpm 150 --write` and `gen_bgm_club.py --bpm 150` (and `loopSec` of `club`
-  in `themes.ts`). Two dancers mirror each other by `face`.
+  in `themes.ts`). Two dancers mirror each other by `face`. `sing_sway` (8 beats at 120 BPM: a bounce on every beat, a
+  sway every two, arms low then up and waving) is the dance of a song: it keeps its song's tempo when `--bpm` re-times
+  the club dances (`node dances.mjs --dance sing_sway --bpm 100 --write` re-times it alone). Start it with a cue on the
+  sung line (`{ "line": i, "people": [{ "who": "piyo", "do": "sing_sway" }] }`) so its beat 0 is the clip's first beat.
+- Songs (`art-src/youbi-uta/song.py`, 「ようびの うた」): a song is ONE clip — the voices sung by VOICEVOX's song API
+  (`/sing_frame_audio_query` with the teacher style 6000 波音リツ, `/frame_synthesis` with a singer's singing style:
+  ずんだもん 3003, 春日部つむぎ 3008, もち子さん 3080 …, all in `voicevox_characters.json`) mixed with a band — so it plays
+  as one line whatever the player's line gaps are:
+  `{ "id": "y10", "voice": "piyo", "speakerId": 3008, "jaRuby": "<the whole lyric>", "audioUrl": "…/song_a.mp3",
+  "durationSec": 20.64, "mouth": "<the voice's mora timeline>", "lyrics": [ { "at": 1.65, "jaRuby": "{月曜日|げつようび}…",
+  "vi": "…", "speakerLabel"?: "みんな", "telop"?: { "text": "{月|げつ}・{火|か}", "sub": "…" } } ],
+  "chorus": { "tanu": "<tanu's mora timeline>", "daifuku": "…" }, "singers": { "tanu": 3003, "daifuku": 3080 } }`.
+  `lyrics` are captions timed on the clip (seconds into it; increasing, each with `jaRuby` + `vi`, before the clip's end):
+  the caption bar, the singer's name and the telop follow the clip's own clock (the mouths' clock; the virtual clock in
+  an MP4). `chorus` = the mascot people singing along, each with ITS OWN mouth timeline (rendered alone, with rests where
+  the others sing, so a mouth is shut during another's solo; `""` = the line's `mouth`); `singers` = the VOICEVOX style
+  each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
+  `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
+  a `ttsHash` from its spec so a TTS run keeps the clip.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
@@ -266,7 +286,7 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
 - More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`
-  `{ fusuma, door }`, `set:stage` `{ curtain }`, `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
+  `{ fusuma, door }`, `set:stage` `{ curtain }` (1 shut, 0 open; a cue eases it over 1.8 s), `set:pond` (the pier: feet y 151), `set:closeup` `{ tod }`. The Scene tab's
   "→ Chèn vào bài" turns a staged scene into such a scene (set, places, facing, action, costume; `holdSec` long enough for
   a one-shot action to play out).
 - Duets: two mascot people posed `hug_duet.A` and `hug_duet.B` are one pair: they start `sep` apart around the middle

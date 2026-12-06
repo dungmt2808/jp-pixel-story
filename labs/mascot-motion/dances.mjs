@@ -9,8 +9,12 @@
  * Channels are separate (`interp: "channel"`): the bounce on every beat, the sway, the arms of each section and the
  * face are written apart and played together.
  *
- *   node dances.mjs                     # what it would write (dance_wassup at 140 BPM), checked, nothing written
- *   node dances.mjs --bpm 150 --write   # write the dances into motions.json at 150 BPM
+ * A dance made for one song keeps that song's tempo (`bpm` in DANCES: sing_sway is the 120 BPM of 「ようびの うた」,
+ * art-src/youbi-uta/song.py); `--bpm` re-times the others, and that one only when it is named with `--dance`.
+ *
+ *   node dances.mjs                     # what it would write, checked, nothing written
+ *   node dances.mjs --bpm 150 --write   # write the dances into motions.json, the club dances at 150 BPM
+ *   node dances.mjs --dance sing_sway --bpm 100 --write   # one dance at another tempo
  *   node dances.mjs --json --bpm 150    # the motions as JSON on stdout (a lesson's own mascotMotions)
  */
 import fs from "node:fs";
@@ -129,14 +133,47 @@ function wassup() {
   return { beats: 16, keys, emits: [] };
 }
 
+/**
+ * sing_sway — 8 beats (2 bars), looped: how the cast sings along. A small bounce on every beat, a sway every two
+ * beats with the head against it, arms swinging low for a bar, then up and waving like a crowd at a concert for the
+ * next. No mouth keys: the lip sync of the song (`chorus` mouths) moves the mouth.
+ */
+function singSway() {
+  const keys = [];
+  const at = (b, fields, ease) => keys.push({ b, ...fields, ...(ease ? { ease } : {}) });
+  at(0, { turn: 0.2, eyes: "happy", blush: 1.1, legL: 0, legR: 0 });
+  at(8, { turn: 0.2, legL: 0, legR: 0 });
+  for (let b = 0; b < 8; b++) {
+    at(b, { sq: 0.045, hop: 0 }, "out");
+    at(b + 0.5, { sq: -0.03, hop: 1.2 }, "out");
+  }
+  at(8, { sq: 0.045, hop: 0 }, "out");
+  for (const [b, side] of [[0, 1], [2, -1], [4, 1], [6, -1], [8, 1]]) at(b, { lean: side * 0.13, headTilt: -side * 0.12 }, "inOut");
+  // arms: low with the sway (bar 1), up and waving (bar 2), down again for the loop
+  at(0, { armR: 1.0, armL: 0.35, armRBend: 0, armFront: 0 }, "inOut");
+  at(2, { armR: 0.35, armL: 1.0 }, "inOut");
+  at(3.5, { armR: 1.2, armL: 1.2 }, "inOut");
+  at(4, { armR: 2.7, armL: 2.7 }, "back");
+  at(5, { armR: 2.45, armL: 2.95 }, "inOut");
+  at(6, { armR: 2.95, armL: 2.45 }, "inOut");
+  at(7, { armR: 2.45, armL: 2.95 }, "inOut");
+  at(7.5, { armR: 1.6, armL: 1.2 }, "inOut");
+  at(8, { armR: 1.0, armL: 0.35, armRBend: 0, armFront: 0 }, "inOut");
+  for (let b = 0; b <= 8; b++) at(b, { tail: b % 2 ? -0.4 : 0.4, leaf: b % 2 ? 0.3 : -0.3 }, "inOut");
+  return { beats: 8, keys, emits: [] };
+}
+
 export const DANCES = {
   dance_wassup: { make: wassup, doc: "an original 16-beat jersey-club routine in the spirit of the 2026 'wassup' trend: groove, salute, point, pump, hands on the head, jump" },
+  sing_sway: { make: singSway, bpm: 120, doc: "singing along: bounce on the beat, sway every two beats, arms low then up and waving (8 beats; the 120 BPM of 「ようびの うた」)" },
 };
 
-/** a dance at `bpm` as a motion of motions.json (t / dur in seconds, channel interpolation, looped) */
-export function danceMotion(name, bpm = DEFAULT_BPM) {
+/** a dance at `bpm` (default: its song's tempo, else the club tempo) as a motion of motions.json (t / dur in seconds,
+ *  channel interpolation, looped) */
+export function danceMotion(name, bpm) {
   const d = DANCES[name];
   if (!d) throw new Error(`no dance '${name}' (${Object.keys(DANCES).join(", ")})`);
+  bpm ??= d.bpm ?? DEFAULT_BPM;
   if (!(bpm >= 60 && bpm <= 200)) throw new Error(`bpm ${bpm}: 60…200`);
   const { beats, keys } = d.make();
   const sec = 60 / bpm;
@@ -165,19 +202,23 @@ export function danceMotion(name, bpm = DEFAULT_BPM) {
   return { dur: r3(beats * sec), loop: true, interp: "channel", bpm, beats, keys: out };
 }
 
-export function allDances(bpm = DEFAULT_BPM) {
-  return Object.fromEntries(Object.keys(DANCES).map((n) => [n, danceMotion(n, bpm)]));
+/** every dance (or the one named): `bpm` re-times the club dances; a song's dance keeps its song's tempo unless named */
+export function allDances(bpm, only) {
+  if (only && !DANCES[only]) throw new Error(`no dance '${only}' (${Object.keys(DANCES).join(", ")})`);
+  const names = only ? [only] : Object.keys(DANCES);
+  return Object.fromEntries(names.map((n) => [n, danceMotion(n, DANCES[n].bpm && !only ? undefined : bpm)]));
 }
 
 function main(argv) {
-  const opt = { bpm: DEFAULT_BPM, write: false, json: false };
+  const opt = { bpm: undefined, dance: undefined, write: false, json: false };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === "--bpm") opt.bpm = Number(argv[++i]);
+    else if (argv[i] === "--dance") opt.dance = argv[++i];
     else if (argv[i] === "--write") opt.write = true;
     else if (argv[i] === "--json") opt.json = true;
     else throw new Error(`unknown argument ${argv[i]}`);
   }
-  const motions = allDances(opt.bpm);
+  const motions = allDances(opt.bpm, opt.dance);
   if (opt.json) {
     process.stdout.write(JSON.stringify(motions, null, 1) + "\n");
     return;

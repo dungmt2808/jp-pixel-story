@@ -240,7 +240,9 @@ def fill_story_mouths(story_dir: str | Path, overwrite: bool = False, rhubarb_bi
         if not isinstance(node, dict):
             return
         url = node.get("audioUrl")
-        if isinstance(url, str) and url and (overwrite or not node.get("mouth")):
+        # a song's mouths come from its score (song.py: the phonemes VOICEVOX sang), not from a mix with a band in it
+        sung = bool(node.get("lyrics")) and bool(node.get("mouth"))
+        if isinstance(url, str) and url and not sung and (overwrite or not node.get("mouth")):
             audio = folder / "audio" / Path(url).name
             if audio.exists():
                 res = mouth_from_audio(audio, text=node.get("jaPlain"), rhubarb_bin=rhubarb_bin)

@@ -59,9 +59,11 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
     vi: string;
     audioUrl?: string;
     durationSec?: number;
+    lyrics?: unknown[];
   }) => {
-    // one item per clip: a reading sentence may reuse a scene line's audio (お月見), counted once
-    if (!ln.audioUrl || seen.has(ln.id) || seen.has(ln.audioUrl)) return;
+    // one item per clip: a reading sentence may reuse a scene line's audio (お月見), counted once; a song (`lyrics`:
+    // one clip, many captions) is no sentence to write down
+    if (!ln.audioUrl || ln.lyrics?.length || seen.has(ln.id) || seen.has(ln.audioUrl)) return;
     seen.add(ln.id);
     seen.add(ln.audioUrl);
     const jaKana = rubyToKana(ln.jaRuby);
@@ -86,7 +88,13 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
     }
     // what is said around the mini-game: counted steps (ひとつ、ふたつ…) and the lines after it
     const inter = sc.interaction;
-    for (const ln of [...(inter?.stepLines ?? []), ...(inter?.doneLine ? [inter.doneLine] : []), ...(inter?.doneLines ?? [])]) pushLine(ln);
+    for (const ln of [
+      ...(inter?.items ?? []).flatMap((it) => (it.line ? [it.line] : [])),
+      ...(inter?.stepLines ?? []),
+      ...(inter?.doneLine ? [inter.doneLine] : []),
+      ...(inter?.doneLines ?? []),
+    ])
+      pushLine(ln);
   }
   // a lesson made in タヌ Studio may have no reading part
   for (const sent of story.reading?.sentences ?? []) {

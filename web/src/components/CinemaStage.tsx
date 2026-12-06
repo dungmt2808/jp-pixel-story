@@ -45,6 +45,7 @@ import { drawMascotDuet, drawPerson, duetPair, personAt, personBox, type DuetSid
 import { duetRole, eventSoundsBetween } from "../engine/proc/mascotProps";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
+import { lineAtLyric, lyricIndexAt } from "../engine/lyrics";
 import { isPortraitMode, portraitBox } from "../engine/portrait";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
@@ -148,6 +149,11 @@ export function CinemaStage({
   const peopleStateRef = useRef<Record<string, PersonState>>({});
   const lastSpokenRef = useRef<DialogueLine | null>(null);
   if (activeLine) lastSpokenRef.current = activeLine;
+  // a sung line (`lyrics`): which lyric its clip is at, set by the draw loop on the mouths' clock
+  const [lyricAt, setLyricAt] = useState<{ line: string; idx: number } | null>(null);
+  const lyricAtRef = useRef<{ line: string; idx: number } | null>(null);
+  const shownLine =
+    activeLine?.lyrics?.length && lyricAt && lyricAt.line === activeLine.id ? lineAtLyric(activeLine, lyricAt.idx) : activeLine;
 
   const currentScene = story.scenes[sceneIdx];
 
@@ -373,6 +379,14 @@ export function CinemaStage({
       const vAge = Math.max(0, (now - vibe.start) / 1000);
       // the mouth follows the clip (paused with it, at its rate); recording keeps the virtual clock
       const lipAge = recordMode ? vAge : voiceAge(now);
+      if (vLine?.lyrics?.length) {
+        const idx = lyricIndexAt(vLine.lyrics, lipAge);
+        const was = lyricAtRef.current;
+        if (!was || was.line !== vLine.id || was.idx !== idx) {
+          lyricAtRef.current = { line: vLine.id, idx };
+          setLyricAt(lyricAtRef.current);
+        }
+      }
       const lipProbe = window.__JP_LIP_PROBE__;
       if (lipProbe) {
         lipProbe.age = lipAge;
@@ -593,10 +607,12 @@ export function CinemaStage({
             }
             interactionCtrl.driveFrameRef.current = frame;
           }
+          // singing along (`chorus`): this person's own mora timeline on the same clip
+          const along = vLine?.chorus?.[id];
           const talk =
             def.kind.startsWith("mascot:") && vLine
-              ? id === speakerId
-                ? { talk: { mouth: vLine.mouth, age: lipAge, dur: vLine.durationSec ?? 1.5 } }
+              ? id === speakerId || along !== undefined
+                ? { talk: { mouth: id === speakerId ? vLine.mouth : along || vLine.mouth, age: lipAge, dur: vLine.durationSec ?? 1.5 } }
                 : speakerId && states[speakerId]?.visible
                   ? { lookAtX: states[speakerId].x }
                   : undefined
@@ -890,10 +906,10 @@ export function CinemaStage({
   ]);
 
   const stamp = stampOf(currentScene.stamp);
-  const telop: LineTelop | null = activeLine?.telop
-    ? typeof activeLine.telop === "string"
-      ? { text: activeLine.telop }
-      : activeLine.telop
+  const telop: LineTelop | null = shownLine?.telop
+    ? typeof shownLine.telop === "string"
+      ? { text: shownLine.telop }
+      : shownLine.telop
     : null;
   const title = currentScene.titleCard?.title ?? currentScene.bannerTitle ?? story.titleJa;
   const subtitle = currentScene.titleCard?.subtitle ?? currentScene.bannerSubtitle ?? story.level;
@@ -1040,7 +1056,7 @@ export function CinemaStage({
             peopleStateRef={peopleStateRef}
             telop={telop}
             telopOn={playback.telopOn}
-            activeLineId={activeLine?.id}
+            activeLineId={shownLine && shownLine !== activeLine && lyricAt ? `${shownLine.id}#${lyricAt.idx}` : activeLine?.id}
             tip={playback.tip}
             title={title}
             subtitle={subtitle}
@@ -1072,7 +1088,7 @@ export function CinemaStage({
         kind={kind}
         phase={phase}
         checkedCount={playback.checkedIds.length}
-        activeLine={activeLine}
+        activeLine={shownLine}
         furiganaMode={furiganaMode}
         recordMode={recordMode}
         vocab={story.reading?.vocab ?? []}

@@ -82,6 +82,33 @@ export interface DialogueLine {
   sfx?: string;
   /** Wait this long before the line starts (the world acts first: someone walks in, takes a bite). */
   waitSec?: number;
+  /**
+   * A song as ONE clip (voices + band mixed, `art-src/youbi-uta/song.py`): its captions follow the clip. Each lyric
+   * shows from `at` seconds into the clip until the next one, in place of the line's own jaRuby / vi (and telop).
+   */
+  lyrics?: LyricCue[];
+  /**
+   * People of the scene who sing along on this clip besides the speaker (`voice`), each with its own mora timeline
+   * (lipsync.py's format; "" = the line's `mouth`): a duet, everyone on a chorus, each mouth on its own parts.
+   */
+  chorus?: Record<string, string>;
+  /**
+   * The VOICEVOX style each `chorus` person sings with (`{ tanu: 3003 }`): the clip has their voices too, so the
+   * credits name them (`VOICEVOX:<character>`) like the line's `speakerId`.
+   */
+  singers?: Record<string, number>;
+}
+
+/** One caption of a sung line (`DialogueLine.lyrics`). */
+export interface LyricCue {
+  /** Seconds into the line's clip. */
+  at: number;
+  jaRuby: RubyTextValue;
+  vi: string;
+  /** Who sings this part (the caption's speaker; default the line's `speakerLabel`). */
+  speakerLabel?: string;
+  /** A big caption over the stage while this part is sung. */
+  telop?: string | LineTelop;
 }
 
 export interface LineTelop {
@@ -234,6 +261,9 @@ export interface DragItem {
   /** Interchangeable items (six dango, three plates): any item of the pool may be picked, and a drop near ANY
    *  free target of the pool fills the first free one in list order (a pyramid builds bottom row first). */
   pool?: string;
+  /** Said when this item lands on its target (the day's name as its card goes up), queued after any line still
+   *  playing — never over it. */
+  line?: DialogueLine;
 }
 
 export interface TapSpot {

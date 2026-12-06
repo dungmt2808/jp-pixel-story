@@ -5,6 +5,7 @@ import { type CinemaSceneKind, type Side } from "../../engine/cinemaModel";
 import type { Vec } from "../../engine/cinemaUi";
 import { lineSfx } from "../../engine/cinemaVibe";
 import type { CueAnchors } from "../../engine/cues";
+import { hasTelop } from "../../engine/lyrics";
 import { logStoryEvent } from "../../engine/stageRuntime";
 import type { DialogueLine, MascotTip, MiniGameChoice, StoryData, StoryScene } from "../../types/story";
 import { easeOutCubic, type CinemaPhase } from "./stageActor";
@@ -180,12 +181,12 @@ export function useScenePlayback({
 
   // Telop display lifetime
   useEffect(() => {
-    if (!activeLine?.telop) {
+    if (!hasTelop(activeLine)) {
       setTelopOn(false);
       return;
     }
     setTelopOn(true);
-    const id = window.setTimeout(() => setTelopOn(false), Math.round((activeLine.durationSec ?? 3) * 1000) + 300);
+    const id = window.setTimeout(() => setTelopOn(false), Math.round((activeLine?.durationSec ?? 3) * 1000) + 300);
     return () => window.clearTimeout(id);
   }, [activeLine]);
 
@@ -331,6 +332,9 @@ export function useScenePlayback({
             c.down = false;
             await pauseableSleep(450, isCancelled);
             await waitStepLine(dragRef.current.filter((d) => d.placed).length);
+            // the item's own line (a card's name as it goes up) is heard before the next one
+            const said = interaction.items?.[i]?.line;
+            if (said && dragRef.current[i]?.placed) await pauseableSleep((said.durationSec ?? 1.2) * 1000 + 350, isCancelled);
           }
         } else if (interaction.type === "tap") {
           for (const s of interaction.spots ?? []) {

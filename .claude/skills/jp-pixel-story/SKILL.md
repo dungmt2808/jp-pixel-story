@@ -94,7 +94,11 @@ overwritten) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise 
 `aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, caption
 above; a scene's own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
 `dance_wassup` in a scene with `bgm: "club"` (they start together, so they stay on the beat; `voice_only: true` for a
-copy to put a trend sound on in the app — never put copyrighted music in a lesson). A guest character for another AI: `character_export_card` /
+copy to put a trend sound on in the app — never put copyrighted music in a lesson). A song of the lesson's own is ONE
+clip (VOICEVOX singing + a band) on one line with `lyrics` (captions on the clip), `chorus` (the mascots singing along,
+each with its own mouth) and `singers` (their singing voices, credited) — written by a script, as
+`art-src/youbi-uta/song.py` + `build_story.py` (「ようびの うた」, story-schema.md "Songs"); its singers dance
+`sing_sway` from a cue on that line. A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
 
 Read schema references before creating files:

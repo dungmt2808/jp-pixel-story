@@ -118,6 +118,10 @@ async function playToTheEnd(page, item, holdSec, { touch = null } = {}) {
       await page.waitForTimeout(16);
     }
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // a finger lifting off a quick swipe starts a fling, and Chrome swallows a tap that lands within its tap-suppression
+    // window (touchstart / touchend, no click). The lesson's TIẾP TỤC shows ~5 ms after the drop (no line after the
+    // game), so the test tapped ~40 ms after lifting — faster than a person can — and lost the click now and then.
+    await page.waitForTimeout(400);
   } else {
     await page.mouse.move(x0, y0);
     await page.mouse.down();

@@ -177,6 +177,9 @@ def _spoken(sc: dict) -> Iterator[tuple[str, Any]]:
     for i, sp in enumerate(inter.get("spots") or []):
         if isinstance(sp, dict) and sp.get("line"):
             yield f"interaction.spots[{i}].line", sp["line"]
+    for i, it in enumerate(inter.get("items") or []):
+        if isinstance(it, dict) and it.get("line"):
+            yield f"interaction.items[{i}].line", it["line"]
     for pid, p in (sc.get("people") or {}).items():
         if isinstance(p, dict) and isinstance(p.get("onTap"), dict) and p["onTap"].get("line"):
             yield f"{pid}.onTap.line", p["onTap"]["line"]
