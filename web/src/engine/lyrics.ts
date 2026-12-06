@@ -17,9 +17,12 @@ export function lyricIndexAt(lyrics: LyricCue[] | undefined, age: number): numbe
   return idx;
 }
 
-/** The line as the caption bar shows it while lyric `idx` is sung (its words, singer and telop). */
-export function lineAtLyric(line: DialogueLine, idx: number): DialogueLine {
-  const cue = idx >= 0 ? line.lyrics?.[idx] : undefined;
+/**
+ * The line as the caption bar shows it while lyric `idx` is sung (its words, singer and telop) — or, with `cues`, while
+ * that part of a long spoken line is said (engine/captionPages.ts).
+ */
+export function lineAtLyric(line: DialogueLine, idx: number, cues: LyricCue[] | undefined = line.lyrics): DialogueLine {
+  const cue = idx >= 0 ? cues?.[idx] : undefined;
   if (!cue) return line;
   return {
     ...line,

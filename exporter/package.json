@@ -16,7 +16,8 @@
     "test:props": "node tests/props.e2e.mjs",
     "test:site": "node tests/site.e2e.mjs",
     "test:package": "node tests/package.e2e.mjs",
-    "test:mcp": "node tests/mcp.e2e.mjs"
+    "test:mcp": "node tests/mcp.e2e.mjs",
+    "test:media": "node tests/media.e2e.mjs"
   },
   "dependencies": {
     "playwright": "1.65.2"

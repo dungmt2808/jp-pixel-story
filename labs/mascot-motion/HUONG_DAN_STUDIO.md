@@ -31,6 +31,7 @@ Mục lục
 | Kiểm tra bài | kiểm tra nhanh trong trình duyệt | + `content_validator` thật (âm thanh, hình, bảng màu…) |
 | Tạo giọng 🔊 | — | cần VOICEVOX chạy ở máy (`VOICEVOX_URL`, mặc định `http://127.0.0.1:50021`) |
 | 📦 Xuất gói | — | có |
+| 🎬 Xuất video, ♪ Bài hát | — | có (video cần `web/dist`: `cd web && npm run build:site`; hát cần VOICEVOX) |
 | AI (Gemini) | dán khoá Gemini của bạn trong thẻ AI | đặt `GEMINI_API_KEY` khi chạy server (hoặc dán khoá như trên web) |
 
 Ở máy, muốn xem thử bài trong app chính thì chạy thêm app:
@@ -188,6 +189,24 @@ vàng: thử sửa ở đây được, nhưng phải chép thay đổi vào scri
 - ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu: động tác, mẹo ngữ pháp (`tips`), nhãn (`labels`).
 - Mỗi câu có dấu trạng thái giọng: **chưa có**, **✓** (clip đúng chữ), **♪ cũ** (chữ đã đổi sau khi tạo giọng — xem thử
   sẽ không phát clip cũ).
+- Câu dài: trong video (và khung dọc 9:16) phụ đề có chiều cao cố định, nên câu dài tự được chia 2–3 trang, cắt ở dấu câu
+  (không cắt trong 「」), mỗi trang đổi đúng chỗ giọng ngắt hơi. Không cần làm gì; hai câu ngắn vẫn dễ đọc hơn một câu dài.
+
+### 6.3b. Bài hát (♪ Bài hát, trên máy)
+Mascot trong cảnh hát một bài **tự sáng tác**: VOICEVOX hát từng người + một ban nhạc nhỏ, thành **một** câu của cảnh (lời
+chạy theo clip, miệng từng mascot mở đúng phần của mình, giọng hát được ghi công).
+1. Chọn cảnh có mascot (タヌ, ピヨ, ダイフク), bấm **♪ Bài hát**. Hộp mở với một bản nhạc mẫu cho các mascot của cảnh.
+2. Viết bản nhạc (JSON): mỗi `phrases` là một dòng phụ đề — `notes` là `âm tiết:nốt:số phách` (`よ:E4:2`, `_` là nghỉ),
+   `chords` theo ô nhịp chia bởi `|`, `who` là người hát (id trong cảnh) hoặc `"all"`. Thêm màu: `"band"` `ukulele` /
+   `lullaby` / `piano` / `brass`; `"time": "3/4"` (valse); giọng thứ `"key": "Am"`; bè hai cho một câu:
+   `"harmony": {"who": "piyo", "third": "below"}`. Cách viết đầy đủ: skill jp-pixel-story, mục "Songs".
+3. **Kiểm tra** (không cần VOICEVOX): đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề (は hát là わ), quãng,
+   hợp âm, và giây hiện của từng dòng phụ đề.
+4. **▶ Hát thử**: VOICEVOX hát vào một file nháp để nghe — bài học không đổi. Studio đo cao độ từng nốt đã hát so với bản
+   nhạc ("✓ cao độ: N nốt hát đúng"; nốt lệch hơn 50 cent được liệt kê để sửa).
+5. **♪ Hát vào bài**: thành câu mới cuối cảnh (hoặc hát lại câu đang chọn ở ô *Câu*); ô *nhún theo nhạc* thêm động tác
+   `sing_sway` cho từng người hát. Bản nhạc được giữ trong câu (`songScore`): mở lại ♪ Bài hát, chọn câu đó, sửa và hát lại.
+   Rồi ▶ Xem thử cảnh và **Lưu bài**. Nút 🔊 không đọc câu hát.
 
 ### 6.4. Trò chơi trong cảnh
 - **+ Trò kéo thả:** thêm món (**+ món**) và chỗ thả; kéo vị trí trên sân khấu. Các món phải cách nhau > 18 px.
@@ -242,7 +261,11 @@ Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví d�
   động tác / khách mời bài dùng đúng như trong Studio lúc đó (kể cả chưa lưu), `manifest.json` (sha256 từng file),
   `CREDITS.md`, giấy phép. Câu chưa có giọng mới hoặc bài còn lỗi thì Studio hỏi trước.
 - **Mở gói:** trang chủ → **📦 Mở gói bài** (không cần server).
-- **MP4:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
+- **🎬 Xuất video** (trên máy, cần `web/dist`): chọn khung **ngang 16:10** hoặc **dọc 9:16** (1080×1920) rồi bấm. Studio
+  đóng gói **bản đang sửa** (chưa cần lưu) và quay MP4 từ gói (mất vài phút; đóng hộp vẫn quay tiếp). Xong thì hộp hiện
+  video để xem, nút **⬇ Tải MP4**, đoạn **mô tả để đăng** (tên bài, ghi công giọng VOICEVOX, tác giả, giấy phép — nút
+  *Chép mô tả*) và các vấn đề nếu có (phụ đề bị cắt, giọng chồng nhau, thiếu file). File nằm ở `exporter/out/studio/`.
+- **MP4 bằng dòng lệnh:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
 - **Ghi công trong video:** không có dòng ghi công nào đè lên bài; MP4 kết thúc bằng thẻ ghi công 4 giây (giọng
   `VOICEVOX:<nhân vật>`, tác giả, giấy phép) và có thêm `<mp4>.description.txt` — đoạn chữ để dán vào phần mô tả khi đăng.
 - **Video dọc cho TikTok / Reels / Shorts:** thêm `--aspect 9:16` (1080×1920: khung sân khấu, phụ đề ở dưới khung, mỗi
@@ -330,8 +353,8 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
 | `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`) | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
-| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | (exporter) |
-| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát). Cách viết: skill, mục "Songs" | (script `art-src/youbi-uta/song.py`) |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
+| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát). Cách viết: skill, mục "Songs" | ♪ Bài hát |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
 Các thao tác của `lesson_edit`:

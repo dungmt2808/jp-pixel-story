@@ -87,6 +87,9 @@
         <button id="lessonVoiceAll" title="Tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần studio_server.py + VOICEVOX)">🔊 Giọng câu đã đổi</button>
         <button id="lessonShare" title="Link chứa cả bài: gửi cho người khác chơi (dùng địa chỉ ô App)">🔗 Chia sẻ</button>
         <button id="lessonPackage" title="Gói bài (.lesson.zip): story.json của bản đang sửa + mọi file giọng / hình bài dùng + ghi công — mở trên trang bằng 📦 Mở gói bài, xuất MP4 bằng exporter --package (cần studio_server.py)">📦 Xuất gói</button>
+        <button id="lessonVideo" title="Video MP4 của bản đang sửa (chưa cần lưu), làm từ gói bài: phụ đề dưới khung, thẻ ghi công ở cuối, kèm đoạn mô tả để đăng (cần studio_server.py + web/dist)">🎬 Xuất video</button>
+        <select id="lessonVideoAspect" title="Khung video: ngang 16:10 (YouTube, lớp học) hoặc dọc 9:16 1080×1920 (TikTok / Reels / Shorts)"><option value="16:10">ngang 16:10</option><option value="9:16">dọc 9:16</option></select>
+        <button id="lessonSong" title="Bài hát của cảnh đang chọn: viết bản nhạc (nốt, hợp âm, lời), kiểm tra, hát thử, rồi chèn thành một câu hát (cần studio_server.py + VOICEVOX)">♪ Bài hát</button>
         <label title="Địa chỉ app chính (web/): trên trang web là ../../, ở máy là npm run dev (http://127.0.0.1:5173/)"><span>App</span><input id="lessonApp" type="text"></label>
         <span class="grow"></span>
         <span id="lessonPreviewNote" class="hint"></span>

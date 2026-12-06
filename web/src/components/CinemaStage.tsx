@@ -45,6 +45,7 @@ import { drawMascotDuet, drawPerson, duetPair, personAt, personBox, type DuetSid
 import { duetRole, eventSoundsBetween } from "../engine/proc/mascotProps";
 import { VIRTUAL_H, VIRTUAL_W } from "../engine/pixelRenderer";
 import { drawPixelImage } from "../engine/pixelScale";
+import { captionPagesOf, PAGE_BUDGET } from "../engine/captionPages";
 import { lineAtLyric, lyricIndexAt } from "../engine/lyrics";
 import { isPortraitMode, portraitBox } from "../engine/portrait";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
@@ -151,18 +152,30 @@ export function CinemaStage({
   // a sung line (`lyrics`): which lyric its clip is at, set by the draw loop on the mouths' clock
   const [lyricAt, setLyricAt] = useState<{ line: string; idx: number } | null>(null);
   const lyricAtRef = useRef<{ line: string; idx: number } | null>(null);
-  // never the whole song: until the draw loop has read the clip's clock (the line's first frame) or before the first
-  // lyric's `at`, its first lyric — the line's own jaRuby is every verse at once (a 9:16 caption cannot hold it)
-  const shownLine = activeLine?.lyrics?.length
-    ? lineAtLyric(activeLine, lyricAt && lyricAt.line === activeLine.id ? Math.max(0, lyricAt.idx) : 0)
-    : activeLine;
-
-  const currentScene = story.scenes[sceneIdx];
-
   // Portrait (9:16, `?aspect=9:16`): the stage sits in a phone-shaped frame and each scene shows a window of it
   // round its people (engine/portrait.ts); the caption goes under it. The voices are credited at the end of a video
   // (exporter: the end card, <out>.description.txt) and under the player, never over the lesson.
   const portrait = useMemo(() => isPortraitMode(), []);
+  // A caption box of a fixed height (9:16, a video) shows a long line in parts, each while the voice says it
+  // (engine/captionPages.ts); the landscape app's caption grows with its line instead.
+  const pageBudget = portrait ? PAGE_BUDGET.portrait : recordMode ? PAGE_BUDGET.landscape : null;
+  /** what a line's caption follows on its voice's clock: a song's lyrics, or a long line's parts */
+  const cuesOf = useCallback(
+    (line: DialogueLine | null | undefined) =>
+      line?.lyrics?.length ? line.lyrics : pageBudget ? captionPagesOf(line, pageBudget) ?? undefined : undefined,
+    [pageBudget]
+  );
+  const cuesOfRef = useRef(cuesOf);
+  cuesOfRef.current = cuesOf;
+  // never the whole song: until the draw loop has read the clip's clock (the line's first frame) or before the first
+  // lyric's `at`, its first lyric — the line's own jaRuby is every verse at once (a 9:16 caption cannot hold it)
+  const activeCues = cuesOf(activeLine);
+  const shownLine =
+    activeLine && activeCues
+      ? lineAtLyric(activeLine, lyricAt && lyricAt.line === activeLine.id ? Math.max(0, lyricAt.idx) : 0, activeCues)
+      : activeLine;
+
+  const currentScene = story.scenes[sceneIdx];
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [pinHost, setPinHost] = useState<HTMLDivElement | null>(null);
   const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
@@ -391,8 +404,9 @@ export function CinemaStage({
       const vAge = Math.max(0, (now - vibe.start) / 1000);
       // the mouth follows the clip (paused with it, at its rate); recording keeps the virtual clock
       const lipAge = recordMode ? vAge : voiceAge(now);
-      if (vLine?.lyrics?.length) {
-        const idx = lyricIndexAt(vLine.lyrics, lipAge);
+      const vCues = cuesOfRef.current(vLine);
+      if (vLine && vCues) {
+        const idx = lyricIndexAt(vCues, lipAge);
         const was = lyricAtRef.current;
         if (!was || was.line !== vLine.id || was.idx !== idx) {
           lyricAtRef.current = { line: vLine.id, idx };

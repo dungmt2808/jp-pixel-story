@@ -44,6 +44,7 @@ const ui = await loadTsModule("src/engine/cinemaUi.ts");
 const procMascot = await loadTsModule("src/engine/mascot/index.ts");
 const portrait = await loadTsModule("src/engine/portrait.ts");
 const lyrics = await loadTsModule("src/engine/lyrics.ts");
+const pages = await loadTsModule("src/engine/captionPages.ts");
 const studioSets = await loadTsModule("src/engine/proc/studioSets.ts");
 
 let passed = 0;
@@ -1302,6 +1303,58 @@ test("portrait mode: ?aspect=9:16 (or 9x16, or portrait=1) only", () => {
     assert.equal(lyrics.hasTelop(null), false);
   });
 }
+
+test("captionPages: a long line in parts cut at its punctuation, each shown from the pause the voice makes there", () => {
+  const P = pages.PAGE_BUDGET.portrait;
+  // gongitsune g41: two sentences, a pause of 0.55 s between them on the mouth timeline
+  const line = {
+    id: "g41", voice: "n", jaPlain: "",
+    jaRuby: "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}をばたりと{取|と}り{落|お}としました。{青|あお}いけむりが、まだつつ{口|ぐち}から{細|ほそ}く{出|で}ていました。",
+    vi: "Hyōjū buông rơi khẩu súng. Làn khói xanh vẫn còn bay lên mảnh mai từ nòng súng.",
+    mouth: "0.00:n 0.10:o 0.40:u 0.80:a 1.20:i 1.60:o 2.00:a 2.40:i 2.80:a 3.10:n 3.65:a 4.00:o 4.40:i 4.80:a 5.20:u 5.60:o 6.00:i 6.40:a 6.80:i 7.20:n",
+    durationSec: 7.4,
+  };
+  const ps = pages.captionPages(line, P);
+  assert.equal(ps.length, 2);
+  assert.equal(ps[0].at, 0);
+  assert.equal(ps[0].jaRuby, "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}をばたりと{取|と}り{落|お}としました。", "cut at the sentence end, ruby kept whole");
+  assert.equal(ps[1].jaRuby, "{青|あお}いけむりが、まだつつ{口|ぐち}から{細|ほそ}く{出|で}ていました。");
+  assert.deepEqual(ps.map((p) => p.vi), ["Hyōjū buông rơi khẩu súng.", "Làn khói xanh vẫn còn bay lên mảnh mai từ nòng súng."], "the matching sentence");
+  assert.equal(ps[1].at, 3.1, "from the pause between the sentences (the mouth shut at 3.10 s for 0.55 s)");
+  // short lines, songs and lines without a voice to time the parts on stay whole
+  assert.equal(pages.captionPages({ ...line, jaRuby: "{兵十|ひょうじゅう}は、{鉄砲|てっぽう}を{落|お}としました。", vi: "Hyōjū buông rơi khẩu súng." }, P), null);
+  assert.equal(pages.captionPages({ ...line, lyrics: [{ at: 0, jaRuby: "a", vi: "a" }] }, P), null);
+  assert.equal(pages.captionPages({ ...line, mouth: undefined, durationSec: undefined }, P), null);
+  // no mouth: the share of the morae of the clip's length
+  const byLength = pages.captionPages({ ...line, mouth: undefined }, P);
+  assert.ok(byLength[1].at > 2.5 && byLength[1].at < 4.5, String(byLength[1].at));
+  // never inside 「」: a quote with commas is not cut, and with no other place to cut the line stays whole
+  const quoted = { ...line, jaRuby: "おじいさんは「{町|まち}で{笠|かさ}を{売|う}って、お{餅|もち}を{買|か}ってきますよ、ばあさん」と{言|い}ってでかけて{行|い}きました", vi: "Ông lão nói 'Tôi sẽ ra chợ bán nón rồi mua bánh mochi về nhé, bà nó' rồi lên đường đi ra chợ thật xa." };
+  assert.equal(pages.captionPages(quoted, P), null);
+  // a 16:10 video lets a line be longer before it is split
+  assert.equal(pages.captionPages(line, pages.PAGE_BUDGET.landscape), null);
+  // the same line object gives the same parts (made once)
+  assert.equal(pages.captionPagesOf(line, P), pages.captionPagesOf(line, P));
+});
+
+test("captionPages: three parts for a very long line, the Vietnamese cut at the clause nearest the same share", () => {
+  const P = pages.PAGE_BUDGET.portrait;
+  const line = {
+    id: "x", voice: "n", jaPlain: "",
+    jaRuby: "{春子|はるこ}さんたちは、{私|わたし}を{喜|よろこ}ばせるために、いつもはしていない「{日本|にほん}の{生活|せいかつ}」をしてくれたのです。{私|わたし}は、{春子|はるこ}さんたちの{気持|きも}ちを{知|し}って、うれしくなりました。",
+    vi: "Gia đình Haruko đã làm 'cuộc sống kiểu Nhật' mà bình thường họ chẳng làm, chỉ để khiến tôi vui. Hiểu được tấm lòng của họ, tôi càng thấy hạnh phúc hơn.",
+    mouth: "0.00:n 0.25:a 1.52:n 2.07:a 4.11:n 4.60:i 5.86:n 6.41:i 7.67:n 8.51:o 9.72:n 10.35:a 11.07:n 11.67:a 14.04:n 14.73:u 15.80:n",
+    durationSec: 16.2,
+  };
+  const ps = pages.captionPages(line, P);
+  assert.equal(ps.length, 3);
+  for (const p of ps) assert.ok(p.jaRuby.replace(/\{([^|}]*)\|[^}]*\}/g, "$1").length <= 36, p.jaRuby);
+  assert.ok(ps.every((p) => p.vi.length > 10), JSON.stringify(ps.map((p) => p.vi)));
+  assert.equal(ps.map((p) => p.vi).join(" "), line.vi, "every word of the Vietnamese, in order");
+  assert.ok(ps[1].at > 0 && ps[2].at > ps[1].at && ps[2].at < 16.2, JSON.stringify(ps.map((p) => p.at)));
+  assert.ok([1.52, 4.11, 5.86, 7.67, 9.72, 11.07, 14.04].includes(ps[1].at) && [4.11, 5.86, 7.67, 9.72, 11.07, 14.04].includes(ps[2].at), "on pauses");
+  assert.ok(!ps[0].jaRuby.includes("「") || ps[0].jaRuby.includes("」"), "a quote is never cut");
+});
 
 test("easedValue: a set value a cue changed eases over its time (the stage curtains open, never jump)", () => {
   const st = (t, extra = {}) => ({ t, values: { curtain: 0 }, prev: { curtain: 1 }, since: { curtain: 2 }, ...extra });

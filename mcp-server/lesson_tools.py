@@ -313,10 +313,115 @@ def song_check(score: dict | str, lesson_id: str = "", scene: str | int | None =
             return {"ok": False, "errors": [f"score: not JSON ({exc})"], "warnings": []}
     if lesson_id and scene is not None and isinstance(score, dict):
         story, _, _ = _read(lesson_id)
+        return song_check_story(story, score, scene)
+    return song_maker.check(score)
+
+
+def song_check_story(story: dict, score: dict | str, scene: str | int) -> dict:
+    """song_check against a story as it is (the Studio's unsaved draft): the singers completed from its scene"""
+    import song_maker
+
+    if isinstance(score, str):
+        try:
+            score = json.loads(score)
+        except ValueError as exc:
+            return {"ok": False, "errors": [f"score: not JSON ({exc})"], "warnings": []}
+    if not isinstance(score, dict):
+        return {"ok": False, "errors": ["score: a JSON object (song_maker.py)"], "warnings": []}
+    try:
         sc = _scene_of(story, scene)
         styles, names = _singing_voices(story, sc, score)
-        score = {**score, "singers": styles, "names": names}
-    return song_maker.check(score)
+    except LessonToolError as exc:
+        return {"ok": False, "errors": [str(exc)], "warnings": []}
+    return song_maker.check({**score, "singers": styles, "names": names})
+
+
+def _song_ready(story: dict, score: dict | str, scene: str | int) -> tuple[dict | None, dict]:
+    """the score checked against the story's scene: (norm, report) — norm None when it cannot be sung"""
+    import song_maker
+
+    rep = song_check_story(story, score, scene)
+    if not rep["ok"]:
+        return None, rep
+    sc = _scene_of(story, scene)
+    score = json.loads(score) if isinstance(score, str) else score
+    styles, names = _singing_voices(story, sc, score)
+    return song_maker.load({**score, "singers": styles, "names": names}), {**rep, "singers": styles}
+
+
+def sing_line(story_id: str, story: dict, score: dict | str, scene: str | int, line_id: str, voice: str = "", vi: str = "") -> dict:
+    """The score sung as the clip of line `line_id` (the line need not exist yet: the Studio adds it after) of a story
+    as it is — saved or the Studio's draft. The clip goes next to the lesson's audio (stories/<id>/audio/<line>-<hash>);
+    the line's fields come back to set or merge: the lyrics, `voice`'s mouth (default: who sings most), the chorus,
+    the singers, `songScore` (the score, to change the song later) and a ttsHash. Nothing is saved here."""
+    import song_maker
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(line_id or "")):
+        raise LessonToolError(f"line '{line_id}': a line id (a-z 0-9 _ -)")
+    norm, rep = _song_ready(story, score, scene)
+    if norm is None:
+        return {"ok": False, "errors": rep["errors"], "warnings": rep["warnings"]}
+    sung = song_maker.singers_of(norm)
+    if not voice:
+        count = {s: sum(1 for p in norm["phrases"] if song_maker.sings(norm, p["who"], s)) for s in sung}
+        voice = max(sung, key=lambda s: (count[s], -sung.index(s)))
+    if voice not in sung:
+        raise LessonToolError(f"voice '{voice}': sings no phrase of this song ({', '.join(sung)})")
+    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
+    if voice not in voices:
+        raise LessonToolError(f"voice '{voice}': the lesson has no voice of that name ({', '.join(voices)}): the singer of a "
+                              f"line is a lesson voice and the scene's person of the same id")
+    fp = song_maker.fingerprint(norm)
+    ext = "mp3" if shutil.which("ffmpeg") else "wav"
+    name = f"{line_id}-{fp}.{ext}"
+    path = studio().story_folder(story_id) / "audio" / name
+    url = f"/stories/{story_id}/audio/{name}"
+    try:
+        info = song_maker.render(norm, path)
+    except song_maker.VoicevoxUnavailable as exc:
+        raise LessonToolError(f"{exc} — start VOICEVOX (voicevox_health) and try again") from exc
+    fields = song_maker.sung_line(norm, info, voice, url, vi=vi)
+    fields["songScore"] = json.loads(score) if isinstance(score, str) else score
+    tts, _ = studio()._speech_modules()
+    spec = tts.story_line_spec({"id": line_id, **fields}, voices)
+    if spec is not None:
+        fields["ttsHash"] = spec.fingerprint()  # its words' clip: lesson_voice / voicevox_generate_story_audio keep it
+    return {"ok": True, "fields": fields, "voice": voice, "singers": rep["singers"], "audio": path, "durationSec": info["durationSec"],
+            "pitch": info.get("pitch"), "warnings": rep["warnings"] + _pitch_warnings(info)}
+
+
+def _pitch_warnings(info: dict) -> list[str]:
+    """the notes VOICEVOX sang off the written pitch (song_maker.pitch_report), as warnings to look at"""
+    off = (info.get("pitch") or {}).get("off") or []
+    return [f"sung off pitch: {x}" for x in off[:6]] + ([f"… and {len(off) - 6} more notes off pitch"] if len(off) > 6 else [])
+
+
+def song_preview(story: dict | None, score: dict | str, scene: str | int | None = None) -> dict:
+    """The score sung into a scratch clip to listen to (exporter/out/song-preview/<fingerprint>.mp3, made once): nothing
+    of the lesson changes. With a story + scene the singers come from it, as sing_line takes them."""
+    import song_maker
+
+    if isinstance(story, dict) and scene is not None:
+        norm, rep = _song_ready(story, score, scene)
+    else:
+        rep = song_maker.check(score)
+        norm = song_maker.load(score) if rep["ok"] else None
+    if norm is None:
+        return {"ok": False, "errors": rep["errors"], "warnings": rep["warnings"]}
+    fp = song_maker.fingerprint(norm)
+    ext = "mp3" if shutil.which("ffmpeg") else "wav"
+    path = OUT_DIR / "song-preview" / f"{fp}.{ext}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    made = path.with_name(f"{fp}.json")  # the same score (the same fingerprint) was sung already: that clip
+    info = json.loads(made.read_text(encoding="utf-8")) if path.is_file() and made.is_file() else None
+    if info is None:
+        try:
+            info = song_maker.render(norm, path)
+        except song_maker.VoicevoxUnavailable as exc:
+            raise LessonToolError(f"{exc} — start VOICEVOX (voicevox_health) and try again") from exc
+        made.write_text(json.dumps({"durationSec": info["durationSec"], "pitch": info.get("pitch")}), encoding="utf-8")
+    return {"ok": True, "file": path, "name": path.name, "durationSec": info["durationSec"], "lyrics": song_maker.lyrics(norm),
+            "singers": song_maker.singers_of(norm), "pitch": info.get("pitch"), "warnings": rep["warnings"] + _pitch_warnings(info)}
 
 
 def _scene_of(story: dict, scene: str | int) -> dict:
@@ -382,19 +487,17 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
         raise LessonToolError("score: a JSON object (song_maker.py)")
     sc = _scene_of(story, scene)
     idx = story["scenes"].index(sc)
-    styles, names = _singing_voices(story, sc, score)
-    score = {**score, "singers": styles, "names": names}
-    rep = song_maker.check(score)
+    rep = song_check_story(story, score, idx)
     if not rep["ok"]:
         return {"saved": False, "version": version, "errors": rep["errors"], "warnings": rep["warnings"]}
-    norm = song_maker.load(score)
+    norm, _ = _song_ready(story, score, idx)
     sung = song_maker.singers_of(norm)
     if not voice:
         count = {s: sum(1 for p in norm["phrases"] if song_maker.sings(norm, p["who"], s)) for s in sung}
         voice = max(sung, key=lambda s: (count[s], -sung.index(s)))
+    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
     if voice not in sung:
         raise LessonToolError(f"voice '{voice}': sings no phrase of this song ({', '.join(sung)})")
-    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
     if voice not in voices:
         raise LessonToolError(f"voice '{voice}': the lesson has no voice of that name ({', '.join(voices)}): the singer of a "
                               f"line is a lesson voice and the scene's person of the same id")
@@ -411,23 +514,14 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
         work = edited["story"]
         lid = edited["results"][0]["line"]
         target = next(ln for ln in work["scenes"][idx]["lines"] if ln.get("id") == lid)
-    fp = song_maker.fingerprint(norm)
-    ext = "mp3" if shutil.which("ffmpeg") else "wav"
-    name = f"{target['id']}-{fp}.{ext}"
-    path = studio().story_folder(lesson_id) / "audio" / name
-    url = f"/stories/{lesson_id}/audio/{name}"
-    try:
-        info = song_maker.render(norm, path)
-    except song_maker.VoicevoxUnavailable as exc:
-        raise LessonToolError(f"{exc} — start VOICEVOX (voicevox_health) and try again") from exc
-    fields = song_maker.sung_line(norm, info, voice, url, vi=vi)
-    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics"):
+    made = sing_line(lesson_id, work, score, idx, target["id"], voice=voice, vi=vi)
+    if not made["ok"]:
+        return {"saved": False, "version": version, "errors": made["errors"], "warnings": made["warnings"]}
+    fields = made["fields"]
+    path, info, styles = made["audio"], {"durationSec": made["durationSec"]}, made["singers"]
+    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore"):
         target.pop(k, None)
     target.update(fields)
-    tts, _ = studio()._speech_modules()
-    spec = tts.story_line_spec(target, work.get("voices") or {})
-    if spec is not None:
-        target["ttsHash"] = spec.fingerprint()  # its words' clip: lesson_voice / voicevox_generate_story_audio keep it
     full = studio().validate_lesson(lesson_id, work)
     res = studio().save_lesson(lesson_id, work, force=True, base_version=version)
     if res.get("conflict"):
@@ -435,7 +529,7 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
     return {"saved": True, "version": res["version"], "scene": sc.get("id"), "line": target["id"], "audio": _shown(path),
             "durationSec": info["durationSec"], "voice": voice, "singers": styles, "lyrics": [
                 {"at": x["at"], "who": x.get("speakerLabel", ""), "jaRuby": x["jaRuby"]} for x in fields["lyrics"]],
-            "warnings": rep["warnings"], "issues": full["issues"],
+            "pitch": made["pitch"], "warnings": made["warnings"], "issues": full["issues"],
             "look_at": "lesson_preview the scene while it sings (mouths, the caption), then dance: add_cue {line, who, action: 'sing_sway'}"}
 
 
@@ -649,6 +743,46 @@ def _wait(job: dict[str, Any], wait_sec: float) -> dict:
     return _job_view(job)
 
 
+def start_export(lesson_id: str, zip_bytes: bytes, out: Path, fps: int = 30, width: int = 0, voice_only: bool = False,
+                 max_sec: int = 600, aspect: str = "16:10") -> tuple[dict[str, Any], bool]:
+    """an MP4 of a lesson package as a job of this server (the MCP tool, the Studio's 🎬 button): (job, already) —
+    `already`: that file was being made by a job that is still running, which is the one returned"""
+    _aspect_args(aspect, width)  # a wrong aspect is refused now, not minutes later in the job
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with _JOBS_LOCK:
+        busy = next((j for j in _JOBS.values() if j["out"] == str(out) and j["thread"].is_alive()), None)
+        if busy is not None:
+            return busy, True
+        job_id = f"{lesson_id}-{int(time.time())}-{len(_JOBS) + 1}"
+        job: dict[str, Any] = {"id": job_id, "lesson": lesson_id, "out": str(out), "t0": time.monotonic(),
+                               "log": str(out) + ".log", "result": None, "error": None}
+
+        def run(job=job) -> None:
+            try:
+                job["result"] = _export_mp4_run(lesson_id, zip_bytes, out, fps, width, voice_only, max_sec, Path(job["log"]),
+                                                aspect=aspect)
+            except Exception as exc:  # noqa: BLE001 — the job answers with it instead of a lost traceback
+                job["error"] = str(exc)[-2000:]
+
+        job["thread"] = threading.Thread(target=run, name=f"mp4-{job_id}", daemon=True)
+        _JOBS[job_id] = job
+        job["thread"].start()
+    return job, False
+
+
+def export_job(job_id: str) -> dict[str, Any] | None:
+    with _JOBS_LOCK:
+        return _JOBS.get(job_id)
+
+
+def export_job_view(job_id: str, wait_sec: float = 0) -> dict:
+    """where an MP4 job is (the Studio asks every few seconds): {running, progress} or its result"""
+    job = export_job(job_id)
+    if job is None:
+        raise LessonToolError(f"no MP4 job '{job_id}' in this server")
+    return _wait(job, wait_sec)
+
+
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
                       voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> dict:
     _aspect_args(aspect, width)  # a wrong aspect is refused now, not minutes later in the job
@@ -656,26 +790,9 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
     if not res.get("packaged"):
         return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
     out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.mp4"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with _JOBS_LOCK:
-        busy = next((j for j in _JOBS.values() if j["out"] == str(out) and j["thread"].is_alive()), None)
-        if busy is None:
-            job_id = f"{lesson_id}-{int(time.time())}-{len(_JOBS) + 1}"
-            job: dict[str, Any] = {"id": job_id, "lesson": lesson_id, "out": str(out), "t0": time.monotonic(),
-                                   "log": str(out) + ".log", "result": None, "error": None}
-
-            def run(job=job) -> None:
-                try:
-                    job["result"] = _export_mp4_run(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, Path(job["log"]),
-                                                    aspect=aspect)
-                except Exception as exc:  # noqa: BLE001 — the job answers with it instead of a lost traceback
-                    job["error"] = str(exc)[-2000:]
-
-            job["thread"] = threading.Thread(target=run, name=f"mp4-{job_id}", daemon=True)
-            _JOBS[job_id] = job
-            job["thread"].start()
-    if busy is not None:
-        return {**_wait(busy, wait_sec), "note": f"{out.name} is being made already: this is that job"}
+    job, already = start_export(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, aspect)
+    if already:
+        return {**_wait(job, wait_sec), "note": f"{out.name} is being made already: this is that job"}
     return _wait(job, wait_sec)
 
 

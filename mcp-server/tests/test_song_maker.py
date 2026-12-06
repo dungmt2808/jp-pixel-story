@@ -4,6 +4,7 @@ the particle は sung わ), chords that exist — and its parts, captions and fi
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 import song_maker as sm
@@ -144,3 +145,125 @@ def test_the_mouth_follows_the_vowels() -> None:
           {"phoneme": "a", "frame_length": round(0.4 * f)}, {"phoneme": "N", "frame_length": round(0.2 * f)},
           {"phoneme": "pau", "frame_length": round(0.5 * f)}]
     assert [m.split(":")[1] for m in sm.sung_mouth(ph).split()] == ["n", "a", "n"]
+
+
+# ------------------------------------------------------------------ more than a 4/4 song in a major key with a ukulele
+WALTZ = {
+    "id": "tsuki", "bpm": 132, "time": "3/4", "key": "Am", "band": "piano",
+    "title": {"jaRuby": "♪ おつきさま ♪", "vi": "♪ Ông trăng ♪"},
+    "singers": {"tanu": 3003, "piyo": 3008},
+    "phrases": [
+        {"who": "tanu", "jaRuby": "まるい まるい", "vi": "Tròn ơi là tròn",
+         "notes": "ま:A4 る:C5 い:B4 ま:A4:2 る:E4 い:E4:3 _:3", "chords": "Am | Am | E7 | Am"},
+        {"who": "tanu", "jaRuby": "おつきさま", "vi": "Ông trăng ơi", "harmony": {"who": "piyo", "third": "below"},
+         "notes": "お:C5 つ:B4 き:A4 さ:B4:2 ま:A4:4 _:3", "chords": "F | E7 | Am | Dm E7"},
+    ],
+}
+
+
+def test_a_waltz_in_a_minor_key() -> None:
+    """time 3/4: bars of 3 beats (its chords split 2 + 1), two bars of intro and outro, the tonic of A minor opening and
+    closing the song; the runs and the harmony's thirds in the key's own scale"""
+    assert sm.split_bar(["Dm", "E7"], 3) == [(0.0, "Dm"), (2.0, "E7")]
+    assert sm.split_bar(["C", "F", "G"], 3) == [(0.0, "C"), (1.0, "F"), (2.0, "G")]
+    with pytest.raises(ValueError, match="1 to 3 chords"):
+        sm.split_bar(["C", "F", "G", "C"], 3)
+    rep = sm.check(WALTZ)
+    assert rep["ok"] and rep["warnings"] == [], rep
+    assert rep["summary"]["time"] == "3/4" and rep["summary"]["key"] == "Am" and rep["summary"]["bars"] == 2 + 8 + 1
+    norm = sm.load(WALTZ)
+    assert norm["intro"] == 6 and norm["outro"] == 3 and norm["introBars"] == [[(0.0, "Am")], [(0.0, "Am")]] and norm["outroChord"] == "Am"
+    assert sm.scale_run_to(69, 9, scale=sm.scale_of(norm)) == [64, 65, 67, 69]  # E F G A: natural minor
+    assert sm.scale_run_to(69, 9) == [64, 66, 68, 69], "the major scale's run is F# G#"
+    # a phrase of 4/4 bars is not a waltz phrase
+    bad = sm.check({**WALTZ, "phrases": [{**WALTZ["phrases"][0], "notes": "ま:A4:4 _:4"}]})
+    assert any("whole bars of 3 beats" in e for e in bad["errors"]) and any("2 bar(s) of chords" not in e for e in bad["errors"])
+    assert any("1 to 3 chords" in e for e in sm.check({**WALTZ, "introChords": "Am Dm E7 Am"})["errors"])
+    assert any("whole bars of band" in e for e in sm.check({**WALTZ, "intro": 4})["errors"])
+    # a long outro: the ending chord rings over all of it (no silent bar: test_every_band_plays_both_meters)
+    assert sm.check({**WALTZ, "outro": 6})["ok"]
+    assert any("time" in e for e in sm.check({**WALTZ, "time": "5/4"})["errors"])
+    assert any("a key's name" in e for e in sm.check({**WALTZ, "key": "Amaj"})["errors"])
+
+
+def test_a_second_part_in_harmony() -> None:
+    """a phrase's harmony: another singer sings the tune a third below (in A minor: C5 → A4, B4 → G4, A4 → F4), each
+    singer its own part and its own mouth, the caption naming both"""
+    norm = sm.load(WALTZ)
+    h = norm["phrases"][1]["harmony"]
+    assert h["who"] == "piyo" and [n[1] for n in h["notes"] if n[1] is not None] == [69, 67, 65, 67, 65]
+    assert [n[0] for n in h["notes"]] == [n[0] for n in norm["phrases"][1]["notes"]], "the same words"
+    assert sm.singers_of(norm) == ["tanu", "piyo"]
+    piyo = sm.singer_notes(norm, "piyo")
+    assert piyo[0]["key"] is None and [n["key"] for n in piyo if n["key"] is not None] == [69, 67, 65, 67, 65]
+    tanu = [n["key"] for n in sm.singer_notes(norm, "tanu") if n["key"] is not None]
+    assert tanu[-5:] == [72, 71, 69, 71, 69]
+    assert [x.get("speakerLabel") for x in sm.lyrics(norm)][1:] == ["tanu", "tanu・piyo"]
+    # a third above in a major key; the diatonic step keeps a note outside the scale's distance
+    assert sm.diatonic_shift(60, 0, sm.MAJOR, 2) == 64 and sm.diatonic_shift(64, 0, sm.MAJOR, 2) == 67
+    assert sm.diatonic_shift(60, 0, sm.MAJOR, -2) == 57 and sm.diatonic_shift(66, 0, sm.MAJOR, -2) == 62  # F# (D7) → D
+    assert sm.diatonic_shift(68, 9, sm.MINOR, -2) == 64 and sm.diatonic_shift(68, 9, sm.MINOR, 2) == 71  # G# (E7) → E, B
+    # written out: the same beats as the tune; a long 2nd against it is warned about
+    written = {**WALTZ, "phrases": [WALTZ["phrases"][0], {**WALTZ["phrases"][1], "harmony": {
+        "who": "piyo", "notes": "お:A4 つ:G4 き:F4 さ:G4:2 ま:B4:4 _:3"}}]}
+    rep = sm.check(written)
+    assert rep["ok"] and any("a 2nd" in w and "B4" in w for w in rep["warnings"]), rep
+    short = {**WALTZ, "phrases": [{**WALTZ["phrases"][1], "harmony": {"who": "piyo", "notes": "お:A4:3"}}]}
+    assert any("3 beats against the tune's 12" in e for e in sm.check(short)["errors"])
+    for spec, msg in (({"who": "tanu", "third": "below"}, "sings the tune"), ({"who": "neko", "third": "below"}, "one of the singers"),
+                      ({"who": "piyo", "third": "sideways"}, "third"), ("piyo", "harmony")):
+        bad = {**WALTZ, "phrases": [{**WALTZ["phrases"][1], "harmony": spec}]}
+        assert any(msg in e for e in sm.check(bad)["errors"]), (spec, sm.check(bad)["errors"])
+    allbad = {**WALTZ, "phrases": [{**WALTZ["phrases"][1], "who": "all", "harmony": {"who": "piyo", "third": "above"}}]}
+    assert any("sings the tune" in e for e in sm.check(allbad)["errors"])
+
+
+def test_new_parts_change_the_fingerprint_old_scores_keep_theirs() -> None:
+    base = sm.fingerprint(sm.load(GOOD))
+    assert sm.fingerprint(sm.load({**GOOD, "time": "4/4", "key": "C"})) == base, "the defaults written out are the same song"
+    assert sm.fingerprint(sm.load({**GOOD, "key": "Am", "introChords": "C", "outroChord": "C"})) != base
+    assert sm.fingerprint(sm.load({**GOOD, "band": "piano"})) != base
+    harm = {**GOOD, "phrases": [{**GOOD["phrases"][0], "harmony": {"who": "piyo", "third": "below"}}, *GOOD["phrases"][1:]]}
+    assert sm.fingerprint(sm.load(harm)) != base
+
+
+@pytest.mark.parametrize("band", sm.BANDS)
+@pytest.mark.parametrize("time", ["4/4", "3/4"])
+def test_every_band_plays_both_meters(band: str, time: str) -> None:
+    """the band alone (no VOICEVOX): sound in every bar, nothing clipped or broken, the same samples every time"""
+    score = {**WALTZ, "outro": 6} if time == "3/4" else {**GOOD, "phrases": GOOD["phrases"][:2]}  # a two-bar ending too
+    norm = sm.load({**score, "band": band})
+    seconds = sm.total_beats(norm) * sm.beat_sec(norm)
+    out = []
+    for _ in range(2):
+        b = sm.Band(seconds)
+        sm.play_band(norm, b)
+        out.append(b.out)
+    assert np.array_equal(out[0], out[1])
+    x = out[0]
+    assert np.isfinite(x).all() and 0.05 < np.abs(x).max() < 4
+    bar = sm.beat_sec(norm) * norm["bpb"]
+    for k in range(int(seconds / bar)):
+        seg = x[int(k * bar * sm.SR): int((k + 1) * bar * sm.SR)]
+        assert np.sqrt(np.mean(seg ** 2)) > 0.005, f"{band} {time}: bar {k} is silent"
+
+
+def test_the_pitch_report_hears_a_note_sung_off() -> None:
+    """render's pitch check on a singer's take: a take on the notes passes; a note sung 70 cents sharp is named"""
+    norm = sm.load(WALTZ)
+    notes = sm.singer_notes(norm, "tanu")
+
+    def take(detune: dict[int, float]) -> np.ndarray:
+        f, k = [], 0
+        for i, n in enumerate(notes):
+            hz = sm.midi_hz(n["key"] + detune.get(i, 0) / 100) if n["key"] is not None else 0.0
+            f += [hz] * round(n["frame_length"] * sm.SR / sm.FPS)
+        f = np.array(f)
+        ph = 2 * np.pi * np.cumsum(f) / sm.SR
+        return (0.3 * (np.sin(ph) + 0.4 * np.sin(2 * ph)) * (f > 0)).astype(np.float32)
+
+    good = sm.pitch_report(norm, {"tanu": (take({}), notes)})
+    assert good["ok"] and good["checked"] >= 8 and all(abs(p["medianCents"]) < 5 for p in good["phrases"]), good
+    held = next(i for i, n in enumerate(notes) if n["key"] is not None and n["frame_length"] > 2 * sm.FPS * 60 / 132)
+    sharp = sm.pitch_report(norm, {"tanu": (take({held: 70}), notes)})
+    assert not sharp["ok"] and len(sharp["off"]) == 1 and "+7" in sharp["off"][0] and sm.name_of(notes[held]["key"]) in sharp["off"][0], sharp

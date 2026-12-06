@@ -73,12 +73,18 @@ class _FakeVoicevox(BaseHTTPRequestHandler):
             rate = q.get("outputSamplingRate", 24000)
             frames = sum(p["frame_length"] for p in q["phonemes"])
             buf = io.BytesIO()
+            # sung on the query's pitch (song_maker's pitch check hears it in tune), silent on the rests
+            per = rate * 256 / 24000
+            pcm, phase = [], 0.0
+            for k, hz in enumerate(q.get("f0") or [0.0] * frames):
+                for _ in range(round((k + 1) * per) - round(k * per)):
+                    phase += 2 * math.pi * hz / rate
+                    pcm.append(int(4000 * math.sin(phase)) if hz > 0 else 0)
             with wave.open(buf, "wb") as w:
                 w.setnchannels(1)
                 w.setsampwidth(2)
                 w.setframerate(rate)
-                n = int(frames / (24000 / 256) * rate)
-                w.writeframes(b"".join(struct.pack("<h", int(4000 * math.sin(i / rate * 2 * math.pi * 330))) for i in range(n)))
+                w.writeframes(struct.pack(f"<{len(pcm)}h", *pcm))
             out, ctype = buf.getvalue(), "audio/wav"
         elif u.path == "/synthesis":
             q = json.loads(body or b"{}")
@@ -477,6 +483,7 @@ def test_a_song_sung_in_a_lesson(studio) -> None:
     res = lt.lesson_song("uta", SONG, "talk", base_version=made["version"])
     assert res["saved"], res
     assert res["voice"] == "tanu" and res["singers"] == {"tanu": 3003, "piyo": 3008} and res["line"] == "l04"
+    assert res["pitch"]["ok"] and res["warnings"] == [], (res["pitch"], res["warnings"])
     # each singer sang the whole song alone (a rest first; タヌ's solo is a rest for ピヨ)
     assert len(_FakeVoicevox.sung) == 2 and all(n[0]["key"] is None for n in _FakeVoicevox.sung)
     assert "".join(n["lyric"] for n in _FakeVoicevox.sung[0]).startswith("おはよ")
@@ -504,7 +511,40 @@ def test_a_song_sung_in_a_lesson(studio) -> None:
     # what cannot be sung is refused before VOICEVOX sings; a singer who is not a mascot of the scene too
     bad = lt.lesson_song("uta", {**SONG, "phrases": [{**SONG["phrases"][0], "notes": "お:C4:3"}]}, "talk")
     assert not bad["saved"] and any("whole bars" in e for e in bad["errors"])
-    with pytest.raises(lt.LessonToolError, match="not a mascot of scene"):
-        lt.lesson_song("uta", {**SONG, "singers": ["neko"]}, "talk")
+    neko = lt.lesson_song("uta", {**SONG, "singers": ["neko"]}, "talk")
+    assert not neko["saved"] and any("not a mascot of scene" in e for e in neko["errors"]), neko
     with pytest.raises(lt.LessonToolError, match="no such scene"):
         lt.lesson_song("uta", SONG, "nope")
+
+
+def test_a_song_of_a_draft_checked_heard_and_sung_without_saving(studio, monkeypatch) -> None:
+    """what タヌ Studio's ♪ Bài hát calls on its unsaved draft: song_check_story (no VOICEVOX), song_preview (a scratch
+    clip, nothing of the lesson changes) and sing_line (the clip in the lesson's audio, the line's fields to merge)"""
+    stories = studio["stories"]
+    monkeypatch.setattr(lt, "OUT_DIR", studio["out"])
+    lt.lesson_create("nhap", "うた", "Hát")
+    draft = _story(stories, "nhap")
+    on_disk = json.dumps(draft, sort_keys=True)
+    chk = lt.song_check_story(draft, SONG, 1)
+    assert chk["ok"] and [x["vi"] for x in chk["summary"]["lyrics"]][1:] == [p["vi"] for p in SONG["phrases"]], chk
+    assert not _FakeVoicevox.sung, "a check sings nothing"
+    assert not lt.song_check_story(draft, "{ nope", 1)["ok"]
+    assert any("not a mascot" in e for e in lt.song_check_story(draft, {**SONG, "singers": ["neko"]}, "talk")["errors"])
+    heard = lt.song_preview(draft, SONG, "talk")
+    assert heard["ok"] and heard["file"].is_file() and heard["file"].parent == studio["out"] / "song-preview"
+    assert heard["pitch"]["ok"] and heard["pitch"]["checked"] >= 10 and heard["warnings"] == [], heard["pitch"]
+    assert heard["singers"] == ["tanu", "piyo"] and len(heard["lyrics"]) == 3 and len(_FakeVoicevox.sung) == 2
+    again = lt.song_preview(draft, SONG, "talk")
+    assert again["file"] == heard["file"] and len(_FakeVoicevox.sung) == 2, "the same score is not sung twice"
+    assert again["pitch"] == heard["pitch"], "its pitch check is kept with it"
+    sung = lt.sing_line("nhap", draft, SONG, "talk", "l09")
+    f = sung["fields"]
+    assert sung["ok"] and sung["voice"] == "tanu" and sung["audio"].is_file() and sung["audio"].parent == stories / "nhap" / "audio"
+    assert f["audioUrl"] == f"/stories/nhap/audio/{sung['audio'].name}" and sung["audio"].name.startswith("l09-")
+    assert f["songScore"] == SONG and f["lyrics"][0]["jaRuby"] == SONG["title"]["jaRuby"] and f["chorus"].keys() == {"piyo"}
+    assert f["ttsHash"] and f["speakerId"] == 3003 and sung["pitch"]["ok"]
+    assert json.dumps(_story(stories, "nhap"), sort_keys=True) == on_disk, "nothing of the lesson is saved"
+    with pytest.raises(lt.LessonToolError, match="line id"):
+        lt.sing_line("nhap", draft, SONG, "talk", "../x")
+    with pytest.raises(lt.LessonToolError, match="sings no phrase"):
+        lt.sing_line("nhap", draft, SONG, "talk", "l09", voice="narr")

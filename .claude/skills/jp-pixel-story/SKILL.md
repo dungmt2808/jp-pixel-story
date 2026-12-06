@@ -113,7 +113,7 @@ samples, no other song: write it from nothing (never a known tune, not even "a v
 1. **What it teaches first.** One idea per song (the days of the week, greetings, counting), the words a learner should
    keep in the chorus or repeated in every phrase. 2-bar phrases (8 beats), 4-8 of them: 30-70 s at 110-126 BPM.
    Each phrase is one caption (`jaRuby` with furigana + `vi`); a `telop` puts the key word over the stage.
-2. **A tune a child can sing back.** Major key (C), the tune mostly in steps within C4…C5 (`song_check` warns on a leap
+2. **A tune a child can sing back.** Major key (C) by default, the tune mostly in steps within C4…C5 (`song_check` warns on a leap
    of 8+ semitones and on notes outside G3…G5). Repeat: phrase 1 and 3 begin alike, 2 and 4 answer them; the chorus sits
    higher (G4…D5) than the verse (E4…A4). End each phrase on a long note or a rest (a breath), end the song on the tonic
    (C) on beat 1. Put the words' accent and the important syllable on beats 1 and 3, the little ones (particles, っ) on
@@ -126,12 +126,22 @@ samples, no other song: write it from nothing (never a known tune, not even "a v
    chord should hold the tune's long notes (a held E or G over C, an A over F or Am).
 5. **Who sings.** The singers are mascots of the scene (`people` with `kind: mascot:*`); each sings with the singing
    style of the voice it talks with (ずんだもん 3 → 3003; any style 3000-6999 in `voicevox_characters.json`). Give
-   solos (`who: "tanu"`) and "all" phrases; each mascot's mouth moves only on its own parts.
-6. **Check, sing, look, listen.** `song_check(score, lesson_id, scene)` until `ok` with no warnings you did not mean
+   solos (`who: "tanu"`) and "all" phrases; each mascot's mouth moves only on its own parts. A second part:
+   `"harmony": {"who": "piyo", "third": "below"}` on a phrase sung by someone else — ピヨ sings the same words a third
+   under the tune, in the key (or `"above"`; or write its `notes`, the same beats as the tune). Save it for one or two
+   phrases (a chorus, the last line): a learner hears the tune best alone.
+6. **A colour for the idea.** `"band"`: `ukulele` (bright, the default), `lullaby` (night, sleep, the moon), `piano`
+   (a gentle song, a story), `brass` (a march: walking, sports day, counting). `"time": "3/4"` is a waltz (bars of 3
+   beats, `Am | Dm E7` a bar split 2 + 1; good for swaying, the moon, the sea); a minor key (`"key": "Am"`: `Am | Dm |
+   E7 | Am`, the tonic opens and ends the song) is for a wistful or mysterious song — keep most songs in a major key.
+7. **Check, sing, look, listen.** `song_check(score, lesson_id, scene)` until `ok` with no warnings you did not mean
    (its `summary.lyrics` gives each caption's time) → `lesson_song(lesson_id, score, scene, base_version=…)` →
    `lesson_edit` `add_cue {line, who, action: "sing_sway"}` for each singer → `lesson_preview` → `lesson_export_mp4`.
-   Listen to the clip (or read `durationSec` and the lyric times) before shipping. Change the score and call
-   `lesson_song` again with `line:` the song's line id to sing it in place.
+   `lesson_song` measures what VOICEVOX sang against the notes: `pitch` (each phrase's median in cents; the notes more
+   than 50 cents off are warnings — move a note that strains, usually one too high or too short). Listen to the clip
+   (or read `durationSec` and the lyric times) before shipping. Change the score and call `lesson_song` again with
+   `line:` the song's line id to sing it in place (the score is kept on the line as `songScore`). A person does the
+   same in タヌ Studio: **♪ Bài hát** (Kiểm tra → ▶ Hát thử → ♪ Hát vào bài).
 
 The score format (story-schema.md "Songs: writing one"):
 
@@ -143,6 +153,18 @@ The score format (story-schema.md "Songs: writing one"):
    "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", "chords": "C | C"},
   {"who": "all", "jaRuby": "こんにちは みんな", "vi": "Xin chào mọi người!",
    "notes": "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", "chords": "F | G C"}]}
+```
+
+A waltz in A minor with a harmony (score fields that change nothing of a song without them):
+
+```json
+{"id": "tsuki", "bpm": 132, "time": "3/4", "key": "Am", "band": "piano",
+ "title": {"jaRuby": "♪ おつきさま ♪", "vi": "♪ Ông trăng ♪"},
+ "phrases": [
+  {"who": "tanu", "jaRuby": "まるい まるい", "vi": "Tròn ơi là tròn",
+   "notes": "ま:A4 る:C5 い:B4 ま:A4:2 る:E4 い:E4:3 _:3", "chords": "Am | Am | E7 | Am"},
+  {"who": "tanu", "jaRuby": "おつきさま", "vi": "Ông trăng ơi", "harmony": {"who": "piyo", "third": "below"},
+   "notes": "お:C5 つ:B4 き:A4 さ:B4:2 ま:A4:4 _:3", "chords": "F | E7 | Am | Dm E7"}]}
 ```
 
 A worked song: `art-src/youbi-uta/song.py` (「ようびの うた」: a verse of the seven days, a chorus a part each).

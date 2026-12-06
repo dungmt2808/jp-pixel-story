@@ -190,3 +190,20 @@ details summary { cursor: pointer; color: var(--mute); }
 .game .item.on input { border-color: var(--accent); }
 #lessonJsonBox summary { cursor: pointer; margin-bottom: 6px; }
 .lesson-view.stage-mode { flex: 0 0 auto; }
+
+/* 🎬 video and ♪ song dialogs (lesson tab) */
+dialog.studio-dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  width: min(760px, 94vw); max-height: 92vh; overflow: auto; box-shadow: 0 18px 60px #0009; }
+dialog.studio-dialog::backdrop { background: #05070cb8; }
+dialog.studio-dialog h3 { margin: 0 0 8px; font-size: 16px; }
+dialog.studio-dialog .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+dialog.studio-dialog textarea { width: 100%; box-sizing: border-box; background: var(--card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px; }
+dialog.studio-dialog video { display: block; max-width: 100%; max-height: 56vh; margin: 8px auto; background: #000; border-radius: 6px; }
+dialog.studio-dialog .out { white-space: pre-wrap; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; max-height: 30vh; overflow: auto; }
+dialog.studio-dialog .out.ok { border-color: var(--ok); }
+dialog.studio-dialog .out.bad { border-color: var(--bad); }
+dialog.studio-dialog .progress { color: var(--accent2); }
+dialog.studio-dialog a.button { display: inline-block; padding: 5px 10px; border-radius: 6px; background: var(--accent); color: #1a1206; text-decoration: none; font-weight: 600; }
+dialog.studio-dialog a.button.alt { background: var(--card); color: var(--text); border: 1px solid var(--line); font-weight: 500; }

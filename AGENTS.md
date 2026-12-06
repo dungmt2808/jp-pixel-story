@@ -12,7 +12,7 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
 - Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4) / a lesson made by MCP tool calls only (server.py over stdio → package → MP4):
-  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props && npm run test:mcp`
+  `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props && npm run test:media && npm run test:mcp`
 - Run interactive web app locally:
   `cd web && npm run dev`
 - Type-check & build production bundle / the whole site as GitHub Pages serves it (app + `labs/`, WAV → MP3; CI uses it):
@@ -21,7 +21,7 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd exporter && npm run test:site && npm run test:package`
 - A vertical 9:16 video (1080×1920, TikTok / Reels / Shorts; the app's `?aspect=9:16` player, `web/src/engine/portrait.ts`; every MP4 ends on a credits card and writes `<out>.description.txt`, nothing credited over the lesson; a caption or TIẾP TỤC cut by the layout fails the export) / the dances' beat and motions (`dance_wassup` at a tempo, the `club` loop; a song's `sing_sway` keeps its song's 120 BPM unless named with `--dance`):
   `cd exporter && node export_video.mjs --story <id> --aspect 9:16 [--voice-only]` / `node labs/mascot-motion/dances.mjs --bpm 140 --write && cd mcp-server && uv run python ../labs/mascot-motion/gen_bgm_club.py --bpm 140`
-- An original song sung by VOICEVOX (one clip: voices + band; `lyrics` / `chorus` / `singers` on its line, story-schema.md "Songs"; a score of notes + chords rendered by `mcp-server/song_maker.py`, the method in the skill's "Songs") and its lesson, with the engine running:
+- An original song sung by VOICEVOX (one clip: voices + band; `lyrics` / `chorus` / `singers` on its line, story-schema.md "Songs"; a score of notes + chords rendered by `mcp-server/song_maker.py` — 4/4 or 3/4, major or minor, a harmony part, ukulele / lullaby / piano / brass, the pitch sung measured against the notes — the method in the skill's "Songs"; タヌ Studio's ♪ Bài hát does the same by hand) and its lesson, with the engine running:
   `cd mcp-server && uv run python ../art-src/youbi-uta/song.py && uv run python ../art-src/youbi-uta/build_story.py`
 - Package / check one lesson (`<id>.lesson.zip`: manifest + sha256, credits `VOICEVOX:<character>`, licence; format in `story-schema.md`):
   `cd mcp-server && uv run python lesson_package.py build <id> --out x.zip && uv run python lesson_package.py verify x.zip --validate`

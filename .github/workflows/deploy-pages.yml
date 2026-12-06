@@ -117,6 +117,13 @@ jobs:
         working-directory: exporter
         run: npm run test:mcp
 
+      # タヌ Studio's ♪ Bài hát (a score checked, sung to listen to, sung into a line, sung again from its stored score;
+      # the stand-in VOICEVOX sings on the score's pitch) and 🎬 Xuất video (a 9:16 MP4 of the unsaved draft + its
+      # description, served back to the page)
+      - name: タヌ Studio E2E - a song written, heard and sung into a lesson; a vertical video of the draft
+        working-directory: exporter
+        run: npm run test:media
+
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json
       - name: Media size budget (site, lessons, files, repository)

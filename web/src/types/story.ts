@@ -97,6 +97,13 @@ export interface DialogueLine {
    * credits name them (`VOICEVOX:<character>`) like the line's `speakerId`.
    */
   singers?: Record<string, number>;
+  /**
+   * The score this song line was sung from (mcp-server/song_maker.py: notes, chords, lyrics): kept so タヌ Studio's
+   * ♪ Bài hát and the MCP tool lesson_song can change the song and sing it again. The app does not read it.
+   */
+  songScore?: unknown;
+  /** song_maker.py's fingerprint of the score the clip was sung from (the clip's file name carries it too) */
+  songFingerprint?: string;
 }
 
 /** One caption of a sung line (`DialogueLine.lyrics`). */

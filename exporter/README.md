@@ -34,8 +34,10 @@ Kết quả: `out/<id>.mp4` + `out/<id>.mp4.timeline.json` (mốc từng cảnh 
 file / lỗi trang, phụ đề phải thu nhỏ hay bị cắt) + `out/<id>.mp4.credits.txt` + `out/<id>.mp4.description.txt` (đoạn
 chữ để đăng kèm video: tên bài, bài dạy gì, ghi công — mọi giọng là `VOICEVOX:<nhân vật>` —, hashtag). Trong lúc bài
 chạy không có dòng ghi công nào trên hình: video kết thúc bằng **thẻ ghi công** 4 giây (giọng đọc, tác giả, giấy phép;
-`--credits-sec N` đổi độ dài, `--no-end-credits` bỏ thẻ). Phụ đề có chiều cao cố định và tự thu nhỏ chữ (đến ×0.6) cho
-vừa; câu vẫn không vừa, hay nút TIẾP TỤC / ghi chú nằm ngoài khung hình, thì lần xuất (và `--check`) báo lỗi kèm giây. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
+`--credits-sec N` đổi độ dài, `--no-end-credits` bỏ thẻ). Phụ đề có chiều cao cố định: câu dài được chia 2–3 trang (cắt ở
+dấu câu, đổi trang ở chỗ giọng ngắt hơi: `web/src/engine/captionPages.ts`), trang vẫn dài thì chữ tự thu nhỏ (đến ×0.6);
+vẫn không vừa, hay nút TIẾP TỤC / ghi chú nằm ngoài khung hình, thì lần xuất (và `--check`) báo lỗi kèm giây. Khung đầu
+tiên đã có sân khấu (ảnh bìa mà các nền tảng hay lấy). タヌ Studio có nút **🎬 Xuất video** làm việc này từ bản đang sửa. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
 (`web/scripts/audio_synth.mjs`) và trộn cùng giọng đọc, hiệu ứng; `--voice-only` chỉ giữ giọng (đo đồng bộ, lồng tiếng).
 
 ## Video dọc 9:16 (TikTok / Reels / Shorts)
@@ -69,6 +71,7 @@ cd web && npm run build:site && cd ../exporter         # site như trên GitHub 
 npm run test:site      # trang chủ dưới /jp-pixel-story/ không thiếu file; "Mở Studio" mở タヌ Studio; vite preview phục vụ labs/
 npm run test:package   # bản nháp trong Studio (+ động tác sửa chưa lưu) → 📦 gói → trình duyệt sạch chơi hết (chuột + cảm ứng), Nghe chép của gói → MP4 từ gói
 npm run test:studio && npm run test:authoring && npm run test:props   # タヌ Studio: sửa động tác, soạn bài mới, ôm + thả phao → MP4
+npm run test:media     # タヌ Studio ♪ Bài hát (kiểm tra, hát thử, hát vào bài, hát lại từ bản nhạc đã lưu) + 🎬 video dọc của bản đang sửa
 npm run test:drafts    # タヌ Studio không mất / lẫn bản soạn: 2 tab một bài (nháp riêng, chọn bản khôi phục), chữ gõ lúc đổi bài, lưu / kiểm tra trả lời muộn, ttsText, nháp + clip, lưu chữ mới thì gỡ giọng cũ, nháp khôi phục hai lần vẫn hỏi trước khi ghi đè, bộ nhớ đầy thì hỏi trước khi đổi bài, bài id "constructor"
 ```
 `test:package` so MP4 làm từ gói với MP4 làm từ thư mục bài của Studio: cùng mốc cảnh và mốc câu, khung hình bằng nhau

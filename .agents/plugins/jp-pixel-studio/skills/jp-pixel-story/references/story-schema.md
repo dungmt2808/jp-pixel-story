@@ -277,17 +277,32 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
   `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
   a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score.
+- Caption pages: in a fixed caption box (the 9:16 player, and every recording / MP4) a line too long for it is shown in
+  2-3 pages, cut at its sentences or clauses (never inside 「」), the Vietnamese cut at the matching sentence (or the
+  clause nearest the same share), each page timed on the voice's own pauses (its `mouth`): `web/src/engine/captionPages.ts`,
+  the same mechanism as a song's `lyrics`. Nothing to write: a line keeps one `jaRuby` / `vi`; two short sentences
+  read better than one long one all the same.
 - Songs: writing one (`mcp-server/song_maker.py`; MCP `song_check` / `lesson_song`; the method: SKILL.md "Songs"):
-  `{ "id": "aisatsu", "bpm": 116, "key"?: "C", "band"?: "ukulele" | "lullaby", "title": { "jaRuby", "vi" },
+  `{ "id": "aisatsu", "bpm": 116, "key"?: "C" | "Am" (a minor key), "time"?: "4/4" | "3/4",
+  "band"?: "ukulele" | "lullaby" | "piano" | "brass", "title": { "jaRuby", "vi" },
   "singers"?: { "<person>": <singing style> } | ["<person>", …], "names"?: { "<person>": "タヌ" }, "everyone"?: [ids],
   "intro"?: 4, "outro"?: 4, "introChords"?: "C | G7", "outroChord"?: "C", "phrases": [ { "who": "all" | "<person>",
-  "jaRuby", "vi", "telop"?: { "text", "sub" }, "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ …", "chords": "C | F G" } ] }`.
+  "jaRuby", "vi", "telop"?: { "text", "sub" }, "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ …", "chords": "C | F G",
+  "harmony"?: { "who": "<another singer>", "third": "below" | "above" } | { "who", "notes" } } ] }`.
   A note is `lyric:pitch:beats` (beats 1 when left out; a pitch is C4 = middle C, F#4, Bb3 or a MIDI number), `_` /
   `_:2` a rest, or a list `[lyric, pitch, beats]` (`["", null, 1]` a rest). One mora a note, a long vowel the note held
-  (never ー), the particle は sung わ (を お, へ え). A phrase is whole 4/4 bars; its chords one string, bars split by `|`,
-  1-4 chords a bar (1 → 4 beats, 2 → 2 + 2, 3 → 2 + 1 + 1, 4 → 1 each). In a lesson the singers default to the scene's
-  mascots, each with style 3000 + the talk style of its lesson voice. The clip is `audio/<line>-<fingerprint>.mp3`: the
-  fingerprint is the sound only (notes, chords, tempo, band, singers), so a caption edit keeps the clip.
+  (never ー), the particle は sung わ (を お, へ え). A phrase is whole bars (4/4, or 3/4 for `"time": "3/4"`); its chords
+  one string, bars split by `|`, 1-4 chords a bar (1 → 4 beats, 2 → 2 + 2, 3 → 2 + 1 + 1, 4 → 1 each; in 3/4 1-3: 1 → 3,
+  2 → 2 + 1, 3 → 1 each). A waltz's intro is 6 beats and its outro 3 by default. A minor key opens and ends on its tonic
+  chord (`introChords` / `outroChord` default to the key's tonic: C, Am …) and its runs climb its natural minor scale.
+  `harmony`: a second singer (not one singing the tune) on the same words a diatonic third below / above the tune, or
+  written `notes` (the same beats; a long 2nd, tritone or 7th against the tune is warned about); the caption names both.
+  In a lesson the singers default to the scene's mascots, each with style 3000 + the talk style of its lesson voice. The
+  clip is `audio/<line>-<fingerprint>.mp3`: the fingerprint is the sound only (notes, chords, tempo, band, singers, and
+  the time / key mode / harmony when given), so a caption edit keeps the clip. After singing, each singer's take is
+  measured against its notes (`pitch`: each phrase's median in cents, the notes more than 50 cents off as warnings).
+  The sung line keeps its score as `songScore` (and `songFingerprint`), which タヌ Studio's ♪ Bài hát and `lesson_song`
+  (`line:`) open to change the song; the app does not read them.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
@@ -367,8 +382,9 @@ the world changes with the story. Example: `hachiko` (ported from the old standa
 - `holdSec`: minimum time on screen (scenes without lines, e.g. seasons passing).
 - `portrait: { x, w, y }` (optional): the window of the stage a VERTICAL video shows (stage px: its centre x, its width
   80…320, the centre y when it crops top and bottom). The 9:16 player (`?aspect=9:16`; `export_video.mjs --aspect 9:16`
-  → 1080×1920 for TikTok / Reels / Shorts; `lesson_preview` / `lesson_export_mp4` `aspect: "9:16"`) puts the caption
-  above the stage and the `VOICEVOX:<character>` credits under it; by default a dialogue scene is framed round its
+  → 1080×1920 for TikTok / Reels / Shorts; `lesson_preview` / `lesson_export_mp4` `aspect: "9:16"`) puts the title
+  over the stage and the caption under it (the bottom left free for the app's own text and buttons); the voices are
+  credited on the video's end card and in `<out>.description.txt`, never over the lesson. By default a dialogue scene is framed round its
   people (at least as tall as the frame, a stage pixel a whole number of video pixels, the feet kept in) and a scene
   with a mini-game, a title card or nobody on stage shows the whole stage (`web/src/engine/portrait.ts`). Give
   `portrait` only to frame something else (a prop, a sign) or when people stand far apart (their window grows to keep

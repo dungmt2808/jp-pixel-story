@@ -2707,6 +2707,13 @@
     $("#lessonShare").disabled = !LS.story;
     $("#lessonPackage").disabled = !ST.server || !LS.story;
     if (!ST.server) $("#lessonPackage").title = "Cần chạy studio_server.py trên máy: gói lấy file giọng / hình của bài từ đĩa";
+    $("#lessonVideo").disabled = !ST.server || !LS.story;
+    $("#lessonVideoAspect").disabled = !ST.server || !LS.story;
+    $("#lessonSong").disabled = !ST.server || !LS.story;
+    if (!ST.server) {
+      $("#lessonVideo").title = "Cần chạy studio_server.py trên máy (+ web/dist: cd web && npm run build:site): video được quay từ gói bài";
+      $("#lessonSong").title = "Cần chạy studio_server.py + VOICEVOX trên máy để hát";
+    }
   }
 
   // ---- the form: scene, people, lines, mini-game
@@ -2988,7 +2995,8 @@
   function linesNeedingVoice() {
     const out = [];
     for (const sc of LS.story.scenes) if (sc && typeof sc === "object") for (const { line } of ML.spokenLines(sc)) {
-      if (line && line.id && ML.spokenText(line).trim() && ML.lineAudioState(line, LS.story, LS.audioBase) !== "ok") out.push(line.id);
+      // a sung line (lyrics) is made again by ♪ Bài hát, never read aloud
+      if (line && line.id && !(Array.isArray(line.lyrics) && line.lyrics.length) && ML.spokenText(line).trim() && ML.lineAudioState(line, LS.story, LS.audioBase) !== "ok") out.push(line.id);
     }
     return [...new Set(out)];
   }
@@ -3089,6 +3097,219 @@
     finally { LS.packing = false; }
   }
 
+  const postJSON = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  /** a modal of the lesson tab; `keep`: closing only hides it (a video still being made, its result to see again) */
+  const studioDialog = (id, title, keep = false) => {
+    $(`#${id}`)?.remove();
+    const dlg = h("dialog", { id, class: "studio-dialog" });
+    if (!keep) dlg.addEventListener("close", () => dlg.remove());
+    dlg.append(h("h3", {}, title));
+    document.body.append(dlg);
+    return dlg;
+  };
+  const clockOf = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+
+  /** 🎬 an MP4 of the draft (unsaved too), made from its package by exporter/export_video.mjs as a job of the server */
+  async function videoLesson() {
+    if (!LS.story || !ST.server) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi xuất video", "dirty"); return; }
+    const aspect = $("#lessonVideoAspect").value === "9:16" ? "9:16" : "16:10";
+    // one video at a time: the one being made (or just made of this very draft) is shown again, not made twice
+    const last = LS.video;
+    if (last && last.dlg.isConnected && (LS.filming || (last.id === LS.id && last.aspect === aspect && last.sent === JSON.stringify(LS.story)))) {
+      if (!last.dlg.open) last.dlg.showModal();
+      return;
+    }
+    if (LS.filming) return;
+    if (last) last.dlg.remove();
+    const play = ML.previewStory(LS.story, LS.audioBase);
+    if (play.stale.length && !confirm(`${play.stale.length} câu đã đổi chữ nhưng chưa tạo giọng lại (${play.stale.slice(0, 4).join(", ")}) — trong video các câu này không có giọng.\n\nOK = vẫn xuất · Huỷ = bấm 🔊 trước`)) return;
+    const id = LS.id, session = LS.session, sent = JSON.stringify(LS.story);
+    const post = (force) => postJSON("api/story/video", { id, story: play.story, force, aspect, motions: ST.data, characters: ST.chars });
+    const dlg = studioDialog("lessonVideoDlg", `🎬 Video ${aspect === "9:16" ? "dọc 9:16 (1080×1920)" : "ngang 16:10"} · ${id}`, true);
+    LS.video = { dlg, id, aspect, sent };
+    const state = h("p", { class: "progress" }, "đang đóng gói bài…");
+    const body = h("div", {});
+    const close = h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng (video vẫn được làm tiếp — bấm 🎬 để xem lại)");
+    dlg.append(state, body, h("div", { class: "row" }, h("span", { class: "grow" }), close));
+    dlg.showModal();
+    LS.filming = true;
+    try {
+      let r = await post(false);
+      if (r.status === 422) {
+        const j = await r.json().catch(() => ({ issues: [] }));
+        if (session === LS.session) { LS.full = { issues: j.issues || [], warnings: j.warnings || [] }; LS.fullFor = sent; renderLesson(false); }
+        if (!confirm(`content_validator báo ${(j.issues || []).length} lỗi:\n\n${(j.issues || []).slice(0, 8).join("\n")}\n\nVẫn xuất video?`)) {
+          dlg.remove(); LS.video = null; setStatus("chưa xuất video: bài còn lỗi", "dirty"); return;
+        }
+        r = await post(true);
+      }
+      let j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      const t0 = Date.now();
+      setStatus(`đang làm video ${id} (${aspect})… — có thể mất vài phút; đóng hộp này vẫn được`);
+      while (!j.done) {
+        state.textContent = `đang quay từng khung hình (${clockOf((Date.now() - t0) / 1000)})${j.progress ? ` · ${j.progress}` : ""}${j.already ? " · video này đang được làm từ trước" : ""}`;
+        await new Promise((res) => setTimeout(res, 2000));
+        const q = await fetch(`api/story/video?job=${encodeURIComponent(j.job)}`, { cache: "no-store" });
+        const next = await q.json().catch(() => ({}));
+        if (!q.ok) throw new Error(next.error || `HTTP ${q.status}`);
+        j = { ...next, already: j.already };
+      }
+      window.__lastLessonVideo = j;
+      if (!j.exported) throw new Error(j.error || j.log || "export_video.mjs không ra file MP4");
+      const problems = j.problems || [], shrunk = j.captions_shrunk || [];
+      state.textContent = `xong: ${clockOf(j.durationSec || 0)} (bài ${clockOf(j.lessonSec || 0)} + thẻ ghi công ${Math.round(j.endCreditsSec || 0)} s)${problems.length ? ` · ${problems.length} vấn đề` : " · không có vấn đề"}`;
+      state.className = problems.length ? "progress" : "";
+      const desc = h("textarea", { rows: 7, readonly: true }, j.description_text || "");
+      body.append(
+        h("video", { src: `${j.files.mp4}&t=${Date.now()}`, controls: true, preload: "metadata", playsinline: true }),
+        h("div", { class: "row" },
+          h("a", { class: "button", href: j.files.mp4, download: (j.mp4 || "").split(/[\\/]/).pop() || `${id}.mp4` }, "⬇ Tải MP4"),
+          j.files.description ? h("a", { class: "button alt", href: j.files.description, download: `${id}.description.txt` }, "⬇ mô tả .txt") : "",
+          h("span", { class: "hint" }, j.mp4 || "")),
+        ...(problems.length ? [h("div", { class: "out bad" }, problems.join("\n"))] : []),
+        ...(shrunk.length ? [h("p", { class: "hint" }, `phụ đề thu nhỏ cho vừa khung: ${shrunk.map((s) => (typeof s === "string" ? s : JSON.stringify(s))).join(" · ")}`)] : []),
+        ...(j.description_text ? [h("p", { class: "hint" }, "Đoạn mô tả để đăng kèm (tên bài, ghi công giọng đọc VOICEVOX, tác giả, giấy phép):"), desc,
+          h("div", { class: "row" }, h("button", { class: "mini", onclick: async () => {
+            try { await navigator.clipboard.writeText(desc.value); setStatus("đã chép đoạn mô tả"); } catch (e) { desc.select(); setStatus("chọn sẵn đoạn mô tả — Ctrl+C để chép", "dirty"); }
+          } }, "Chép mô tả"))] : []));
+      close.textContent = "Đóng";
+      setStatus(`đã xuất video ${id} (${aspect}, ${clockOf(j.durationSec || 0)})${problems.length ? ` · ${problems.length} vấn đề` : ""}${dlg.open ? "" : " — bấm 🎬 để xem"}`, problems.length ? "dirty" : "");
+    } catch (e) {
+      state.textContent = `không xuất được video: ${e.message || e}`; state.className = "";
+      body.append(h("div", { class: "out bad" }, String(e.message || e)));
+      close.textContent = "Đóng";
+      LS.video = null; // a failed one is not shown again: 🎬 tries anew
+      if (!dlg.open) dlg.remove();
+      else dlg.addEventListener("close", () => dlg.remove(), { once: true });
+      setStatus(`không xuất được video: ${e.message || e}`, "dirty");
+    } finally { LS.filming = false; }
+  }
+
+  // ---- ♪ songs: a score (melody, chords, lyrics) checked, sung to listen to, then sung as a line of the scene
+  /** a first score for the scene: its mascots, two phrases to change (mcp-server/song_maker.py, the skill's "Songs") */
+  function songTemplate(story, sc) {
+    const mascots = Object.entries((sc && sc.people) || {}).filter(([, p]) => p && String(p.kind || "").startsWith("mascot:")).map(([pid]) => pid);
+    const solo = mascots[0] || "tanu";
+    return {
+      id: `${story.id || "lesson"}-song`, bpm: 116, key: "C", band: "ukulele",
+      title: { jaRuby: "♪ あいさつの うた ♪", vi: "♪ Bài hát chào hỏi ♪" },
+      phrases: [
+        { who: solo, jaRuby: "おはよう おはよう", vi: "Chào buổi sáng!", notes: "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", chords: "C | C" },
+        { who: mascots.length > 1 ? "all" : solo, jaRuby: "こんにちは みんな", vi: "Xin chào mọi người!", notes: "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", chords: "F | G C" },
+        { who: mascots.length > 1 ? "all" : solo, jaRuby: "さようなら またね", vi: "Tạm biệt, hẹn gặp lại!", notes: "さ:E4:.5 よ:D4:.5 お:E4 な:G4:.5 ら:E4:.5 _ ま:D4:.5 た:D4:.5 ね:C4:2 _", chords: "C | G7 C" },
+      ],
+    };
+  }
+  const songLinesOf = (sc) => ((sc && sc.lines) || []).filter((ln) => ln && Array.isArray(ln.lyrics) && ln.lyrics.length);
+  function songReport(j) {
+    const out = [];
+    if (j.error) out.push(`✗ ${j.error}`);
+    for (const e of j.errors || []) out.push(`✗ ${e}`);
+    for (const w of j.warnings || []) out.push(`! ${w}`);
+    const sum = j.summary || {};
+    const singers = j.singers || sum.singers || [];
+    const who = Array.isArray(singers) ? singers.join(", ") : Object.entries(singers).map(([k, v]) => `${k} (giọng hát ${v})`).join(", ");
+    if (j.ok) out.unshift(`✓ ${sum.seconds ? `${sum.seconds} s, ` : j.durationSec ? `${j.durationSec} s, ` : ""}${sum.phrases ? `${sum.phrases} câu, ` : ""}người hát: ${who || "?"}`);
+    // what VOICEVOX sang, measured against the notes (the notes off are in the warnings)
+    if (j.pitch && j.pitch.checked) out.push(j.pitch.ok ? `✓ cao độ: ${j.pitch.checked} nốt hát đúng (lệch dưới ${j.pitch.offCents} cent)` : `! cao độ: ${j.pitch.off.length}/${j.pitch.checked} nốt lệch hơn ${j.pitch.offCents} cent`);
+    for (const l of sum.lyrics || j.lyrics || []) if (l && l.jaRuby) out.push(`  ${Number(l.at ?? l.atSec ?? 0).toFixed(1).padStart(5)} s  ${plainLabel(l.jaRuby)}${l.vi ? ` — ${l.vi}` : ""}`);
+    return out.join("\n");
+  }
+  function songDialog() {
+    if (!LS.story) return;
+    if (!ST.server) { setStatus("hát cần chạy studio_server.py (+ VOICEVOX) trên máy", "dirty"); return; }
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước", "dirty"); return; }
+    const id = LS.id, session = LS.session, sceneIdx = LS.scene, sc0 = LS.story.scenes[sceneIdx];
+    if (!sc0 || typeof sc0 !== "object") return;
+    const sceneId = sc0.id;
+    const dlg = studioDialog("lessonSongDlg", `♪ Bài hát · cảnh ${sceneIdx} · ${sceneId || "?"}`);
+    const pick = h("select", { title: "Câu hát của cảnh: sửa bản nhạc của câu có sẵn, hoặc viết bài mới (một câu mới cuối cảnh)" },
+      h("option", { value: "" }, "+ câu hát mới (cuối cảnh)"),
+      ...songLinesOf(sc0).map((ln) => h("option", { value: ln.id }, `${ln.id} · ${plainLabel(ln.jaRuby).slice(0, 24)}${ln.songScore ? "" : " (chưa có bản nhạc)"}`)));
+    const score = h("textarea", { rows: 16, spellcheck: false });
+    const note = h("p", { class: "hint" });
+    const out = h("div", { class: "out" }, "Bấm Kiểm tra: số phách, lời so với furigana, quãng, hợp âm — chưa cần VOICEVOX.");
+    const audio = h("audio", { controls: true, hidden: true });
+    const sway = h("input", { type: "checkbox", checked: true });
+    const busy = (b) => { for (const x of dlg.querySelectorAll("button[data-song]")) x.disabled = b; };
+    const load = () => {
+      const ln = pick.value ? songLinesOf(LS.story.scenes[sceneIdx]).find((l) => l.id === pick.value) : null;
+      score.value = JSON.stringify(ln && ln.songScore ? ln.songScore : songTemplate(LS.story, LS.story.scenes[sceneIdx]), null, 1);
+      note.textContent = ln && !ln.songScore ? `câu ${ln.id} được hát từ một script (không lưu bản nhạc trong bài) — đây là bản mẫu: hát lại sẽ thay cả bài hát của câu này` :
+        "Một câu (phrase) = một dòng phụ đề: notes là âm tiết:nốt:số phách (_ = nghỉ), chords theo ô nhịp chia bởi |, who = người hát (id trong cảnh) hoặc \"all\". Cách viết: skill jp-pixel-story, mục Songs.";
+    };
+    pick.onchange = load; load();
+    const read = () => { try { return JSON.parse(score.value); } catch (e) { out.className = "out bad"; out.textContent = `bản nhạc không phải JSON: ${e.message}`; return null; } };
+    const stillHere = () => LS.session === session && LS.story && LS.story.scenes[sceneIdx] && LS.story.scenes[sceneIdx].id === sceneId;
+    // the singers speak as lesson voices (tanu, piyo, daifuku): added to story.voices before the server looks
+    const withVoices = () => {
+      const sc = LS.story.scenes[sceneIdx], need = Object.keys((sc && sc.people) || {}).filter((pid) => ML.VOICES[pid] && !(LS.story.voices || {})[pid]);
+      if (need.length) lessonEdit((story) => { for (const pid of need) ML.ensureVoice(story, pid); }, { form: false });
+      return LS.story;
+    };
+    const call = async (url, extra, label) => {
+      const s = read(); if (!s) return null;
+      busy(true); out.className = "out"; out.textContent = label;
+      try {
+        applyLessonEditor();
+        const r = await postJSON(url, { id, story: withVoices(), score: s, scene: sceneIdx, ...extra });
+        const j = await r.json().catch(() => ({}));
+        out.className = `out ${r.ok && j.ok ? "ok" : "bad"}`;
+        out.textContent = r.ok ? songReport(j) : `✗ ${j.error || `HTTP ${r.status}`}`;
+        return r.ok ? { score: s, ...j } : null;
+      } catch (e) { out.className = "out bad"; out.textContent = `✗ ${e.message || e}`; return null; }
+      finally { busy(false); }
+    };
+    const check = () => call("api/song/check", {}, "đang kiểm tra…");
+    const listen = async () => {
+      const j = await call("api/song/preview", {}, "VOICEVOX đang hát thử (lần đầu ~10-40 s)…");
+      if (j && j.ok && j.url) { audio.hidden = false; audio.src = `${j.url}&t=${Date.now()}`; audio.play().catch(() => {}); }
+    };
+    const sing = async () => {
+      if (!stillHere()) { out.className = "out bad"; out.textContent = "bài hoặc cảnh đã đổi — mở lại ♪ Bài hát"; return; }
+      const existing = pick.value || "", lineId = existing || ML.nextLineId(LS.story);
+      const j = await call("api/song/sing", { line: lineId }, `VOICEVOX đang hát câu ${lineId}…`);
+      if (!j || !j.ok) return;
+      if (!stillHere()) { out.className = "out bad"; out.textContent = `hát xong sau khi bài / cảnh đã đổi — clip ${j.fields.audioUrl} chưa được gắn vào câu nào`; return; }
+      const fields = j.fields;
+      let lineIdx = -1;
+      lessonEdit((story) => {
+        const sc = story.scenes[sceneIdx];
+        let ln = existing ? (sc.lines || []).find((l) => l && l.id === existing) : null;
+        if (!ln) {
+          ln = ML.addLine(story, sc, j.voice, fields.jaRuby, fields.vi);
+          if (ln.id !== lineId && !ML.linesById(story)[lineId]) ln.id = lineId;
+        }
+        // the clip is the song: what a spoken clip kept (its reading, an old song's mouths) goes
+        for (const k of ["ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"]) delete ln[k];
+        Object.assign(ln, fields);
+        lineIdx = sc.lines.indexOf(ln);
+        if (sway.checked) for (const who of Object.keys(j.singers || {})) if (sc.people && sc.people[who]) ML.addLineAction(sc, lineIdx, who, "sing_sway");
+        LS.audioBase[fields.audioUrl] = ML.voiceSig(ln, story.voices);
+      });
+      window.__lastLessonSong = { line: existing || lineId, lineIdx, voice: j.voice, singers: j.singers, durationSec: j.durationSec, audioUrl: fields.audioUrl };
+      if (!existing) { pick.append(h("option", { value: lineId }, `${lineId} · ${plainLabel(fields.jaRuby).slice(0, 24)}`)); pick.value = lineId; }
+      out.textContent += `\n\n✓ đã gắn vào câu ${existing || lineId} (${j.durationSec} s)${sway.checked ? " · người hát nhún theo nhạc (sing_sway)" : ""} — ▶ Xem thử cảnh, rồi Lưu bài`;
+      setStatus(`♪ đã hát câu ${existing || lineId} (${j.durationSec} s) — nhớ Lưu bài`, "dirty");
+    };
+    dlg.append(
+      h("div", { class: "row" }, h("label", {}, "Câu ", pick), h("span", { class: "grow" }),
+        h("label", { title: "mỗi người hát nhún theo nhịp 120 BPM của bài hát khi câu bắt đầu (thêm vào mục ai làm gì của câu)" }, sway, " nhún theo nhạc")),
+      note, score,
+      h("div", { class: "row" },
+        h("button", { "data-song": "check", onclick: check }, "Kiểm tra"),
+        h("button", { "data-song": "listen", onclick: listen, title: "VOICEVOX hát thử vào một file nháp — bài học không đổi" }, "▶ Hát thử"),
+        h("button", { class: "primary", "data-song": "sing", onclick: sing, title: "hát thành clip của câu (câu mới cuối cảnh, hoặc câu đang chọn), rồi Lưu bài" }, "♪ Hát vào bài"),
+        h("span", { class: "grow" }),
+        h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng")),
+      audio, out);
+    dlg.showModal();
+  }
+
   // ---- + Bài mới
   async function createLesson(e) {
     e.preventDefault();
@@ -3137,6 +3358,8 @@
     $("#lessonVoiceAll").onclick = () => { if (LS.story) voiceLines(linesNeedingVoice()); };
     $("#lessonShare").onclick = shareLesson;
     $("#lessonPackage").onclick = packageLesson;
+    $("#lessonVideo").onclick = videoLesson;
+    $("#lessonSong").onclick = songDialog;
     for (const [sel, key] of CREDIT_FIELDS) {
       $(sel).addEventListener("input", (e) => lessonEdit((story) => {
         const v = e.target.value.trim();
