@@ -79,6 +79,50 @@ try {
   assert.deepEqual(st.bad, [], "every motion compiles");
   ok(`boots: ${st.n} motions, none with errors`);
 
+  // the village's static layers come from layer canvases (world.js layerOf) and the foreground grass draws a blade's
+  // run of pixels as one rect: both only to draw faster (youbi-uta had gone over check_all's 2.5 ms a frame), never
+  // other pixels — compared with the plain draw over cams, times of day, festival / full moon, on a CPU and a GPU canvas
+  const px = await page.evaluate(() => {
+    const MM = window.MM;
+    const mk = (wrf) => Object.assign(document.createElement("canvas"), { width: 320, height: 200 }).getContext("2d", wrf ? { willReadFrequently: true } : {});
+    const same = (a, b) => { const A = a.getImageData(0, 0, 320, 200).data, B = b.getImageData(0, 0, 320, 200).data; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return false; return true; };
+    const hash = MM.hash;
+    const grass = (c, cam, t, tod) => { // the foreground as it was: one fillRect per grass pixel, then the leaf clumps
+      const P = MM.palette(tod), fcam = cam * 1.3;
+      for (let x = -2; x < 322; x += 2) {
+        const wx = x + fcam, h = 4 + Math.floor(hash(Math.floor(wx / 2)) * 6), sway = Math.round(Math.sin(t * 2.2 + wx * 0.08) * 1.4);
+        c.fillStyle = hash(Math.floor(wx / 2) * 3.7) > 0.5 ? P.grassD : P.grass;
+        for (let k = 0; k < h; k++) c.fillRect(x + Math.round((sway * k) / h), 200 - k - 1, 1, 1);
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = i * 170 + 60 - fcam;
+        if (x < -30 || x > 350) continue;
+        const sway = Math.sin(t * 1.6 + i) * 1.5;
+        MM.disc(c, x + sway, 202, 14, P.grassD, 9);
+        MM.disc(c, x + 8 + sway, 201, 9, P.grass, 7);
+      }
+    };
+    const bad = [];
+    let n = 0;
+    for (const wrf of [true, false]) for (const cam of [0, 37.5, 260, 430, 812.3]) for (const tod of [0, 0.15, 1, 1.6, 2]) for (const t of [0, 7.3]) {
+      const state = cam === 260 ? { shake: 0, fruitsOn: [1, 1], matsuri: true, fullMoon: true } : { shake: 0, fruitsOn: [] };
+      const plain = mk(wrf), layered = mk(wrf);
+      MM.WORLD_LAYERS = false;
+      MM.drawWorld(plain, cam, t, tod, state);
+      MM.WORLD_LAYERS = true;
+      for (let k = 0; k < 3; k++) MM.drawWorld(layered, cam, t, tod, state); // the 2nd paints the layers, the 3rd reuses them
+      const g0 = mk(wrf), g1 = mk(wrf);
+      grass(g0, cam, t + tod, tod);
+      MM.drawForeground(g1, cam, t + tod, tod);
+      n++;
+      if (!same(plain, layered)) bad.push(`world cam ${cam} tod ${tod} t ${t}${wrf ? "" : " (GPU canvas)"}`);
+      if (!same(g0, g1)) bad.push(`grass cam ${cam} tod ${tod} t ${t}`);
+    }
+    return { n, bad };
+  });
+  assert.deepEqual(px.bad, [], "the layer canvases and the merged grass draw the plain draw's pixels");
+  ok(`the village from its layer canvases and the merged foreground grass: the same pixels in ${px.n} views`);
+
   // edit, undo, redo
   await page.click('#motionList li:has-text("count_up")');
   const keys = () => page.evaluate(() => window.__studio.data.count_up.keys.length);

@@ -157,6 +157,44 @@
   MM.drawKaki = (c, x, y, tod, big) => drawKaki(c, palette(tod), x, y, big);
 
   // ---------------------------------------------------------------------------------- draw (behind)
+  // ---------------------------------------------------------------------------------- static layers
+  // The ridges, hills, trees, houses, torii, paddies and the path depend on cam and tod only, yet they were a few
+  // thousand 1-px fillRects a frame — most of a lesson's draw time (youbi-uta went over check_all's 2.5 ms budget).
+  // A layer seen with the same key two frames running is painted once into a canvas of its own and blitted 1:1 while
+  // it stays (a tod easing over a scene, or two views of the village one after the other, are drawn as before). The
+  // same pixels: opaque fills, the windows' night glow lies on the far ridge's opaque pixels, the blit is at 0,0
+  // with no transform, alpha or filter (otherwise drawn straight). The world stays a pure function of its arguments.
+  MM.WORLD_LAYERS = true; // false: no layer canvases (tests compare the two)
+  const layerCache = new Map(); // slot|key → { cv, cx }, the 4 latest
+  const layerSeen = {};
+  function newLayer() {
+    if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(W, H);
+    if (typeof document === "undefined" || !document.createElement) return null;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    return cv;
+  }
+  function layerOf(slot, key, c, paint) {
+    const id = slot + "|" + key;
+    const plain = !MM.WORLD_LAYERS || !c.getTransform || !c.getTransform().isIdentity || c.globalAlpha !== 1
+      || c.globalCompositeOperation !== "source-over" || (c.filter && c.filter !== "none");
+    let L = plain ? null : layerCache.get(id);
+    if (!L && !plain && layerSeen[slot] === key) {
+      const cv = newLayer();
+      const cx = cv && cv.getContext("2d", { willReadFrequently: true }); // the CPU raster the stage buffer uses
+      if (cx) {
+        paint(cx);
+        L = { cv, cx };
+        layerCache.set(id, L);
+        if (layerCache.size > 4) layerCache.delete(layerCache.keys().next().value);
+      }
+    }
+    layerSeen[slot] = key;
+    if (!L) { paint(c); return; }
+    layerCache.delete(id); layerCache.set(id, L); // the latest last
+    c.drawImage(L.cv, 0, 0);
+  }
+
   MM.drawWorld = function drawWorld(c, cam, t, tod, state) {
     const P = palette(tod);
     // sky bands
@@ -212,75 +250,83 @@
         else { c.fillRect(x - 2, y, 2, 1); c.fillRect(x, y, 2, 1); c.fillRect(x - 1, y + 1, 1, 1); }
       }
     }
-    // far ridge + snowy peak
-    for (let x = 0; x < W; x++) {
-      const wx = x + cam * 0.12;
-      let y = ridgeY(wx);
-      const pk = 180 - Math.abs(wx - 230) * 0.62; // the peak
-      const peakY = 118 - Math.max(0, pk) * 0.42;
-      y = Math.min(y, peakY);
-      R(c, x, y, 1, HORIZON + 8 - y, P.far);
-      const snowLine = 66 + Math.round(5 * hash(Math.floor(wx / 3)) + 3 * Math.sin(wx * 0.21));
-      if (y < snowLine) R(c, x, y, 1, snowLine - y, P.snow);
-      else R(c, x, y, 1, 1, P.farL);
-    }
-    // second ridge
-    for (let x = 0; x < W; x++) { const wx = x + cam * 0.22; const y = ridge2Y(wx); R(c, x, y, 1, HORIZON + 10 - y, P.ridge); R(c, x, y + 4 + 2 * Math.sin(wx * 0.3), 1, 2, P.ridgeD); }
-    // village hills (0.4): hill body, trees, houses, torii
-    const vcam = cam * 0.4;
-    for (let x = 0; x < W; x++) { const y = hillY(x + vcam); R(c, x, y, 1, 140 - y, P.hill); R(c, x, y, 1, 1, P.grassL); }
-    for (let i = -2; i < 70; i++) {
-      const wx = i * 19 + hash(i) * 10;
-      const x = wx - vcam;
-      if (x < -16 || x > W + 16) continue;
-      if (HOUSES.some((h) => Math.abs(h - wx) < 16)) continue;
-      const y = hillY(wx);
-      const r = 5 + hash(i * 3.3) * 4;
-      R(c, x - 1, y - 3, 2, 5, P.trunk);
-      disc(c, x, y - r - 1, r + 1, P.treeD);
-      disc(c, x, y - r - 2, r, P.tree);
-      disc(c, x - r * 0.3, y - r * 1.4, r * 0.45, P.treeL);
-    }
-    for (const hx of HOUSES) house(c, P, hx - vcam, hillY(hx) + 6, tod, hx);
-    torii(c, P, TORII - vcam, hillY(TORII) + 8);
-    // paddies (0.65)
-    const pcam = cam * 0.65;
-    R(c, 0, 132, W, PATH_TOP - 132, P.paddy);
+    // the static layers (cam and tod only) come from a layer canvas while they stay: see layerOf
+    const pcam = cam * 0.65, lkey = cam + "|" + tod;
+    layerOf("back", lkey, c, (c) => {
+      // far ridge + snowy peak
+      for (let x = 0; x < W; x++) {
+        const wx = x + cam * 0.12;
+        let y = ridgeY(wx);
+        const pk = 180 - Math.abs(wx - 230) * 0.62; // the peak
+        const peakY = 118 - Math.max(0, pk) * 0.42;
+        y = Math.min(y, peakY);
+        R(c, x, y, 1, HORIZON + 8 - y, P.far);
+        const snowLine = 66 + Math.round(5 * hash(Math.floor(wx / 3)) + 3 * Math.sin(wx * 0.21));
+        if (y < snowLine) R(c, x, y, 1, snowLine - y, P.snow);
+        else R(c, x, y, 1, 1, P.farL);
+      }
+      // second ridge
+      for (let x = 0; x < W; x++) { const wx = x + cam * 0.22; const y = ridge2Y(wx); R(c, x, y, 1, HORIZON + 10 - y, P.ridge); R(c, x, y + 4 + 2 * Math.sin(wx * 0.3), 1, 2, P.ridgeD); }
+      // village hills (0.4): hill body, trees, houses, torii
+      const vcam = cam * 0.4;
+      for (let x = 0; x < W; x++) { const y = hillY(x + vcam); R(c, x, y, 1, 140 - y, P.hill); R(c, x, y, 1, 1, P.grassL); }
+      for (let i = -2; i < 70; i++) {
+        const wx = i * 19 + hash(i) * 10;
+        const x = wx - vcam;
+        if (x < -16 || x > W + 16) continue;
+        if (HOUSES.some((h) => Math.abs(h - wx) < 16)) continue;
+        const y = hillY(wx);
+        const r = 5 + hash(i * 3.3) * 4;
+        R(c, x - 1, y - 3, 2, 5, P.trunk);
+        disc(c, x, y - r - 1, r + 1, P.treeD);
+        disc(c, x, y - r - 2, r, P.tree);
+        disc(c, x - r * 0.3, y - r * 1.4, r * 0.45, P.treeL);
+      }
+      for (const hx of HOUSES) house(c, P, hx - vcam, hillY(hx) + 6, tod, hx);
+      torii(c, P, TORII - vcam, hillY(TORII) + 8);
+      // paddies (0.65): the water, the dykes
+      R(c, 0, 132, W, PATH_TOP - 132, P.paddy);
+      for (let row = 0; row < 4; row++) {
+        const y = 134 + row * 6;
+        for (let x = 0; x < W; x++) {
+          const wx = x + pcam;
+          if (((wx + row * 7) % 46) < 2) R(c, x, y - 1, 1, 6, P.paddyD); // dykes
+        }
+        R(c, 0, y + 3, W, 1, P.paddyD);
+      }
+    });
+    // water glints (live; no dyke of the next row reaches a row's glints: y + 1 < its y + 5)
     for (let row = 0; row < 4; row++) {
       const y = 134 + row * 6;
-      for (let x = 0; x < W; x++) {
-        const wx = x + pcam;
-        if (((wx + row * 7) % 46) < 2) R(c, x, y - 1, 1, 6, P.paddyD); // dykes
-      }
-      R(c, 0, y + 3, W, 1, P.paddyD);
-      // water glints
       for (let k = 0; k < 9; k++) {
         const gx = ((hash(row * 13 + k) * 600 - pcam + t * 3) % (W + 40) + W + 40) % (W + 40) - 20;
         if (Math.sin(t * 3 + k + row) > 0.1) R(c, gx, y + 1, 3, 1, P.waterL);
       }
     }
-    // path layer (1.0): grass verge, dirt path, pebbles, tree
-    R(c, 0, PATH_TOP - 6, W, 8, P.grass);
-    for (let x = 0; x < W; x++) { const wx = x + cam; const h = 2 + Math.round(2 * Math.sin(wx * 0.7) * Math.sin(wx * 0.13)); R(c, x, PATH_TOP - 6 - h, 1, h, P.grass); }
-    R(c, 0, PATH_TOP + 2, W, H - PATH_TOP, P.path);
-    R(c, 0, PATH_TOP + 2, W, 2, P.pathD);
-    for (let x = 0; x < W; x += 1) { const wx = x + cam; if (Math.sin(wx * 0.37) > 0.8) R(c, x, PATH_TOP + 4, 1, 1, P.pathD); }
-    for (let i = 0; i < 60; i++) {
-      const wx = i * 23 + hash(i * 9) * 20, x = wx - cam;
-      if (x < -4 || x > W + 4) continue;
-      const y = PATH_TOP + 8 + hash(i * 4.4) * 26;
-      R(c, x, y, 3, 2, P.stone); R(c, x, y, 2, 1, P.pathL);
-    }
-    R(c, 0, 188, W, 12, P.grass);
-    for (let x = 0; x < W; x++) { const wx = x + cam; if (hash(Math.floor(wx)) > 0.6) R(c, x, 186, 1, 2, P.grass); }
-    // flowers on the verge
-    for (let i = 0; i < 80; i++) {
-      const wx = i * 13 + hash(i * 2.2) * 9, x = wx - cam;
-      if (x < -3 || x > W + 3) continue;
-      const y = PATH_TOP - 4 - hash(i * 7) * 5;
-      const col = hash(i * 1.9) > 0.5 ? P.flower : P.flower2;
-      R(c, x, y, 1, 1, col); R(c, x - 1, y + 1, 3, 1, col); R(c, x, y + 2, 1, 1, col); R(c, x, y + 1, 1, 1, "#ffcf3a");
-    }
+    layerOf("path", lkey, c, (c) => {
+      // path layer (1.0): grass verge, dirt path, pebbles, tree
+      R(c, 0, PATH_TOP - 6, W, 8, P.grass);
+      for (let x = 0; x < W; x++) { const wx = x + cam; const h = 2 + Math.round(2 * Math.sin(wx * 0.7) * Math.sin(wx * 0.13)); R(c, x, PATH_TOP - 6 - h, 1, h, P.grass); }
+      R(c, 0, PATH_TOP + 2, W, H - PATH_TOP, P.path);
+      R(c, 0, PATH_TOP + 2, W, 2, P.pathD);
+      for (let x = 0; x < W; x += 1) { const wx = x + cam; if (Math.sin(wx * 0.37) > 0.8) R(c, x, PATH_TOP + 4, 1, 1, P.pathD); }
+      for (let i = 0; i < 60; i++) {
+        const wx = i * 23 + hash(i * 9) * 20, x = wx - cam;
+        if (x < -4 || x > W + 4) continue;
+        const y = PATH_TOP + 8 + hash(i * 4.4) * 26;
+        R(c, x, y, 3, 2, P.stone); R(c, x, y, 2, 1, P.pathL);
+      }
+      R(c, 0, 188, W, 12, P.grass);
+      for (let x = 0; x < W; x++) { const wx = x + cam; if (hash(Math.floor(wx)) > 0.6) R(c, x, 186, 1, 2, P.grass); }
+      // flowers on the verge
+      for (let i = 0; i < 80; i++) {
+        const wx = i * 13 + hash(i * 2.2) * 9, x = wx - cam;
+        if (x < -3 || x > W + 3) continue;
+        const y = PATH_TOP - 4 - hash(i * 7) * 5;
+        const col = hash(i * 1.9) > 0.5 ? P.flower : P.flower2;
+        R(c, x, y, 1, 1, col); R(c, x - 1, y + 1, 3, 1, col); R(c, x, y + 2, 1, 1, col); R(c, x, y + 1, 1, 1, "#ffcf3a");
+      }
+    });
     // butterflies fluttering over the flowers (day)
     if (tod < 1.2) {
       for (let i = 0; i < 4; i++) {
@@ -434,7 +480,14 @@
       const h = 4 + Math.floor(hash(Math.floor(wx / 2)) * 6);
       const sway = Math.round(Math.sin(t * 2.2 + wx * 0.08) * 1.4);
       c.fillStyle = hash(Math.floor(wx / 2) * 3.7) > 0.5 ? P.grassD : P.grass;
-      for (let k = 0; k < h; k++) c.fillRect(x + Math.round((sway * k) / h), H - k - 1, 1, 1);
+      // the blade's pixels k = 0…h-1 at x + round(sway·k/h), H-k-1: a run of the same offset is one rect (same pixels)
+      for (let k = 0; k < h;) {
+        const dx = Math.round((sway * k) / h);
+        let k1 = k + 1;
+        while (k1 < h && Math.round((sway * k1) / h) === dx) k1++;
+        c.fillRect(x + dx, H - k1, 1, k1 - k);
+        k = k1;
+      }
     }
     // big leaf clumps passing in front (every ~170 px)
     for (let i = 0; i < 12; i++) {
