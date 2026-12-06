@@ -30,22 +30,22 @@ Mã style (`speakerId`) → nhân vật: `web/src/data/voicevox_characters.json`
 
 | Ghi công | Style (speakerId) | Số bài dùng |
 |---|---|---|
-| VOICEVOX:青山龍星 | ノーマル (13), しっとり (84) | 18 |
+| VOICEVOX:青山龍星 | ノーマル (13), しっとり (84) | 19 |
 | VOICEVOX:玄野武宏 | ノーマル (11), 悲しみ (41) | 13 |
 | VOICEVOX:小夜/SAYO | ノーマル (46) | 12 |
 | VOICEVOX:WhiteCUL | ノーマル (23), かなしい (25) | 8 |
-| VOICEVOX:春日部つむぎ | ノーマル (8); hát: ノーマル (3008) | 5 + tập mascot |
+| VOICEVOX:春日部つむぎ | ノーマル (8); hát: ノーマル (3008) | 6 + tập mascot |
 | VOICEVOX:No.7 | 読み聞かせ (31) | 3 |
-| VOICEVOX:もち子さん | ノーマル (20), のんびり (80), 泣き (77); hát: のんびり (3080) | 4 + tập mascot |
+| VOICEVOX:もち子さん | ノーマル (20), のんびり (80), 泣き (77); hát: のんびり (3080) | 5 + tập mascot |
 | VOICEVOX:ちび式じい | ノーマル (42) | 2 + tập mascot |
 | VOICEVOX:白上虎太郎 | ふつう (12) | 2 |
-| VOICEVOX:ずんだもん | ノーマル (3), なみだめ (76); hát: ノーマル (3003) | 2 + tập mascot |
+| VOICEVOX:ずんだもん | ノーマル (3), なみだめ (76); hát: ノーマル (3003) | 3 + tập mascot |
 | VOICEVOX:四国めたん | ノーマル (2) | 1 |
 | VOICEVOX:剣崎雌雄 | ノーマル (21) | 1 |
 | VOICEVOX:雀松朱司 | ノーマル (52) | 1 |
 | VOICEVOX:麒ヶ島宗麟 | ノーマル (53) | 1 |
 | VOICEVOX:冥鳴ひまり | ノーマル (14) | tập mascot (`labs/mascot-motion`) |
-| VOICEVOX:猫使アル | うきうき (57) | tập mascot (`labs/mascot-motion`) |
+| VOICEVOX:猫使アル | おちつき (56), うきうき (57) | 1 + tập mascot (`labs/mascot-motion`) |
 
 Giọng hát (style 3000–3085) nằm cùng bảng: một dòng hát ghi `speakerId` của giọng chính và `singers` của những người
 hát cùng (`{ "tanu": 3003 }`), nên app, gói bài và MP4 ghi công cả họ. Style 6000 (波音リツ) chỉ là "giáo viên" của

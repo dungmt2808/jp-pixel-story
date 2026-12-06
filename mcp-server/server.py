@@ -675,7 +675,7 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
 
 @mcp.tool()
 def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "", save: bool = True,
-                force: bool = False, allow_generated: bool = False) -> str:
+                force: bool = False, allow_generated: bool = False, full: bool = False) -> str:
     """Edit a lesson with the Studio's own operations (labs/mascot-motion/lesson.js), applied in order — all or none.
     Scenes are named by id or index, lines by id (l01…), people by their id in the scene. Ops (fields: lesson_list):
       set_story, add_scene, insert_staged_scene, put_scene, set_scene, remove_scene, move_scene, set_backdrop,
@@ -687,10 +687,10 @@ def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "
     Returns what each op did, the changed JSON paths with their values before / after, the quick check, and the lines
     that need a voice (lesson_voice). Saved when content_validator passes (lines without a voice yet do not block;
     force=True saves anyway) and only onto base_version (the version lesson_get / lesson_create / the last edit
-    returned): a lesson changed since is never overwritten — read it again. save=False: a dry run that returns the
-    story. A lesson written by art-src/<id>/build_story.py is not saved (AGENTS.md rule 14) unless allow_generated."""
+    returned): a lesson changed since is never overwritten — read it again. save=False: a dry run (the changes and
+    checks; full=True adds the whole edited story). A lesson written by art-src/<id>/build_story.py is not saved (AGENTS.md rule 14) unless allow_generated."""
     return _studio_call(lesson_tools.lesson_edit, lesson_id, ops, base_version=base_version, save=save, force=force,
-                        allow_generated=allow_generated)
+                        allow_generated=allow_generated, full=full)
 
 
 @mcp.tool()
@@ -739,7 +739,7 @@ def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> s
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
                       voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> str:
     """An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact
-    times, credits in the metadata), default exporter/out/<id>.mp4. It takes minutes (every frame is rendered), so it
+    times, credits in the metadata), default exporter/out/<id>.mp4 (<id>-9x16.mp4, <id>-voice.mp4). It takes minutes (every frame is rendered), so it
     runs as a job: this call waits up to wait_sec (≤ 50) and answers either the result or {running, job, progress} —
     then call lesson_export_status(job) until done. The result: the scene starts, when each line is heard, PNG frames
     of every scene, every line (halfway through), the lesson's end and the end card — look at them — and problems
@@ -786,7 +786,7 @@ def song_check(score: dict[str, Any], lesson_id: str = "", scene: str = "") -> s
 
 @mcp.tool()
 def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = "", line: str = "", at: int = -1,
-                vi: str = "", base_version: str = "", allow_generated: bool = False) -> str:
+                vi: str = "", base_version: str = "", allow_generated: bool = False, sway: bool = False) -> str:
     """Sing a song in a lesson: the score (song_check) is sung by VOICEVOX — each singer its parts, with the singing
     style of the voice it talks with (ずんだもん 3 → 3003; or singers: {who: style}) — over a small band, into ONE clip
     (stories/<id>/audio/<line>-<hash>.mp3), played as a line of `scene` (id or index): a new line at index `at`
@@ -794,11 +794,12 @@ def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = 
     the line's voice (default: who sings most) moves its mouth with `mouth`, the others with `chorus`; their voices are
     credited (`singers`). While it plays the caption follows the lyrics, each phrase with its telop. What each singer
     sang is measured against the notes: `pitch` (each phrase's median cents, the notes more than 50 cents off, also in
-    warnings). Then lesson_preview the scene and make them dance: lesson_edit add_cue {line, who, action: "sing_sway"}.
-    Needs VOICEVOX."""
+    warnings). `dance` is the sway that keeps the song's time (sing_sway in 4/4, sing_sway_waltz in 3/4, re-timed to its
+    BPM as e.g. sing_sway_waltz_132, a motion the lesson carries): sway=True cues it on every singer, else
+    lesson_edit add_cue {line, who, action: <dance>}. Then lesson_preview the scene. Needs VOICEVOX."""
     sc: str | int = int(scene) if scene.isdigit() else scene
     return _studio_call(lesson_tools.lesson_song, lesson_id, score, sc, voice=voice, line=line,
-                        at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated)
+                        at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated, sway=sway)
 
 
 @mcp.tool()

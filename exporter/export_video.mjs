@@ -18,7 +18,7 @@
  *   node export_video.mjs --story jlpt-n4-2025-12-japan-life [--fps 30] [--width 960] [--out out.mp4]
  *   node export_video.mjs --story konbini-onigiri --check      # fast timeline check, no video (CI)
  *   node export_video.mjs --story konbini-onigiri --voice-only # voices only (no BGM / SFX), e.g. the A/V sync test
- *   node export_video.mjs --story my-lesson --aspect 9:16      # vertical 1080x1920 (TikTok / Reels / Shorts): the
+ *   node export_video.mjs --story my-lesson --aspect 9:16      # out/my-lesson-9x16.mp4, vertical 1080x1920 (TikTok / Reels / Shorts): the
  *       phone-shaped player (web engine/portrait.ts), each scene framed round its people, the caption under the stage
  *   Every video ends with a card crediting the voices (VOICEVOX:<character>), the author and the licence (4 s;
  *   --credits-sec N, --no-end-credits), and <out>.description.txt holds the same, with hashtags, to post with it.
@@ -133,7 +133,9 @@ async function main() {
   }
   const audioDir = opts.publicDir ? path.resolve(opts.publicDir) : pkgDir ?? webPublic;
   const { chromium } = require("playwright");
-  const outPath = path.resolve(opts.out || path.join(__dirname, "out", `${opts.story}.mp4`));
+  // named like the Studio's 🎬: a 9:16 or voice-only copy never overwrites the 16:10 one
+  const outName = `${opts.story}${opts.aspect === "9:16" ? "-9x16" : ""}${opts.voiceOnly ? "-voice" : ""}.mp4`;
+  const outPath = path.resolve(opts.out || path.join(__dirname, "out", outName));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
   let server = null;

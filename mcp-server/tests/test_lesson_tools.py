@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import math
 import shutil
 import struct
@@ -135,9 +136,11 @@ def test_list_says_what_a_lesson_can_use(studio) -> None:
     res = lt.lesson_list()
     info = res["studio"]
     assert res["lessons"] == []
-    assert set(info["voices"]) == {"narr", "tanu", "piyo", "daifuku"}
+    assert set(info["voices"]) == {"narr", "tanu", "piyo", "daifuku", "neko", "tsuru"}
     assert info["sets"]["village"] == {"feet": 174, "params": {"tod": {"min": 0, "max": 2, "step": 0.01, "what": "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"},
-                                                                "cam": {"min": 0, "max": 900, "step": 1, "what": "máy quay x"}}}
+                                                                "cam": {"min": 0, "max": 900, "step": 1, "what": "máy quay x"},
+                                                                "matsuri": {"min": 0, "max": 1, "step": 1,
+                                                                            "what": "lễ hội: quầy 屋台 (máy quay x 230…820) và đèn lồng 提灯, sáng về đêm"}}}
     assert info["sets"]["plain"]["params"] == {} and set(info["sets"]["engawa"]["params"]) == {"clear", "dango", "plate"}
     assert {"set_game", "set_game_item", "add_game_item"} <= set(info["ops"])
     assert info["sets"]["snow"]["feet"] == 168
@@ -175,7 +178,9 @@ def test_a_lesson_made_by_commands_voiced_checked_and_packaged(studio) -> None:
     paths = [c["path"] for c in ed["changes"]]
     assert "scenes[1 talk].people.piyo.x" in paths and {"path": "scenes", "before": ["intro", "talk"], "after": ["intro", "talk", "moon"]} in ed["changes"]
     assert ed["needs_voice"] == ["l01", "l02", "l03", "l04", "l05", "l06"]
-    assert all(m.startswith("[Missing audioUrl]") for m in ed["issues"])  # not voiced yet: saved anyway
+    # not voiced yet: saved anyway, and said once (needs_voice), not again per line in the quick check and the issues
+    assert ed["issues"] == ["[Missing audioUrl] 6 line(s) of needs_voice: lesson_voice makes them"], ed["issues"]
+    assert not [w for w in ed["quick"]["warnings"] if w.startswith("[Audio]")], ed["quick"]
     st = _story(stories, "aisatsu")
     talk = st["scenes"][1]
     assert talk["lines"][2] == {"id": "l04", "voice": "tanu", "speakerLabel": "タヌ", "jaPlain": "元気ですか。", "jaRuby": "{元気|げんき}ですか。", "vi": "Khỏe không?"}
@@ -281,7 +286,11 @@ def test_backdrops_people_and_scenes(studio) -> None:
 def test_dry_run_and_generated_lessons(studio) -> None:
     made = lt.lesson_create("tamesu", "ためす", "Thử")
     dry = lt.lesson_edit("tamesu", [{"op": "set_line", "line": "l01", "vi": "Trời đẹp lắm."}], save=False)
-    assert not dry["saved"] and dry["version"] == made["version"] and dry["story"]["scenes"][0]["lines"][0]["vi"] == "Trời đẹp lắm."
+    # the changes, not the whole story: a long lesson's story.json is more than an MCP client takes in one answer
+    assert not dry["saved"] and dry["version"] == made["version"] and "story" not in dry
+    assert {"path": "scenes[0 intro].lines[0 l01].vi", "before": "Hôm nay trời đẹp.", "after": "Trời đẹp lắm."} in dry["changes"], dry["changes"]
+    dry = lt.lesson_edit("tamesu", [{"op": "set_line", "line": "l01", "vi": "Trời đẹp lắm."}], save=False, full=True)
+    assert not dry["saved"] and dry["story"]["scenes"][0]["lines"][0]["vi"] == "Trời đẹp lắm."
     assert _story(studio["stories"], "tamesu")["scenes"][0]["lines"][0]["vi"] == "Hôm nay trời đẹp."
     # tsukimi is written by art-src/tsukimi/build_story.py: an edit of its story.json is refused (rule 14)
     shutil.copytree(lt.REPO_ROOT / "web" / "public" / "stories" / "tsukimi", studio["stories"] / "tsukimi",
@@ -336,7 +345,7 @@ def test_title_with_furigana_set_knobs_and_game_edits(studio) -> None:
     assert not (studio["stories"] / "ichinichi-2").exists()
 
     # a set's knobs: a name it has not, a value off its range — refused with the range and its meaning
-    with pytest.raises(lt.LessonToolError, match="village has no knob 'todd' \\(tod, cam\\)"):
+    with pytest.raises(lt.LessonToolError, match="village has no knob 'todd' \\(tod, cam, matsuri\\)"):
         lt.lesson_edit("ichinichi", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"todd": 1}}])
     with pytest.raises(lt.LessonToolError, match="tod 3: 0…2 — giờ \\(0 ngày → 1 hoàng hôn → 2 đêm\\)"):
         lt.lesson_edit("ichinichi", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"tod": 3}}])
@@ -537,6 +546,11 @@ def test_a_song_of_a_draft_checked_heard_and_sung_without_saving(studio, monkeyp
     again = lt.song_preview(draft, SONG, "talk")
     assert again["file"] == heard["file"] and len(_FakeVoicevox.sung) == 2, "the same score is not sung twice"
     assert again["pitch"] == heard["pitch"], "its pitch check is kept with it"
+    # another engine never hands back this one's clip (a test's stand-in VOICEVOX once left its clip for the real one)
+    monkeypatch.setenv("VOICEVOX_URL", os.environ["VOICEVOX_URL"].replace("127.0.0.1", "localhost"))
+    other = lt.song_preview(draft, SONG, "talk")
+    assert other["file"] != heard["file"] and len(_FakeVoicevox.sung) == 4, "sung anew by the other engine"
+    monkeypatch.setenv("VOICEVOX_URL", os.environ["VOICEVOX_URL"].replace("localhost", "127.0.0.1"))
     sung = lt.sing_line("nhap", draft, SONG, "talk", "l09")
     f = sung["fields"]
     assert sung["ok"] and sung["voice"] == "tanu" and sung["audio"].is_file() and sung["audio"].parent == stories / "nhap" / "audio"
@@ -548,3 +562,141 @@ def test_a_song_of_a_draft_checked_heard_and_sung_without_saving(studio, monkeyp
         lt.sing_line("nhap", draft, SONG, "talk", "../x")
     with pytest.raises(lt.LessonToolError, match="sings no phrase"):
         lt.sing_line("nhap", draft, SONG, "talk", "l09", voice="narr")
+
+
+def test_the_whole_cast_speaks_walks_in_and_is_never_doubled(studio) -> None:
+    """found making a long lesson by MCP only: ネコ座長 could not say a line (only the three mascots had voices), nobody
+    could walk (walkTo only by put_scene's raw JSON), a person waiting off stage (x 370) was refused, and add_person of
+    someone add_scene had already copied made a silent second one (daifuku_2)"""
+    made = lt.lesson_create("yatai", "やたい", "Quầy hàng")
+    ops = [
+        {"op": "add_person", "scene": "talk", "who": "neko", "x": 250, "face": "left"},
+        {"op": "add_person", "scene": "talk", "who": "daifuku", "x": 370, "face": "left"},
+        {"op": "add_line", "scene": "talk", "voice": "neko", "ja": "いらっしゃい！", "vi": "Mời vào!"},
+        {"op": "add_cue", "line": "l04", "who": "daifuku", "walkTo": 290, "speed": 40, "then": "wave"},
+        {"op": "add_cue", "line": "l04", "who": "daifuku", "action": "hop", "delay": 2.5},
+        {"op": "add_voice", "voice": "kitsune", "speakerId": 55, "name": "キツネ", "speedScale": 1.1},
+        {"op": "add_line", "scene": "talk", "voice": "kitsune", "ja": "こんばんは。", "vi": "Chào buổi tối."},
+        {"op": "add_person", "scene": "talk", "who": "tanu", "id": "tanu2", "x": 30},
+    ]
+    ed = lt.lesson_edit("yatai", ops, base_version=made["version"])
+    assert ed["saved"], ed
+    st = _story(studio["stories"], "yatai")
+    talk = st["scenes"][1]
+    neko, kitsune = talk["lines"][2], talk["lines"][3]
+    assert neko["voice"] == "neko" and neko["speakerLabel"] == "ネコ座長" and st["voices"]["neko"]["speakerId"] == 56
+    assert kitsune["speakerLabel"] == "キツネ" and st["voices"]["kitsune"] == {
+        "speedScale": 1.1, "pitchScale": 0.0, "intonationScale": 1.1, "pauseLengthScale": 1.08, "speakerId": 55, "name": "キツネ",
+        "label": "キツネ (VOICEVOX 55)"}
+    assert talk["people"]["daifuku"]["x"] == 370 and set(talk["people"]) == {"tanu", "piyo", "neko", "daifuku", "tanu2"}
+    assert {"line": 2, "people": [{"who": "daifuku", "walkTo": 290, "speed": 40, "then": "wave"}]} in talk["cues"]
+    assert {"line": 2, "delay": 2.5, "people": [{"who": "daifuku", "do": "hop"}]} in talk["cues"]
+    # voiced and credited like the mascots: 猫使アル for ネコ座長, 猫使アル ノーマル for the guest's own voice
+    lt.lesson_voice("yatai")
+    credits = {e["character"]: e for e in lesson_package.voice_credits(_story(studio["stories"], "yatai"))}
+    assert credits["猫使アル"]["roles"] == ["ネコ座長", "キツネ"] and sorted(credits["猫使アル"]["speakerIds"]) == [55, 56]
+    assert not [m for m in lt.lesson_check("yatai")["issues"] if m.startswith("[Credit]")]
+
+    with pytest.raises(lt.LessonToolError, match="neko is already in scene talk .person 'neko' at x 250.: set_person moves them"):
+        lt.lesson_edit("yatai", [{"op": "add_person", "scene": "talk", "who": "neko"}])
+    with pytest.raises(lt.LessonToolError, match=r"x 400: -60…380"):
+        lt.lesson_edit("yatai", [{"op": "set_person", "scene": "talk", "person": "neko", "x": 400}])
+    with pytest.raises(lt.LessonToolError, match="action or walkTo"):
+        lt.lesson_edit("yatai", [{"op": "add_cue", "line": "l04", "who": "neko"}])
+    with pytest.raises(lt.LessonToolError, match="then 'fly_away'"):
+        lt.lesson_edit("yatai", [{"op": "add_cue", "line": "l04", "who": "neko", "walkTo": 100, "then": "fly_away"}])
+    with pytest.raises(lt.LessonToolError, match="speakerId: a VOICEVOX talk style"):
+        lt.lesson_edit("yatai", [{"op": "add_voice", "voice": "kitsune", "speakerId": 3055}])
+    # remove_cue takes the walk away with the action
+    rm = lt.lesson_edit("yatai", [{"op": "remove_cue", "line": "l04", "who": "daifuku"}])
+    assert rm["results"][0]["removed"] == 2 and not any(
+        mv.get("who") == "daifuku" for c in _story(studio["stories"], "yatai")["scenes"][1].get("cues", []) for mv in c.get("people", []))
+
+
+def test_game_words_need_furigana_before_the_save(studio) -> None:
+    """a tap spot labelled 鳥居 passed the op and the quick check, then the validator refused the save"""
+    lt.lesson_create("jinja", "じんじゃ", "Đền")
+    with pytest.raises(lt.LessonToolError, match=r"spots\[0\].label: .*鳥居.* — write \{漢字\|かんじ\}"):
+        lt.lesson_edit("jinja", [{"op": "add_tap_game", "scene": "talk", "spots": [{"label": "鳥居", "x": 200, "y": 100}]}])
+    with pytest.raises(lt.LessonToolError, match=r"items\[0\].label"):
+        lt.lesson_edit("jinja", [{"op": "add_drag_game", "scene": "talk", "items": [{"label": "金魚", "from": [20, 20], "to": [200, 60]}]}])
+    ok = lt.lesson_edit("jinja", [{"op": "add_tap_game", "scene": "talk", "spots": [{"label": "{鳥居|とりい}", "x": 200, "y": 100}]}])
+    assert ok["saved"], ok
+    with pytest.raises(lt.LessonToolError, match=r"label: .*山"):
+        lt.lesson_edit("jinja", [{"op": "set_game_item", "scene": "talk", "item": "s1", "label": "山"}])
+    # a label written into the JSON by hand: the quick check finds it too
+    sc = _story(studio["stories"], "jinja")["scenes"][1]
+    sc["interaction"]["spots"][0]["label"] = "山"
+    dry = lt.lesson_edit("jinja", [{"op": "put_scene", "scene": "talk", "json": sc}], save=False)
+    assert any(m.startswith("[Furigana] talk/interaction s1.label") for m in dry["quick"]["issues"]), dry["quick"]
+
+
+WALTZ_SONG = {
+    "id": "tsuki", "bpm": 132, "time": "3/4", "key": "F", "band": "piano",
+    "title": {"jaRuby": "♪ おつきさま ♪", "vi": "♪ Ông trăng ♪"},
+    "phrases": [
+        {"who": "tanu", "jaRuby": "まるい まるい", "vi": "Tròn ơi là tròn",
+         "notes": "ま:F4 る:A4 い:G4 ま:F4:2 る:C4 い:C4:3 _:3", "chords": "F | F | C7 | F"},
+        {"who": "tanu", "jaRuby": "おつきさま", "vi": "Ông trăng ơi", "harmony": {"who": "piyo", "third": "below"},
+         "notes": "お:A4 つ:G4 き:F4 さ:G4:2 ま:F4:4 _:3", "chords": "F | C7 | F | F"},
+    ],
+}
+
+
+def test_a_song_sways_in_its_own_time(studio) -> None:
+    """sing_sway was 120 BPM in 4/4 for every song: a 132 BPM waltz bounced off the beat. lesson_song gives the sway in
+    the song's time (sing_sway_waltz re-timed: a motion the lesson carries), sway=True cues it on the singers only —
+    not on a mascot of the scene who sings nothing (ネコ座長 hosting the show) — and the quick check warns of a sway
+    out of time"""
+    stories = studio["stories"]
+    made = lt.lesson_create("odori", "おどり", "Nhảy")
+    v = lt.lesson_edit("odori", [{"op": "add_person", "scene": "talk", "who": "neko", "x": 270, "face": "left"}],
+                       base_version=made["version"])["version"]
+    assert lt.song_dance({"bpm": 120.0, "bpb": 4}) == {"name": "sing_sway", "motion": None}
+    assert lt.song_dance({"bpm": 120.0, "bpb": 3}) == {"name": "sing_sway_waltz", "motion": None}
+    res = lt.lesson_song("odori", WALTZ_SONG, "talk", base_version=v, sway=True)
+    assert res["saved"], res
+    assert res["dance"] == "sing_sway_waltz_132" and res["swaying"] == ["tanu", "piyo"] and res["singers"] == {"tanu": 3003, "piyo": 3008}
+    st = _story(stories, "odori")
+    talk = st["scenes"][1]
+    motion = st["mascotMotions"]["sing_sway_waltz_132"]
+    assert motion["bpm"] == 132 and motion["beats"] == 6 and motion["loop"] and abs(motion["dur"] - 6 * 60 / 132) < 0.002
+    li = next(i for i, ln in enumerate(talk["lines"]) if ln["id"] == res["line"])
+    sways = {mv["who"]: mv["do"] for c in talk["cues"] if c.get("line") == li for mv in c["people"]}
+    assert sways == {"tanu": "sing_sway_waltz_132", "piyo": "sing_sway_waltz_132"}, "ネコ座長 sings nothing: no sway"
+    assert not [m for m in lt.lesson_check("odori")["quick"]["warnings"] if m.startswith("[Dance]")]
+    # sung again at 120 BPM: the shared motion, and the lesson's re-timed one goes with the cues that played it
+    again = lt.lesson_song("odori", {**WALTZ_SONG, "bpm": 120}, "talk", line=res["line"], base_version=res["version"], sway=True)
+    assert again["dance"] == "sing_sway_waltz"
+    st2 = _story(stories, "odori")
+    assert "mascotMotions" not in st2, st2.get("mascotMotions")
+    # a 4/4 sway on the waltz: the quick check says which one keeps its time
+    sc = st2["scenes"][1]
+    for c in sc["cues"]:
+        for mv in c.get("people", []):
+            if mv.get("do") == "sing_sway_waltz":
+                mv["do"] = "sing_sway"
+    dry = lt.lesson_edit("odori", [{"op": "put_scene", "scene": "talk", "json": sc}], save=False)
+    warn = [m for m in dry["quick"]["warnings"] if m.startswith("[Dance]")]
+    assert len(warn) == 2 and "'sing_sway_waltz'" in warn[0], dry["quick"]
+    # sung again as a solo: ピヨ sings no more and stops swaying (no sway of the old song left behind)
+    solo = {**WALTZ_SONG, "phrases": [{k: v for k, v in ph.items() if k != "harmony"} for ph in WALTZ_SONG["phrases"]]}
+    third = lt.lesson_song("odori", solo, "talk", line=res["line"], base_version=again["version"], sway=True)
+    assert third["swaying"] == ["tanu"] and third["singers"] == {"tanu": 3003}, third
+    sc3 = _story(stories, "odori")["scenes"][1]
+    assert {mv["who"]: mv["do"] for c in sc3["cues"] if c.get("line") == li for mv in c["people"]} == {"tanu": "sing_sway_waltz_132"}
+    assert not [m for m in lt.lesson_check("odori")["quick"]["warnings"] if m.startswith("[Dance]")]
+
+
+def test_a_festival_village(studio) -> None:
+    """夏祭り: the village's matsuri knob puts yatai stalls and chōchin lanterns on the set (world.js drawMatsuri)"""
+    made = lt.lesson_create("matsuri", "まつり", "Lễ hội")
+    ed = lt.lesson_edit("matsuri", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"cam": 260, "tod": 2, "matsuri": 1}}],
+                        base_version=made["version"])
+    assert ed["saved"] and ed["results"][0]["set"] == {"cam": 260, "tod": 2, "matsuri": True}, ed
+    assert _story(studio["stories"], "matsuri")["scenes"][1]["set"] == {"cam": 260, "tod": 2, "matsuri": True}
+    with pytest.raises(lt.LessonToolError, match=r"matsuri 2: 0…1 — lễ hội"):
+        lt.lesson_edit("matsuri", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"matsuri": 2}}])
+    # off again: the key goes (a plain village)
+    off = lt.lesson_edit("matsuri", [{"op": "set_backdrop", "scene": "talk", "set": "village", "params": {"cam": 260, "tod": 2, "matsuri": 0}}])
+    assert "matsuri" not in _story(studio["stories"], "matsuri")["scenes"][1]["set"], off

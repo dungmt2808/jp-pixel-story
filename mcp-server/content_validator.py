@@ -31,7 +31,7 @@ VIBE_BGM = {"default", "depato_sunny", "depato_rain", "ukulele", "koto", "musicb
             "chiptune", "none"}
 MOTION_TYPES = {"scroll", "sweep", "glow", "shimmer", "steam", "mover", "rumble"}
 PERSON_KINDS = {"dog", "bronze-dog", "sensei", "person", "stackchan"}
-OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", "light_rays"}  # cinemaBackdrops.ts
+OVERLAY_NAMES = {"bath_steam", "snow", "rain", "petals", "leaves", "fireflies", "fireworks", "light_rays"}  # cinemaBackdrops.ts
 # the series mascot (web/src/engine/mascot/stackchan.ts)
 MASCOT_MOODS = {"idle", "happy", "star", "sad", "think", "heart", "wink", "surprise", "cool", "cry", "kira", "pout", "sleep"}
 MASCOT_WEAR = {"leaf", "hachimaki", "catears", "straw", "santa", "nonla", "grad", "crown", "glasses", "bandaid", "bow", "scarf", "bell"}
@@ -517,6 +517,12 @@ def validate_story_folder(
                 "issue_count": 1, "issues": [issue], "warnings": []}
 
 
+def _line_id(ln: dict) -> str:
+    """ ` (l06)`: the id of a line kept outside scene.lines (a game's doneLine, a tap reaction), the id lesson_voice and
+    the Studio name it by"""
+    return f" ({ln['id']})" if isinstance(ln.get("id"), str) and ln["id"] else ""
+
+
 def _validate_story_folder(
     story_dir: str | Path,
     *,
@@ -575,7 +581,7 @@ def _validate_story_folder(
                 if isinstance(ln, dict):
                     stats["kanji_blocks_checked"] += 1
                     _check_ruby_segments(f"{sc['id']}/tap:{pid}", ln.get("jaRuby", []), issues)
-                    check_audio_ref(f"{sc['id']}/tap:{pid}", ln.get("audioUrl"))
+                    check_audio_ref(f"{sc['id']}/tap:{pid}{_line_id(ln)}", ln.get("audioUrl"))
             inter = sc.get("interaction")
             if isinstance(inter, dict):
                 extra = [("done", inter.get("doneLine"))] + [
@@ -591,7 +597,7 @@ def _validate_story_folder(
                     if isinstance(ln, dict):
                         stats["kanji_blocks_checked"] += 1
                         _check_ruby_segments(f"{sc['id']}/{tag}", ln.get("jaRuby", []), issues)
-                        check_audio_ref(f"{sc['id']}/{tag}", ln.get("audioUrl"))
+                        check_audio_ref(f"{sc['id']}/{tag}{_line_id(ln)}", ln.get("audioUrl"))
                 texts = [it.get("label") for it in inter.get("items") or []]
                 texts += [sp.get("label") for sp in inter.get("spots") or []]
                 texts += [(inter.get("hold") or {}).get("label")]

@@ -2722,5 +2722,172 @@
     }
    }
   ]
+ },
+ "sing_sway_waltz": {
+  "dur": 3,
+  "loop": true,
+  "interp": "channel",
+  "bpm": 120,
+  "beats": 6,
+  "keys": [
+   {
+    "t": 0,
+    "turn": 0.2,
+    "eyes": "happy",
+    "blush": 1.1,
+    "legL": 0,
+    "legR": 0,
+    "sq": 0.06,
+    "hop": 0,
+    "lean": 0.13,
+    "headTilt": -0.12,
+    "armR": 1,
+    "armL": 0.35,
+    "armRBend": 0,
+    "armFront": 0,
+    "tail": 0.4,
+    "leaf": -0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 0.25,
+    "sq": -0.03,
+    "hop": 1.4,
+    "ease": "out"
+   },
+   {
+    "t": 0.5,
+    "sq": 0.035,
+    "hop": 0,
+    "tail": -0.4,
+    "leaf": 0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 0.75,
+    "sq": -0.03,
+    "hop": 0.8,
+    "armR": 0.35,
+    "armL": 1,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 1,
+    "sq": 0.035,
+    "hop": 0,
+    "tail": 0.4,
+    "leaf": -0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 1.25,
+    "sq": -0.03,
+    "hop": 0.8,
+    "armR": 1.2,
+    "armL": 1.2,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 1.5,
+    "sq": 0.06,
+    "hop": 0,
+    "lean": -0.13,
+    "headTilt": 0.12,
+    "armR": 2.7,
+    "armL": 2.7,
+    "tail": -0.4,
+    "leaf": 0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out",
+     "armR": "back",
+     "armL": "back"
+    }
+   },
+   {
+    "t": 1.75,
+    "sq": -0.03,
+    "hop": 1.4,
+    "ease": "out"
+   },
+   {
+    "t": 2,
+    "sq": 0.035,
+    "hop": 0,
+    "armR": 2.45,
+    "armL": 2.95,
+    "tail": 0.4,
+    "leaf": -0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 2.25,
+    "sq": -0.03,
+    "hop": 0.8,
+    "ease": "out"
+   },
+   {
+    "t": 2.5,
+    "sq": 0.035,
+    "hop": 0,
+    "armR": 2.95,
+    "armL": 2.45,
+    "tail": -0.4,
+    "leaf": 0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 2.75,
+    "sq": -0.03,
+    "hop": 0.8,
+    "armR": 1.6,
+    "armL": 1.2,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   },
+   {
+    "t": 3,
+    "turn": 0.2,
+    "legL": 0,
+    "legR": 0,
+    "sq": 0.06,
+    "hop": 0,
+    "lean": 0.13,
+    "headTilt": -0.12,
+    "armR": 1,
+    "armL": 0.35,
+    "armRBend": 0,
+    "armFront": 0,
+    "tail": 0.4,
+    "leaf": -0.3,
+    "eases": {
+     "sq": "out",
+     "hop": "out"
+    }
+   }
+  ]
  }
 }

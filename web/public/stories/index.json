@@ -851,6 +851,18 @@
       "description": "Bài soạn trong タヌ Studio: Ê, lâu rồi không gặp! — chào bạn cũ: 久しぶり・元気だった？.",
       "sceneCount": 3,
       "vocabCount": 0
+    },
+    {
+      "id": "natsu-matsuri",
+      "category": "story",
+      "kind": "engine",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "夏祭りの夜",
+      "titleVi": "Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか",
+      "level": "JLPT N5",
+      "description": "Bài soạn trong タヌ Studio: Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか.",
+      "sceneCount": 7,
+      "vocabCount": 0
     }
   ]
 }

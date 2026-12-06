@@ -65,16 +65,17 @@ export const OPS = {
   remove_scene: "{scene}",
   move_scene: "{scene, to} — to index `to`",
   set_backdrop: "{scene, set, params?} — a Studio set (see sets: each knob's range and meaning); people on the old ground stand on the new one",
-  add_person: "{scene, who, id?, x?, y?, face?: left|right, pose?, scale?, costume?} — a character (cast or guest) on the 320×200 stage; y is the feet (default: the set's ground)",
+  add_person: "{scene, who, id?, x?, y?, face?: left|right, pose?, scale?, costume?} — a character (cast or guest) on the 320×200 stage; y is the feet (default: the set's ground). One already there (add_scene copies the people) is moved with set_person; a second one needs its own id",
   set_person: "{scene, person, x?, y?, face?, pose?, scale?, costume?} — move / turn / re-pose (alias move_person)",
   remove_person: "{scene, person} — with their moves in the cues",
-  add_line: "{scene, ja, vi?, voice?, at?} — a spoken line ({漢字|かんじ} furigana in ja); voice: narr or a mascot of the scene (default: the first mascot); at: its index",
+  add_voice: "{voice, speakerId, name?, label?, speedScale?, pitchScale?, intonationScale?, pauseLengthScale?} — a lesson voice (story.voices): a guest character's (voice = its person id) or another narrator, any VOICEVOX talk style (voicevox_list_speakers; credited VOICEVOX:<character>); name: the caption's speaker. On a cast voice (tanu, neko …) it changes how that voice speaks in this lesson",
+  add_line: "{scene, ja, vi?, voice?, at?} — a spoken line ({漢字|かんじ} furigana in ja); voice: narr, a character of the scene (tanu, piyo, daifuku, neko, tsuru) or an add_voice voice (default: the first mascot); at: its index",
   set_line: "{line, ja?, vi?, voice?, reading?} — a line's words (jaPlain follows), translation, voice, reading for VOICEVOX ('' = read the words) (aliases set_text, set_reading, set_voice)",
   add_ruby: "{line, word, reading, nth?} — furigana for the nth (0) `word` of the line not already in {…|…}",
   remove_line: "{line} — with its cues; tips and labels anchored after it move up",
   move_line: "{line, by} — up (-1) or down (1), what is anchored on it moves along",
-  add_cue: "{line, who, action, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s)",
-  remove_cue: "{line, who} — the plain moves of `who` on that line",
+  add_cue: "{line, who, action?, walkTo?, speed?, then?, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s); walkTo: walks to that x (-60…380: off the stage to come in or leave) at `speed` px/s (default 24), then `then` (a pose / action, or exit)",
+  remove_cue: "{line, who} — the plain moves of `who` on that line (actions and walks)",
   add_drag_game: "{scene, hint?, items: [{label, labelVi?, from: [x, y], to: [x, y], id?}], doneLine?: {ja, vi?, voice?}, replace?} — word cards dragged to their places (> 18 px apart; a placed card keeps its word)",
   add_tap_game: "{scene, hint?, spots: [{label, labelVi?, x, y, r?, id?, line?: {ja, vi?, voice?}}], mode?: one, doneLine?, replace?} — tap the right places",
   set_game: "{scene, hint?, mode?: one | null, doneLine?: {ja, vi?, voice?} | null} — the game's hint, pick-one mode, closing line (its words: set_line)",
@@ -154,7 +155,7 @@ function makeOps(MM, motions, staged) {
     for (const k of ["x", "y", "scale"]) {
       if (a[k] === undefined) continue;
       if (typeof a[k] !== "number" || !Number.isFinite(a[k])) fail(`${k}: a number`);
-      if (k === "x" && (a.x < -40 || a.x > 360)) fail(`x ${a.x}: off stage (0…320)`);
+      if (k === "x" && (a.x < -60 || a.x > 380)) fail(`x ${a.x}: -60…380 (the stage is 0…320; beyond it a person waits off stage to walk in: add_cue walkTo)`);
       if (k === "y" && (a.y < 0 || a.y > 200)) fail(`y ${a.y}: off stage (0…200, the feet)`);
       if (k === "scale" && (a.scale < 0.4 || a.scale > 4)) fail(`scale ${a.scale}: 0.4…4`);
       p[k] = k === "scale" ? Math.round(a.scale * 100) / 100 : Math.round(a[k]);
@@ -192,6 +193,12 @@ function makeOps(MM, motions, staged) {
     if (!key || !Array.isArray(inter[key])) fail(`scene ${sc.id}: its ${inter.type || "?"} game has no cards or spots (put_scene edits it)`);
     return inter[key];
   };
+  /** a card's / spot's word: shown with furigana like a line ({鳥居|とりい}) */
+  const checkLabel = (label, what) => {
+    const bad = ML.rubyProblems(String(label));
+    if (bad.length) fail(`${what}: ${bad.join("; ")} — write {漢字|かんじ}`);
+    return String(label);
+  };
   /** a card's from / to or a spot's x, y, r and their words, from an op's fields */
   const placeItem = (sc, inter, it, a, what) => {
     if (inter.type === "drag") {
@@ -206,7 +213,8 @@ function makeOps(MM, motions, staged) {
         it.r = Math.round(a.r);
       }
     }
-    for (const k of ["label", "labelVi"]) if (a[k] !== undefined) it[k] = String(a[k]);
+    if (a.label !== undefined) it.label = checkLabel(a.label, `${what}label`);
+    if (a.labelVi !== undefined) it.labelVi = String(a.labelVi);
   };
   const game = (story, sc, kind, a) => {
     if (a.hint !== undefined) sc.interaction.hint = String(a.hint);
@@ -277,6 +285,10 @@ function makeOps(MM, motions, staged) {
       const sc = sceneOf(story, a.scene);
       const cast = mascots(story);
       if (!cast.has(a.who)) fail(`who '${a.who}': ${[...cast].join(", ")}`);
+      // add_scene copies the people of the scene before: adding the same character again made a silent second one
+      // (daifuku_2) standing elsewhere — a twin on stage, and the one the author meant to place never moved
+      const there = Object.entries(sc.people || {}).find(([, p]) => isObj(p) && p.kind === `mascot:${a.who}`);
+      if (there && a.id === undefined) fail(`${a.who} is already in scene ${sc.id} (person '${there[0]}' at x ${there[1].x}): set_person moves them — a second ${a.who} needs its own id`);
       const n = Object.keys(sc.people || {}).length;
       let pid = ML.addPerson(sc, a.who, (0.2 + n * 0.37) % 1);
       if (a.id !== undefined && a.id !== pid) {
@@ -299,6 +311,30 @@ function makeOps(MM, motions, staged) {
       person(sc, a.person);
       ML.removePerson(sc, a.person);
       return { scene: sc.id, removed: a.person };
+    },
+    add_voice(story, a) {
+      const v = typeof a.voice === "string" ? a.voice.trim() : "";
+      if (!/^[A-Za-z][\w-]{0,39}$/.test(v)) fail("voice: a short id (a-z 0-9 _ -) — the person id of the guest who speaks, or e.g. narr2");
+      if (!Number.isInteger(a.speakerId) || a.speakerId < 0 || a.speakerId >= 3000) fail("speakerId: a VOICEVOX talk style id (voicevox_list_speakers): ずんだもん 3, 猫使アル 55, 冥鳴ひまり 14 …");
+      story.voices = isObj(story.voices) ? story.voices : {};
+      const base = isObj(story.voices[v]) ? story.voices[v] : isObj(ML.VOICES[v]) ? ML.VOICES[v] : { speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 };
+      const spec = { ...clone(base), speakerId: a.speakerId };
+      const range = { speedScale: [0.5, 2], pitchScale: [-0.15, 0.15], intonationScale: [0, 2], pauseLengthScale: [0, 2] };
+      for (const [k, [lo, hi]] of Object.entries(range)) {
+        if (a[k] === undefined) continue;
+        if (typeof a[k] !== "number" || !(a[k] >= lo && a[k] <= hi)) fail(`${k}: ${lo}…${hi}`);
+        spec[k] = a[k];
+      }
+      if (a.name !== undefined) spec.name = String(a.name).trim() || undefined;
+      spec.label = a.label !== undefined ? String(a.label) : spec.name ? `${spec.name} (VOICEVOX ${a.speakerId})` : base.label || v;
+      if (spec.name === undefined) delete spec.name;
+      story.voices[v] = spec;
+      const lines = [];
+      for (const sc of story.scenes) if (isObj(sc)) for (const { line } of ML.spokenLines(sc)) if (isObj(line) && line.voice === v) {
+        if (spec.name && !ML.SPEAKER[v]) line.speakerLabel = spec.name;
+        lines.push(line.id);
+      }
+      return { voice: v, speakerId: spec.speakerId, label: spec.label, ...(spec.name ? { name: spec.name } : {}), lines };
     },
     add_line(story, a) {
       const sc = sceneOf(story, a.scene);
@@ -360,13 +396,28 @@ function makeOps(MM, motions, staged) {
       if (index < 0) fail(`line '${line.id}' is not in the scene's lines: cues follow scene.lines`);
       person(sc, a.who);
       const acts = actions(story);
-      if (!acts.has(a.action)) fail(`action '${a.action}': no such action${near(acts, a.action).length ? ` (near: ${near(acts, a.action).join(", ")})` : ""}`);
-      ML.addLineAction(sc, index, a.who, a.action, a.delay || 0);
+      if (a.action === undefined && a.walkTo === undefined) fail("action or walkTo: what `who` does when the line starts");
+      if (a.action !== undefined && !acts.has(a.action)) fail(`action '${a.action}': no such action${near(acts, a.action).length ? ` (near: ${near(acts, a.action).join(", ")})` : ""}`);
+      if (a.delay !== undefined && (typeof a.delay !== "number" || !(a.delay >= 0 && a.delay <= 60))) fail("delay: 0…60 s after the line starts");
+      if (a.walkTo !== undefined) {
+        // a walk was only reachable through put_scene's raw JSON: people came into a scene standing where they talk
+        if (typeof a.walkTo !== "number" || !(a.walkTo >= -60 && a.walkTo <= 380)) fail("walkTo: an x on the 320-px stage (-60…380: off the stage to walk in or out)");
+        if (a.speed !== undefined && (typeof a.speed !== "number" || !(a.speed >= 4 && a.speed <= 160))) fail("speed: 4…160 px a second (24 walks, 60 runs)");
+        if (a.then !== undefined && a.then !== "exit" && !acts.has(a.then)) fail(`then '${a.then}': a pose or action once there, or exit (gone from the stage)`);
+        const d = Math.max(0, Math.round((Number(a.delay) || 0) * 10) / 10);
+        if (!Array.isArray(sc.cues)) sc.cues = [];
+        let cue = sc.cues.find((c) => isObj(c) && c.line === index && (Number(c.delay) || 0) === d && Array.isArray(c.people) && Object.keys(c).every((k) => ["line", "delay", "people"].includes(k)));
+        if (!cue) sc.cues.push((cue = { line: index, ...(d ? { delay: d } : {}), people: [] }));
+        cue.people = cue.people.filter((mv) => !(isObj(mv) && mv.who === a.who && mv.walkTo !== undefined));
+        cue.people.push({ who: a.who, walkTo: Math.round(a.walkTo), ...(a.speed !== undefined ? { speed: a.speed } : {}), ...(a.then !== undefined ? { then: a.then } : {}) });
+      }
+      if (a.action !== undefined) ML.addLineAction(sc, index, a.who, a.action, a.delay || 0);
       return { scene: sc.id, line: line.id, cues: ML.lineActions(sc, index).map((x) => `${x.who} · ${x.label}${x.delay ? ` +${x.delay}s` : ""}`) };
     },
     remove_cue(story, a) {
       const { sc, line, index } = findLine(story, a.line);
-      const mine = ML.lineActions(sc, index).filter((x) => x.who === a.who && x.editable);
+      const PLAIN = new Set(["who", "do", "walkTo", "speed", "then"]);
+      const mine = ML.lineActions(sc, index).filter((x) => x.who === a.who && Object.keys(sc.cues[x.ci].people[x.mi]).every((k) => PLAIN.has(k)));
       if (!mine.length) fail(`${a.who} does nothing of their own on ${line.id}`);
       // from the last: indexes of earlier moves stay right
       for (const x of mine.sort((p, q) => q.ci - p.ci || q.mi - p.mi)) ML.removeLineAction(sc, x.ci, x.mi);
@@ -381,6 +432,7 @@ function makeOps(MM, motions, staged) {
         sc.interaction.items = [];
         a.items.forEach((spec, k) => {
           if (!isObj(spec) || !spec.label) fail(`items[${k}]: {label, labelVi?, from, to}`);
+          checkLabel(spec.label, `items[${k}].label`);
           const it = ML.addDragItem(sc);
           const { from, to, id, ...rest } = spec;
           Object.assign(it, clone(rest), { from: point(from, `items[${k}].from`), to: point(to, `items[${k}].to`) });
@@ -398,6 +450,7 @@ function makeOps(MM, motions, staged) {
         sc.interaction.spots = [];
         a.spots.forEach((spec, k) => {
           if (!isObj(spec) || !spec.label) fail(`spots[${k}]: {label, labelVi?, x, y, r?}`);
+          checkLabel(spec.label, `spots[${k}].label`);
           const sp = ML.addTapSpot(sc);
           const { line, id, ...rest } = spec;
           const [x, y] = point([spec.x, spec.y], `spots[${k}] x, y`);

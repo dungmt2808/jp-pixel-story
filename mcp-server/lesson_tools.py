@@ -40,6 +40,26 @@ WEB_DIST = REPO_ROOT / "web" / "dist"
 OUT_DIR = EXPORTER / "out"  # git-ignored: packages, frames and videos made by the tools
 # a validator issue that lesson_voice fixes: a lesson being written is saved without its voices yet
 VOICE_LATER = re.compile(r"^\[Missing audioUrl\]")
+# "[Audio] talk/l05: …" (lesson.js), "[Missing audioUrl] talk/l05" or "… moon/done (l06)" (content_validator)
+AUDIO_LATER = re.compile(r"^\[(?:Audio|Missing audioUrl)\] [^/\s]+/(?:\S+ \((\S+)\)$|([^:\s]+)(?::|$))")
+
+
+def _voice_later(out: dict[str, Any]) -> dict[str, Any]:
+    """the lines lesson_voice makes are listed once (needs_voice), not three times: the quick check's [Audio] warning
+    and content_validator's [Missing audioUrl] issue of each become one count"""
+    need = set(out.get("needs_voice") or [])
+    if not need:
+        return out
+    later = lambda m: bool((g := AUDIO_LATER.match(m)) and (g.group(1) or g.group(2)) in need)  # noqa: E731
+    q = out.get("quick")
+    if isinstance(q, dict) and isinstance(q.get("warnings"), list):
+        out["quick"] = {**q, "warnings": [w for w in q["warnings"] if not later(w)]}
+    if isinstance(out.get("issues"), list):
+        kept = [m for m in out["issues"] if not later(m)]
+        if len(kept) < len(out["issues"]):
+            kept.append(f"[Missing audioUrl] {len(out['issues']) - len(kept)} line(s) of needs_voice: lesson_voice makes them")
+        out["issues"] = kept
+    return out
 
 
 class LessonToolError(RuntimeError):
@@ -87,7 +107,8 @@ def _run_node(script: Path, args: list[str], stdin: str | None = None, timeout: 
 
 def _run_node_multiline(script: Path, args: list[str], timeout: int) -> tuple[int, dict, str]:
     """a script that prints a pretty JSON object last (lesson_frames.mjs, character_card.mjs) or logs then exits"""
-    res = subprocess.run([_node(), str(script), *args], capture_output=True, text=True, timeout=timeout,
+    # stdin is /dev/null: over stdio the server's own stdin is the MCP pipe, never a child's to read
+    res = subprocess.run([_node(), str(script), *args], capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
                          env=dict(os.environ), cwd=str(script.parent))
     text = res.stdout.strip()
     start = text.find("{")
@@ -136,6 +157,16 @@ def lesson_list() -> dict:
     return {"stories_dir": _shown(stories_dir()), "lessons": studio().list_lessons(), "studio": info}
 
 
+def _game_summary(inter: dict) -> dict:
+    """a scene's game in short: an item's / a spot's voiced line by its id (the scene's `lines` has it in full)"""
+    out = {k: inter.get(k) for k in ("type", "hint", "mode") if inter.get(k) is not None}
+    for k in ("items", "spots"):
+        if isinstance(inter.get(k), list):
+            out[k] = [{**x, "line": x["line"].get("id") or "(a line)"} if isinstance(x, dict) and isinstance(x.get("line"), dict) else x
+                      for x in inter[k]]
+    return out
+
+
 def _summary(story: dict) -> list[dict]:
     out = []
     for i, sc in enumerate(story.get("scenes") or []):
@@ -154,7 +185,7 @@ def _summary(story: dict) -> list[dict]:
         inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else None
         out.append({"index": i, "id": sc.get("id"), "type": sc.get("type"), "backdrop": sc.get("backdrop"), "set": sc.get("set"),
                     "people": people, "lines": lines, **({"cues": cues} if cues else {}),
-                    **({"game": {k: inter.get(k) for k in ("type", "hint", "mode", "items", "spots") if inter.get(k) is not None}} if inter else {}),
+                    **({"game": _game_summary(inter)} if inter else {}),
                     **({"holdSec": sc["holdSec"]} if "holdSec" in sc else {})})
     return out
 
@@ -217,12 +248,17 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
     except (ValueError, FileExistsError) as exc:
         raise LessonToolError(str(exc)) from exc
     checked = cli({"cmd": "check", "story": story})
-    return {**res, "id": lesson_id, "scenes": _summary(story), "quick": checked["quick"], "needs_voice": checked["needsVoice"],
-            "next": "lesson_edit to write the scenes (version above as base_version), then lesson_voice, lesson_check, lesson_preview"}
+    return _voice_later({**res, "id": lesson_id, "scenes": _summary(story), "quick": checked["quick"], "needs_voice": checked["needsVoice"],
+            "next": "lesson_edit to write the scenes (version above as base_version), then lesson_voice, lesson_check, lesson_preview"})
 
 
 def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: bool = True, force: bool = False,
-                allow_generated: bool = False) -> dict:
+                allow_generated: bool = False, full: bool = False) -> dict:
+    return _voice_later(_lesson_edit(lesson_id, ops, base_version, save, force, allow_generated, full))
+
+
+def _lesson_edit(lesson_id: str, ops: list[dict], base_version: str, save: bool, force: bool, allow_generated: bool,
+                 full: bool = False) -> dict:
     story, _, version = _read(lesson_id)
     if base_version and base_version != version:
         return {"saved": False, "conflict": True, "version": version,
@@ -232,7 +268,9 @@ def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: b
     out: dict[str, Any] = {"results": edited["results"], "changes": edited["changes"], "dropped_clips": edited["dropped"],
                            "quick": edited["quick"], "needs_voice": edited["needsVoice"]}
     if not save:
-        return {**out, "saved": False, "version": version, "story": edited["story"]}
+        # the whole story only when asked: a long lesson's is tens of KB, over what an MCP client takes in one answer
+        return {**out, "saved": False, "version": version, **({"story": edited["story"]} if full else {
+            "note": "a dry run: nothing saved; `changes` lists every path the ops change (full=True returns the edited story)"})}
     blocked = _rule14(lesson_id)
     if blocked and not allow_generated:
         return {**out, "saved": False, "version": version, "error": blocked}
@@ -253,9 +291,9 @@ def lesson_check(lesson_id: str) -> dict:
     story, _, version = _read(lesson_id)
     quick = cli({"cmd": "check", "story": story})
     full = studio().validate_lesson(lesson_id, story)
-    return {"id": lesson_id, "version": version, "ok": quick["quick"]["ok"] and full["ok"], "quick": quick["quick"],
-            "issues": full["issues"], "warnings": full["warnings"], "stats": full.get("stats", {}), "needs_voice": quick["needsVoice"],
-            "generator": studio().story_generator(lesson_id)}
+    return _voice_later({"id": lesson_id, "version": version, "ok": quick["quick"]["ok"] and full["ok"], "quick": quick["quick"],
+                         "issues": full["issues"], "warnings": full["warnings"], "stats": full.get("stats", {}),
+                         "needs_voice": quick["needsVoice"], "generator": studio().story_generator(lesson_id)})
 
 
 def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "", allow_generated: bool = False) -> dict:
@@ -349,6 +387,52 @@ def _song_ready(story: dict, score: dict | str, scene: str | int) -> tuple[dict 
     return song_maker.load({**score, "singers": styles, "names": names}), {**rep, "singers": styles}
 
 
+SONG_DANCE = re.compile(r"^sing_sway(_waltz)?_\d+(_\d)?$")
+
+
+def _clear_song_sway(sc: dict, i: int) -> None:
+    """lesson.js clearSongSway: the plain sways (sing_sway…) cued on line i go before a song sung again cues its singers"""
+    cues = sc.get("cues")
+    if not isinstance(cues, list):
+        return
+    plain = lambda mv: isinstance(mv, dict) and str(mv.get("do", "")).startswith("sing_sway") and set(mv) <= {"who", "do"}  # noqa: E731
+    for cue in cues:
+        if isinstance(cue, dict) and cue.get("line") == i and isinstance(cue.get("people"), list):
+            cue["people"] = [mv for mv in cue["people"] if not plain(mv)]
+    sc["cues"] = [c for c in cues if not (isinstance(c, dict) and c.get("line") == i and c.get("people") == [] and set(c) <= {"line", "delay", "people"})]
+
+
+def song_dance(norm: dict) -> dict:
+    """the sway that keeps a song's time (labs/mascot-motion/dances.mjs songDance): {name, motion} — sing_sway (4/4) or
+    sing_sway_waltz (3/4) as motions.json has them at 120 BPM (motion None), else re-timed to the song's tempo as
+    `<dance>_<bpm>`, a motion the lesson carries in story.mascotMotions"""
+    _, out = _run_node(LABS / "dances.mjs", ["--song", f"{float(norm['bpm']):g}/{int(norm.get('bpb', 4))}"], timeout=60)
+    if not isinstance(out, dict) or not out.get("name"):
+        raise LessonToolError("dances.mjs --song: no dance for this song")
+    return {"name": out["name"], "motion": out.get("motion")}
+
+
+def put_song_dance(story: dict, dance: dict) -> None:
+    """the song's sway into the lesson's own motions; a re-timed sway no cue plays any more goes"""
+    own = story.get("mascotMotions") if isinstance(story.get("mascotMotions"), dict) else {}
+    if dance.get("motion"):
+        own = {**own, dance["name"]: dance["motion"]}
+    used = set()
+    for sc in story.get("scenes") or []:
+        for cue in (sc.get("cues") or []) if isinstance(sc, dict) else []:
+            for mv in (cue.get("people") or []) if isinstance(cue, dict) else []:
+                if isinstance(mv, dict):
+                    used.update(str(mv.get(k)) for k in ("do", "over", "pose", "then") if mv.get(k))
+        for p in ((sc.get("people") or {}) if isinstance(sc, dict) else {}).values():
+            if isinstance(p, dict) and p.get("pose"):
+                used.add(str(p["pose"]))
+    own = {k: v for k, v in own.items() if not SONG_DANCE.match(k) or k in used or k == dance.get("name")}
+    if own:
+        story["mascotMotions"] = own
+    else:
+        story.pop("mascotMotions", None)
+
+
 def sing_line(story_id: str, story: dict, score: dict | str, scene: str | int, line_id: str, voice: str = "", vi: str = "") -> dict:
     """The score sung as the clip of line `line_id` (the line need not exist yet: the Studio adds it after) of a story
     as it is — saved or the Studio's draft. The clip goes next to the lesson's audio (stories/<id>/audio/<line>-<hash>);
@@ -386,7 +470,10 @@ def sing_line(story_id: str, story: dict, score: dict | str, scene: str | int, l
     spec = tts.story_line_spec({"id": line_id, **fields}, voices)
     if spec is not None:
         fields["ttsHash"] = spec.fingerprint()  # its words' clip: lesson_voice / voicevox_generate_story_audio keep it
-    return {"ok": True, "fields": fields, "voice": voice, "singers": rep["singers"], "audio": path, "durationSec": info["durationSec"],
+    # who sings: the scene's other mascots have a singing style too (rep["singers"]) but sing nothing — a ネコ座長 who
+    # only hosts the show was listed, and the Studio made it sway with the singers
+    return {"ok": True, "fields": fields, "voice": voice, "singers": {k: v for k, v in rep["singers"].items() if k in sung},
+            "audio": path, "durationSec": info["durationSec"], "dance": song_dance(norm),
             "pitch": info.get("pitch"), "warnings": rep["warnings"] + _pitch_warnings(info)}
 
 
@@ -394,6 +481,21 @@ def _pitch_warnings(info: dict) -> list[str]:
     """the notes VOICEVOX sang off the written pitch (song_maker.pitch_report), as warnings to look at"""
     off = (info.get("pitch") or {}).get("off") or []
     return [f"sung off pitch: {x}" for x in off[:6]] + ([f"… and {len(off) - 6} more notes off pitch"] if len(off) > 6 else [])
+
+
+def _engine_tag() -> str:
+    """8 hex of the VOICEVOX engine that sings (its URL and /version): a scratch clip is reused only from the same one"""
+    import urllib.request
+
+    import song_maker
+
+    url = song_maker.engine_url()
+    try:
+        with urllib.request.urlopen(f"{url}/version", timeout=3) as r:
+            ver = r.read(64).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 — no /version (a stand-in): the URL alone
+        ver = "?"
+    return hashlib.sha256(f"{url}|{ver}".encode()).hexdigest()[:8]
 
 
 def song_preview(story: dict | None, score: dict | str, scene: str | int | None = None) -> dict:
@@ -408,7 +510,8 @@ def song_preview(story: dict | None, score: dict | str, scene: str | int | None 
         norm = song_maker.load(score) if rep["ok"] else None
     if norm is None:
         return {"ok": False, "errors": rep["errors"], "warnings": rep["warnings"]}
-    fp = song_maker.fingerprint(norm)
+    # the clip of this score sung by this engine: another VOICEVOX (a test's stand-in, a new version) sings it anew
+    fp = song_maker.fingerprint(norm) + _engine_tag()
     ext = "mp3" if shutil.which("ffmpeg") else "wav"
     path = OUT_DIR / "song-preview" / f"{fp}.{ext}"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -464,11 +567,12 @@ def _singing_voices(story: dict, sc: dict, score: dict) -> tuple[dict, dict]:
 
 
 def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str = "", line: str = "", at: int | None = None,
-                vi: str = "", base_version: str = "", allow_generated: bool = False) -> dict:
+                vi: str = "", base_version: str = "", allow_generated: bool = False, sway: bool = False) -> dict:
     """Sing a song in a scene: the score (song_maker.py) is checked, sung by VOICEVOX with its band into one clip next to
     the lesson's audio, and played as one line of `scene` — a new line (at index `at`, default the end) or `line`
     replaced. The line carries the lyrics (captions timed on the clip), `voice`'s mouth (default: the singer of the most
-    phrases) and the others' (`chorus`), their singing styles (`singers`, credited VOICEVOX:<character>)."""
+    phrases) and the others' (`chorus`), their singing styles (`singers`, credited VOICEVOX:<character>). `dance` is the
+    sway that keeps the song's time (song_dance); sway=True cues it on every singer of the scene."""
     import song_maker
 
     story, _, version = _read(lesson_id)
@@ -518,10 +622,20 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
     if not made["ok"]:
         return {"saved": False, "version": version, "errors": made["errors"], "warnings": made["warnings"]}
     fields = made["fields"]
-    path, info, styles = made["audio"], {"durationSec": made["durationSec"]}, made["singers"]
-    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore"):
+    path, info, styles, dance = made["audio"], {"durationSec": made["durationSec"]}, made["singers"], made["dance"]
+    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"):
         target.pop(k, None)
     target.update(fields)
+    put_song_dance(work, dance)
+    swaying: list[str] = []
+    if sway:
+        _clear_song_sway(work["scenes"][idx], work["scenes"][idx]["lines"].index(target))  # who no longer sings stops
+        swaying = [who for who in styles if who in (work["scenes"][idx].get("people") or {})]
+        if swaying:
+            work = cli({"cmd": "edit", "story": work, "ops": [{"op": "add_cue", "line": target["id"], "who": who, "action": dance["name"]}
+                                                             for who in swaying]})["story"]
+            target = next(ln for ln in work["scenes"][idx]["lines"] if ln.get("id") == target["id"])
+    put_song_dance(work, dance)  # an older re-timed sway the new cues replaced goes
     full = studio().validate_lesson(lesson_id, work)
     res = studio().save_lesson(lesson_id, work, force=True, base_version=version)
     if res.get("conflict"):
@@ -529,8 +643,10 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
     return {"saved": True, "version": res["version"], "scene": sc.get("id"), "line": target["id"], "audio": _shown(path),
             "durationSec": info["durationSec"], "voice": voice, "singers": styles, "lyrics": [
                 {"at": x["at"], "who": x.get("speakerLabel", ""), "jaRuby": x["jaRuby"]} for x in fields["lyrics"]],
+            "dance": dance["name"], **({"swaying": swaying} if sway else {}),
             "pitch": made["pitch"], "warnings": made["warnings"], "issues": full["issues"],
-            "look_at": "lesson_preview the scene while it sings (mouths, the caption), then dance: add_cue {line, who, action: 'sing_sway'}"}
+            "look_at": "lesson_preview the scene while it sings (mouths, the caption)" + (
+                "" if sway else f", then dance: add_cue {{line, who, action: '{dance['name']}'}} (the sway in the song's time)")}
 
 
 # ------------------------------------------------------------------ packages, pictures, videos
@@ -670,7 +786,7 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
         with _serve_app() as url, log_path.open("w", encoding="utf-8") as log:
             args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), *_aspect_args(aspect, width),
                     "--max-sec", str(int(max_sec))] + (["--voice-only"] if voice_only else [])
-            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], stdout=log, stderr=subprocess.STDOUT,
+            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                text=True, timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
     tail = log_path.read_text(encoding="utf-8", errors="replace")[-1500:]
     tl_path = Path(f"{out}.timeline.json")
@@ -785,11 +901,13 @@ def export_job_view(job_id: str, wait_sec: float = 0) -> dict:
 
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
                       voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> dict:
-    _aspect_args(aspect, width)  # a wrong aspect is refused now, not minutes later in the job
+    portrait = "9:16" in _aspect_args(aspect, width)  # a wrong aspect is refused now, not minutes later in the job
     res = _package_bytes(lesson_id, force)
     if not res.get("packaged"):
         return {"exported": False, "issues": res["issues"], "error": "content_validator has issues (lesson_voice makes missing voices) — or force=True"}
-    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / f"{lesson_id}.mp4"
+    # named like the Studio's 🎬 (studio_server.py): a 9:16 or voice-only copy never overwrites the 16:10 one
+    name = f"{lesson_id}{'-9x16' if portrait else ''}{'-voice' if voice_only else ''}.mp4"
+    out = Path(out_path).expanduser().resolve() if out_path else OUT_DIR / name
     job, already = start_export(lesson_id, res["zip"], out, fps, width, voice_only, max_sec, aspect)
     if already:
         return {**_wait(job, wait_sec), "note": f"{out.name} is being made already: this is that job"}

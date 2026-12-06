@@ -899,7 +899,7 @@ test("lesson tools: one table of set knobs (SET_KNOBS) for the Studio's sliders 
   assert.ok(sliders.length >= 7 && sliders.every((k) => /^MM\.Lesson\.SET_KNOBS\.\w+$/.test(k)), `the Studio's sliders read SET_KNOBS: ${sliders}`);
   assert.deepEqual(plain(L.knobProblems("village", { tod: 1.7, cam: 250 })), []);
   assert.deepEqual(plain(L.knobProblems("village", { todd: 1, tod: 3, cam: "x" })), [
-    "village has no knob 'todd' (tod, cam)", "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)", 'cam "x": 0…900 — máy quay x']);
+    "village has no knob 'todd' (tod, cam, matsuri)", "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)", 'cam "x": 0…900 — máy quay x']);
   assert.deepEqual(plain(L.knobProblems("pond", { x: 1 })), ["pond has no knob 'x' (none)"]);
   assert.match(L.knobProblems("castle", {})[0], /^set 'castle': plain, village/);
 });

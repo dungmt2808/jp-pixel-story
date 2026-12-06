@@ -204,8 +204,9 @@ chạy theo clip, miệng từng mascot mở đúng phần của mình, giọng 
    hợp âm, và giây hiện của từng dòng phụ đề.
 4. **▶ Hát thử**: VOICEVOX hát vào một file nháp để nghe — bài học không đổi. Studio đo cao độ từng nốt đã hát so với bản
    nhạc ("✓ cao độ: N nốt hát đúng"; nốt lệch hơn 50 cent được liệt kê để sửa).
-5. **♪ Hát vào bài**: thành câu mới cuối cảnh (hoặc hát lại câu đang chọn ở ô *Câu*); ô *nhún theo nhạc* thêm động tác
-   `sing_sway` cho từng người hát. Bản nhạc được giữ trong câu (`songScore`): mở lại ♪ Bài hát, chọn câu đó, sửa và hát lại.
+5. **♪ Hát vào bài**: thành câu mới cuối cảnh (hoặc hát lại câu đang chọn ở ô *Câu*); ô *nhún theo nhạc* cho từng người
+   hát nhún đúng nhịp bài: `sing_sway` (120 BPM, 4/4), `sing_sway_waltz` (3/4), nhịp khác thì một bản chỉnh theo nhịp
+   (`sing_sway_waltz_132`…, lưu trong bài). Kiểm tra báo khi một người nhún lệch nhịp bài hát của câu. Bản nhạc được giữ trong câu (`songScore`): mở lại ♪ Bài hát, chọn câu đó, sửa và hát lại.
    Rồi ▶ Xem thử cảnh và **Lưu bài**. Nút 🔊 không đọc câu hát.
 
 ### 6.4. Trò chơi trong cảnh
@@ -354,7 +355,7 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`) | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
 | `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
-| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát). Cách viết: skill, mục "Songs" | ♪ Bài hát |
+| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
 Các thao tác của `lesson_edit`:
@@ -362,10 +363,16 @@ Các thao tác của `lesson_edit`:
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
   `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
   "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)").
-- **Người:** `add_person`, `set_person` (`move_person`), `remove_person`.
+- **Người:** `add_person`, `set_person` (`move_person`), `remove_person`. Cảnh mới giữ người của cảnh trước: dời họ bằng
+  `set_person`; `add_person` một nhân vật đã có trong cảnh bị từ chối (người thứ hai cùng loại cần `id` riêng). Đứng ngoài
+  sân khấu được (x -60…0 hay 320…380) để rồi đi vào: `add_cue {line, who, walkTo: 250}` (`speed`, `then: "wave"` hay
+  `"exit"` để đi ra).
+- **Giọng:** mọi nhân vật của Studio có giọng sẵn (タヌ, ピヨ, ダイフク, ネコ座長, つる…); giọng VOICEVOX khác:
+  `add_voice {voice, speakerId, name}` rồi `add_line {voice}`.
 - **Câu thoại:** `add_line`, `set_line` (`set_text`, `set_reading`, `set_voice`), `add_ruby`, `remove_line`, `move_line`,
-  `add_cue` / `remove_cue` (động tác khi câu bắt đầu).
-- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng), `remove_game`. Sửa trò đang có mà không mất
+  `add_cue` / `remove_cue` (động tác, hay đi tới `walkTo`, khi câu bắt đầu).
+- **Trò chơi:** `add_drag_game`, `add_tap_game` (kèm `doneLine` có giọng; chữ trên thẻ / điểm chạm cũng viết furigana
+  `{鳥居|とりい}`), `remove_game`. Sửa trò đang có mà không mất
   giọng: `set_game` (gợi ý, `mode: "one"`, thêm / bỏ `doneLine`), `set_game_item` (dời một thẻ `from` / `to`, một điểm
   chạm `x` / `y` / `r`, đổi chữ, `remove: true`), `add_game_item`. Gọi `add_*_game` lần nữa trên cảnh đã có trò thì bị
   từ chối, trừ `replace: true` (làm lại từ đầu, các câu của trò cũ mất giọng).

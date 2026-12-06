@@ -16,6 +16,7 @@
  *   node dances.mjs --bpm 150 --write   # write the dances into motions.json, the club dances at 150 BPM
  *   node dances.mjs --dance sing_sway --bpm 100 --write   # one dance at another tempo
  *   node dances.mjs --json --bpm 150    # the motions as JSON on stdout (a lesson's own mascotMotions)
+ *   node dances.mjs --song 132/3        # the sway of a 132 BPM song in 3/4: {name, motion} (null: motions.json has it)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -163,10 +164,51 @@ function singSway() {
   return { beats: 8, keys, emits: [] };
 }
 
+/**
+ * sing_sway_waltz — 6 beats (2 bars of 3/4), looped: sing_sway for a waltz. The bounce on every beat (deeper on the
+ * bar's first), one sway a bar with the head against it, arms low for a bar, then up and waving for the next.
+ */
+function singSwayWaltz() {
+  const keys = [];
+  const at = (b, fields, ease) => keys.push({ b, ...fields, ...(ease ? { ease } : {}) });
+  at(0, { turn: 0.2, eyes: "happy", blush: 1.1, legL: 0, legR: 0 });
+  at(6, { turn: 0.2, legL: 0, legR: 0 });
+  for (let b = 0; b < 6; b++) {
+    const one = b % 3 === 0; // ONE two three
+    at(b, { sq: one ? 0.06 : 0.035, hop: 0 }, "out");
+    at(b + 0.5, { sq: -0.03, hop: one ? 1.4 : 0.8 }, "out");
+  }
+  at(6, { sq: 0.06, hop: 0 }, "out");
+  for (const [b, side] of [[0, 1], [3, -1], [6, 1]]) at(b, { lean: side * 0.13, headTilt: -side * 0.12 }, "inOut");
+  at(0, { armR: 1.0, armL: 0.35, armRBend: 0, armFront: 0 }, "inOut");
+  at(1.5, { armR: 0.35, armL: 1.0 }, "inOut");
+  at(2.5, { armR: 1.2, armL: 1.2 }, "inOut");
+  at(3, { armR: 2.7, armL: 2.7 }, "back");
+  at(4, { armR: 2.45, armL: 2.95 }, "inOut");
+  at(5, { armR: 2.95, armL: 2.45 }, "inOut");
+  at(5.5, { armR: 1.6, armL: 1.2 }, "inOut");
+  at(6, { armR: 1.0, armL: 0.35, armRBend: 0, armFront: 0 }, "inOut");
+  for (let b = 0; b <= 6; b++) at(b, { tail: b % 2 ? -0.4 : 0.4, leaf: b % 2 ? 0.3 : -0.3 }, "inOut");
+  return { beats: 6, keys, emits: [] };
+}
+
 export const DANCES = {
   dance_wassup: { make: wassup, doc: "an original 16-beat jersey-club routine in the spirit of the 2026 'wassup' trend: groove, salute, point, pump, hands on the head, jump" },
   sing_sway: { make: singSway, bpm: 120, doc: "singing along: bounce on the beat, sway every two beats, arms low then up and waving (8 beats; the 120 BPM of 「ようびの うた」)" },
+  sing_sway_waltz: { make: singSwayWaltz, bpm: 120, doc: "singing along to a 3/4 song: bounce on every beat (deeper on the one), a sway a bar, arms low then up and waving (6 beats)" },
 };
+
+/**
+ * The sway that keeps a song's time: sing_sway (4/4) or sing_sway_waltz (3/4), as it is in motions.json at 120 BPM, or
+ * re-timed to the song's tempo as `<dance>_<bpm>` — a motion the lesson carries (story.mascotMotions). lesson_song and
+ * the Studio's ♪ Bài hát use it; a sway at 120 BPM over a 132 BPM waltz bounced off the beat.
+ */
+export function songDance(bpm, time = "4/4") {
+  const base = time === "3/4" ? "sing_sway_waltz" : "sing_sway";
+  const b = Math.round(Number(bpm) * 10) / 10;
+  if (Math.abs(b - DANCES[base].bpm) < 0.05) return { name: base, motion: null };
+  return { name: `${base}_${String(b).replace(".", "_")}`, motion: danceMotion(base, b) };
+}
 
 /** a dance at `bpm` (default: its song's tempo, else the club tempo) as a motion of motions.json (t / dur in seconds,
  *  channel interpolation, looped) */
@@ -216,7 +258,13 @@ function main(argv) {
     else if (argv[i] === "--dance") opt.dance = argv[++i];
     else if (argv[i] === "--write") opt.write = true;
     else if (argv[i] === "--json") opt.json = true;
+    else if (argv[i] === "--song") opt.song = argv[++i]; // "<bpm>/<time>": the sway of a song, as JSON {name, motion}
     else throw new Error(`unknown argument ${argv[i]}`);
+  }
+  if (opt.song) {
+    const [bpm, beats] = opt.song.split("/");
+    process.stdout.write(JSON.stringify(songDance(Number(bpm), beats === "3" ? "3/4" : "4/4")) + "\n");
+    return;
   }
   const motions = allDances(opt.bpm, opt.dance);
   if (opt.json) {

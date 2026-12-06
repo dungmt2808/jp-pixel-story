@@ -176,7 +176,7 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
   (a scene person), else `side` (a bust), else `emoteWho` / the speaker.
 - `assets.items`: small palette-locked object sprites (`pixellab_clean_sprite` on an `art-src/` raw image) used by interactions.
 - `titleCard`: intro panel `{ title, subtitle, credit }` (falls back to `bannerTitle` / `bannerSubtitle` / story title).
-- `overlays[]`: several atmospheric layers in order (`light_rays`, `petals`, `snow`, `rain`, `bath_steam`); `overlay` still works.
+- `overlays[]`: several atmospheric layers in order (`light_rays`, `petals`, `leaves`, `snow`, `rain`, `bath_steam`, `fireflies`, `fireworks` — 花火 bursting in the sky, x 88-292 and y 20-60 (± 40 px of sparks), lit over a night grade); `overlay` still works.
 - `summary`: one-line recap (ruby allowed) shown above the end buttons of `cinema_outro`.
 - `characterCard` (parchment info card, opened with `?`): `nameJa`, `subtitle` and fact values accept ruby; `locked: true`
   facts show "??? — hoàn thành truyện để mở khoá" until the outro is reached.
@@ -307,8 +307,9 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).
 - タヌ Studio's worlds are sets drawn by the lab's own code (`labs/mascot-motion/world*.js` via
-  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon }` (tod 0 day → 1 sunset → 2
-  night, easing from `tod` to `todTo`), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
+  `web/src/engine/proc/labsWorlds.ts`): `set:village` `{ cam, tod, todTo, todSpeed, fullMoon, matsuri }` (tod 0 day → 1 sunset
+  → 2 night, easing from `tod` to `todTo`; `matsuri: true` a summer festival: yatai stalls on the back of the path at
+  world x 250-800 (cam 230-820 shows them) and strings of chōchin lanterns at y 86-104, lit at night), `set:engawa` `{ plate, tray, cloud1|cloud2|cloud3 (cue: blown away), clear }` (the
   お月見 veranda: plate / sanbō with that many dango, susuki vase, fireflies), `set:moon_close` `{ rabbit }`. Their props are
   depth-sorted with the people and the set's light tints the cast (moonlight on the engawa), never the painted set.
 - More sets from タヌ Studio's Scene tab (same lab code): `set:plain`, `set:snow` `{ cam, night }`, `set:house`

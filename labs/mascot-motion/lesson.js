@@ -302,6 +302,11 @@
           issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — tạo lại giọng: nút 🔊 (lesson_voice qua MCP) (xem thử: phát không tiếng)`);
         }
       }
+      // a card's / spot's word is drawn with furigana like a line: a bare 鳥居 passed here and the validator refused the save
+      const inter = isObj(sc.interaction) ? sc.interaction : null;
+      if (inter) [...(Array.isArray(inter.items) ? inter.items : []), ...(Array.isArray(inter.spots) ? inter.spots : [])].forEach((it, k) => {
+        if (isObj(it) && typeof it.label === "string") for (const p of rubyProblems(it.label)) issues.push(`[Furigana] ${sid}/interaction ${it.id || k}.label: ${p}`);
+      });
       for (const [a, b] of dragClashes(sc)) issues.push(`[Drag Clash] ${sid}: '${a}' và '${b}' cách nhau ≤ 18 px — bấm vào sẽ nhặt nhầm món; để xa nhau hơn`);
       if (typeof sc.stamp === "string" && HAS_RUBY.test(sc.stamp)) issues.push(`[Raw Ruby] ${sid}.stamp: trường chữ thường, viết không có {…|…}`);
       for (const fld of ["subtitle", "credit"]) {
@@ -318,6 +323,12 @@
       }
       (sc.cues || []).forEach((cue, ci) => {
         const nLines = Array.isArray(sc.lines) ? sc.lines.length : 0;
+        // a song line's dancers sway in its time: sing_sway is 120 BPM in 4/4, a 132 BPM waltz bounced off the beat
+        const sung = cue && Number.isInteger(cue.line) && Array.isArray(sc.lines) && isObj(sc.lines[cue.line]) && isObj(sc.lines[cue.line].songScore) ? sc.lines[cue.line] : null;
+        const want = sung ? songDanceName(sung.songScore) : null;
+        if (want) for (const mv of (cue && cue.people) || []) {
+          if (isObj(mv) && typeof mv.do === "string" && /^sing_sway/.test(mv.do) && mv.do !== want) warnings.push(`[Dance] ${sid}/${sung.id}: ${mv.who} nhún '${mv.do}' nhưng bài hát ${sung.songScore.bpm} BPM ${sung.songScore.time || "4/4"} — dùng '${want}' (lesson_song / ♪ Bài hát tạo nó)`);
+        }
         if (cue && Number.isInteger(cue.line) && !(cue.line >= 0 && cue.line < nLines)) issues.push(`[Bad Cue] ${sid}/cues[${ci}]: câu ${cue.line} không có (cảnh có ${nLines} câu) — không bao giờ chạy`);
         for (const mv of (cue && cue.people) || []) {
           if (!mv || !mv.who) continue;
@@ -442,8 +453,14 @@
     tanu: { label: "タヌ (ずんだもん)", speakerId: 3, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.15, pauseLengthScale: 1.08 },
     piyo: { label: "ピヨ (春日部つむぎ)", speakerId: 8, speedScale: 1.05, pitchScale: 0.02, intonationScale: 1.2, pauseLengthScale: 1.08 },
     daifuku: { label: "ダイフク (もち子さん)", speakerId: 80, speedScale: 1.2, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 },
+    // the rest of the cast speaks too (a stall keeper, the crane of a folk tale): before, only the three mascots had a
+    // voice, and a line of ネコ座長 could not be written at all
+    neko: { label: "ネコ座長 (猫使アル)", speakerId: 56, speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.15, pauseLengthScale: 1.08 },
+    tsuru: { label: "つる (冥鳴ひまり)", speakerId: 14, speedScale: 0.95, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.1 },
   };
-  const SPEAKER = { narr: "ナレーター", tanu: "タヌ", piyo: "ピヨ", daifuku: "ダイフク" };
+  const SPEAKER = { narr: "ナレーター", tanu: "タヌ", piyo: "ピヨ", daifuku: "ダイフク", neko: "ネコ座長", tsuru: "つる" };
+  /** the name a caption shows for a voice: the cast's own, else the `name` a lesson voice was given (add_voice) */
+  const speakerName = (story, voice) => SPEAKER[voice] || (isObj(story) && isObj(story.voices) && isObj(story.voices[voice]) && story.voices[voice].name) || voice;
   const MASCOT_Y = { tanu: 174, piyo: 176, daifuku: 178 };
 
   /** a line object: jaPlain is the text of jaRuby (what VOICEVOX reads) */
@@ -504,7 +521,7 @@
     const p = isObj(params) ? params : {};
     const n = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
     switch (set) {
-      case "village": return { name: "village", values: { cam: n(p.cam, 40), tod: n(p.tod, 0) } };
+      case "village": return { name: "village", values: { cam: n(p.cam, 40), tod: n(p.tod, 0), ...(n(p.matsuri, 0) >= 0.5 ? { matsuri: true } : {}) } };
       case "engawa": {
         const v = { plate: Math.round(n(p.plate, 1)), tray: Math.round(n(p.dango, 6)) };
         if (n(p.clear, 1) >= 0.5) v.clear = true;
@@ -525,7 +542,7 @@
     if (!bd.startsWith("set:")) return null;
     const v = isObj(sc.set) ? sc.set : {};
     switch (bd.slice(4)) {
-      case "village": return { set: "village", params: { cam: v.cam ?? 430, tod: v.tod ?? 0 } };
+      case "village": return { set: "village", params: { cam: v.cam ?? 430, tod: v.tod ?? 0, matsuri: v.matsuri ? 1 : 0 } };
       case "engawa": return { set: "engawa", params: { clear: v.clear ? 1 : 0, plate: v.plate ?? 7, dango: v.tray ?? 0 } };
       case "moon_close": return { set: "moon", params: { rabbit: v.rabbit ?? 1 } };
       case "snow": return { set: "snow", params: { cam: v.cam ?? 200, night: v.night ?? 0 } };
@@ -543,7 +560,8 @@
   /** each Studio set's knobs, [min, max, step, what]: the Studio's sliders, lesson_list and set_backdrop read them */
   const SET_KNOBS = {
     plain: {},
-    village: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"], cam: [0, 900, 1, "máy quay x"] },
+    village: { tod: [0, 2, 0.01, "giờ (0 ngày → 1 hoàng hôn → 2 đêm)"], cam: [0, 900, 1, "máy quay x"],
+      matsuri: [0, 1, 1, "lễ hội: quầy 屋台 (máy quay x 230…820) và đèn lồng 提灯, sáng về đêm"] },
     snow: { night: [0, 1, 0.01, "đêm"], cam: [0, 900, 1, "máy quay x"] },
     house: { fusuma: [0, 1, 0.01, "mở fusuma"], door: [0, 1, 0.01, "mở cửa"] },
     stage: { curtain: [0, 1, 0.01, "mở rèm"] },
@@ -691,13 +709,14 @@
   function setLineVoice(story, line, voice) {
     ensureVoice(story, voice);
     line.voice = voice;
-    line.speakerLabel = SPEAKER[voice] || line.speakerLabel || voice;
+    line.speakerLabel = SPEAKER[voice] || (isObj(story.voices) && isObj(story.voices[voice]) && story.voices[voice].name) || line.speakerLabel || voice;
     return line;
   }
   function addLine(story, sc, voice, jaRuby, vi) {
     const v = voice || speakersOf(story, sc)[1] || "narr";
     ensureVoice(story, v);
     const ln = makeLine(nextLineId(story), v, jaRuby || "", vi || "");
+    ln.speakerLabel = speakerName(story, v);
     if (!Array.isArray(sc.lines)) sc.lines = [];
     sc.lines.push(ln);
     return ln;
@@ -742,6 +761,46 @@
     const mv = { who, do: action };
     cue.people.push(mv);
     return mv;
+  }
+  /** the sways (sing_sway…) cued on line i go, before a song sung again cues its singers anew: someone who no longer
+   *  sings stops swaying. Returns who stopped. */
+  function clearSongSway(sc, i) {
+    const out = [];
+    if (!isObj(sc) || !Array.isArray(sc.cues)) return out;
+    for (const cue of sc.cues) {
+      if (!isObj(cue) || cue.line !== i || !Array.isArray(cue.people)) continue;
+      cue.people = cue.people.filter((mv) => {
+        const sway = isObj(mv) && typeof mv.do === "string" && /^sing_sway/.test(mv.do) && Object.keys(mv).every((k) => k === "who" || k === "do");
+        if (sway) out.push(mv.who);
+        return !sway;
+      });
+    }
+    sc.cues = sc.cues.filter((c) => !(isObj(c) && c.line === i && Array.isArray(c.people) && !c.people.length && Object.keys(c).every((k) => LINE_CUE_KEYS.has(k))));
+    return out;
+  }
+  /** a song's sway re-timed to its tempo (sing_sway_132, sing_sway_waltz_96 — lesson_song / ♪ Bài hát put them in
+   *  story.mascotMotions): the ones no cue or pose plays any more go, `keep` stays */
+  const SONG_DANCE = /^sing_sway(_waltz)?_\d+(_\d)?$/;
+  function pruneSongDances(story, keep) {
+    if (!isObj(story) || !isObj(story.mascotMotions)) return [];
+    const used = new Set([keep]);
+    for (const sc of story.scenes || []) {
+      if (!isObj(sc)) continue;
+      for (const cue of Array.isArray(sc.cues) ? sc.cues : []) for (const mv of (isObj(cue) && cue.people) || []) if (isObj(mv)) for (const k of ["do", "over", "pose", "then"]) if (mv[k]) used.add(String(mv[k]));
+      for (const p of Object.values(sc.people || {})) if (isObj(p) && p.pose) used.add(String(p.pose));
+    }
+    const gone = Object.keys(story.mascotMotions).filter((k) => SONG_DANCE.test(k) && !used.has(k));
+    for (const k of gone) delete story.mascotMotions[k];
+    if (!Object.keys(story.mascotMotions).length) delete story.mascotMotions;
+    return gone;
+  }
+  /** the sway a song line's dancers should play: sing_sway (4/4) / sing_sway_waltz (3/4), `_<bpm>` off 120 BPM */
+  function songDanceName(score) {
+    if (!isObj(score)) return null;
+    const bpm = Math.round(Number(score.bpm) * 10) / 10;
+    if (!(bpm > 0)) return null;
+    const base = String(score.time || "4/4") === "3/4" || score.time === 3 ? "sing_sway_waltz" : "sing_sway";
+    return Math.abs(bpm - 120) < 0.05 ? base : `${base}_${String(bpm).replace(".", "_")}`;
   }
   /** a cue that does nothing any more (no people, no set / backdrop / cut) goes */
   const cueDoesSomething = (c) => isObj(c) && Object.keys(c).some((k) => !["line", "doneLine", "done", "at", "delay", "choice", "spot", "step", "ifChoice", "people"].includes(k) || (k === "people" && c.people.length));
@@ -908,7 +967,7 @@
     return SFX_FILES.includes(name) ? name : null;
   }
 
-  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
-    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
+  MM.Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+    setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
     PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };
 })(typeof window !== "undefined" ? window : globalThis);

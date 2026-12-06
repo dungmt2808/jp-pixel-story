@@ -2,7 +2,7 @@
  * タヌ Studio's ♪ Bài hát and 🎬 Xuất video, with the real studio_server.py (lessons in a scratch copy), a stand-in
  * VOICEVOX that talks and sings (studio_harness.mjs) and the built app (web/dist):
  *   + Bài mới -> ♪ a score checked (a wrong singer refused), sung to listen to (the lesson does not change), sung into
- *   a new line of the scene (lyrics, mouths, the stored score, sing_sway cues), sung again in place from its stored
+ *   a new line of the scene (lyrics, mouths, the stored score, a sway in the song's tempo), sung again in place from its stored
  *   score -> 🔊 voices the spoken lines only -> saved -> 🎬 a 9:16 MP4 of the draft with its description (the voices
  *   credited), served back to the page.
  *
@@ -109,11 +109,16 @@ try {
   assert.deepEqual(ln.songScore, template, "the score is kept, to change the song later");
   assert.match(ln.audioUrl, new RegExp(`^/stories/${ID}/audio/l04-[0-9a-f]+\\.(mp3|wav)$`));
   assert.ok(fs.existsSync(path.join(STORIES, ln.audioUrl.replace("/stories/", ""))), "the clip is in the lesson's folder");
-  const sways = (s1.sc.cues || []).filter((c) => c.line === 2).flatMap((c) => c.people.filter((m) => m.do === "sing_sway").map((m) => m.who));
-  assert.deepEqual(sways.sort(), ["piyo", "tanu"], "each singer sways on the song's line");
+  // the sway in the song's own time: sing_sway re-timed to 116 BPM, a motion the lesson carries
+  assert.equal(s1.song.dance, "sing_sway_116");
+  const motions1 = await page.evaluate(() => window.__lesson.story.mascotMotions || {});
+  assert.deepEqual(Object.keys(motions1), ["sing_sway_116"]);
+  assert.equal(motions1.sing_sway_116.bpm, 116);
+  const swaysOf = (sc) => (sc.cues || []).filter((c) => c.line === 2).flatMap((c) => c.people.filter((m) => /^sing_sway/.test(m.do)).map((m) => `${m.who}:${m.do}`)).sort();
+  assert.deepEqual(swaysOf(s1.sc), ["piyo:sing_sway_116", "tanu:sing_sway_116"], "each singer sways on the song's line, in its time");
   await page.waitForSelector('#lessonForm .line[data-line="l04"] .audio-state.ok');
   await shot(page, "song-dialog");
-  ok(`♪ Hát vào bài: line l04 (${s1.song.durationSec} s, lyrics + mouths + songScore), tanu and piyo sway`);
+  ok(`♪ Hát vào bài: line l04 (${s1.song.durationSec} s, lyrics + mouths + songScore), tanu and piyo sway at 116 BPM`);
 
   // 5. the song's line picked again: its stored score, changed and sung in place (same line, a new clip)
   await page.evaluate(() => { window.__lastLessonSong = null; });
@@ -128,13 +133,15 @@ try {
   assert.notEqual(ln2.audioUrl, ln.audioUrl, "a new clip for the new score");
   assert.equal(ln2.songScore.bpm, 124);
   assert.ok(ln2.durationSec < ln.durationSec, `faster is shorter (${ln.durationSec} → ${ln2.durationSec} s)`);
+  assert.deepEqual(swaysOf(s2), ["piyo:sing_sway_124", "tanu:sing_sway_124"], "the sway follows the new tempo");
+  assert.deepEqual(Object.keys(await page.evaluate(() => window.__lesson.story.mascotMotions || {})), ["sing_sway_124"], "the 116 one goes");
   await dlg.locator("button", { hasText: "Đóng" }).click();
   await page.click("#lessonSong");
   await dlg.waitFor();
   await dlg.locator("select").selectOption("l04");
   assert.equal(JSON.parse(await dlg.locator("textarea").inputValue()).bpm, 124, "the stored score opens for editing");
   await dlg.locator("button", { hasText: "Đóng" }).click();
-  ok(`sung again in place from its stored score (bpm 116 → 124, ${ln.durationSec} → ${ln2.durationSec} s)`);
+  ok(`sung again in place from its stored score (bpm 116 → 124, ${ln.durationSec} → ${ln2.durationSec} s, the sway re-timed)`);
 
   // 6. 🔊 makes the spoken voices only: a sung line is never read aloud
   await page.click("#lessonVoiceAll");

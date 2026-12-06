@@ -56,7 +56,7 @@
 
   const BACKDROPS = {
     plain: { label: "Trơn", feet: MM.Lesson.SET_FEET.plain, draw: (c) => { MM.R(c, 0, 0, LW, LH, "#d7ebd9"); MM.R(c, 0, 150, LW, 50, "#bcd9a6"); MM.R(c, 0, 150, LW, 2, "#a3c98b"); } },
-    village: { label: "Làng", feet: MM.Lesson.SET_FEET.village, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1] }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
+    village: { label: "Làng", feet: MM.Lesson.SET_FEET.village, draw: (c, t, p) => MM.drawWorld(c, p.cam ?? 40, t, p.tod ?? 0, { shake: 0, fruitsOn: [1, 1, 1, 1, 1, 1, 1, 1], matsuri: (p.matsuri ?? 0) >= 0.5 }), front: (c, t, p) => MM.drawForeground(c, p.cam ?? 40, t, p.tod ?? 0),
       knobs: MM.Lesson.SET_KNOBS.village },
     snow: { label: "Đồng tuyết", feet: MM.Lesson.SET_FEET.snow, draw: (c, t, p) => MM.drawSnowfield(c, p.cam ?? 200, t, { night: p.night || 0, footprints: [], trapOpen: 0, trapShake: 0 }), front: (c, t, p) => MM.drawSnowFront(c, p.cam ?? 200, t, { night: p.night || 0 }),
       knobs: MM.Lesson.SET_KNOBS.snow },
@@ -2815,7 +2815,7 @@
         reading.firstChild.textContent = old ? "⚠ cách đọc của câu cũ:" : "cách đọc:";
       };
       const spk = h("select", { title: "người nói", onchange: (e) => lessonEdit((st2) => ML.setLineVoice(st2, ln, e.target.value)) },
-        ...(speakers.includes(ln.voice) ? [] : [opt(ln.voice || "", ln.voice || "?", true)]), ...speakers.map((v) => opt(v, ML.SPEAKER[v] || v, ln.voice === v)));
+        ...(speakers.includes(ln.voice) ? [] : [opt(ln.voice || "", ln.voice || "?", true)]), ...speakers.map((v) => opt(v, ML.speakerName(LS.story, v), ln.voice === v)));
       const isText = typeof ln.jaRuby === "string" || ln.jaRuby == null;
       const view = rubyView(isText ? ln.jaRuby || "" : "");
       const probs = h("div", { class: "hint bad-text" }, ML.rubyProblems(ln.jaRuby).join(" · "));
@@ -3170,7 +3170,9 @@
           j.files.description ? h("a", { class: "button alt", href: j.files.description, download: `${id}.description.txt` }, "⬇ mô tả .txt") : "",
           h("span", { class: "hint" }, j.mp4 || "")),
         ...(problems.length ? [h("div", { class: "out bad" }, problems.join("\n"))] : []),
-        ...(shrunk.length ? [h("p", { class: "hint" }, `phụ đề thu nhỏ cho vừa khung: ${shrunk.map((s) => (typeof s === "string" ? s : JSON.stringify(s))).join(" · ")}`)] : []),
+        // {fit, text} of the exporter: how small, and the start of the line (its speaker and Japanese)
+        ...(shrunk.length ? [h("p", { class: "hint" }, `phụ đề thu nhỏ cho vừa khung: ${shrunk.map((s) => (s && typeof s === "object"
+          ? `${Math.round((Number(s.fit) || 1) * 100)}% «${String(s.text || "").slice(0, 28)}…»` : String(s))).join(" · ")}`)] : []),
         ...(j.description_text ? [h("p", { class: "hint" }, "Đoạn mô tả để đăng kèm (tên bài, ghi công giọng đọc VOICEVOX, tác giả, giấy phép):"), desc,
           h("div", { class: "row" }, h("button", { class: "mini", onclick: async () => {
             try { await navigator.clipboard.writeText(desc.value); setStatus("đã chép đoạn mô tả"); } catch (e) { desc.select(); setStatus("chọn sẵn đoạn mô tả — Ctrl+C để chép", "dirty"); }
@@ -3288,17 +3290,24 @@
         for (const k of ["ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"]) delete ln[k];
         Object.assign(ln, fields);
         lineIdx = sc.lines.indexOf(ln);
-        if (sway.checked) for (const who of Object.keys(j.singers || {})) if (sc.people && sc.people[who]) ML.addLineAction(sc, lineIdx, who, "sing_sway");
+        // the sway in the song's time (sing_sway 4/4, sing_sway_waltz 3/4, re-timed to its BPM: a motion the lesson carries)
+        const dance = (j.dance && j.dance.name) || "sing_sway";
+        if (j.dance && j.dance.motion) story.mascotMotions = { ...(story.mascotMotions && typeof story.mascotMotions === "object" ? story.mascotMotions : {}), [dance]: j.dance.motion };
+        if (sway.checked) {
+          ML.clearSongSway(sc, lineIdx); // sung again: who no longer sings stops swaying
+          for (const who of Object.keys(j.singers || {})) if (sc.people && sc.people[who]) ML.addLineAction(sc, lineIdx, who, dance);
+        }
+        ML.pruneSongDances(story, dance);
         LS.audioBase[fields.audioUrl] = ML.voiceSig(ln, story.voices);
       });
-      window.__lastLessonSong = { line: existing || lineId, lineIdx, voice: j.voice, singers: j.singers, durationSec: j.durationSec, audioUrl: fields.audioUrl };
+      window.__lastLessonSong = { line: existing || lineId, lineIdx, voice: j.voice, singers: j.singers, durationSec: j.durationSec, audioUrl: fields.audioUrl, dance: j.dance && j.dance.name };
       if (!existing) { pick.append(h("option", { value: lineId }, `${lineId} · ${plainLabel(fields.jaRuby).slice(0, 24)}`)); pick.value = lineId; }
-      out.textContent += `\n\n✓ đã gắn vào câu ${existing || lineId} (${j.durationSec} s)${sway.checked ? " · người hát nhún theo nhạc (sing_sway)" : ""} — ▶ Xem thử cảnh, rồi Lưu bài`;
+      out.textContent += `\n\n✓ đã gắn vào câu ${existing || lineId} (${j.durationSec} s)${sway.checked ? ` · người hát nhún theo nhạc (${(j.dance && j.dance.name) || "sing_sway"})` : ""} — ▶ Xem thử cảnh, rồi Lưu bài`;
       setStatus(`♪ đã hát câu ${existing || lineId} (${j.durationSec} s) — nhớ Lưu bài`, "dirty");
     };
     dlg.append(
       h("div", { class: "row" }, h("label", {}, "Câu ", pick), h("span", { class: "grow" }),
-        h("label", { title: "mỗi người hát nhún theo nhịp 120 BPM của bài hát khi câu bắt đầu (thêm vào mục ai làm gì của câu)" }, sway, " nhún theo nhạc")),
+        h("label", { title: "mỗi người hát nhún đúng nhịp bài hát (BPM, 4/4 hay 3/4) khi câu bắt đầu (thêm vào mục ai làm gì của câu; hát lại thì người không còn hát thôi nhún)" }, sway, " nhún theo nhạc")),
       note, score,
       h("div", { class: "row" },
         h("button", { "data-song": "check", onclick: check }, "Kiểm tra"),

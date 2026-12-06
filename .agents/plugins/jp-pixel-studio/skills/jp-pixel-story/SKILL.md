@@ -85,9 +85,13 @@ hand-writing story.json:
 `lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
 every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
 with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop`, `insert_staged_scene`, `add_drag_game` /
-`add_tap_game` with a voiced `doneLine`, then `set_game` / `set_game_item` / `add_game_item` to change it in place,
+`add_tap_game` with a voiced `doneLine` (game words in furigana too), then `set_game` / `set_game_item` / `add_game_item` to change it in place,
 `put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
-overwritten) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
+overwritten. A new scene keeps the people of the one before: `set_person` moves them (`add_person` of someone already
+there is refused — a second ダイフク needs its own `id`). Someone arrives or leaves by walking: place them off stage
+(x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
+character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
+`add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
 `reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces) → `lesson_package` →
 `lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
@@ -101,7 +105,9 @@ copy to put a trend sound on in the app — never put copyrighted music in a les
 clip (VOICEVOX singing + a band) on one line with `lyrics` (captions on the clip), `chorus` (the mascots singing along,
 each with its own mouth) and `singers` (their singing voices, credited) — written by `song_check` → `lesson_song`
 from a score you write ("Songs" below), or by a script, as `art-src/youbi-uta/song.py` + `build_story.py`
-(「ようびの うた」); its singers dance `sing_sway` from a cue on that line. A guest character for another AI: `character_export_card` /
+(「ようびの うた」); `lesson_song(…, sway: true)` has its singers sway to the song's own beat (the `dance` it
+returns: `sing_sway` at 120 BPM in 4/4, `sing_sway_waltz` in 3/4, re-timed `sing_sway[_waltz]_<bpm>` at another tempo,
+kept in `story.mascotMotions`; `lesson_check` warns on a sway out of time with its song). A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
 
 ## Songs: writing one a lesson can sing (`song_check` → `lesson_song`)
@@ -135,8 +141,9 @@ samples, no other song: write it from nothing (never a known tune, not even "a v
    beats, `Am | Dm E7` a bar split 2 + 1; good for swaying, the moon, the sea); a minor key (`"key": "Am"`: `Am | Dm |
    E7 | Am`, the tonic opens and ends the song) is for a wistful or mysterious song — keep most songs in a major key.
 7. **Check, sing, look, listen.** `song_check(score, lesson_id, scene)` until `ok` with no warnings you did not mean
-   (its `summary.lyrics` gives each caption's time) → `lesson_song(lesson_id, score, scene, base_version=…)` →
-   `lesson_edit` `add_cue {line, who, action: "sing_sway"}` for each singer → `lesson_preview` → `lesson_export_mp4`.
+   (its `summary.lyrics` gives each caption's time) → `lesson_song(lesson_id, score, scene, base_version=…,
+   sway=True)` (each singer cued with the `dance` of the song's tempo and time) → `lesson_preview` →
+   `lesson_export_mp4`.
    `lesson_song` measures what VOICEVOX sang against the notes: `pitch` (each phrase's median in cents; the notes more
    than 50 cents off are warnings — move a note that strains, usually one too high or too short). Listen to the clip
    (or read `durationSec` and the lyric times) before shipping. Change the score and call `lesson_song` again with

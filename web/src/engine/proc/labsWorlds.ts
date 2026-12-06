@@ -21,7 +21,7 @@ export interface LabsWorlds {
   FEET: number;
   hash(n: number): number;
   FRUITS: XY[];
-  drawWorld(c: Ctx, cam: number, t: number, tod: number, state: { shake: number; fruitsOn: boolean[]; fullMoon?: boolean }): void;
+  drawWorld(c: Ctx, cam: number, t: number, tod: number, state: { shake: number; fruitsOn: boolean[]; fullMoon?: boolean; matsuri?: boolean }): void;
   drawForeground(c: Ctx, cam: number, t: number, tod: number): void;
   ENGAWA: { floor: number; moon: XY; moonR: number; plate: XY; tray: XY; vase: XY };
   TSUKI_CLOUDS: [number, number, number][];

@@ -1,0 +1,1350 @@
+{
+ "id": "natsu-matsuri",
+ "engine": "cinema",
+ "series": "タヌ Studio",
+ "titleJa": "夏祭りの夜",
+ "titleVi": "Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか",
+ "level": "JLPT N5",
+ "author": "jp-pixel-studio (soạn bằng MCP của タヌ Studio)",
+ "palette": "tsukimi",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  },
+  "neko": {
+   "label": "ネコ座長 (猫使アル)",
+   "speakerId": 56,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {}
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": []
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "type": "cinema_intro",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 1
+   },
+   "titleCard": {
+    "title": "{夏祭|なつまつ}りの{夜|よる}",
+    "subtitle": "Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか",
+    "credit": "タヌ劇場 · N5"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "lines": [
+    {
+     "id": "l01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "夏の夕方です。ころころ村の神社で、今夜夏祭りがあります。屋台も金魚すくいも、花火もありますよ。",
+     "jaRuby": "{夏|なつ}の {夕方|ゆうがた}です。ころころ{村|むら}の {神社|じんじゃ}で、{今夜|こんや} {夏祭|なつまつ}りが あります。{屋台|やたい}も {金魚|きんぎょ}すくいも、{花火|はなび}も ありますよ。",
+     "vi": "Chiều mùa hè. Tối nay ở đền làng Korokoro có lễ hội mùa hè. Có quầy hàng, có vớt cá vàng, có cả pháo hoa nữa đấy.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l01-3420fde0fa14.mp3",
+     "durationSec": 8.629,
+     "ttsHash": "3420fde0fa14",
+     "mouth": "0.00:n 0.15:a 0.36:u 0.42:o 0.59:u 0.79:a 1.03:e 1.24:n 1.92:o 2.28:n 2.34:u 2.41:a 2.52:o 2.69:i 2.76:n 2.89:a 2.99:e 3.15:n 3.58:o 3.67:n 3.79:a 4.08:u 4.11:n 4.14:a 4.33:u 4.39:i 4.53:a 4.72:i 4.77:n 4.82:a 5.01:n 5.60:a 5.81:i 5.86:n 5.93:o 6.13:i 6.20:n 6.34:o 6.54:u 6.70:i 6.76:n 6.83:o 7.00:n 7.44:a 7.61:n 7.66:i 7.71:n 7.77:o 7.86:a 7.97:i 8.01:n 8.06:a 8.21:n 8.28:o 8.45:n"
+    }
+   ],
+   "overlays": [
+    "fireflies"
+   ]
+  },
+  {
+   "id": "talk",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 200,
+    "tod": 1.3
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 110,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 180,
+     "y": 176,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 370,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "daifuku",
+       "walkTo": 255,
+       "speed": 45
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 2.8,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "hop"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "point"
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "l02",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ピヨ、今夜は夏祭りだよ。いっしょに行かない？",
+     "jaRuby": "ピヨ、{今夜|こんや}は {夏祭|なつまつ}りだよ。いっしょに {行|い}かない？",
+     "vi": "Piyo ơi, tối nay có lễ hội mùa hè đấy. Đi cùng không?",
+     "audioUrl": "/stories/natsu-matsuri/audio/l02-6d79ce7488fe.mp3",
+     "durationSec": 4.501,
+     "ttsHash": "6d79ce7488fe",
+     "mouth": "0.00:n 0.21:i 0.36:o 0.54:n 1.00:o 1.14:n 1.26:a 1.74:u 1.79:n 1.84:a 2.04:u 2.13:i 2.27:a 2.46:o 2.64:n 3.12:i 3.26:n 3.44:o 3.61:i 3.87:a 4.16:i 4.32:n"
+    },
+    {
+     "id": "l03",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "うん、行きたい！ダイフクもさそいましょう。",
+     "jaRuby": "うん、{行|い}きたい！ダイフクも さそいましょう。",
+     "vi": "Ừ, tớ muốn đi! Rủ cả Daifuku nữa nhé.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l03-d6ef0c93fdef.mp3",
+     "durationSec": 3.189,
+     "ttsHash": "d6ef0c93fdef",
+     "mouth": "0.00:n 0.10:u 0.17:n 0.82:i 1.00:n 1.08:a 1.19:i 1.35:n 1.77:a 1.86:i 1.99:n 2.08:u 2.11:n 2.17:o 2.30:a 2.45:o 2.52:i 2.58:n 2.63:a 2.80:o 3.02:n"
+    },
+    {
+     "id": "l04",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "おーい！わたしも行きます。お金は千円ありますよ。",
+     "jaRuby": "おーい！わたしも {行|い}きます。お{金|かね}は {千円|せんえん} ありますよ。",
+     "vi": "Ơ này! Tớ cũng đi. Tớ có 1000 yên đây.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l04-28c51b03a5c2.mp3",
+     "durationSec": 6.539,
+     "ttsHash": "28c51b03a5c2",
+     "mouth": "0.00:n 0.08:o 0.43:i 0.74:n 1.82:a 2.15:i 2.20:n 2.28:o 2.38:i 2.62:n 2.71:a 2.94:n 3.93:o 4.14:a 4.31:e 4.49:a 4.82:e 5.01:n 5.15:e 5.27:n 5.39:a 5.58:i 5.67:n 5.77:a 5.99:n 6.11:o 6.39:n"
+    },
+    {
+     "id": "l05",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "じゃあ、七時に神社の前で会いましょう！",
+     "jaRuby": "じゃあ、{七時|しちじ}に {神社|じんじゃ}の {前|まえ}で {会|あ}いましょう！",
+     "vi": "Vậy 7 giờ gặp nhau trước đền nhé!",
+     "audioUrl": "/stories/natsu-matsuri/audio/l05-28e72a644586.mp3",
+     "durationSec": 3.531,
+     "ttsHash": "28e72a644586",
+     "mouth": "0.00:n 0.21:a 0.53:n 1.32:i 1.88:n 2.01:a 2.14:o 2.22:n 2.29:a 2.40:e 2.64:a 2.77:i 2.84:n 2.90:a 3.10:o 3.35:n"
+    }
+   ]
+  },
+  {
+   "id": "yatai",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l06",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "神社の前に屋台がたくさんあります。ネコ座長のお店は、りんごあめとわたあめのお店です。",
+     "jaRuby": "{神社|じんじゃ}の {前|まえ}に {屋台|やたい}が たくさん あります。ネコ{座長|ざちょう}の お{店|みせ}は、りんごあめと わたあめの お{店|みせ}です。",
+     "vi": "Trước đền có rất nhiều quầy hàng. Quán của trưởng đoàn Mèo bán kẹo táo và kẹo bông.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l06-0c65c0892c4a.mp3",
+     "durationSec": 6.581,
+     "ttsHash": "0c65c0892c4a",
+     "mouth": "0.00:n 0.18:i 0.27:n 0.41:a 0.51:o 0.58:n 0.65:a 0.73:e 0.86:i 0.97:a 1.19:i 1.31:a 1.56:n 1.67:a 1.76:n 1.85:a 1.98:i 2.02:n 2.07:a 2.26:n 2.86:e 3.02:o 3.12:a 3.30:o 3.63:n 3.69:i 3.84:e 3.95:a 4.11:n 4.45:i 4.54:n 4.70:o 4.78:a 4.88:n 4.93:e 5.07:o 5.17:a 5.48:n 5.54:e 5.64:o 5.81:n 5.87:i 6.02:e 6.35:n"
+    },
+    {
+     "id": "l07",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "いらっしゃい！りんごあめとわたあめ、どうですか。",
+     "jaRuby": "いらっしゃい！りんごあめと わたあめ、どうですか。",
+     "vi": "Mời vào! Kẹo táo và kẹo bông đây, mua không nào?",
+     "audioUrl": "/stories/natsu-matsuri/audio/l07-ce45bcfb9c65.mp3",
+     "durationSec": 3.381,
+     "ttsHash": "ce45bcfb9c65",
+     "mouth": "0.00:n 0.10:i 0.19:a 0.27:n 0.42:a 0.50:i 0.66:n 1.02:i 1.12:n 1.25:o 1.32:a 1.40:n 1.46:e 1.57:o 1.67:a 1.95:n 2.02:e 2.20:n 2.56:o 2.75:e 2.88:n 2.98:a 3.20:n"
+    },
+    {
+     "id": "l08",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "すみません、りんごあめはいくらですか。",
+     "jaRuby": "すみません、りんごあめは いくらですか。",
+     "vi": "Xin lỗi, kẹo táo bao nhiêu tiền ạ?",
+     "audioUrl": "/stories/natsu-matsuri/audio/l08-5aa7097759c5.mp3",
+     "durationSec": 3.296,
+     "ttsHash": "5aa7097759c5",
+     "mouth": "0.00:n 0.21:u 0.28:n 0.35:i 0.43:n 0.48:a 0.67:e 0.78:n 1.45:i 1.59:n 1.74:o 1.85:a 1.94:n 2.01:e 2.15:a 2.25:i 2.40:u 2.50:a 2.64:e 2.77:n 2.92:a 3.12:n"
+    },
+    {
+     "id": "l09",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "一つ二百円です。",
+     "jaRuby": "{一|ひと}つ {二百円|にひゃくえん}です。",
+     "vi": "Một cái 200 yên.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l09-cae4784a27c3.mp3",
+     "durationSec": 1.568,
+     "ttsHash": "cae4784a27c3",
+     "mouth": "0.00:n 0.25:o 0.40:u 0.47:i 0.60:a 0.77:u 0.81:e 0.93:n 1.02:e 1.20:n"
+    },
+    {
+     "id": "l10",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "じゃあ、りんごあめを二つください。",
+     "jaRuby": "じゃあ、りんごあめを {二|ふた}つ ください。",
+     "vi": "Vậy cho cháu hai cái kẹo táo.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l10-27efc89fdc7e.mp3",
+     "durationSec": 3.179,
+     "ttsHash": "27efc89fdc7e",
+     "mouth": "0.00:n 0.21:a 0.53:n 1.23:i 1.37:n 1.51:o 1.62:a 1.72:n 1.79:e 1.87:o 2.05:n 2.15:a 2.31:u 2.52:a 2.85:i 3.00:n"
+    },
+    {
+     "id": "l11",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "はい、四百円です。まいどありがとう！",
+     "jaRuby": "はい、{四百円|よんひゃくえん}です。まいど ありがとう！",
+     "vi": "Đây, 400 yên. Cảm ơn cháu nhé!",
+     "audioUrl": "/stories/natsu-matsuri/audio/l11-6ccb6258c1b1.mp3",
+     "durationSec": 3.243,
+     "ttsHash": "6ccb6258c1b1",
+     "mouth": "0.00:n 0.18:a 0.26:i 0.48:n 0.91:o 1.01:n 1.10:a 1.25:u 1.29:e 1.41:n 1.50:e 1.67:n 2.14:a 2.24:i 2.37:o 2.43:a 2.57:i 2.67:a 2.82:o 3.06:n"
+    },
+    {
+     "id": "l12",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "わたあめはいくらですか。",
+     "jaRuby": "わたあめは いくらですか。",
+     "vi": "Kẹo bông bao nhiêu tiền ạ?",
+     "audioUrl": "/stories/natsu-matsuri/audio/l12-49fc3d59ce78.mp3",
+     "durationSec": 1.504,
+     "ttsHash": "49fc3d59ce78",
+     "mouth": "0.00:n 0.11:a 0.37:n 0.42:e 0.53:a 0.60:i 0.74:u 0.82:a 0.92:e 1.05:n 1.16:a 1.33:n"
+    },
+    {
+     "id": "l13",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "わたあめは三百円です。",
+     "jaRuby": "わたあめは {三百円|さんびゃくえん}です。",
+     "vi": "Kẹo bông 300 yên.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l13-28ae304daae1.mp3",
+     "durationSec": 1.899,
+     "ttsHash": "28ae304daae1",
+     "mouth": "0.00:n 0.15:a 0.42:n 0.48:e 0.57:a 0.83:n 0.94:a 1.11:u 1.15:e 1.26:n 1.36:e 1.53:n"
+    },
+    {
+     "id": "l14",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "じゃあ、わたあめを一つください。",
+     "jaRuby": "じゃあ、わたあめを {一|ひと}つ ください。",
+     "vi": "Vậy cho cháu một cái kẹo bông.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l14-7ce65a5d2d1c.mp3",
+     "durationSec": 2.592,
+     "ttsHash": "7ce65a5d2d1c",
+     "mouth": "0.00:n 0.17:a 0.47:n 1.10:a 1.37:n 1.43:e 1.48:o 1.65:n 1.72:o 1.87:n 1.95:u 2.03:a 2.29:i 2.42:n"
+    }
+   ],
+   "set": {
+    "cam": 260,
+    "tod": 2,
+    "matsuri": true
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 130,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 185,
+     "y": 176,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 70,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.94
+    },
+    "neko": {
+     "kind": "mascot:neko",
+     "x": 255,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.31
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "neko",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "talk"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "neko",
+       "do": "count_up"
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "people": [
+      {
+       "who": "neko",
+       "do": "bow"
+      }
+     ]
+    },
+    {
+     "line": 8,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "interaction": {
+    "type": "tap",
+    "hint": "Chạm vào cổng đền, ngọn núi và ngôi nhà",
+    "spots": [
+     {
+      "id": "s1",
+      "x": 216,
+      "y": 116,
+      "r": 14,
+      "label": "{鳥居|とりい}",
+      "labelVi": "cổng đền",
+      "line": {
+       "id": "l28",
+       "voice": "narr",
+       "speakerLabel": "ナレーター",
+       "jaPlain": "これは神社の鳥居です。",
+       "jaRuby": "これは {神社|じんじゃ}の {鳥居|とりい}です。",
+       "vi": "Đây là cổng torii của đền.",
+       "audioUrl": "/stories/natsu-matsuri/audio/l28-7cc73c21f7be.mp3",
+       "durationSec": 1.781,
+       "ttsHash": "7cc73c21f7be",
+       "mouth": "0.00:n 0.16:o 0.24:e 0.36:a 0.56:i 0.64:n 0.77:a 0.87:o 1.10:i 1.29:e 1.55:n"
+      }
+     },
+     {
+      "id": "s2",
+      "x": 190,
+      "y": 52,
+      "r": 16,
+      "label": "{山|やま}",
+      "labelVi": "ngọn núi",
+      "line": {
+       "id": "l29",
+       "voice": "narr",
+       "speakerLabel": "ナレーター",
+       "jaPlain": "遠くに大きな山がみえます。",
+       "jaRuby": "{遠|とお}くに {大|おお}きな {山|やま}が みえます。",
+       "vi": "Ở xa có thể thấy một ngọn núi lớn.",
+       "durationSec": 2.069,
+       "audioUrl": "/stories/natsu-matsuri/audio/l29-fcbf5797a78d.mp3",
+       "ttsHash": "fcbf5797a78d",
+       "mouth": "0.00:n 0.14:o 0.36:u 0.44:i 0.52:o 0.80:i 0.87:a 1.06:n 1.12:a 1.32:n 1.39:i 1.48:e 1.55:n 1.61:a 1.82:n"
+      }
+     },
+     {
+      "id": "s3",
+      "x": 306,
+      "y": 112,
+      "r": 12,
+      "label": "いえ",
+      "labelVi": "ngôi nhà",
+      "line": {
+       "id": "l30",
+       "voice": "narr",
+       "speakerLabel": "ナレーター",
+       "jaPlain": "村の家にあかりがついています。",
+       "jaRuby": "{村|むら}の {家|いえ}に あかりが ついて います。",
+       "vi": "Nhà trong làng đã lên đèn.",
+       "audioUrl": "/stories/natsu-matsuri/audio/l30-39b0222e64dc.mp3",
+       "durationSec": 2.176,
+       "ttsHash": "39b0222e64dc",
+       "mouth": "0.00:n 0.15:u 0.23:a 0.37:o 0.46:i 0.56:e 0.71:i 0.78:a 1.03:i 1.14:a 1.33:u 1.38:i 1.51:e 1.58:i 1.65:n 1.70:a 1.92:n"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "kingyo",
+   "type": "cinema_dialogue",
+   "backdrop": "set:pond",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l15",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "つぎは金魚すくいです。",
+     "jaRuby": "つぎは {金魚|きんぎょ}すくいです。",
+     "vi": "Tiếp theo là vớt cá vàng.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l15-42b168c7aedb.mp3",
+     "durationSec": 1.856,
+     "ttsHash": "42b168c7aedb",
+     "mouth": "0.00:n 0.20:u 0.32:i 0.43:a 0.67:i 0.74:n 0.88:o 1.08:u 1.24:i 1.36:e 1.62:n"
+    },
+    {
+     "id": "l16",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "金魚をすくいたいです！一回いくらですか。",
+     "jaRuby": "{金魚|きんぎょ}を すくいたいです！{一回|いっかい} いくらですか。",
+     "vi": "Tớ muốn vớt cá vàng! Một lượt bao nhiêu tiền ạ?",
+     "audioUrl": "/stories/natsu-matsuri/audio/l16-8427af8728c7.mp3",
+     "durationSec": 4.8,
+     "ttsHash": "8427af8728c7",
+     "mouth": "0.00:n 0.14:i 0.23:n 0.41:o 0.79:n 0.96:u 1.02:i 1.21:a 1.34:i 1.48:e 1.74:n 2.83:i 3.07:n 3.27:a 3.44:i 3.74:u 3.85:a 3.99:e 4.21:n 4.33:a 4.65:n"
+    },
+    {
+     "id": "l17",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "一回百円ですよ。あそこに書いてあります。",
+     "jaRuby": "{一回|いっかい} {百円|ひゃくえん}ですよ。あそこに {書|か}いて あります。",
+     "vi": "Một lượt 100 yên đấy. Có viết ở kia kìa.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l17-c85f1d76d757.mp3",
+     "durationSec": 3.168,
+     "ttsHash": "c85f1d76d757",
+     "mouth": "0.00:n 0.10:i 0.25:n 0.37:a 0.46:i 0.59:a 0.73:u 0.79:e 0.85:n 0.97:e 1.11:n 1.22:o 1.41:n 1.78:a 1.93:o 2.15:i 2.29:a 2.36:i 2.48:e 2.52:a 2.65:i 2.70:n 2.75:a 2.92:n"
+    },
+    {
+     "id": "l18",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "やった！一、二、三…三匹とれました！",
+     "jaRuby": "やった！{一|いち}、{二|に}、{三|さん}… {三匹|さんびき} とれました！",
+     "vi": "Yeah! Một, hai, ba… vớt được ba con rồi!",
+     "audioUrl": "/stories/natsu-matsuri/audio/l18-9f008047f9e7.mp3",
+     "durationSec": 7.381,
+     "ttsHash": "9f008047f9e7",
+     "mouth": "0.00:n 0.15:a 0.31:n 0.52:a 0.85:n 1.84:i 2.41:n 3.29:i 3.50:n 4.43:a 4.67:n 5.72:a 5.89:n 6.05:i 6.27:n 6.39:o 6.50:e 6.56:n 6.64:a 6.85:n 6.95:a 7.23:n"
+    }
+   ],
+   "set": {},
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 28,
+     "y": 151,
+     "scale": 1.1,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 104,
+     "y": 153,
+     "scale": 1.1,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 66,
+     "y": 151,
+     "scale": 1.1,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "light": "moonlit",
+   "overlays": [
+    "fireflies"
+   ],
+   "cues": [
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "catch"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "delay": 2.5,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "hop"
+      }
+     ]
+    }
+   ],
+   "interaction": {
+    "type": "drag",
+    "hint": "Ai đã mua gì? Kéo thẻ đến đúng bạn đó",
+    "items": [
+     {
+      "id": "w1",
+      "from": [
+       190,
+       60
+      ],
+      "to": [
+       28,
+       96
+      ],
+      "label": "りんごあめ",
+      "labelVi": "kẹo táo"
+     },
+     {
+      "id": "w2",
+      "from": [
+       240,
+       60
+      ],
+      "to": [
+       104,
+       98
+      ],
+      "label": "わたあめ",
+      "labelVi": "kẹo bông"
+     },
+     {
+      "id": "w3",
+      "from": [
+       290,
+       60
+      ],
+      "to": [
+       66,
+       98
+      ],
+      "label": "きんぎょ",
+      "labelVi": "cá vàng"
+     }
+    ],
+    "doneLine": {
+     "id": "l31",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "みんなで八百円つかいました。",
+     "jaRuby": "みんなで {八百円|はっぴゃくえん} つかいました。",
+     "vi": "Cả nhóm đã tiêu 800 yên.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l31-e4613a54173f.mp3",
+     "durationSec": 2.133,
+     "ttsHash": "e4613a54173f",
+     "mouth": "0.00:n 0.13:i 0.23:n 0.38:a 0.50:e 0.65:a 0.71:n 0.87:a 1.02:u 1.07:e 1.16:n 1.43:a 1.50:i 1.55:n 1.60:a 1.73:n 1.82:a 1.95:n"
+    }
+   }
+  },
+  {
+   "id": "hanabi",
+   "type": "cinema_dialogue",
+   "backdrop": "set:engawa",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l19",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "ドーン！夜の空に大きな花火があがりました。",
+     "jaRuby": "ドーン！{夜|よる}の {空|そら}に {大|おお}きな {花火|はなび}が あがりました。",
+     "vi": "Bùm! Trên bầu trời đêm, những bông pháo hoa lớn bừng lên.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l19-b67d04eb2ea0.mp3",
+     "durationSec": 3.968,
+     "ttsHash": "b67d04eb2ea0",
+     "mouth": "0.00:n 0.15:o 0.50:n 1.49:o 1.62:u 1.71:o 1.97:a 2.10:i 2.18:o 2.46:i 2.52:a 2.84:n 2.89:i 3.02:a 3.34:i 3.39:n 3.43:a 3.57:n 3.65:a 3.79:n"
+    },
+    {
+     "id": "l20",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "わあ、きれい！赤と青と金色の花火です。",
+     "jaRuby": "わあ、きれい！{赤|あか}と {青|あお}と {金色|きんいろ}の {花火|はなび}です。",
+     "vi": "Oa, đẹp quá! Pháo hoa màu đỏ, xanh và vàng kim.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l20-b1213326c537.mp3",
+     "durationSec": 3.808,
+     "ttsHash": "b1213326c537",
+     "mouth": "0.00:n 0.11:a 0.43:n 1.11:i 1.21:e 1.27:i 1.46:n 1.82:a 2.10:o 2.17:a 2.23:o 2.54:i 2.64:n 2.71:i 2.84:o 3.06:a 3.22:n 3.26:i 3.37:e 3.57:n"
+    },
+    {
+     "id": "l21",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "来年もまたみんなで来ましょうね。",
+     "jaRuby": "{来年|らいねん}も また みんなで {来|き}ましょうね。",
+     "vi": "Năm sau cả nhóm lại cùng đến nhé.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l21-ab5641124ac2.mp3",
+     "durationSec": 2.539,
+     "ttsHash": "ab5641124ac2",
+     "mouth": "0.00:n 0.15:a 0.29:i 0.44:e 0.57:n 0.69:o 0.76:n 0.82:a 1.05:n 1.12:i 1.22:n 1.32:a 1.47:e 1.62:i 1.67:n 1.72:a 1.92:o 2.16:e 2.36:n"
+    },
+    {
+     "id": "l22",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "さあ、みなさん、ステージで歌を歌いましょう！",
+     "jaRuby": "さあ、みなさん、ステージで {歌|うた}を {歌|うた}いましょう！",
+     "vi": "Nào mọi người, lên sân khấu hát thôi!",
+     "audioUrl": "/stories/natsu-matsuri/audio/l22-49fef6fa5c2a.mp3",
+     "durationSec": 3.211,
+     "ttsHash": "49fef6fa5c2a",
+     "mouth": "0.00:n 0.22:a 0.49:n 0.80:i 0.89:a 1.13:n 1.60:e 1.80:i 1.90:e 1.98:u 2.13:a 2.20:o 2.29:u 2.43:a 2.50:i 2.55:n 2.61:a 2.78:o 3.03:n"
+    }
+   ],
+   "set": {
+    "plate": 0,
+    "tray": 0,
+    "clear": true
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 95,
+     "y": 186,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "lookup",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 150,
+     "y": 188,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "lookup",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 205,
+     "y": 186,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "lookup",
+     "seed": 0.94
+    },
+    "neko": {
+     "kind": "mascot:neko",
+     "x": 255,
+     "y": 186,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.31
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "neko",
+       "do": "wave"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    "fireworks",
+    "fireflies"
+   ]
+  },
+  {
+   "id": "uta",
+   "type": "cinema_dialogue",
+   "backdrop": "set:stage",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l23",
+     "voice": "neko",
+     "speakerLabel": "ネコ座長",
+     "jaPlain": "夏祭りの歌です。どうぞ！",
+     "jaRuby": "{夏祭|なつまつ}りの {歌|うた}です。どうぞ！",
+     "vi": "Bài hát lễ hội mùa hè. Xin mời!",
+     "audioUrl": "/stories/natsu-matsuri/audio/l23-7a308d20ef96.mp3",
+     "durationSec": 2.389,
+     "ttsHash": "7a308d20ef96",
+     "mouth": "0.00:n 0.15:a 0.32:u 0.36:n 0.40:a 0.57:u 0.63:i 0.74:o 0.83:u 0.95:a 1.06:e 1.23:n 1.78:o 2.21:n"
+    },
+    {
+     "id": "l32",
+     "voice": "tanu",
+     "speakerLabel": "みんな ♪",
+     "jaPlain": "りんごあめくださいわたあめいくらですか金魚がおよぐよ夏祭り花火がどおん",
+     "jaRuby": "りんごあめ ください　わたあめ いくらですか　{金魚|きんぎょ}が およぐよ　{夏祭|なつまつ}り {花火|はなび}が どおん",
+     "vi": "♪ Cho cháu kẹo táo / Kẹo bông bao nhiêu tiền? … ♪",
+     "audioUrl": "/stories/natsu-matsuri/audio/l32-e8e3a12eb224.mp3",
+     "durationSec": 29.28,
+     "sfx": "none",
+     "speakerId": 3003,
+     "lyrics": [
+      {
+       "at": 0,
+       "jaRuby": "♪ {夏祭|なつまつ}りの うた ♪",
+       "vi": "♪ Bài hát lễ hội mùa hè ♪"
+      },
+      {
+       "at": 2.38,
+       "jaRuby": "りんごあめ ください",
+       "vi": "Cho cháu kẹo táo",
+       "telop": {
+        "text": "りんごあめ",
+        "sub": "kẹo táo"
+       },
+       "speakerLabel": "タヌ"
+      },
+      {
+       "at": 7.83,
+       "jaRuby": "わたあめ いくらですか",
+       "vi": "Kẹo bông bao nhiêu tiền?",
+       "telop": {
+        "text": "いくらですか",
+        "sub": "bao nhiêu tiền?"
+       },
+       "speakerLabel": "ピヨ"
+      },
+      {
+       "at": 13.29,
+       "jaRuby": "{金魚|きんぎょ}が およぐよ",
+       "vi": "Cá vàng bơi tung tăng",
+       "telop": {
+        "text": "{金魚|きんぎょ}",
+        "sub": "cá vàng"
+       },
+       "speakerLabel": "ダイフク"
+      },
+      {
+       "at": 18.74,
+       "jaRuby": "{夏祭|なつまつ}り {花火|はなび}が どおん",
+       "vi": "Lễ hội mùa hè, pháo hoa bùm bùm",
+       "telop": {
+        "text": "{花火|はなび}",
+        "sub": "pháo hoa"
+       },
+       "speakerLabel": "タヌ・ピヨ"
+      }
+     ],
+     "mouth": "0.00:n 2.73:i 3.18:n 3.64:o 4.10:a 4.48:n 4.54:e 5.45:u 5.91:a 6.82:i 7.72:n 19.09:a 19.54:u 19.94:n 20.00:a 20.46:u 20.91:i 21.81:a 22.67:n 22.73:i 23.18:a 24.54:o 25.91:n",
+     "songFingerprint": "e8e3a12eb224",
+     "chorus": {
+      "piyo": "0.00:n 8.18:a 9.47:n 9.55:e 10.45:i 10.68:u 10.91:a 11.36:e 11.82:u 12.28:a 13.18:n 19.09:a 19.54:u 19.94:n 20.00:a 20.46:u 20.91:i 21.81:a 22.67:n 22.73:i 23.18:a 24.54:o 25.91:n",
+      "daifuku": "0.00:n 13.63:i 14.09:n 14.55:o 15.00:a 15.90:n 16.36:o 17.27:u 17.73:o 18.64:n"
+     },
+     "singers": {
+      "piyo": 3008,
+      "daifuku": 3080
+     },
+     "songScore": {
+      "id": "matsuri",
+      "bpm": 132,
+      "key": "F",
+      "time": "3/4",
+      "band": "piano",
+      "title": {
+       "jaRuby": "♪ {夏祭|なつまつ}りの うた ♪",
+       "vi": "♪ Bài hát lễ hội mùa hè ♪"
+      },
+      "phrases": [
+       {
+        "who": "tanu",
+        "jaRuby": "りんごあめ ください",
+        "vi": "Cho cháu kẹo táo",
+        "telop": {
+         "text": "りんごあめ",
+         "sub": "kẹo táo"
+        },
+        "notes": "り:C4 ん:F4 ご:F4 あ:A4 め:G4:2 く:G4 だ:A4 さ:A#4 い:A4:2 _",
+        "chords": "F | F | C7 | F"
+       },
+       {
+        "who": "piyo",
+        "jaRuby": "わたあめ いくらですか",
+        "vi": "Kẹo bông bao nhiêu tiền?",
+        "telop": {
+         "text": "いくらですか",
+         "sub": "bao nhiêu tiền?"
+        },
+        "notes": "わ:A4 た:C5 あ:C5 め:A4:2 い:G4:.5 く:G4:.5 ら:F4 で:G4 す:G4 か:F4:2 _",
+        "chords": "F | Dm | C7 | F"
+       },
+       {
+        "who": "daifuku",
+        "jaRuby": "{金魚|きんぎょ}が およぐよ",
+        "vi": "Cá vàng bơi tung tăng",
+        "telop": {
+         "text": "{金魚|きんぎょ}",
+         "sub": "cá vàng"
+        },
+        "notes": "き:D4 ん:F4 ぎょ:A4 が:G4:2 _ お:F4 よ:G4 ぐ:A4 よ:F4:2 _",
+        "chords": "Bb | F | C | F"
+       },
+       {
+        "who": "tanu",
+        "jaRuby": "{夏祭|なつまつ}り {花火|はなび}が どおん",
+        "vi": "Lễ hội mùa hè, pháo hoa bùm bùm",
+        "telop": {
+         "text": "{花火|はなび}",
+         "sub": "pháo hoa"
+        },
+        "notes": "な:C4 つ:F4 ま:A4 つ:G4 り:F4:2 は:A4 な:C5 び:C5 が:A4:3 ど:C5:2 お:A4 ん:F4:3",
+        "chords": "F | F | Bb | C | C7 | F",
+        "harmony": {
+         "who": "piyo",
+         "third": "below"
+        }
+       }
+      ]
+     },
+     "ttsHash": "b469cf02c25c"
+    }
+   ],
+   "set": {
+    "curtain": 1
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 125,
+     "y": 192,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 180,
+     "y": 194,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 235,
+     "y": 192,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    },
+    "neko": {
+     "kind": "mascot:neko",
+     "x": 40,
+     "y": 192,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.31
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "neko",
+       "do": "bow"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "neko",
+       "do": "happy"
+      },
+      {
+       "who": "tanu",
+       "do": "sing_sway_waltz_132"
+      },
+      {
+       "who": "piyo",
+       "do": "sing_sway_waltz_132"
+      },
+      {
+       "who": "daifuku",
+       "do": "sing_sway_waltz_132"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sayonara",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l24",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "今日はたのしかったですね。金魚も三匹もらいました。",
+     "jaRuby": "{今日|きょう}は たのしかったですね。{金魚|きんぎょ}も {三匹|さんびき} もらいました。",
+     "vi": "Hôm nay vui ghê. Tớ còn được ba con cá vàng nữa.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l24-5907e6d0f8f9.mp3",
+     "durationSec": 5.472,
+     "ttsHash": "5907e6d0f8f9",
+     "mouth": "0.00:n 0.17:o 0.52:a 0.95:o 1.13:i 1.25:a 1.39:n 1.50:a 1.63:e 1.85:n 1.95:e 2.21:n 3.06:i 3.16:n 3.34:o 3.40:n 3.49:o 3.72:a 3.85:n 4.00:i 4.23:n 4.31:o 4.42:a 4.56:i 4.65:n 4.72:a 4.94:n 5.04:a 5.32:n"
+    },
+    {
+     "id": "l25",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "わたあめ、おいしかったです。",
+     "jaRuby": "わたあめ、おいしかったです。",
+     "vi": "Kẹo bông ngon lắm.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l25-454cf53f0e79.mp3",
+     "durationSec": 2.219,
+     "ttsHash": "454cf53f0e79",
+     "mouth": "0.00:n 0.11:a 0.39:n 0.45:e 0.63:n 1.20:o 1.29:i 1.51:a 1.61:n 1.69:a 1.79:e 1.97:n"
+    },
+    {
+     "id": "l26",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "また来年！おやすみなさい。",
+     "jaRuby": "また {来年|らいねん}！おやすみなさい。",
+     "vi": "Hẹn năm sau! Chúc ngủ ngon.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l26-edb3fb8b0c3d.mp3",
+     "durationSec": 2.688,
+     "ttsHash": "edb3fb8b0c3d",
+     "mouth": "0.00:n 0.17:a 0.58:i 0.72:e 0.83:n 1.45:o 1.63:a 1.82:u 1.88:n 1.95:i 2.06:a 2.37:i 2.51:n"
+    },
+    {
+     "id": "l27",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "屋台で買い物をするときは、「〜をください」と「いくらですか」をつかいましょう。夏祭りの夜は、こうしておわりました。",
+     "jaRuby": "{屋台|やたい}で {買|か}い{物|もの}を するときは、「〜を ください」と「いくらですか」を つかいましょう。{夏祭|なつまつ}りの {夜|よる}は、こうして おわりました。",
+     "vi": "Khi mua đồ ở quầy hàng, hãy dùng 「〜をください」 và 「いくらですか」. Đêm lễ hội mùa hè đã kết thúc như thế.",
+     "audioUrl": "/stories/natsu-matsuri/audio/l27-08c41f184b95.mp3",
+     "durationSec": 9.483,
+     "ttsHash": "08c41f184b95",
+     "mouth": "0.00:n 0.17:a 0.40:i 0.50:e 0.64:a 0.71:i 0.76:n 0.82:o 1.18:u 1.35:o 1.48:i 1.57:a 1.75:n 2.18:o 2.35:u 2.41:a 2.66:i 2.75:n 3.47:o 3.62:n 4.16:i 4.36:u 4.43:a 4.55:e 4.70:n 4.80:a 4.94:n 5.25:o 5.45:n 5.53:a 5.60:i 5.66:n 5.72:a 5.89:o 6.12:n 6.71:a 6.92:u 6.95:n 6.97:a 7.17:u 7.23:i 7.34:o 7.55:u 7.66:a 7.82:n 8.27:o 8.47:n 8.54:e 8.60:o 8.74:a 8.86:i 8.91:n 8.95:a 9.08:n 9.17:a 9.30:n"
+    }
+   ],
+   "set": {
+    "cam": 430,
+    "tod": 2,
+    "matsuri": true
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 100,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 165,
+     "y": 176,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 225,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "overlays": [
+    "fireflies"
+   ],
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wave_bye"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 0.4,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "wave_bye"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 1.5,
+     "people": [
+      {
+       "who": "daifuku",
+       "walkTo": 380,
+       "speed": 40,
+       "then": "exit"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reading": {
+  "sectionTitle": "夏祭りの夜",
+  "subtitle": "Bài đọc · Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか",
+  "sentences": [],
+  "vocab": [],
+  "grammar": [],
+  "quiz": []
+ },
+ "license": "CC BY 4.0",
+ "mascotMotions": {
+  "sing_sway_waltz_132": {
+   "dur": 2.727,
+   "loop": true,
+   "interp": "channel",
+   "bpm": 132,
+   "beats": 6,
+   "keys": [
+    {
+     "t": 0,
+     "turn": 0.2,
+     "eyes": "happy",
+     "blush": 1.1,
+     "legL": 0,
+     "legR": 0,
+     "sq": 0.06,
+     "hop": 0,
+     "lean": 0.13,
+     "headTilt": -0.12,
+     "armR": 1,
+     "armL": 0.35,
+     "armRBend": 0,
+     "armFront": 0,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 0.227,
+     "sq": -0.03,
+     "hop": 1.4,
+     "ease": "out"
+    },
+    {
+     "t": 0.455,
+     "sq": 0.035,
+     "hop": 0,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 0.682,
+     "sq": -0.03,
+     "hop": 0.8,
+     "armR": 0.35,
+     "armL": 1,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 0.909,
+     "sq": 0.035,
+     "hop": 0,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 1.136,
+     "sq": -0.03,
+     "hop": 0.8,
+     "armR": 1.2,
+     "armL": 1.2,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 1.364,
+     "sq": 0.06,
+     "hop": 0,
+     "lean": -0.13,
+     "headTilt": 0.12,
+     "armR": 2.7,
+     "armL": 2.7,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out",
+      "armR": "back",
+      "armL": "back"
+     }
+    },
+    {
+     "t": 1.591,
+     "sq": -0.03,
+     "hop": 1.4,
+     "ease": "out"
+    },
+    {
+     "t": 1.818,
+     "sq": 0.035,
+     "hop": 0,
+     "armR": 2.45,
+     "armL": 2.95,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 2.045,
+     "sq": -0.03,
+     "hop": 0.8,
+     "ease": "out"
+    },
+    {
+     "t": 2.273,
+     "sq": 0.035,
+     "hop": 0,
+     "armR": 2.95,
+     "armL": 2.45,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 2.5,
+     "sq": -0.03,
+     "hop": 0.8,
+     "armR": 1.6,
+     "armL": 1.2,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 2.727,
+     "turn": 0.2,
+     "legL": 0,
+     "legR": 0,
+     "sq": 0.06,
+     "hop": 0,
+     "lean": 0.13,
+     "headTilt": -0.12,
+     "armR": 1,
+     "armL": 0.35,
+     "armRBend": 0,
+     "armFront": 0,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    }
+   ]
+  }
+ }
+}

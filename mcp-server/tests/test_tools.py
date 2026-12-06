@@ -774,7 +774,7 @@ def test_sung_lines_and_drag_item_lines_are_checked(tmp_path: Path) -> None:
     assert any("singer 'piyo' is not in chorus" in i for i in chorus), chorus
     assert any("singers is {person: VOICEVOX style id}" in i for i in chorus), chorus
     # the card's line is checked like a spoken one: here it has no audio
-    assert "[Missing audioUrl] board/item0" in issues, issues
+    assert "[Missing audioUrl] board/item0 (y14a)" in issues, issues
 
 
 def test_the_singing_voices_are_credited() -> None:
@@ -813,7 +813,7 @@ def test_validator_checks_step_anchors_following_glows_and_overlays(tmp_path: Pa
         "lines": []}], "reading": {"sentences": [], "grammar": [], "quiz": []}}
     (sdir / "story.json").write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
     issues = validate_story_folder(sdir, web_public_dir=pub)["issues"]
-    assert "[Unknown Overlay] moon: 'glitter' (use one of ['bath_steam', 'fireflies', 'leaves', 'light_rays', 'petals', 'rain', 'snow'])" in issues
+    assert "[Unknown Overlay] moon: 'glitter' (use one of ['bath_steam', 'fireflies', 'fireworks', 'leaves', 'light_rays', 'petals', 'rain', 'snow'])" in issues
     assert "[Bad Motion] moon/motion[1]: follows 'hyoju', who is not in this scene's people" in issues
     assert "[Bad Anchor] moon/motion[2].endOn: step 9, but the interaction has 6 step(s)" in issues
     assert not [i for i in issues if "motion[0]" in i or "cues[0]" in i or "motion[2].startOn" in i]
