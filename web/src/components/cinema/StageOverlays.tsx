@@ -1,4 +1,5 @@
-import type { MutableRefObject } from "react";
+import type { MutableRefObject, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
 import { jaClockRuby, tagEdge, toPct, type DragItemState } from "../../engine/cinemaUi";
@@ -52,6 +53,11 @@ interface StageOverlaysProps {
   showVi: boolean;
   showCard: boolean;
   reachedEnd: boolean;
+  /**
+   * Portrait (9:16): the frame showing a window of the stage. The stage there is larger than the frame and its edges
+   * are cut, so what must stay in sight whatever the window (TIẾP TỤC, a reveal note) is put in the frame instead.
+   */
+  frameHost?: HTMLElement | null;
   onStartMusic: () => void;
   onGoScene: (idx: number) => void;
   onSelectChoice: (choice: MiniGameChoice) => void;
@@ -91,12 +97,14 @@ export function StageOverlays({
   showVi,
   showCard,
   reachedEnd,
+  frameHost,
   onStartMusic,
   onGoScene,
   onSelectChoice,
   onCloseCard,
 }: StageOverlaysProps) {
   const interaction = currentScene.interaction;
+  const inSight = (node: ReactNode) => (frameHost ? createPortal(node, frameHost) : node);
 
   return (
     <>
@@ -239,7 +247,7 @@ export function StageOverlays({
         </div>
       )}
 
-      {currentScene.revealNote && phase === "ready" && (
+      {currentScene.revealNote && phase === "ready" && inSight(
         <div className="cine-note">
           {currentScene.revealNote.map((note, i) => (
             <div key={i}>
@@ -266,7 +274,7 @@ export function StageOverlays({
         </div>
       )}
 
-      {phase === "ready" && !isLast && kind !== "intro" && (kind !== "checklist" || allChecked) && (
+      {phase === "ready" && !isLast && kind !== "intro" && (kind !== "checklist" || allChecked) && inSight(
         <div className="cine-stage-actions">
           <button
             type="button"

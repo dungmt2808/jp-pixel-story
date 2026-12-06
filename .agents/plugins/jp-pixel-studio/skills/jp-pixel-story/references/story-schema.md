@@ -276,7 +276,18 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   the others sing, so a mouth is shut during another's solo; `""` = the line's `mouth`); `singers` = the VOICEVOX style
   each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
   `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
-  a `ttsHash` from its spec so a TTS run keeps the clip.
+  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score.
+- Songs: writing one (`mcp-server/song_maker.py`; MCP `song_check` / `lesson_song`; the method: SKILL.md "Songs"):
+  `{ "id": "aisatsu", "bpm": 116, "key"?: "C", "band"?: "ukulele" | "lullaby", "title": { "jaRuby", "vi" },
+  "singers"?: { "<person>": <singing style> } | ["<person>", …], "names"?: { "<person>": "タヌ" }, "everyone"?: [ids],
+  "intro"?: 4, "outro"?: 4, "introChords"?: "C | G7", "outroChord"?: "C", "phrases": [ { "who": "all" | "<person>",
+  "jaRuby", "vi", "telop"?: { "text", "sub" }, "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ …", "chords": "C | F G" } ] }`.
+  A note is `lyric:pitch:beats` (beats 1 when left out; a pitch is C4 = middle C, F#4, Bb3 or a MIDI number), `_` /
+  `_:2` a rest, or a list `[lyric, pitch, beats]` (`["", null, 1]` a rest). One mora a note, a long vowel the note held
+  (never ー), the particle は sung わ (を お, へ え). A phrase is whole 4/4 bars; its chords one string, bars split by `|`,
+  1-4 chords a bar (1 → 4 beats, 2 → 2 + 2, 3 → 2 + 1 + 1, 4 → 1 each). In a lesson the singers default to the scene's
+  mascots, each with style 3000 + the talk style of its lesson voice. The clip is `audio/<line>-<fingerprint>.mp3`: the
+  fingerprint is the sound only (notes, chords, tempo, band, singers), so a caption edit keeps the clip.
 - Bust in a dialogue shot: `"cast": { "left": { "mascot": "tanu", "mascotAction": "idle", "scale": 3 } }` (mood from the line).
 - The speaker talks: a mascot person whose id is the line's `voice` lip-syncs to the line's `mouth` (VOICEVOX mora
   timeline); the others, idle or sitting, glance at it. Name the people after the voices (`tanu`, `piyo`, …).

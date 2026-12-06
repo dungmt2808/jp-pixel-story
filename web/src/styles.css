@@ -3467,6 +3467,8 @@ a.washi-card-thumb {
   padding: 0.7cqw 1.3cqw;
 }
 
+/* the caption under the stage. Its text is shrunk to fit (`--cap-fit`, CaptionBar's fitCaption) where the box has a
+   fixed height: in a video (`record`) and in portrait; in the landscape app it grows with its text. */
 .cine-caption {
   min-height: max(84px, 12.5cqw);
   background: #0b1020;
@@ -3475,21 +3477,34 @@ a.washi-card-thumb {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.35cqw;
   padding: 1cqw 4cqw;
   text-align: center;
 }
 
+.cine-player.record .cine-caption {
+  height: max(84px, 12.5cqw);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cine-cap-fit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.35cqw * var(--cap-fit, 1));
+  max-width: 100%;
+}
+
 .cine-cap-speaker {
   font-family: var(--font-jp);
-  font-size: max(10px, 1.05cqw);
+  font-size: calc(max(10px, 1.05cqw) * var(--cap-fit, 1));
   color: #ffe38c;
   letter-spacing: 0.12em;
 }
 
 .cine-cap-ja {
   font-family: var(--font-jp);
-  font-size: max(15px, 2.25cqw);
+  font-size: calc(max(15px, 2.25cqw) * var(--cap-fit, 1));
   line-height: 1.6;
   color: #ffffff;
 }
@@ -3502,20 +3517,21 @@ a.washi-card-thumb {
 .cine-cap-vi {
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: max(11px, 1.35cqw);
+  font-size: calc(max(11px, 1.35cqw) * var(--cap-fit, 1));
+  text-wrap: balance;
   color: #9fb0d4;
 }
 
 .cine-cap-hint {
   font-family: var(--font-pixel-vi);
-  font-size: max(15px, 2.1cqw);
+  font-size: calc(max(15px, 2.1cqw) * var(--cap-fit, 1));
   letter-spacing: 0.08em;
   color: #f6eed8;
 }
 
 .cine-cap-summary {
   font-weight: 700;
-  font-size: max(11px, 1.3cqw);
+  font-size: calc(max(11px, 1.3cqw) * var(--cap-fit, 1));
   color: #ffe38c;
   letter-spacing: 0.04em;
 }
@@ -3529,7 +3545,7 @@ a.washi-card-thumb {
 
 .cine-cap-actions .cine-btn {
   margin-top: 0.4cqw;
-  font-size: max(10px, 1.1cqw);
+  font-size: calc(max(10px, 1.1cqw) * var(--cap-fit, 1));
   padding: max(5px, 0.4cqw) max(9px, 1cqw);
 }
 
@@ -3545,9 +3561,11 @@ a.washi-card-thumb {
 
 /* =============================================================================================
    Portrait (9:16, `?aspect=9:16`; the exporter's `--aspect 9:16` → 1080x1920 for TikTok / Reels / Shorts).
-   Title, then the caption, then a frame holding a WINDOW of the stage round the people (engine/portrait.ts sets the
-   stage's box in it), then the voice credits. The caption sits high and the frame ends at 78% of the height (1500 of
-   1920 px), where the apps' bottom text begins: it covers the credits band, not the feet or the subtitles.
+   Title, then a frame holding a WINDOW of the stage round the people (engine/portrait.ts sets the stage's box in it),
+   then the caption under it. The caption ends at 85% of the height and its text stays within the middle 84% of the
+   width; the bottom band is left empty for the apps' own text and buttons. TIẾP TỤC and a reveal note are pinned to the
+   frame (`.cine-frame-pins`), not to the stage, whose edges the window cuts. No voice credits over the lesson: they
+   are under the player in the app, and on the video's end card and in its description (exporter).
    ============================================================================================= */
 .cine-player.portrait {
   position: relative;
@@ -3562,7 +3580,6 @@ a.washi-card-thumb {
 }
 
 .cine-player.portrait .cine-topbar {
-  order: 0;
   flex: none;
   height: 9cqw;
   padding: 0 4cqw;
@@ -3579,49 +3596,7 @@ a.washi-card-thumb {
   display: none;
 }
 
-.cine-player.portrait .cine-caption {
-  order: 1;
-  flex: none;
-  height: 30cqw;
-  min-height: 0;
-  overflow: hidden;
-  border-top: 0;
-  background: transparent;
-  gap: 1cqw;
-  padding: 1cqw 5cqw;
-}
-
-.cine-player.portrait .cine-cap-speaker {
-  font-size: 2.9cqw;
-}
-
-.cine-player.portrait .cine-cap-ja {
-  font-size: 5.6cqw;
-  line-height: 1.45;
-  text-wrap: balance;
-  text-shadow: 0 0.4cqw 0 #000;
-}
-
-/* break at the spaces between phrases (the lessons' jaRuby has them), never inside one: お / 月さま */
-.cine-player.portrait .cine-cap-ja .ruby-phrase {
-  white-space: nowrap;
-}
-
-.cine-player.portrait .cine-cap-vi {
-  font-size: 3.4cqw;
-}
-
-.cine-player.portrait .cine-cap-hint {
-  font-size: 4.4cqw;
-}
-
-.cine-player.portrait .cine-cap-summary,
-.cine-player.portrait .cine-cap-actions .cine-btn {
-  font-size: 3cqw;
-}
-
 .cine-player.portrait .cine-frame {
-  order: 2;
   display: block;
   position: relative;
   flex: none;
@@ -3643,29 +3618,89 @@ a.washi-card-thumb {
   display: none;
 }
 
-.cine-portrait-foot {
-  order: 3;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* what stays in sight whatever window of the stage the frame shows (StageOverlays' frameHost) */
+.cine-frame-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cine-frame-pins > * {
+  pointer-events: auto;
+}
+
+.cine-frame-pins > .cine-stage-actions {
+  right: 4cqw;
+  bottom: 4cqw;
+  gap: 2cqw;
+}
+
+.cine-frame-pins > .cine-stage-actions .cine-btn {
+  font-size: 3.6cqw;
+  border-width: 0.5cqw;
+  box-shadow: 0 0 0 0.4cqw #f6eed8, 0.9cqw 0.9cqw 0 0.4cqw rgba(0, 0, 0, 0.55);
+  padding: 1.5cqw 3cqw;
+}
+
+.cine-frame-pins > .cine-note {
+  top: 4cqw;
+  width: 88%;
+  border-width: 0.5cqw;
+  font-size: 3.2cqw;
+  padding: 1.6cqw 3cqw;
+}
+
+.cine-player.portrait .cine-caption {
+  flex: none;
+  height: 40cqw;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 0;
+  background: transparent;
   justify-content: flex-start;
-  gap: 1cqw;
-  padding: 3cqw 5cqw 0;
-  font-family: var(--font-jp);
-  text-align: center;
+  padding: 3.5cqw 8cqw 1cqw;
 }
 
-.cine-portrait-brand {
-  font-size: 3cqw;
-  color: #ffe38c;
-  letter-spacing: 0.06em;
+.cine-player.portrait .cine-cap-fit {
+  gap: calc(1.2cqw * var(--cap-fit, 1));
 }
 
-.cine-portrait-credits {
-  font-family: var(--font-mono);
-  font-size: 2.6cqw;
-  color: #7d8bb0;
+.cine-player.portrait .cine-cap-head {
+  min-height: 0;
+}
+
+.cine-player.portrait .cine-cap-speaker {
+  font-size: calc(2.9cqw * var(--cap-fit, 1));
+}
+
+.cine-player.portrait .cine-cap-ja {
+  font-size: calc(5.6cqw * var(--cap-fit, 1));
+  line-height: 1.45;
+  text-wrap: balance;
+  text-shadow: 0 0.4cqw 0 #000;
+}
+
+/* break at the spaces between phrases (the lessons' jaRuby has them), never inside one: お / 月さま */
+.cine-player.portrait .cine-cap-ja .ruby-phrase {
+  white-space: nowrap;
+}
+
+.cine-player.portrait .cine-cap-ja .ruby-phrase.long {
+  white-space: normal;
+}
+
+.cine-player.portrait .cine-cap-vi {
+  font-size: calc(3.6cqw * var(--cap-fit, 1));
+  line-height: 1.35;
+}
+
+.cine-player.portrait .cine-cap-hint {
+  font-size: calc(4.4cqw * var(--cap-fit, 1));
+}
+
+.cine-player.portrait .cine-cap-summary,
+.cine-player.portrait .cine-cap-actions .cine-btn {
+  font-size: calc(3cqw * var(--cap-fit, 1));
 }
 
 /* parchment info card */

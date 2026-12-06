@@ -11,7 +11,11 @@
  * The real-time pass also measures the average draw time per frame (window.__JP_PERF__) and fails
  * above 2.5 ms: about 6x that on a slow phone still fits the 16.7 ms budget of 60 fps.
  *
- * Usage: node check_all.mjs --url http://127.0.0.1:4173 [--realtime-sec 18] [--no-realtime]
+ * Each story plays twice on the virtual clock: in the 16:10 player and in the 9:16 one (TikTok / Reels / Shorts). Both
+ * check the layout on every frame: a caption that does not fit its box even shrunk (×0.6), or TIẾP TỤC / a note outside
+ * the visible stage (a portrait frame shows a window of the stage), fails the story.
+ *
+ * Usage: node check_all.mjs --url http://127.0.0.1:4173 [--realtime-sec 18] [--no-realtime] [--no-portrait]
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -29,14 +33,18 @@ const stories = catalog.stories.filter((s) => s.kind === "engine").map((s) => s.
 const outDir = path.join(__dirname, "out");
 fs.mkdirSync(outDir, { recursive: true });
 
+const aspects = process.argv.includes("--no-portrait") ? ["16:10"] : ["16:10", "9:16"];
 const failed = [];
-for (const id of stories) {
-  const args = [path.join(__dirname, "export_video.mjs"), "--story", id, "--check", "--out", path.join(outDir, `${id}.mp4`)];
-  if (url) args.push("--url", url);
-  const res = spawnSync("node", args, { stdio: "inherit" });
-  if (res.status !== 0) failed.push(id);
+for (const aspect of aspects) {
+  for (const id of stories) {
+    const args = [path.join(__dirname, "export_video.mjs"), "--story", id, "--check", "--aspect", aspect, "--out", path.join(outDir, `${id}.mp4`)];
+    if (url) args.push("--url", url);
+    const res = spawnSync("node", args, { stdio: "inherit" });
+    if (res.status !== 0) failed.push(aspect === "16:10" ? id : `${id} (${aspect})`);
+  }
 }
-console.log(`\nStage E2E: ${stories.length - failed.length}/${stories.length} stories played to the end cleanly.`);
+const runs = stories.length * aspects.length;
+console.log(`\nStage E2E: ${runs - failed.length}/${runs} plays (${aspects.join(" + ")}) reached the end cleanly.`);
 
 const realtimeFailed = [];
 if (url && !process.argv.includes("--no-realtime")) {

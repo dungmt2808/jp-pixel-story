@@ -243,8 +243,10 @@ Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví d�
   `CREDITS.md`, giấy phép. Câu chưa có giọng mới hoặc bài còn lỗi thì Studio hỏi trước.
 - **Mở gói:** trang chủ → **📦 Mở gói bài** (không cần server).
 - **MP4:** `cd exporter && node export_video.mjs --package <bài>.lesson.zip …` (xem `exporter/README.md`).
-- **Video dọc cho TikTok / Reels / Shorts:** thêm `--aspect 9:16` (1080×1920: phụ đề ở trên, mỗi cảnh tự phóng vào các
-  nhân vật, ghi công VOICEVOX ở dưới); xem thử trên web bằng `?story=<id>&aspect=9:16`. Cảnh muốn khung khác: trường
+- **Ghi công trong video:** không có dòng ghi công nào đè lên bài; MP4 kết thúc bằng thẻ ghi công 4 giây (giọng
+  `VOICEVOX:<nhân vật>`, tác giả, giấy phép) và có thêm `<mp4>.description.txt` — đoạn chữ để dán vào phần mô tả khi đăng.
+- **Video dọc cho TikTok / Reels / Shorts:** thêm `--aspect 9:16` (1080×1920: khung sân khấu, phụ đề ở dưới khung, mỗi
+  cảnh tự phóng vào các nhân vật, nút TIẾP TỤC luôn trong khung); xem thử trên web bằng `?story=<id>&aspect=9:16`. Cảnh muốn khung khác: trường
   `portrait: {"w": 136}` (bề rộng vùng sân khấu được thấy, nhỏ hơn là gần hơn) trong JSON cảnh (§6.5). Qua MCP:
   `lesson_preview` / `lesson_export_mp4` với `aspect: "9:16"`.
 - **Nhảy:** động tác `dance_wassup` (16 phách, lặp) + nhạc cảnh `club` (Soạn cảnh → JSON: `"bgm": "club"`): nhạc và điệu
@@ -329,6 +331,7 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`) | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
 | `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | (exporter) |
+| `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát). Cách viết: skill, mục "Songs" | (script `art-src/youbi-uta/song.py`) |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
 Các thao tác của `lesson_edit`:

@@ -150,6 +150,8 @@ export function parseArgs(argv) {
     aspect: "16:10",
     maxSec: 600,
     tailSec: 1.2,
+    // the end card (lib/endCredits.mjs): the voices, the author and the licence after the lesson; 0 = none
+    creditsSec: 4,
     check: false,
     voiceOnly: false,
     publicDir: "",
@@ -173,6 +175,8 @@ export function parseArgs(argv) {
     } else if (a === "--aspect") args.aspect = next();
     else if (a === "--max-sec" || a === "--timeout") args.maxSec = Number(next());
     else if (a === "--tail") args.tailSec = Number(next());
+    else if (a === "--credits-sec") args.creditsSec = Number(next());
+    else if (a === "--no-end-credits") args.creditsSec = 0;
     else if (a === "--check") args.check = true;
     else if (a === "--voice-only") args.voiceOnly = true;
     else if (a === "--public") args.publicDir = next();

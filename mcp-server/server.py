@@ -722,7 +722,7 @@ def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None
     done. grid=True draws the 320×200 stage coordinates over them (numbers every 40 px) and marks the scene's
     people (feet), drag cards (from, →to) and tap spots: read where an object of the set is before putting a game
     on it. aspect="9:16": the vertical player of a TikTok / Reels / Shorts video (each scene framed round its people,
-    the caption above). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build)."""
+    the caption under it). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build)."""
     return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
                         grid=grid, aspect=aspect)
 
@@ -742,10 +742,12 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
     times, credits in the metadata), default exporter/out/<id>.mp4. It takes minutes (every frame is rendered), so it
     runs as a job: this call waits up to wait_sec (≤ 50) and answers either the result or {running, job, progress} —
     then call lesson_export_status(job) until done. The result: the scene starts, when each line is heard, PNG frames
-    of every scene, every line (halfway through) and the end — look at them — and problems (page errors, missing
-    audio, voices overlapping). aspect="9:16": a vertical 1080×1920 video for TikTok / Reels / Shorts (each scene
-    framed round its people, caption above, VOICEVOX credits below); voice_only=True leaves the music out (to add a
-    sound in the app). width 0 = 960 (1080 for 9:16). Needs web/dist; refused while content_validator has issues
+    of every scene, every line (halfway through), the lesson's end and the end card — look at them — and problems
+    (page errors, missing audio, voices overlapping, a caption cut or a button outside the picture). The video ends
+    with a card crediting the voices (VOICEVOX:<character>), the author and the licence; `description` is
+    <mp4>.description.txt, the text to post with it (title, what it teaches, the credits, hashtags). aspect="9:16": a
+    vertical 1080×1920 video for TikTok / Reels / Shorts (each scene framed round its people, the caption under it);
+    voice_only=True leaves the music out (to add a sound in the app). width 0 = 960 (1080 for 9:16). Needs web/dist; refused while content_validator has issues
     unless force=True."""
     return _studio_call(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
                         force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec, aspect=aspect)
@@ -756,6 +758,42 @@ def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 4
     """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
     its result (as lesson_export_mp4 gives it) or {running, progress} — call again until done."""
     return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
+
+
+@mcp.tool()
+def song_check(score: dict[str, Any], lesson_id: str = "", scene: str = "") -> str:
+    """Check a song's score before singing it (no VOICEVOX needed): errors (it cannot be sung) and warnings (a note
+    that does not sing the caption's words, the particle は sung わ, a leap, a note out of range), and when it can be
+    sung its length, bars, singers and when each caption shows. The score (mcp-server/song_maker.py):
+      {"id": "days", "bpm": 120, "key": "C", "band": "ukulele" | "lullaby",
+       "title": {"jaRuby": "♪ {曜日|ようび}の うた ♪", "vi": "♪ …"}, "singers": ["piyo", "tanu"],
+       "everyone": ["piyo", "tanu"], "intro": 4, "outro": 4, "introChords": "C G7", "outroChord": "C",
+       "phrases": [{"who": "all" | "<singer>", "jaRuby": "{月曜日|げつようび}　{火曜日|かようび}", "vi": "Thứ Hai, thứ Ba",
+                    "telop": {"text": "{月|げつ}・{火|か}", "sub": "Thứ Hai · Thứ Ba"},
+                    "notes": "げ:E4:.5 つ:E4:.5 よ:G4 び:E4 _ か:F4 よ:A4 び:G4 _", "chords": "C | F G"}]}
+    notes: lyric:pitch:beats (beats default 1), _ or _:2 a rest; ONE mora per note, a long vowel is a held note (never
+    ー), the particle は is sung わ. A phrase is whole bars of 4 beats; chords: its bars split by |, 1-4 chords a bar.
+    Write it like a children's song: 2-bar phrases, the tune mostly in steps within C4…C5, each phrase ending on a
+    long note or a rest, the words' accent on the strong beats; the skill's "Songs" section has the method.
+    lesson_id + scene: the singers come from the lesson as lesson_song takes them (the scene's mascots, each with the
+    singing style of its voice) — "singers" may then be left out."""
+    sc: str | int | None = (int(scene) if scene.isdigit() else scene) if scene else None
+    return _studio_call(lesson_tools.song_check, score, lesson_id=lesson_id, scene=sc)
+
+
+@mcp.tool()
+def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = "", line: str = "", at: int = -1,
+                vi: str = "", base_version: str = "", allow_generated: bool = False) -> str:
+    """Sing a song in a lesson: the score (song_check) is sung by VOICEVOX — each singer its parts, with the singing
+    style of the voice it talks with (ずんだもん 3 → 3003; or singers: {who: style}) — over a small band, into ONE clip
+    (stories/<id>/audio/<line>-<hash>.mp3), played as a line of `scene` (id or index): a new line at index `at`
+    (default the end) or `line` replaced. The singers are the scene's mascots (person ids that are also lesson voices);
+    the line's voice (default: who sings most) moves its mouth with `mouth`, the others with `chorus`; their voices are
+    credited (`singers`). While it plays the caption follows the lyrics, each phrase with its telop. Then
+    lesson_preview the scene and make them dance: lesson_edit add_cue {line, who, action: "sing_sway"}. Needs VOICEVOX."""
+    sc: str | int = int(scene) if scene.isdigit() else scene
+    return _studio_call(lesson_tools.lesson_song, lesson_id, score, sc, voice=voice, line=line,
+                        at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated)
 
 
 @mcp.tool()

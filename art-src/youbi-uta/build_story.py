@@ -8,7 +8,8 @@ The story: on a Wednesday morning タヌ is sure it is festival day; the festiva
 day cards on the village board in order (the player drags them, ピヨ names each one), practise all week, and on
 Saturday the three sing it together on the festival stage — タヌ, ダイフク and ピヨ a line each in the chorus.
 
-  * the song: art-src/youbi-uta/song.py (melody, lyrics, band written there; sung by VOICEVOX). Each version is ONE
+  * the song: art-src/youbi-uta/song.py (its score: melody, lyrics, chords; mcp-server/song_maker.py has VOICEVOX
+    sing it and the band play it). Each version is ONE
     clip; its line carries `lyrics` (captions timed on the clip, each with a telop of the days' kanji) and `chorus`
     (who sings along, each with the mouth of its own parts; `singers`: the voice each sings with, credited). The singers sway on the beat (`sing_sway`, a dance of
     labs/mascot-motion/dances.mjs at the song's 120 BPM), started by a cue on the song's line: beat 0 = clip start.
@@ -424,7 +425,7 @@ def build() -> tuple[dict, dict]:
     story = {
         "id": SID, "engine": "cinema", "series": "タヌ劇場 · dàn mascot vẽ bằng code · bài hát gốc",
         "titleJa": "ようびの うた", "titleVi": "Bài hát các thứ trong tuần cùng タヌ, ピヨ, ダイフク", "level": "JLPT N5",
-        "author": "jp-pixel-studio (bài hát gốc: lời, giai điệu, phối khí — art-src/youbi-uta/song.py)",
+        "author": "jp-pixel-studio — bài hát gốc (lời, giai điệu, phối khí)",
         "license": "CC BY 4.0",
         "palette": "youbi_uta",
         "artQuality": {"outlineColor": "#2a1a14", "minOutlineCompliance": 0.9, "maxOrphanRatio": 0.1},

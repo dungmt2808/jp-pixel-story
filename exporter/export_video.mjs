@@ -19,7 +19,9 @@
  *   node export_video.mjs --story konbini-onigiri --check      # fast timeline check, no video (CI)
  *   node export_video.mjs --story konbini-onigiri --voice-only # voices only (no BGM / SFX), e.g. the A/V sync test
  *   node export_video.mjs --story my-lesson --aspect 9:16      # vertical 1080x1920 (TikTok / Reels / Shorts): the
- *       phone-shaped player (web engine/portrait.ts), each scene framed round its people, the caption above the stage
+ *       phone-shaped player (web engine/portrait.ts), each scene framed round its people, the caption under the stage
+ *   Every video ends with a card crediting the voices (VOICEVOX:<character>), the author and the licence (4 s;
+ *   --credits-sec N, --no-end-credits), and <out>.description.txt holds the same, with hashtags, to post with it.
  *   node export_video.mjs --story my-lesson --url http://… --public /tmp/x/public  # clips of a lesson served from elsewhere
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
  *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
@@ -34,7 +36,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium } from "./lib/browser.mjs";
 import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
-import { captureLayout, pinPlayer } from "./lib/stage.mjs";
+import { creditsSpec, descriptionText, endCreditsOpacity, setEndCreditsOpacity, showEndCredits } from "./lib/endCredits.mjs";
+import { captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
 import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "./lib/timeline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -79,6 +82,21 @@ function resolveAudio(audioUrl, publicDir = webPublic) {
     if (fs.existsSync(f)) return f;
   }
   return null;
+}
+
+/** what the lesson is about, from the catalogue (stories/index.json of --public, else the app's), for the description */
+function catalogueAbout(id, publicDir) {
+  for (const dir of new Set([publicDir, webPublic])) {
+    try {
+      const idx = JSON.parse(fs.readFileSync(path.join(dir, "stories", "index.json"), "utf8"));
+      const list = Array.isArray(idx) ? idx : idx.stories ?? [];
+      const e = list.find((x) => x && x.id === id);
+      if (e?.description) return String(e.description);
+    } catch {
+      // no catalogue there
+    }
+  }
+  return "";
 }
 
 /** the MP4's metadata and the credits sidecar, from what the app shows under the player (window.__JP_CREDITS__) */
@@ -171,7 +189,8 @@ async function main() {
       if (!opened || opened.id !== pkg.manifest.id) throw new Error(`the page did not open the package (${JSON.stringify(opened)})`);
     }
     const credits = creditsOf(shown, pkg);
-    if (!opts.check) await pinPlayer(page, layout);
+    // pinned in check mode too: its layout checks (captions that fit, buttons in the picture) are the video's
+    await pinPlayer(page, layout);
     const t0 = await page.evaluate(() => performance.now());
 
     // record the whole cinematic player (tool bar + stage + caption bar) when present
@@ -198,7 +217,10 @@ async function main() {
     const maxFrames = Math.ceil(opts.maxSec * stepFps);
     const tailFrames = Math.round(opts.tailSec * stepFps);
     let frames = 0;
+    let lessonFrames = 0;
     let doneAt = -1;
+    const cut = [];
+    const shrunk = new Map();
     const started = Date.now();
     for (let i = 0; ; i++) {
       if (ffmpeg) {
@@ -214,8 +236,16 @@ async function main() {
       }
       frames++;
       await page.clock.runFor(frameStepMs(i, stepFps));
-      if (doneAt < 0 && (await page.evaluate(() => window.__JP_STORY_DONE__ === true))) doneAt = i;
-      if (doneAt >= 0 && i - doneAt >= tailFrames) break;
+      const probe = await probeFrame(page);
+      if (doneAt < 0 && probe.done) doneAt = i;
+      // the layout: every caption read in full, every button in the picture (each problem once)
+      const atSec = ((frames - 1) / stepFps).toFixed(2);
+      for (const c of probe.cut) if (!cut.some((x) => x.startsWith(c))) cut.push(`${c} (${atSec} s)`);
+      if (probe.fit !== null && probe.fit < 1 && probe.text && !(shrunk.get(probe.text) <= probe.fit)) shrunk.set(probe.text, probe.fit);
+      if (doneAt >= 0 && i - doneAt >= tailFrames) {
+        lessonFrames = frames;
+        break;
+      }
       if (i >= maxFrames) {
         // say where it got stuck: the last scene and the last events before the time ran out
         const tail = await page.evaluate(() => {
@@ -229,6 +259,26 @@ async function main() {
       }
       if (!opts.check && i % (opts.fps * 5) === 0 && i > 0) {
         console.log(`  ${(i / opts.fps).toFixed(0)}s rendered (${((Date.now() - started) / 1000).toFixed(0)}s wall)`);
+      }
+    }
+
+    // the end card: the lesson's credits over the player, faded in, held (the clock runs on: the stage idles under it)
+    const spec = creditsSpec(shown, pkg);
+    const creditFrames = ffmpeg && opts.creditsSec > 0 ? Math.round(opts.creditsSec * opts.fps) : 0;
+    if (creditFrames) {
+      await showEndCredits(page, spec, layout.aspect);
+      for (let k = 0; k < creditFrames; k++) {
+        if (ffmpeg.exitCode_ !== null) throw new Error(`ffmpeg exited early with code ${ffmpeg.exitCode_}`);
+        await setEndCreditsOpacity(page, endCreditsOpacity(k, opts.fps));
+        const png = await el.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+        if (!ffmpeg.stdin.write(png)) {
+          await new Promise((r) => {
+            ffmpeg.stdin.once("drain", r);
+            ffmpeg.once("close", r);
+          });
+        }
+        frames++;
+        await page.clock.runFor(frameStepMs(lessonFrames + k, opts.fps));
       }
     }
 
@@ -254,6 +304,7 @@ async function main() {
       const mixed = opts.voiceOnly ? clips.filter((c) => c.kind !== "sfx") : clips;
       execFileSync("ffmpeg", buildMuxArgs(tmpVideo, mixed, outPath, bgmFiles, { metadata: credits.metadata }), { stdio: "inherit" });
       fs.writeFileSync(`${outPath}.credits.txt`, credits.lines.join("\n") + "\n");
+      fs.writeFileSync(`${outPath}.description.txt`, descriptionText(spec, { about: catalogueAbout(opts.story, audioDir) }));
       fs.rmSync(tmpVideo, { force: true });
       for (const b of bgmFiles) fs.rmSync(b.file, { force: true });
     }
@@ -265,6 +316,9 @@ async function main() {
       fps: stepFps,
       frames,
       durationSec: Number(durationSec.toFixed(3)),
+      // the lesson, then the end card (the video is both)
+      lessonSec: Number((lessonFrames / stepFps).toFixed(3)),
+      endCreditsSec: Number((creditFrames / stepFps).toFixed(3)),
       voiceClips: clips.filter((c) => c.kind === "voice").length,
       sfxClips: clips.filter((c) => c.kind === "sfx").length,
       bgm: bgmPlan,
@@ -277,6 +331,11 @@ async function main() {
       package: pkg ? { file: pkg.name, sha256: pkg.sha256, id: pkg.manifest.id, files: pkg.files.size } : null,
       missingAudio: missing,
       overlaps,
+      // captions shrunk to fit their box (text → scale), and what a viewer would miss: a caption cut, a button outside
+      layout: {
+        shrunk: [...shrunk].map(([text, fit]) => ({ fit, text: text.slice(0, 120) })).sort((a, b) => a.fit - b.fit),
+        cut,
+      },
       errors,
       output: opts.check ? null : outPath,
     };
@@ -295,10 +354,12 @@ async function main() {
     ...report.errors,
     ...report.missingAudio.map((u) => `missing audio file: ${u}`),
     ...report.overlaps.map((o) => `voices overlap: ${o.a} / ${o.b} by ${o.overlapMs}ms`),
+    ...report.layout.cut.map((c) => `${report.aspect}: ${c}`),
   ];
   console.log(
     `${report.story}: ${report.durationSec}s, ${report.frames} frames, ${report.voiceClips} voice clips, ` +
       `${report.sfxClips} sfx, ${report.bgm.length} bgm segment(s)` +
+      (report.layout.shrunk.length ? `, ${report.layout.shrunk.length} caption(s) shrunk to fit (smallest ×${report.layout.shrunk[0].fit})` : "") +
       (report.output ? ` -> ${report.output}` : "")
   );
   if (problems.length) {

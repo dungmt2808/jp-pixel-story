@@ -69,3 +69,29 @@ export async function pinPlayer(page, layout) {
     console.warn(`! portrait player is ${JSON.stringify(box)}, wanted ${w}x${h} (is the page a cinema lesson?)`);
   }
 }
+
+/**
+ * What a viewer of the video would miss, at this frame: a caption whose text does not fit its box even shrunk
+ * (CaptionBar's fitCaption sets `data-fits` / `data-fit`), a button or a reveal note outside the picture (in portrait
+ * the frame shows a window of the stage and cuts its edges). Also whether the story is done.
+ * @returns {{done: boolean, fit: number|null, text: string, cut: string[]}}
+ */
+export async function probeFrame(page) {
+  return page.evaluate(() => {
+    const cap = document.querySelector(".cine-caption");
+    const text = cap ? cap.innerText.replace(/\s+/g, " ").trim() : "";
+    const cut = [];
+    if (cap && cap.dataset.fits === "0") cut.push(`caption cut at ×${cap.dataset.fit}: "${text.slice(0, 90)}"`);
+    const view = document.querySelector(".cine-player.portrait .cine-frame") ?? document.querySelector(".cine-stage");
+    if (view) {
+      const f = view.getBoundingClientRect();
+      for (const el of document.querySelectorAll(".cine-stage-actions .cine-btn, .cine-note")) {
+        const b = el.getBoundingClientRect();
+        if (b.width && (b.left < f.left - 1 || b.right > f.right + 1 || b.top < f.top - 1 || b.bottom > f.bottom + 1)) {
+          cut.push(`${el.classList.contains("cine-note") ? "note" : `button "${el.textContent.trim()}"`} out of the picture`);
+        }
+      }
+    }
+    return { done: window.__JP_STORY_DONE__ === true, fit: cap && cap.dataset.fit ? Number(cap.dataset.fit) : null, text, cut };
+  });
+}

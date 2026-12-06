@@ -53,7 +53,6 @@ import { poseFrames } from "../engine/spriteAnimator";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import type { DialogueLine, LineTelop, StoryData, VocabItem } from "../types/story";
 import { furiganaShortLabel, type FuriganaMode } from "../utils/furigana";
-import { voiceCredits } from "../utils/credits";
 import { rubyToPlain } from "../utils/ruby";
 import { createSrsCard, loadSrsDeck, saveSrsDeck, srsCardId, toggleSrsCard, type SrsCard } from "../utils/srsDeck";
 import { CaptionBar } from "./cinema/CaptionBar";
@@ -152,15 +151,20 @@ export function CinemaStage({
   // a sung line (`lyrics`): which lyric its clip is at, set by the draw loop on the mouths' clock
   const [lyricAt, setLyricAt] = useState<{ line: string; idx: number } | null>(null);
   const lyricAtRef = useRef<{ line: string; idx: number } | null>(null);
-  const shownLine =
-    activeLine?.lyrics?.length && lyricAt && lyricAt.line === activeLine.id ? lineAtLyric(activeLine, lyricAt.idx) : activeLine;
+  // never the whole song: until the draw loop has read the clip's clock (the line's first frame) or before the first
+  // lyric's `at`, its first lyric — the line's own jaRuby is every verse at once (a 9:16 caption cannot hold it)
+  const shownLine = activeLine?.lyrics?.length
+    ? lineAtLyric(activeLine, lyricAt && lyricAt.line === activeLine.id ? Math.max(0, lyricAt.idx) : 0)
+    : activeLine;
 
   const currentScene = story.scenes[sceneIdx];
 
   // Portrait (9:16, `?aspect=9:16`): the stage sits in a phone-shaped frame and each scene shows a window of it
-  // round its people (engine/portrait.ts); the caption goes above the stage, the voice credits under it.
+  // round its people (engine/portrait.ts); the caption goes under it. The voices are credited at the end of a video
+  // (exporter: the end card, <out>.description.txt) and under the player, never over the lesson.
   const portrait = useMemo(() => isPortraitMode(), []);
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const [pinHost, setPinHost] = useState<HTMLDivElement | null>(null);
   const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
     const el = frameRef.current;
@@ -176,7 +180,15 @@ export function CinemaStage({
     return () => ro.disconnect();
   }, [portrait]);
   const stageBox = portrait && frameSize && frameSize.w > 0 ? portraitBox(currentScene, story, frameSize, window.devicePixelRatio || 1) : null;
-  const portraitVoices = useMemo(() => (portrait ? voiceCredits(story).map((v) => v.credit) : []), [portrait, story]);
+  // the part of the stage the frame shows (the stage is cut left and right, or letterboxed top and bottom): where
+  // TIẾP TỤC and a reveal note are pinned, on the picture and never off it
+  const pinRect = (() => {
+    if (!stageBox || !frameSize) return undefined;
+    const left = Math.max(0, stageBox.left), top = Math.max(0, stageBox.top);
+    const width = Math.min(frameSize.w, stageBox.left + stageBox.width) - left;
+    const height = Math.min(frameSize.h, stageBox.top + stageBox.height) - top;
+    return { left, top, width, height, right: "auto", bottom: "auto" };
+  })();
   const kind = cinemaSceneKind(currentScene.type);
   const cast = useMemo(() => ({ ...resolveCast(story), ...(currentScene.cast ?? {}) }), [story, currentScene]);
   const interaction = currentScene.interaction;
@@ -1068,20 +1080,15 @@ export function CinemaStage({
             showVi={showVi}
             showCard={showCard}
             reachedEnd={reachedEnd}
+            frameHost={portrait ? pinHost : null}
             onStartMusic={playback.startMusic}
             onGoScene={go}
             onSelectChoice={playback.selectChoice}
             onCloseCard={() => setShowCard(false)}
           />
         </div>
+        {portrait && <div className="cine-frame-pins" ref={setPinHost} style={pinRect} />}
       </div>
-
-      {portrait && (
-        <div className="cine-portrait-foot">
-          <span className="cine-portrait-brand">🐾 {story.titleJa}</span>
-          {portraitVoices.length > 0 && <span className="cine-portrait-credits">{portraitVoices.join(" · ")}</span>}
-        </div>
-      )}
 
       <CaptionBar
         currentScene={currentScene}

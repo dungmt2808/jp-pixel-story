@@ -299,6 +299,146 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
             **({"readings": readings} if readings else {})}
 
 
+# ------------------------------------------------------------------ songs (song_maker.py)
+def song_check(score: dict | str, lesson_id: str = "", scene: str | int | None = None) -> dict:
+    """a score's errors (it cannot be sung) and warnings without singing it; when it can be sung, its length, bars,
+    singers and the captions' times (song_maker.py has the format). With lesson_id + scene, the singers are completed
+    from the lesson as lesson_song does (the scene's mascots, the singing style of the voice each talks with)."""
+    import song_maker
+
+    if isinstance(score, str):
+        try:
+            score = json.loads(score)
+        except ValueError as exc:
+            return {"ok": False, "errors": [f"score: not JSON ({exc})"], "warnings": []}
+    if lesson_id and scene is not None and isinstance(score, dict):
+        story, _, _ = _read(lesson_id)
+        sc = _scene_of(story, scene)
+        styles, names = _singing_voices(story, sc, score)
+        score = {**score, "singers": styles, "names": names}
+    return song_maker.check(score)
+
+
+def _scene_of(story: dict, scene: str | int) -> dict:
+    scenes = story.get("scenes") or []
+    idx = scene if isinstance(scene, int) else next((i for i, s in enumerate(scenes) if isinstance(s, dict) and s.get("id") == scene), -1)
+    if not (isinstance(idx, int) and 0 <= idx < len(scenes)) or not isinstance(scenes[idx], dict):
+        known = ", ".join(f"{i}:{s.get('id')}" for i, s in enumerate(scenes) if isinstance(s, dict))
+        raise LessonToolError(f"scene '{scene}': no such scene ({known})")
+    return scenes[idx]
+
+
+def _singing_voices(story: dict, sc: dict, score: dict) -> tuple[dict, dict]:
+    """score.singers ({person: style} or [person, …]) completed from the lesson: each a mascot of the scene, its style
+    3000 + the talk style its lesson voice speaks with (ずんだもん 3 → 3003), its caption name from that voice's label"""
+    people = sc.get("people") if isinstance(sc.get("people"), dict) else {}
+    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
+    table = json.loads((REPO_ROOT / "web" / "src" / "data" / "voicevox_characters.json").read_text(encoding="utf-8"))["styles"]
+    want = score.get("singers") or [pid for pid, p in people.items() if str((p or {}).get("kind", "")).startswith("mascot:")]
+    if isinstance(want, list):
+        want = {str(w): None for w in want}
+    if not isinstance(want, dict) or not want:
+        raise LessonToolError("singers: the scene's mascots who sing ({person: style} or [person, …])")
+    styles, names = {}, dict(score.get("names") or {})
+    for who, style in want.items():
+        p = people.get(who)
+        if not isinstance(p, dict) or not str(p.get("kind", "")).startswith("mascot:"):
+            raise LessonToolError(f"singer '{who}': not a mascot of scene '{sc.get('id')}' ({', '.join(people)}) — a mascot lip-syncs its part")
+        voice = voices.get(who) or voices.get(str(p["kind"]).split(":", 1)[1])
+        if style is None:
+            if not isinstance(voice, dict) or not isinstance(voice.get("speakerId"), int):
+                raise LessonToolError(f"singer '{who}': no lesson voice to take a singing style from — give singers: {{'{who}': 3003}}")
+            style = 3000 + voice["speakerId"]
+        if str(style) not in table or int(style) < 3000:
+            raise LessonToolError(f"singer '{who}': VOICEVOX has no singing style {style} (singing styles: 3000 + a talk style "
+                                  f"that sings — ずんだもん 3003, 春日部つむぎ 3008, もち子さん 3080, 青山龍星 3084, 四国めたん 3002…)")
+        styles[who] = int(style)
+        if who not in names and isinstance(voice, dict) and voice.get("label"):
+            names[who] = re.sub(r"\s*\(.*\)\s*$", "", str(voice["label"])).strip()
+    return styles, names
+
+
+def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str = "", line: str = "", at: int | None = None,
+                vi: str = "", base_version: str = "", allow_generated: bool = False) -> dict:
+    """Sing a song in a scene: the score (song_maker.py) is checked, sung by VOICEVOX with its band into one clip next to
+    the lesson's audio, and played as one line of `scene` — a new line (at index `at`, default the end) or `line`
+    replaced. The line carries the lyrics (captions timed on the clip), `voice`'s mouth (default: the singer of the most
+    phrases) and the others' (`chorus`), their singing styles (`singers`, credited VOICEVOX:<character>)."""
+    import song_maker
+
+    story, _, version = _read(lesson_id)
+    if base_version and base_version != version:
+        return {"saved": False, "conflict": True, "version": version, "error": "story.json changed since that version: lesson_get again"}
+    blocked = _rule14(lesson_id)
+    if blocked and not allow_generated:
+        return {"saved": False, "version": version,
+                "error": f"{blocked} (a generated lesson sings from its script: song_maker.load / render / sung_line, as art-src/youbi-uta)"}
+    if isinstance(score, str):
+        try:
+            score = json.loads(score)
+        except ValueError as exc:
+            raise LessonToolError(f"score: not JSON ({exc})") from exc
+    if not isinstance(score, dict):
+        raise LessonToolError("score: a JSON object (song_maker.py)")
+    sc = _scene_of(story, scene)
+    idx = story["scenes"].index(sc)
+    styles, names = _singing_voices(story, sc, score)
+    score = {**score, "singers": styles, "names": names}
+    rep = song_maker.check(score)
+    if not rep["ok"]:
+        return {"saved": False, "version": version, "errors": rep["errors"], "warnings": rep["warnings"]}
+    norm = song_maker.load(score)
+    sung = song_maker.singers_of(norm)
+    if not voice:
+        count = {s: sum(1 for p in norm["phrases"] if song_maker.sings(norm, p["who"], s)) for s in sung}
+        voice = max(sung, key=lambda s: (count[s], -sung.index(s)))
+    if voice not in sung:
+        raise LessonToolError(f"voice '{voice}': sings no phrase of this song ({', '.join(sung)})")
+    voices = story.get("voices") if isinstance(story.get("voices"), dict) else {}
+    if voice not in voices:
+        raise LessonToolError(f"voice '{voice}': the lesson has no voice of that name ({', '.join(voices)}): the singer of a "
+                              f"line is a lesson voice and the scene's person of the same id")
+    # the line: an existing one replaced, or a new one (the Studio's add_line, then sung)
+    if line:
+        target = next((ln for ln in (sc.get("lines") or []) if isinstance(ln, dict) and ln.get("id") == line), None)
+        if target is None:
+            raise LessonToolError(f"line '{line}': not a line of scene '{sc.get('id')}'")
+        work = story
+    else:
+        title = "　".join(p["jaRuby"] for p in norm["phrases"])
+        edited = cli({"cmd": "edit", "story": story, "ops": [{"op": "add_line", "scene": idx, "ja": title, "vi": vi or "♪", "voice": voice,
+                                                            **({"at": at} if at is not None else {})}]})
+        work = edited["story"]
+        lid = edited["results"][0]["line"]
+        target = next(ln for ln in work["scenes"][idx]["lines"] if ln.get("id") == lid)
+    fp = song_maker.fingerprint(norm)
+    ext = "mp3" if shutil.which("ffmpeg") else "wav"
+    name = f"{target['id']}-{fp}.{ext}"
+    path = studio().story_folder(lesson_id) / "audio" / name
+    url = f"/stories/{lesson_id}/audio/{name}"
+    try:
+        info = song_maker.render(norm, path)
+    except song_maker.VoicevoxUnavailable as exc:
+        raise LessonToolError(f"{exc} — start VOICEVOX (voicevox_health) and try again") from exc
+    fields = song_maker.sung_line(norm, info, voice, url, vi=vi)
+    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics"):
+        target.pop(k, None)
+    target.update(fields)
+    tts, _ = studio()._speech_modules()
+    spec = tts.story_line_spec(target, work.get("voices") or {})
+    if spec is not None:
+        target["ttsHash"] = spec.fingerprint()  # its words' clip: lesson_voice / voicevox_generate_story_audio keep it
+    full = studio().validate_lesson(lesson_id, work)
+    res = studio().save_lesson(lesson_id, work, force=True, base_version=version)
+    if res.get("conflict"):
+        return {"saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
+    return {"saved": True, "version": res["version"], "scene": sc.get("id"), "line": target["id"], "audio": _shown(path),
+            "durationSec": info["durationSec"], "voice": voice, "singers": styles, "lyrics": [
+                {"at": x["at"], "who": x.get("speakerLabel", ""), "jaRuby": x["jaRuby"]} for x in fields["lyrics"]],
+            "warnings": rep["warnings"], "issues": full["issues"],
+            "look_at": "lesson_preview the scene while it sings (mouths, the caption), then dance: add_cue {line, who, action: 'sing_sway'}"}
+
+
 # ------------------------------------------------------------------ packages, pictures, videos
 def _studio_data() -> tuple[dict, dict]:
     motions = json.loads(_data_file("MOTIONS_JSON", "motions.json").read_text(encoding="utf-8"))
@@ -443,27 +583,39 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
     if not tl_path.is_file():
         raise LessonToolError(f"export_video.mjs failed ({r.returncode}): {tail}")
     tl = json.loads(tl_path.read_text(encoding="utf-8"))
+    desc = Path(f"{out}.description.txt")  # the text to post with the video: title, about, credits, hashtags
     frames_dir = Path(f"{out}.frames")
     frames_dir.mkdir(exist_ok=True)
-    # what to look at: each scene once its dissolve is over (≈ 0.6 s), each line halfway through, the last frame
-    starts = [s["atSec"] for s in tl.get("scenes", [])] + [tl.get("durationSec", 0)]
+    # what to look at: each scene once its dissolve is over (≈ 0.6 s), each line halfway through (a clip's length is
+    # `durationMs`), the lesson's last frame and the end card (the voices, author and licence) after it
+    total = float(tl.get("durationSec") or 0)
+    lesson_end = float(tl.get("lessonSec") or total)
+    starts = [s["atSec"] for s in tl.get("scenes", [])] + [lesson_end]
     picks = [(f"scene {s['sceneIdx']}", min(s["atSec"] + 1.0, (s["atSec"] + starts[i + 1]) / 2)) for i, s in enumerate(tl.get("scenes", []))]
-    picks += [(f"line {c.get('lineId')}", c.get("offsetMs", 0) / 1000 + (c.get("durationSec") or 1.0) / 2)
+    picks += [(f"line {c.get('lineId')}", c.get("offsetMs", 0) / 1000 + (c.get("durationMs") or 1000) / 2000)
               for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
-    picks.append(("the end", max(0.0, tl.get("durationSec", 0) - 0.2)))
+    picks.append(("the end", max(0.0, lesson_end - 0.2)))
+    if total - lesson_end > 0.5:
+        picks.append(("end credits", total - 0.2))
     picks.sort(key=lambda p: p[1])
     frames = []
     for label, sec in picks:
         f = frames_dir / f"{sec:07.2f}s-{re.sub(r'[^a-z0-9]+', '_', label)}.png"
         if _frame_png(out, sec, f):
             frames.append({"label": label, "at": round(sec, 2), "file": str(f)})
-    voices = [{"line": c.get("lineId"), "at": round(c.get("offsetMs", 0) / 1000, 3), "sec": c.get("durationSec")}
+    voices = [{"line": c.get("lineId"), "at": round(c.get("offsetMs", 0) / 1000, 3), "sec": round((c.get("durationMs") or 0) / 1000, 3)}
               for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
     problems = list(tl.get("errors", [])) + [f"missing audio: {u}" for u in tl.get("missingAudio", [])] + \
-        [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in tl.get("overlaps", [])]
+        [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in tl.get("overlaps", [])] + \
+        [f"{tl.get('aspect', aspect)}: {c} — shorten the line (or split it) so its caption fits" for c in (tl.get("layout") or {}).get("cut", [])]
+    shrunk = (tl.get("layout") or {}).get("shrunk", [])
     return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "aspect": tl.get("aspect", aspect), "timeline": str(tl_path),
-            "durationSec": tl.get("durationSec"), "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
+            "durationSec": tl.get("durationSec"), "lessonSec": tl.get("lessonSec"), "endCreditsSec": tl.get("endCreditsSec"),
+            "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
             "credits": tl.get("credits", {}).get("lines", []), "problems": problems,
+            # captions set smaller to fit their box (the smallest first): readable down to ×0.7 on a phone
+            **({"captions_shrunk": shrunk[:8]} if shrunk else {}),
+            **({"description": str(desc), "description_text": desc.read_text(encoding="utf-8")} if desc.is_file() else {}),
             **({"log": tail} if r.returncode else {})}
 
 

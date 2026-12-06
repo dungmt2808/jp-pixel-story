@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 50 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 52 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`; `song_check` / `lesson_song` sing a score an agent writes: `mcp-server/song_maker.py`)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -19,9 +19,9 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd web && npm run build` / `cd web && npm run build:site`
 - The site under `/jp-pixel-story/` ("Mở Studio" opens タヌ Studio) / a release end to end (Studio draft → 📦 `.lesson.zip` → a clean browser plays it to the end by mouse and touch → MP4 from the package: frames at key cues + voice onsets ≤ 50 ms), both after `build:site`:
   `cd exporter && npm run test:site && npm run test:package`
-- A vertical 9:16 video (1080×1920, TikTok / Reels / Shorts; the app's `?aspect=9:16` player, `web/src/engine/portrait.ts`) / the dances' beat and motions (`dance_wassup` at a tempo, the `club` loop; a song's `sing_sway` keeps its song's 120 BPM unless named with `--dance`):
+- A vertical 9:16 video (1080×1920, TikTok / Reels / Shorts; the app's `?aspect=9:16` player, `web/src/engine/portrait.ts`; every MP4 ends on a credits card and writes `<out>.description.txt`, nothing credited over the lesson; a caption or TIẾP TỤC cut by the layout fails the export) / the dances' beat and motions (`dance_wassup` at a tempo, the `club` loop; a song's `sing_sway` keeps its song's 120 BPM unless named with `--dance`):
   `cd exporter && node export_video.mjs --story <id> --aspect 9:16 [--voice-only]` / `node labs/mascot-motion/dances.mjs --bpm 140 --write && cd mcp-server && uv run python ../labs/mascot-motion/gen_bgm_club.py --bpm 140`
-- An original song sung by VOICEVOX (one clip: voices + band; `lyrics` / `chorus` / `singers` on its line, story-schema.md "Songs") and its lesson, with the engine running:
+- An original song sung by VOICEVOX (one clip: voices + band; `lyrics` / `chorus` / `singers` on its line, story-schema.md "Songs"; a score of notes + chords rendered by `mcp-server/song_maker.py`, the method in the skill's "Songs") and its lesson, with the engine running:
   `cd mcp-server && uv run python ../art-src/youbi-uta/song.py && uv run python ../art-src/youbi-uta/build_story.py`
 - Package / check one lesson (`<id>.lesson.zip`: manifest + sha256, credits `VOICEVOX:<character>`, licence; format in `story-schema.md`):
   `cd mcp-server && uv run python lesson_package.py build <id> --out x.zip && uv run python lesson_package.py verify x.zip --validate`

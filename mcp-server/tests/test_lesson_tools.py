@@ -28,6 +28,7 @@ class _FakeVoicevox(BaseHTTPRequestHandler):
     """audio_query + synthesis: a real WAV of 0.12 s per mora (a 220 Hz tone)"""
 
     spoken: list[str] = []
+    sung: list[list[dict]] = []
     # how this VOICEVOX reads kanji (its moras are the text with these words in katakana): 日本 as ニッポン, as the real one
     yomi = {"今日": "キョオ", "天気": "テンキ", "元気": "ゲンキ", "月": "ツキ", "一日": "イチニチ", "日本": "ニッポン", "朝": "アサ", "来": "キ"}
 
@@ -49,6 +50,36 @@ class _FakeVoicevox(BaseHTTPRequestHandler):
                               "intonationScale": 1, "volumeScale": 1, "prePhonemeLength": 0.1, "postPhonemeLength": 0.1,
                               "outputSamplingRate": 24000, "outputStereo": False, "kana": text}).encode()
             ctype = "application/json"
+        elif u.path == "/sing_frame_audio_query":
+            # the song API: each note → its frames (a rest pau, a sung note "k" + its vowel), a flat f0 on the note
+            notes = json.loads(body or b"{}")["notes"]
+            _FakeVoicevox.sung.append(notes)
+            phonemes, f0 = [], []
+            vowel = {"あ": "a", "い": "i", "う": "u", "え": "e", "お": "o"}
+            for n in notes:
+                L = n["frame_length"]
+                if n["key"] is None:
+                    phonemes.append({"phoneme": "pau", "frame_length": L, "note_id": None})
+                    f0 += [0.0] * L
+                else:
+                    v = vowel.get(n["lyric"][-1], "a")
+                    phonemes += [{"phoneme": "k", "frame_length": min(2, L - 1), "note_id": None}, {"phoneme": v, "frame_length": L - min(2, L - 1), "note_id": None}]
+                    f0 += [440.0 * 2 ** ((n["key"] - 69) / 12)] * L
+            out = json.dumps({"f0": f0, "volume": [0.1] * len(f0), "phonemes": phonemes, "volumeScale": 1, "outputSamplingRate": 24000,
+                              "outputStereo": False}).encode()
+            ctype = "application/json"
+        elif u.path == "/frame_synthesis":
+            q = json.loads(body or b"{}")
+            rate = q.get("outputSamplingRate", 24000)
+            frames = sum(p["frame_length"] for p in q["phonemes"])
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(rate)
+                n = int(frames / (24000 / 256) * rate)
+                w.writeframes(b"".join(struct.pack("<h", int(4000 * math.sin(i / rate * 2 * math.pi * 330))) for i in range(n)))
+            out, ctype = buf.getvalue(), "audio/wav"
         elif u.path == "/synthesis":
             q = json.loads(body or b"{}")
             n = len((q.get("accent_phrases") or [{}])[0].get("moras") or [])
@@ -85,6 +116,7 @@ def studio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     monkeypatch.setenv("VOICEVOX_URL", f"http://127.0.0.1:{srv.server_address[1]}")
     _FakeVoicevox.spoken = []
+    _FakeVoicevox.sung = []
     yield {"stories": stories, "labs": labs, "out": tmp_path / "out"}
     srv.shutdown()
 
@@ -420,3 +452,59 @@ def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:
     (studio["stories"] / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     hand = lt.lesson_edit("mukashi", [{"op": "set_story", "fields": {"titleVi": "Khác"}}], base_version=again["version"])
     assert hand["catalog"] == {"sceneCount": [9, 3]}
+
+
+SONG = {
+    "id": "aisatsu", "bpm": 116, "title": {"jaRuby": "♪ あいさつの うた ♪", "vi": "♪ Bài hát chào hỏi ♪"},
+    "phrases": [
+        {"who": "tanu", "jaRuby": "おはよう おはよう", "vi": "Chào buổi sáng!",
+         "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", "chords": "C | C"},
+        {"who": "all", "jaRuby": "こんにちは みんな", "vi": "Xin chào mọi người!",
+         "notes": "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", "chords": "F | G C"},
+    ],
+}
+
+
+def test_a_song_sung_in_a_lesson(studio) -> None:
+    """lesson_song: the score checked, each singer sung with the singing style of the voice it talks with, one clip
+    in the lesson's audio, a line with the lyrics, the mouths (voice + chorus) and the singers credited"""
+    stories = studio["stories"]
+    made = lt.lesson_create("uta", "うた", "Hát", author="Lớp cô Lan", license="CC BY 4.0")
+    # the singers come from the scene (タヌ and ピヨ in "talk") and their voices (ずんだもん 3 → 3003, つむぎ 8 → 3008)
+    chk = lt.song_check(SONG, "uta", "talk")
+    assert chk["ok"] and chk["summary"]["singers"] == ["tanu", "piyo"] and chk["warnings"] == [], chk
+    assert not lt.song_check(SONG)["ok"], "no singers without a lesson to take them from"
+    res = lt.lesson_song("uta", SONG, "talk", base_version=made["version"])
+    assert res["saved"], res
+    assert res["voice"] == "tanu" and res["singers"] == {"tanu": 3003, "piyo": 3008} and res["line"] == "l04"
+    # each singer sang the whole song alone (a rest first; タヌ's solo is a rest for ピヨ)
+    assert len(_FakeVoicevox.sung) == 2 and all(n[0]["key"] is None for n in _FakeVoicevox.sung)
+    assert "".join(n["lyric"] for n in _FakeVoicevox.sung[0]).startswith("おはよ")
+    assert not "".join(n["lyric"] for n in _FakeVoicevox.sung[1]).startswith("おはよ")
+    story = _story(stories, "uta")
+    ln = next(x for x in story["scenes"][1]["lines"] if x["id"] == "l04")
+    assert ln["voice"] == "tanu" and ln["speakerId"] == 3003 and ln["singers"] == {"piyo": 3008}
+    assert set(ln["chorus"]) == {"piyo"} and ln["mouth"].startswith("0.00:n") and ":o" in ln["mouth"]
+    assert [x["jaRuby"] for x in ln["lyrics"]] == ["♪ あいさつの うた ♪", "おはよう おはよう", "こんにちは みんな"]
+    assert [x.get("speakerLabel") for x in ln["lyrics"][1:]] == ["タヌ", "タヌ・ピヨ"]
+    assert ln["audioUrl"].startswith("/stories/uta/audio/l04-") and (stories / ln["audioUrl"][len("/stories/"):]).is_file()
+    assert ln["durationSec"] > 20 * 60 / 116  # 4 beats of intro + two 8-beat phrases, and the tail
+    # the song is its line's clip: not a line to voice; no lyric / chorus / credit problem
+    chk = lt.lesson_check("uta")
+    assert "l04" not in chk["needs_voice"]
+    assert not [m for m in chk["issues"] if m.startswith(("[Lyrics]", "[Bad Chorus]", "[Credit]"))], chk["issues"]
+    pk = lesson_package.voice_credits(story)
+    assert {e["character"] for e in pk} >= {"ずんだもん", "春日部つむぎ"}
+    # sung again in place (a faster tempo): the same line, a new clip; the old one is pruned by the save
+    faster = lt.lesson_song("uta", {**SONG, "bpm": 126}, "talk", line="l04", base_version=res["version"])
+    assert faster["saved"] and faster["line"] == "l04"
+    ln2 = next(x for x in _story(stories, "uta")["scenes"][1]["lines"] if x["id"] == "l04")
+    assert ln2["audioUrl"] != ln["audioUrl"] and ln2["durationSec"] < ln["durationSec"]
+    assert not (stories / ln["audioUrl"][len("/stories/"):]).exists()
+    # what cannot be sung is refused before VOICEVOX sings; a singer who is not a mascot of the scene too
+    bad = lt.lesson_song("uta", {**SONG, "phrases": [{**SONG["phrases"][0], "notes": "お:C4:3"}]}, "talk")
+    assert not bad["saved"] and any("whole bars" in e for e in bad["errors"])
+    with pytest.raises(lt.LessonToolError, match="not a mascot of scene"):
+        lt.lesson_song("uta", {**SONG, "singers": ["neko"]}, "talk")
+    with pytest.raises(lt.LessonToolError, match="no such scene"):
+        lt.lesson_song("uta", SONG, "nope")

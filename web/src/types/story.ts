@@ -564,6 +564,8 @@ export interface StoryData {
   titleVi: string;
   level: string;
   author: string;
+  /** the content's licence (タヌ Studio's Ghi công; a package's CREDITS.md, a video's end card), e.g. "CC BY 4.0" */
+  license?: string;
   palette: string;
   voices: Record<
     string,

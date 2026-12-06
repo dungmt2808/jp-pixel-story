@@ -31,17 +31,22 @@ Máy đã có Google Chrome mà chưa tải trình duyệt của Playwright: th�
 Có sẵn một Chromium của bản Playwright khác (môi trường cloud): `PW_EXECUTABLE=/opt/pw-browsers/chromium`.
 
 Kết quả: `out/<id>.mp4` + `out/<id>.mp4.timeline.json` (mốc từng cảnh và từng câu thoại, cảnh báo chồng tiếng / thiếu
-file / lỗi trang) + `out/<id>.mp4.credits.txt`. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
+file / lỗi trang, phụ đề phải thu nhỏ hay bị cắt) + `out/<id>.mp4.credits.txt` + `out/<id>.mp4.description.txt` (đoạn
+chữ để đăng kèm video: tên bài, bài dạy gì, ghi công — mọi giọng là `VOICEVOX:<nhân vật>` —, hashtag). Trong lúc bài
+chạy không có dòng ghi công nào trên hình: video kết thúc bằng **thẻ ghi công** 4 giây (giọng đọc, tác giả, giấy phép;
+`--credits-sec N` đổi độ dài, `--no-end-credits` bỏ thẻ). Phụ đề có chiều cao cố định và tự thu nhỏ chữ (đến ×0.6) cho
+vừa; câu vẫn không vừa, hay nút TIẾP TỤC / ghi chú nằm ngoài khung hình, thì lần xuất (và `--check`) báo lỗi kèm giây. Nhạc nền chiptune được dựng lại bằng chính bộ tổng hợp của app
 (`web/scripts/audio_synth.mjs`) và trộn cùng giọng đọc, hiệu ứng; `--voice-only` chỉ giữ giọng (đo đồng bộ, lồng tiếng).
 
 ## Video dọc 9:16 (TikTok / Reels / Shorts)
 
 `--aspect 9:16` quay trình phát dạng điện thoại (`?aspect=9:16` của app, `web/src/engine/portrait.ts`): tên bài trên cùng,
-phụ đề JA + VI **trên** sân khấu, rồi khung sân khấu, dưới cùng là ghi công `VOICEVOX:<nhân vật>`. Mỗi cảnh tự cắt một
+khung sân khấu, phụ đề JA + VI **dưới** khung, dưới cùng để trống (chỗ chữ mô tả và nút của TikTok / Reels). Nút TIẾP
+TỤC và ghi chú nằm trong phần sân khấu đang thấy, không bị cắt khi cảnh phóng to. Mỗi cảnh tự cắt một
 vùng của sân khấu 320×200 quanh các nhân vật (đủ đầu và chân, mỗi điểm ảnh của sân khấu là số nguyên điểm ảnh video,
 cảnh có trò chơi / thẻ tiêu đề / không có ai thì hiện cả sân khấu); cảnh muốn khác thì ghi `portrait: { x, w, y }`
-(`story-schema.md`). Khung sân khấu kết thúc ở 78% chiều cao (1500/1920 px): chữ mô tả và nút của app che phần ghi công,
-không che chân nhân vật hay phụ đề. `--width` là bề rộng video (mặc định 1080; 720 → 720×1280).
+(`story-schema.md`). Phụ đề kết thúc ở ~85% chiều cao: chữ mô tả và nút của app không che chân nhân vật hay phụ đề.
+`--width` là bề rộng video (mặc định 1080; 720 → 720×1280).
 
 Nhảy theo trend: cảnh có `bgm: "club"` (nhịp 140 BPM tự tổng hợp) và nhân vật `pose: "dance_wassup"` thì nhạc và điệu
 nhảy cùng bắt đầu với cảnh, nên đúng phách suốt cảnh. Muốn dùng âm thanh trend của TikTok: xuất thêm bản `--voice-only`

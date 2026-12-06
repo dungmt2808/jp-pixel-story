@@ -215,7 +215,12 @@ try {
   assert.deepEqual(vid.voices.map((v) => v.line), ["l01", "l02", "l03", "l04", "l05", "l06", "l07"], "every line heard once, in order (the game played itself)");
   assert.deepEqual(vid.scenes.map((s) => s.sceneIdx), [0, 1, 2]);
   assert.equal(videoSize(mp4)[0], 640, "the player pinned at 640 px (2× the stage)");
-  assert.deepEqual(vid.frames.map((f) => f.label).filter((l) => !l.startsWith("line")), ["scene 0", "scene 1", "scene 2", "the end"]);
+  assert.deepEqual(vid.frames.map((f) => f.label).filter((l) => !l.startsWith("line")), ["scene 0", "scene 1", "scene 2", "the end", "end credits"]);
+  // the voices are credited after the lesson (an end card) and in the text to post with it, never over the lesson
+  assert.ok(vid.endCreditsSec > 3 && Math.abs(vid.durationSec - vid.lessonSec - vid.endCreditsSec) < 0.2, JSON.stringify([vid.durationSec, vid.lessonSec, vid.endCreditsSec]));
+  assert.ok(vid.frames.find((f) => f.label === "the end").at < vid.lessonSec, "the lesson's last frame is before the card");
+  assert.ok(fs.existsSync(vid.description) && vid.description === `${mp4}.description.txt`, vid.description);
+  for (const c of ["VOICEVOX:ずんだもん", "VOICEVOX:春日部つむぎ", "VOICEVOX:青山龍星", "Lớp cô Lan", "#tiengnhat"]) assert.ok(vid.description_text.includes(c), `${c} in the description:\n${vid.description_text}`);
   assert.deepEqual(vid.frames.filter((f) => f.label.startsWith("line")).map((f) => f.label), vid.voices.map((v) => `line ${v.line}`));
   for (const f of vid.frames) assert.ok(fs.statSync(f.file).size > 1000, f.file);
   // the frog is on stage while the talk scene plays (its line, l04)
@@ -238,7 +243,7 @@ try {
     worst = Math.max(worst, Math.abs(diffMs));
     assert.ok(Math.abs(diffMs) <= TOLERANCE_MS, `${v.line}: starts ${diffMs} ms off its plan`);
   }
-  ok(`lesson_export_mp4 (a job, ${polls.length} status answers on the way): ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS})`);
+  ok(`lesson_export_mp4 (a job, ${polls.length} status answers on the way): ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS}); a ${vid.endCreditsSec} s credits card and ${path.basename(vid.description)}`);
 
   for (const [f, h] of untouched) assert.equal(hashOf(f), h, `${path.relative(REPO, f)} untouched`);
   assert.ok(!fs.existsSync(path.join(REPO, "web/public/stories", ID)), "nothing written into web/public");

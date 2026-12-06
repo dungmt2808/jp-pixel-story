@@ -492,4 +492,24 @@ test("studio preview: only inside a frame, only from the same origin or between 
   });
 }
 
+{
+  // the portrait caption keeps a phrase on one line (.ruby-phrase is nowrap there): phrases end at spaces and after
+  // 、。！？, and a long one (a sentence without spaces: the JLPT lessons) may wrap inside — kept whole, it ran
+  // past the caption's edges and was cut even shrunk to ×0.6
+  const rt = await loadTsModule("src/components/RubyText.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const html = (text) => renderToStaticMarkup(createElement(rt.RubyText, { segments: text, showFurigana: true, phrases: true }));
+  const spans = (h) => [...h.matchAll(/<span class="(ruby-phrase[^"]*)">(.*?)<\/span>(?=<span class="ruby-phrase|<wbr|\s|$)/g)].map((m) => [m[1], m[2].replace(/<rt>.*?<\/rt>|<rp>.*?<\/rp>|<[^>]+>/g, "")]);
+  test("RubyText phrases: at spaces and after 、。！？; a phrase longer than LONG_PHRASE may wrap", () => {
+    assert.deepEqual(spans(html("夜に なりました。お{月|つき}さまが")), [["ruby-phrase", "夜に"], ["ruby-phrase", "なりました。"], ["ruby-phrase", "お月さまが"]]);
+    const long = spans(html("ええ、{親切|しんせつ}な{心|こころ}は、いつでも{温|あたた}かい{春|はる}を{運|はこ}んできてくれますね。"));
+    assert.deepEqual(long.map((x) => x[1]), ["ええ、", "親切な心は、", "いつでも温かい春を運んできてくれますね。"]);
+    assert.deepEqual(long.map((x) => x[0]), ["ruby-phrase", "ruby-phrase", "ruby-phrase long"]);
+    assert.ok(rt.LONG_PHRASE >= 10 && rt.LONG_PHRASE <= 16);
+    // a break between phrases that touch (no space): <wbr>
+    assert.equal((html("ええ、{親切|しんせつ}な{心|こころ}は、いつも").match(/<wbr\/>/g) || []).length, 2);
+  });
+}
+
 console.log(`\nALL ${passed} FRONTEND TESTS PASSED!`);

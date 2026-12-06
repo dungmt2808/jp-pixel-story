@@ -48,7 +48,7 @@ def test_each_singer_sings_its_parts_and_rests_through_the_others(song):
     tanu = "".join(n["lyric"] for n in song.singer_notes("song_full", "tanu"))
     daifuku = "".join(n["lyric"] for n in song.singer_notes("song_full", "daifuku"))
     assert "おもちもたべよ" in daifuku and "おもちもたべよ" not in tanu
-    assert "どよびはおまつり" in tanu and "どよびはおまつり" not in daifuku
+    assert "どよびわおまつり" in tanu and "どよびわおまつり" not in daifuku, "the particle は is sung わ"
 
 
 def test_sung_mouth_follows_the_vowels(song):

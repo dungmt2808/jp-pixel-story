@@ -90,16 +90,62 @@ with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop
 overwritten) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
 `reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces) → `lesson_package` →
-`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames). For TikTok / Reels / Shorts pass
-`aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, caption
-above; a scene's own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
+voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
+is credited over the lesson itself). For TikTok / Reels / Shorts pass
+`aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, the
+caption under the frame, shrunk to fit — a layout probe fails the export when a caption or TIẾP TỤC is cut; a scene's
+own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
 `dance_wassup` in a scene with `bgm: "club"` (they start together, so they stay on the beat; `voice_only: true` for a
 copy to put a trend sound on in the app — never put copyrighted music in a lesson). A song of the lesson's own is ONE
 clip (VOICEVOX singing + a band) on one line with `lyrics` (captions on the clip), `chorus` (the mascots singing along,
-each with its own mouth) and `singers` (their singing voices, credited) — written by a script, as
-`art-src/youbi-uta/song.py` + `build_story.py` (「ようびの うた」, story-schema.md "Songs"); its singers dance
-`sing_sway` from a cue on that line. A guest character for another AI: `character_export_card` /
+each with its own mouth) and `singers` (their singing voices, credited) — written by `song_check` → `lesson_song`
+from a score you write ("Songs" below), or by a script, as `art-src/youbi-uta/song.py` + `build_story.py`
+(「ようびの うた」); its singers dance `sing_sway` from a cue on that line. A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
+
+## Songs: writing one a lesson can sing (`song_check` → `lesson_song`)
+
+A song of a lesson's own is a score you write (JSON: the melody note by note, the lyrics, the chords) that
+`mcp-server/song_maker.py` checks, has VOICEVOX sing and a small numpy band play, into ONE clip on one line. No
+samples, no other song: write it from nothing (never a known tune, not even "a version of" one).
+
+1. **What it teaches first.** One idea per song (the days of the week, greetings, counting), the words a learner should
+   keep in the chorus or repeated in every phrase. 2-bar phrases (8 beats), 4-8 of them: 30-70 s at 110-126 BPM.
+   Each phrase is one caption (`jaRuby` with furigana + `vi`); a `telop` puts the key word over the stage.
+2. **A tune a child can sing back.** Major key (C), the tune mostly in steps within C4…C5 (`song_check` warns on a leap
+   of 8+ semitones and on notes outside G3…G5). Repeat: phrase 1 and 3 begin alike, 2 and 4 answer them; the chorus sits
+   higher (G4…D5) than the verse (E4…A4). End each phrase on a long note or a rest (a breath), end the song on the tonic
+   (C) on beat 1. Put the words' accent and the important syllable on beats 1 and 3, the little ones (particles, っ) on
+   half beats. Cute = short notes (.5) bouncing in pairs, a held note after them, "ラララ" or a name to close.
+3. **Japanese as songs sing it.** ONE mora a note (か, しゅ, っ, ん); a long vowel is the note held, never ー
+   (ようび → よ-び with よ longer; おはよう → お-は-よ); the particle は is sung わ, を お, へ え (written that way in the
+   note; the caption keeps は). `song_check` compares the notes with the caption's furigana and warns on anything else.
+4. **Chords.** One string a phrase, bars split by `|`, 1-4 chords a bar. Children's-song progressions: `C | F G`,
+   `C | G C`, `F | G C`, `Am | F G`, `Dm G | C`; the last bar of a phrase that ends the song `G | C` or `G7 | C`. A
+   chord should hold the tune's long notes (a held E or G over C, an A over F or Am).
+5. **Who sings.** The singers are mascots of the scene (`people` with `kind: mascot:*`); each sings with the singing
+   style of the voice it talks with (ずんだもん 3 → 3003; any style 3000-6999 in `voicevox_characters.json`). Give
+   solos (`who: "tanu"`) and "all" phrases; each mascot's mouth moves only on its own parts.
+6. **Check, sing, look, listen.** `song_check(score, lesson_id, scene)` until `ok` with no warnings you did not mean
+   (its `summary.lyrics` gives each caption's time) → `lesson_song(lesson_id, score, scene, base_version=…)` →
+   `lesson_edit` `add_cue {line, who, action: "sing_sway"}` for each singer → `lesson_preview` → `lesson_export_mp4`.
+   Listen to the clip (or read `durationSec` and the lyric times) before shipping. Change the score and call
+   `lesson_song` again with `line:` the song's line id to sing it in place.
+
+The score format (story-schema.md "Songs: writing one"):
+
+```json
+{"id": "aisatsu", "bpm": 116, "key": "C", "band": "ukulele",
+ "title": {"jaRuby": "♪ あいさつの うた ♪", "vi": "♪ Bài hát chào hỏi ♪"},
+ "phrases": [
+  {"who": "tanu", "jaRuby": "おはよう おはよう", "vi": "Chào buổi sáng!",
+   "notes": "お:C4:.5 は:D4:.5 よ:E4:2 _ お:E4:.5 は:F4:.5 よ:G4:2 _", "chords": "C | C"},
+  {"who": "all", "jaRuby": "こんにちは みんな", "vi": "Xin chào mọi người!",
+   "notes": "こ:G4:.5 ん:G4:.5 に:A4:.5 ち:G4:.5 わ:E4 _ み:F4:.5 ん:E4:.5 な:D4 _:2", "chords": "F | G C"}]}
+```
+
+A worked song: `art-src/youbi-uta/song.py` (「ようびの うた」: a verse of the seven days, a chorus a part each).
 
 Read schema references before creating files:
 - Stories & Cinema format: [references/story-schema.md](./references/story-schema.md)
