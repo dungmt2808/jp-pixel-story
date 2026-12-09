@@ -69,9 +69,13 @@ export function drawActor(
     mood?: string;
     mouth?: string;
     lineAge?: number;
+    /** brightness of a listening bust (the direction's visual hierarchy; default 0.8) */
+    dim?: number;
+    /** easing of the slide-in (the direction's `motion.enter`; default ease-out cubic) */
+    enterEase?: (k: number) => number;
   }
 ): void {
-  const ease = easeOutCubic(state.enterProgress);
+  const ease = (state.enterEase ?? easeOutCubic)(state.enterProgress);
   const dir = side === "left" ? -1 : 1;
   const slide = Math.round(26 * (1 - ease)) * dir;
   const focusShift = state.active ? 0 : 4 * dir;
@@ -81,7 +85,8 @@ export function drawActor(
   const scale = Math.max(1, Math.floor(actor.scale ?? 1));
 
   ctx.save();
-  if (!state.active) ctx.filter = "brightness(0.8) saturate(0.9)";
+  const dim = state.dim ?? 0.8;
+  if (!state.active && dim < 1) ctx.filter = `brightness(${dim}) saturate(0.9)`;
   ctx.globalAlpha = clamp01(ease);
   const { rig, sheet } = actorAnimation(actor, res);
   if (actor.mascot === "stackchan") {

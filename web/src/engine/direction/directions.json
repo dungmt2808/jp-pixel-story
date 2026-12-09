@@ -1,0 +1,201 @@
+{
+  "$comment": "Direction kit: the shot sizes, camera moves, scene transitions and the five presets (visual, motion, camera, edit) a lesson opts into with story.direction. Read by web/src/engine/direction/*.ts (the player) and mcp-server/direction.py (validator, lesson tools, direction_list). Times in seconds, sizes in stage px of the 320x200 frame.",
+  "shots": {
+    "ws": { "zoom": 1.0, "name": "wide shot", "use": "where we are and who is there: the first line at a new place, a narrator, a group, a song" },
+    "fs": { "zoom": 1.15, "name": "full shot", "use": "one person whole, with the place round them: a walker, an action" },
+    "ms": { "zoom": 1.3, "name": "medium shot", "use": "waist up: ordinary talk, gestures still read" },
+    "mcu": { "zoom": 1.55, "name": "medium close-up", "use": "chest up: shot / reverse shot of a conversation" },
+    "cu": { "zoom": 1.85, "name": "close-up", "use": "the face: a reaction, a feeling, the line that matters" },
+    "ecu": { "zoom": 2.4, "name": "extreme close-up", "use": "eyes or mouth only: a comic shock, once a lesson" },
+    "two": { "zoom": 1.25, "name": "two-shot", "use": "both speakers in one frame: agreement, a shared moment" }
+  },
+  "ladder": ["ws", "fs", "ms", "mcu", "cu", "ecu"],
+  "framing": {
+    "$comment": "where a subject sits in the frame: eyes on the upper third, room in front of the face (lead room), never more than maxZoom of the pixel art",
+    "eyeLine": 0.3333,
+    "leadRoom": 0.1667,
+    "maxZoom": 2.4,
+    "portraitMaxCrop": 2.6
+  },
+  "moves": {
+    "static": { "name": "static", "use": "the camera holds; most shots" },
+    "push_in": { "dur": 2.4, "ease": "inOutSine", "steps": 1, "dir": "in", "name": "push-in", "use": "a slow move closer while a feeling grows (a confession, a decision)" },
+    "pull_out": { "dur": 2.4, "ease": "inOutSine", "steps": 2, "dir": "out", "name": "pull-out", "use": "a slow reveal of the place or of loneliness; the last line of a lesson" },
+    "zoom_in": { "dur": 0.22, "spring": { "stiffness": 320, "damping": 18, "mass": 1 }, "steps": 2, "dir": "in", "name": "snap zoom-in", "use": "a comic or shocked reaction: fast, with a little overshoot" },
+    "zoom_out": { "dur": 0.35, "ease": "outCubic", "steps": 2, "dir": "out", "name": "snap zoom-out", "use": "the joke's punchline: back to the room at once" },
+    "pan": { "dur": 1.0, "ease": "inOutCubic", "name": "pan", "use": "from the last subject to this one, same size (a reply across the room)" },
+    "shake": { "dur": 0.7, "amp": 3, "name": "shake", "use": "an impact, a door slam, a scream" },
+    "handheld": { "amp": 1.2, "hz": 0.35, "name": "handheld", "use": "a living, documentary feel: a slow drift that never stops" }
+  },
+  "transitions": {
+    "cut": { "dur": 0, "name": "cut", "use": "the same place, time running on: the default between shots" },
+    "dissolve": { "dur": 0.588, "name": "dissolve", "use": "a gentle move to another place (the player's long-standing default)" },
+    "fade": { "dur": 0.8, "color": "#101322", "name": "fade through black", "use": "time passes (that night, the next morning) or the story ends" },
+    "wipe": { "dur": 0.5, "dir": "right", "ease": "inOutCubic", "name": "wipe", "use": "a lively change of place; anime / variety comedy" },
+    "iris": { "dur": 0.9, "color": "#101322", "name": "iris", "use": "a circle closes on the old scene and opens on the new: the end of a gag, an old-film feel" },
+    "slide": { "dur": 0.45, "dir": "left", "ease": "outCubic", "name": "slide (push)", "use": "the new scene pushes the old one off: a fast list, a music video" },
+    "pixelate": { "dur": 0.7, "block": 16, "name": "pixelate", "use": "the pixel world dissolves into blocks: a dream, a memory, a game-like jump" }
+  },
+  "presets": {
+    "storybook": {
+      "name": "Truyện tranh (storybook)",
+      "use": "fairy tales, slice of life, most lessons: calm, readable, warm",
+      "visual": {
+        "palette": "warm earth tones, cream highlights, one accent colour per scene",
+        "light": "soft daylight or lamp light; night scenes moonlit with lit windows",
+        "texture": "clean pixel art, 1-px dark outlines, no dithering in skin",
+        "typography": "rounded captions, telops in shu red or gold",
+        "characters": "round chibi heads (1:2.5), big readable eyes, warm cheeks",
+        "hierarchy": "the speaker bright and forward; listeners dimmed a little",
+        "artPrompt": "cozy Japanese storybook pixel art, warm palette, soft lamp light, clean 1px outlines, readable silhouettes",
+        "grade": null,
+        "dimListener": 0.8,
+        "telopColor": "shu",
+        "telopPop": "steps"
+      },
+      "motion": { "tempo": "calm", "fast": 0.25, "base": 0.5, "slow": 1.2, "enter": "outCubic", "exit": "inCubic", "move": "inOutCubic", "spring": { "stiffness": 170, "damping": 26, "mass": 1 }, "stagger": 0.1 },
+      "camera": {
+        "establish": "ws",
+        "dialogue": "ms",
+        "reaction": "mcu push_in",
+        "narrator": "ws",
+        "emphasis": "mcu push_in",
+        "shock": "cu zoom_in",
+        "song": "ws",
+        "closing": "ms pull_out",
+        "handheld": false
+      },
+      "edit": { "samePlace": "cut", "newPlace": "dissolve", "timeSkip": "fade", "outro": "fade" }
+    },
+    "anime_comedy": {
+      "name": "Hài anime (anime comedy)",
+      "use": "gags, konbini mishaps, variety-show energy: snap zooms, wipes, bouncy pops",
+      "visual": {
+        "palette": "saturated primaries, white highlights, high contrast",
+        "light": "bright flat daylight; colour-coded emotion (red anger, blue gloom)",
+        "texture": "bold outlines, flat colour fills, speed lines for motion",
+        "typography": "big variety-show telops, gold or shu with a thick outline",
+        "characters": "exaggerated expressions, sweat drops and anger marks, squash and stretch",
+        "hierarchy": "the speaker big and bright; listeners clearly dimmed",
+        "artPrompt": "Japanese anime comedy pixel art, saturated colours, bold outlines, exaggerated expressions, manga effect symbols",
+        "grade": null,
+        "dimListener": 0.72,
+        "telopColor": "gold",
+        "telopPop": "spring"
+      },
+      "motion": { "tempo": "fast", "fast": 0.15, "base": 0.3, "slow": 0.7, "enter": "outBack", "exit": "inCubic", "move": "inOutCubic", "spring": { "stiffness": 260, "damping": 14, "mass": 1 }, "stagger": 0.06 },
+      "camera": {
+        "establish": "ws",
+        "dialogue": "mcu",
+        "reaction": "cu zoom_in",
+        "narrator": "ws",
+        "emphasis": "cu zoom_in",
+        "shock": "ecu zoom_in",
+        "song": "ws",
+        "closing": "ws zoom_out",
+        "handheld": false
+      },
+      "edit": { "samePlace": "cut", "newPlace": "wipe", "timeSkip": "iris", "outro": "iris" }
+    },
+    "documentary": {
+      "name": "Phóng sự (documentary)",
+      "use": "everyday Japan, JLPT listening scenes, 'a day in the life': observed, real, handheld",
+      "visual": {
+        "palette": "natural, slightly muted; true colours of the place",
+        "light": "available light: windows, shop lights, overcast sky",
+        "texture": "detailed backgrounds, signage and objects that teach words",
+        "typography": "small lower-third captions, location stamps",
+        "characters": "realistic proportions (1:5), everyday clothes",
+        "hierarchy": "the place and the object named in the line come first",
+        "artPrompt": "observational pixel art of everyday Japan, natural muted colours, available light, detailed signage",
+        "grade": { "multiply": ["#e8ecef", 0.18] },
+        "dimListener": 0.88,
+        "telopColor": "white",
+        "telopPop": "steps"
+      },
+      "motion": { "tempo": "natural", "fast": 0.2, "base": 0.45, "slow": 1.0, "enter": "outCubic", "exit": "inCubic", "move": "inOutSine", "spring": { "stiffness": 140, "damping": 24, "mass": 1 }, "stagger": 0.08 },
+      "camera": {
+        "establish": "ws",
+        "dialogue": "ms",
+        "reaction": "mcu",
+        "narrator": "ws",
+        "emphasis": "mcu push_in",
+        "shock": "mcu zoom_in",
+        "song": "ws",
+        "closing": "ws pull_out",
+        "handheld": true
+      },
+      "edit": { "samePlace": "cut", "newPlace": "cut", "timeSkip": "fade", "outro": "fade" }
+    },
+    "quiet_drama": {
+      "name": "Chính kịch lặng (quiet drama)",
+      "use": "folk tales with loss or longing (ごんぎつね, 鶴の恩返し), farewells: slow pushes, long dissolves",
+      "visual": {
+        "palette": "cool blues and greys, one warm light source",
+        "light": "dusk, moonlight, a single lantern; deep shadows",
+        "texture": "soft gradients in skies, quiet weather (snow, rain, fireflies)",
+        "typography": "small white telops, few of them",
+        "characters": "restrained expressions; eyes and posture carry the feeling",
+        "hierarchy": "one face at a time; the rest of the frame stays dark",
+        "artPrompt": "quiet melancholic Japanese folk-tale pixel art, cool blue palette, single warm lantern light, soft snow",
+        "grade": { "multiply": ["#c8d2ec", 0.22] },
+        "dimListener": 0.7,
+        "telopColor": "white",
+        "telopPop": "steps"
+      },
+      "motion": { "tempo": "slow", "fast": 0.35, "base": 0.8, "slow": 1.8, "enter": "outSine", "exit": "inSine", "move": "inOutSine", "spring": { "stiffness": 90, "damping": 22, "mass": 1 }, "stagger": 0.18 },
+      "camera": {
+        "establish": "ws",
+        "dialogue": "mcu",
+        "reaction": "cu push_in",
+        "narrator": "ws",
+        "emphasis": "cu push_in",
+        "shock": "cu push_in",
+        "song": "ws",
+        "closing": "ms pull_out",
+        "handheld": false
+      },
+      "edit": { "samePlace": "dissolve", "newPlace": "dissolve", "timeSkip": "fade", "outro": "fade" }
+    },
+    "music_video": {
+      "name": "Video ca nhạc (music video)",
+      "use": "songs and dances (youbi-uta, tsukimi): wide for the whole cast, cuts and slides on the beat",
+      "visual": {
+        "palette": "bright pastel with one neon accent",
+        "light": "stage light: coloured glows, sparkles",
+        "texture": "bold shapes, patterned backgrounds that loop",
+        "typography": "karaoke lyrics, big telops for the chorus",
+        "characters": "the whole cast visible, dancing in sync",
+        "hierarchy": "the singer of the part, then the chorus",
+        "artPrompt": "bright pastel pixel-art music video, neon accent, stage glow, looping patterned background",
+        "grade": null,
+        "dimListener": 0.9,
+        "telopColor": "gold",
+        "telopPop": "spring"
+      },
+      "motion": { "tempo": "beat", "fast": 0.12, "base": 0.25, "slow": 0.5, "enter": "outBack", "exit": "inCubic", "move": "inOutCubic", "spring": { "stiffness": 300, "damping": 16, "mass": 1 }, "stagger": 0.05 },
+      "camera": {
+        "establish": "ws",
+        "dialogue": "ms",
+        "reaction": "mcu zoom_in",
+        "narrator": "ws",
+        "emphasis": "cu zoom_in",
+        "shock": "cu zoom_in",
+        "song": "ws",
+        "closing": "ws pull_out",
+        "handheld": true
+      },
+      "edit": { "samePlace": "cut", "newPlace": "slide", "timeSkip": "pixelate", "outro": "fade" }
+    }
+  },
+  "rules": {
+    "$comment": "the lints of mcp-server/direction.py (warnings) and the planner's own limits",
+    "jumpCutRatio": 1.25,
+    "minHoldSec": 0.9,
+    "minPushSec": 1.0,
+    "reactionEmotes": ["heart", "sparkle", "gloom", "sweat", "question", "dots"],
+    "shockEmotes": ["shock", "anger"],
+    "shockActions": ["startle"],
+    "wideLines": ["thought", "castExit", "waitSec", "lyrics"]
+  }
+}

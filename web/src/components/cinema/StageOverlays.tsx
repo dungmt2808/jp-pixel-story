@@ -1,4 +1,4 @@
-import type { MutableRefObject, ReactNode } from "react";
+import type { CSSProperties, MutableRefObject, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
@@ -41,6 +41,8 @@ interface StageOverlaysProps {
   peopleStateRef: MutableRefObject<Record<string, PersonState>>;
   telop: LineTelop | null;
   telopOn: boolean;
+  /** the telop colour when a line names none (the lesson's direction preset; default "shu") */
+  telopColor?: string;
   activeLineId?: string;
   tip: MascotTip | null;
   title: string;
@@ -85,6 +87,7 @@ export function StageOverlays({
   peopleStateRef,
   telop,
   telopOn,
+  telopColor,
   activeLineId,
   tip,
   title,
@@ -193,10 +196,10 @@ export function StageOverlays({
         </div>
       )}
 
-      {telop && telopOn && phase !== "interact" && (
+      {telop && telopOn && phase !== "interact" && inSight(
         <div
           key={activeLineId}
-          className={`cine-telop ${telop.color ?? "shu"}`}
+          className={`cine-telop ${telop.color ?? telopColor ?? "shu"}`}
           style={{ left: `${telop.x ?? 50}%`, top: `${telop.y ?? (stamp ? 32 : 24)}%` }}
         >
           <div className="cine-telop-t">
@@ -228,7 +231,7 @@ export function StageOverlays({
         </div>
       )}
 
-      {kind === "intro" && (
+      {kind === "intro" && inSight(
         <div className="cine-titlecard">
           <h1>
             <RubyText segments={title} showFurigana={furiganaMode} />
@@ -261,11 +264,12 @@ export function StageOverlays({
 
       {kind === "checklist" && phase === "ready" && (
         <div className="cine-choices">
-          {checklistChoices.map((ch) => (
+          {checklistChoices.map((ch, i) => (
             <button
               key={ch.id}
               type="button"
               className={`cine-choice ${checkedIds.includes(ch.id) ? "done" : ""}`}
+              style={{ "--i": i } as CSSProperties}
               disabled={pickOne && checkedIds.length > 0 && !checkedIds.includes(ch.id)}
               onClick={() => void onSelectChoice(ch)}
             >

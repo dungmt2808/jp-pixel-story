@@ -79,7 +79,10 @@ export function endCreditsMarkup(spec, aspect = "16:10") {
 .jp-ec-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 ${0.8 * k}cqw;font-size:${1.45 * k}cqw;line-height:1.4}
 .jp-ec-main{font-family:var(--font-jp);color:#ffffff}
 .jp-ec-detail{color:#9fb0d4;font-size:.86em}
-.jp-ec-foot{margin-top:${1.2 * k}cqw;font-size:${1.05 * k}cqw;color:#7d8bb0}`;
+.jp-ec-foot{margin-top:${1.2 * k}cqw;font-size:${1.05 * k}cqw;color:#7d8bb0}` +
+    // 9:16: the card is centred in the apps' safe box (lib/stage.mjs PORTRAIT_SAFE: x 120-888, y 288-1248 of
+    // 1080x1920), not in the frame, whose bottom 35 % the apps cover with their own caption
+    (portrait ? `\n.jp-endcredits.portrait{padding:26.7cqw 17.8cqw 62.3cqw 11.2cqw}` : "");
   return { html, css };
 }
 

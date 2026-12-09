@@ -47,8 +47,12 @@ function serve() {
   });
   let ff = null;
   if (!sample) {
+    // BT.709, converted and tagged (as exporter/lib/timeline.mjs videoEncodeArgs): ffmpeg's own untagged BT.601 came
+    // back up to 13 levels off in players, which read untagged HD video as BT.709
     ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "png", "-i", "-",
-      "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", silent], { stdio: ["pipe", "inherit", "inherit"] });
+      "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+      "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p",
+      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", silent], { stdio: ["pipe", "inherit", "inherit"] });
   } else fs.mkdirSync(out, { recursive: true });
   const MAX = 30 * Number(process.env.MAX_SEC || 300); // a longer page stops here with a warning (it used to cut silently at 150 s)
   let i = 0;
@@ -79,7 +83,7 @@ function serve() {
     const dur = ((i + 1) / 30).toFixed(3);
     const mix = spawnSync("uv", ["run", "python", path.join(ROOT, "mix_audio.py"), evPath, dur, wav], { cwd: path.join(ROOT, "../../mcp-server"), stdio: "inherit" });
     if (mix.status !== 0) { console.error("mix failed"); process.exit(1); }
-    const mux = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", silent, "-i", wav, "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+    const mux = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", silent, "-i", wav, "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.7943:attack=5:release=80:level=0:latency=1", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
     if (mux.status !== 0) { console.error("mux failed"); process.exit(1); }
     fs.unlinkSync(silent);
     console.log("wrote", out);

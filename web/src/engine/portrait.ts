@@ -16,6 +16,14 @@ import type { StoryData, StoryScene } from "../types/story";
 
 export const STAGE_W = 320;
 export const STAGE_H = 200;
+
+/**
+ * The part of a 9:16 video every app leaves clear, as fractions of the frame (on 1080x1920: x 120-888, y 288-1248).
+ * TikTok, Reels and Shorts draw their tabs over the top, their name / caption / music line over the bottom 35 % and
+ * their buttons down the right. The player keeps its caption, TIẾP TỤC and reveal notes inside it (styles.css
+ * "Portrait"); the exporter fails a frame where they leave it (exporter/lib/stage.mjs keeps the same numbers).
+ */
+export const PORTRAIT_SAFE = { left: 120 / 1080, right: 888 / 1080, top: 288 / 1920, bottom: 1248 / 1920 } as const;
 /** stage px kept round the people when the window is fitted to them */
 const MARGIN = 20;
 /** half the width a person takes on stage (a mascot at scale 1.4 is about 40 px wide, タヌ's tail 52) */

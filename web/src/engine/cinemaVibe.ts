@@ -269,7 +269,7 @@ export function cameraSourceRect(view: CameraView): { sx: number; sy: number; sw
 // Light grades: one tint over EVERYTHING in the frame (backdrop, actors, items, weather), so
 // art from different sources reads as one place and one time of day.
 // ---------------------------------------------------------------------------------------------
-interface Grade {
+export interface Grade {
   multiply?: [string, number];
   screen?: [string, number];
 }
@@ -289,7 +289,11 @@ export const LIGHTS: Record<string, Grade> = {
 };
 
 export function drawLightGrade(ctx: CanvasRenderingContext2D, name: string | undefined): void {
-  const g = name ? LIGHTS[name] : undefined;
+  drawGrade(ctx, name ? LIGHTS[name] : undefined);
+}
+
+/** one colour grade over the whole frame (a scene's light, a direction preset's look) */
+export function drawGrade(ctx: CanvasRenderingContext2D, g: Grade | null | undefined): void {
   if (!g || (!g.multiply && !g.screen)) return;
   ctx.save();
   if (g.multiply) {

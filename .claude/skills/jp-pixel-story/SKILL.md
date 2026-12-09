@@ -101,8 +101,9 @@ minute) → `lesson_package` →
 voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
 is credited over the lesson itself). For TikTok / Reels / Shorts pass
 `aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, the
-caption under the frame, shrunk to fit — a layout probe fails the export when a caption or TIẾP TỤC is cut; a scene's
-own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
+caption under the frame, shrunk to fit and kept inside the box every app leaves clear — x 120–888, y 288–1248 of
+1080×1920, `PORTRAIT_SAFE` in `web/src/engine/portrait.ts`: a layout probe fails the export when a caption or TIẾP TỤC
+is cut or leaves it; a scene's own window: `portrait: {x, w, y}`) and keep the feet above the frame's bottom; a dance is a person posed
 `dance_wassup` in a scene with `bgm: "club"` (they start together, so they stay on the beat; `voice_only: true` for a
 copy to put a trend sound on in the app — never put copyrighted music in a lesson). A song of the lesson's own is ONE
 clip (VOICEVOX singing + a band) on one line with `lyrics` (captions on the clip), `chorus` (the mascots singing along,
@@ -118,6 +119,25 @@ written), `mascot_export_motion` / `mascot_import_motion` (a motion card for ano
 (a Studio sprite / rig export palette-locked into a lesson's `assets`, with a provenance record; `asset_key` a-z 0-9 _ -).
 A lesson's own guests and motions (`story.mascotCast.guests`, `story.mascotMotions`) pass the same checks in the validator
 (`[Mascot Cast]`, `[Mascot Motion]`). Tools carry MCP annotations: the checks are read-only, the in-place edits destructive.
+Every MP4 is H.264 in BT.709 (tagged, so players show the art's own colours), its sound at 48 kHz brought to −16 LUFS
+under a −2 dBTP limiter (`--lufs`), moov first (`+faststart`), and read back after the encode (frames, tags,
+loudness: a mismatch fails the export).
+
+## Direction: how a lesson looks, moves, is shot and cut (`direction_list`)
+
+Before staging a lesson, pick its direction — one field, `story.direction` (`lesson_edit` op `set_direction`) — and
+read `references/direction.md`. Five presets (`storybook`, `anime_comedy`, `documentary`, `quiet_drama`,
+`music_video`) each carry a visual direction (palette, light, texture, typography, character design, hierarchy and an
+`artPrompt` to generate the lesson's art with), motion tokens (fast / base / slow, enter / exit / move easings, a spring,
+a stagger), a camera grammar and an edit grammar. With one, the player frames every line by the rules a camera operator
+learns first (establish a new place wide, shot / reverse shot on the speakers, a push-in on a feeling, a snap zoom on a
+shock, the listener's face for a reaction, wide for a narrator / a song / the mini-game, a pull-out to close; eyes on the
+upper third, lead room, no jump cut, no new shot on a line under 0.9 s) and cuts scenes by the edit grammar (same place:
+cut, new place: dissolve / wipe / slide, time passing: fade / iris). Override one line with `shot` (`set_shot`: `"cu"`,
+`"cu push_in"`, `{size, move, on}`) and one scene with `transition` (`set_transition`). Try presets before choosing:
+`?direction=<preset>` in the player, `export_video.mjs --direction <preset> --verify-frames 30` — look at both, the
+author decides; the validator lints hand-written shots (`[Jump Cut]`, `[Shot Hold]`, `[Camera Speed]`, `[180 Rule]`,
+`[Establishing]`). Timing helpers mirror Remotion's (`interpolate`, `spring`, `measureSpring`) without its renderer.
 
 ## Songs: writing one a lesson can sing (`song_check` → `lesson_song`)
 

@@ -22,6 +22,7 @@ try:
 except ImportError:  # an mcp 1.x older than tool annotations
     ToolAnnotations = None  # type: ignore[assignment,misc]
 
+import direction
 import provenance
 from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
@@ -711,7 +712,8 @@ def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "
     Scenes are named by id or index, lines by id (l01…), people by their id in the scene. Ops (fields: lesson_list):
       set_story, add_scene, insert_staged_scene, put_scene, set_scene, remove_scene, move_scene, set_backdrop,
       add_person, set_person (move_person), remove_person, add_line, set_line (set_text, set_reading, set_voice),
-      add_ruby, remove_line, move_line, add_cue, remove_cue, add_drag_game, add_tap_game, remove_game.
+      add_ruby, remove_line, move_line, add_cue, remove_cue, add_drag_game, add_tap_game, remove_game,
+      set_direction, set_shot, set_transition (the direction kit: direction_list).
     Japanese is written with furigana: {漢字|かんじ} (add_line refuses bare kanji). The stage is 320×200, y = feet.
     Example: [{"op": "add_line", "scene": "talk", "voice": "tanu", "ja": "お{月|つき}さまだ！", "vi": "Trăng kìa!"},
               {"op": "add_cue", "line": "l04", "who": "tanu", "action": "wave"}]
@@ -722,6 +724,26 @@ def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "
     checks; full=True adds the whole edited story). A lesson written by art-src/<id>/build_story.py is not saved (AGENTS.md rule 14) unless allow_generated."""
     return _studio_call(lesson_tools.lesson_edit, lesson_id, ops, base_version=base_version, save=save, force=force,
                         allow_generated=allow_generated, full=full)
+
+
+@tool(READS)
+def direction_list(preset: str = "") -> str:
+    """The direction kit a lesson can opt into (web/src/engine/direction/): how a lesson LOOKS, MOVES, is SHOT and CUT.
+    Returns the presets (storybook, anime_comedy, documentary, quiet_drama, music_video: each a camera grammar, an
+    edit grammar, a motion tempo and an art prompt; `preset` gives one in full with its visual direction — palette,
+    light, texture, typography, character design, hierarchy — and motion tokens), the shot sizes (ws fs ms mcu cu ecu
+    two: when to use each), the camera moves (static push_in pull_out zoom_in zoom_out pan shake handheld), the scene
+    transitions (cut dissolve fade wipe iris slide pixelate) and the rules the validator lints ([Jump Cut], [Shot
+    Hold], [Camera Speed], [180 Rule], [Establishing]).
+    Use: lesson_edit [{"op": "set_direction", "direction": "quiet_drama"}] — every line then gets a shot (establish a
+    new place wide, shot / reverse shot on the speakers, a push-in on a feeling, a snap zoom on a shock, a pull-out to
+    close) and every scene change a transition (same place: cut, new place: dissolve, time passing: fade). Override one
+    line: {"op": "set_shot", "line": "l04", "shot": "cu push_in"}; one scene: {"op": "set_transition", "scene":
+    "night", "transition": "fade"}."""
+    try:
+        return json.dumps(direction.describe(preset or None), ensure_ascii=False, indent=2)
+    except ValueError as err:
+        return json.dumps({"error": str(err)}, ensure_ascii=False)
 
 
 @tool(READS)

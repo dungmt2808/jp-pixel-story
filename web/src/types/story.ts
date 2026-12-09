@@ -2,6 +2,7 @@ import type { MascotWear } from "../engine/mascot/stackchan";
 import type { MotionFx } from "../engine/sceneMotion";
 import type { SceneCue } from "../engine/cues";
 import type { PersonDef } from "../engine/people";
+import type { DirectionSpec } from "../engine/direction";
 export interface RubySegment {
   /** Base Japanese text (Kanji or Kana). */
   t: string;
@@ -76,6 +77,13 @@ export interface DialogueLine {
   castExit?: ("left" | "right")[];
   /** Vibe kit: camera move while the line plays ("push", "punch", "close", "shake", "pan_left", "pan_right"). */
   camera?: string;
+  /**
+   * Direction kit: the shot of this line — a size ("ws", "fs", "ms", "mcu", "cu", "ecu", "two"), a move ("static",
+   * "push_in", "pull_out", "zoom_in", "zoom_out", "pan", "shake", "handheld"), both ("cu push_in") or
+   * { size, move, on, to, dur }; `on` is "left" / "right" / "both" / a key of `scene.people` (default the speaker).
+   * Wins over `camera` and over the planned shot (engine/direction/shots.ts).
+   */
+  shot?: string | { size?: string; move?: string; on?: string; to?: string; dur?: number; handheld?: boolean };
   /** Vibe kit: big variety-show caption over the stage (ruby allowed). */
   telop?: string | LineTelop;
   /** Vibe kit: sound effect at the start of the line (default comes from the emote; "none" = silent). */
@@ -455,6 +463,11 @@ export interface StoryScene {
   /** Minimum time on screen (s) — scenes without lines (a season passing) still breathe. */
   holdSec?: number;
   /**
+   * Direction kit: the way INTO this scene — "cut", "dissolve", "fade", "wipe", "iris", "slide", "pixelate" or
+   * { type, dur, dir, color } (engine/direction/transitions.ts). Default: the lesson's edit grammar, else a dissolve.
+   */
+  transition?: string | { type: string; dur?: number; dir?: "left" | "right" | "up" | "down"; color?: string };
+  /**
    * Portrait (9:16) player / MP4: the window of the stage shown, stage px — `x` its centre, `w` its width (80…320,
    * 320 = the whole stage), `y` the centre when the window crops top and bottom. Default: round the people
    * (engine/portrait.ts).
@@ -561,6 +574,12 @@ export interface StoryData {
   brand?: string;
   /** Player v2 look: subtle dithered corner vignette (off by default). */
   look?: { vignette?: boolean };
+  /**
+   * Direction kit (engine/direction/): a preset — "storybook", "anime_comedy", "documentary", "quiet_drama",
+   * "music_video" — or { preset, autoShots, visual, motion, camera, edit } to change parts of one. Shots for every
+   * line, transitions between scenes, motion timing and the visual hierarchy follow it. Absent: the classic player.
+   */
+  direction?: string | DirectionSpec;
   /** Route C: ambient motion that belongs to a painted background (steam over its bowls, scenery
    *  past its windows); it runs whenever `bg:<key>` is on screen, in any scene or checklist answer. */
   backdropMotion?: Record<string, MotionFx[]>;

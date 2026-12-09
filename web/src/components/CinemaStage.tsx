@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { sfxUrl } from "../audio/themes";
 import { FrameClock, logStoryEvent } from "../engine/stageRuntime";
@@ -37,7 +37,19 @@ import {
   turnValue,
   type Vec,
 } from "../engine/cinemaUi";
-import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/cinemaVibe";
+import { cameraAt, drawEmote, drawGrade, drawLightGrade, IDENTITY_VIEW, type CameraView } from "../engine/cinemaVibe";
+import {
+  directionCssVars,
+  parseShot,
+  planScene,
+  progress as stepProgress,
+  resolveDirection,
+  resolveEasing,
+  shotView,
+  transitionInto,
+  type FrameSpec,
+  type Subject,
+} from "../engine/direction";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
 import { claimStoryPacks, defaultMascotCast, releaseStoryPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
@@ -199,6 +211,25 @@ export function CinemaStage({
       : activeLine;
 
   const currentScene = story.scenes[sceneIdx];
+  // the lesson's direction (engine/direction): shots per line, transitions, motion timing, visual hierarchy
+  // `?direction=<preset>` (or "off") tries a preset on any lesson without editing it (the exporter's --direction)
+  const direction = useMemo(() => {
+    const asked = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("direction") : null;
+    if (asked) return asked === "off" ? null : resolveDirection({ direction: asked });
+    return resolveDirection(story);
+  }, [story]);
+  const directionVars = useMemo(() => (direction ? directionCssVars(direction) : undefined), [direction]);
+  const enterEase = useMemo(() => (direction ? resolveEasing(direction.motion.enter) : undefined), [direction]);
+  const shotPlan = useMemo(() => planScene(story, sceneIdx, direction), [story, sceneIdx, direction]);
+  /** the view each line ended on (a `pan` starts from the last one) */
+  const lineViewRef = useRef<{ scene: number; line: string | null; view: CameraView; from: CameraView | null }>({
+    scene: -1,
+    line: null,
+    view: IDENTITY_VIEW,
+    from: null,
+  });
+  /** portrait: shots put their subject in the middle of the window shown, and crop less (the window already does) */
+  const frameSpecRef = useRef<FrameSpec>({});
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [pinHost, setPinHost] = useState<HTMLDivElement | null>(null);
   const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
@@ -216,6 +247,9 @@ export function CinemaStage({
     return () => ro.disconnect();
   }, [portrait]);
   const stageBox = portrait && frameSize && frameSize.w > 0 ? portraitBox(currentScene, story, frameSize, window.devicePixelRatio || 1) : null;
+  frameSpecRef.current = stageBox
+    ? { anchorX: stageBox.window.x, maxZoom: Math.max(1, Math.min(2.4, (2.6 * stageBox.window.w) / VIRTUAL_W)) }
+    : {};
   // the part of the stage the frame shows (the stage is cut left and right, or letterboxed top and bottom): where
   // TIẾP TỤC and a reveal note are pinned, on the picture and never off it
   const pinRect = (() => {
@@ -238,7 +272,10 @@ export function CinemaStage({
           : 1
     : 0;
 
-  const go = useCallback((idx: number) => goToScene(idx, "dissolve"), [goToScene]);
+  const go = useCallback(
+    (idx: number) => goToScene(idx, transitionInto(story, sceneIdx, idx, direction?.edit)),
+    [goToScene, story, sceneIdx, direction]
+  );
 
   // shared pack (タヌ Studio's motions / characters) + this story's own; back to the shared pack on leave.
   // Installed while rendering (idempotent) so the very first frame already knows the story's motions, AND in the
@@ -462,8 +499,43 @@ export function CinemaStage({
           : focusBox
             ? [focusBox.x, focusBox.top + focusBox.h * 0.3]
             : [VIRTUAL_W / 2, VIRTUAL_H / 2];
-      cameraRef.current = vLine?.camera ? cameraAt(vLine.camera, vAge, focus, vLine.durationSec ?? 3) : IDENTITY_VIEW;
-      const zoomed = Boolean(vLine?.camera) || cameraRef.current.zoom > 1.01;
+      // a line's shot (its own `shot`, else the direction's plan) > its legacy `camera` > the whole stage; the
+      // mini-game always sees the whole stage (its targets are placed on it)
+      const lv = lineViewRef.current;
+      const lineKey = vLine?.id ?? null;
+      if (lv.scene !== sceneIdx) Object.assign(lv, { scene: sceneIdx, line: lineKey, from: null, view: IDENTITY_VIEW });
+      else if (lv.line !== lineKey) Object.assign(lv, { line: lineKey, from: lv.view });
+      // the plan has the scene's lines (explicit shots too, their subject found as the planner finds speakers); a
+      // done / spot / answer line with its own `shot` is read as written
+      const shot =
+        vLine && phaseNow !== "interact" ? shotPlan.get(vLine.id) ?? (vLine.shot !== undefined ? parseShot(vLine.shot) : null) : null;
+      if (shot) {
+        const subjectOf = (on: string | null | undefined): Subject | null => {
+          if (on === "left" || on === "right") {
+            if (!onStage.includes(on)) return null;
+            const b = actorBox(on);
+            return b ? { x: b.x, y: b.top + b.h * 0.3, face: on === "left" ? 1 : -1 } : null;
+          }
+          const st = on ? peopleStateRef.current[on] : undefined;
+          const def = on ? currentScene.people?.[on] : undefined;
+          if (!st || !def || !st.visible) return null;
+          const h = personBox(def.kind, spritesRef.current, def.scale).h;
+          return { x: st.x, y: st.y - h * 0.8, face: st.face === "right" ? 1 : st.face === "left" ? -1 : 0 };
+        };
+        const on = shot.on ?? (who && vLine?.emoteWho) ?? focusSide ?? null;
+        const both = on === "both";
+        const subject = both ? subjectOf("left") : subjectOf(on);
+        const partner = both ? subjectOf("right") : on === "left" ? subjectOf("right") : on === "right" ? subjectOf("left") : null;
+        cameraRef.current = shotView(both ? { ...shot, size: "two" } : shot, vAge, {
+          subject,
+          partner,
+          prev: lv.from,
+          frame: frameSpecRef.current,
+          sceneT: elapsed,
+        });
+      } else cameraRef.current = vLine?.camera ? cameraAt(vLine.camera, vAge, focus, vLine.durationSec ?? 3) : IDENTITY_VIEW;
+      lv.view = cameraRef.current;
+      const zoomed = (!shot && Boolean(vLine?.camera)) || cameraRef.current.zoom > 1.01;
       if (zoomed !== cameraZoomedRef.current) {
         cameraZoomedRef.current = zoomed;
         setCameraZoomed(zoomed);
@@ -756,7 +828,11 @@ export function CinemaStage({
             { imgs, sprites: spritesRef.current, rigs: rigsRef.current },
             {
               ...focusObj,
-              enterProgress: Math.min(elapsed / (0.5 + i * 0.1), 1) * stay,
+              enterProgress:
+                (direction ? stepProgress(elapsed, i * direction.motion.stagger, direction.motion.base) : Math.min(elapsed / (0.5 + i * 0.1), 1)) *
+                stay,
+              enterEase,
+              dim: direction?.visual.dimListener,
               t,
               action: side === actionSide ? vLine?.action : undefined,
               actionAge: vAge,
@@ -868,6 +944,7 @@ export function CinemaStage({
       }
 
       drawLightGrade(ctx, currentScene.light);
+      if (direction?.visual.grade) drawGrade(ctx, direction.visual.grade);
       for (const draw of litLayer) draw();
       for (const draw of uiLayer) draw();
 
@@ -957,6 +1034,10 @@ export function CinemaStage({
     startLoop,
     story.backdropMotion,
     story.look?.vignette,
+    direction,
+    enterEase,
+    shotPlan,
+    sceneIdx,
   ]);
 
   const stamp = stampOf(currentScene.stamp);
@@ -1005,7 +1086,12 @@ export function CinemaStage({
   };
 
   return (
-    <div className={`cine-player${portrait ? " portrait" : ""}${recordMode ? " record" : ""} ${showVi ? "" : "hide-vi"}`}>
+    <div
+      className={`cine-player${portrait ? " portrait" : ""}${recordMode ? " record" : ""} ${showVi ? "" : "hide-vi"}`}
+      data-direction={direction?.preset}
+      data-telop-pop={direction?.visual.telopPop}
+      style={directionVars as CSSProperties | undefined}
+    >
       <div className="cine-topbar">
         <span className="cine-title">
           {story.titleJa} · {story.level}
@@ -1113,6 +1199,7 @@ export function CinemaStage({
             peopleStateRef={peopleStateRef}
             telop={telop}
             telopOn={playback.telopOn}
+            telopColor={direction?.visual.telopColor}
             activeLineId={shownLine && shownLine !== activeLine && lyricAt ? `${shownLine.id}#${lyricAt.idx}` : activeLine?.id}
             tip={playback.tip}
             title={title}

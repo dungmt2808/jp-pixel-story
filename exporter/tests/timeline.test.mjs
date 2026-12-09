@@ -1,6 +1,18 @@
 /** Unit tests for the deterministic exporter's timeline / audio plan (no browser needed). */
 import assert from "node:assert/strict";
-import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "../lib/timeline.mjs";
+import {
+  buildAudioPlan,
+  buildBgmPlan,
+  buildLoudnessArgs,
+  buildMuxArgs,
+  findOverlaps,
+  frameStepMs,
+  loudnessFilter,
+  loudnessPlan,
+  parseArgs,
+  parseLoudness,
+  videoEncodeArgs,
+} from "../lib/timeline.mjs";
 
 let passed = 0;
 function test(name, fn) {
@@ -110,7 +122,56 @@ test("buildMuxArgs delays every clip by its offset and pads audio to the video l
   assert.match(filter, /amix=inputs=2:normalize=0[^;]*apad\[aout\]/);
   assert.ok(args.includes("-shortest"));
   assert.equal(args.at(-1), "out.mp4");
-  assert.deepEqual(buildMuxArgs("v.mp4", [], "o.mp4").slice(-4), ["-c:v", "copy", "-an", "o.mp4"]);
+  assert.deepEqual(buildMuxArgs("v.mp4", [], "o.mp4").slice(-6), ["-c:v", "copy", "-an", "-movflags", "+faststart", "o.mp4"]);
+  // the sound at 48 kHz, moov first, and no level chain without a loudness plan
+  assert.ok(args.includes("+faststart"));
+  assert.equal(args[args.indexOf("-ar") + 1], "48000");
+  assert.match(filter, /aresample=48000/);
+  assert.equal(args[args.indexOf("-map", args.indexOf("-map") + 1) + 1], "[aout]");
+});
+
+test("videoEncodeArgs converts to BT.709 limited range and tags the stream so", () => {
+  const args = videoEncodeArgs(30, "v.mp4");
+  const vf = args[args.indexOf("-vf") + 1];
+  assert.match(vf, /^crop=trunc\(iw\/2\)\*2:trunc\(ih\/2\)\*2,/, "even dimensions first (yuv420p)");
+  assert.match(vf, /scale=out_color_matrix=bt709:out_range=tv/);
+  assert.match(vf, /setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv/);
+  for (const [flag, v] of [["-colorspace", "bt709"], ["-color_primaries", "bt709"], ["-color_trc", "bt709"], ["-color_range", "tv"], ["-pix_fmt", "yuv420p"]]) {
+    assert.equal(args[args.indexOf(flag) + 1], v, flag);
+  }
+  assert.equal(args.at(-1), "v.mp4");
+});
+
+test("loudnessPlan: one gain to the target, a limiter on the peaks; silence and nothing measured are left alone", () => {
+  assert.deepEqual(loudnessPlan({ lufs: -29.3, peakDb: -9.4 }), { gainDb: 13.3, limitDb: -2 });
+  assert.deepEqual(loudnessPlan({ lufs: -12 }, { targetLufs: -16 }), { gainDb: -4, limitDb: -2 });
+  assert.deepEqual(loudnessPlan({ lufs: -20 }, { targetLufs: -18 }), { gainDb: 2, limitDb: -2 });
+  assert.deepEqual(loudnessPlan({ lufs: -65 }).gainDb, 24, "the gain is capped");
+  for (const lufs of [null, undefined, -Infinity, NaN, -80]) assert.deepEqual(loudnessPlan({ lufs }), { gainDb: 0, limitDb: null });
+  assert.equal(loudnessFilter({ gainDb: 0, limitDb: null }), "");
+  assert.equal(loudnessFilter(null), "");
+  const f = loudnessFilter({ gainDb: 13.3, limitDb: -2 });
+  assert.match(f, /^volume=13\.3dB,alimiter=limit=0\.7943:/);
+  assert.match(f, /level=0/, "no auto level: the limiter only catches peaks");
+  assert.match(f, /latency=1/, "the look-ahead is compensated: no voice moves");
+  const args = buildMuxArgs("v.mp4", [{ file: "a.mp3", offsetMs: 0 }], "o.mp4", [], { loudness: { gainDb: 3, limitDb: -2 } });
+  const filter = args[args.indexOf("-filter_complex") + 1];
+  assert.match(filter, /\[aout\]volume=3dB,alimiter=[^;]*\[alevel\]$/);
+  assert.equal(args[args.indexOf("[alevel]") - 1], "-map");
+});
+
+test("buildLoudnessArgs measures the same mix over the video's length; parseLoudness reads the ebur128 summary", () => {
+  const args = buildLoudnessArgs([{ file: "a.mp3", offsetMs: 250 }], [{ file: "b.wav", offsetMs: 0, durationMs: 4000 }], 4.5);
+  const filter = args[args.indexOf("-filter_complex") + 1];
+  assert.match(filter, /^\[0:a\][^;]*adelay=250\|250\[a0\]/, "no video input: the first clip is input 0");
+  assert.match(filter, /\[1:a\][^;]*\[b0\]/);
+  assert.match(filter, /sidechaincompress/);
+  assert.match(filter, /\[aout\]atrim=0:4\.500,ebur128=peak=true:framelog=quiet\[m\]$/);
+  assert.deepEqual(args.slice(-3), ["-f", "null", "-"]);
+  const summary = `[Parsed_ebur128_0 @ 0x1] Summary:\n\n  Integrated loudness:\n    I:         -29.3 LUFS\n    Threshold: -40.0 LUFS\n\n  Loudness range:\n    LRA:        10.9 LU\n\n  True peak:\n    Peak:       -9.4 dBFS`;
+  assert.deepEqual(parseLoudness(summary), { lufs: -29.3, peakDb: -9.4 });
+  assert.deepEqual(parseLoudness("    I:         -inf LUFS\n    Peak:       -inf dBFS"), { lufs: -Infinity, peakDb: -Infinity });
+  assert.deepEqual(parseLoudness("nothing"), { lufs: null, peakDb: null });
 });
 
 test("parseArgs validates fps/width and rejects unknown flags", () => {
@@ -120,6 +181,13 @@ test("parseArgs validates fps/width and rejects unknown flags", () => {
   assert.equal(a.check, true);
   assert.equal(a.voiceOnly, false);
   assert.equal(parseArgs(["node", "x", "--voice-only"]).voiceOnly, true);
+  assert.equal(a.lufs, -16);
+  assert.equal(parseArgs(["node", "x", "--lufs", "-14"]).lufs, -14);
+  assert.equal(parseArgs(["node", "x", "--lufs", "off"]).lufs, null);
+  assert.throws(() => parseArgs(["node", "x", "--lufs", "0"]), /--lufs/);
+  assert.equal(a.verifyFrames, 0);
+  assert.equal(parseArgs(["node", "x", "--verify-frames", "4"]).verifyFrames, 4);
+  assert.throws(() => parseArgs(["node", "x", "--verify-frames", "-1"]), /--verify-frames/);
   assert.equal(parseArgs(["node", "x", "--public", "/tmp/p"]).publicDir, "/tmp/p");
   assert.equal(parseArgs(["node", "x"]).publicDir, "");
   assert.throws(() => parseArgs(["node", "x", "--fps", "0"]));

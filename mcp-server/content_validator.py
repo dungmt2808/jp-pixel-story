@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from direction import direction_issues
 from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
 from mascot_tools import story_mascot_pack_issues
 from palettes import PALETTES, get_palette_rgb
@@ -671,6 +672,11 @@ def _validate_story_folder(
                     if isinstance(rl, dict):
                         _check_ruby_segments(f"{sc['id']}/{ch['id']}.resp", rl.get("jaRuby", []), issues)
                         check_audio_ref(f"{sc['id']}/{ch['id']}.resp", rl.get("audioUrl"))
+
+        # direction kit (web/src/engine/direction/): preset, shots, transitions + the cinematography lints
+        d_issues, d_warnings = direction_issues(data)
+        issues += d_issues
+        warnings += d_warnings
 
         # vibe kit (web/src/engine/cinemaVibe.ts + web/src/audio/themes.ts)
         for line, default_id in iter_story_lines(data):

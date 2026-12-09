@@ -81,31 +81,38 @@ export function buildBgmPlan(events, t0, totalMs) {
 }
 
 /**
- * FFmpeg args that place every clip at its offset and pad/trim the mix to the video length.
- * Optional `bgm` segments ({file, offsetMs, durationMs}, already rendered to the exact length)
- * are faded at their edges, lowered and side-chain ducked under the voices.
+ * The video encoder: the player's PNG frames (sRGB) → H.264 High, yuv420p, BT.709, limited range, and TAGGED so.
+ * ffmpeg's own RGB → YUV is BT.601 and writes no tag; players read untagged HD video as BT.709, which moved the
+ * lessons' colours by up to 13 levels (a leaf green darker, a torii red toward orange). The odd-size crop stays:
+ * yuv420p needs even dimensions (a 599px-high element made the old encoder exit instantly).
  */
-/** `-metadata key=value` pairs (title, artist, comment, copyright: the credits of the lesson) */
-export function metadataArgs(metadata = {}) {
-  return Object.entries(metadata)
-    .filter(([, v]) => typeof v === "string" && v.trim())
-    .flatMap(([k, v]) => ["-metadata", `${k}=${v.replace(/[\r\n]+/g, " ").trim()}`]);
+export const BT709_TAGS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"];
+export function videoEncodeArgs(fps, outPath) {
+  return [
+    "-y", "-v", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "-",
+    "-vf",
+    "crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p," +
+      "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
+    ...BT709_TAGS, "-r", String(fps), outPath,
+  ];
 }
 
-export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 0.32, metadata = {} } = {}) {
-  const args = ["-y", "-v", "error", "-i", videoPath];
-  for (const c of clips) args.push("-i", c.file);
-  for (const b of bgm) args.push("-i", b.file);
-  const meta = metadataArgs(metadata);
-  if (clips.length === 0 && bgm.length === 0) {
-    return [...args, "-c:v", "copy", "-an", ...meta, outPath];
-  }
-  const fmt = "aresample=44100,aformat=channel_layouts=stereo";
-  const parts = clips.map((c, i) => `[${i + 1}:a]${fmt},adelay=${c.offsetMs}|${c.offsetMs}[a${i}]`);
+/** the sample rate of every MP4's sound (48 kHz: what the video platforms and phones play natively) */
+export const AUDIO_RATE = 48000;
+
+/**
+ * The mix as filter-graph parts, ending in [aout]: every clip at its offset; `bgm` segments ({file, offsetMs,
+ * durationMs}, rendered at their exact length) faded at their edges, lowered and side-chain ducked under the voices.
+ * `first` is the input index of the first clip (1 after a video input, 0 without).
+ */
+function mixGraph(clips, bgm, first, bgmVolume) {
+  const fmt = `aresample=${AUDIO_RATE},aformat=channel_layouts=stereo`;
+  const parts = clips.map((c, i) => `[${first + i}:a]${fmt},adelay=${c.offsetMs}|${c.offsetMs}[a${i}]`);
   bgm.forEach((b, j) => {
     const fadeOut = Math.max(0, b.durationMs / 1000 - 0.4).toFixed(3);
     parts.push(
-      `[${clips.length + j + 1}:a]${fmt},afade=t=in:d=0.4,afade=t=out:st=${fadeOut}:d=0.4,adelay=${b.offsetMs}|${b.offsetMs}[b${j}]`
+      `[${first + clips.length + j}:a]${fmt},afade=t=in:d=0.4,afade=t=out:st=${fadeOut}:d=0.4,adelay=${b.offsetMs}|${b.offsetMs}[b${j}]`
     );
   });
   const fgInputs = clips.map((_, i) => `[a${i}]`).join("");
@@ -120,6 +127,76 @@ export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 
     parts.push(`[bgraw][sc]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=400[bgd]`);
     parts.push(`[fg][bgd]amix=inputs=2:normalize=0:dropout_transition=0:duration=first[aout]`);
   }
+  return parts;
+}
+
+/** `-metadata key=value` pairs (title, artist, comment, copyright: the credits of the lesson) */
+export function metadataArgs(metadata = {}) {
+  return Object.entries(metadata)
+    .filter(([, v]) => typeof v === "string" && v.trim())
+    .flatMap(([k, v]) => ["-metadata", `${k}=${v.replace(/[\r\n]+/g, " ").trim()}`]);
+}
+
+/**
+ * The lessons' loudness: one gain brings the mix to `targetLufs` (integrated, EBU R128), and a look-ahead limiter
+ * (latency compensated: no voice moves) holds the sample peaks at `limitDb`, so the AAC's true peak stays under
+ * ~-1 dBTP. Two lessons exported before this measured -29.3 and -25.5 LUFS: far quieter than other videos on a
+ * phone, and 4 dB apart. Silence (or nothing measured) keeps the mix as it is.
+ */
+export const LOUDNESS = { targetLufs: -16, limitDb: -2, maxGainDb: 24 };
+export function loudnessPlan(measured, { targetLufs = LOUDNESS.targetLufs, limitDb = LOUDNESS.limitDb } = {}) {
+  const lufs = measured?.lufs;
+  if (typeof lufs !== "number" || !Number.isFinite(lufs) || lufs < -70) return { gainDb: 0, limitDb: null };
+  const gainDb = Math.max(-LOUDNESS.maxGainDb, Math.min(LOUDNESS.maxGainDb, targetLufs - lufs));
+  return { gainDb: Number(gainDb.toFixed(2)), limitDb };
+}
+
+/** the gain and limiter of a loudness plan as a filter chain (empty when the plan changes nothing) */
+export function loudnessFilter(plan) {
+  if (!plan || (!plan.gainDb && plan.limitDb == null)) return "";
+  const out = [];
+  if (plan.gainDb) out.push(`volume=${plan.gainDb}dB`);
+  if (plan.limitDb != null) out.push(`alimiter=limit=${(10 ** (plan.limitDb / 20)).toFixed(4)}:attack=5:release=80:level=0:latency=1`);
+  return out.join(",");
+}
+
+/** ffmpeg args that measure the mix (no video) over `durationSec`: its summary goes to stderr (parseLoudness) */
+export function buildLoudnessArgs(clips, bgm = [], durationSec, { bgmVolume = 0.32 } = {}) {
+  const args = ["-v", "info", "-nostats"];
+  for (const c of clips) args.push("-i", c.file);
+  for (const b of bgm) args.push("-i", b.file);
+  const parts = mixGraph(clips, bgm, 0, bgmVolume);
+  parts.push(`[aout]atrim=0:${Number(durationSec).toFixed(3)},ebur128=peak=true:framelog=quiet[m]`);
+  return [...args, "-filter_complex", parts.join(";"), "-map", "[m]", "-f", "null", "-"];
+}
+
+/** integrated loudness (LUFS) and peak (dBFS / dBTP) from an ebur128 summary; null where it is missing */
+export function parseLoudness(stderr) {
+  const num = (re) => {
+    const all = [...String(stderr).matchAll(re)];
+    if (!all.length) return null;
+    const v = all.at(-1)[1];
+    return v === "-inf" ? -Infinity : Number(v);
+  };
+  return { lufs: num(/\bI:\s+(-?inf|-?[\d.]+) LUFS/g), peakDb: num(/\bPeak:\s+(-?inf|-?[\d.]+) dBFS/g) };
+}
+
+/**
+ * FFmpeg args that place every clip at its offset, pad/trim the mix to the video length, apply the loudness plan
+ * (`loudness`: loudnessPlan) and write an MP4 that starts playing before it has downloaded (+faststart).
+ */
+export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 0.32, metadata = {}, loudness = null } = {}) {
+  const args = ["-y", "-v", "error", "-i", videoPath];
+  for (const c of clips) args.push("-i", c.file);
+  for (const b of bgm) args.push("-i", b.file);
+  const meta = metadataArgs(metadata);
+  const tail = ["-movflags", "+faststart", ...meta, outPath];
+  if (clips.length === 0 && bgm.length === 0) {
+    return [...args, "-c:v", "copy", "-an", ...tail];
+  }
+  const parts = mixGraph(clips, bgm, 1, bgmVolume);
+  const level = loudnessFilter(loudness);
+  if (level) parts.push(`[aout]${level}[alevel]`);
   return [
     ...args,
     "-filter_complex",
@@ -127,16 +204,17 @@ export function buildMuxArgs(videoPath, clips, outPath, bgm = [], { bgmVolume = 
     "-map",
     "0:v:0",
     "-map",
-    "[aout]",
+    level ? "[alevel]" : "[aout]",
     "-c:v",
     "copy",
     "-c:a",
     "aac",
     "-b:a",
     "192k",
+    "-ar",
+    String(AUDIO_RATE),
     "-shortest",
-    ...meta,
-    outPath,
+    ...tail,
   ];
 }
 
@@ -157,6 +235,12 @@ export function parseArgs(argv) {
     publicDir: "",
     package: "",
     storyGiven: false,
+    // the mix's integrated loudness (LUFS; null = as mixed); --voice-only keeps the voices' own level
+    lufs: LOUDNESS.targetLufs,
+    // frames saved from the finished MP4 (<out>.frames/) to look at: colour, framing, the last frame
+    verifyFrames: 0,
+    // play the lesson under a direction preset (web/src/engine/direction) instead of its own: "off" = none
+    direction: "",
   };
   let widthGiven = false;
   for (let i = 2; i < argv.length; i++) {
@@ -180,6 +264,11 @@ export function parseArgs(argv) {
     else if (a === "--check") args.check = true;
     else if (a === "--voice-only") args.voiceOnly = true;
     else if (a === "--public") args.publicDir = next();
+    else if (a === "--lufs") {
+      const v = next();
+      args.lufs = v === "off" ? null : Number(v);
+    } else if (a === "--verify-frames") args.verifyFrames = Number(next());
+    else if (a === "--direction") args.direction = next();
     else throw new Error(`Unknown argument: ${a}`);
   }
   if (args.aspect === "9x16") args.aspect = "9:16";
@@ -188,5 +277,8 @@ export function parseArgs(argv) {
   if (args.aspect === "9:16" && !widthGiven) args.width = 1080;
   if (!(args.fps > 0 && args.fps <= 60)) throw new Error("--fps must be in 1..60");
   if (!(args.width >= 320)) throw new Error("--width must be >= 320");
+  if (args.lufs !== null && !(args.lufs >= -36 && args.lufs <= -8)) throw new Error("--lufs must be in -36..-8 (or off)");
+  if (!(Number.isInteger(args.verifyFrames) && args.verifyFrames >= 0 && args.verifyFrames <= 60)) throw new Error("--verify-frames must be 0..60");
+  if (args.direction && !/^[a-z_]+$/.test(args.direction)) throw new Error("--direction: a preset name (storybook, anime_comedy, …) or off");
   return args;
 }

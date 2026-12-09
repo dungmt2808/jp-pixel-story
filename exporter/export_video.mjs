@@ -23,6 +23,11 @@
  *   Every video ends with a card crediting the voices (VOICEVOX:<character>), the author and the licence (4 s;
  *   --credits-sec N, --no-end-credits), and <out>.description.txt holds the same, with hashtags, to post with it.
  *   node export_video.mjs --story my-lesson --url http://… --public /tmp/x/public  # clips of a lesson served from elsewhere
+ *   Every MP4 is H.264 High in BT.709 (tagged), sound at 48 kHz brought to -16 LUFS (--lufs N | off) under a
+ *   look-ahead limiter, moov first (+faststart); it is read back (frames, tags, loudness) and a mismatch fails.
+ *   --verify-frames N saves N frames of the finished MP4 to <out>.frames/ to look at.
+ *   --direction <preset> plays the lesson under a direction preset of web/src/engine/direction (shots, transitions,
+ *       motion; "off" = none) whatever its story.direction says: out/<id>-<preset>.mp4, to compare presets side by side.
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
  *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
  *       its own clips mixed; the credits (VOICEVOX:<character>, …) go into the MP4's metadata and <out>.credits.txt
@@ -37,8 +42,16 @@ import { fileURLToPath } from "node:url";
 import { launchChromium } from "./lib/browser.mjs";
 import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
 import { creditsSpec, descriptionText, endCreditsOpacity, setEndCreditsOpacity, showEndCredits } from "./lib/endCredits.mjs";
-import { captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
-import { buildAudioPlan, buildBgmPlan, buildMuxArgs, findOverlaps, frameStepMs, parseArgs } from "./lib/timeline.mjs";
+import { PORTRAIT_SAFE, captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
+import { mp4Boxes, muxAtLoudness, saveFrames, videoStream } from "./lib/media.mjs";
+import {
+  buildAudioPlan,
+  buildBgmPlan,
+  findOverlaps,
+  frameStepMs,
+  parseArgs,
+  videoEncodeArgs,
+} from "./lib/timeline.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -46,6 +59,24 @@ const webPublic = path.join(repoRoot, "web", "public");
 const require = createRequire(import.meta.url);
 
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * One PNG into the encoder; waits for the pipe to drain OR ffmpeg to exit (never hangs on a dead pipe), and takes
+ * both listeners off again (leaving the `close` one on piled one per full pipe: MaxListenersExceededWarning).
+ */
+async function writeFrame(ffmpeg, png) {
+  if (ffmpeg.exitCode_ !== null) throw new Error(`ffmpeg exited early with code ${ffmpeg.exitCode_}`);
+  if (ffmpeg.stdin.write(png)) return;
+  await new Promise((resolve) => {
+    const done = () => {
+      ffmpeg.stdin.off("drain", done);
+      ffmpeg.off("close", done);
+      resolve();
+    };
+    ffmpeg.stdin.once("drain", done);
+    ffmpeg.once("close", done);
+  });
+}
 
 async function waitForHttp(url, maxMs = 20000) {
   const start = Date.now();
@@ -134,7 +165,7 @@ async function main() {
   const audioDir = opts.publicDir ? path.resolve(opts.publicDir) : pkgDir ?? webPublic;
   const { chromium } = require("playwright");
   // named like the Studio's 🎬: a 9:16 or voice-only copy never overwrites the 16:10 one
-  const outName = `${opts.story}${opts.aspect === "9:16" ? "-9x16" : ""}${opts.voiceOnly ? "-voice" : ""}.mp4`;
+  const outName = `${opts.story}${opts.aspect === "9:16" ? "-9x16" : ""}${opts.direction ? `-${opts.direction}` : ""}${opts.voiceOnly ? "-voice" : ""}.mp4`;
   const outPath = path.resolve(opts.out || path.join(__dirname, "out", outName));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
@@ -150,6 +181,8 @@ async function main() {
   // neither and Playwright's own browser missing: a Chromium already on this machine (lib/browser.mjs)
   const browser = await launchChromium(chromium, { channel: process.env.PW_CHANNEL || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
   let report;
+  let audio = null;
+  let verified = [];
   try {
     const layout = captureLayout(opts.aspect, opts.width);
     const context = await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr });
@@ -170,7 +203,7 @@ async function main() {
     // grid, differently in every run, so a frame in a scene's dither dissolve could be one dither level apart between
     // two MP4s of the same lesson (4.31% of the pixels at 9.31 s in the release E2E).
     await page.clock.pauseAt(1000);
-    let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1${layout.query}`;
+    let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1${layout.query}${opts.direction ? `&direction=${opts.direction}` : ""}`;
     if (pkg) {
       // the page fetches the package from its own origin; nothing of the lesson needs to be on the site
       await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
@@ -200,14 +233,8 @@ async function main() {
     let ffmpeg = null;
     const tmpVideo = `${outPath}.video.mp4`;
     if (!opts.check) {
-      ffmpeg = spawn(
-        "ffmpeg",
-        ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(opts.fps), "-c:v", "png", "-i", "-",
-          // yuv420p needs even dimensions (a 599px-high element made the old encoder exit instantly)
-          "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2",
-          "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", String(opts.fps), tmpVideo],
-        { stdio: ["pipe", "inherit", "inherit"] }
-      );
+      // H.264 in BT.709, tagged (lib/timeline.mjs videoEncodeArgs: untagged BT.601 shifted colours by up to 13 levels)
+      ffmpeg = spawn("ffmpeg", videoEncodeArgs(opts.fps, tmpVideo), { stdio: ["pipe", "inherit", "inherit"] });
       ffmpeg.exitCode_ = null;
       ffmpeg.on("close", (code) => {
         ffmpeg.exitCode_ = code;
@@ -222,27 +249,19 @@ async function main() {
     let lessonFrames = 0;
     let doneAt = -1;
     const cut = [];
+    const unsafe = new Map();
     const shrunk = new Map();
     const started = Date.now();
     for (let i = 0; ; i++) {
-      if (ffmpeg) {
-        if (ffmpeg.exitCode_ !== null) throw new Error(`ffmpeg exited early with code ${ffmpeg.exitCode_}`);
-        const png = await el.screenshot({ type: "png", animations: "disabled", caret: "hide" });
-        if (!ffmpeg.stdin.write(png)) {
-          // wait for drain OR an ffmpeg crash (never hang forever on a dead pipe)
-          await new Promise((r) => {
-            ffmpeg.stdin.once("drain", r);
-            ffmpeg.once("close", r);
-          });
-        }
-      }
+      if (ffmpeg) await writeFrame(ffmpeg, await el.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
       frames++;
       await page.clock.runFor(frameStepMs(i, stepFps));
-      const probe = await probeFrame(page);
+      const probe = await probeFrame(page, layout.aspect === "9:16" ? PORTRAIT_SAFE : null);
       if (doneAt < 0 && probe.done) doneAt = i;
       // the layout: every caption read in full, every button in the picture (each problem once)
       const atSec = ((frames - 1) / stepFps).toFixed(2);
       for (const c of probe.cut) if (!cut.some((x) => x.startsWith(c))) cut.push(`${c} (${atSec} s)`);
+      for (const u of probe.unsafe) if (!unsafe.has(u)) unsafe.set(u, atSec);
       if (probe.fit !== null && probe.fit < 1 && probe.text && !(shrunk.get(probe.text) <= probe.fit)) shrunk.set(probe.text, probe.fit);
       if (doneAt >= 0 && i - doneAt >= tailFrames) {
         lessonFrames = frames;
@@ -270,15 +289,8 @@ async function main() {
     if (creditFrames) {
       await showEndCredits(page, spec, layout.aspect);
       for (let k = 0; k < creditFrames; k++) {
-        if (ffmpeg.exitCode_ !== null) throw new Error(`ffmpeg exited early with code ${ffmpeg.exitCode_}`);
         await setEndCreditsOpacity(page, endCreditsOpacity(k, opts.fps));
-        const png = await el.screenshot({ type: "png", animations: "disabled", caret: "hide" });
-        if (!ffmpeg.stdin.write(png)) {
-          await new Promise((r) => {
-            ffmpeg.stdin.once("drain", r);
-            ffmpeg.once("close", r);
-          });
-        }
+        await writeFrame(ffmpeg, await el.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
         frames++;
         await page.clock.runFor(frameStepMs(lessonFrames + k, opts.fps));
       }
@@ -304,7 +316,26 @@ async function main() {
         bgmFiles.push({ ...seg, file });
       }
       const mixed = opts.voiceOnly ? clips.filter((c) => c.kind !== "sfx") : clips;
-      execFileSync("ffmpeg", buildMuxArgs(tmpVideo, mixed, outPath, bgmFiles, { metadata: credits.metadata }), { stdio: "inherit" });
+      // the loudness: measure the mix, one gain to the target and a look-ahead limiter on the peaks, read back and
+      // corrected (lib/media.mjs muxAtLoudness); --voice-only keeps the voices' own level (the A/V sync tests time
+      // onsets against the clips)
+      const level = muxAtLoudness(tmpVideo, mixed, outPath, bgmFiles, { targetLufs: opts.voiceOnly ? null : opts.lufs, metadata: credits.metadata });
+      // read the MP4 back: every frame in it, tagged BT.709, moov first, and how loud it came out
+      const vs = videoStream(outPath);
+      if (vs.nb_frames !== frames) errors.push(`the MP4 has ${vs.nb_frames} frames, ${frames} were rendered`);
+      if (vs.color_space !== "bt709" || vs.color_primaries !== "bt709" || vs.color_transfer !== "bt709" || vs.color_range !== "tv") {
+        errors.push(`the MP4 is not tagged BT.709 limited range (${vs.color_space}/${vs.color_primaries}/${vs.color_transfer}/${vs.color_range})`);
+      }
+      const boxes = mp4Boxes(outPath);
+      if (!(boxes.indexOf("moov") >= 0 && boxes.indexOf("moov") < boxes.indexOf("mdat"))) errors.push(`the MP4 is not faststart (${boxes.join(" ")})`);
+      if (level.result) {
+        audio = { ...(level.loudness ?? { targetLufs: null }), lufs: level.result.lufs, truePeakDb: level.result.truePeakDb };
+        if (level.loudness && Number.isFinite(level.result.lufs) && Math.abs(level.result.lufs - level.loudness.targetLufs) > 1.5) {
+          errors.push(`the mix came out at ${level.result.lufs} LUFS (target ${level.loudness.targetLufs})`);
+        }
+        if (level.loudness && level.result.truePeakDb > -0.5) errors.push(`the mix peaks at ${level.result.truePeakDb} dBTP (it would clip on a phone)`);
+      }
+      if (opts.verifyFrames) verified = saveFrames(outPath, `${outPath}.frames`, opts.verifyFrames, durationSec, opts.fps);
       fs.writeFileSync(`${outPath}.credits.txt`, credits.lines.join("\n") + "\n");
       fs.writeFileSync(`${outPath}.description.txt`, descriptionText(spec, { about: catalogueAbout(opts.story, audioDir) }));
       fs.rmSync(tmpVideo, { force: true });
@@ -337,7 +368,13 @@ async function main() {
       layout: {
         shrunk: [...shrunk].map(([text, fit]) => ({ fit, text: text.slice(0, 120) })).sort((a, b) => a.fit - b.fit),
         cut,
+        // 9:16: on-stage text (tags, telops, choices, the title card) the apps' bands may cover (not failed)
+        outsideSafe: [...unsafe].map(([what, at]) => `${what} (${at} s)`),
       },
+      // the sound as it came out (LUFS, dBTP) and the gain that got it there; null in check mode / without sound
+      audio,
+      // frames saved from the finished MP4 (--verify-frames N)
+      verifyFrames: verified,
       errors,
       output: opts.check ? null : outPath,
     };
@@ -362,6 +399,10 @@ async function main() {
     `${report.story}: ${report.durationSec}s, ${report.frames} frames, ${report.voiceClips} voice clips, ` +
       `${report.sfxClips} sfx, ${report.bgm.length} bgm segment(s)` +
       (report.layout.shrunk.length ? `, ${report.layout.shrunk.length} caption(s) shrunk to fit (smallest ×${report.layout.shrunk[0].fit})` : "") +
+      (report.layout.outsideSafe.length ? `, ${report.layout.outsideSafe.length} on-stage text(s) outside the apps' safe box` : "") +
+      (report.audio && Number.isFinite(report.audio.lufs)
+        ? `, sound ${report.audio.lufs} LUFS / ${report.audio.truePeakDb} dBTP` + (report.audio.gainDb ? ` (${report.audio.gainDb > 0 ? "+" : ""}${report.audio.gainDb} dB)` : "")
+        : "") +
       (report.output ? ` -> ${report.output}` : "")
   );
   if (problems.length) {

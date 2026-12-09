@@ -2445,8 +2445,18 @@
       if (document.activeElement !== el) el.value = typeof LS.story[key] === "string" ? LS.story[key] : "";
     }
   }
+  /** Đạo diễn: story.direction (its preset) and the chosen scene's transition (the direction kit) */
+  function renderLessonDirection() {
+    $("#lessonDirectionBox").hidden = !LS.story;
+    if (!LS.story) return;
+    const d = LS.story.direction;
+    $("#lessonDirection").value = typeof d === "string" ? d : d && typeof d === "object" ? d.preset || "storybook" : "";
+    const sc = LS.story.scenes[LS.scene];
+    const tr = sc && sc.transition;
+    $("#lessonTransition").value = typeof tr === "string" ? tr : tr && typeof tr === "object" ? tr.type || "" : "";
+  }
   function renderLesson(fillEditor, opts = {}) {
-    renderLessonList(); renderLessonScenes(); renderLessonCredits();
+    renderLessonList(); renderLessonScenes(); renderLessonCredits(); renderLessonDirection();
     if (opts.form !== false) renderLessonForm();
     updateLessonView();
     const sc = LS.story && LS.story.scenes[LS.scene];
@@ -3375,6 +3385,21 @@
         if (v) story[key] = v; else delete story[key];
       }, { form: false }));
     }
+    $("#lessonDirection").addEventListener("change", (e) => lessonEdit((story) => {
+      const v = e.target.value;
+      const d = story.direction;
+      if (!v) delete story.direction;
+      else if (d && typeof d === "object") d.preset = v; // the lesson's own changes to the preset stay
+      else story.direction = v;
+    }, { form: false }));
+    $("#lessonTransition").addEventListener("change", (e) => lessonEdit((story) => {
+      const sc = story.scenes[LS.scene];
+      if (!sc) return;
+      const v = e.target.value;
+      if (!v) delete sc.transition;
+      else if (sc.transition && typeof sc.transition === "object") sc.transition.type = v;
+      else sc.transition = v;
+    }, { form: false }));
     $("#lessonCheck").onclick = checkLesson;
     $("#lessonSave").onclick = saveLesson;
     $("#lessonPlay").onclick = () => previewLesson(0);
