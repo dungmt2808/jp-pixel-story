@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { sfxUrl } from "../audio/themes";
-import { logStoryEvent } from "../engine/stageRuntime";
+import { FrameClock, logStoryEvent } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -39,7 +39,7 @@ import {
 } from "../engine/cinemaUi";
 import { cameraAt, drawEmote, drawLightGrade, IDENTITY_VIEW } from "../engine/cinemaVibe";
 import { actorsAt, backdropAt, cueMoves, cueTime, setStateAt } from "../engine/cues";
-import { defaultMascotCast, defaultMotionRegistry, installMascotPacks } from "../engine/mascot";
+import { claimStoryPacks, defaultMascotCast, releaseStoryPacks } from "../engine/mascot";
 import { BUST_H, BUST_TOP, BUST_W, moodForEmote } from "../engine/mascot/stackchan";
 import { drawMascotDuet, drawPerson, duetPair, personAt, personBox, type DuetSide, type PersonMove, type PersonState } from "../engine/people";
 import { duetRole, eventSoundsBetween } from "../engine/proc/mascotProps";
@@ -111,6 +111,26 @@ export function CinemaStage({
   const [drawerTab, setDrawerTab] = useState<"transcript" | "srs" | null>(null);
   const [srsDeck, setSrsDeck] = useState<SrsCard[]>(() => loadSrsDeck());
   const [pickedVocab, setPickedVocab] = useState<{ item: VocabItem; line: DialogueLine } | null>(null);
+  // a word card pauses the lesson while the learner reads it (the next line used to run on and the scene change closed
+  // the card); closing it plays on only if the card was what paused it
+  const pausedForWord = useRef(false);
+  const openWord = useCallback(
+    (item: VocabItem, line: DialogueLine) => {
+      if (!paused) {
+        pausedForWord.current = true;
+        setPaused(true);
+      }
+      setPickedVocab({ item, line });
+    },
+    [paused]
+  );
+  const closeWord = useCallback(() => {
+    setPickedVocab(null);
+    if (pausedForWord.current) {
+      pausedForWord.current = false;
+      setPaused(false);
+    }
+  }, []);
 
   const rt = useStageRuntime({ story, muted, initialScene: startScene, playbackRate, paused });
   const {
@@ -135,8 +155,11 @@ export function CinemaStage({
     stageStartRef,
     recordMode,
     pausedRef,
+    playbackRateRef,
     voiceAge,
   } = rt;
+  // the stage's own clock (backdrop, weather, props) and the line clock's shift: still while paused, lines at the rate
+  const frameClockRef = useRef(new FrameClock());
 
   const [phase, setPhase] = useState<CinemaPhase>("lines");
   const [showCard, setShowCard] = useState(false);
@@ -221,10 +244,13 @@ export function CinemaStage({
   // Installed while rendering (idempotent) so the very first frame already knows the story's motions, AND in the
   // effect: React StrictMode (main.tsx) runs effect → cleanup → effect on mount, and a cleanup-only effect left
   // the shared pack installed for the whole lesson (story motions then fell back to idle).
-  useMemo(() => installMascotPacks(defaultMotionRegistry, defaultMascotCast, story), [story]);
+  // The registries are shared: a leaving stage puts the shared pack back only if no other stage claimed them since.
+  const packOwner = useRef({});
+  useMemo(() => claimStoryPacks(packOwner.current, story), [story]);
   useEffect(() => {
-    installMascotPacks(defaultMotionRegistry, defaultMascotCast, story);
-    return () => installMascotPacks(defaultMotionRegistry, defaultMascotCast);
+    const owner = packOwner.current;
+    claimStoryPacks(owner, story);
+    return () => releaseStoryPacks(owner);
   }, [story]);
 
   /** what the player's taps on people started in this scene (people `onTap`), on the scene clock */
@@ -337,6 +363,7 @@ export function CinemaStage({
       const isPumpActive = phaseRef.current === "interact" && interaction?.type === "pump";
       if ((e.key === "p" || e.key === "P" || (e.code === "Space" && !isPumpActive && phaseRef.current !== "interact")) && !e.repeat) {
         e.preventDefault();
+        pausedForWord.current = false; // the learner's own choice now: closing the word card leaves it as it is
         setPaused((v) => !v);
       }
     };
@@ -388,12 +415,11 @@ export function CinemaStage({
       return { side, x: actorX(side, actor), top: VIRTUAL_H - h, w, h };
     };
 
-    let prevNow = 0;
     return startLoop((ctx, now, dt) => {
-      const t = now / 1000;
-      // paused: the line's own animations (emotes, camera moves, actions) hold still like the scene clock does
-      if (pausedRef.current && prevNow) playback.vibeRef.current.start += now - prevNow;
-      prevNow = now;
+      // paused, the backdrop and the weather hold still, and so do the line's own animations (emotes, camera moves,
+      // actions), like the scene clock; playing, those run at the playback rate, as the voice does
+      const { t, lineShift } = frameClockRef.current.tick(now, pausedRef.current, playbackRateRef.current);
+      playback.vibeRef.current.start += lineShift;
       const elapsed = (now - sceneStartRef.current) / 1000;
       const imgs = imagesRef.current;
       const anchors = playback.anchorsRef.current;
@@ -416,6 +442,8 @@ export function CinemaStage({
       const lipProbe = window.__JP_LIP_PROBE__;
       if (lipProbe) {
         lipProbe.age = lipAge;
+        lipProbe.lineAge = vAge;
+        lipProbe.stageT = t;
         lipProbe.line = vLine?.id ?? null;
         lipProbe.frames += 1;
       }
@@ -430,7 +458,7 @@ export function CinemaStage({
       const whoDef = vLine?.emoteWho ? currentScene.people?.[vLine.emoteWho] : undefined;
       const focus: [number, number] =
         who && whoDef
-          ? [who.x, who.y - personBox(whoDef.kind, spritesRef.current).h / 2]
+          ? [who.x, who.y - personBox(whoDef.kind, spritesRef.current, whoDef.scale).h / 2]
           : focusBox
             ? [focusBox.x, focusBox.top + focusBox.h * 0.3]
             : [VIRTUAL_W / 2, VIRTUAL_H / 2];
@@ -645,9 +673,9 @@ export function CinemaStage({
               : undefined;
           const shown = drv ? { ...saying, pose: drv.pose } : saying;
           if (castLight && st.visible) {
-            const box = personBox(def.kind, spritesRef.current);
-            const f = Math.max(1, (def.scale ?? 1.4) / 1.4);
-            growLight(st.x - (box.w * f) / 2 - 28, st.y - box.h * f - 64, st.x + (box.w * f) / 2 + 28, st.y + 10);
+            // a mascot's light is never smaller than one at the default 1.4
+            const box = personBox(def.kind, spritesRef.current, def.kind.startsWith("mascot:") ? Math.max(1.4, def.scale ?? 1.4) : def.scale);
+            growLight(st.x - box.w / 2 - 28, st.y - box.h - 64, st.x + box.w / 2 + 28, st.y + 10);
           }
           const dr = def.kind.startsWith("mascot:") && frame === undefined ? duetRole(shown.pose) : null;
           if (dr && !duets[dr.name]?.[dr.role]) {
@@ -868,7 +896,7 @@ export function CinemaStage({
           const pdef = thinker ? currentScene.people?.[thinker] : undefined;
           let head: Vec = [VIRTUAL_W / 2, 120];
           if (pst && pdef) {
-            head = [Math.round(pst.x), Math.round(pst.y - personBox(pdef.kind, spritesRef.current).h + 2)];
+            head = [Math.round(pst.x), Math.round(pst.y - personBox(pdef.kind, spritesRef.current, pdef.scale).h + 2)];
           } else {
             const side = th.side ?? speakerSide;
             const b = side ? actorBox(side) : null;
@@ -888,7 +916,7 @@ export function CinemaStage({
       }
 
       if (vLine?.emote && who && whoDef) {
-        const box = personBox(whoDef.kind, spritesRef.current);
+        const box = personBox(whoDef.kind, spritesRef.current, whoDef.scale);
         drawEmote(ctx, vLine.emote, who.x + (who.face === "right" ? 4 : -4), who.y - box.h - 2, vAge, 1);
       } else if (vLine?.emote) {
         const emoteSide = vLine.emoteSide ?? speakerSide ?? onStage[0];
@@ -955,9 +983,9 @@ export function CinemaStage({
       const tap = def.onTap;
       const st = peopleStateRef.current[id];
       if (!tap || !st?.visible) continue;
-      const box = personBox(def.kind, spritesRef.current);
-      const f = def.kind.startsWith("mascot:") ? Math.max(1, (def.scale ?? 1.4) / 1.4) : 1;
-      const w = (box.w * f) / 2 + 4, h = box.h * f + 4;
+      // a mascot's tap box is never smaller than one at the default 1.4 (a small one stays easy to hit)
+      const box = personBox(def.kind, spritesRef.current, def.kind.startsWith("mascot:") ? Math.max(1.4, def.scale ?? 1.4) : def.scale);
+      const w = box.w / 2 + 4, h = box.h + 4;
       if (Math.abs(p[0] - st.x) > w || p[1] > st.y + 4 || p[1] < st.y - h) continue;
       if (elapsed - (lastTapRef.current[id] ?? -9) < 0.8) return true; // one reaction at a time
       lastTapRef.current[id] = elapsed;
@@ -988,7 +1016,10 @@ export function CinemaStage({
               <button
                 type="button"
                 className={`cine-tool ${paused ? "on" : ""}`}
-                onClick={() => setPaused((v) => !v)}
+                onClick={() => {
+                  pausedForWord.current = false;
+                  setPaused((v) => !v);
+                }}
                 title={paused ? "Tiếp tục (P)" : "Tạm dừng (P)"}
               >
                 {paused ? "▶" : "⏸"}
@@ -1115,7 +1146,7 @@ export function CinemaStage({
         vocab={story.reading?.vocab ?? []}
         savedVocabIds={savedVocabIds}
         onReplayLine={replayAudioLine}
-        onPickVocab={(item, line) => setPickedVocab({ item, line })}
+        onPickVocab={openWord}
         onOpenReading={onOpenReading}
         onOpenDictation={onOpenDictation}
         onOpenCard={() => setShowCard(true)}
@@ -1138,7 +1169,7 @@ export function CinemaStage({
               });
               updateDeck(toggleSrsCard(srsDeck, card).deck);
             }}
-            onClose={() => setPickedVocab(null)}
+            onClose={closeWord}
           />
         </div>
       )}

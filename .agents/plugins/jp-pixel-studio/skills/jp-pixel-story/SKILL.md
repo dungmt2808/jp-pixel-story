@@ -112,6 +112,12 @@ from a score you write ("Songs" below), or by a script, as `art-src/youbi-uta/so
 returns: `sing_sway` at 120 BPM in 4/4, `sing_sway_waltz` in 3/4, re-timed `sing_sway[_waltz]_<bpm>` at another tempo,
 kept in `story.mascotMotions`; `lesson_check` warns on a sway out of time with its song). A guest character for another AI: `character_export_card` /
 `character_import_card`. Lessons written by `art-src/<id>/build_story.py` are edited in the script (rule 14), not here.
+タヌ Studio's own data (`labs/mascot-motion/motions.json`, `characters.json`, `scenes.json`) by tool: `mascot_validate_data`
+(checks all three), `mascot_upsert_motion` / `mascot_register_guest` (one motion or guest, checked before it is
+written), `mascot_export_motion` / `mascot_import_motion` (a motion card for another AI), `mascot_export_to_story`
+(a Studio sprite / rig export palette-locked into a lesson's `assets`, with a provenance record; `asset_key` a-z 0-9 _ -).
+A lesson's own guests and motions (`story.mascotCast.guests`, `story.mascotMotions`) pass the same checks in the validator
+(`[Mascot Cast]`, `[Mascot Motion]`). Tools carry MCP annotations: the checks are read-only, the in-place edits destructive.
 
 ## Songs: writing one a lesson can sing (`song_check` → `lesson_song`)
 

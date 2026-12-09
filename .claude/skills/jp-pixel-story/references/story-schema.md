@@ -252,6 +252,8 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
   sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
   (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+  The story's own motions and guests are checked as タヌ Studio's (`[Mascot Motion]`: dur, keys, ranges, eases, a
+  `base` loop through the shared pack; `[Mascot Cast]`: guest kind, colours #rrggbb, palette).
 - Dances: `dance_wassup` (16 beats, looped: groove, a hand-to-forehead "wassup" salute, a point at the camera, the
   jersey arm pump, hands on the head, a jump — an original routine in the spirit of the 2026 jersey-club trend) is
   written in BEATS by `labs/mascot-motion/dances.mjs` and stored at 140 BPM. Dance to the beat with the scene's

@@ -28,6 +28,54 @@ def _studio_file(env: str, default: Path) -> Path:
 # generic people poses the stage maps onto mascot actions ("stand" -> idle; jump has no mascot action and idles)
 PERSON_POSES = {"stand", "walk", "run", "sit", "wave", "jump"}
 
+STUDIO_FILES = ("motions.json", "characters.json", "scenes.json")
+
+
+def studio_file_issues(fname: str, data: Any) -> list[str]:
+    """The shape every reader of タヌ Studio's data files relies on (the Studio, the lab episodes, the lessons, the MCP
+    tools). studio_server refuses a save that breaks it. What is inside a motion (a key out of range, an unknown
+    action) is NOT checked here: the Studio saves work in progress and lists those errors itself."""
+    if not isinstance(data, dict):
+        return [f"[Studio File] {fname}: expected an object {{ ... }}"]
+    issues: list[str] = []
+
+    def list_of_objects(where: str, v: Any) -> None:
+        if not isinstance(v, list) or not all(isinstance(x, dict) for x in v):
+            issues.append(f"[Studio File] {where}: expected a list of objects")
+
+    for k, v in data.items():
+        if k.startswith("_"):  # notes: _doc
+            continue
+        if fname == "motions.json":
+            if not isinstance(v, dict):
+                issues.append(f"[Studio File] motions.json/{k}: expected a motion object")
+            elif "tracks" in v:
+                tracks = v["tracks"]
+                if not isinstance(tracks, dict) or not tracks:
+                    issues.append(f"[Studio File] motions.json/{k}.tracks: expected an object of roles")
+                else:
+                    for role, keys in tracks.items():
+                        list_of_objects(f"motions.json/{k}.tracks.{role}", keys)
+            else:
+                list_of_objects(f"motions.json/{k}.keys", v.get("keys"))
+        elif fname == "characters.json":
+            if k in ("palette", "guests") and not isinstance(v, dict):
+                issues.append(f"[Studio File] characters.json/{k}: expected an object")
+            elif k == "guests":
+                for g, spec in v.items():
+                    if not isinstance(spec, dict):
+                        issues.append(f"[Studio File] characters.json/guests.{g}: expected an object")
+        elif fname == "scenes.json" and k == "scenes":
+            if not isinstance(v, dict):
+                issues.append("[Studio File] scenes.json/scenes: expected an object")
+                continue
+            for s, sc in v.items():
+                if not isinstance(sc, dict):
+                    issues.append(f"[Studio File] scenes.json/scenes.{s}: expected an object")
+                elif "actors" in sc:
+                    list_of_objects(f"scenes.json/scenes.{s}.actors", sc["actors"])
+    return issues
+
 
 @lru_cache(maxsize=1)
 def load_schema() -> dict[str, Any]:

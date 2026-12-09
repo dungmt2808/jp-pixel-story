@@ -1575,7 +1575,7 @@ export function applyReach(m: MascotInstance, target: readonly [number, number],
     const field = which === "R" ? "armR" : "armL";
     const restY = -24 - Math.min(1, Math.max(0, (p[field] || 0) / 2.2)) * 7;
     const hy = restY + (T[1] - restY) * w;
-    p[field] = Math.min(2.2, Math.max(0, (-24 - hy) / 7)) * 2.2;
+    p[field] = Math.min(1, Math.max(0, (-24 - hy) / 7)) * 2.2; // the inverse of restY: a wing opens 0..2.2
     return;
   }
   if (which === "R") {
@@ -2449,6 +2449,25 @@ export const defaultMascotCast = new MascotCastRegistry();
 export const defaultMotionRegistry = new MotionRegistry(BUILTIN_ACTIONS, applyReach);
 // the default registries start with タヌ Studio's shared pack (labs/mascot-motion), see sharedPack.ts
 installMascotPacks(defaultMotionRegistry, defaultMascotCast);
+
+let storyPacksOwner: object | null = null;
+
+/**
+ * A stage puts its story's motions and guests into the default registries (the people and actors it draws read them).
+ * `owner` is that stage (any object it keeps): releasing puts the shared pack back only while it is still the last
+ * stage that claimed — a stage leaving after another one claimed (a story switch, a second stage) used to wipe the
+ * other's motions, which then idled.
+ */
+export function claimStoryPacks(owner: object, story: { mascotMotions?: unknown; mascotCast?: unknown }): void {
+  installMascotPacks(defaultMotionRegistry, defaultMascotCast, story);
+  storyPacksOwner = owner;
+}
+
+export function releaseStoryPacks(owner: object): void {
+  if (storyPacksOwner !== owner) return;
+  installMascotPacks(defaultMotionRegistry, defaultMascotCast);
+  storyPacksOwner = null;
+}
 
 export const makeMascot = (
   key: string,

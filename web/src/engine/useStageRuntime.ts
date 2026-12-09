@@ -349,6 +349,10 @@ export function useStageRuntime({
           if (fellBack || settled) return;
           fellBack = true;
           audioFallbackRef.current = null;
+          // the line goes on by the timer: a resume after a pause must not start this clip as well (it played over the
+          // next line when play() had only been refused, e.g. autoplay blocked)
+          if (audioElRef.current === audio) audioElRef.current = null;
+          audio.pause();
           scheduleHold(voiceHoldMs(line.durationSec) / playbackRateRef.current);
           // Override onDone so fallback settles properly
           if (voiceTimerMetaRef.current) voiceTimerMetaRef.current.onDone = done;
@@ -483,6 +487,7 @@ export function useStageRuntime({
     canvasRef,
     cameraRef,
     pausedRef,
+    playbackRateRef,
     voiceAge,
     imagesRef,
     spritesRef,

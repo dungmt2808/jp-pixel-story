@@ -26,7 +26,7 @@ declare global {
     /** Opt-in perf probe (tests set it to {frames: 0, drawMs: 0}): time spent drawing the frame. */
     __JP_PERF__?: { frames: number; drawMs: number };
     /** Opt-in lip-sync probe (tests set it to {frames: 0}): the clip time the mouths were drawn at, per frame. */
-    __JP_LIP_PROBE__?: { frames: number; age?: number; line?: string | null };
+    __JP_LIP_PROBE__?: { frames: number; age?: number; line?: string | null; lineAge?: number; stageT?: number };
   }
 }
 
@@ -96,6 +96,27 @@ export class VoiceClock {
   age(now: number, audioTime?: number | null): number {
     if (typeof audioTime === "number" && Number.isFinite(audioTime) && audioTime > 0) return audioTime;
     return Math.max(0, this.base + (this.running ? ((now - this.since) / 1000) * this.rate : 0));
+  }
+}
+
+/**
+ * The two clocks a stage frame draws with besides the scene clock, from the page clock (`now`, ms):
+ * - `t` (seconds) for the backdrop, the weather and the props: it stands still while the player is paused (rain and
+ *   petals used to go on falling over a paused lesson);
+ * - `lineShift` (ms): how far to move the current line's start this frame so its age — emotes, camera moves, actions
+ *   on the line — stands still while paused and runs at the playback rate (at 0.75x a camera move used to end while
+ *   the slower voice still had a quarter to go).
+ * Recording never pauses and plays at 1x: there `t` is the page clock and the shift is 0.
+ */
+export class FrameClock {
+  private prev = 0;
+  private held = 0;
+
+  tick(now: number, paused: boolean, rate = 1): { t: number; lineShift: number } {
+    const step = this.prev ? Math.max(0, now - this.prev) : 0;
+    this.prev = now;
+    if (paused) this.held += step;
+    return { t: (now - this.held) / 1000, lineShift: step * (1 - (paused ? 0 : rate)) };
   }
 }
 

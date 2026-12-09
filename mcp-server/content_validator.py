@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
+from mascot_tools import story_mascot_pack_issues
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
 from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, old_reading, shown_words, standalone_spec, story_line_spec
@@ -727,6 +728,7 @@ def _validate_story_folder(
         known_procedural = PROCEDURAL_MASCOTS | shared_guest_keys() | set(((data.get("mascotCast") or {}).get("guests") or {}).keys())
         # a typo in an action used to play `idle` without a word: every mascot action must exist somewhere
         mascot_actions = known_mascot_actions(data.get("mascotMotions"))
+        issues.extend(story_mascot_pack_issues(data.get("mascotCast"), data.get("mascotMotions"), mascot_actions))
 
         def _check_mascot_action(where: str, action: Any, *, person: bool) -> None:
             if not action:

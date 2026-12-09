@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from PIL import Image
 
 from content_validator import validate_story_folder
@@ -224,6 +226,52 @@ def test_export_mascot_to_story_palette_locks_sprite_and_rig(tmp_path: Path) -> 
     val = validate_story_folder(sdir, web_public_dir=pub)
     assert val["ok"] is True, f"Story validation failed after mascot export: {val['issues']}"
     assert not any("Off-Palette" in i for i in val["issues"])
+    # both assets carry a provenance record, and replaying it from the export folder gives the same bytes
+    assert not any("No Provenance" in w for w in val["warnings"]), val["warnings"]
+    import provenance
+
+    for group, key in (("sprites", "tanu_walk"), ("rigs", "tanu_bust")):
+        rep = provenance.reprocess(sdir / "assets" / group / "provenance.json")
+        assert rep["ok"] and rep["results"] == {key: "identical"}, rep
+
+
+def test_export_mascot_to_story_keeps_every_file_inside_its_folders(tmp_path: Path) -> None:
+    """asset_key and the file names inside meta.json / rig.json used to be joined to paths unchecked."""
+    _pub, sdir = _setup_story_catalog(tmp_path)
+    exp = tmp_path / "exp"
+    exp.mkdir()
+    Image.new("RGBA", (16, 16), (255, 0, 255, 255)).save(exp / "spritesheet.png")
+    meta = {"spritesheet": "spritesheet.png", "frameWidth": 16, "frameHeight": 16, "frameCount": 1}
+    (exp / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    before = (sdir / "story.json").read_text(encoding="utf-8")
+    for key in ("../escape", "..", "a/b", "", "Tanu", "x" * 65):
+        with pytest.raises(ValueError, match="asset_key"):
+            export_mascot_to_story(exp, sdir, key, register_as="sprite")
+    # a picture named outside the export folder (it exists there, so only the name check stops it)
+    Image.new("RGBA", (16, 16), (255, 0, 255, 255)).save(tmp_path / "outside.png")
+    for bad in ("../outside.png", "/etc/passwd", "sub/spritesheet.png", "spritesheet.gif"):
+        (exp / "meta.json").write_text(json.dumps({**meta, "spritesheet": bad}), encoding="utf-8")
+        with pytest.raises(ValueError, match="plain .png"):
+            export_mascot_to_story(exp, sdir, "tanu", register_as="sprite")
+    (exp / "rig.json").write_text(
+        json.dumps({"frameWidth": 16, "frameHeight": 16, "neckRow": 8, "body": {"image": "../outside.png"}, "head": {"sheet": "spritesheet.png"}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="body.image"):
+        export_mascot_to_story(exp, sdir, "tanu", register_as="rig")
+    assert (sdir / "story.json").read_text(encoding="utf-8") == before
+    assert not (sdir / "assets" / "sprites" / "tanu").exists() and not (sdir / "assets" / "rigs" / "tanu").exists()
+
+
+def test_validate_mascot_data_reports_a_file_of_the_wrong_shape(tmp_path: Path) -> None:
+    from mascot_tools import validate_mascot_data
+
+    (tmp_path / "motions.json").write_text(json.dumps({"nod": [1, 2]}), encoding="utf-8")
+    (tmp_path / "scenes.json").write_text("{not json", encoding="utf-8")
+    res = validate_mascot_data(tmp_path)
+    assert not res["ok"]
+    assert any(i.startswith("[Studio File] motions.json/nod") for i in res["issues"]), res
+    assert any(i.startswith("[Studio File] scenes.json: not JSON") for i in res["issues"]), res
 
 
 def test_base_cycles_and_duet_track_bases(tmp_path) -> None:

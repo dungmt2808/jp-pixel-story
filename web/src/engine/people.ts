@@ -224,15 +224,22 @@ const dogPal = (age: number) => ({
 const PROF = ["..kkkk..", ".kkkkkk.", "kkkkkkkk", "..SSSS..", "..SESS..", "..SSSS..", "...SS...", "..SSSS..", ".GGWWGG.", "GGGWWGGG", "GGGWRGGG", "GGGWWGGG", "GGGGGGGG", "SGGGGGGS", ".GGGGGG.", ".GG..GG.", ".GG..GG.", ".GG..GG.", ".GG..GG.", ".kk..kk."];
 const PPAL = { k: "#1b1c22", S: "#d9a27c", E: "#2a1d16", G: "#3b3f4a", W: "#efe6d4", R: "#8e1f18" };
 
-/** Approximate size of a person (for emotes, camera focus, tap spots). */
-export function personBox(kind: string, sprites?: Record<string, SpriteSheet>): { w: number; h: number } {
+/**
+ * Approximate size of a person (for emotes, camera focus, tap spots). `scale` is the person's own (PersonDef.scale):
+ * a mascot is drawn at max(1, scale ?? 1.4), a Stack-chan at a whole floor(scale ?? 2), as drawPerson draws them.
+ */
+export function personBox(kind: string, sprites?: Record<string, SpriteSheet>, scale?: number): { w: number; h: number } {
   if (kind === "dog") return { w: 17, h: 12 };
   if (kind === "sensei") return { w: 9, h: 21 };
   if (kind === "person") return { w: 8, h: 23 };
-  if (kind === "stackchan") return { w: MINI_W * 2, h: MINI_H * 2 };
+  if (kind === "stackchan") {
+    const k = Math.max(1, Math.floor(scale ?? 2));
+    return { w: MINI_W * k, h: MINI_H * k };
+  }
   if (kind.startsWith("mascot:")) {
     const def = defaultMascotCast.get(kind.slice(7));
-    if (def) return { w: Math.round((def.bounds[2] - def.bounds[0]) * 1.4), h: Math.round(def.height * 1.4) };
+    const s = Math.max(1, scale ?? 1.4);
+    if (def) return { w: Math.round((def.bounds[2] - def.bounds[0]) * s), h: Math.round(def.height * s) };
   }
   const sheet = kind.startsWith("sprite:") ? sprites?.[kind.slice(7)] : undefined;
   // a sprite's feet are its pivot: the figure fills the frame above it

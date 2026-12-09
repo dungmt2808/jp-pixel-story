@@ -17,6 +17,10 @@ try:
     from mcp.server.mcpserver import MCPServer as FastMCP
 except ImportError:
     from mcp.server.fastmcp import FastMCP  # type: ignore[no-redef]
+try:
+    from mcp.types import ToolAnnotations
+except ImportError:  # an mcp 1.x older than tool annotations
+    ToolAnnotations = None  # type: ignore[assignment,misc]
 
 import provenance
 from art_manifest import apply_art_manifest
@@ -55,27 +59,53 @@ from voicevox_client import (
 
 mcp = FastMCP("jp-pixel-studio")
 
+def _hints(read_only: bool = False, destructive: bool = False, idempotent: bool = False) -> Any:
+    """MCP tool annotations: a client may run a read-only tool without asking and asks before one that can overwrite
+    or remove what is there. Every tool here works on local files and the local VOICEVOX engine (no open world)."""
+    if ToolAnnotations is None:
+        return None
+    h: dict[str, Any] = {"readOnlyHint": read_only, "openWorldHint": False}
+    if not read_only:
+        h.update(destructiveHint=destructive, idempotentHint=idempotent)
+    return ToolAnnotations.model_validate(h)
+
+
+READS = _hints(read_only=True)  # looks and reports; writes nothing
+MAKES = _hints(idempotent=True)  # new files, or fills in what is missing: the same call again changes nothing more
+ADDS = _hints()  # adds something (a frame, a lesson, a job): the same call again adds again
+OVERWRITES = _hints(destructive=True, idempotent=True)  # may overwrite or remove what is there (in-place edits)
+
+
+def tool(hints: Any):
+    """@mcp.tool() with its annotations (an mcp without them gets the plain decorator)."""
+    if hints is None:
+        return mcp.tool()
+    try:
+        return mcp.tool(annotations=hints)
+    except TypeError:
+        return mcp.tool()
+
 
 # ---------------------------------------------------------------------------
 # VOICEVOX Tools
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(READS)
 async def voicevox_health(base_url: str = DEFAULT_VOICEVOX_URL) -> str:
     """Check if the local VOICEVOX engine is running and return its version."""
     result = await check_voicevox_health(base_url=base_url)
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 async def voicevox_list_speakers(base_url: str = DEFAULT_VOICEVOX_URL) -> str:
     """List available Japanese VOICEVOX characters and their numeric speaker style IDs."""
     speakers = await list_speakers(base_url=base_url)
     return json.dumps(speakers, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 async def voicevox_synthesize_line(
     text: str,
     speaker_id: int,
@@ -98,7 +128,7 @@ async def voicevox_synthesize_line(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 async def voicevox_generate_story_audio(
     story_json_path: str,
     force: bool = False,
@@ -115,7 +145,7 @@ async def voicevox_generate_story_audio(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 async def voicevox_generate_standalone_pack(
     html_path: str,
     story_id: str,
@@ -147,7 +177,7 @@ async def voicevox_generate_standalone_pack(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 async def voicevox_generate_dokkai_audio(
     dokkai_json_path: str,
     force: bool = False,
@@ -169,7 +199,7 @@ async def voicevox_generate_dokkai_audio(
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(READS)
 def story_validate_content(
     story_dir: str,
     web_public_dir: str | None = None,
@@ -179,7 +209,7 @@ def story_validate_content(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 def story_validate_catalog(
     stories_root: str,
     web_public_dir: str | None = None,
@@ -194,7 +224,7 @@ def story_validate_catalog(
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(MAKES)
 def jlpt_clean_exam_image(
     input_path: str,
     output_path: str,
@@ -211,13 +241,13 @@ def jlpt_clean_exam_image(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 def pixellab_list_palettes() -> str:
     """List all built-in retro Japanese pixel-art color palettes."""
     return json.dumps(list_palettes_info(), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def pixellab_relock_palette(
     input_path: str,
     output_path: str = "",
@@ -230,7 +260,7 @@ def pixellab_relock_palette(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_clean_background(
     input_path: str,
     output_path: str,
@@ -255,7 +285,7 @@ def pixellab_clean_background(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_clean_sprite(
     input_path: str,
     output_path: str,
@@ -298,7 +328,7 @@ def pixellab_clean_sprite(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_slice_spritesheet(
     input_path: str,
     output_dir: str,
@@ -367,13 +397,13 @@ def pixellab_slice_spritesheet(
 # ---------------------------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(READS)
 def pixellab_detect_grid(input_path: str) -> str:
     """Measure the fake-pixel grid (pitch + offset) of an AI pixel-art image and say whether it is real pixel art."""
     return json.dumps(detect_grid(input_path), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_depixelize(
     input_path: str, output_path: str, palette_name: str = "none", source: dict[str, Any] | None = None
 ) -> str:
@@ -381,7 +411,7 @@ def pixellab_depixelize(
     return json.dumps(depixelize(input_path, output_path, palette_name=palette_name, source=source), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def pixellab_cleanup_sprite(
     input_path: str,
     output_path: str = "",
@@ -398,13 +428,13 @@ def pixellab_cleanup_sprite(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 def pixellab_sprite_quality(input_path: str, outline_color: str = "#241712") -> str:
     """Report orphan-pixel ratio, outline compliance and colour count of a sprite."""
     return json.dumps(sprite_quality(input_path, outline_color), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_extract_palette(
     image_paths: list[str], n_colors: int = 16, base_palette: str = "", save_as: str = "", description: str = ""
 ) -> str:
@@ -413,7 +443,7 @@ def pixellab_extract_palette(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_extract_object(
     input_path: str,
     output_path: str,
@@ -435,7 +465,7 @@ def pixellab_extract_object(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def pixellab_apply_art_manifest(
     manifest_path: str, dry_run: bool = False, only: list[str] | None = None, rebuild_palette: bool = False
 ) -> str:
@@ -453,7 +483,7 @@ character in one sheet, for acting and `interaction.drive`). `items`: hand-made 
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def pixellab_repalette_story(
     story_dir: str, palette_name: str, n_colors: int = 64, dither: float = 0.0, sprite_max_colors: int = 32,
     dry_run: bool = False,
@@ -470,7 +500,7 @@ def pixellab_repalette_story(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 def pixellab_reprocess(provenance_path: str, names: list[str] | None = None) -> str:
     """Replay the recorded processing of assets (provenance.json) and check the results are byte-identical."""
     return json.dumps(provenance.reprocess(provenance_path, names), ensure_ascii=False, indent=2)
@@ -481,20 +511,20 @@ def pixellab_reprocess(provenance_path: str, names: list[str] | None = None) -> 
 # ---------------------------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def pixellab_lock_expressions(sheet_dir: str, region: list[int] | None = None, base_frame: int = 0) -> str:
     """Make every frame of an expression sheet identical to the base frame outside the face region (auto-detected or [x0, y0, x1, y1]) -> no body flicker."""
     res = lock_expressions(sheet_dir, region=region or "auto", base_frame=base_frame)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(ADDS)
 def pixellab_add_expression(sheet_dir: str, patch_path: str, x: int, y: int, clip: str = "") -> str:
     """Append a new expression frame = base frame + a small patch (e.g. sad mouth) at (x, y); optionally add it to a clip."""
     return json.dumps(add_expression(sheet_dir, patch_path, x=x, y=y, clip=clip), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_build_rig(sheet_dir: str, out_dir: str = "", neck_row: int | None = None, neck_extension: int = 3) -> str:
     """Split a bust expression sheet at the neck into head frames + body + rig.json so the engine can breathe / nod / bob the head without new art."""
     res = build_rig(sheet_dir, out_dir or None, neck_row=neck_row, neck_extension=neck_extension)
@@ -506,7 +536,7 @@ def pixellab_build_rig(sheet_dir: str, out_dir: str = "", neck_row: int | None =
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(READS)
 def pixellab_measure_prescale(raws: list[str], ref_path: str, head_colour: str, ref_crop: list[int] | None = None) -> str:
     """art.json `prescale` factors for key-pose raws: the reference's head over each raw's head (face-skin
     area; `head_colour` "#rrggbb" sampled from the reference). Image models draw kneeling / crouching poses
@@ -514,7 +544,7 @@ def pixellab_measure_prescale(raws: list[str], ref_path: str, head_colour: str, 
     return json.dumps(prescale_for(raws, ref_path, head_colour, crop=ref_crop), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_stage_clip_input(cast: list[dict[str, Any]], out_path: str, size: list[int] | None = None,
                               ground: int = 680, props: list[dict[str, Any]] | None = None) -> str:
     """First frame for an image-to-video clip (or a 'beside the master' reference): characters keyed out of
@@ -526,13 +556,13 @@ def pixellab_stage_clip_input(cast: list[dict[str, Any]], out_path: str, size: l
     return json.dumps({"out": out_path, "boxes": boxes}, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_clip_sheet(clip_path: str, out_path: str, every: float = 0.5) -> str:
     """Contact sheet of a clip: one frame every `every` seconds, labelled with its time, to pick key poses from."""
     return json.dumps({"out": contact_sheet(clip_path, out_path, every=every)})
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_poses_from_clip(clip_path: str, out_dir: str, picks: dict[str, list[float]],
                              cast: list[dict[str, Any]] | None = None, ref_height: float | None = None,
                              master: str = "", rest_time: float = 0.0) -> str:
@@ -547,7 +577,7 @@ def pixellab_poses_from_clip(clip_path: str, out_dir: str, picks: dict[str, list
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: float) -> str:
     """A pose drawn BESIDE the reproduced master in one picture (the master is the ruler, so the pose cannot
     come back too big) -> the pose alone as a raw at the reference scale (`ref_height` = standing height)."""
@@ -559,25 +589,25 @@ def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: floa
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@tool(READS)
 def mascot_validate_data(mascot_dir: str) -> str:
     """Validate motions.json, characters.json, and scenes.json inside a mascot studio folder (including P1 curves/ranges)."""
     return json.dumps(validate_mascot_data(mascot_dir), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def mascot_register_guest(key: str, spec: dict[str, Any], characters_json_path: str) -> str:
     """Validate and atomically add/update a custom biped or bird guest character in characters.json."""
     return json.dumps(register_mascot_guest(key, spec, characters_json_path), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def mascot_upsert_motion(name: str, motion: dict[str, Any], motions_json_path: str) -> str:
     """Validate and atomically insert/update a solo keyframe motion or duet in motions.json."""
     return json.dumps(upsert_mascot_motion(name, motion, motions_json_path), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(MAKES)
 def mascot_export_motion(name: str, out_dir: str, request: str = "", character: str = "tanu") -> str:
     """Pack a motion of labs/mascot-motion/motions.json as a motion card for another AI (or a person) to edit:
     <name>.motion.json (format tanu-motion/1: the motion, its keys in words, every field's range and meaning, the
@@ -586,7 +616,7 @@ def mascot_export_motion(name: str, out_dir: str, request: str = "", character: 
     return json.dumps(export_motion_card(name, out_dir, request=request, character=character), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, force: bool = False) -> str:
     """Check an edited motion card (or a bare motion JSON) and write it into labs/mascot-motion/motions.json:
     structure and ranges, a loop that does not pop, every `motion.checks` predicate verified on the drawn character
@@ -595,7 +625,7 @@ def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, 
     return json.dumps(import_motion_card(card_path, as_name=as_name, write=write, force=force), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def audio_mouth_timeline(audio_path: str, text: str = "", story_dir: str = "", overwrite: bool = False) -> str:
     """Lip sync for audio that is not from VOICEVOX (a recorded voice, another TTS): the mouth timeline
     ("0.00:n 0.12:a …", the format of story lines' `mouth`) from Rhubarb Lip Sync when $RHUBARB_BIN points to it
@@ -606,7 +636,7 @@ def audio_mouth_timeline(audio_path: str, text: str = "", story_dir: str = "", o
     return json.dumps(mouth_from_audio(audio_path, text=text or None), ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def mascot_export_to_story(
     export_dir: str,
     story_dir: str,
@@ -643,7 +673,7 @@ def _studio_call(fn, *args: Any, **kw: Any) -> str:
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@tool(READS)
 def lesson_list() -> str:
     """タヌ Studio: the cinema lessons (id, titles, scene count, the build_story.py that writes it, if any) and what a
     lesson can use — voices (narr, tanu, piyo, daifuku), sets with their ground y and knobs, characters (cast +
@@ -652,7 +682,7 @@ def lesson_list() -> str:
     return _studio_call(lesson_tools.lesson_list)
 
 
-@mcp.tool()
+@tool(READS)
 def lesson_get(lesson_id: str, full: bool = False, scene: str = "") -> str:
     """One lesson: its `version` (pass it to lesson_edit as base_version), the script that writes it (if any), and
     each scene in short — people (where they stand, pose, costume), every line (id, voice, {漢字|かんじ} text,
@@ -663,7 +693,7 @@ def lesson_get(lesson_id: str, full: bool = False, scene: str = "") -> str:
     return _studio_call(lesson_tools.lesson_get, lesson_id, full=full, scene=sc)
 
 
-@mcp.tool()
+@tool(ADDS)
 def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str = "JLPT N5", author: str = "",
                   license: str = "") -> str:
     """A new lesson from the Studio's template (+ Bài mới): web/public/stories/<id>/story.json + its catalog entry.
@@ -674,7 +704,7 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
     return _studio_call(lesson_tools.lesson_create, lesson_id, title_ja, title_vi, level, author, license)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "", save: bool = True,
                 force: bool = False, allow_generated: bool = False, full: bool = False) -> str:
     """Edit a lesson with the Studio's own operations (labs/mascot-motion/lesson.js), applied in order — all or none.
@@ -694,7 +724,7 @@ def lesson_edit(lesson_id: str, ops: list[dict[str, Any]], base_version: str = "
                         allow_generated=allow_generated, full=full)
 
 
-@mcp.tool()
+@tool(READS)
 def lesson_check(lesson_id: str) -> str:
     """The Studio's quick check (actions that exist, people in cues, furigana, drag cards > 18 px apart, unknown
     characters, stale voices) + the full content_validator (credits, media, overlaps with faces …) of a saved lesson,
@@ -702,7 +732,7 @@ def lesson_check(lesson_id: str) -> str:
     return _studio_call(lesson_tools.lesson_check, lesson_id)
 
 
-@mcp.tool()
+@tool(MAKES)
 def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "",
                  allow_generated: bool = False) -> str:
     """VOICEVOX voices (+ mouth shapes) for every line that has no clip of its words — or only `lines` — as the
@@ -714,7 +744,7 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
                         allow_generated=allow_generated)
 
 
-@mcp.tool()
+@tool(MAKES)
 def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
                    width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "") -> str:
     """Look at a lesson: PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the
@@ -731,7 +761,7 @@ def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None
                         grid=grid, aspect=aspect, wait_sec=wait_sec, job=job)
 
 
-@mcp.tool()
+@tool(MAKES)
 def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> str:
     """The lesson as <id>.lesson.zip (story.json, every clip and picture it plays, the motions and guest characters
     it uses, credits VOICEVOX:<character>, licence; format in story-schema.md), default exporter/out/. Refused
@@ -739,7 +769,7 @@ def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> s
     return _studio_call(lesson_tools.lesson_package, lesson_id, out_path=out_path, force=force)
 
 
-@mcp.tool()
+@tool(MAKES)
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
                       voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> str:
     """An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact
@@ -757,14 +787,14 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
                         force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec, aspect=aspect)
 
 
-@mcp.tool()
+@tool(READS)
 def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40) -> str:
     """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
     its result (as lesson_export_mp4 gives it) or {running, progress} — call again until done."""
     return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
 
 
-@mcp.tool()
+@tool(READS)
 def song_check(score: dict[str, Any], lesson_id: str = "", scene: str = "") -> str:
     """Check a song's score before singing it (no VOICEVOX needed): errors (it cannot be sung) and warnings (a note
     that does not sing the caption's words, the particle は sung わ, a leap, a note out of range), and when it can be
@@ -788,7 +818,7 @@ def song_check(score: dict[str, Any], lesson_id: str = "", scene: str = "") -> s
     return _studio_call(lesson_tools.song_check, score, lesson_id=lesson_id, scene=sc)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = "", line: str = "", at: int = -1,
                 vi: str = "", base_version: str = "", allow_generated: bool = False, sway: bool = False) -> str:
     """Sing a song in a lesson: the score (song_check) is sung by VOICEVOX — each singer its parts, with the singing
@@ -806,7 +836,7 @@ def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = 
                         at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated, sway=sway)
 
 
-@mcp.tool()
+@tool(MAKES)
 def character_export_card(key: str, out_dir: str = "", request: str = "") -> str:
     """A guest character (or ネコ座長 / つる as a base for a new one) as a card for another AI or a person:
     <key>.character.json (format tanu-character/1: the spec, every field and colour, the rules), <key>.sheet.png
@@ -815,7 +845,7 @@ def character_export_card(key: str, out_dir: str = "", request: str = "") -> str
     return _studio_call(lesson_tools.character_export_card, key, out_dir=out_dir, request=request)
 
 
-@mcp.tool()
+@tool(OVERWRITES)
 def character_import_card(card_path: str, as_key: str = "", write: bool = True, force: bool = False) -> str:
     """Check an edited character card (or {key, spec}, or a bare spec) with the Studio's rules and write it into
     labs/mascot-motion/characters.json guests. Errors (a missing colour, a main-cast key …) always refuse; warnings

@@ -133,7 +133,7 @@ export function StageOverlays({
           if (!it.label || draggingId === it.id || (placed && (it.item || it.person))) return null;
           const pdef = it.person ? currentScene.people?.[it.person] : undefined;
           // a word card (no picture) is small: its label sits just above it
-          const lift = pdef ? personBox(pdef.kind, spritesRef.current).h + 12 : !it.item ? 14 : 22;
+          const lift = pdef ? personBox(pdef.kind, spritesRef.current, pdef.scale).h + 12 : !it.item ? 14 : 22;
           const [ax, ay] = placed ? it.to : it.from;
           return (
             <div key={it.id} className={`cine-tag ${tagEdge(ax)}${placed ? " placed" : ""}`} style={toPct(ax, ay - lift)}>
@@ -213,7 +213,9 @@ export function StageOverlays({
           showFurigana={furiganaMode !== "off"}
           at={[
             peopleStateRef.current[tip.who].x,
-            peopleStateRef.current[tip.who].y - personBox(currentScene.people?.[tip.who]?.kind ?? "", spritesRef.current).h - 6,
+            peopleStateRef.current[tip.who].y -
+              personBox(currentScene.people?.[tip.who]?.kind ?? "", spritesRef.current, currentScene.people?.[tip.who]?.scale).h -
+              6,
           ]}
         />
       ) : (

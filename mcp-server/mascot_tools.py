@@ -16,7 +16,7 @@ import numpy as np
 from palettes import PALETTES, get_palette_rgb
 from pixel_processor import nearest_palette_indices, quantize_to_palette
 
-from mascot_schema import load_schema
+from mascot_schema import STUDIO_FILES, load_schema, studio_file_issues
 
 # all of these come from the TypeScript core (web/src/engine/mascot/schema.json): one schema for TS, Studio and Python
 _SCHEMA = load_schema()
@@ -253,16 +253,63 @@ def base_cycles(pack: dict[str, Any]) -> list[str]:
     return issues
 
 
+def story_mascot_pack_issues(cast: Any, motions: Any, known_actions: set[str]) -> list[str]:
+    """The guest characters and motions a lesson carries (story.mascotCast / mascotMotions; a package copies the ones it
+    plays in), checked as タヌ Studio's own: a broken one plays wrong — or idles — in every copy of the lesson.
+    known_actions: what a `base` may name (code actions, the shared pack, the story's own motions)."""
+    issues: list[str] = []
+    if isinstance(cast, dict):
+        palette = cast.get("palette")
+        if palette is not None and not isinstance(palette, dict):
+            issues.append("[Mascot Cast] story.mascotCast.palette: expected an object")
+        for k, v in (palette if isinstance(palette, dict) else {}).items():
+            if not isinstance(v, str) or not HEX_RE.match(v):
+                issues.append(f"[Mascot Cast] story.mascotCast.palette.{k} = {v!r} (expected #rrggbb)")
+        guests = cast.get("guests")
+        if guests is not None and not isinstance(guests, dict):
+            issues.append("[Mascot Cast] story.mascotCast.guests: expected an object")
+        for key, spec in (guests if isinstance(guests, dict) else {}).items():
+            issues.extend(f"[Mascot Cast] story.mascotCast: {i}" for i in validate_guest_spec(key, spec))
+    if isinstance(motions, dict):
+        for k, v in motions.items():
+            if k.startswith("_"):
+                continue
+            is_duet = isinstance(v, dict) and "tracks" in v
+            found = validate_duet_spec(k, v, known_actions=known_actions) if is_duet else validate_motion_spec(k, v, known_actions=known_actions)
+            issues.extend(f"[Mascot Motion] story.mascotMotions: {i}" for i in found)
+        # the player merges the shared pack and the story's own motions: a base loop can run through both
+        from mascot_schema import shared_motion_pack
+
+        shared = shared_motion_pack()
+        known_loops = set(base_cycles(shared))
+        issues.extend(f"[Mascot Motion] story.mascotMotions: {i}" for i in base_cycles({**shared, **motions}) if i not in known_loops)
+    return issues
+
+
 def validate_mascot_data(mascot_dir: str | Path) -> dict[str, Any]:
     """Validate motions.json, characters.json, and scenes.json inside a mascot studio folder."""
     mdir = Path(mascot_dir).expanduser().resolve()
     issues: list[str] = []
     stats = {"motions": 0, "duets": 0, "guests": 0, "scenes": 0}
+    # a file of the wrong shape is reported, and its contents are not read further (they would crash the checks)
+    data: dict[str, Any] = {}
+    for fname in STUDIO_FILES:
+        fp = mdir / fname
+        if not fp.exists():
+            continue
+        try:
+            obj = json.loads(fp.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            issues.append(f"[Studio File] {fname}: not JSON ({exc})")
+            continue
+        shape = studio_file_issues(fname, obj)
+        issues.extend(shape)
+        if not shape:
+            data[fname] = obj
 
-    chars_path = mdir / "characters.json"
     known_chars = set(BUILTIN_MASCOTS)
-    if chars_path.exists():
-        cdata = json.loads(chars_path.read_text(encoding="utf-8"))
+    if "characters.json" in data:
+        cdata = data["characters.json"]
         for k, v in (cdata.get("palette") or {}).items():
             if not isinstance(v, str) or not HEX_RE.match(v):
                 issues.append(f"[Character] palette.{k} = {v!r} (expected #rrggbb)")
@@ -271,10 +318,9 @@ def validate_mascot_data(mascot_dir: str | Path) -> dict[str, Any]:
             known_chars.add(key)
             issues.extend(validate_guest_spec(key, spec))
 
-    motions_path = mdir / "motions.json"
     known_motion_names: set[str] = set()
-    if motions_path.exists():
-        mdata = json.loads(motions_path.read_text(encoding="utf-8"))
+    if "motions.json" in data:
+        mdata = data["motions.json"]
         known_motion_names |= pack_action_names(mdata)
         issues.extend(base_cycles(mdata))
         for k, v in mdata.items():
@@ -287,9 +333,8 @@ def validate_mascot_data(mascot_dir: str | Path) -> dict[str, Any]:
                 stats["motions"] += 1
                 issues.extend(validate_motion_spec(k, v, known_actions=known_motion_names))
 
-    scenes_path = mdir / "scenes.json"
-    if scenes_path.exists():
-        sdata = json.loads(scenes_path.read_text(encoding="utf-8"))
+    if "scenes.json" in data:
+        sdata = data["scenes.json"]
         for sname, sc in (sdata.get("scenes") or {}).items():
             stats["scenes"] += 1
             if not isinstance(sc, dict):
@@ -365,6 +410,72 @@ def palette_merges(images: list[Image.Image], palette_name: str) -> list[dict[st
     return [{"to": hexs(pal[i]), "from": sorted(v)} for i, v in sorted(groups.items()) if len(v) > 1]
 
 
+ASSET_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+EXPORT_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\.png$")
+
+
+def _export_file(edir: Path, name: Any, what: str) -> Path:
+    """A picture the export's JSON names: a plain .png file name inside the export folder, never a path."""
+    if not isinstance(name, str) or not EXPORT_FILE_RE.fullmatch(name) or ".." in name:
+        raise ValueError(f"{what}: {name!r} is not a plain .png file name")
+    src = edir / name
+    if not src.exists():
+        raise FileNotFoundError(f"{name} not found in {edir}")
+    return src
+
+
+def lock_mascot_export(
+    export_dir: str | Path, dest_dir: str | Path, palette_name: str, register_as: str = "sprite", record_provenance: bool = True
+) -> dict[str, Any]:
+    """Palette-lock a タヌ Studio export (meta.json + sheet, or rig.json + body + head) into dest_dir: the asset folder,
+    and what provenance replays (op "mascot_export") to rebuild it byte for byte."""
+    if palette_name not in PALETTES:
+        raise ValueError(f"Unknown palette '{palette_name}'. Available: {sorted(PALETTES)}")
+    if register_as not in ("sprite", "rig"):
+        raise ValueError("register_as must be 'sprite' or 'rig'")
+    edir = Path(export_dir).expanduser().resolve()
+    dest = Path(dest_dir).expanduser().resolve()
+    written: list[str] = []
+    if register_as == "sprite":
+        meta_src = edir / "meta.json"
+        if not meta_src.exists():
+            raise FileNotFoundError(f"meta.json not found in {edir}")
+        doc = json.loads(meta_src.read_text(encoding="utf-8"))
+        pictures = [_export_file(edir, doc.get("spritesheet", "spritesheet.png"), "meta.json spritesheet")]
+        doc_name = "meta.json"
+    else:
+        rig_src = edir / "rig.json"
+        if not rig_src.exists():
+            raise FileNotFoundError(f"rig.json not found in {edir}")
+        doc = json.loads(rig_src.read_text(encoding="utf-8"))
+        pictures = [
+            _export_file(edir, (doc.get("body") or {}).get("image", "body.png"), "rig.json body.image"),
+            _export_file(edir, (doc.get("head") or {}).get("sheet", "head.png"), "rig.json head.sheet"),
+        ]
+        doc_name = "rig.json"
+    dest.mkdir(parents=True, exist_ok=True)
+    opened = [Image.open(src) for src in pictures]
+    try:
+        merges = palette_merges(opened, palette_name)
+        for src, im in zip(pictures, opened):
+            dst = dest / src.name
+            quantize_to_palette(im, palette_name).save(dst, format="PNG")
+            written.append(str(dst))
+    finally:
+        for im in opened:
+            im.close()
+    doc["palette"] = palette_name
+    _atomic_write_json(dest / doc_name, doc)
+    written.append(str(dest / doc_name))
+    if record_provenance:
+        import provenance
+
+        provenance.record(
+            "mascot_export", {"palette_name": palette_name, "register_as": register_as}, output=dest, input_path=edir
+        )
+    return {"written": written, "merged": merges}
+
+
 def export_mascot_to_story(
     export_dir: str | Path,
     story_dir: str | Path,
@@ -373,75 +484,29 @@ def export_mascot_to_story(
     register_as: str = "sprite",
 ) -> dict[str, Any]:
     """Quantize exported mascot spritesheet or rig to story palette, copy into story assets, and register in story.json.
-    palette_name "" = the story's own `palette` (what the validator checks), else jp_story_master."""
-    sdir_probe = Path(story_dir).expanduser().resolve() / "story.json"
+    palette_name "" = the story's own `palette` (what the validator checks), else jp_story_master.
+    asset_key names one folder (a-z 0-9 _ -); the pictures the export's JSON names must be plain file names in it.
+    The asset gets a provenance.json record (pixellab_reprocess rebuilds it from the export folder)."""
+    if not isinstance(asset_key, str) or not ASSET_KEY_RE.fullmatch(asset_key):
+        raise ValueError(f"asset_key {asset_key!r}: use a-z 0-9 _ - (starting with a letter or digit), at most 64")
+    if register_as not in ("sprite", "rig"):
+        raise ValueError("register_as must be 'sprite' or 'rig'")
+    sdir = Path(story_dir).expanduser().resolve()
+    story_json = sdir / "story.json"
     if not palette_name:
-        declared = json.loads(sdir_probe.read_text(encoding="utf-8")).get("palette") if sdir_probe.exists() else None
+        declared = json.loads(story_json.read_text(encoding="utf-8")).get("palette") if story_json.exists() else None
         palette_name = declared if declared and declared != "none" else "jp_story_master"
     if palette_name not in PALETTES:
         raise ValueError(f"Unknown palette '{palette_name}'. Available: {sorted(PALETTES)}")
-    if register_as not in ("sprite", "rig"):
-        raise ValueError("register_as must be 'sprite' or 'rig'")
-    edir = Path(export_dir).expanduser().resolve()
-    sdir = Path(story_dir).expanduser().resolve()
-    story_json = sdir / "story.json"
     if not story_json.exists():
         raise FileNotFoundError(f"story.json not found in {sdir}")
     story = json.loads(story_json.read_text(encoding="utf-8"))
     assets = story.setdefault("assets", {})
-    written: list[str] = []
-
-    if register_as == "sprite":
-        meta_src = edir / "meta.json"
-        if not meta_src.exists():
-            raise FileNotFoundError(f"meta.json not found in {edir}")
-        meta = json.loads(meta_src.read_text(encoding="utf-8"))
-        sheet_name = meta.get("spritesheet", "spritesheet.png")
-        sheet_src = edir / sheet_name
-        if not sheet_src.exists():
-            raise FileNotFoundError(f"{sheet_name} not found in {edir}")
-        dest_dir = sdir / "assets" / "sprites" / asset_key
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        with Image.open(sheet_src) as im:
-            merges = palette_merges([im], palette_name)
-            locked = quantize_to_palette(im, palette_name)
-            sheet_dst = dest_dir / sheet_name
-            locked.save(sheet_dst, format="PNG")
-            written.append(str(sheet_dst))
-        meta["palette"] = palette_name
-        meta_dst = dest_dir / "meta.json"
-        _atomic_write_json(meta_dst, meta)
-        written.append(str(meta_dst))
-        rel_url = f"/stories/{sdir.name}/assets/sprites/{asset_key}/meta.json"
-        assets.setdefault("sprites", {})[asset_key] = rel_url
-    else:
-        rig_src = edir / "rig.json"
-        if not rig_src.exists():
-            raise FileNotFoundError(f"rig.json not found in {edir}")
-        rig = json.loads(rig_src.read_text(encoding="utf-8"))
-        body_name = (rig.get("body") or {}).get("image", "body.png")
-        head_name = (rig.get("head") or {}).get("sheet", "head.png")
-        body_src = edir / body_name
-        head_src = edir / head_name
-        if not body_src.exists() or not head_src.exists():
-            raise FileNotFoundError(f"body/head images not found in {edir}")
-        dest_dir = sdir / "assets" / "rigs" / asset_key
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        with Image.open(body_src) as b_im, Image.open(head_src) as h_im:
-            merges = palette_merges([b_im, h_im], palette_name)
-        for fname, src in ((body_name, body_src), (head_name, head_src)):
-            with Image.open(src) as im:
-                locked = quantize_to_palette(im, palette_name)
-                dst = dest_dir / fname
-                locked.save(dst, format="PNG")
-                written.append(str(dst))
-        rig["palette"] = palette_name
-        rig_dst = dest_dir / "rig.json"
-        _atomic_write_json(rig_dst, rig)
-        written.append(str(rig_dst))
-        rel_url = f"/stories/{sdir.name}/assets/rigs/{asset_key}/rig.json"
-        assets.setdefault("rigs", {})[asset_key] = rel_url
-
+    group = "sprites" if register_as == "sprite" else "rigs"
+    doc_name = "meta.json" if register_as == "sprite" else "rig.json"
+    res = lock_mascot_export(export_dir, sdir / "assets" / group / asset_key, palette_name, register_as)
+    rel_url = f"/stories/{sdir.name}/assets/{group}/{asset_key}/{doc_name}"
+    assets.setdefault(group, {})[asset_key] = rel_url
     _atomic_write_json(story_json, story)
     return {
         "ok": True,
@@ -449,13 +514,12 @@ def export_mascot_to_story(
         "asset_key": asset_key,
         "palette": palette_name,
         "asset_url": rel_url,
-        "written": written,
+        "written": res["written"],
         # colours the lock made identical; use palette "mascot_cast" in the story to keep them all
-        "merged": merges,
+        "merged": res["merged"],
     }
 
 
-# ------------------------------------------------------------------ motion cards (labs/mascot-motion/motion_card.mjs)
 LABS_DIR = Path(__file__).resolve().parents[1] / "labs" / "mascot-motion"
 
 
