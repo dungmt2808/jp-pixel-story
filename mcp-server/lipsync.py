@@ -17,6 +17,8 @@ import struct
 from pathlib import Path
 from typing import Any
 
+import safe_write
+
 BILABIAL = {"m", "my", "b", "by", "p", "py"}
 
 
@@ -255,8 +257,37 @@ def fill_story_mouths(story_dir: str | Path, overwrite: bool = False, rhubarb_bi
                 visit(v)
 
     visit(story)
+    changed_meanwhile = False
     if write and done:
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(story, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
-        tmp.replace(path)
-    return {"story": str(path), "filled": done, "missingAudio": missing, "written": bool(write and done)}
+        # under the lesson's lock (safe_write: タヌ Studio's server, lesson_edit): a save made while the clips were
+        # read keeps its edits, and gets the mouths of the clips still on it (same audioUrl and ttsHash)
+        with safe_write.locked(path):
+            now = path.read_text(encoding="utf-8")
+            if now != text:
+                changed_meanwhile = True
+                mouths = {(n.get("audioUrl"), n.get("ttsHash")): n["mouth"] for n in _with_audio(story) if n.get("mouth")}
+                story = json.loads(now)
+                indent = safe_write.json_indent(now)
+                for node in _with_audio(story):
+                    sung = bool(node.get("lyrics")) and bool(node.get("mouth"))
+                    got = mouths.get((node.get("audioUrl"), node.get("ttsHash")))
+                    if got and not sung and (overwrite or not node.get("mouth")):
+                        node["mouth"] = got
+            safe_write.atomic_write_text(path, json.dumps(story, ensure_ascii=False, indent=indent) + "\n")
+    return {"story": str(path), "filled": done, "missingAudio": missing, "written": bool(write and done),
+            **({"changedMeanwhile": True} if changed_meanwhile else {})}
+
+
+def _with_audio(node: Any) -> list[dict[str, Any]]:
+    """every object in a story with an `audioUrl` (lines, doneLine, stepLines, tap lines)"""
+    out: list[dict[str, Any]] = []
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, list):
+            stack.extend(reversed(n))
+        elif isinstance(n, dict):
+            if isinstance(n.get("audioUrl"), str) and n["audioUrl"]:
+                out.append(n)
+            stack.extend(v for v in reversed(list(n.values())) if isinstance(v, (dict, list)))
+    return out

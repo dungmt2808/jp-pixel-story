@@ -73,14 +73,16 @@ function startServer(env) {
     proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
   });
   const notify = (method, params) => proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method, ...(params ? { params } : {}) }) + "\n");
-  /** a tool's JSON answer; {error} from the tool throws unless allowed */
-  const call = async (name, args = {}, { allowError = false } = {}) => {
+  /** a tool's JSON answer; {error} from the tool throws unless allowed. The contract (server.py `tool`): an answer
+   * {error} is an MCP error result (isError) with that JSON as its text, and an isError result says why */
+  const call = async (name, args = {}, { allowError = false, raw = false } = {}) => {
     const r = await request("tools/call", { name, arguments: args });
-    const text = (r.content || []).map((c) => c.text || "").join("");
-    if (r.isError) throw new Error(`${name}: ${text}`);
-    const out = JSON.parse(text);
+    const text = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    let out;
+    try { out = JSON.parse(text); } catch { throw new Error(`${name}${r.isError ? " (isError)" : ""}: ${text}`); }
+    if (!!out.error !== !!r.isError) throw new Error(`${name}: {error} and isError disagree (isError ${!!r.isError}): ${text.slice(0, 400)}`);
     if (out.error && !allowError) throw new Error(`${name}: ${out.error}`);
-    return out;
+    return raw ? { out, result: r } : out;
   };
   return { proc, request, notify, call, log: () => log };
 }
@@ -162,6 +164,9 @@ try {
   assert.ok(stale.conflict && !stale.saved && stale.version === ed.version);
   const bad = await srv.call("lesson_edit", { lesson_id: ID, ops: [{ op: "add_cue", line: "l04", who: "kaeru", action: "flyy" }] }, { allowError: true });
   assert.match(bad.error, /ops\[0\] add_cue: action 'flyy': no such action/);
+  // a path the server must not write: refused with its reason (an isError result), nothing made
+  const outside = await srv.request("tools/call", { name: "lesson_package", arguments: { lesson_id: ID, out_path: "/etc/mcp-e2e.lesson.zip" } });
+  assert.ok(outside.isError && /out_path: .*outside the folders/.test(outside.content[0].text), JSON.stringify(outside));
   const vo = await srv.call("lesson_voice", { lesson_id: ID, base_version: ed.version });
   assert.deepEqual(vo.voiced, ["l01", "l02", "l03", "l04", "l05", "l06", "l07"]);
   assert.equal(vv.spoken.length, 7);
@@ -181,8 +186,12 @@ try {
   assert.ok(pv.running && pv.job && !pv.done, JSON.stringify(pv));
   const same = await srv.call("lesson_preview", { ...ask, wait_sec: 0 });
   assert.ok(same.job === pv.job && /being made already/.test(same.note), JSON.stringify(same)); // asked again: the same job
-  while (!pv.done) pv = await srv.call("lesson_preview", { lesson_id: ID, job: pv.job, wait_sec: 20 });
+  let pvResult = null;
+  while (!pv.done) ({ out: pv, result: pvResult } = await srv.call("lesson_preview", { lesson_id: ID, job: pv.job, wait_sec: 20 }, { raw: true }));
   assert.ok(pv.ok && pv.errors.length === 0, JSON.stringify(pv));
+  // the frames come back as one picture too (a contact sheet), so the agent sees them without opening a file
+  const sheets = pvResult.content.filter((c) => c.type === "image");
+  assert.ok(sheets.length === 1 && sheets[0].mimeType === "image/png" && sheets[0].data.length > 1000, JSON.stringify(pvResult.content.map((c) => c.type)));
   assert.equal(pv.frames.length, 2);
   for (const f of pv.frames) assert.equal(f.sceneIdx, 1);
   const green = colourShare(pv.frames[1].file, FROG);

@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+import safe_write
 from lipsync import mouth_string
 from tts_spec import (
     RUBY_BRACE_RE,
@@ -291,9 +292,12 @@ async def generate_story_audio(
 
     Writes `audioUrl`, `durationSec` and `ttsHash` back. A clip is re-synthesized when it is
     missing, when `force=True`, or when its text/voice/prosody changed (hash mismatch).
+    A batch takes minutes: when story.json was saved meanwhile (タヌ Studio, lesson_edit), the clips go onto the lines
+    as they are now, each only where its words are still the ones it says (`changed_meanwhile` lists the others).
     """
     story_file = Path(story_json_path).expanduser().resolve()
-    story = json.loads(story_file.read_text(encoding="utf-8"))
+    original_text = story_file.read_text(encoding="utf-8")
+    story = json.loads(original_text)
     story_dir = story_file.parent
     audio_dir = story_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
@@ -302,6 +306,8 @@ async def generate_story_audio(
     cache = _ClipCache(audio_dir, _pick_ext(audio_format), force, base_url)
 
     old_readings: list[str] = []
+    made: dict[str, str] = {}  # line id -> the ttsHash of the clip now on it
+    changed_meanwhile: list[str] = []
     try:
         for line, default_id in iter_story_lines(story):
             spec = story_line_spec(line, voices)
@@ -328,17 +334,63 @@ async def generate_story_audio(
                 line["ttsFor"] = shown_words(line)
             else:
                 line.pop("ttsFor", None)
+            made[line.get("id") or default_id] = tts_hash
     finally:
         # Persist progress even if the engine fails mid-batch: finished clips keep their hash,
         # so a re-run only synthesizes what is still missing.
-        story_file.write_text(json.dumps(story, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        changed_meanwhile = _save_story_clips(story_file, original_text, story, made)
     out = {"ok": not old_readings, "story_json": str(story_file), "audio_dir": str(audio_dir), **cache.summary()}
+    if changed_meanwhile:
+        out["changed_meanwhile"] = changed_meanwhile
+        out["note"] = (f"story.json was saved while the voices were made: {len(changed_meanwhile)} line(s) changed or "
+                       f"went ({', '.join(changed_meanwhile[:8])}) and keep what they have — run again for them")
     if old_readings:
         out["old_readings"] = old_readings
         out["error"] = (f"{len(old_readings)} line(s) show new words under a ttsText written for others (ttsFor): "
                         f"{', '.join(old_readings[:8])} — fix the reading (ttsText, then ttsFor = the new words) or "
                         "drop ttsText, then run again")
     return out
+
+
+_CLIP_FIELDS = ("audioUrl", "durationSec", "ttsHash", "mouth")
+
+
+def _save_story_clips(story_file: Path, original_text: str, story: dict[str, Any], made: dict[str, str]) -> list[str]:
+    """write the voiced story back under the lesson's lock (safe_write: タヌ Studio's server takes it too). Unchanged on
+    disk since the batch read it: the whole story. Saved meanwhile: only the clips, onto the lines as they are now,
+    each where the line still says the words it was made for (its spec's fingerprint); the ids left out come back."""
+    with safe_write.locked(story_file):
+        current_text = story_file.read_text(encoding="utf-8")
+        if current_text == original_text:
+            text = json.dumps(story, ensure_ascii=False, indent=safe_write.json_indent(original_text)) + "\n"
+            if text != current_text:
+                safe_write.atomic_write_text(story_file, text)
+            return []
+        try:
+            current = json.loads(current_text)
+        except ValueError:  # a half-typed file: leave it as it is, the clips stay in audio/ for the next run
+            return sorted(made)
+        ours = {line.get("id") or default_id: line for line, default_id in iter_story_lines(story)}
+        voices = current.get("voices", {})
+        placed: set[str] = set()
+        for line, default_id in iter_story_lines(current):
+            lid = line.get("id") or default_id
+            tts_hash = made.get(lid)
+            spec = story_line_spec(line, voices) if tts_hash else None
+            if spec is None or spec.fingerprint() != tts_hash:
+                continue
+            for key in _CLIP_FIELDS:
+                if key in ours[lid]:
+                    line[key] = ours[lid][key]
+            if line.get("ttsText"):
+                line["ttsFor"] = shown_words(line)
+            else:
+                line.pop("ttsFor", None)
+            placed.add(lid)
+        if placed:
+            safe_write.atomic_write_text(
+                story_file, json.dumps(current, ensure_ascii=False, indent=safe_write.json_indent(current_text)) + "\n")
+        return sorted(set(made) - placed)
 
 
 _RUBY_BRACE_RE = RUBY_BRACE_RE
@@ -394,7 +446,8 @@ async def generate_dokkai_audio(
                 sent["durationSec"] = round(duration, 2)
                 sent["ttsHash"] = tts_hash
     finally:
-        dokkai_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        with safe_write.locked(dokkai_file):
+            safe_write.atomic_write_text(dokkai_file, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     return {"ok": True, "dokkai_json": str(dokkai_file), "audio_dir": str(audio_dir), **cache.summary()}
 
 

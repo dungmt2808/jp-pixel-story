@@ -45,6 +45,16 @@ VOICE_LATER = re.compile(r"^\[Missing audioUrl\]")
 AUDIO_LATER = re.compile(r"^\[(?:Audio|Missing audioUrl)\] [^/\s]+/(?:\S+ \((\S+)\)$|([^:\s]+)(?::|$))")
 
 
+def _unbased(res: dict[str, Any], base_version: str, version_read: str) -> dict[str, Any]:
+    """a save without base_version went onto the lesson as it was on disk — which the agent may never have read (the
+    Studio, a script or git changed it): say so, with the version it went onto"""
+    if base_version or not res.get("saved"):
+        return res
+    return {**res, "warning": f"saved without base_version: the change went onto version {version_read} as it was on "
+                              "disk, which you may not have read (the Studio, a script or git may have changed it) — "
+                              "pass the version lesson_get / the last edit returned as base_version"}
+
+
 def _voice_later(out: dict[str, Any]) -> dict[str, Any]:
     """the lines lesson_voice makes are listed once (needs_voice), not three times: the quick check's [Audio] warning
     and content_validator's [Missing audioUrl] issue of each become one count"""
@@ -266,7 +276,8 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
 
 def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: bool = True, force: bool = False,
                 allow_generated: bool = False, full: bool = False) -> dict:
-    return _voice_later(_lesson_edit(lesson_id, ops, base_version, save, force, allow_generated, full))
+    res = _lesson_edit(lesson_id, ops, base_version, save, force, allow_generated, full)
+    return _voice_later(_unbased(res, base_version, res.pop("_read_version", "")))
 
 
 def _lesson_edit(lesson_id: str, ops: list[dict], base_version: str, save: bool, force: bool, allow_generated: bool,
@@ -296,7 +307,8 @@ def _lesson_edit(lesson_id: str, ops: list[dict], base_version: str, save: bool,
     if res.get("conflict"):
         return {**out, "saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
     return {**out, "saved": True, "version": res["version"], "path": res["path"], "pruned": res.get("pruned", []),
-            **({"catalog": res["catalog"]} if res.get("catalog") else {}), **({"note": blocked} if blocked else {})}
+            **({"catalog": res["catalog"]} if res.get("catalog") else {}), **({"note": blocked} if blocked else {}),
+            "_read_version": version}
 
 
 def lesson_check(lesson_id: str) -> dict:
@@ -343,10 +355,10 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
     if saved.get("conflict"):
         return {"saved": False, "conflict": True, "version": saved["version"], "error": saved.get("error")}
     readings = res.get("readings") or {}
-    return {"saved": True, "version": saved["version"], "voiced": sorted(voiced), "errors": res.get("errors", {}), "format": res.get("format"),
-            "durations": {k: v.get("durationSec") for k, v in voiced.items()}, "issues": saved.get("issues", []),
-            # furigana the clip does not say: listen, then set_line reading (kana) + lesson_voice that line again
-            **({"readings": readings} if readings else {})}
+    return _unbased({"saved": True, "version": saved["version"], "voiced": sorted(voiced), "errors": res.get("errors", {}), "format": res.get("format"),
+                     "durations": {k: v.get("durationSec") for k, v in voiced.items()}, "issues": saved.get("issues", []),
+                     # furigana the clip does not say: listen, then set_line reading (kana) + lesson_voice that line again
+                     **({"readings": readings} if readings else {})}, base_version, version)
 
 
 # ------------------------------------------------------------------ songs (song_maker.py)
@@ -652,13 +664,14 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
     res = studio().save_lesson(lesson_id, work, force=True, base_version=version)
     if res.get("conflict"):
         return {"saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
-    return {"saved": True, "version": res["version"], "scene": sc.get("id"), "line": target["id"], "audio": _shown(path),
+    return _unbased({"saved": True, "version": res["version"], "scene": sc.get("id"), "line": target["id"], "audio": _shown(path),
             "durationSec": info["durationSec"], "voice": voice, "singers": styles, "lyrics": [
                 {"at": x["at"], "who": x.get("speakerLabel", ""), "jaRuby": x["jaRuby"]} for x in fields["lyrics"]],
             "dance": dance["name"], **({"swaying": swaying} if sway else {}),
             "pitch": made["pitch"], "warnings": made["warnings"], "issues": full["issues"],
             "look_at": "lesson_preview the scene while it sings (mouths, the caption)" + (
-                "" if sway else f", then dance: add_cue {{line, who, action: '{dance['name']}'}} (the sway in the song's time)")}
+                "" if sway else f", then dance: add_cue {{line, who, action: '{dance['name']}'}} (the sway in the song's time)")},
+        base_version, version)
 
 
 # ------------------------------------------------------------------ packages, pictures, videos

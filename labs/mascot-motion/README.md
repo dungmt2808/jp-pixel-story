@@ -227,7 +227,9 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
   `content_validator` thật (audio, ttsHash, asset, bảng màu…) trên **bản sao tạm** (`POST /api/validate`, không ghi gì).
 - Xem thử: app chính mở trong khung với `?preview=studio&scene=N` và nhận **bản đang sửa chưa lưu** qua `postMessage`
   (`web/src/utils/studioPreview.ts`: chỉ nghe khung cha, cùng origin hoặc cùng máy). Trên web ô **App** là `../../`; ở máy
-  chạy `cd web && npm run dev` (mặc định `http://127.0.0.1:5173/`).
+  `studio_server.py` phát `web/dist` ở `/app/` (mặc định khi đã `npm run build`; `stories/` và `shared/` lấy từ thư mục bài
+  nên giọng vừa tạo nghe được ngay), hoặc `cd web && npm run dev` (`http://127.0.0.1:5173/`). App không trả lời thì khung
+  xem thử nói lý do thay cho biểu tượng lỗi của trình duyệt.
 - **Động tác theo câu**: dưới mỗi câu, chọn ai + (sau bao nhiêu giây) + động tác → cue `{ "line": i, "people": [{ "who",
   "do" }] }`, hiện thành chip có ✕; ↑ / ↓ / ✕ trên câu mang theo mọi thứ gắn với câu đó: động tác (`cues[].line`), mẹo
   ngữ pháp (`tips[].after`) và nhãn (`labels[].afterLine`) — xoá câu thì mẹo của nó hiện sau câu trước, nhãn hiện từ câu

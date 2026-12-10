@@ -265,6 +265,24 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
    e2e-player / e2e-studio) chạy song song.
 4. Studio phục vụ `web/dist` tại `/app/`; khung xem thử báo lỗi rõ ràng.
 
+**Trạng thái P0 (đã làm, nhánh `claude/lucid-galileo-4wr286`):**
+- (1) `studio_server.py` từ chối mọi request (GET, HEAD) có `Host` không phải máy mình. `story.json` và `index.json`
+  được ghi qua `mcp-server/safe_write.py`: khoá giữa các tiến trình (flock trên thư mục; Windows dùng file khoá trong
+  thư mục tạm), file tạm riêng (`mkstemp`) rồi `os.replace`. Việc đọc, kiểm version và ghi danh mục làm trong cùng một
+  khoá. Các chỗ ghi bài khác cũng qua khoá này: `voicevox_generate_story_audio` (bài được lưu trong lúc tạo giọng thì
+  giọng gắn vào bản mới, câu đã đổi chữ thì để lại: `changed_meanwhile`), `lipsync`, `art_manifest`, `repalette`,
+  `story_build_guard`.
+- (2) MCP: `paths.py` (`resolve_in_repo`) gắn trong `tool()` cho mọi tham số đường dẫn. Lỗi trả `isError` kèm lý do:
+  exception thành `ToolError`, câu trả lời `{"error"}` thành kết quả lỗi. `mcp>=2.3,<3`. Lưu mà thiếu `base_version`
+  thì trả `warning`. `lesson_preview` / `lesson_export_mp4` / `lesson_export_status` trả thêm ảnh ghép các khung hình
+  (`pictures`). Bỏ `outputSchema {result: string}` vô nghĩa, nên `tools/list` giảm từ ≈ 62,7k xuống ≈ 51,4k ký tự.
+- (3) CI tách 3 job song song (`checks`, `e2e-player`, `e2e-studio`; `deploy` cần cả ba). Job nào hỏng thì upload
+  artifact log, JSON, khung hình. Lint nhẹ: Ruff (`E9, F63, F7, F82`) và oxlint (nhóm correctness, `.oxlintrc.json`).
+  `tsc --noEmit`. Thêm test hai bản skill phải giống nhau.
+- (4) `/app/` lấy `stories/` và `shared/` từ thư mục bài, nên giọng vừa tạo nghe được ngay. Ô App để trống thì dùng
+  `/app/`. Trước khi mở, khung xem thử thử kết nối tới app: không được thì hiện lý do và cách mở. Sau 15 giây app vẫn
+  chưa nhận bài thì cũng báo.
+
 ### P1 — nâng chất lượng agent và xuất bản (2–4 tuần)
 5. Toolsets + resources (`jp://schema/story`, `jp://direction`, `jp://song`, `jp://lesson/<id>`) + prompts
    (`make_lesson`, `add_song`, `review_lesson`); rút docstring còn ≤ 400 ký tự.

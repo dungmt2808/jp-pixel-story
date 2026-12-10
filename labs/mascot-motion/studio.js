@@ -43,7 +43,7 @@
   // ---------------------------------------------------------------------------------- state
   const CAST = ["tanu", "piyo", "daifuku"];
   const ST = {
-    tab: "motion", data: null, chars: null, scenes: null, server: false, ai: false,
+    tab: "motion", data: null, chars: null, scenes: null, server: false, ai: false, app: null,
     sel: null, role: "A", key: 0, t: 0, playing: true, speed: 1, version: 0,
     charA: "tanu", charB: "piyo", costume: "", facing: 1, scale: 3, backdrop: "plain", onion: false, skel: true, grid: false, springs: false, sfxOn: true,
     errors: {}, undo: [], redo: [], dirty: new Set(), flashes: [], anchors: [], aiCards: [], charCards: [],
@@ -189,7 +189,7 @@
   const needAiMsg = () => h("div", { class: "ai-msg bad" }, "Dán khoá Gemini API ở trên để AI chạy ngay trên trang này (hoặc chạy studio_server.py với GEMINI_API_KEY). Không có khoá: bấm “Sao chép prompt”, dán vào chatbot bất kỳ rồi dán JSON trả về ở dưới.");
 
   async function boot() {
-    try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; } } catch (e) { ST.server = false; ST.ai = false; }
+    try { const r = await fetch("api/status", { cache: "no-store" }); if (r.ok) { const st = await r.json(); ST.server = !!st.ok; ST.ai = !!st.ai; ST.app = typeof st.app === "string" ? st.app : null; } } catch (e) { ST.server = false; ST.ai = false; ST.app = null; }
     // palettes: the server reads mcp-server/palettes.py; on the website palettes.json is its generated copy
     const palRes = (await getJSON("api/palettes", null)) || (await getJSON("palettes.json", null));
     ST.palettes = (palRes && palRes.palettes) || FALLBACK_PALETTES;
@@ -2137,8 +2137,11 @@
   const APP_KEY = "studio.appUrl";
   let lessonTimer = 0;
   function defaultAppUrl() {
-    // on the website the studio is <site>/labs/mascot-motion/studio.html; on this machine the app is `npm run dev`
-    return /\/labs\/mascot-motion\//.test(location.pathname) ? new URL("../../", location.href).toString() : "http://127.0.0.1:5173/";
+    // on the website the studio is <site>/labs/mascot-motion/studio.html; on this machine studio_server.py serves the
+    // built app at /app/ (`app` in /api/status, when web/dist is built); else the app is `npm run dev`
+    if (/\/labs\/mascot-motion\//.test(location.pathname)) return new URL("../../", location.href).toString();
+    if (ST.app) return new URL(ST.app, location.href).toString();
+    return "http://127.0.0.1:5173/";
   }
   const appUrl = () => ($("#lessonApp").value || "").trim() || defaultAppUrl();
   // text in the editor that is not valid JSON yet is an unsaved change too
@@ -2628,18 +2631,60 @@
     } catch (e) { setStatus(`lỗi lưu bài: ${e.message || e}`, "dirty"); }
     finally { LS.saving = false; if (LS.session === session) renderLesson(false); }
   }
+  const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  /** a message in the preview pane (srcdoc: same origin as the Studio, so every outside word goes through escHtml) */
+  function previewMessage(html) {
+    $("#lessonFrame").removeAttribute("src");
+    $("#lessonFrame").srcdoc = `<body style="margin:0;display:grid;place-items:center;height:100vh;background:#12141c;color:#9097ad;font:14px/1.6 system-ui,sans-serif;text-align:center;padding:0 24px"><div>${html}</div></body>`;
+  }
+  /** how to get an app to preview in, for the address the Studio could not open */
+  function appHelp() {
+    const build = ST.server && !ST.app
+      ? "chạy <code>cd web &amp;&amp; npm run build</code> rồi tải lại Studio: studio_server.py phát app ở <code>/app/</code>"
+      : "chạy <code>cd web &amp;&amp; npm run dev</code> và để ô App là http://127.0.0.1:5173/";
+    return `${ST.app ? `Ô App để trống (hoặc <code>${escHtml(new URL(ST.app, location.href))}</code>): studio_server.py phát bản build web/dist. ` : ""}Hoặc ${build}.`;
+  }
+  /** is anything answering at the app's address? (no-cors: another port is another origin; only a refused or
+   * timed-out connection, or a 404 of this server's /app/, counts as "no app") */
+  async function appReachable(url) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctl.signal });
+      return r.type === "opaque" || r.ok ? "" : `HTTP ${r.status}`;
+    } catch (e) {
+      return ctl.signal.aborted ? "không trả lời sau 5 giây" : "không kết nối được";
+    } finally { clearTimeout(timer); }
+  }
   /** play the edit in the app from the selected scene (and its line `line`, "listen from this line") */
-  function previewLesson(line) {
+  async function previewLesson(line) {
     if (!LS.story) return;
     applyLessonEditor();
     const from = Number.isInteger(line) && line > 0 ? line : 0;
     let url;
     try { url = MM.Lesson.previewUrl(appUrl(), LS.id, LS.scene, from); } catch (e) { setStatus("địa chỉ App không hợp lệ", "dirty"); return; }
+    const seq = (LS.previewSeq = (LS.previewSeq || 0) + 1); // a later ▶ wins over this one's probe and watchdog
     LS.previewOrigin = new URL(url).origin;
+    LS.previewReady = 0;
     LS.view = "preview"; updateLessonView();
+    const note = $("#lessonPreviewNote");
+    note.textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}${from ? `, từ câu ${from}` : ""}…`;
+    const app = appUrl();
+    const down = await appReachable(url);
+    if (seq !== LS.previewSeq) return;
+    if (down) {
+      // the browser's own error page in the frame said nothing about why; say it, and how to start an app
+      previewMessage(`Không mở được app ở <code>${escHtml(app)}</code> (${escHtml(down)}).<br>${appHelp()}`);
+      note.textContent = `không mở được app ở ${app} (${down})`;
+      window.__lessonPreviewDown = { url: app, why: down };
+      return;
+    }
     $("#lessonFrame").removeAttribute("srcdoc"); // srcdoc wins over src
     $("#lessonFrame").src = url;
-    $("#lessonPreviewNote").textContent = `đang mở ${LS.id} ở cảnh ${LS.scene}${from ? `, từ câu ${from}` : ""}…`;
+    setTimeout(() => { // the page opened but never asked for the story: not this app, or a build before ?preview=studio
+      if (seq !== LS.previewSeq || LS.previewReady === seq) return;
+      note.textContent = `app ở ${app} chưa nhận bài sau 15 giây: địa chỉ có đúng là app jp-pixel-story không, bản build có cũ quá không (cd web && npm run build)?`;
+    }, 15000);
   }
   // the app in the frame asks for the story it should play (studioPreview.ts): answer with the edited one
   window.addEventListener("message", (e) => {
@@ -2647,6 +2692,7 @@
     if (!frame || e.source !== frame.contentWindow || !LS.story || e.origin !== LS.previewOrigin) return;
     const d = e.data || {};
     if (d.type !== MM.Lesson.PREVIEW_READY || d.id !== LS.id) return;
+    LS.previewReady = LS.previewSeq;
     // + the studio's motions / characters as they are now (unsaved edits included): the preview plays THESE, not the
     // motions.json the app was built with
     // lines whose words changed play without their old clip and mouth shapes (MM.Lesson.previewStory)
@@ -3365,9 +3411,10 @@
       try { localStorage.setItem(APP_KEY, $("#lessonApp").value.trim()); } catch (e) { /* private mode */ }
       if (!ST.server) loadLessons(true);
     };
-    $("#lessonFrame").srcdoc = `<body style="margin:0;display:grid;place-items:center;height:100vh;background:#12141c;color:#9097ad;font:14px/1.6 system-ui,sans-serif;text-align:center;padding:0 24px">
-      <div>Chọn bài và cảnh, bấm <b style="color:#f2a24a">▶ Xem thử cảnh này</b>: app chính phát cảnh đó với bản đang sửa (chưa cần lưu).<br>
-      Ở máy: chạy <code>cd web &amp;&amp; npm run dev</code> rồi để ô App là http://127.0.0.1:5173/</div></body>`;
+    previewMessage(`Chọn bài và cảnh, bấm <b style="color:#f2a24a">▶ Xem thử cảnh này</b>: app chính phát cảnh đó với bản đang sửa (chưa cần lưu).<br>
+      ${ST.app ? "Ở máy: studio_server.py phát app (bản build web/dist) ở <code>/app/</code>. Đang sửa engine? Chạy <code>cd web &amp;&amp; npm run dev</code> và để ô App là http://127.0.0.1:5173/"
+    : ST.server ? "Ở máy: chạy <code>cd web &amp;&amp; npm run build</code> rồi tải lại (studio_server.py phát app ở <code>/app/</code>), hoặc <code>cd web &amp;&amp; npm run dev</code> và để ô App là http://127.0.0.1:5173/"
+      : "Ở máy: chạy <code>cd web &amp;&amp; npm run dev</code> rồi để ô App là http://127.0.0.1:5173/"}`);
     $("#lessonJson").addEventListener("input", onLessonInput);
     $("#lessonNew").onclick = () => { const f = $("#lessonNewForm"); f.hidden = !f.hidden; if (!f.hidden) $("#lessonNewId").focus(); };
     $("#lessonNewForm").addEventListener("submit", createLesson);

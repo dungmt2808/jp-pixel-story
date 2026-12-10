@@ -10,20 +10,26 @@ Exposes two local toolkits to AI Coding Agents (Antigravity & Claude Code):
 
 from __future__ import annotations
 
+import base64
+import functools
+import inspect
+import io
 import json
-from typing import Any
+from pathlib import Path
+from typing import Any, Callable
+
+from mcp.server.mcpserver import MCPServer as FastMCP
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
 
 try:
-    from mcp.server.mcpserver import MCPServer as FastMCP
-except ImportError:
-    from mcp.server.fastmcp import FastMCP  # type: ignore[no-redef]
-try:
-    from mcp.types import ToolAnnotations
-except ImportError:  # an mcp 1.x older than tool annotations
-    ToolAnnotations = None  # type: ignore[assignment,misc]
+    from mcp.shared.exceptions import MCPError
+except ImportError:  # pragma: no cover - a 2.x that moved it
+    MCPError = ()  # type: ignore[assignment,misc]
 
 import direction
 import provenance
+from paths import resolve_in_repo
 from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
@@ -63,8 +69,6 @@ mcp = FastMCP("jp-pixel-studio")
 def _hints(read_only: bool = False, destructive: bool = False, idempotent: bool = False) -> Any:
     """MCP tool annotations: a client may run a read-only tool without asking and asks before one that can overwrite
     or remove what is there. Every tool here works on local files and the local VOICEVOX engine (no open world)."""
-    if ToolAnnotations is None:
-        return None
     h: dict[str, Any] = {"readOnlyHint": read_only, "openWorldHint": False}
     if not read_only:
         h.update(destructiveHint=destructive, idempotentHint=idempotent)
@@ -77,14 +81,128 @@ ADDS = _hints()  # adds something (a frame, a lesson, a job): the same call agai
 OVERWRITES = _hints(destructive=True, idempotent=True)  # may overwrite or remove what is there (in-place edits)
 
 
-def tool(hints: Any):
-    """@mcp.tool() with its annotations (an mcp without them gets the plain decorator)."""
-    if hints is None:
-        return mcp.tool()
+R, W = "r", "w"  # a path parameter the tool reads / writes (paths.resolve_in_repo)
+# a tool whose {"error"} is what it found, not a failed call: VOICEVOX not running is the health check's answer
+ERROR_IS_THE_ANSWER = {"voicevox_health"}
+PICTURES_MAX = 6  # frames on the contact sheet a preview / an export answers with
+# pixellab_relock_palette / pixellab_cleanup_sprite: the input is overwritten when output_path is empty
+_OVERWRITES_INPUT: Callable[[dict[str, Any]], bool] = lambda a: not a.get("output_path")  # noqa: E731
+PICTURE_WIDTH = 320  # each, nearest-neighbour: a 960-wide frame of the 320×200 stage is one stage pixel per pixel
+
+
+def tool(hints: Any, paths: dict[str, str | Callable[[dict[str, Any]], bool]] | None = None, *, pictures: bool = False):
+    """@mcp.tool() with its annotations, and the same contract for every tool:
+
+    - `paths`: {parameter: R | W | f(arguments) -> writes?}. A relative path is anchored at the repo root, and a tool
+      never writes outside the repo, the system temp folder and the lessons folder (paths.py) — a list of paths is
+      checked item by item;
+    - a failure comes back as an MCP error result (isError) with its reason: an exception (the SDK alone answers a
+      crash with "Error executing tool X", no reason) and an answer {"error": ...} (the JSON stays the text);
+    - `pictures`: the answer's PNG frames (`frames[].file`) also come back as one small contact sheet image, so an
+      agent sees them without opening files (the tool's `pictures=False` leaves it out).
+
+    No outputSchema: every answer is a JSON text, and {"result": string} only told a client that much."""
+    paths = paths or {}
+
+    def decorate(fn: Callable[..., Any]) -> Callable[..., Any]:
+        sig = inspect.signature(fn)
+        name = fn.__name__
+        unknown = set(paths) - set(sig.parameters)
+        assert not unknown, f"{name}: no parameter {unknown}"
+
+        def prepare(args: tuple, kwargs: dict) -> inspect.BoundArguments:
+            bound = sig.bind(*args, **kwargs)
+            bound.apply_defaults()
+            for pname, mode in paths.items():
+                value = bound.arguments.get(pname)
+                if not value:
+                    continue  # "" / None: the tool's own default (exporter/out/...)
+                writes = mode(bound.arguments) if callable(mode) else mode == W
+                one = lambda v: str(resolve_in_repo(v, write=writes, what=pname))  # noqa: E731
+                bound.arguments[pname] = [one(v) for v in value] if isinstance(value, list) else one(value)
+            return bound
+
+        def finish(res: Any, bound: inspect.BoundArguments) -> Any:
+            return _answer(name, res, pictures and bool(bound.arguments.get("pictures", True)))
+
+        def failed(exc: Exception) -> ToolError:
+            return ToolError(f"{type(exc).__name__}: {exc}" if not isinstance(exc, ValueError) else str(exc))
+
+        if inspect.iscoroutinefunction(fn):
+            @functools.wraps(fn)
+            async def run_async(*args: Any, **kwargs: Any) -> Any:
+                try:
+                    bound = prepare(args, kwargs)
+                    res = await fn(*bound.args, **bound.kwargs)
+                except (ToolError, MCPError):
+                    raise
+                except Exception as exc:  # noqa: BLE001 — the agent reads why, instead of "Error executing tool"
+                    raise failed(exc) from exc
+                return finish(res, bound)
+            wrapped: Callable[..., Any] = run_async
+        else:
+            @functools.wraps(fn)
+            def run_sync(*args: Any, **kwargs: Any) -> Any:
+                try:
+                    bound = prepare(args, kwargs)
+                    res = fn(*bound.args, **bound.kwargs)
+                except (ToolError, MCPError):
+                    raise
+                except Exception as exc:  # noqa: BLE001
+                    raise failed(exc) from exc
+                return finish(res, bound)
+            wrapped = run_sync
+        return mcp.tool(annotations=hints, structured_output=False)(wrapped)
+
+    return decorate
+
+
+def _answer(name: str, res: Any, want_pictures: bool) -> Any:
+    """a tool's JSON text as an MCP result: isError when it is {"error": ...}; the frames' contact sheet when asked"""
+    if not isinstance(res, str):
+        return res
     try:
-        return mcp.tool(annotations=hints)
-    except TypeError:
-        return mcp.tool()
+        data = json.loads(res)
+    except ValueError:
+        return res
+    if not isinstance(data, dict):
+        return res
+    if data.get("error") and name not in ERROR_IS_THE_ANSWER:
+        return CallToolResult(content=[TextContent(type="text", text=res)], is_error=True)
+    sheet = _contact_sheet(data) if want_pictures else None
+    if sheet is None:
+        return res
+    return CallToolResult(content=[TextContent(type="text", text=res),
+                                   ImageContent(type="image", mime_type="image/png", data=sheet)])
+
+
+def _contact_sheet(data: dict[str, Any]) -> str | None:
+    """the answer's PNG frames (frames[].file; at most PICTURES_MAX, spread over them) side by side, each
+    PICTURE_WIDTH wide (nearest-neighbour), 3 a row, in the order of `frames` — base64 PNG, or None without frames"""
+    from PIL import Image
+
+    files = [Path(f["file"]) for f in data.get("frames") or [] if isinstance(f, dict) and isinstance(f.get("file"), str)]
+    files = [f for f in files if f.suffix.lower() == ".png" and f.is_file()]
+    if not files:
+        return None
+    if len(files) > PICTURES_MAX:  # first, last and evenly between
+        step = (len(files) - 1) / (PICTURES_MAX - 1)
+        files = [files[round(i * step)] for i in range(PICTURES_MAX)]
+    thumbs = []
+    for f in files:
+        with Image.open(f) as im:
+            im = im.convert("RGB")
+            scale = PICTURE_WIDTH / im.width
+            thumbs.append(im.resize((PICTURE_WIDTH, max(1, round(im.height * scale))), Image.Resampling.NEAREST))
+    cols, gap = min(3, len(thumbs)), 4
+    rows = -(-len(thumbs) // cols)
+    cell_h = max(t.height for t in thumbs)
+    sheet = Image.new("RGB", (cols * PICTURE_WIDTH + (cols - 1) * gap, rows * cell_h + (rows - 1) * gap), (18, 20, 28))
+    for i, t in enumerate(thumbs):
+        sheet.paste(t, ((i % cols) * (PICTURE_WIDTH + gap), (i // cols) * (cell_h + gap)))
+    buf = io.BytesIO()
+    sheet.save(buf, format="PNG", optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +224,7 @@ async def voicevox_list_speakers(base_url: str = DEFAULT_VOICEVOX_URL) -> str:
     return json.dumps(speakers, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"output_path": W})
 async def voicevox_synthesize_line(
     text: str,
     speaker_id: int,
@@ -129,7 +247,7 @@ async def voicevox_synthesize_line(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"story_json_path": W})
 async def voicevox_generate_story_audio(
     story_json_path: str,
     force: bool = False,
@@ -146,7 +264,7 @@ async def voicevox_generate_story_audio(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"html_path": W})
 async def voicevox_generate_standalone_pack(
     html_path: str,
     story_id: str,
@@ -178,7 +296,7 @@ async def voicevox_generate_standalone_pack(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"dokkai_json_path": W})
 async def voicevox_generate_dokkai_audio(
     dokkai_json_path: str,
     force: bool = False,
@@ -200,7 +318,7 @@ async def voicevox_generate_dokkai_audio(
 # ---------------------------------------------------------------------------
 
 
-@tool(READS)
+@tool(READS, paths={"story_dir": R, "web_public_dir": R})
 def story_validate_content(
     story_dir: str,
     web_public_dir: str | None = None,
@@ -210,7 +328,7 @@ def story_validate_content(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(READS)
+@tool(READS, paths={"stories_root": R, "web_public_dir": R})
 def story_validate_catalog(
     stories_root: str,
     web_public_dir: str | None = None,
@@ -225,7 +343,7 @@ def story_validate_catalog(
 # ---------------------------------------------------------------------------
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_path": W})
 def jlpt_clean_exam_image(
     input_path: str,
     output_path: str,
@@ -248,7 +366,7 @@ def pixellab_list_palettes() -> str:
     return json.dumps(list_palettes_info(), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"input_path": _OVERWRITES_INPUT, "output_path": W})
 def pixellab_relock_palette(
     input_path: str,
     output_path: str = "",
@@ -261,7 +379,7 @@ def pixellab_relock_palette(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_path": W})
 def pixellab_clean_background(
     input_path: str,
     output_path: str,
@@ -286,7 +404,7 @@ def pixellab_clean_background(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_path": W})
 def pixellab_clean_sprite(
     input_path: str,
     output_path: str,
@@ -329,7 +447,7 @@ def pixellab_clean_sprite(
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_dir": W})
 def pixellab_slice_spritesheet(
     input_path: str,
     output_dir: str,
@@ -398,13 +516,13 @@ def pixellab_slice_spritesheet(
 # ---------------------------------------------------------------------------------------------
 
 
-@tool(READS)
+@tool(READS, paths={"input_path": R})
 def pixellab_detect_grid(input_path: str) -> str:
     """Measure the fake-pixel grid (pitch + offset) of an AI pixel-art image and say whether it is real pixel art."""
     return json.dumps(detect_grid(input_path), ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_path": W})
 def pixellab_depixelize(
     input_path: str, output_path: str, palette_name: str = "none", source: dict[str, Any] | None = None
 ) -> str:
@@ -412,7 +530,7 @@ def pixellab_depixelize(
     return json.dumps(depixelize(input_path, output_path, palette_name=palette_name, source=source), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"input_path": _OVERWRITES_INPUT, "output_path": W})
 def pixellab_cleanup_sprite(
     input_path: str,
     output_path: str = "",
@@ -429,13 +547,13 @@ def pixellab_cleanup_sprite(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(READS)
+@tool(READS, paths={"input_path": R})
 def pixellab_sprite_quality(input_path: str, outline_color: str = "#241712") -> str:
     """Report orphan-pixel ratio, outline compliance and colour count of a sprite."""
     return json.dumps(sprite_quality(input_path, outline_color), ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"image_paths": R})
 def pixellab_extract_palette(
     image_paths: list[str], n_colors: int = 16, base_palette: str = "", save_as: str = "", description: str = ""
 ) -> str:
@@ -444,7 +562,7 @@ def pixellab_extract_palette(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"input_path": R, "output_path": W})
 def pixellab_extract_object(
     input_path: str,
     output_path: str,
@@ -466,7 +584,7 @@ def pixellab_extract_object(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"manifest_path": W})
 def pixellab_apply_art_manifest(
     manifest_path: str, dry_run: bool = False, only: list[str] | None = None, rebuild_palette: bool = False
 ) -> str:
@@ -484,7 +602,7 @@ character in one sheet, for acting and `interaction.drive`). `items`: hand-made 
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"story_dir": W})
 def pixellab_repalette_story(
     story_dir: str, palette_name: str, n_colors: int = 64, dither: float = 0.0, sprite_max_colors: int = 32,
     dry_run: bool = False,
@@ -501,7 +619,7 @@ def pixellab_repalette_story(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(READS)
+@tool(READS, paths={"provenance_path": R})
 def pixellab_reprocess(provenance_path: str, names: list[str] | None = None) -> str:
     """Replay the recorded processing of assets (provenance.json) and check the results are byte-identical."""
     return json.dumps(provenance.reprocess(provenance_path, names), ensure_ascii=False, indent=2)
@@ -512,20 +630,20 @@ def pixellab_reprocess(provenance_path: str, names: list[str] | None = None) -> 
 # ---------------------------------------------------------------------------------------------
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"sheet_dir": W})
 def pixellab_lock_expressions(sheet_dir: str, region: list[int] | None = None, base_frame: int = 0) -> str:
     """Make every frame of an expression sheet identical to the base frame outside the face region (auto-detected or [x0, y0, x1, y1]) -> no body flicker."""
     res = lock_expressions(sheet_dir, region=region or "auto", base_frame=base_frame)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(ADDS)
+@tool(ADDS, paths={"sheet_dir": W, "patch_path": R})
 def pixellab_add_expression(sheet_dir: str, patch_path: str, x: int, y: int, clip: str = "") -> str:
     """Append a new expression frame = base frame + a small patch (e.g. sad mouth) at (x, y); optionally add it to a clip."""
     return json.dumps(add_expression(sheet_dir, patch_path, x=x, y=y, clip=clip), ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"sheet_dir": lambda a: not a.get("out_dir"), "out_dir": W})
 def pixellab_build_rig(sheet_dir: str, out_dir: str = "", neck_row: int | None = None, neck_extension: int = 3) -> str:
     """Split a bust expression sheet at the neck into head frames + body + rig.json so the engine can breathe / nod / bob the head without new art."""
     res = build_rig(sheet_dir, out_dir or None, neck_row=neck_row, neck_extension=neck_extension)
@@ -537,7 +655,7 @@ def pixellab_build_rig(sheet_dir: str, out_dir: str = "", neck_row: int | None =
 # ---------------------------------------------------------------------------
 
 
-@tool(READS)
+@tool(READS, paths={"raws": R, "ref_path": R})
 def pixellab_measure_prescale(raws: list[str], ref_path: str, head_colour: str, ref_crop: list[int] | None = None) -> str:
     """art.json `prescale` factors for key-pose raws: the reference's head over each raw's head (face-skin
     area; `head_colour` "#rrggbb" sampled from the reference). Image models draw kneeling / crouching poses
@@ -545,7 +663,7 @@ def pixellab_measure_prescale(raws: list[str], ref_path: str, head_colour: str, 
     return json.dumps(prescale_for(raws, ref_path, head_colour, crop=ref_crop), ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_path": W})
 def pixellab_stage_clip_input(cast: list[dict[str, Any]], out_path: str, size: list[int] | None = None,
                               ground: int = 680, props: list[dict[str, Any]] | None = None) -> str:
     """First frame for an image-to-video clip (or a 'beside the master' reference): characters keyed out of
@@ -557,13 +675,13 @@ def pixellab_stage_clip_input(cast: list[dict[str, Any]], out_path: str, size: l
     return json.dumps({"out": out_path, "boxes": boxes}, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"clip_path": R, "out_path": W})
 def pixellab_clip_sheet(clip_path: str, out_path: str, every: float = 0.5) -> str:
     """Contact sheet of a clip: one frame every `every` seconds, labelled with its time, to pick key poses from."""
     return json.dumps({"out": contact_sheet(clip_path, out_path, every=every)})
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"clip_path": R, "out_dir": W, "master": R})
 def pixellab_poses_from_clip(clip_path: str, out_dir: str, picks: dict[str, list[float]],
                              cast: list[dict[str, Any]] | None = None, ref_height: float | None = None,
                              master: str = "", rest_time: float = 0.0) -> str:
@@ -578,7 +696,7 @@ def pixellab_poses_from_clip(clip_path: str, out_dir: str, picks: dict[str, list
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"image_path": R, "out_path": W})
 def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: float) -> str:
     """A pose drawn BESIDE the reproduced master in one picture (the master is the ruler, so the pose cannot
     come back too big) -> the pose alone as a raw at the reference scale (`ref_height` = standing height)."""
@@ -590,25 +708,25 @@ def pixellab_pose_beside_master(image_path: str, out_path: str, ref_height: floa
 # ---------------------------------------------------------------------------
 
 
-@tool(READS)
+@tool(READS, paths={"mascot_dir": R})
 def mascot_validate_data(mascot_dir: str) -> str:
     """Validate motions.json, characters.json, and scenes.json inside a mascot studio folder (including P1 curves/ranges)."""
     return json.dumps(validate_mascot_data(mascot_dir), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"characters_json_path": W})
 def mascot_register_guest(key: str, spec: dict[str, Any], characters_json_path: str) -> str:
     """Validate and atomically add/update a custom biped or bird guest character in characters.json."""
     return json.dumps(register_mascot_guest(key, spec, characters_json_path), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"motions_json_path": W})
 def mascot_upsert_motion(name: str, motion: dict[str, Any], motions_json_path: str) -> str:
     """Validate and atomically insert/update a solo keyframe motion or duet in motions.json."""
     return json.dumps(upsert_mascot_motion(name, motion, motions_json_path), ensure_ascii=False, indent=2)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_dir": W})
 def mascot_export_motion(name: str, out_dir: str, request: str = "", character: str = "tanu") -> str:
     """Pack a motion of labs/mascot-motion/motions.json as a motion card for another AI (or a person) to edit:
     <name>.motion.json (format tanu-motion/1: the motion, its keys in words, every field's range and meaning, the
@@ -617,7 +735,7 @@ def mascot_export_motion(name: str, out_dir: str, request: str = "", character: 
     return json.dumps(export_motion_card(name, out_dir, request=request, character=character), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"card_path": R})
 def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, force: bool = False) -> str:
     """Check an edited motion card (or a bare motion JSON) and write it into labs/mascot-motion/motions.json:
     structure and ranges, a loop that does not pop, every `motion.checks` predicate verified on the drawn character
@@ -626,7 +744,7 @@ def mascot_import_motion(card_path: str, as_name: str = "", write: bool = True, 
     return json.dumps(import_motion_card(card_path, as_name=as_name, write=write, force=force), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"audio_path": R, "story_dir": W})
 def audio_mouth_timeline(audio_path: str, text: str = "", story_dir: str = "", overwrite: bool = False) -> str:
     """Lip sync for audio that is not from VOICEVOX (a recorded voice, another TTS): the mouth timeline
     ("0.00:n 0.12:a …", the format of story lines' `mouth`) from Rhubarb Lip Sync when $RHUBARB_BIN points to it
@@ -637,7 +755,7 @@ def audio_mouth_timeline(audio_path: str, text: str = "", story_dir: str = "", o
     return json.dumps(mouth_from_audio(audio_path, text=text or None), ensure_ascii=False, indent=2)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"export_dir": R, "story_dir": W})
 def mascot_export_to_story(
     export_dir: str,
     story_dir: str,
@@ -766,9 +884,10 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
                         allow_generated=allow_generated)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_dir": W}, pictures=True)
 def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
-                   width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "") -> str:
+                   width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "",
+                   pictures: bool = True) -> str:
     """Look at a lesson: PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the
     exporter's virtual clock (games play themselves), from the lesson's package (the Studio's motions and guests
     included). Open the PNGs and check the characters, costumes, game cards, captions before saying a lesson is
@@ -778,12 +897,14 @@ def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None
     the caption under it). width 0 = 960 (1080 for 9:16). Needs web/dist (cd web && npm run build).
     Runs as a job of this server: it waits up to wait_sec (≤ 50), then answers done with the PNGs, or
     {running, job} — the first browser of a fresh container takes about a minute; lesson_preview(lesson_id,
-    job=<that job>) waits for it again, and the same preview asked again joins the job already running."""
+    job=<that job>) waits for it again, and the same preview asked again joins the job already running.
+    Done, the answer also carries the frames as one image (a contact sheet, 320 px each, in the order of `frames`);
+    pictures=False: the PNG paths only."""
     return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
                         grid=grid, aspect=aspect, wait_sec=wait_sec, job=job)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_path": W})
 def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> str:
     """The lesson as <id>.lesson.zip (story.json, every clip and picture it plays, the motions and guest characters
     it uses, credits VOICEVOX:<character>, licence; format in story-schema.md), default exporter/out/. Refused
@@ -791,9 +912,10 @@ def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> s
     return _studio_call(lesson_tools.lesson_package, lesson_id, out_path=out_path, force=force)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_path": W}, pictures=True)
 def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
-                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10") -> str:
+                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10",
+                      pictures: bool = True) -> str:
     """An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact
     times, credits in the metadata), default exporter/out/<id>.mp4 (<id>-9x16.mp4, <id>-voice.mp4). It takes minutes (every frame is rendered), so it
     runs as a job: this call waits up to wait_sec (≤ 50) and answers either the result or {running, job, progress} —
@@ -804,15 +926,17 @@ def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: 
     <mp4>.description.txt, the text to post with it (title, what it teaches, the credits, hashtags). aspect="9:16": a
     vertical 1080×1920 video for TikTok / Reels / Shorts (each scene framed round its people, the caption under it);
     voice_only=True leaves the music out (to add a sound in the app). width 0 = 960 (1080 for 9:16). Needs web/dist; refused while content_validator has issues
-    unless force=True."""
+    unless force=True. Done, the answer also carries up to 6 of the frames as one image (first, last and between);
+    pictures=False: the PNG paths only."""
     return _studio_call(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
                         force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec, aspect=aspect)
 
 
-@tool(READS)
-def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40) -> str:
+@tool(READS, pictures=True)
+def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40, pictures: bool = True) -> str:
     """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
-    its result (as lesson_export_mp4 gives it) or {running, progress} — call again until done."""
+    its result (as lesson_export_mp4 gives it, frames as one image unless pictures=False) or {running, progress} —
+    call again until done."""
     return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
 
 
@@ -858,7 +982,7 @@ def lesson_song(lesson_id: str, score: dict[str, Any], scene: str, voice: str = 
                         at=None if at < 0 else at, vi=vi, base_version=base_version, allow_generated=allow_generated, sway=sway)
 
 
-@tool(MAKES)
+@tool(MAKES, paths={"out_dir": W})
 def character_export_card(key: str, out_dir: str = "", request: str = "") -> str:
     """A guest character (or ネコ座長 / つる as a base for a new one) as a card for another AI or a person:
     <key>.character.json (format tanu-character/1: the spec, every field and colour, the rules), <key>.sheet.png
@@ -867,7 +991,7 @@ def character_export_card(key: str, out_dir: str = "", request: str = "") -> str
     return _studio_call(lesson_tools.character_export_card, key, out_dir=out_dir, request=request)
 
 
-@tool(OVERWRITES)
+@tool(OVERWRITES, paths={"card_path": lambda a: not a.get("write", True)})
 def character_import_card(card_path: str, as_key: str = "", write: bool = True, force: bool = False) -> str:
     """Check an edited character card (or {key, spec}, or a bare spec) with the Studio's rules and write it into
     labs/mascot-motion/characters.json guests. Errors (a missing colour, a main-cast key …) always refuse; warnings

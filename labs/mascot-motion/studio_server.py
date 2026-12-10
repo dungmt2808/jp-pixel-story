@@ -44,6 +44,11 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
   GET  /api/song/audio?f=<fingerprint>.mp3
   POST /api/song/sing     {"id", "story", "score", "scene", "line", "voice"}   the song sung as the clip of line `line`
                      (stories/<id>/audio/<line>-<hash>): the line's fields come back for the Studio to merge
+  GET  /app/…        the built app (web/dist; cd web && npm run build) with the lessons as they are on disk now: the lesson
+                     tab plays its preview here (`app` in /api/status), no `npm run dev` needed
+Every request must name this machine in its Host header (reads too: DNS rebinding); a request that changes something
+must also not come from a page of another site (Origin, Sec-Fetch-Site). story.json and stories/index.json are written
+under a lock shared with the MCP server's process (mcp-server/safe_write.py).
 Without this server the studio still runs from any static server (edit, preview, download files, copy the AI prompt).
 """
 from __future__ import annotations
@@ -60,8 +65,8 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
-import threading
 import time
 import urllib.error
 import urllib.parse
@@ -82,6 +87,15 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 EPISODE_SOURCES = ("demo.js", "theater_src.js", "crafts_src.js", "hug_src.js", "tsukimi_src.js", "matane_src.js")
 # the lessons (STUDIO_STORIES_DIR: another copy, e.g. the authoring E2E's scratch folder)
 STORIES_DIR = Path(os.environ["STUDIO_STORIES_DIR"]).resolve() if os.environ.get("STUDIO_STORIES_DIR") else REPO_ROOT / "web" / "public" / "stories"
+# the built app (cd web && npm run build): served at /app/ so the lesson tab's preview needs no second server
+WEB_DIST = REPO_ROOT / "web" / "dist"
+
+# mcp-server/safe_write.py: the cross-process lock and the atomic write the MCP server takes too. Imported by its name
+# (not _load_mcp_module) so that in the MCP server's process — lesson_tools loads this file — both share one module
+# and one table of held locks.
+if str(REPO_ROOT / "mcp-server") not in sys.path:
+    sys.path.append(str(REPO_ROOT / "mcp-server"))
+import safe_write  # noqa: E402
 
 
 class VoicevoxUnavailableError(RuntimeError):
@@ -205,12 +219,25 @@ def has_ai_credentials() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or os.environ.get("STUDIO_AI_PROXY"))
 
 
-def is_local_request(headers, server_port: int) -> bool:
+def is_local_host(headers) -> bool:
+    """the request names this machine in its Host header. Every request is checked, reads too: a page of another site
+    whose name is pointed at 127.0.0.1 (DNS rebinding) sends its own name as Host, and would otherwise read the
+    lessons and videos as if it were this origin."""
     host = headers.get("Host")
     if host:
-        parsed_host = urllib.parse.urlsplit(f"//{host}")
-        if (parsed_host.hostname or "").lower() not in LOCAL_HOSTS:
+        try:
+            name = urllib.parse.urlsplit(f"//{host}").hostname
+        except ValueError:
             return False
+        if (name or "").lower() not in LOCAL_HOSTS:
+            return False
+    return True
+
+
+def is_local_request(headers, server_port: int) -> bool:
+    """a request that may change something: a local Host, and not sent by a page of another site"""
+    if not is_local_host(headers):
+        return False
     fetch_site = (headers.get("Sec-Fetch-Site") or "").lower()
     if fetch_site == "cross-site":
         return False
@@ -225,18 +252,7 @@ def is_local_request(headers, server_port: int) -> bool:
 
 
 def write_json(path: Path, obj) -> None:
-    text = json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-            fh.flush()
-        os.replace(tmp_path, path)
-    except Exception:
-        tmp_path.unlink(missing_ok=True)
-        raise
+    safe_write.atomic_write_text(path, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
 def data_url_bytes(url: str) -> bytes:
@@ -372,7 +388,7 @@ def create_lesson(story: dict, entry: dict | None = None) -> dict:
     if story.get("engine") != "cinema":
         raise ValueError("engine: a Studio lesson runs on the cinema engine")
     index_path = STORIES_DIR / "index.json"
-    with _SAVE_LOCK:
+    with safe_write.locked(index_path):  # the catalog, across processes (the MCP server's lesson_create too)
         index_text = index_path.read_text(encoding="utf-8") if index_path.exists() else '{\n  "stories": []\n}\n'
         catalog = json.loads(index_text)
         folder = STORIES_DIR / sid
@@ -386,11 +402,9 @@ def create_lesson(story: dict, entry: dict | None = None) -> dict:
         fields.setdefault("level", story.get("level", ""))
         folder.mkdir(parents=True)
         out = json.dumps(story, ensure_ascii=False, indent=1) + "\n"
-        (folder / "story.json").write_text(out, encoding="utf-8")
+        safe_write.atomic_write_text(folder / "story.json", out)
         catalog.setdefault("stories", []).append(fields)
-        tmp = index_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n", encoding="utf-8")
-        tmp.replace(index_path)
+        safe_write.atomic_write_text(index_path, json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n")
     path = folder / "story.json"
     shown = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
     return {"created": True, "path": str(shown), "version": file_version(out), "entry": fields}
@@ -546,13 +560,12 @@ def file_version(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-_SAVE_LOCK = threading.Lock()
-
-
 def save_lesson(story_id: str, story: dict, force: bool = False, base_version: str | None = None,
                 overwrite: bool = False) -> dict:
     path = story_folder(story_id) / "story.json"
-    with _SAVE_LOCK:  # the version check and the write are one step (ThreadingHTTPServer)
+    # the version check and the write are one step — across processes: the Studio's server and the MCP server's
+    # lesson_edit / lesson_voice save the same file (safe_write.locked, not a lock of this process only)
+    with safe_write.locked(path):
         text = path.read_text(encoding="utf-8")
         current = file_version(text)
         if base_version and base_version != current and not overwrite:
@@ -562,9 +575,7 @@ def save_lesson(story_id: str, story: dict, force: bool = False, base_version: s
         if res["issues"] and not force:
             return {**res, "saved": False, "version": current}
         out = json.dumps(story, ensure_ascii=False, indent=json_indent(text)) + "\n"
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(out, encoding="utf-8")
-        tmp.replace(path)
+        safe_write.atomic_write_text(path, out)
         try:
             previous = json.loads(text)
         except ValueError:
@@ -585,6 +596,11 @@ def sync_catalog_entry(story_id: str, story: dict, previous: dict | None = None)
     description the Studio wrote. A hand-written entry's own words (a longer titleVi, a description) stay. What changed
     ({field: [before, after]}), nothing written when nothing did."""
     index_path = STORIES_DIR / "index.json"
+    with safe_write.locked(index_path):  # read, change, write the catalog as one step (another process saves too)
+        return _sync_catalog_entry(index_path, story_id, story, previous)
+
+
+def _sync_catalog_entry(index_path: Path, story_id: str, story: dict, previous: dict | None) -> dict:
     try:
         index_text = index_path.read_text(encoding="utf-8")
         catalog = json.loads(index_text)
@@ -607,9 +623,7 @@ def sync_catalog_entry(story_id: str, story: dict, previous: dict | None = None)
         return {}
     for k, (_, v) in changed.items():
         entry[k] = v
-    tmp = index_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n", encoding="utf-8")
-    tmp.replace(index_path)
+    safe_write.atomic_write_text(index_path, json.dumps(catalog, ensure_ascii=False, indent=json_indent(index_text)) + "\n")
     return changed
 
 
@@ -693,6 +707,35 @@ def package_lesson(story_id: str, story: dict, force: bool = False, motions: dic
     return {**res, "packaged": True, "zip": data, "manifest": manifest}
 
 
+def app_url() -> str | None:
+    """where this server serves the app (relative to the Studio), or None without a build (web/dist/index.html)"""
+    return "app/" if (WEB_DIST / "index.html").is_file() else None
+
+
+def app_file(rel: str) -> Path | None:
+    """the file of /app/<rel>: stories/ and shared/ from the lessons folder first (STORIES_DIR and the folder it is
+    in: what the Studio and the MCP tools write), labs/mascot-motion/ from this folder, the rest from web/dist"""
+    rel = rel.split("#")[0]
+    if not rel or rel.endswith("/"):
+        rel += "index.html"
+    if not (WEB_DIST / "index.html").is_file():
+        return None
+    roots: list[tuple[Path, str]] = []
+    if rel.startswith(("stories/", "shared/")):
+        roots.append((STORIES_DIR.parent, rel))
+    if rel.startswith("labs/mascot-motion/"):
+        roots.append((HERE, rel[len("labs/mascot-motion/"):]))
+    roots.append((WEB_DIST, rel))
+    for root, sub in roots:
+        base = root.resolve()
+        path = (base / sub).resolve()
+        if path != base and not path.is_relative_to(base):  # ../ out of the folder
+            return None
+        if path.is_file():
+            return path
+    return None
+
+
 class Handler(SimpleHTTPRequestHandler):
     root: Path = HERE
 
@@ -738,10 +781,43 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("body too large")
         return json.loads(self.rfile.read(n) or b"null")
 
-    def do_GET(self):
+    def do_HEAD(self):
+        if not is_local_host(self.headers):
+            return self.reply(403, {"error": "forbidden host"})
         route = self.path.split("?")[0]
+        if route == "/app" or route.startswith("/app/"):
+            return self.send_app(route, head=True)
+        return super().do_HEAD()
+
+    def send_app(self, route: str, head: bool = False):
+        """/app/…: the built app (web/dist) with the lessons as they are now (web/public/stories and shared, so a voice
+        made a minute ago plays without a rebuild): the lesson tab's preview on this server, no `npm run dev` needed"""
+        if route == "/app":
+            self.send_response(301)
+            self.send_header("Location", "/app/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        path = app_file(urllib.parse.unquote(route[len("/app/"):]))
+        if path is None:
+            return self.reply(404, {"error": f"{route}: not in the app (web/dist: cd web && npm run build)"})
+        ctype = self.guess_type(str(path))
+        if head:
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(path.stat().st_size))
+            self.end_headers()
+            return None
+        return self.send_file(path, ctype)
+
+    def do_GET(self):
+        if not is_local_host(self.headers):
+            return self.reply(403, {"error": "forbidden host"})
+        route = self.path.split("?")[0]
+        if route == "/app" or route.startswith("/app/"):
+            return self.send_app(route)
         if route == "/api/status":
-            return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS})
+            return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS, "app": app_url()})
         if route == "/api/palettes":
             return self.reply(200, {"palettes": load_palettes()})
         if route == "/api/stories":

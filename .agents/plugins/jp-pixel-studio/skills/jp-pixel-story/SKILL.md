@@ -119,6 +119,10 @@ written), `mascot_export_motion` / `mascot_import_motion` (a motion card for ano
 (a Studio sprite / rig export palette-locked into a lesson's `assets`, with a provenance record; `asset_key` a-z 0-9 _ -).
 A lesson's own guests and motions (`story.mascotCast.guests`, `story.mascotMotions`) pass the same checks in the validator
 (`[Mascot Cast]`, `[Mascot Motion]`). Tools carry MCP annotations: the checks are read-only, the in-place edits destructive.
+Every tool of the server: a relative path is from the repo root (the server runs in `mcp-server/`); it writes only in the
+repo, the system temp folder, the lessons folder and `JP_STUDIO_ALLOWED_ROOTS`; a failure is an `isError` result with
+its reason (an answer `{"error": …}` too); `lesson_preview` / `lesson_export_mp4` / `lesson_export_status` add their
+frames as one contact-sheet image (`pictures: false` leaves it out); a save without `base_version` answers a `warning`.
 Every MP4 is H.264 in BT.709 (tagged, so players show the art's own colours), its sound at 48 kHz brought to −16 LUFS
 under a −2 dBTP limiter (`--lufs`), moov first (`+faststart`), and read back after the encode (frames, tags,
 loudness: a mismatch fails the export).

@@ -130,6 +130,38 @@ def test_fill_story_mouths_only_where_missing_and_keeps_the_indent(tmp_path: Pat
     assert out["doneLine"]["mouth"]
 
 
+def test_fill_story_mouths_keeps_a_save_made_while_it_ran(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """タヌ Studio saved story.json while the clips were read (a new title; line b now has another clip): the old code
+    wrote back the story it read first. Now the save stays, and only the clip still on its line gets its mouth."""
+    import lipsync
+
+    (tmp_path / "audio").mkdir()
+    story = {"id": "x", "scenes": [{"lines": [
+        {"id": "a", "audioUrl": "/stories/x/audio/a.wav", "ttsHash": "ha"},
+        {"id": "b", "audioUrl": "/stories/x/audio/b.wav", "ttsHash": "hb"}]}]}
+    (tmp_path / "story.json").write_text(json.dumps(story, indent=1) + "\n", encoding="utf-8")
+    for n in ("a", "b"):
+        (tmp_path / "audio" / f"{n}.wav").write_bytes(b"RIFF")
+    calls = []
+
+    def fake_mouth(audio, text=None, rhubarb_bin=None):
+        calls.append(audio.name)
+        if len(calls) == 2:  # the Studio saves between the two clips
+            saved = json.loads((tmp_path / "story.json").read_text(encoding="utf-8"))
+            saved["title"] = "edited"
+            saved["scenes"][0]["lines"][1].update(audioUrl="/stories/x/audio/b-new.wav", ttsHash="hb2")
+            (tmp_path / "story.json").write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
+        return {"mouth": f"0.00:n 0.10:{audio.stem[0]}", "method": "fake"}
+
+    monkeypatch.setattr(lipsync, "mouth_from_audio", fake_mouth)
+    res = fill_story_mouths(tmp_path)
+    out = json.loads((tmp_path / "story.json").read_text(encoding="utf-8"))
+    assert out["title"] == "edited" and res.get("changedMeanwhile") is True
+    a, b = out["scenes"][0]["lines"]
+    assert a["mouth"] == "0.00:n 0.10:a", "the clip still on its line gets its mouth"
+    assert "mouth" not in b and b["audioUrl"].endswith("b-new.wav"), "no mouth of the clip the line no longer plays"
+
+
 def test_stereo_wav_at_an_odd_rate_needs_no_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """CI runs pytest before ffmpeg is installed: a PCM WAV is read with the standard library, any rate or channels."""
     monkeypatch.delenv("RHUBARB_BIN", raising=False)

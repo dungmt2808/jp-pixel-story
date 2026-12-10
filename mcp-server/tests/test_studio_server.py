@@ -727,3 +727,144 @@ def test_palettes_are_read_fresh_and_pure_modules_once() -> None:
     assert studio_server._load_mcp_module("lipsync") is a
     p1 = studio_server._load_mcp_module("palettes", fresh=True)
     assert studio_server._load_mcp_module("palettes", fresh=True) is not p1
+
+
+def _raw(base_port: int, method: str, path: str, host: str | None = None) -> tuple[int, dict[str, str], bytes]:
+    """a request with the Host header we choose (urllib would send the URL's)"""
+    import http.client
+
+    conn = http.client.HTTPConnection("127.0.0.1", base_port, timeout=5)
+    try:
+        conn.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        conn.putheader("Host", host or f"127.0.0.1:{base_port}")
+        conn.endheaders()
+        resp = conn.getresponse()
+        return resp.status, {k.lower(): v for k, v in resp.getheaders()}, resp.read()
+    finally:
+        conn.close()
+
+
+def test_reads_too_must_name_this_machine_in_host(tmp_path: Path) -> None:
+    """DNS rebinding: a page of evil.example whose name points at 127.0.0.1 sends `Host: evil.example` — it read the
+    lessons (GET /api/story, the static files) before; only writes were checked"""
+    (tmp_path / "motions.json").write_text('{"_doc": "x"}', encoding="utf-8")
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    port = srv.server_port
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for path in ("/api/status", "/api/stories", "/motions.json", "/app/"):
+            for method in ("GET", "HEAD"):
+                code, _, body = _raw(port, method, path, host=f"evil.example:{port}")
+                assert code == 403, (method, path, code)
+                if method == "GET":
+                    assert json.loads(body) == {"error": "forbidden host"}
+        assert _raw(port, "GET", "/motions.json", host="evil.example")[0] == 403
+        assert _raw(port, "GET", "/motions.json", host="[::1")[0] == 403, "a Host that does not parse is not local"
+        for host in (f"127.0.0.1:{port}", f"localhost:{port}", "localhost", f"[::1]:{port}"):
+            code, _, body = _raw(port, "GET", "/motions.json", host=host)
+            assert code == 200 and json.loads(body) == {"_doc": "x"}, host
+        assert _raw(port, "HEAD", "/motions.json")[0] == 200
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)
+
+
+def test_the_built_app_is_served_at_app_with_the_lessons_on_disk(tmp_path: Path, monkeypatch) -> None:
+    """/app/: web/dist with stories/ and shared/ from the lessons folder (a clip made a minute ago plays without a
+    rebuild) — the lesson tab's preview needs no `npm run dev`; `app` in /api/status says whether there is a build"""
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>app</title>", encoding="utf-8")
+    (dist / "assets" / "index-abc.js").write_text("console.log(1)", encoding="utf-8")
+    (dist / "stories").mkdir()
+    (dist / "stories" / "index.json").write_text('{"stories": ["built"]}', encoding="utf-8")
+    (dist / "stories" / "only-built.json").write_text('{"from": "dist"}', encoding="utf-8")
+    stories = tmp_path / "public" / "stories"
+    (stories / "demo" / "audio").mkdir(parents=True)
+    (stories / "index.json").write_text('{"stories": ["on disk"]}', encoding="utf-8")
+    (stories / "demo" / "audio" / "l01-abc.mp3").write_bytes(b"ID3fake")
+    (tmp_path / "public" / "shared").mkdir()
+    (tmp_path / "public" / "shared" / "bgm.json").write_text('{"shared": 1}', encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "WEB_DIST", dist)
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path / "studio"
+
+    (tmp_path / "studio").mkdir()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    port = srv.server_port
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert _http_json(f"http://127.0.0.1:{port}/api/status")[1]["app"] == "app/"
+        code, headers, _ = _raw(port, "GET", "/app")
+        assert (code, headers["location"]) == (301, "/app/")
+        code, headers, body = _raw(port, "GET", "/app/?story=demo&scene=1&preview=studio")
+        assert code == 200 and headers["content-type"].startswith("text/html") and b"<title>app</title>" in body
+        code, headers, body = _raw(port, "GET", "/app/assets/index-abc.js")
+        assert code == 200 and "javascript" in headers["content-type"] and body == b"console.log(1)"
+        assert json.loads(_raw(port, "GET", "/app/stories/index.json")[2]) == {"stories": ["on disk"]}, "the lessons as they are now"
+        assert json.loads(_raw(port, "GET", "/app/stories/only-built.json")[2]) == {"from": "dist"}
+        assert _raw(port, "GET", "/app/stories/demo/audio/l01-abc.mp3")[2] == b"ID3fake"
+        assert json.loads(_raw(port, "GET", "/app/shared/bgm.json")[2]) == {"shared": 1}
+        code, headers, body = _raw(port, "HEAD", "/app/assets/index-abc.js")
+        assert code == 200 and headers["content-length"] == "14" and body == b""
+        real_motions = (Path(studio_server.HERE) / "motions.json").read_bytes()
+        assert _raw(port, "GET", "/app/labs/mascot-motion/motions.json")[2] == real_motions, "the Studio's own motions"
+        for bad in ("/app/..%2fsecret.txt", "/app/stories/..%2f..%2fsecret.txt", "/app/%2e%2e/%2e%2e/secret.txt"):
+            assert _raw(port, "GET", bad)[0] == 404, bad
+        assert _raw(port, "GET", "/app/nothing-here.js")[0] == 404
+        (dist / "index.html").unlink()  # no build: no app, and the Studio says how to make one
+        assert _http_json(f"http://127.0.0.1:{port}/api/status")[1]["app"] is None
+        code, _, body = _raw(port, "GET", "/app/")
+        assert code == 404 and "npm run build" in json.loads(body)["error"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)
+
+
+def test_a_save_waits_for_another_process_holding_the_lesson(tmp_path: Path, monkeypatch) -> None:
+    """save_lesson's version check and write are one step across processes: the MCP server's lesson_edit holds the
+    same lock (safe_write), so a Studio save between its read and its write is refused as stale, never lost"""
+    import subprocess
+    import sys
+    import textwrap
+
+    stories = tmp_path / "stories"
+    (stories / "demo").mkdir(parents=True)
+    path = stories / "demo" / "story.json"
+    path.write_text('{"id": "demo"}\n', encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STORIES_DIR", stories)
+    monkeypatch.setattr(studio_server, "validate_lesson", lambda sid, story: {"issues": [], "warnings": []}, raising=False)
+    held = tmp_path / "held"
+    mcp_dir = Path(__file__).resolve().parents[1]
+    child = subprocess.Popen([sys.executable, "-c", textwrap.dedent(f"""
+        import sys, time
+        sys.path.insert(0, {str(mcp_dir)!r})
+        import safe_write
+        with safe_write.locked({str(path)!r}):
+            open({str(held)!r}, "w").close()
+            time.sleep(0.6)
+            safe_write.atomic_write_text({str(path)!r}, '{{"id": "demo", "by": "other"}}\\n')
+    """)])
+    try:
+        for _ in range(400):
+            if held.exists() or child.poll() is not None:
+                break
+            threading.Event().wait(0.025)
+        assert held.exists()
+        base = studio_server.file_version('{"id": "demo"}\n')
+        res = studio_server.save_lesson("demo", {"id": "demo", "by": "studio"}, base_version=base)
+    finally:
+        assert child.wait(timeout=30) == 0
+    assert res.get("saved") is not True and res.get("conflict"), res
+    assert json.loads(path.read_text(encoding="utf-8")) == {"id": "demo", "by": "other"}, "the other process's save stays"

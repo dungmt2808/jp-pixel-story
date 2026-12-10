@@ -34,13 +34,19 @@ Mục lục
 | 🎬 Xuất video, ♪ Bài hát | — | có (video cần `web/dist`: `cd web && npm run build:site`; hát cần VOICEVOX) |
 | AI (Gemini) | dán khoá Gemini của bạn trong thẻ AI | đặt `GEMINI_API_KEY` khi chạy server (hoặc dán khoá như trên web) |
 
-Ở máy, muốn xem thử bài trong app chính thì chạy thêm app:
+Ở máy, xem thử bài trong app chính: `studio_server.py` tự phát bản build của app ở `/app/` (ô "App" của tab Bài học
+để trống là dùng nó), chỉ cần build một lần:
 
 ```bash
-cd web && npm run dev          # http://127.0.0.1:5173/ — ô "App" của tab Bài học trỏ tới đây
+cd web && npm run build        # web/dist → http://127.0.0.1:8765/app/ (bài và giọng đọc lấy thẳng từ web/public)
 ```
 
-Cổng khác: `python3 labs/mascot-motion/studio_server.py --port 9000`. Server chỉ nghe ở máy mình (127.0.0.1).
+Đang sửa engine (`web/src`) thì chạy `cd web && npm run dev` và để ô App là `http://127.0.0.1:5173/`. App không chạy
+ở địa chỉ trong ô thì khung xem thử nói rõ và chỉ cách mở.
+
+Cổng khác: `python3 labs/mascot-motion/studio_server.py --port 9000`. Server chỉ nghe ở máy mình (127.0.0.1) và chỉ trả
+lời request gọi đúng tên máy (`Host` là 127.0.0.1 / localhost — chặn trang lạ trỏ tên miền về máy mình). Studio, MCP và
+script cùng ghi một bài thì lần lượt (khoá chung giữa các tiến trình), không ai ghi đè nửa chừng của ai.
 
 ## 2. Màn hình chung
 
@@ -235,7 +241,8 @@ Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/directi
 
 ### 6.7. Xem thử, giọng, kiểm tra
 - **▶ Xem thử cảnh này:** app chính mở trong khung bên phải và phát cảnh đang chọn **với bản đang sửa** (chưa cần lưu).
-  Ô **App**: trên web là `../../`; trên máy là `http://127.0.0.1:5173/` (`npm run dev`).
+  Ô **App**: trên web là `../../`; trên máy là `/app/` của `studio_server.py` (bản build `web/dist`), hoặc
+  `http://127.0.0.1:5173/` khi chạy `npm run dev`. Không mở được app thì khung báo lý do và cách sửa.
 - **🔊 Giọng câu đã đổi:** tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần server + VOICEVOX). Câu có cách
   đọc của câu cũ thì Studio hỏi trước (OK = bỏ cách đọc cũ), không bao giờ gửi cách đọc cũ cho VOICEVOX.
 - **Kiểm tra:** kiểm tra nhanh trong trình duyệt (id trùng, kanji thiếu furigana, ruby trong ô chữ thường, động tác không
@@ -403,7 +410,10 @@ Quy tắc an toàn:
 - **Tất cả hoặc không:** một thao tác sai thì không thao tác nào được ghi. Lệnh báo thao tác nào sai và vì sao, ví dụ
   "action 'flyy': no such action (near: …)", "kanji chưa có furigana: 元気", "person 'neko' is not in scene talk".
 - **Không ghi đè:** chỉ lưu lên đúng `base_version` đã đọc. Nếu bài vừa được sửa ở Studio, bằng tay hay bằng script,
-  lệnh trả `conflict`: đọc lại rồi sửa lại.
+  lệnh trả `conflict`: đọc lại rồi sửa lại. Không đưa `base_version` thì vẫn lưu (lên bản đang có trên đĩa) nhưng kết
+  quả có `warning`: bản đó có thể chưa ai đọc. Studio, MCP và `voicevox_generate_story_audio` ghi cùng một bài lần lượt
+  (khoá chung giữa các tiến trình); tạo giọng mất vài phút mà bài được lưu giữa chừng thì giọng gắn vào bài mới, câu nào
+  đã đổi chữ thì để lại (`changed_meanwhile`).
 - **Lỗi chặn lưu:** bài còn lỗi `content_validator` thì không lưu, trừ `force`. Câu chưa có giọng không tính, vì
   `lesson_voice` sẽ tạo sau.
 - **Đổi chữ:** câu đổi chữ thì bỏ giọng cũ y như khi Studio lưu, và chỉ câu đó được tạo giọng lại.
@@ -414,10 +424,16 @@ Quy tắc an toàn:
 - **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
   `allow_generated`. Muốn đổi thì sửa script.
 - **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
+- **Đường dẫn (mọi tool của server):** đường dẫn tương đối tính từ gốc repo (`web/public/stories/x/story.json`), dù
+  server chạy trong `mcp-server/`. Tool chỉ ghi trong repo, thư mục tạm của hệ thống, thư mục bài (`STUDIO_STORIES_DIR`)
+  và thư mục liệt kê trong `JP_STUDIO_ALLOWED_ROOTS`; đọc thì ở đâu cũng được.
+- **Lỗi:** tool thất bại trả kết quả lỗi MCP (`isError`) kèm lý do (thiếu file, ghi ra ngoài, `{"error": …}` của lệnh),
+  không phải một câu "Error executing tool" trống trơn.
 
 Phải tự nhìn kết quả:
-- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG. Đặt người, thẻ, điểm chạm thì xem ảnh `grid: true`
-  trước: toạ độ đọc thẳng trên lưới.
+- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG, kèm một ảnh ghép (tối đa 6 khung, mỗi khung rộng
+  320 px) ngay trong kết quả để AI nhìn mà không phải mở file (`pictures: false` để bỏ). Đặt người, thẻ, điểm chạm thì
+  xem ảnh `grid: true` trước: toạ độ đọc thẳng trên lưới.
 - AI phải mở các ảnh đó trước khi báo xong. Kiểm tra: nhân vật đứng đúng chỗ, thẻ chữ không đè mặt, đúng trang phục,
   phụ đề có furigana.
 - Cần `web/dist` (`cd web && npm run build`) và ffmpeg. Chromium: của Playwright; máy chưa cài thì lệnh tự dùng một
@@ -426,7 +442,8 @@ Phải tự nhìn kết quả:
 Kiểm thử:
 - `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
   tạo bài, sửa, giọng, xem thử, gói, MP4.
-- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py` kiểm tra các tool.
+- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py tests/test_mcp_contract.py` kiểm tra các tool
+  và hợp đồng chung (đường dẫn, `isError`, ảnh ghép).
 
 Không dùng MCP thì vẫn có hai cách:
 - **Agent trong repo:** theo skill `jp-pixel-story` (`.claude/skills/jp-pixel-story/SKILL.md`), viết `story.json` hoặc
@@ -451,7 +468,8 @@ Không dùng MCP thì vẫn có hai cách:
 
 | Thấy | Nghĩa là / làm gì |
 | :-- | :-- |
-| "không tải được stories/index.json — kiểm tra ô App" | ô App sai: trên web để `../../`; trên máy chạy `cd web && npm run dev` |
+| "không tải được stories/index.json — kiểm tra ô App" | ô App sai: trên web để `../../`; trên máy để trống (dùng `/app/`, cần `cd web && npm run build`) hoặc chạy `cd web && npm run dev` |
+| Khung xem thử: "Không mở được app ở …" | không có gì trả lời ở địa chỉ đó: `cd web && npm run build` rồi tải lại Studio, hoặc `npm run dev` |
 | 🔊 / 📦 bị mờ | đang mở trên web hoặc server tĩnh: chạy `studio_server.py` (🔊 cần thêm VOICEVOX) |
 | "♪ cũ" ở một câu | chữ đã đổi sau khi tạo giọng: bấm 🔊 |
 | "⚠ cách đọc của câu cũ" | sửa ô *cách đọc* cho câu mới, hoặc xoá trống |

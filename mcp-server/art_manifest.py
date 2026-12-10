@@ -91,6 +91,7 @@ from typing import Any
 
 from PIL import Image
 
+import safe_write
 from palettes import PALETTES, _custom_names, save_custom_palette
 from pixel_extract import extract_object
 from pixel_processor import process_pixel_background, process_pixel_sprite, process_sprite_sheet, relock_palette
@@ -265,7 +266,8 @@ def apply_art_manifest(
 
     if (applied or objects or characters or items or (shared_id and not target_json.exists())) and not dry_run:
         target_json.parent.mkdir(parents=True, exist_ok=True)
-        target_json.write_text(json.dumps(story, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        with safe_write.locked(target_json):  # never half a file, never a temp file shared with タヌ Studio's save
+            safe_write.atomic_write_text(target_json, json.dumps(story, ensure_ascii=False, indent=2) + "\n")
     out_key = "shared" if shared_id else "story"
     result = {out_key: story_id, "palette": palette, "applied": applied, "objects": objects, "characters": characters,
               "items": items, "waiting_for_art": waiting, "problems": problems, "dry_run": dry_run}

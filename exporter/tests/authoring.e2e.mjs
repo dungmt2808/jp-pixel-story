@@ -63,6 +63,8 @@ try {
   await page.goto(`${STUDIO}/studio.html`);
   await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
   await page.click('.tabs button[data-tab="lesson"]');
+  // studio_server.py serves the built app at /app/: the lesson tab previews there unless told otherwise
+  assert.equal(await page.inputValue("#lessonApp"), `${STUDIO}/app/`, "the default app is the server's /app/");
   await page.fill("#lessonApp", APP + "/");
   await page.dispatchEvent("#lessonApp", "change");
 
@@ -78,6 +80,23 @@ try {
   assert.deepEqual(catalog.map((e) => [e.id, e.kind, e.sceneCount]), [[ID, "engine", 2]]);
   assert.equal(await page.evaluate(() => window.__lesson.scene), 1, "opens on the dialogue scene");
   ok("+ Bài mới: web/public/stories/<id>/story.json + its catalog entry, opened on the stage");
+
+  // no app at the address: the pane says so and how to start one (it showed the browser's broken-page icon);
+  // then the server's own /app/ (same origin) plays the new lesson, read from the scratch folder
+  const setApp = async (url) => { await page.fill("#lessonApp", url); await page.dispatchEvent("#lessonApp", "change"); };
+  await setApp("http://127.0.0.1:9/");
+  await page.click("#lessonPlay");
+  await page.waitForFunction(() => window.__lessonPreviewDown, null, { timeout: 15000 });
+  const down = await page.locator("#lessonFrame").getAttribute("srcdoc");
+  assert.ok(/Không mở được app/.test(down) && down.includes("http://127.0.0.1:9/") && /npm run (build|dev)/.test(down), down);
+  assert.match(await page.textContent("#lessonPreviewNote"), /không mở được app ở http:\/\/127\.0\.0\.1:9\//);
+  await setApp("");
+  await page.click("#lessonPlay");
+  await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
+  assert.ok(page.frames().some((f) => f.url().startsWith(`${STUDIO}/app/?story=${ID}`)), page.frames().map((f) => f.url()).join(" "));
+  await page.evaluate(() => { window.__lessonPreviewSent = 0; window.__lessonPreviewDown = null; });
+  await setApp(APP + "/");
+  ok("preview: an address with no app says so in the pane (and how to start one); the server's /app/ plays the lesson");
 
   // 2. two mascots placed on the stage (dragged where the teacher wants them)
   await page.waitForFunction(() => window.__lessonStage && window.__lessonStage.people.length === 2);

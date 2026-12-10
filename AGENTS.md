@@ -1,7 +1,7 @@
 # jp-pixel-story — Agent Guidelines (v2.0)
 
 This repository is an interactive **2D Pixel Art Japanese Learning Platform & Full JLPT Exam Studio** powered by:
-- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 53 tools; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`; `song_check` / `lesson_song` sing a score an agent writes: `mcp-server/song_maker.py`)
+- **Local VOICEVOX + Mini-PixelLab + JLPT QA + タヌ Studio MCP Server** (`mcp-server/server.py`, 53 tools — relative paths from the repo root, writes only inside it / temp / `JP_STUDIO_ALLOWED_ROOTS` (`paths.py`), failures as `isError`, previews answer with an image; files several processes write go through `safe_write.py`; `lesson_*` / `character_*` drive タヌ Studio's lesson tab by command: `mcp-server/lesson_tools.py`; `song_check` / `lesson_song` sing a score an agent writes: `mcp-server/song_maker.py`)
 - **React + Vite + HTML5 Canvas Web App** (`web/`, shared stage engine in `web/src/engine/` — `useStageRuntime`, pixel-perfect scaling, `SpriteAnimator`, `RigAnimator`; data-driven `CinemaStage` for all new stories; the direction kit `web/src/engine/direction/` — presets for visual / motion / camera / edit, a shot per line, pixel transitions, `direction_list`; `JlptChoukaiView`, `JlptDokkaiView`, `JlptGengoView` + `DictationView` + global `ふりがな` & `🇻🇳 Dịch` toggles)
 - **Deterministic Playwright (virtual clock) + FFmpeg MP4 Exporter & stage E2E check** (`exporter/`)
 - **Automated CI QA Gate** (`.github/workflows/deploy-pages.yml`)
@@ -11,6 +11,8 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
   `cd mcp-server && PYTHONPATH=. uv run pytest -v`
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine):
   `cd web && npm test`
+- Lint (light, CI: code that cannot run, not style) — Python with Ruff (`[tool.ruff]` in `mcp-server/pyproject.toml`) / JS + TS with oxlint's correctness rules (`.oxlintrc.json`):
+  `cd mcp-server && uv run ruff check --config pyproject.toml . ../labs ../art-src ../exporter` / `cd web && npm run lint`
 - Run exporter unit tests / play every animated story end-to-end / A/V sync test / real mouse input (slide, turn, pump) / タヌ Studio (editing, a new lesson made end to end, drafts and late answers never lose or mix up an edit, a hug + a cast from the Studio to an MP4) / a lesson made by MCP tool calls only (server.py over stdio → package → MP4):
   `cd exporter && npm test && npm run check:all -- --url <preview url> && npm run test:e2e -- --url <preview url> && npm run test:input -- --url <preview url> && npm run test:studio && npm run test:authoring && npm run test:drafts && npm run test:props && npm run test:media && npm run test:mcp`
 - Run interactive web app locally:

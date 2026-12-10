@@ -19,6 +19,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import safe_write
+
 
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -58,6 +60,11 @@ def write_built_story(story_path: Path, text: str, state_path: Path, *, force: b
 
     Returns {"written": bool, "edited": [paths that differ between the disk and the new build]}; `edited` lists what
     an overwrite throws away (refused unless `force`)."""
+    with safe_write.locked(story_path):  # the check and the write are one step against タヌ Studio's save
+        return _write_built_story(story_path, text, state_path, force)
+
+
+def _write_built_story(story_path: Path, text: str, state_path: Path, force: bool) -> dict[str, Any]:
     state: dict[str, Any] = {}
     if state_path.exists():
         try:
@@ -74,11 +81,8 @@ def write_built_story(story_path: Path, text: str, state_path: Path, *, force: b
         if not force:
             return {"written": False, "edited": edited}
     if disk != text:
-        story_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = story_path.with_suffix(".json.tmp")
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(story_path)
+        safe_write.atomic_write_text(story_path, text)
     new_state = {"story_sha256": sha256(text), "story": str(story_path.name)}
     if state != new_state:
-        state_path.write_text(json.dumps(new_state, indent=2) + "\n", encoding="utf-8")
+        safe_write.atomic_write_text(state_path, json.dumps(new_state, indent=2) + "\n")
     return {"written": True, "edited": edited}

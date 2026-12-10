@@ -78,6 +78,46 @@ def _run(story_path: Path, **kw: Any) -> dict[str, Any]:
     return asyncio.run(voicevox_client.generate_story_audio(story_path, audio_format="wav", **kw))
 
 
+def test_a_story_saved_while_its_voices_are_made_keeps_both(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                            fake_engine: list) -> None:
+    """a batch takes minutes; タヌ Studio saved story.json in between (a new title, l2's words changed): the old code
+    wrote back the story it read at the start — the Studio's save was lost. Now the clips go onto the lines as they
+    are, each where its words still match (l1); l2 says other words now and keeps none (`changed_meanwhile`)."""
+    _, story_path = _story(tmp_path)
+    story_path.write_text(json.dumps(json.loads(story_path.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+    synth = voicevox_client.synthesize_line
+    saved = {"done": False}
+
+    async def synth_then_studio_saves(text: str, speaker_id: int, output_path: str | Path, **kw: Any) -> dict[str, Any]:
+        out = await synth(text, speaker_id, output_path, **kw)
+        if not saved["done"]:  # after the first clip: the Studio's save (title + l2's words)
+            saved["done"] = True
+            data = json.loads(story_path.read_text(encoding="utf-8"))
+            data["title"] = "Studio title"
+            data["scenes"][0]["lines"][1]["jaPlain"] = "傘を貸しましょうか。"
+            data["scenes"][0]["lines"][1]["jaRuby"] = "{傘|かさ}を{貸|か}しましょうか。"
+            story_path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return out
+
+    monkeypatch.setattr(voicevox_client, "synthesize_line", synth_then_studio_saves)
+    report = _run(story_path)
+    text = story_path.read_text(encoding="utf-8")
+    data = json.loads(text)
+    assert data["title"] == "Studio title", "the Studio's save is kept"
+    l1, l2 = data["scenes"][0]["lines"]
+    assert l1["audioUrl"] == "/stories/demo/audio/l1.wav" and l1["ttsHash"] and l1["mouth"], "l1's clip went on"
+    assert l2["jaPlain"] == "傘を貸しましょうか。" and "audioUrl" not in l2 and "ttsHash" not in l2, "no clip of old words"
+    assert report["changed_meanwhile"] == ["l2"]
+    assert text.split("\n")[1].startswith(" \"") , "the Studio's indent (1) is kept"
+    assert [p.name for p in story_path.parent.iterdir() if p.name.endswith(".tmp")] == []
+
+    monkeypatch.setattr(voicevox_client, "synthesize_line", synth)
+    again = _run(story_path)  # the next run voices l2's new words
+    assert again["generated_count"] == 1 and "changed_meanwhile" not in again
+    assert json.loads(story_path.read_text(encoding="utf-8"))["scenes"][0]["lines"][1]["audioUrl"] == "/stories/demo/audio/l2.wav"
+
+
 def test_cache_decision_table() -> None:
     assert cache_decision(exists=True, stored_hash="a", new_hash="a", force=True) == "forced"
     assert cache_decision(exists=False, stored_hash="a", new_hash="a", force=False) == "missing"
