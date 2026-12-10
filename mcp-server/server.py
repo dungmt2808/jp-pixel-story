@@ -893,15 +893,23 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
 
 
 @tool(MAKES, paths={"out_dir": W}, pictures=True)
-def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "",
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float | str] | None = None, out_dir: str = "",
                    width: int = 0, grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "",
-                   pictures: bool = True) -> str:
-    """PNG pictures of the player from `scene` at `at` seconds (virtual clock; games play themselves) + one contact-sheet
-    image (pictures=False: paths only). LOOK at them before calling a lesson done. grid=True: 320×200 coordinates +
-    feet, cards, spots. aspect="9:16" for phones. A job: waits wait_sec ≤ 50, else {running, job}: call again with
-    job=. Needs web/dist. More: jp://guide/lessons"""
+                   pictures: bool = True, line: str = "") -> str:
+    """PNGs of the player from `scene` at `at` s, or at a `line` (at: start/mid/end or s from it) + a contact sheet.
+    LOOK at them before calling a lesson done. grid=True: 320×200 coordinates + feet, cards, spots. aspect="9:16"
+    for phones. A job: waits wait_sec ≤ 50, else {running, job}: call again with job=. Needs web/dist. More:
+    jp://guide/lessons"""
     return _studio_call(lesson_tools.lesson_preview, lesson_id, scene=scene, at=at, out_dir=out_dir, width=width,
-                        grid=grid, aspect=aspect, wait_sec=wait_sec, job=job)
+                        grid=grid, aspect=aspect, wait_sec=wait_sec, job=job, line=line)
+
+
+@tool(MAKES)
+def lesson_timeline(lesson_id: str, wait_sec: float = 40, job: str = "") -> str:
+    """When everything plays, measured by the player on the MP4's clock: scenes (start, length), lines (when, clip
+    length, who, words), games, music, lines never played; `text` to read. Then lesson_preview(line=…) to look at
+    one. A job: waits wait_sec ≤ 50, else {running, job}: call again with job=. Needs web/dist."""
+    return _studio_call(lesson_tools.lesson_timeline, lesson_id, wait_sec=wait_sec, job=job)
 
 
 @tool(MAKES, paths={"out_path": W})

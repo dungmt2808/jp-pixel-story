@@ -489,6 +489,95 @@ def test_a_preview_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
         lt.lesson_preview("other", job=first["job"], wait_sec=0)
 
 
+def test_a_preview_seeks_to_a_line_and_the_timeline_is_a_job_of_its_own(studio, monkeypatch) -> None:
+    """lesson_preview(line=…) opens the line's scene at that line and takes `at` from where it starts (start / mid /
+    end or seconds), for a scene's line or a game's; lesson_timeline measures the lesson in a job of its own"""
+    runs = []
+
+    def fake_run(lesson_id, zip_bytes, out, args):
+        runs.append(args)
+        return {"frames": [{"file": str(out / "a.png"), "at": "mid"}], "errors": [], "ok": True}
+
+    monkeypatch.setattr(lt, "_package_bytes", lambda lesson_id, force: {"packaged": True, "zip": b"PK", "issues": []})
+    monkeypatch.setattr(lt, "_preview_run", fake_run)
+    made = lt.lesson_create("aisatsu", "あいさつ", "Chào hỏi")
+    story = _story(studio["stories"], "aisatsu")
+    scene, line = next((i, sc["lines"][-1]["id"]) for i, sc in enumerate(story["scenes"]) if i > 0 and sc.get("lines"))
+    story["scenes"][scene]["interaction"] = {"type": "tap", "hint": "Chạm", "spots": [{"id": "a", "x": 40, "y": 40}],
+                                             "doneLine": {"id": "zdone", "speaker": "tanu", "ja": "できた", "vi": "Xong"}}
+    lt.lesson_edit("aisatsu", [{"op": "put_scene", "scene": scene, "json": story["scenes"][scene]}], base_version=made["version"])
+    out = str(studio["out"] / "frames")
+    lt.lesson_preview("aisatsu", line=line, out_dir=out, wait_sec=5)
+    assert runs[-1][:2] == ["--line", line] and "--scene" not in runs[-1] and "--at" not in runs[-1], runs[-1]
+    lt.lesson_preview("aisatsu", line="zdone", at=["end", 0.5], out_dir=out, wait_sec=5)  # a game's done line
+    assert runs[-1][:4] == ["--line", "zdone", "--at", "end,0.5"], runs[-1]
+    with pytest.raises(lt.LessonToolError, match="no line 'l99'"):
+        lt.lesson_preview("aisatsu", line="l99", wait_sec=0)
+    with pytest.raises(lt.LessonToolError, match="need line="):
+        lt.lesson_preview("aisatsu", scene=1, at=["mid"], wait_sec=0)
+    with pytest.raises(lt.LessonToolError, match="start / mid / end"):
+        lt.lesson_preview("aisatsu", line=line, at=["soon"], wait_sec=0)
+
+    measured = {"timeline": {"durationSec": 9.5, "scenes": [{"idx": 0, "lines": []}]}, "text": "0:09.5 in 1 scene(s)", "problems": []}
+    monkeypatch.setattr(lt, "timeline_of_package", lambda lesson_id, zip_bytes, out: measured)
+    tl = lt.lesson_timeline("aisatsu", wait_sec=5)
+    assert tl["done"] and tl["timeline"]["durationSec"] == 9.5 and tl["text"].startswith("0:09.5") and "look_at" not in tl, tl
+    assert "-timeline-" in tl["job"] and lt.lesson_timeline("aisatsu", job=tl["job"], wait_sec=0)["timeline"] == measured["timeline"]
+    with pytest.raises(lt.LessonToolError, match="no preview job"):  # a timeline job is not a preview's
+        lt.lesson_preview("aisatsu", job=tl["job"], wait_sec=0)
+
+
+def test_the_timeline_reads_the_check_run_of_the_package(studio, monkeypatch, tmp_path) -> None:
+    """timeline_of_package: export_video.mjs --check --timeline on the package; its report's timeline, the text beside
+    it, and the problems the run found (a failed run says why)"""
+    calls = []
+
+    class Done:
+        returncode = 0
+        stdout = stderr = ""
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        out = Path(cmd[cmd.index("--out") + 1]).parent
+        (out / "aisatsu.check.json").write_text(json.dumps({"timeline": {"durationSec": 3.0, "scenes": []}, "errors": [],
+                                                            "missingAudio": ["/stories/aisatsu/audio/l01.mp3"], "overlaps": []}))
+        (out / "aisatsu.timeline.txt").write_text("0:03.0 in 0 scene(s)\n")
+        return Done()
+
+    import contextlib
+    monkeypatch.setattr(lt, "_serve_app", lambda: contextlib.nullcontext("http://127.0.0.1:1"))
+    monkeypatch.setattr(lt.subprocess, "run", fake_run)
+    res = lt.timeline_of_package("aisatsu", b"PK", tmp_path / "tl")
+    assert "--check" in calls[0] and "--timeline" in calls[0] and "--package" in calls[0]
+    assert res["timeline"]["durationSec"] == 3.0 and res["text"].startswith("0:03.0")
+    assert res["problems"] == ["missing audio: /stories/aisatsu/audio/l01.mp3"]
+
+    def failed(cmd, **kw):
+        Done.returncode, Done.stdout = 1, "Error: the stage never got ready"
+        return Done()
+
+    monkeypatch.setattr(lt.subprocess, "run", failed)
+    with pytest.raises(lt.LessonToolError, match="never got ready"):
+        lt.timeline_of_package("aisatsu", b"PK", tmp_path / "tl")
+
+
+def test_every_ready_made_block_passes_the_content_validator(studio) -> None:
+    """insert_block (blocks.json, the Studio's 📚 Thư viện) through lesson_edit: each block, with another cast, is a
+    scene content_validator passes — only the voices are left to make (lesson_voice)"""
+    made = lt.lesson_create("thuvien", "ライブラリ", "Thư viện")
+    blocks = lt.lesson_list()["studio"]["blocks"]
+    assert {"aisatsu_asa", "jikoshoukai", "kaimono", "kazoe", "michi", "sayonara"} <= set(blocks)
+    ops = [{"op": "insert_block", "block": name, **({"cast": {"a": "neko"}} if name == "michi" else {})} for name in blocks]
+    ed = lt.lesson_edit("thuvien", ops, base_version=made["version"])
+    assert ed["saved"], ed
+    story = _story(studio["stories"], "thuvien")
+    assert [sc["id"] for sc in story["scenes"]][-len(blocks):] == [r["scenes"][0] for r in ed["results"]]
+    checked = lt.lesson_check("thuvien")
+    errors = [c for c in checked["checks"] if c["severity"] == "error" and c["code"] != "missing-audio"]
+    assert errors == [], errors
+    assert {ln for sc in story["scenes"][-len(blocks):] for ln in [x["id"] for x in sc["lines"]]} <= set(checked["needs_voice"])
+
+
 def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:
     made = lt.lesson_create("mukashi", "むかし", "Ngày xưa")
     ed = lt.lesson_edit("mukashi", [{"op": "add_scene", "id": "yoru"}, {"op": "set_story", "fields": {"titleVi": "Chuyện xưa", "level": "JLPT N4"}}],

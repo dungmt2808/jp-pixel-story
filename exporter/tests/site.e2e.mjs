@@ -8,10 +8,10 @@
  * Usage: node tests/site.e2e.mjs   (needs web/dist from npm run build:site; PW_EXECUTABLE=/path/to/chromium)
  */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { startVitePreview, stopServer } from "../lib/preview.mjs";
 import { DIST, REPO, freePort, listen, needSite, serveFiles } from "./studio_harness.mjs";
 
 needSite();
@@ -72,17 +72,8 @@ try {
 
   // 4. vite preview: labs/ as files, a real 404 for a missing one
   const port = await freePort();
-  preview = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], { cwd: path.join(REPO, "web"), stdio: "ignore" });
-  const P = `http://127.0.0.1:${port}`;
-  for (let i = 0; ; i++) {
-    try {
-      if ((await fetch(`${P}/`)).ok) break;
-    } catch {
-      /* starting */
-    }
-    if (i > 100) throw new Error("vite preview did not start");
-    await new Promise((r) => setTimeout(r, 200));
-  }
+  preview = await startVitePreview(path.join(REPO, "web"), port);
+  const P = preview.url;
   const studio = await fetch(`${P}/labs/mascot-motion/studio.html`);
   const body = await studio.text();
   assert.equal(studio.status, 200);
@@ -95,5 +86,5 @@ try {
 } finally {
   await browser.close();
   srv.close();
-  if (preview) preview.kill();
+  stopServer(preview);
 }

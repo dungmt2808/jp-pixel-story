@@ -16,6 +16,8 @@ import { readSharedLesson, sharedLessonParam } from "./utils/sharedLesson";
 import { isStudioPreview, waitForStudioStory } from "./utils/studioPreview";
 import { mountLessonPackage, openLessonPackage, packageCatalogEntry, type OpenedPackage } from "./utils/lessonPackage";
 import { defaultMotionRegistry, makeMascot, setSharedMascotPack } from "./engine/mascot";
+import { storyOutline } from "./engine/storyOutline";
+import { isEmbedded, notifyEmbed, packageFromParent } from "./utils/embed";
 
 /**
  * Catalog and lesson data (index.json, story.json, exam / dictation JSON): always revalidated with the
@@ -189,6 +191,8 @@ export function App() {
 function AppRoutes() {
   const initialParams = new URLSearchParams(window.location.search);
   const initialStoryId = initialParams.get("story");
+  // the player of <jp-lesson> on another page (utils/embed.ts): no way out to the site's library
+  const embedded = isEmbedded(window.location.search);
   const initialAutoplay = initialParams.get("autoplay") === "true";
   const initialMode: AppMode = parseAppMode(initialParams.get("mode"));
 
@@ -227,6 +231,11 @@ function AppRoutes() {
     [pkg, catalog]
   );
 
+  // the lesson's scenes, lines and games as the exporter's timeline reads them (engine/storyOutline.ts)
+  useEffect(() => {
+    if (story) (window as unknown as { __JP_OUTLINE__?: unknown }).__JP_OUTLINE__ = storyOutline(story);
+  }, [story]);
+
   // `?package=<url>`: open the package first (the MP4 exporter's `--package`, a link to a package on the web)
   useEffect(() => {
     const src = new URLSearchParams(window.location.search).get("package");
@@ -234,19 +243,30 @@ function AppRoutes() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(src, { cache: "no-cache" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const opened = await openLessonPackage(await res.arrayBuffer(), decodeURIComponent(src.split(/[/?#]/).filter(Boolean).pop() ?? "lesson.zip"));
+        // `?package=message`: the page round <jp-lesson> sends it (utils/embed.ts)
+        let bytes: ArrayBuffer;
+        let name: string;
+        if (src === "message") {
+          ({ bytes, name } = await packageFromParent());
+        } else {
+          const res = await fetch(src, { cache: "no-cache" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          bytes = await res.arrayBuffer();
+          name = decodeURIComponent(src.split(/[/?#]/).filter(Boolean).pop() ?? "lesson.zip");
+        }
+        const opened = await openLessonPackage(bytes, name);
         if (cancelled) return;
         mountLessonPackage(opened);
         exposePackage(opened);
         setPkg(opened);
         setSelectedStoryId((cur) => cur ?? opened.manifest.id);
+        notifyEmbed({ type: "loaded", id: opened.manifest.id, title: opened.story.titleJa });
       } catch (err: unknown) {
         if (cancelled) return;
-        const msg = `Không mở được gói ${src}: ${err instanceof Error ? err.message : String(err)}`;
+        const msg = `Không mở được gói ${src === "message" ? "từ trang nhúng" : src}: ${err instanceof Error ? err.message : String(err)}`;
         setPkgNote(msg);
         setError(msg);
+        notifyEmbed({ type: "error", message: msg });
       } finally {
         if (!cancelled) setPkgLoading(false);
       }
@@ -802,7 +822,7 @@ function AppRoutes() {
           onCycleFurigana={cycleFuriganaMode}
           onToggleVi={() => setShowVi((v) => !v)}
           onToggleMute={() => setMuted((m) => !m)}
-          onClose={handleOpenLibrary}
+          onClose={embedded ? undefined : handleOpenLibrary}
           onOpenReading={() => {
             updateUrl(story.id, "reading", false);
             setMode("reading");

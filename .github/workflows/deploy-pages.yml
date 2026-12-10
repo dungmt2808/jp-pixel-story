@@ -165,6 +165,13 @@ jobs:
         working-directory: exporter
         run: npm run test:karaoke
 
+      # <jp-lesson> on someone else's page: a blog on another origin (no CORS) embeds a package, the element sends it to
+      # the player, autoplay plays it to the end and the page hears loaded / scene / done; a package of the site, a
+      # lesson by id in 9:16, a missing package (error shown), a message not from the frame ignored
+      - name: Embed E2E - <jp-lesson> on another site
+        working-directory: exporter
+        run: npm run test:embed
+
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json
       - name: Media size budget (site, lessons, files, repository)

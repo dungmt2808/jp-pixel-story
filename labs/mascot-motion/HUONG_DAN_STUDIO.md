@@ -181,6 +181,11 @@ vàng: thử sửa ở đây được, nhưng phải chép thay đổi vào scri
 - **Nhân vật:** *+ nhân vật…* thêm một mascot; mỗi người có động tác lúc cảnh mở, nút ←/→ quay mặt, toạ độ, ✕ bỏ
   (bỏ luôn các động tác của họ trong câu).
 - **+ cảnh** (cột trái): cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn. Hoặc dựng ở tab Cảnh rồi **→ Chèn vào bài**.
+- **📚 Thư viện** (cột trái, trên máy): cảnh làm sẵn cho các tình huống hay gặp — chào buổi sáng, tự giới thiệu, mua
+  hàng ở hội chợ (trò chạm), đếm đồ vật (trò chạm), hỏi đường, tạm biệt. Mỗi thẻ có ảnh, nội dung dạy gì, và ô chọn
+  **ai đóng vai** (tên trong câu thoại đổi theo). **Chèn**: cảnh vào ngay sau cảnh đang chọn, đủ bối cảnh, người, thoại
+  (furigana + tiếng Việt), động tác, trò chơi; rồi 🔊 tạo giọng và Lưu bài. Cùng thao tác `insert_block` của MCP
+  (`labs/mascot-motion/blocks.json`; ảnh thẻ: `node labs/mascot-motion/gen_blocks.mjs`, thêm `--grid` để có lưới 320×200).
 - Danh sách cảnh ở cột trái báo đỏ cảnh còn lỗi.
 
 ### 6.3. Câu thoại
@@ -243,6 +248,10 @@ Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/directi
 - **▶ Xem thử cảnh này:** app chính mở trong khung bên phải và phát cảnh đang chọn **với bản đang sửa** (chưa cần lưu).
   Ô **App**: trên web là `../../`; trên máy là `/app/` của `studio_server.py` (bản build `web/dist`), hoặc
   `http://127.0.0.1:5173/` khi chạy `npm run dev`. Không mở được app thì khung báo lý do và cách sửa.
+- **⏱ Timeline** (trên máy, cần `web/dist`): mỗi cảnh một hàng, mỗi câu một vạch (lúc bắt đầu, dài bao lâu), trò chơi
+  gạch chéo, nhạc nền; đo bằng chính player trên đồng hồ của MP4 (không quay video), nên đúng với video tới 50 ms.
+  Báo câu không bao giờ được phát. Bấm một câu: xem thử bản đang sửa **từ câu đó**; bấm tên cảnh: từ đầu cảnh. Cùng số
+  liệu với tool MCP `lesson_timeline`.
 - **🔊 Giọng câu đã đổi:** tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần server + VOICEVOX). Câu có cách
   đọc của câu cũ thì Studio hỏi trước (OK = bỏ cách đọc cũ), không bao giờ gửi cách đọc cũ cho VOICEVOX.
 - **Kiểm tra:** kiểm tra nhanh trong trình duyệt (id trùng, kanji thiếu furigana, ruby trong ô chữ thường, động tác không
@@ -362,13 +371,14 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 
 | Công cụ MCP | Làm gì | Giống nút nào |
 |---|---|---|
-| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
+| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, khối cảnh làm sẵn (`blocks`), mọi thao tác | cột Bài học |
 | `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
 | `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
 | `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng. Mỗi lỗi có thêm một mục trong `checks`: `{code, severity, message, path, line, fix}`; `fix` là một thao tác `lesson_edit` gửi được ngay (dời thẻ kéo đang chồng nhau, bỏ furigana khỏi ô chữ thường), hoặc tool cần chạy (`{"tool": "lesson_voice", "lines": […]}`). Trường mà app không đọc (gõ sai tên) thành cảnh báo `[Schema]`, kèm tên đúng có lẽ định viết | Kiểm tra |
 | `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
-| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước, hoặc của một câu (`line: "l07"`, `at`: `start` / `mid` / `end` của giọng câu đó, hay số giây sau khi câu bắt đầu); `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
+| `lesson_timeline` | mỗi cảnh, mỗi câu, trò chơi, nhạc nền phát lúc nào và bao lâu — đo bằng player trên đồng hồ của MP4 từ gói bài (không quay video); câu không bao giờ phát. Chạy nền như `lesson_preview` | ⏱ Timeline |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
 | `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu + phụ đề (`.ja.srt`, `.ja-kana.srt` có cách đọc trong ngoặc, `.ja.vtt` có ruby và mốc thời gian từng mora, `.vi.srt`, `.vi.vtt`). Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ (`frames_done` / `frames_total`; client gửi progress token thì nhận thông báo tiến độ); gọi `lesson_export_status` đến khi `done`. Job ghi ra đĩa (`exporter/out/jobs/`): server khởi động lại vẫn trả lời được job cũ. Video render nhiều đoạn cùng lúc (`JP_STUDIO_MP4_WORKERS`, mặc định `auto`), khung hình y như render một trang | 🎬 Xuất video |
 | `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
@@ -379,6 +389,8 @@ Các thao tác của `lesson_edit`:
   `direction_list` liệt kê preset, cỡ cảnh, cách máy chạy, kiểu chuyển cảnh và quy tắc).
 - **Máy quay / chuyển cảnh:** `set_shot {line, shot: "cu push_in"}` (cỡ cảnh + cách máy chạy của một câu),
   `set_transition {scene, transition: "fade"}` (cách chuyển vào một cảnh).
+- **Cảnh làm sẵn:** `insert_block {block, after?, cast?: {a: "neko", b: "piyo"}}` — một khối của 📚 Thư viện
+  (`aisatsu_asa`, `jikoshoukai`, `kaimono`, `kazoe`, `michi`, `sayonara`), vai đổi theo `cast`.
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
   `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
   "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"). Tên núm và tên lưu trong bài có chỗ khác nhau (hiên nhà: núm

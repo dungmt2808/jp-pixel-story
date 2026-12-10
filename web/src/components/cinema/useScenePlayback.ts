@@ -164,6 +164,7 @@ export function useScenePlayback({
       if (currentScene.interaction) {
         setActiveLine(null);
         setPhase("interact");
+        logStoryEvent({ type: "phase", phase: "interact", sceneIdx }, stageStartRef.current);
       } else {
         setPhase("ready");
         if (kind === "outro") retroAudio.playKotoChime();

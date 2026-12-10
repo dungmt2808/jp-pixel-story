@@ -32,7 +32,7 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LABS = REPO_ROOT / "labs" / "mascot-motion"
@@ -765,55 +765,89 @@ def _aspect_args(aspect: str, width: int) -> list[str]:
     return (["--aspect", a] if a != "16:10" else []) + (["--width", str(int(width))] if width else [])
 
 
-def lesson_preview(lesson_id: str, scene: int = 0, at: list[float] | None = None, out_dir: str = "", width: int = 0,
-                   grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "") -> dict:
+def _page_job(lesson_id: str, kind: str, key: str, issues: list, work: Callable[[], dict]) -> tuple[dict, bool]:
+    """a job of a browser on the lesson (lesson_preview's pictures, lesson_timeline's check run): started in a thread,
+    or the same one (`key`) still running joined. (job, joined)"""
+    with _JOBS_LOCK:
+        busy = next((j for j in _PREVIEWS.values() if j["key"] == key and j["thread"].is_alive()), None)
+        if busy is not None:
+            return busy, True
+        done = [k for k, j in _PREVIEWS.items() if not j["thread"].is_alive()]
+        for k in done[:max(0, len(done) - 20)]:  # the answers of old jobs, kept for a late job= call
+            del _PREVIEWS[k]
+        job_id = f"{lesson_id}-{kind}-{int(time.time())}-{next(_PREVIEW_IDS)}"
+        busy = {"id": job_id, "kind": kind, "lesson": lesson_id, "key": key, "t0": time.monotonic(), "result": None,
+                "error": None, "issues": issues}
+
+        def run(job=busy) -> None:
+            try:
+                job["result"] = work()
+            except Exception as exc:  # noqa: BLE001 — the next call answers with it
+                job["error"] = str(exc)[-2000:]
+
+        busy["thread"] = threading.Thread(target=run, name=f"{kind}-{job_id}", daemon=True)
+        _PREVIEWS[job_id] = busy
+        busy["thread"].start()
+        return busy, False
+
+
+def _page_job_again(lesson_id: str, kind: str, job: str, wait_sec: float) -> dict:
+    with _JOBS_LOCK:
+        found = _PREVIEWS.get(job)
+    if found is None or found["lesson"] != lesson_id or found.get("kind", "preview") != kind:
+        mine = [k for k, j in _PREVIEWS.items() if j.get("kind", "preview") == kind]
+        raise LessonToolError(f"no {kind} job '{job}' of '{lesson_id}' in this server (jobs: {', '.join(mine) or 'none'})"
+                              f" — lesson_{kind} without job starts one")
+    return _preview_wait(found, wait_sec)
+
+
+def lesson_preview(lesson_id: str, scene: int = 0, at: list[float | str] | None = None, out_dir: str = "", width: int = 0,
+                   grid: bool = False, aspect: str = "16:10", wait_sec: float = 40, job: str = "", line: str = "") -> dict:
     """PNG pictures of a scene at chosen seconds, played from the lesson's package (voices or not). grid: the stage's
     320×200 coordinates over each picture, with the scene's people, game cards and spots marked. aspect "9:16": the
     vertical player (the window of the stage a phone video shows).
+    line: seek to that line (a scene's line, or a game's step / done line) instead: `at` from where it starts, in
+    seconds or "start" / "mid" / "end" of its clip (default all three) — the moment a line names, without guessing
+    seconds from the scene's start (lesson_timeline lists the lines and when they play).
     A job of this server like an MP4: the first browser of a fresh container took 66 s, over the minute an MCP client
     waits for a tool, and the answer was lost. It waits up to wait_sec, then answers {running, job};
     lesson_preview(lesson_id, job=…) waits for that job again, and the same preview asked again joins the one running."""
     if job:
-        with _JOBS_LOCK:
-            found = _PREVIEWS.get(job)
-        if found is None or found["lesson"] != lesson_id:
-            raise LessonToolError(f"no preview job '{job}' of '{lesson_id}' in this server (jobs: {', '.join(_PREVIEWS) or 'none'})"
-                                  " — lesson_preview without job starts one")
-        return _preview_wait(found, wait_sec)
+        return _page_job_again(lesson_id, "preview", job, wait_sec)
     size = _aspect_args(aspect, width)
     res = _package_bytes(lesson_id, force=True)
     out = Path(out_dir).expanduser().resolve() if out_dir else OUT_DIR / "frames" / lesson_id
+    marks = [str(t).strip().lower() for t in (at or [])] if line else []
+    bad = [t for t in marks if t not in ("start", "mid", "end") and not re.fullmatch(r"\d+(\.\d+)?", t)]
+    if bad:
+        raise LessonToolError(f"at {bad}: with line, seconds from the line's start or start / mid / end")
+    if not line and any(isinstance(t, str) for t in (at or [])):
+        raise LessonToolError("at \"start\" / \"mid\" / \"end\" need line=…: without it, at is seconds from the scene's start")
+    stories = (_read(lesson_id)[0].get("scenes") or []) if (grid or line) else []
+    if line:
+        found = next((i for i, sc in enumerate(stories) if isinstance(sc, dict) and line in _scene_line_ids(sc)), None)
+        if found is None:
+            raise LessonToolError(f"no line '{line}' in '{lesson_id}' (lesson_get lists them; lesson_timeline shows when each plays)")
+        scene = found
     extra: list[str] = []
     if grid:
-        scenes = (_read(lesson_id)[0].get("scenes") or [])
-        sc = scenes[int(scene)] if 0 <= int(scene) < len(scenes) and isinstance(scenes[int(scene)], dict) else {}
+        sc = stories[int(scene)] if 0 <= int(scene) < len(stories) and isinstance(stories[int(scene)], dict) else {}
         extra = ["--grid", "--marks", json.dumps(stage_marks(sc), ensure_ascii=False)]
-    args = ["--scene", str(int(scene)), "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4])), "--out", str(out), *size, *extra]
+    when = ["--line", line, *(["--at", ",".join(marks)] if marks else [])] if line else \
+        ["--scene", str(int(scene)), "--at", ",".join(str(float(t)) for t in (at or [0.5, 2, 4]))]
+    args = [*when, "--out", str(out), *size, *extra]
     key = hashlib.sha256(res["zip"] + json.dumps(args).encode()).hexdigest()
-    with _JOBS_LOCK:
-        busy = next((j for j in _PREVIEWS.values() if j["key"] == key and j["thread"].is_alive()), None)
-        if busy is None:
-            done = [k for k, j in _PREVIEWS.items() if not j["thread"].is_alive()]
-            for k in done[:max(0, len(done) - 20)]:  # the answers of old jobs, kept for a late job= call
-                del _PREVIEWS[k]
-            job_id = f"{lesson_id}-preview-{int(time.time())}-{next(_PREVIEW_IDS)}"
-            busy = {"id": job_id, "lesson": lesson_id, "key": key, "t0": time.monotonic(), "result": None, "error": None,
-                    "issues": res.get("issues", [])}
-
-            def run(job=busy, zip_bytes=res["zip"]) -> None:
-                try:
-                    job["result"] = _preview_run(lesson_id, zip_bytes, out, args)
-                except Exception as exc:  # noqa: BLE001 — the next call answers with it
-                    job["error"] = str(exc)[-2000:]
-
-            busy["thread"] = threading.Thread(target=run, name=f"preview-{job_id}", daemon=True)
-            _PREVIEWS[job_id] = busy
-            busy["thread"].start()
-            joined = False
-        else:
-            joined = True
+    busy, joined = _page_job(lesson_id, "preview", key, res.get("issues", []),
+                             lambda zip_bytes=res["zip"]: _preview_run(lesson_id, zip_bytes, out, args))
     view = _preview_wait(busy, wait_sec)
     return {**view, "note": "the same preview was being made already: this is that job"} if joined else view
+
+
+def _scene_line_ids(sc: dict) -> list[str]:
+    """the ids of a scene's lines and of its game's step / done lines"""
+    inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else {}
+    game = [*(inter.get("stepLines") or []), inter.get("doneLine"), *(inter.get("doneLines") or [])]
+    return [str(ln.get("id")) for ln in [*(sc.get("lines") or []), *game] if isinstance(ln, dict) and ln.get("id")]
 
 
 def _preview_run(lesson_id: str, zip_bytes: bytes, out: Path, args: list[str]) -> dict:
@@ -829,17 +863,72 @@ def _preview_run(lesson_id: str, zip_bytes: bytes, out: Path, args: list[str]) -
     return {**frames, "ok": code == 0}
 
 
-def _preview_wait(job: dict[str, Any], wait_sec: float) -> dict:
+def lesson_timeline(lesson_id: str, wait_sec: float = 40, job: str = "") -> dict:
+    """the lesson's timeline as the player plays it (export_video.mjs --check on its package, the virtual clock of the
+    MP4): each scene's start and length, each line (when, its clip's length, who, its words), each game's span, the
+    music, lines that never played; `text` is the same in lines to read. A job like lesson_preview's: {running, job}
+    after wait_sec, lesson_timeline(lesson_id, job=…) waits again."""
+    if job:
+        return _page_job_again(lesson_id, "timeline", job, wait_sec)
+    res = _package_bytes(lesson_id, force=True)
+    busy, joined = start_timeline(lesson_id, res["zip"], OUT_DIR / "timeline" / lesson_id, res.get("issues", []))
+    view = _preview_wait(busy, wait_sec, look_at=None)
+    return {**view, "note": "the same timeline was being measured already: this is that job"} if joined else view
+
+
+def start_timeline(lesson_id: str, zip_bytes: bytes, out: Path, issues: list | None = None) -> tuple[dict, bool]:
+    """a timeline job of a package (lesson_timeline, the Studio's ⏱ on its draft): (job, joined)"""
+    key = hashlib.sha256(zip_bytes + b"timeline").hexdigest()
+    return _page_job(lesson_id, "timeline", key, issues or [], lambda: timeline_of_package(lesson_id, zip_bytes, out))
+
+
+def page_job_view(job_id: str) -> dict:
+    """where a preview / timeline job is now, without waiting (the Studio polls it)"""
+    with _JOBS_LOCK:
+        found = _PREVIEWS.get(job_id)
+    if found is None:
+        raise LessonToolError(f"no job '{job_id}' in this server")
+    return _preview_wait(found, 0, look_at=None)
+
+
+def timeline_of_package(lesson_id: str, zip_bytes: bytes, out: Path, max_sec: int = 900) -> dict:
+    """export_video.mjs --check --timeline on a lesson package: {timeline, text, problems, report} (also the Studio's ⏱)"""
+    out.mkdir(parents=True, exist_ok=True)
+    report = out / f"{lesson_id}.check.json"
+    text_file = out / f"{lesson_id}.timeline.txt"
+    for f in (report, text_file):
+        f.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix="lesson-timeline-") as td:
+        zpath = Path(td) / f"{lesson_id}.lesson.zip"
+        zpath.write_bytes(zip_bytes)
+        with _serve_app() as url:
+            r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), "--package", str(zpath), "--url", url, "--check",
+                                "--timeline", "--out", str(out / f"{lesson_id}.mp4"), "--max-sec", str(int(max_sec))],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=max(600, int(max_sec) * 3),
+                               env=dict(os.environ), cwd=str(EXPORTER))
+    if not report.is_file():
+        raise LessonToolError(f"export_video.mjs --check failed ({r.returncode}): {(r.stdout + r.stderr)[-1500:]}")
+    rep = json.loads(report.read_text(encoding="utf-8"))
+    problems = list(rep.get("errors", [])) + [f"missing audio: {u}" for u in rep.get("missingAudio", [])] + \
+        [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in rep.get("overlaps", [])]
+    tl = rep.get("timeline") or {}
+    return {"timeline": tl, "text": text_file.read_text(encoding="utf-8") if text_file.is_file() else "",
+            "problems": problems, "report": str(report),
+            "next": "lesson_preview(lesson_id, line=\"<id>\") shows a line at its start / middle / end"}
+
+
+def _preview_wait(job: dict[str, Any], wait_sec: float, look_at: str | None = "open each PNG: characters on their marks, "
+                  "faces clear of game cards, costumes, captions") -> dict:
     job["thread"].join(max(0.0, min(float(wait_sec), MAX_WAIT_SEC)))
     if job["error"]:
         raise LessonToolError(job["error"])
     view = {"job": job["id"], "elapsed_sec": round(time.monotonic() - job["t0"], 1)}
+    kind = job.get("kind", "preview")
     if job["result"] is None:
         return {**view, "done": False, "running": True,
-                "next": f"lesson_preview(lesson_id=\"{job['lesson']}\", job=\"{job['id']}\") waits for it again (up to wait_sec "
+                "next": f"lesson_{kind}(lesson_id=\"{job['lesson']}\", job=\"{job['id']}\") waits for it again (up to wait_sec "
                         "each call; a fresh container's first browser takes about a minute)"}
-    return {**job["result"], **view, "done": True, "issues": job["issues"],
-            "look_at": "open each PNG: characters on their marks, faces clear of game cards, costumes, captions"}
+    return {**job["result"], **view, "done": True, "issues": job["issues"], **({"look_at": look_at} if look_at else {})}
 
 
 def _frame_png(mp4: Path, sec: float, out: Path) -> bool:

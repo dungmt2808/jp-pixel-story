@@ -1,5 +1,6 @@
 import { parseRuby } from "../utils/ruby";
 import { karaokeOf, type KaraokeSeg } from "./karaoke";
+import { notifyEmbed } from "../utils/embed";
 
 /**
  * Pure (DOM-free) helpers shared by every interactive stage.
@@ -25,7 +26,9 @@ export interface StoryEvent {
   timeMs: number;
   /** Raw `performance.now()` when the event happened (the exporter aligns audio with this). */
   perfMs: number;
-  type: "voice" | "scene" | "done" | "sfx" | "bgm";
+  type: "voice" | "scene" | "done" | "sfx" | "bgm" | "phase";
+  /** "phase" events: the scene's mini-game starts ("interact") or is completed ("done"): the lesson timeline's games */
+  phase?: "interact" | "done";
   audioUrl?: string;
   /** "bgm" events: theme that plays from now on (exporter renders it into the MP4). */
   theme?: string;
@@ -172,6 +175,9 @@ export function logStoryEvent(
   if (typeof window !== "undefined") {
     if (!window.__JP_STORY_EVENTS__) window.__JP_STORY_EVENTS__ = [];
     window.__JP_STORY_EVENTS__.push(full);
+    // the page round <jp-lesson> hears where the lesson is (utils/embed.ts)
+    if (ev.type === "scene" && typeof ev.sceneIdx === "number") notifyEmbed({ type: "scene", sceneIdx: ev.sceneIdx });
+    else if (ev.type === "done") notifyEmbed({ type: "done" });
   }
   return full;
 }

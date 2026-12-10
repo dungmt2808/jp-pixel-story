@@ -1,0 +1,127 @@
+{
+ "_doc": "Ready-made scenes (タヌ Studio's 📚 Thư viện, the op insert_block of lesson_edit). A block is a list of the lesson ops themselves (lesson_cli.mjs OPS), run in order on the lesson: '@a' is the character playing role a (roles: the default cast, insert_block's cast changes it), '{{a}}' that character's name inside the Japanese ('{{a:vi}}' in the Vietnamese: Tanu), '$x' what an op with \"as\": \"x\" made (a scene or line id). Each put_scene goes after the scene before under a free id. thumb: the block's picture (node gen_blocks.mjs; --grid to place a game's spots); tests/blocks.test.mjs plays every block with every cast.",
+ "blocks": {
+  "aisatsu_asa": {
+   "title": "Chào buổi sáng",
+   "titleJa": "おはよう",
+   "level": "N5",
+   "about": "Hai bạn gặp nhau buổi sáng: おはよう, nói về thời tiết (いい天気).",
+   "roles": {"a": "tanu", "b": "piyo"},
+   "thumb": "blocks/aisatsu_asa.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "ohayou", "type": "cinema_dialogue", "backdrop": "set:village", "actors": [], "set": {"cam": 120, "tod": 0.1}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 118, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 196, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "おはよう、{{b}}！", "vi": "Chào buổi sáng, {{b:vi}}!"},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "wave"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "おはよう、{{a}}。いい{天気|てんき}だね。", "vi": "Chào {{a:vi}}. Trời đẹp nhỉ."},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "happy"},
+    {"op": "add_line", "scene": "$s", "as": "l3", "voice": "@a", "ja": "うん、きもちいいね！", "vi": "Ừ, dễ chịu ghê!"},
+    {"op": "add_cue", "line": "$l3", "who": "@a", "action": "hop"}
+   ]
+  },
+  "jikoshoukai": {
+   "title": "Tự giới thiệu",
+   "titleJa": "はじめまして",
+   "level": "N5",
+   "about": "Lần đầu gặp: はじめまして、〜です、よろしくおねがいします, cúi chào.",
+   "roles": {"a": "tanu", "b": "daifuku"},
+   "thumb": "blocks/jikoshoukai.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "hajimemashite", "type": "cinema_dialogue", "backdrop": "set:house", "actors": [], "set": {"fusuma": 0.6, "door": 0}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 112, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 204, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "はじめまして。{{a}}です。", "vi": "Rất vui được gặp bạn. Mình là {{a:vi}}."},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "bow"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "はじめまして、{{b}}です。よろしくおねがいします。", "vi": "Rất vui được gặp bạn, mình là {{b:vi}}. Mong được giúp đỡ."},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "bow"},
+    {"op": "add_line", "scene": "$s", "as": "l3", "voice": "@a", "ja": "こちらこそ、よろしく！", "vi": "Mình cũng vậy, mong được giúp đỡ!"},
+    {"op": "add_cue", "line": "$l3", "who": "@a", "action": "happy"}
+   ]
+  },
+  "kaimono": {
+   "title": "Mua hàng ở hội chợ",
+   "titleJa": "これをください",
+   "level": "N5",
+   "about": "Hỏi giá và mua ở quầy kẹo bông: このわたあめはいくらですか, ～円です, ひとつください. Trò chạm: chạm vào cây kẹo bông để mua.",
+   "roles": {"a": "tanu", "b": "neko"},
+   "game": "tap",
+   "thumb": "blocks/kaimono.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "kaimono", "type": "cinema_dialogue", "backdrop": "set:village", "actors": [], "set": {"cam": 300, "tod": 0.6, "matsuri": true}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 104, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 210, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "すみません、この わたあめは いくらですか。", "vi": "Xin lỗi, kẹo bông này bao nhiêu tiền ạ?"},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "point"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "ひゃく{円|えん}です。", "vi": "100 yên."},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "nod"},
+    {"op": "add_line", "scene": "$s", "as": "l3", "voice": "@a", "ja": "じゃあ、ひとつ ください。", "vi": "Vậy cho tôi một cây."},
+    {"op": "add_tap_game", "scene": "$s", "hint": "Chạm vào cây kẹo bông để mua", "mode": "one",
+     "spots": [{"label": "わたあめ", "labelVi": "kẹo bông", "x": 241, "y": 138, "r": 10}],
+     "doneLine": {"voice": "@b", "ja": "ありがとうございます！", "vi": "Cảm ơn quý khách!"}}
+   ]
+  },
+  "kazoe": {
+   "title": "Đếm đồ vật",
+   "titleJa": "いくつ？",
+   "level": "N5",
+   "about": "Đếm ひとつ, ふたつ, みっつ: chạm vào từng viên dango trên đĩa, mỗi lần chạm đọc một số.",
+   "roles": {"a": "piyo", "b": "tanu"},
+   "game": "tap",
+   "thumb": "blocks/kazoe.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "kazoe", "type": "cinema_dialogue", "backdrop": "set:engawa", "actors": [], "set": {"clear": 1, "tray": 0, "plate": 3}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 82, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 246, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "おだんごは いくつ ありますか。", "vi": "Có mấy viên dango?"},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "think"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "いっしょに かぞえよう！", "vi": "Cùng đếm nào!"},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "happy"},
+    {"op": "add_tap_game", "scene": "$s", "hint": "Chạm vào từng viên dango để đếm",
+     "spots": [
+      {"label": "ひとつ", "labelVi": "một", "x": 121, "y": 184, "r": 4, "line": {"voice": "@b", "ja": "ひとつ", "vi": "Một"}},
+      {"label": "ふたつ", "labelVi": "hai", "x": 128, "y": 184, "r": 4, "line": {"voice": "@b", "ja": "ふたつ", "vi": "Hai"}},
+      {"label": "みっつ", "labelVi": "ba", "x": 135, "y": 184, "r": 4, "line": {"voice": "@b", "ja": "みっつ", "vi": "Ba"}}
+     ],
+     "doneLine": {"voice": "@a", "ja": "みっつ ありますね！", "vi": "Có ba viên nhỉ!"}}
+   ]
+  },
+  "michi": {
+   "title": "Hỏi đường",
+   "titleJa": "どこですか",
+   "level": "N5",
+   "about": "Hỏi đường: すみません、〜はどこですか, まっすぐ行って、右です, ありがとうございます.",
+   "roles": {"a": "piyo", "b": "daifuku"},
+   "thumb": "blocks/michi.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "michi", "type": "cinema_dialogue", "backdrop": "set:village", "actors": [], "set": {"cam": 560, "tod": 0.3}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 120, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 200, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "すみません、{駅|えき}は どこですか。", "vi": "Xin lỗi, nhà ga ở đâu ạ?"},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "talk"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "まっすぐ {行|い}って、{右|みぎ}です。", "vi": "Đi thẳng rồi rẽ phải."},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "point"},
+    {"op": "add_line", "scene": "$s", "as": "l3", "voice": "@a", "ja": "ありがとうございます！", "vi": "Cảm ơn ạ!"},
+    {"op": "add_cue", "line": "$l3", "who": "@a", "action": "bow"}
+   ]
+  },
+  "sayonara": {
+   "title": "Tạm biệt",
+   "titleJa": "またね",
+   "level": "N5",
+   "about": "Chia tay buổi chiều: じゃあ、またね, また あした; một bạn vẫy chào rồi đi khỏi khung.",
+   "roles": {"a": "tanu", "b": "piyo"},
+   "thumb": "blocks/sayonara.png",
+   "ops": [
+    {"op": "put_scene", "as": "s", "json": {"id": "sayonara", "type": "cinema_dialogue", "backdrop": "set:village", "actors": [], "set": {"cam": 200, "tod": 1}, "people": {}, "lines": []}},
+    {"op": "add_person", "scene": "$s", "who": "@a", "x": 130, "face": "right"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 196, "face": "left"},
+    {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "じゃあ、またね！", "vi": "Thôi, hẹn gặp lại nhé!"},
+    {"op": "add_cue", "line": "$l1", "who": "@a", "action": "wave_bye"},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "うん、また あした！", "vi": "Ừ, mai gặp nhé!"},
+    {"op": "add_cue", "line": "$l2", "who": "@b", "action": "wave"},
+    {"op": "add_cue", "line": "$l2", "who": "@a", "walkTo": -60, "then": "exit", "delay": 0.6}
+   ]
+  }
+ }
+}

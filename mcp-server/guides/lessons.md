@@ -5,14 +5,17 @@ saving, voices and packages through `studio_server.py`), so a lesson made by too
 Open it in the Studio afterwards to look and edit by hand.
 
 Workflow: `lesson_list` → `lesson_create` → `lesson_edit` (pass the `version` you read as `base_version`) →
-`lesson_voice` → `lesson_check` → `lesson_preview` (`grid: true` first; LOOK at the pictures) → `lesson_package` →
-`lesson_export_mp4` (+ `lesson_export_status`). The prompt `make_lesson` walks through it.
+`lesson_voice` → `lesson_check` → `lesson_preview` (`grid: true` first; LOOK at the pictures) → `lesson_timeline`
+(when each scene / line / game plays) → `lesson_package` → `lesson_export_mp4` (+ `lesson_export_status`). The
+prompt `make_lesson` walks through it. A scene that is a common lesson moment (a greeting, introductions, shopping,
+counting, directions, goodbye) can start from a ready-made block: `lesson_edit` `insert_block`.
 
 ## lesson_list
 The cinema lessons (id, titles, scene count, the build_story.py that writes it, if any) and what a lesson can use —
 voices (narr, tanu, piyo, daifuku), sets with their ground y and knobs (name, range, meaning: `tod` 0 day → 1 dusk →
-2 night), characters (cast + guests), costumes, every mascot action, the Scene tab's staged scenes — and every
-`lesson_edit` op with its fields. Start here.
+2 night), characters (cast + guests), costumes, every mascot action, the Scene tab's staged scenes, the ready-made
+scene blocks (`blocks`: what each teaches, its roles, its picture) — and every `lesson_edit` op with its fields.
+Start here.
 
 ## lesson_get
 One lesson: its `version` (pass it to `lesson_edit` as `base_version`), the script that writes it (if any), and each
@@ -34,6 +37,10 @@ Edit a lesson with the Studio's own operations, applied in order — all or none
 lines by id (l01…), people by their id in the scene. Ops (each op's fields: `lesson_list`):
 - story: `set_story` (title, level, `author`, `license`…), `set_direction` (the direction kit: `direction_list`);
 - camera / cuts: `set_shot {line, shot: "cu push_in"}`, `set_transition {scene, transition: "fade"}`;
+- ready-made scenes: `insert_block {block, after?, cast?: {a: "neko", b: "piyo"}}` — a block of
+  `labs/mascot-motion/blocks.json` (`aisatsu_asa`, `jikoshoukai`, `kaimono` (a tap game), `kazoe` (counting, a tap
+  game), `michi`, `sayonara`): its set, people, lines (furigana + Vietnamese), cues and game, made by these same ops,
+  after scene `after`, its roles played by `cast` (the names in the words follow). Then `lesson_voice` its lines;
 - scenes: `add_scene`, `insert_staged_scene` (a scene staged in the Scene tab), `put_scene` (a whole scene's JSON),
   `set_scene`, `remove_scene`, `move_scene`, `set_backdrop` (a wrong knob or a value out of range is refused with
   the right range and its meaning: "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"; the stored names are taken too);
@@ -87,7 +94,8 @@ does not say their furigana ({日本|にほん} heard ニッポン, {十分|じ�
 `reading` (kana) and voice that line again. Needs VOICEVOX running (`voicevox_health`).
 
 ## lesson_preview
-PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4), on the exporter's virtual clock
+PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4) — or from a line: `line="l07"`
+and `at` "start" / "mid" / "end" of its voice or seconds after it starts (default all three) — on the exporter's virtual clock
 (games play themselves), from the lesson's package (the Studio's motions and guests included). Open the pictures and
 check the characters, costumes, game cards, captions before saying a lesson is done. `grid=True` draws the 320×200
 stage coordinates over them (numbers every 40 px) and marks the scene's people (feet), drag cards (from, →to) and tap
@@ -99,6 +107,15 @@ Runs as a job of this server: it waits up to `wait_sec` (≤ 50), then answers d
 job=<that job>)` waits for it again, and the same preview asked again joins the job already running. Done, the answer
 also carries the frames as one image (a contact sheet, 320 px each, in the order of `frames`); `pictures=False`: the
 PNG paths only.
+
+## lesson_timeline
+When everything of the lesson plays, measured by the player itself from its package on the MP4's virtual clock (no
+video made): each scene (start, end, seconds), each line (start, seconds, speaker, the words), the game (start, how
+long autoplay takes), the music segments, and lines that never play (a game's line no step reaches). The same numbers
+as the MP4 (its voices within 50 ms), as data and as text. A job like `lesson_preview` (`job=` to wait again). Use
+it to find a scene that drags, a line cut short, or the second to look at with `lesson_preview(line=…)`. タヌ
+Studio's ⏱ Timeline shows it as bars; a click plays the draft from that line. `node exporter/export_video.mjs
+--story <id> --check --timeline` prints it too.
 
 ## lesson_package
 The lesson as `<id>.lesson.zip` (story.json, every clip and picture it plays, the motions and guest characters it

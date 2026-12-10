@@ -110,6 +110,7 @@ export function useInteractionController({
       if (completingRef.current || cancelledRef.current) return;
       completingRef.current = true;
       setPhase("doneLine");
+      logStoryEvent({ type: "phase", phase: "done" }, stageStartRef.current);
       const isDead = () => cancelledRef.current;
       await voiceChainRef.current; // the last counted step finishes before the fanfare and the done-lines
       if (isDead()) return;
@@ -141,7 +142,7 @@ export function useInteractionController({
       }
       if (!isDead()) setPhase("ready");
     },
-    [anchorsRef, particlesRef, pauseableSleep, playVoiceLine, scene.interaction, sceneStartRef, setPhase]
+    [anchorsRef, particlesRef, pauseableSleep, playVoiceLine, scene.interaction, sceneStartRef, setPhase, stageStartRef]
   );
 
   /** a line said after whatever is still being said (the voice chain the step lines share) */

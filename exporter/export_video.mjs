@@ -26,6 +26,8 @@
  *   Every MP4 is H.264 High in BT.709 (tagged), sound at 48 kHz brought to -16 LUFS (--lufs N | off) under a
  *   look-ahead limiter, moov first (+faststart); it is read back (frames, tags, loudness) and a mismatch fails.
  *   --verify-frames N saves N frames of the finished MP4 to <out>.frames/ to look at.
+ *   --timeline prints the lesson as it played (scenes, lines with their clips' lengths, games, from --check too) and
+ *   writes it to <id>.timeline.txt (--check) / <out>.timeline.txt; the report's `timeline` holds it in every mode.
  *   --direction <preset> plays the lesson under a direction preset of web/src/engine/direction (shots, transitions,
  *       motion; "off" = none) whatever its story.direction says: out/<id>-<preset>.mp4, to compare presets side by side.
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
@@ -50,6 +52,8 @@ import { creditsSpec, descriptionText, endCreditsOpacity, setEndCreditsOpacity, 
 import { PORTRAIT_SAFE, captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
 import { mp4Boxes, muxAtLoudness, saveFrames, videoStream } from "./lib/media.mjs";
 import { buildCues, subtitleFiles } from "./lib/subtitles.mjs";
+import { compileTimeline, timelineText } from "./lib/lessonTimeline.mjs";
+import { startVitePreview, stopServer } from "./lib/preview.mjs";
 import {
   buildAudioPlan,
   buildBgmPlan,
@@ -85,23 +89,6 @@ async function writeFrame(ffmpeg, png) {
   });
 }
 
-/** `died()`: why the server will never answer (it exited, with what it printed), or null while it may still start */
-async function waitForHttp(url, maxMs = 20000, died = () => null) {
-  const start = Date.now();
-  while (Date.now() - start < maxMs) {
-    const why = died();
-    if (why) throw new Error(why);
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {
-      // retry
-    }
-    await realSleep(250);
-  }
-  throw new Error(`Timed out waiting for web server at ${url}`);
-}
-
 async function startPreview() {
   const prebuilt = process.env.JP_EXPORT_PREBUILT === "1" && fs.existsSync(path.join(repoRoot, "web/dist/index.html"));
   if (prebuilt) console.log("Starting Vite preview server of the app already built (JP_EXPORT_PREBUILT=1)...");
@@ -109,19 +96,7 @@ async function startPreview() {
     console.log("Building web app and starting Vite preview server...");
     execFileSync("npm", ["run", "build"], { cwd: path.join(repoRoot, "web"), stdio: "inherit" });
   }
-  const port = 4300 + Math.floor(Math.random() * 500);
-  const proc = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
-    cwd: path.join(repoRoot, "web"),
-    stdio: ["ignore", "ignore", "pipe"],
-  });
-  // a preview that cannot start (a folder it may not write, e.g. the render image run as another user) says why
-  let stderr = "";
-  let exit = null;
-  proc.stderr.on("data", (d) => (stderr = (stderr + d).slice(-4000)));
-  proc.on("exit", (code, signal) => (exit = code ?? signal));
-  const url = `http://127.0.0.1:${port}`;
-  await waitForHttp(url, 20000, () => (exit === null ? null : `vite preview exited (${exit}): ${stderr.trim() || "no output"}`));
-  return { proc, url };
+  return startVitePreview(path.join(repoRoot, "web"), 4300 + Math.floor(Math.random() * 500));
 }
 
 /** a clip's file: under web/public, or under `--public <dir>` (a lesson served from elsewhere, e.g. a test's scratch copy) */
@@ -438,6 +413,7 @@ async function main() {
     }
 
     const events = await page.evaluate(() => window.__JP_STORY_EVENTS__ ?? []);
+    const outline = await page.evaluate(() => window.__JP_OUTLINE__ ?? null);
     const { clips, missing } = buildAudioPlan(events, t0, (u) => resolveAudio(u, audioDir));
     const overlaps = findOverlaps(clips);
     const durationSec = frames / stepFps;
@@ -503,6 +479,8 @@ async function main() {
       voiceClips: clips.filter((c) => c.kind === "voice").length,
       sfxClips: clips.filter((c) => c.kind === "sfx").length,
       bgm: bgmPlan,
+      // the lesson as it played: scenes, lines, games, music (lib/lessonTimeline.mjs; lesson_timeline, Studio ⏱)
+      timeline: compileTimeline({ events, t0, outline, lessonSec: lessonFrames / stepFps, bgm: bgmPlan }),
       // when each scene starts in the video (seconds): to look at a scene's frames
       scenes: events
         .filter((e) => e.type === "scene" && typeof e.perfMs === "number")
@@ -537,10 +515,15 @@ async function main() {
       ? path.join(path.dirname(outPath), `${opts.story}.check.json`)
       : `${outPath}.timeline.json`;
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+    if (opts.timeline) {
+      const text = timelineText(report.timeline);
+      fs.writeFileSync(opts.check ? path.join(path.dirname(outPath), `${opts.story}.timeline.txt`) : `${outPath}.timeline.txt`, text + "\n");
+      console.log(text);
+    }
     await context.close();
   } finally {
     await browser.close();
-    if (server) server.proc.kill();
+    stopServer(server);
     if (pkgDir) fs.rmSync(pkgDir, { recursive: true, force: true });
   }
 

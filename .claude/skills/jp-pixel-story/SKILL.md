@@ -83,9 +83,12 @@ Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by
 procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on the Studio's sets, drive it with `lesson_*` instead of
 hand-writing story.json:
 `lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
-every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
+ready-made scene blocks, every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
 with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop` (`lesson_get` shows each set scene's own
-`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`, `add_drag_game` /
+`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`,
+`insert_block {block, after, cast: {a, b}}` (a ready-made scene of `labs/mascot-motion/blocks.json` — greeting,
+introductions, shopping with a tap game, counting, directions, goodbye — with its set, lines, cues and game, the roles
+recast; タヌ Studio's 📚 Thư viện is the same op), `add_drag_game` /
 `add_tap_game` with a voiced `doneLine` (game words in furigana too), then `set_game` / `set_game_item` / `add_game_item` to change it in place,
 `put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
 overwritten. A new scene keeps the people of the one before: `set_person` moves them (`add_person` of someone already
@@ -98,7 +101,9 @@ is one `lesson_edit` op to send, or a tool to run — `{"tool": "lesson_voice", 
 names a field the app does not read, with the one it probably meant: `jp://schema/story`) → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
 `running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
-minute) → `lesson_package` →
+minute; `line: "l07"` with `at: ["start", "mid", "end"]` shoots a line where its voice starts, halfway, at its end) →
+`lesson_timeline` (when each scene, line and game plays and for how long, measured by the player on the MP4's clock,
+lines that never play; タヌ Studio's ⏱ Timeline) → `lesson_package` →
 `lesson_export_mp4` (a job: poll `lesson_export_status` until `done` — a client that sends a progress token gets the
 frames done as progress notifications, and a job outlives the server: `exporter/out/jobs/<job>.json`; open its frames;
 it ends on a 4 s credits card — voices as `VOICEVOX:<character>`, author, licence — and writes

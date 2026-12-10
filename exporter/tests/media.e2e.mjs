@@ -4,7 +4,7 @@
  *   + Bài mới -> ♪ a score checked (a wrong singer refused), sung to listen to (the lesson does not change), sung into
  *   a new line of the scene (lyrics, mouths, the stored score, a sway in the song's tempo), sung again in place from its stored
  *   score -> 🔊 voices the spoken lines only -> saved -> 🎬 a 9:16 MP4 of the draft with its description (the voices
- *   credited), served back to the page.
+ *   credited), served back to the page -> ⏱ its timeline (the MP4's clock), a line of it plays the draft from there.
  *
  * Usage: node tests/media.e2e.mjs   (needs web/dist + ffmpeg; STUDIO_PYTHON as in authoring.e2e.mjs;
  *        MEDIA_SHOTS=<dir> saves screenshots of both dialogs)
@@ -192,6 +192,34 @@ try {
   assert.equal(await vdlg.locator("video").count(), 1);
   await vdlg.locator("button", { hasText: "Đóng" }).click();
   ok(`🎬 9:16 MP4 of the draft in ${Math.round((Date.now() - t0) / 1000)} s (${video.durationSec} s, 1080×1920, ${Math.round(mp4.size / 1024)} KB) + its description, served to the page`);
+
+  // 8. ⏱ the draft's timeline: measured by the player, the same clock as the MP4; a line plays the draft from it
+  await page.click("#lessonTimeline");
+  const tdlg = page.locator("#lessonTimelineDlg");
+  await tdlg.waitFor();
+  await page.waitForFunction(() => window.__lastLessonTimeline, null, { timeout: 300000 });
+  const tl = (await page.evaluate(() => window.__lastLessonTimeline)).timeline;
+  const draft = await page.evaluate(() => window.__lesson.story);
+  assert.deepEqual(tl.scenes.map((sc) => sc.id), draft.scenes.map((sc) => sc.id), "every scene, in order");
+  for (const sc of tl.scenes) {
+    assert.deepEqual(sc.lines.map((l) => l.id), draft.scenes[sc.idx].lines.map((l) => l.id), `scene ${sc.idx}: its lines in order`);
+    for (const l of sc.lines) assert.ok(l.start >= sc.start && l.start + l.sec <= sc.end + 0.05, `${l.id} inside its scene`);
+  }
+  assert.deepEqual(tl.unplayed, []);
+  // the MP4's voices start where the timeline says (the same virtual clock; the video is 9:16, the timeline 16:10)
+  for (const v of video.voices) {
+    const l = tl.scenes.flatMap((sc) => sc.lines).find((x) => x.id === v.line);
+    assert.ok(l && Math.abs(l.start - v.at) <= 0.05 && Math.abs(l.sec - v.sec) <= 0.01, `${v.line}: timeline ${l && l.start} s, MP4 ${v.at} s`);
+  }
+  assert.equal(await tdlg.locator(".tl-row").count(), draft.scenes.length);
+  await shot(page, "timeline-dialog");
+  const target = tl.scenes.flatMap((sc) => sc.lines.map((l, k) => ({ sc: sc.idx, id: l.id, k }))).find((x) => x.k > 0);
+  await tdlg.locator(`.tl-row[data-scene="${target.sc}"] .tl-line[data-line="${target.id}"]`).click();
+  await page.waitForFunction(() => /[?&]line=/.test(document.querySelector("#lessonFrame")?.src || ""));
+  const frameUrl = new URL(await page.getAttribute("#lessonFrame", "src"));
+  assert.deepEqual([frameUrl.searchParams.get("scene"), frameUrl.searchParams.get("line")], [String(target.sc), String(target.k)], `▶ from ${target.id}`);
+  assert.equal(await tdlg.count(), 0, "the dialog closed");
+  ok(`⏱ timeline of the draft: ${tl.scenes.length} scenes, ${tl.scenes.reduce((n, sc) => n + sc.lines.length, 0)} lines on the MP4's clock (voices ≤ 50 ms); a line plays the draft from it`);
 
   assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
   ok("no page errors");

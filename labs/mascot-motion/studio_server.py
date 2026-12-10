@@ -38,6 +38,12 @@ Serves this folder and adds three endpoints, all bound to 127.0.0.1:
   GET  /api/story/video?job=<job>           where it is: {running, progress} or its result (scenes, problems,
                      description_text, …) + files {mp4, description}
   GET  /api/story/video/file?job=<job>&kind=mp4|description   the video / the text to post with it
+  POST /api/story/timeline  {"id", "story", "motions", "characters"}   ⏱ when everything of the (unsaved) draft plays,
+                     measured by the player on the MP4's clock from its package (lesson_tools.timeline_of_package, the
+                     MCP tool lesson_timeline) as a job -> {job, running} | {done, timeline, text, problems}
+  GET  /api/story/timeline?job=<job>        where it is, or its result
+  POST /api/story/ops  {"story", "ops"}   lesson_cli.mjs edit on the draft (nothing written): 📚 insert_block and any
+                     other op of lesson_edit -> {story, results, changes, quick, needsVoice} | 400 {error}
   POST /api/song/check    {"story", "score", "scene"}   ♪ song_check against the draft's scene (no VOICEVOX)
   POST /api/song/preview  {"story", "score", "scene"}   the song sung into a scratch clip to listen to: {url, durationSec,
                      lyrics} (exporter/out/song-preview/, nothing of the lesson changes; needs VOICEVOX)
@@ -838,11 +844,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:
                 return self.reply(404, {"error": str(e)})
-        if route in ("/api/story/video", "/api/story/video/file", "/api/song/audio"):
+        if route in ("/api/story/video", "/api/story/video/file", "/api/song/audio", "/api/story/timeline"):
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             try:
                 if route == "/api/story/video":
                     return self.reply(200, video_view((q.get("job") or [""])[0]))
+                if route == "/api/story/timeline":
+                    return self.reply(200, _jsonable(_lesson_tools().page_job_view((q.get("job") or [""])[0])))
                 if route == "/api/song/audio":
                     name = (q.get("f") or [""])[0]
                     if not SONG_AUDIO.fullmatch(name):
@@ -959,6 +967,31 @@ class Handler(SimpleHTTPRequestHandler):
                 job, already = lt.start_export(story_id, res["zip"], lt.OUT_DIR / "studio" / name, aspect=aspect,
                                                voice_only=voice_only)
                 return self.reply(200, {**video_view(job["id"]), "already": already, "issues": len(res["issues"])})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+            except FileNotFoundError as e:
+                return self.reply(404, {"error": str(e)})
+            except RuntimeError as e:  # LessonToolError: no node, no web/dist …
+                return self.reply(400, {"error": str(e)})
+        if self.path == "/api/story/ops":
+            story, ops = req.get("story"), req.get("ops")
+            if not isinstance(story, dict) or not isinstance(ops, list) or not ops:
+                return self.reply(400, {"error": "story: the lesson, ops: [{op, …}] (lesson_cli.mjs OPS)"})
+            lt = _lesson_tools()
+            try:
+                res = lt.cli({"cmd": "edit", "story": story, "ops": ops})
+            except lt.LessonToolError as e:
+                return self.reply(400, {"error": str(e)})
+            return self.reply(200, _jsonable({k: res.get(k) for k in ("story", "results", "changes", "quick", "needsVoice")}))
+        if self.path == "/api/story/timeline":
+            try:
+                story_id = str(req.get("id", ""))
+                res = package_lesson(story_id, req.get("story"), force=True, motions=req.get("motions"),
+                                     characters=req.get("characters"))
+                lt = _lesson_tools()
+                job, already = lt.start_timeline(story_id, res["zip"], lt.OUT_DIR / "studio" / "timeline" / story_id)
+                view = lt.page_job_view(job["id"])
+                return self.reply(200, _jsonable({**view, "already": already, "issues": len(res["issues"])}))
             except ValueError as e:
                 return self.reply(400, {"error": str(e)})
             except FileNotFoundError as e:

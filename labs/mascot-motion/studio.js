@@ -2766,6 +2766,8 @@
     $("#lessonVideo").disabled = !ST.server || !LS.story;
     $("#lessonVideoAspect").disabled = !ST.server || !LS.story;
     $("#lessonSong").disabled = !ST.server || !LS.story;
+    $("#lessonTimeline").disabled = !ST.server || !LS.story;
+    $("#lessonBlocks").disabled = !ST.server || !LS.story;
     if (!ST.server) {
       $("#lessonVideo").title = "Cần chạy studio_server.py trên máy (+ web/dist: cd web && npm run build:site): video được quay từ gói bài";
       $("#lessonSong").title = "Cần chạy studio_server.py + VOICEVOX trên máy để hát";
@@ -3246,6 +3248,138 @@
     } finally { LS.filming = false; }
   }
 
+  // ---- ⏱ the draft's timeline: measured by the player (export_video.mjs --check on its package, the MP4's clock)
+  /** the rows of a timeline: one per scene on the same scale (the longest scene fills the row), its lines as blocks
+   * (a game's lines dashed), the game hatched; a block plays the draft from that line (▶) */
+  function timelineView(tl, onLine) {
+    const scenes = tl.scenes || [];
+    const longest = Math.max(1, ...scenes.map((s) => s.sec || 0));
+    const pct = (t) => `${Math.max(0, Math.min(100, (t / longest) * 100)).toFixed(2)}%`;
+    const speakers = [...new Set(scenes.flatMap((s) => (s.lines || []).map((l) => l.speaker || "")))];
+    const hue = (who) => (speakers.indexOf(who) * 67 + 190) % 360;
+    const overview = h("div", { class: "tl-overview", title: "cả bài: mỗi cảnh dài bao lâu" },
+      ...scenes.map((s) => h("span", { style: `flex:${Math.max(0.01, s.sec || 0)}`, title: `cảnh ${s.idx} ${s.id} · ${(s.sec || 0).toFixed(1)} s` }, String(s.idx))));
+    const rows = scenes.map((s) => h("div", { class: "tl-row", "data-scene": String(s.idx) },
+      h("button", { class: "tl-scene mini", title: `xem thử cảnh ${s.idx} từ đầu`, onclick: () => onLine(s.idx, null) },
+        `${s.idx} ${s.id}`, h("small", {}, ` ${(s.sec || 0).toFixed(1)} s`)),
+      h("div", { class: "tl-track" },
+        ...(s.game ? [h("span", { class: "tl-game", style: `left:${pct(s.game.start - s.start)};width:${pct(s.game.sec || 0)}`,
+          title: `🎮 ${s.game.type}${s.game.hint ? ` «${s.game.hint}»` : ""} · ${(s.game.sec || 0).toFixed(1)} s` }, "🎮")] : []),
+        ...(s.lines || []).map((l) => h("button", {
+          class: `tl-line${l.kind === "game" ? " game" : ""}`, "data-line": l.id || "",
+          style: `left:${pct(l.start - s.start)};width:${pct(Math.max(l.sec || 0, longest / 400))};--h:${hue(l.speaker || "")}`,
+          title: `${l.id} · ${(l.start - s.start).toFixed(1)} s · ${(l.sec || 0).toFixed(1)} s${l.speaker ? ` · ${l.speaker}` : ""}\n${l.ja}${l.vi ? `\n${l.vi}` : ""}`,
+          onclick: () => onLine(s.idx, l.id),
+        }, l.id || "")))));
+    return h("div", { class: "tl" }, overview, ...rows);
+  }
+  async function timelineLesson() {
+    if (!LS.story || !ST.server) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi đo timeline", "dirty"); return; }
+    const id = LS.id, session = LS.session;
+    const play = ML.previewStory(LS.story, LS.audioBase);
+    const dlg = studioDialog("lessonTimelineDlg", `⏱ Timeline · ${id}`);
+    dlg.classList.add("wide");
+    const state = h("p", { class: "progress" }, "đang đóng gói bài…");
+    const body = h("div", {});
+    dlg.append(state, body, h("div", { class: "row" }, h("span", { class: "grow" }), h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng")));
+    dlg.showModal();
+    try {
+      const r = await postJSON("api/story/timeline", { id, story: play.story, motions: ST.data, characters: ST.chars });
+      let j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      const t0 = Date.now();
+      while (!j.done) {
+        state.textContent = `player đang phát bài trên đồng hồ ảo để đo (${clockOf((Date.now() - t0) / 1000)})…`;
+        await new Promise((res) => setTimeout(res, 1500));
+        if (!dlg.isConnected) return;
+        const q = await fetch(`api/story/timeline?job=${encodeURIComponent(j.job)}`, { cache: "no-store" });
+        j = await q.json().catch(() => ({}));
+        if (!q.ok) throw new Error(j.error || `HTTP ${q.status}`);
+      }
+      window.__lastLessonTimeline = j;
+      const tl = j.timeline || { scenes: [] };
+      const problems = [...(j.problems || []), ...((tl.unplayed || []).length ? [`chưa bao giờ phát: ${tl.unplayed.join(", ")}`] : [])];
+      state.textContent = `${clockOf(tl.durationSec || 0)} · ${(tl.scenes || []).length} cảnh · ${(tl.scenes || []).reduce((n, s) => n + (s.lines || []).length, 0)} câu${play.stale.length ? ` · ${play.stale.length} câu đổi chữ chưa có giọng (tính theo ước lượng)` : ""}`;
+      state.className = "";
+      body.append(timelineView(tl, (sceneIdx, lineId) => {
+        if (session !== LS.session) return;
+        dlg.close();
+        const sc = LS.story.scenes[sceneIdx];
+        const k = sc && lineId ? (sc.lines || []).findIndex((l) => l && l.id === lineId) : -1;
+        if (LS.scene !== sceneIdx) selectLessonScene(sceneIdx);
+        previewLesson(k > 0 ? k : 0);
+      }),
+      h("p", { class: "hint" }, "Bấm một câu: xem thử bản đang sửa từ câu đó · bấm tên cảnh: từ đầu cảnh. Cùng số liệu với MP4 và tool MCP lesson_timeline."),
+      ...(problems.length ? [h("div", { class: "out bad" }, problems.join("\n"))] : []),
+      h("details", {}, h("summary", { class: "hint" }, "dạng chữ"), h("pre", { class: "out" }, j.text || "")));
+      setStatus(`timeline ${id}: ${clockOf(tl.durationSec || 0)}`);
+    } catch (e) {
+      state.textContent = `không đo được timeline: ${e.message || e}`; state.className = "";
+      body.append(h("div", { class: "out bad" }, String(e.message || e)));
+      setStatus(`không đo được timeline: ${e.message || e}`, "dirty");
+    }
+  }
+
+  // ---- 📚 ready-made scenes (blocks.json): what each teaches, its picture, who plays it; put in by lesson_cli's
+  // insert_block (the op lesson_edit takes), so a click and an MCP call make the same scene
+  async function blockLibrary() {
+    if (!LS.story || !ST.server) return;
+    applyLessonEditor();
+    if (LS.parseErr) { setStatus("JSON của cảnh đang lỗi — sửa trước khi chèn cảnh", "dirty"); return; }
+    const lib = await getJSON("blocks.json", null);
+    const blocks = (lib && lib.blocks) || {};
+    window.__lessonBlocks = blocks;
+    const cast = Object.keys(MM.DEFS).filter((n) => !n.startsWith("__"));
+    const dlg = studioDialog("lessonBlocksDlg", `📚 Thư viện cảnh · chèn sau cảnh ${LS.scene} · ${(LS.story.scenes[LS.scene] || {}).id || ""}`);
+    dlg.classList.add("wide");
+    const note = h("p", { class: "hint" }, "Mỗi cảnh có sẵn bối cảnh, người, thoại (furigana + tiếng Việt), động tác và có khi một trò chơi. Đổi vai: tên trong thoại đổi theo. Chèn xong: 🔊 tạo giọng rồi Lưu bài.");
+    const grid = h("div", { class: "block-grid" });
+    for (const [name, b] of Object.entries(blocks)) {
+      const roles = Object.entries(b.roles || {});
+      const selects = roles.map(([r, who]) => h("select", { "data-role": r, title: `vai ${r}` },
+        ...cast.map((c) => h("option", { value: c, selected: c === who }, (MM.DEFS[c] && MM.DEFS[c].name) || c))));
+      const out = h("small", { class: "hint" });
+      const go = h("button", { class: "primary mini", type: "button", onclick: async () => {
+        const chosen = Object.fromEntries(selects.map((s) => [s.dataset.role, s.value]));
+        if (new Set(Object.values(chosen)).size !== selects.length) { out.textContent = "mỗi vai một nhân vật"; return; }
+        go.disabled = true; out.textContent = "đang chèn…";
+        try { await insertBlockScene(name, chosen, dlg); } catch (e) { out.textContent = String(e.message || e); } finally { go.disabled = false; }
+      } }, "Chèn");
+      grid.append(h("figure", { class: "block-card", "data-block": name },
+        b.thumb ? h("img", { src: b.thumb, alt: b.title || name, loading: "lazy", width: 240, height: 150 }) : null,
+        h("figcaption", {},
+          h("div", { class: "row" }, h("b", {}, b.title || name), h("span", { class: "grow" }), h("small", { class: "hint" }, [b.level, b.game && `trò chơi: ${b.game}`].filter(Boolean).join(" · "))),
+          rubyView(b.titleJa || ""),
+          h("p", { class: "hint" }, b.about || ""),
+          h("div", { class: "row roles" }, ...selects.flatMap((s, i) => [h("small", { class: "hint" }, i ? "và" : "vai:"), s]), h("span", { class: "grow" }), go),
+          out)));
+    }
+    if (!Object.keys(blocks).length) grid.append(h("p", { class: "hint" }, "không đọc được blocks.json"));
+    dlg.append(note, grid, h("div", { class: "row" }, h("span", { class: "grow" }), h("button", { class: "mini", onclick: () => dlg.close() }, "Đóng")));
+    dlg.showModal();
+  }
+  /** the block's scenes into the draft: the server runs the op on the story as it is now, the answer is taken only if
+   * nothing changed meanwhile */
+  async function insertBlockScene(name, cast, dlg) {
+    const session = LS.session, sent = JSON.stringify(LS.story), at = LS.scene;
+    const r = await postJSON("api/story/ops", { story: LS.story, ops: [{ op: "insert_block", block: name, after: at, cast }] });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    if (session !== LS.session || JSON.stringify(LS.story) !== sent) throw new Error("bài vừa đổi trong lúc chèn — bấm Chèn lại");
+    const made = (j.results && j.results[0] && j.results[0].scenes) || [];
+    lessonEdit((story) => {
+      for (const k of Object.keys(story)) delete story[k];
+      Object.assign(story, j.story);
+      selectAfter(Math.max(0, story.scenes.findIndex((s) => s && s.id === made[0])));
+    });
+    window.__lastBlockInsert = { block: name, cast, scenes: made, needsVoice: j.needsVoice || [], quick: j.quick };
+    dlg.close();
+    LS.view = "stage"; updateLessonView();
+    setStatus(`đã chèn ${name} (${made.join(", ")}) — ${(j.needsVoice || []).length} câu cần giọng: 🔊 rồi Lưu bài`, "dirty");
+  }
+
   // ---- ♪ songs: a score (melody, chords, lyrics) checked, sung to listen to, then sung as a line of the scene
   /** a first score for the scene: its mascots, two phrases to change (mcp-server/song_maker.py, the skill's "Songs") */
   function songTemplate(story, sc) {
@@ -3420,11 +3554,13 @@
     $("#lessonNewForm").addEventListener("submit", createLesson);
     $("#lessonNewCancel").onclick = () => { $("#lessonNewForm").reset(); $("#lessonNewForm").hidden = true; $("#lessonNewNote").textContent = ""; };
     $("#lessonSceneAdd").onclick = () => { if (LS.story) addLessonScene(); };
+    $("#lessonBlocks").onclick = () => blockLibrary();
     $("#lessonViewStage").onclick = () => { LS.view = "stage"; updateLessonView(); };
     $("#lessonVoiceAll").onclick = () => { if (LS.story) voiceLines(linesNeedingVoice()); };
     $("#lessonShare").onclick = shareLesson;
     $("#lessonPackage").onclick = packageLesson;
     $("#lessonVideo").onclick = videoLesson;
+    $("#lessonTimeline").onclick = timelineLesson;
     $("#lessonSong").onclick = songDialog;
     for (const [sel, key] of CREDIT_FIELDS) {
       $(sel).addEventListener("input", (e) => lessonEdit((story) => {

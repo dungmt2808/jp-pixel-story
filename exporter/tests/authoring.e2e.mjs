@@ -314,9 +314,59 @@ try {
   assert.equal(await web.evaluate(() => window.__lesson.story.scenes[1].lines[0].jaPlain), "おはよう、ピヨ！");
   assert.equal(await web.evaluate(() => document.querySelector("#lessonDirty").textContent), "", "saved: nothing pending");
   assert.match(await web.textContent('#lessonList li[data-id="web-lesson"]'), /máy này/);
+  assert.ok(await web.locator("#lessonBlocks").isDisabled(), "📚 needs the server (lesson_cli.mjs runs the op)");
   await wctx.close();
   site.close();
   ok("website: a new lesson is kept in the browser, saved there and back after a reload");
+
+  // 12. 📚 the block library: a ready-made scene (set, people, lines, cues, a tap game) with the roles recast
+  const bctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const lib = await bctx.newPage();
+  watch(lib);
+  await lib.goto(`${STUDIO}/studio.html`);
+  await lib.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await lib.click('.tabs button[data-tab="lesson"]');
+  await lib.click(`#lessonList li[data-id="${ID}"]`);
+  await lib.waitForFunction(() => window.__lesson.story && window.__lesson.story.scenes.length === 3, null, { timeout: 10000 });
+  await lib.locator("#lessonScenes li").nth(1).click();
+  const beforeIds = await lib.evaluate(() => window.__lesson.story.scenes.map((sc) => sc.id));
+  await lib.click("#lessonBlocks");
+  const bdlg = lib.locator("#lessonBlocksDlg");
+  await bdlg.locator(".block-card").first().waitFor();
+  const names = await lib.evaluate(() => Object.keys(window.__lessonBlocks));
+  assert.deepEqual(await bdlg.locator(".block-card").evaluateAll((els) => els.map((e) => e.dataset.block)), names);
+  assert.ok(names.length >= 6, `${names.length} blocks`);
+  await lib.waitForFunction(() => [...document.querySelectorAll("#lessonBlocksDlg .block-card img")].every((i) => i.complete && i.naturalWidth >= 240));
+  const card = bdlg.locator('.block-card[data-block="kaimono"]');
+  // one character for both roles: refused, nothing inserted
+  await card.locator('select[data-role="a"]').selectOption("neko");
+  await card.getByRole("button", { name: "Chèn" }).click();
+  await card.locator("small.hint", { hasText: "mỗi vai một nhân vật" }).waitFor();
+  await card.locator('select[data-role="a"]').selectOption("piyo");
+  await card.locator('select[data-role="b"]').selectOption("daifuku");
+  await card.getByRole("button", { name: "Chèn" }).click();
+  await lib.waitForFunction(() => window.__lastBlockInsert, null, { timeout: 30000 });
+  const inserted = await lib.evaluate(() => window.__lastBlockInsert);
+  const after = await lib.evaluate(() => ({ ids: window.__lesson.story.scenes.map((sc) => sc.id), at: window.__lesson.scene, sc: window.__lesson.story.scenes[2], dirty: document.querySelector("#lessonDirty").textContent }));
+  assert.deepEqual(after.ids, [...beforeIds.slice(0, 2), ...inserted.scenes, ...beforeIds.slice(2)], "inserted after the scene chosen");
+  assert.equal(after.at, 2, "the new scene is selected");
+  assert.deepEqual(inserted.cast, { a: "piyo", b: "daifuku" });
+  assert.deepEqual(Object.keys(after.sc.people).sort(), ["daifuku", "piyo"], "the roles recast: ピヨ buys, ダイフク sells");
+  assert.deepEqual([...new Set(after.sc.lines.map((l) => l.voice))].sort(), ["daifuku", "piyo"]);
+  assert.equal(after.sc.interaction.type, "tap");
+  assert.deepEqual(after.sc.interaction.spots.map((sp) => sp.label), ["わたあめ"]);
+  for (const id of [...after.sc.lines.map((l) => l.id), after.sc.interaction.doneLine.id]) assert.ok(inserted.needsVoice.includes(id), `${id} waits for 🔊`);
+  assert.ok(inserted.quick.ok, (inserted.quick.issues || []).join("\n"));
+  assert.ok(after.dirty, "a change to save");
+  assert.equal(await bdlg.count(), 0, "the dialog closed");
+  // the route refuses what it cannot do, with the reason
+  const draftNow = await lib.evaluate(() => window.__lesson.story);
+  const badRes = await fetch(`${STUDIO}/api/story/ops`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: draftNow, ops: [{ op: "insert_block", block: "nope" }] }) });
+  const bad = { status: badRes.status, body: await badRes.json() };
+  assert.equal(bad.status, 400);
+  assert.match(bad.body.error, /block 'nope'.*kaimono/);
+  await bctx.close();
+  ok(`📚 library: ${names.length} blocks with pictures; お店 inserted as ${inserted.scenes.join(", ")} with ピヨ and ダイフク, its tap game and lines ready for 🔊`);
 
   assert.deepEqual(errors, [], errors.join("\n"));
   ok("no page errors");

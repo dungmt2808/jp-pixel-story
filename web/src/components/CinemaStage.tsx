@@ -88,7 +88,8 @@ interface CinemaStageProps {
   onCycleFurigana: () => void;
   onToggleVi: () => void;
   onToggleMute: () => void;
-  onClose: () => void;
+  /** ✕ back to the library; none inside <jp-lesson> (the page round it is the way out) */
+  onClose?: () => void;
   onOpenReading: () => void;
   onOpenDictation: () => void;
   /** Scene index to start from (reading page "watch this scene again"). */
@@ -1159,9 +1160,11 @@ export function CinemaStage({
           <button type="button" className="cine-tool" onClick={onToggleMute} title="Âm thanh">
             {muted ? "🔇" : "🔊"}
           </button>
-          <button type="button" className="cine-tool" onClick={onClose} title="Đóng">
-            ✕
-          </button>
+          {onClose && (
+            <button type="button" className="cine-tool" onClick={onClose} title="Đóng">
+              ✕
+            </button>
+          )}
         </div>
       </div>
 

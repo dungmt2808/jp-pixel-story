@@ -14,7 +14,7 @@ def _tools() -> dict:
 
 def test_every_tool_is_annotated_and_none_reaches_the_open_world() -> None:
     tools = _tools()
-    assert len(tools) == 54
+    assert len(tools) == 55
     for name, t in tools.items():
         a = t.annotations
         assert a is not None, f"{name}: no annotations"
