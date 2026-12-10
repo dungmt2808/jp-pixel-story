@@ -13,6 +13,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { chromium } from "playwright";
 import { DIST, LABS, listen, needDist, scratchStories, serveFiles, startFakeVoicevox, startStudioServer } from "./studio_harness.mjs";
@@ -84,18 +85,25 @@ try {
   // no app at the address: the pane says so and how to start one (it showed the browser's broken-page icon);
   // then the server's own /app/ (same origin) plays the new lesson, read from the scratch folder
   const setApp = async (url) => { await page.fill("#lessonApp", url); await page.dispatchEvent("#lessonApp", "change"); };
-  await setApp("http://127.0.0.1:9/");
+  // a port nothing listens on (a free one, closed again: Chrome refuses the "unsafe" ones such as 9 outright)
+  const deadPort = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
+  const DEAD = `http://127.0.0.1:${deadPort}/`;
+  const errorsBefore = errors.length;
+  await setApp(DEAD);
   await page.click("#lessonPlay");
   await page.waitForFunction(() => window.__lessonPreviewDown, null, { timeout: 15000 });
   const down = await page.locator("#lessonFrame").getAttribute("srcdoc");
-  assert.ok(/Không mở được app/.test(down) && down.includes("http://127.0.0.1:9/") && /npm run (build|dev)/.test(down), down);
-  assert.match(await page.textContent("#lessonPreviewNote"), /không mở được app ở http:\/\/127\.0\.0\.1:9\//);
+  assert.ok(/Không mở được app/.test(down) && down.includes(DEAD) && /npm run (build|dev)/.test(down), down);
+  assert.ok((await page.textContent("#lessonPreviewNote")).includes(`không mở được app ở ${DEAD}`));
+  // the probe's refused connection is the browser's own console line: expected here, nothing else is
+  errors.splice(errorsBefore, errors.length, ...errors.slice(errorsBefore).filter((e) => !/net::ERR_CONNECTION_REFUSED/.test(e)));
   await setApp("");
   await page.click("#lessonPlay");
   await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
   assert.ok(page.frames().some((f) => f.url().startsWith(`${STUDIO}/app/?story=${ID}`)), page.frames().map((f) => f.url()).join(" "));
   await page.evaluate(() => { window.__lessonPreviewSent = 0; window.__lessonPreviewDown = null; });
   await setApp(APP + "/");
+  await page.click("#lessonViewStage"); // back to the stage the lesson was made on
   ok("preview: an address with no app says so in the pane (and how to start one); the server's /app/ plays the lesson");
 
   // 2. two mascots placed on the stage (dragged where the teacher wants them)
