@@ -93,7 +93,7 @@ def test_no_tool_publishes_an_empty_output_schema() -> None:
     tools = asyncio.run(server.mcp.list_tools())
     assert [t.name for t in tools if t.output_schema] == []
     size = sum(len(t.model_dump_json(by_alias=True, exclude_none=True)) for t in tools)
-    assert size < 56_000, f"tools/list is {size} characters: every tool's description is in each agent's context"
+    assert size < 45_000, f"tools/list is {size} characters: every tool's description is in each agent's context"
 
 
 def test_a_preview_answers_with_its_frames_as_one_picture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

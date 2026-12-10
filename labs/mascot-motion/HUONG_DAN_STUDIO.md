@@ -429,6 +429,13 @@ Quy tắc an toàn:
   và thư mục liệt kê trong `JP_STUDIO_ALLOWED_ROOTS`; đọc thì ở đâu cũng được.
 - **Lỗi:** tool thất bại trả kết quả lỗi MCP (`isError`) kèm lý do (thiếu file, ghi ra ngoài, `{"error": …}` của lệnh),
   không phải một câu "Error executing tool" trống trơn.
+- **Hướng dẫn dài và quy trình:** mô tả mỗi tool ngắn (≤ 400 ký tự, vì mọi mô tả đều nằm trong ngữ cảnh của agent).
+  Phần đầy đủ là resource `jp://guide/lessons` (thao tác, lưu, giọng, ảnh, gói, video), `jp://guide/songs`,
+  `jp://guide/direction`…; client không đọc resource thì gọi `jp_guide("lessons")`. Bài đang lưu là `jp://lesson/<id>`.
+  Prompt `make_lesson` (chủ đề, trình độ) đưa agent đi hết các bước từ `lesson_create` tới MP4 kèm các luật của
+  `AGENTS.md`; `add_song` cho bài hát; `review_lesson` liệt kê lỗi kèm thao tác sửa, chưa sửa gì.
+- **Ít tool hơn:** `JP_STUDIO_TOOLSETS=studio` (trong `env` của `.mcp.json`) chỉ nạp các tool soạn bài (`lesson_*`,
+  `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả.
 
 Phải tự nhìn kết quả:
 - `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG, kèm một ảnh ghép (tối đa 6 khung, mỗi khung rộng
@@ -442,8 +449,8 @@ Phải tự nhìn kết quả:
 Kiểm thử:
 - `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
   tạo bài, sửa, giọng, xem thử, gói, MP4.
-- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py tests/test_mcp_contract.py` kiểm tra các tool
-  và hợp đồng chung (đường dẫn, `isError`, ảnh ghép).
+- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py tests/test_mcp_contract.py tests/test_mcp_guides.py`
+  kiểm tra các tool, hợp đồng chung (đường dẫn, `isError`, ảnh ghép), mô tả ngắn, resource, prompt và toolset.
 
 Không dùng MCP thì vẫn có hai cách:
 - **Agent trong repo:** theo skill `jp-pixel-story` (`.claude/skills/jp-pixel-story/SKILL.md`), viết `story.json` hoặc

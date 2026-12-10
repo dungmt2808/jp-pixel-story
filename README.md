@@ -24,8 +24,9 @@
 - **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác**, trang Bài đọc và phòng luyện JLPT.
 - **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt.
 
-### 3. Local MCP Server 53 công cụ (`mcp-server/server.py`)
+### 3. Local MCP Server 54 công cụ (`mcp-server/server.py`)
 Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`) và **Claude Code** (`.mcp.json` & `.claude/skills/jp-pixel-story/`):
+- **Tài liệu dài nằm trong resources, không trong mô tả tool:** mỗi mô tả ≤ 400 ký tự và chỉ tới hướng dẫn `jp://guide/<chủ đề>` (`lessons`, `songs`, `direction`, `pixel`, `story-schema`, `art-style`, `jlpt`, `skill`, `toolsets`; client không đọc resource thì gọi tool `jp_guide`). Bài học đọc được ở `jp://lesson/<id>`, danh mục `jp://lessons`, bộ đạo diễn `jp://direction`. 3 prompt quy trình: `make_lesson`, `add_song`, `review_lesson`. `JP_STUDIO_TOOLSETS=studio,voice` chỉ đăng ký các nhóm đó (`studio`, `voice`, `pixel`, `mascot`, `qa`, `jlpt`; mặc định tất cả) — `mcp-server/guides/`, `mcp-server/tests/test_mcp_guides.py`.
 - **Mỗi tool có MCP annotations** (`readOnlyHint` / `destructiveHint` / `idempotentHint`): client có thể cho chạy ngay các tool chỉ kiểm tra, và hỏi trước tool sửa đè tại chỗ (`lesson_edit`, `mascot_upsert_motion`, `pixellab_repalette_story`…) — `mcp-server/tests/test_tool_annotations.py`.
 - **VOICEVOX TTS (6 tools):** `voicevox_health`, `voicevox_list_speakers`, `voicevox_synthesize_line`, `voicevox_generate_story_audio`, `voicevox_generate_dokkai_audio`, `voicevox_generate_standalone_pack` — cache theo `ttsHash`, nén giọng mono mặc định `VOICEVOX_MP3_BITRATE=48k`, lưu tiến độ khi engine lỗi giữa chừng, gói standalone không ghi đè dữ liệu viết tay.
 - **Lip sync cho giọng không phải VOICEVOX (1 tool):** `audio_mouth_timeline` — giọng thu âm / TTS khác → chuỗi `mouth` (`"0.00:n 0.12:a …"`, cùng dạng VOICEVOX sinh từ mora). Có [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`RHUBARB_BIN=/đường/dẫn/rhubarb`) thì dùng bộ nhận dạng `phonetic` (chạy được tiếng Nhật, câu thoại làm gợi ý) và đổi hình miệng A–H/X → n/i/e/a/o/u; không có thì mở/đóng miệng theo độ to của giọng (mở trên âm tiết, khép khi ngừng, không nháy < 50 ms). `story_dir=` điền cho mọi câu có audio mà chưa có `mouth`.
@@ -69,7 +70,7 @@ jp-pixel-story/
 ├── .claude/skills/jp-pixel-story/     # Bản đồng bộ 100% cho Claude Code
 ├── art-src/                           # Ảnh gốc (không deploy) để dựng lại asset từ provenance.json
 ├── .github/workflows/deploy-pages.yml # CI tự chạy pytest + npm test + npm run build → GitHub Pages
-├── mcp-server/                        # Local Python MCP Server (53 tools + pytest)
+├── mcp-server/                        # Local Python MCP Server (54 tools + guides/resources/prompts + pytest)
 ├── web/                               # React + Vite + HTML5 Canvas App + unit tests (npm test)
 │   ├── public/stories/                # 51 bài học (index.json, story/choukai/dokkai/gengo.json, MP3)
 │   ├── src/engine/                    # useStageRuntime, pixelScale, spriteAnimator, cinemaBackdrops...

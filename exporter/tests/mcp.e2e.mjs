@@ -109,6 +109,18 @@ try {
   const studioTools = ["lesson_list", "lesson_get", "lesson_create", "lesson_edit", "lesson_check", "lesson_voice", "lesson_preview", "lesson_package", "lesson_export_mp4", "lesson_export_status", "character_export_card", "character_import_card"];
   for (const t of studioTools) assert.ok(tools.some((x) => x.name === t), `tool ${t}`);
   ok(`${init.serverInfo.name}: ${tools.length} tools over stdio, the ${studioTools.length} Studio tools among them`);
+  // the long documentation is a resource and a prompt away, not in every description (server.py: guides)
+  assert.ok(init.instructions?.includes("jp://guide/"), "the server's instructions point at the guides");
+  assert.ok(tools.every((t) => t.description.length <= 400), "every description ≤ 400 characters");
+  const { resources } = await srv.request("resources/list", {});
+  assert.ok(resources.some((r) => r.uri === "jp://guide/lessons") && resources.some((r) => r.uri === "jp://direction"));
+  const guide = await srv.request("resources/read", { uri: "jp://guide/lessons" });
+  assert.ok(guide.contents[0].text.includes("base_version"));
+  const { prompts } = await srv.request("prompts/list", {});
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["add_song", "make_lesson", "review_lesson"]);
+  const recipe = await srv.request("prompts/get", { name: "make_lesson", arguments: { topic: "あいさつ" } });
+  assert.ok(recipe.messages[0].content.text.includes("lesson_create"));
+  ok(`${resources.length} resources (guides, lessons, direction) and ${prompts.length} prompts`);
 
   const list = await srv.call("lesson_list");
   assert.deepEqual(list.lessons, []);
@@ -140,6 +152,8 @@ try {
   const made = await srv.call("lesson_create", { lesson_id: ID, title_ja: "カエルとお{月見|つきみ}", title_vi: "Ếch ngắm trăng", author: "Lớp cô Lan", license: "CC BY 4.0" });
   assert.ok(made.created);
   assert.equal(made.entry.titleJa, "カエルとお月見", "the catalog: the plain title");
+  const asResource = await srv.request("resources/read", { uri: `jp://lesson/${ID}` });
+  assert.equal(JSON.parse(asResource.contents[0].text).id, ID, "the new lesson is the resource jp://lesson/<id>");
   const ops = [
     { op: "add_person", scene: "talk", who: "kaeru", x: 262, face: "left" },
     { op: "set_person", scene: "talk", person: "piyo", x: 196 },

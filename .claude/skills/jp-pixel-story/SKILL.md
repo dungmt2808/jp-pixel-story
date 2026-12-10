@@ -123,6 +123,10 @@ Every tool of the server: a relative path is from the repo root (the server runs
 repo, the system temp folder, the lessons folder and `JP_STUDIO_ALLOWED_ROOTS`; a failure is an `isError` result with
 its reason (an answer `{"error": …}` too); `lesson_preview` / `lesson_export_mp4` / `lesson_export_status` add their
 frames as one contact-sheet image (`pictures: false` leaves it out); a save without `base_version` answers a `warning`.
+A tool's description is short; its full text is the resource `jp://guide/<topic>` (`lessons`, `songs`, `direction`,
+`pixel`, `story-schema`, …; `jp_guide("<topic>")` for a client without resources), a lesson is `jp://lesson/<id>`, and
+the prompts `make_lesson` / `add_song` / `review_lesson` carry the workflows. `JP_STUDIO_TOOLSETS=studio,voice` loads
+only those groups of tools (`jp://guide/toolsets`).
 Every MP4 is H.264 in BT.709 (tagged, so players show the art's own colours), its sound at 48 kHz brought to −16 LUFS
 under a −2 dBTP limiter (`--lufs`), moov first (`+faststart`), and read back after the encode (frames, tags,
 loudness: a mismatch fails the export).

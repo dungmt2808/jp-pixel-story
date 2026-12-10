@@ -14,7 +14,7 @@ def _tools() -> dict:
 
 def test_every_tool_is_annotated_and_none_reaches_the_open_world() -> None:
     tools = _tools()
-    assert len(tools) == 53
+    assert len(tools) == 54
     for name, t in tools.items():
         a = t.annotations
         assert a is not None, f"{name}: no annotations"
@@ -30,7 +30,7 @@ def test_checks_are_read_only_and_in_place_edits_are_destructive() -> None:
     assert {
         "voicevox_health", "voicevox_list_speakers", "story_validate_content", "story_validate_catalog",
         "pixellab_list_palettes", "pixellab_sprite_quality", "mascot_validate_data", "lesson_list", "lesson_get",
-        "lesson_check", "lesson_export_status", "song_check", "direction_list",
+        "lesson_check", "lesson_export_status", "song_check", "direction_list", "jp_guide",
     } <= read_only
     # what edits a lesson, the Studio's data or an asset in place
     assert {
