@@ -10,18 +10,37 @@
  *
  * A cue lasts from its line's start to its end, held a little longer (HOLD_MS) when the next line leaves time, so a
  * short line can be read; a song's line is one cue per lyric, from its `at` to the next lyric.
+ *
+ * Karaoke: a caption with mora times (`kara`, web engine/karaoke.ts) gets WebVTT timestamps inside its Japanese cue
+ * (`お<00:00:01.240>月<00:00:01.400>さま`), so a player that styles `:past` / `:future` lights it as the MP4 does.
  */
 
 const HOLD_MS = 700; // a caption stays up to this long after its clip when nothing follows at once
 const GAP_MS = 40; // and never runs into the next cue
 
-/** one caption's text in a format: "plain" 漢字, "kana" 漢字(かんじ), "ruby" <ruby>漢字<rt>かんじ</rt></ruby> (VTT) */
-export function captionText(ja, how) {
-  return (ja ?? [])
-    .map((s) => {
-      if (!s.r || s.r === s.t) return how === "ruby" ? escVtt(s.t) : s.t;
+/**
+ * one caption's text in a format: "plain" 漢字, "kana" 漢字(かんじ), "ruby" <ruby>漢字<rt>かんじ</rt></ruby> (VTT).
+ * `karaoke` ({kara, clipMs, startMs, endMs}): "ruby" with a timestamp wherever the next mora starts inside the cue.
+ */
+export function captionText(ja, how, karaoke = null) {
+  const segs = (ja ?? []).map((s) => ({ ...s, t: s.t.replace(/<<[a-z0-9]+:(.*?)>>/g, "$1") }));
+  let last = karaoke ? karaoke.startMs : 0;
+  const mark = (sec) => {
+    if (!karaoke || typeof sec !== "number" || !Number.isFinite(sec)) return "";
+    const ms = Math.round(karaoke.clipMs + sec * 1000);
+    if (ms <= last || ms >= karaoke.endMs) return "";
+    last = ms;
+    return `<${stamp(ms, ".")}>`;
+  };
+  return segs
+    .map((s, i) => {
+      const times = karaoke?.kara?.[i] ?? [];
+      if (!s.r || s.r === s.t) {
+        if (how !== "ruby") return s.t;
+        return [...s.t].map((ch, j) => mark(times[j]) + escVtt(ch)).join("");
+      }
       if (how === "kana") return `${s.t}(${s.r})`;
-      if (how === "ruby") return `<ruby>${escVtt(s.t)}<rt>${escVtt(s.r)}</rt></ruby>`;
+      if (how === "ruby") return `${mark(times[0])}<ruby>${escVtt(s.t)}<rt>${escVtt(s.r)}</rt></ruby>`;
       return s.t;
     })
     .join("")
@@ -35,7 +54,7 @@ function escVtt(t) {
 
 /**
  * The cues of a video: voice events with captions, placed like the audio (perfMs − t0), in order.
- * @returns {{startMs:number, endMs:number, ja:{t:string,r?:string}[], vi:string, speaker?:string, lineId?:string}[]}
+ * @returns {{startMs:number, endMs:number, ja:{t:string,r?:string}[], vi:string, speaker?:string, lineId?:string, kara?:number[][], clipMs?:number}[]}
  */
 export function buildCues(events, t0, endMs = Infinity) {
   const raw = [];
@@ -49,10 +68,10 @@ export function buildCues(events, t0, endMs = Infinity) {
       lyrics.forEach((l, k) => {
         const s = start + Math.round(l.at * 1000);
         const e = k + 1 < lyrics.length ? start + Math.round(lyrics[k + 1].at * 1000) : start + dur;
-        if (e > s) raw.push({ startMs: s, endMs: e, ja: l.ja, vi: l.vi, speaker: l.speaker, lineId: ev.lineId, sung: true });
+        if (e > s) raw.push({ startMs: s, endMs: e, ja: l.ja, vi: l.vi, speaker: l.speaker, lineId: ev.lineId, sung: true, kara: l.kara, clipMs: start });
       });
     } else {
-      raw.push({ startMs: start, endMs: start + dur, ja: cap.ja, vi: cap.vi, speaker: cap.speaker, lineId: ev.lineId });
+      raw.push({ startMs: start, endMs: start + dur, ja: cap.ja, vi: cap.vi, speaker: cap.speaker, lineId: ev.lineId, kara: cap.kara, clipMs: start });
     }
   }
   raw.sort((a, b) => a.startMs - b.startMs);
@@ -92,7 +111,8 @@ export function toSrt(cues, lang, how = "plain") {
 export function toVtt(cues, lang) {
   const out = ["WEBVTT", ""];
   for (const c of cues) {
-    const text = lang === "vi" ? escVtt(c.vi ?? "") : captionText(c.ja, "ruby");
+    const karaoke = Array.isArray(c.kara) ? { kara: c.kara, clipMs: c.clipMs ?? c.startMs, startMs: c.startMs, endMs: c.endMs } : null;
+    const text = lang === "vi" ? escVtt(c.vi ?? "") : captionText(c.ja, "ruby", karaoke);
     if (!text) continue;
     const who = c.speaker ? `<v ${escVtt(c.speaker).replace(/[<>]/g, "")}>` : "";
     out.push(`${stamp(c.startMs, ".")} --> ${stamp(c.endMs, ".")}`, `${who}${text}`, "");

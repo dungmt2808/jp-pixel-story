@@ -31,6 +31,10 @@
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
  *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
  *       its own clips mixed; the credits (VOICEVOX:<character>, …) go into the MP4's metadata and <out>.credits.txt
+ *   --local-fonts (JP_LOCAL_FONTS=1): the page's fonts from the machine, never Google Fonts (the render image,
+ *       Dockerfile: the same pinned font files, so the same pictures offline and in every run); the report's
+ *       `renderer` names the Chromium, ffmpeg and fonts a video was made with.
+ *   JP_EXPORT_PREBUILT=1: serve the web/dist already built (the image builds it once) instead of building it again.
  */
 
 import { execFileSync, spawn } from "node:child_process";
@@ -81,9 +85,12 @@ async function writeFrame(ffmpeg, png) {
   });
 }
 
-async function waitForHttp(url, maxMs = 20000) {
+/** `died()`: why the server will never answer (it exited, with what it printed), or null while it may still start */
+async function waitForHttp(url, maxMs = 20000, died = () => null) {
   const start = Date.now();
   while (Date.now() - start < maxMs) {
+    const why = died();
+    if (why) throw new Error(why);
     try {
       const res = await fetch(url);
       if (res.ok) return;
@@ -96,15 +103,24 @@ async function waitForHttp(url, maxMs = 20000) {
 }
 
 async function startPreview() {
-  console.log("Building web app and starting Vite preview server...");
-  execFileSync("npm", ["run", "build"], { cwd: path.join(repoRoot, "web"), stdio: "inherit" });
+  const prebuilt = process.env.JP_EXPORT_PREBUILT === "1" && fs.existsSync(path.join(repoRoot, "web/dist/index.html"));
+  if (prebuilt) console.log("Starting Vite preview server of the app already built (JP_EXPORT_PREBUILT=1)...");
+  else {
+    console.log("Building web app and starting Vite preview server...");
+    execFileSync("npm", ["run", "build"], { cwd: path.join(repoRoot, "web"), stdio: "inherit" });
+  }
   const port = 4300 + Math.floor(Math.random() * 500);
   const proc = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: path.join(repoRoot, "web"),
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
   });
+  // a preview that cannot start (a folder it may not write, e.g. the render image run as another user) says why
+  let stderr = "";
+  let exit = null;
+  proc.stderr.on("data", (d) => (stderr = (stderr + d).slice(-4000)));
+  proc.on("exit", (code, signal) => (exit = code ?? signal));
   const url = `http://127.0.0.1:${port}`;
-  await waitForHttp(url);
+  await waitForHttp(url, 20000, () => (exit === null ? null : `vite preview exited (${exit}): ${stderr.trim() || "no output"}`));
   return { proc, url };
 }
 
@@ -187,8 +203,12 @@ async function step(page, i, fps) {
  * frame in a scene's dither dissolve could be one dither level apart between two MP4s of the same lesson (4.31% of the
  * pixels at 9.31 s in the release E2E).
  */
-async function openPlayer(browser, layout, target, pkg, errors) {
+/** the page's Google Fonts stylesheet answered empty: its families come from the fonts installed (--local-fonts) */
+const WEB_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+
+async function openPlayer(browser, layout, target, pkg, errors, localFonts = false) {
   const context = await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr });
+  if (localFonts) await context.route(WEB_FONTS, (route) => route.fulfill({ status: 200, contentType: "text/css", body: "/* --local-fonts */" }));
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
@@ -214,6 +234,15 @@ async function openPlayer(browser, layout, target, pkg, errors) {
   return { context, page };
 }
 
+/** "ffmpeg version 6.1.1-3ubuntu5 …" → "6.1.1-3ubuntu5" */
+function ffmpegVersion() {
+  try {
+    return execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0].replace(/^ffmpeg version (\S+).*$/, "$1");
+  } catch {
+    return null;
+  }
+}
+
 /** an H.264 encoder reading PNGs on its stdin (lib/timeline.mjs videoEncodeArgs: BT.709, tagged) */
 function startEncoder(fps, file) {
   const ff = spawn("ffmpeg", videoEncodeArgs(fps, file), { stdio: ["pipe", "inherit", "inherit"] });
@@ -236,7 +265,18 @@ function progressLine(done, total) {
   console.log(`PROGRESS ${done}/${total ?? "?"}`);
 }
 
+/** the usage at the top of this file */
+function printHelp() {
+  const head = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0];
+  const usage = head.slice(head.indexOf(" * Usage:"));
+  console.log(usage.split("\n").map((l) => l.replace(/^ \* ?/, "")).join("\n").trim());
+}
+
 async function main() {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    printHelp();
+    return;
+  }
   const opts = parseArgs(process.argv);
   let pkg = null;
   let pkgDir = null;
@@ -275,7 +315,7 @@ async function main() {
     if (pkg) target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
     const parallel = !opts.check && opts.workers > 1;
     console.log(`Rendering ${target} (${opts.check ? "check mode" : `${opts.fps} fps${parallel ? `, up to ${opts.workers} parts at once` : ""}`})`);
-    const { context, page } = await openPlayer(browser, layout, target, pkg, errors);
+    const { context, page } = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
     const shown = await page.evaluate(() => window.__JP_CREDITS__ ?? null);
     if (pkg) {
       const opened = await page.evaluate(() => window.__JP_PACKAGE__ ?? null);
@@ -370,7 +410,7 @@ async function main() {
       console.log(`  ${lessonFrames} frames (+${creditFrames} end card) in ${parts.length} part(s), scanned in ${((Date.now() - started) / 1000).toFixed(0)}s`);
       const files = parts.map((_, k) => `${outPath}.part${k}.mp4`);
       await Promise.all(parts.map(async ([from, to], k) => {
-        const w = await openPlayer(browser, layout, target, pkg, errors);
+        const w = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
         try {
           await pinPlayer(w.page, layout);
           const t0k = await w.page.evaluate(() => performance.now());
@@ -487,6 +527,8 @@ async function main() {
       subtitles,
       // how it was rendered: parts of a parallel render ([from, to) frames), each picture's md5 (--frame-hashes)
       parts,
+      // what it was rendered with: the same Chromium, ffmpeg and fonts make the same frames (the render image)
+      renderer: { chromium: browser.version(), ffmpeg: ffmpegVersion(), fonts: opts.localFonts ? "local" : "web" },
       ...(hashes ? { frameHashes: hashes } : {}),
       errors,
       output: opts.check ? null : outPath,

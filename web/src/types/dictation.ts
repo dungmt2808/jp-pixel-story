@@ -9,6 +9,9 @@ export interface DictationItem {
   vi: string;
   audioUrl: string;
   durationSec?: number;
+  /** the clip's lip sync and mora onsets (story lines): the answer lights up mora by mora while it plays */
+  mouth?: string;
+  moras?: string;
 }
 
 export interface DictationPack {

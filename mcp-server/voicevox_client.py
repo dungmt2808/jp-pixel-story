@@ -15,7 +15,7 @@ from typing import Any
 import httpx
 
 import safe_write
-from lipsync import mouth_string
+from lipsync import lip_timing
 from tts_spec import (
     RUBY_BRACE_RE,
     TtsSpec,
@@ -180,13 +180,21 @@ async def synthesize_line(
         "speed_scale": speed_scale,
         "duration_sec": duration_sec,
         "size_bytes": out.stat().st_size,
-        # mouth shapes per mora, timed on this very clip (lip sync for talking busts)
-        "mouth": mouth_string(query, duration_sec),
+        # mouth shapes per mora (lip sync for talking busts) and each mora's onset (karaoke), timed on this very clip
+        **lip_timing(query, duration_sec),
     }
 
 
-async def query_mouth(spec: TtsSpec, duration: float, base_url: str = DEFAULT_VOICEVOX_URL) -> str:
-    """Lip-sync timeline of an EXISTING clip: one audio_query with the clip's prosody, no synthesis."""
+LIP_FIELDS = ("mouth", "moras")
+
+
+def lip_of(res: dict[str, Any] | None) -> dict[str, str]:
+    """the lip sync + mora onsets a synthesis or a query gave (missing ones left out)"""
+    return {k: res[k] for k in LIP_FIELDS if res and isinstance(res.get(k), str) and res[k]}
+
+
+async def query_lip(spec: TtsSpec, duration: float, base_url: str = DEFAULT_VOICEVOX_URL) -> dict[str, str]:
+    """Lip sync + mora onsets of an EXISTING clip: one audio_query with the clip's prosody, no synthesis."""
     kw = spec.synth_kwargs()
     async with httpx.AsyncClient(timeout=60.0) as client:
         q_resp = await client.post(f"{base_url}/audio_query", params={"text": kw["text"], "speaker": kw["speaker_id"]})
@@ -196,19 +204,19 @@ async def query_mouth(spec: TtsSpec, duration: float, base_url: str = DEFAULT_VO
     query["pauseLengthScale"] = kw["pause_length_scale"]
     query["prePhonemeLength"] = 0.1
     query["postPhonemeLength"] = 0.18
-    return mouth_string(query, duration)
+    return lip_timing(query, duration)
 
 
-async def _render_clip(spec: TtsSpec, out_path: Path, ext: str, base_url: str) -> tuple[float, str | None]:
-    """Synthesize one clip to WAV (or WAV->MP3); return its exact duration (s) and mouth timeline."""
+async def _render_clip(spec: TtsSpec, out_path: Path, ext: str, base_url: str) -> tuple[float, dict[str, str]]:
+    """Synthesize one clip to WAV (or WAV->MP3); return its exact duration (s), lip sync and mora onsets."""
     if ext == "mp3":
         with tempfile.TemporaryDirectory() as td:
             tmp_wav = Path(td) / f"{out_path.stem}.wav"
             res = await synthesize_line(output_path=tmp_wav, base_url=base_url, **spec.synth_kwargs())
             _convert_wav_to_mp3(tmp_wav, out_path)
-            return float(res["duration_sec"]), res.get("mouth")
+            return float(res["duration_sec"]), lip_of(res)
     res = await synthesize_line(output_path=out_path, base_url=base_url, **spec.synth_kwargs())
-    return float(res["duration_sec"]), res.get("mouth")
+    return float(res["duration_sec"]), lip_of(res)
 
 
 class _ClipCache:
@@ -225,13 +233,15 @@ class _ClipCache:
         self.lipsynced: list[str] = []
 
     async def ensure(
-        self, clip_id: str, spec: TtsSpec, stored_hash: str | None, stored_duration: Any, stored_mouth: Any = None,
+        self, clip_id: str, spec: TtsSpec, stored_hash: str | None, stored_duration: Any,
+        stored_lip: dict[str, Any] | None = None,
         *, want_mouth: bool = False, existing: str | None = None, keep_unnamed: bool = True,
-    ) -> tuple[str, float, str, str | None]:
-        """Return (file_name, duration_sec, ttsHash, mouth), synthesizing only when needed.
+    ) -> tuple[str, float, str, dict[str, str]]:
+        """Return (file_name, duration_sec, ttsHash, lip), synthesizing only when needed; `lip` holds the clip's
+        `mouth` (lip sync) and `moras` (karaoke) when known.
 
-        `want_mouth`: a kept clip without a lip-sync timeline gets one from a single audio_query
-        (the audio file itself is not touched).
+        `want_mouth`: a kept clip without its lip sync or mora onsets (a lesson voiced before `moras`) gets them
+        from a single audio_query (the audio file itself is not touched).
         `keep_unnamed=False`: the entry names no clip, so a file at its default name is not its clip (タヌ Studio
         takes a clip of old words off its line but the file stays): it is made again, never kept as a "legacy" one."""
         out_name = f"{clip_id}.{self.ext}"
@@ -247,15 +257,16 @@ class _ClipCache:
         if decision in ("fresh", "legacy"):
             duration = float(stored_duration) if stored_duration else (get_audio_duration_sec(out_path) or 0.0)
             (self.backfilled if decision == "legacy" else self.skipped).append(out_name)
-            mouth = stored_mouth
-            if want_mouth and not stored_mouth:
+            lip = lip_of(stored_lip)
+            if want_mouth and not all(lip.get(k) for k in LIP_FIELDS):
                 try:
-                    mouth = await query_mouth(spec, duration, self.base_url)
+                    # the stored mouth stays (it may be a reviewed one); what is missing comes from the query
+                    lip = {**lip_of(await query_lip(spec, duration, self.base_url)), **lip}
                     self.lipsynced.append(out_name)
                 except httpx.HTTPError:
-                    mouth = None  # engine offline: the clip stays usable, the bust just loops its talk clip
-            return out_name, duration, new_hash, mouth
-        duration, mouth = await _render_clip(spec, out_path, self.ext, self.base_url)
+                    pass  # engine offline: the clip stays usable, the bust just loops its talk clip
+            return out_name, duration, new_hash, lip
+        duration, lip = await _render_clip(spec, out_path, self.ext, self.base_url)
         self.generated.append(
             {
                 "file": out_name,
@@ -265,7 +276,7 @@ class _ClipCache:
                 "text": spec.text,
             }
         )
-        return out_name, duration, new_hash, mouth
+        return out_name, duration, new_hash, lip
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -319,16 +330,19 @@ async def generate_story_audio(
                 old_readings.append(line.get("id") or default_id)
                 continue
             same = line.get("ttsHash") == spec.fingerprint()
-            name, duration, tts_hash, mouth = await cache.ensure(
+            name, duration, tts_hash, lip = await cache.ensure(
                 line.get("id") or default_id, spec, line.get("ttsHash"), line.get("durationSec"),
-                line.get("mouth") if same else None, want_mouth=True,
+                {k: line.get(k) for k in LIP_FIELDS} if same else None, want_mouth=True,
                 existing=Path(str(line.get("audioUrl") or "")).name or None, keep_unnamed=False,
             )
             line["audioUrl"] = f"/stories/{story_id}/audio/{name}"
             line["durationSec"] = duration
             line["ttsHash"] = tts_hash
-            if mouth:
-                line["mouth"] = mouth
+            for k in LIP_FIELDS:
+                if lip.get(k):
+                    line[k] = lip[k]
+                elif not same:
+                    line.pop(k, None)  # a new clip: the old clip's timing would light / move at the wrong times
             # a reading records the words it (and this clip) was made for
             if line.get("ttsText"):
                 line["ttsFor"] = shown_words(line)
@@ -352,7 +366,7 @@ async def generate_story_audio(
     return out
 
 
-_CLIP_FIELDS = ("audioUrl", "durationSec", "ttsHash", "mouth")
+_CLIP_FIELDS = ("audioUrl", "durationSec", "ttsHash", "mouth", "moras")
 
 
 def _save_story_clips(story_file: Path, original_text: str, story: dict[str, Any], made: dict[str, str]) -> list[str]:

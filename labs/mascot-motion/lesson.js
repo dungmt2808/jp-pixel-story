@@ -98,7 +98,7 @@
   const isStale = (line, story, baseline) => !!(baseline && isObj(line) && line.audioUrl && baseline[line.audioUrl] !== undefined && baseline[line.audioUrl] !== voiceSig(line, story.voices));
   /** a line without its clip: held as long as its text needs (what the preview plays and what a save keeps) */
   function dropClip(line) {
-    delete line.audioUrl; delete line.mouth; delete line.ttsHash;
+    delete line.audioUrl; delete line.mouth; delete line.moras; delete line.ttsHash;
     line.durationSec = Math.max(1.5, 0.5 + 0.16 * noSpace(spokenText(line)).length);
   }
 

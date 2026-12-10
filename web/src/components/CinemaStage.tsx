@@ -64,6 +64,8 @@ import { isPortraitMode, portraitBox } from "../engine/portrait";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { poseFrames } from "../engine/spriteAnimator";
+import { karaokeOf } from "../engine/karaoke";
+import { KaraokeHighlighter } from "../engine/karaokeDom";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import type { DialogueLine, LineTelop, StoryData, VocabItem } from "../types/story";
 import { furiganaShortLabel, type FuriganaMode } from "../utils/furigana";
@@ -188,6 +190,14 @@ export function CinemaStage({
   // a sung line (`lyrics`): which lyric its clip is at, set by the draw loop on the mouths' clock
   const [lyricAt, setLyricAt] = useState<{ line: string; idx: number } | null>(null);
   const lyricAtRef = useRef<{ line: string; idx: number } | null>(null);
+  // karaoke: the caption's words light up as the voice says them, on the mouths' clock (engine/karaoke.ts)
+  const capJaRef = useRef<HTMLDivElement | null>(null);
+  const karaokeRef = useRef<KaraokeHighlighter | null>(null);
+  const karaokeOn = useMemo(
+    () => typeof window === "undefined" || new URLSearchParams(window.location.search).get("karaoke") !== "off",
+    []
+  );
+  useEffect(() => () => karaokeRef.current?.clear(), []);
   // Portrait (9:16, `?aspect=9:16`): the stage sits in a phone-shaped frame and each scene shows a window of it
   // round its people (engine/portrait.ts); the caption goes under it. The voices are credited at the end of a video
   // (exporter: the end card, <out>.description.txt) and under the player, never over the lesson.
@@ -468,6 +478,18 @@ export function CinemaStage({
           lyricAtRef.current = { line: vLine.id, idx };
           setLyricAt(lyricAtRef.current);
         }
+      }
+      if (karaokeOn) {
+        const kh = (karaokeRef.current ??= new KaraokeHighlighter("jp-karaoke"));
+        if (vLine) {
+          // the part shown (a long line's page, a song's lyric) lights within its own stretch of the clip
+          const ci = vCues ? Math.max(0, lyricIndexAt(vCues, lipAge)) : -1;
+          const cue = vCues?.[ci];
+          const span: [number, number] | undefined = cue && vCues ? [cue.at, vCues[ci + 1]?.at ?? Infinity] : undefined;
+          // only while the caption shows the line being said (a tap's line can speak under another caption)
+          const root = capJaRef.current?.dataset.line === vLine.id ? capJaRef.current : null;
+          kh.update(root, `${vLine.id}#${ci}`, () => karaokeOf(cue ? cue.jaRuby : vLine.jaRuby, vLine, span), lipAge);
+        } else kh.finish(capJaRef.current);
       }
       const lipProbe = window.__JP_LIP_PROBE__;
       if (lipProbe) {
@@ -1224,6 +1246,7 @@ export function CinemaStage({
         onOpenDictation={onOpenDictation}
         onOpenCard={() => setShowCard(true)}
         onReplayStory={() => go(0)}
+        jaRef={capJaRef}
       />
 
       {pickedVocab && (

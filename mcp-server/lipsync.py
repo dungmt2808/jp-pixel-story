@@ -30,6 +30,42 @@ def _shape(vowel: str | None) -> str:
     return vowel if vowel in ("a", "i", "u", "e", "o") else "n"
 
 
+def _clip_scale(query: dict[str, Any], spoken: float, duration: float | None) -> float:
+    """query seconds -> clip seconds: the real WAV length when known (exact whatever speed / pause scaling the
+    engine applied), else the query's speedScale"""
+    total = spoken + float(query.get("postPhonemeLength") or 0.0)
+    if duration and total > 0:
+        return duration / total
+    return 1.0 / float(query.get("speedScale") or 1.0)
+
+
+def mora_marks(query: dict[str, Any], duration: float | None = None) -> list[tuple[float, str]]:
+    """(onset, mora) of every mora of one clip — where its consonant starts, else its vowel — timed exactly as
+    mouth_marks. Pauses are no mora. The caption lights up by them (karaoke, web/src/engine/karaoke.ts)."""
+    pause_scale = float(query.get("pauseLengthScale") or 1.0)
+    t = float(query.get("prePhonemeLength") or 0.0)
+    out: list[tuple[float, str]] = []
+    for phrase in query.get("accent_phrases") or []:
+        for mora in phrase.get("moras") or []:
+            out.append((t, str(mora.get("text") or "").strip()))
+            t += float(mora.get("consonant_length") or 0.0) + float(mora.get("vowel_length") or 0.0)
+        pause = phrase.get("pause_mora")
+        if pause:
+            t += float(pause.get("vowel_length") or 0.0) * pause_scale
+    k = _clip_scale(query, t, duration)
+    return [(round(tm * k, 3), text) for tm, text in out]
+
+
+def mora_string(query: dict[str, Any], duration: float | None = None) -> str:
+    """"0.10:コ 0.24:ン 0.31:ニ …" — a line's `moras`"""
+    return " ".join(f"{tm:.2f}:{text}" if text and ":" not in text else f"{tm:.2f}" for tm, text in mora_marks(query, duration))
+
+
+def lip_timing(query: dict[str, Any], duration: float | None = None) -> dict[str, str]:
+    """what a voiced line gets from its clip's query: `mouth` (lip sync) and `moras` (karaoke)"""
+    return {"mouth": mouth_string(query, duration), "moras": mora_string(query, duration)}
+
+
 def mouth_marks(query: dict[str, Any], duration: float | None = None) -> list[tuple[float, str]]:
     """(time, shape) marks of one clip. `duration` (the real WAV length) rescales the query's own timing,
     which makes the result exact whatever speed / pause scaling the engine applied."""
@@ -51,11 +87,7 @@ def mouth_marks(query: dict[str, Any], duration: float | None = None) -> list[tu
             marks.append((t, "n"))
             t += float(pause.get("vowel_length") or 0.0) * pause_scale
     marks.append((t, "n"))
-    total = t + float(query.get("postPhonemeLength") or 0.0)
-    if duration and total > 0:
-        k = duration / total
-    else:
-        k = 1.0 / float(query.get("speedScale") or 1.0)
+    k = _clip_scale(query, t, duration)
     out: list[tuple[float, str]] = []
     for tm, shape in marks:
         tm = round(tm * k, 3)

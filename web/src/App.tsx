@@ -59,6 +59,8 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
     vi: string;
     audioUrl?: string;
     durationSec?: number;
+    mouth?: string;
+    moras?: string;
     lyrics?: unknown[];
   }) => {
     // one item per clip: a reading sentence may reuse a scene line's audio (お月見), counted once; a song (`lyrics`:
@@ -76,6 +78,8 @@ function buildDictationPackFromStory(story: StoryData): DictationPack {
       vi: ln.vi,
       audioUrl: ln.audioUrl,
       durationSec: ln.durationSec,
+      ...(ln.mouth ? { mouth: ln.mouth } : {}),
+      ...(ln.moras ? { moras: ln.moras } : {}),
     });
   };
 

@@ -1,4 +1,5 @@
 import { parseRuby } from "../utils/ruby";
+import { karaokeOf, type KaraokeSeg } from "./karaoke";
 
 /**
  * Pure (DOM-free) helpers shared by every interactive stage.
@@ -11,8 +12,13 @@ export interface LineCaption {
   ja: { t: string; r?: string }[];
   vi: string;
   speaker?: string;
-  lyrics?: { at: number; ja: { t: string; r?: string }[]; vi: string; speaker?: string }[];
+  /** karaoke: per `ja` segment, when each character of its words starts being said (s into the clip) */
+  kara?: number[][];
+  lyrics?: { at: number; ja: { t: string; r?: string }[]; vi: string; speaker?: string; kara?: number[][] }[];
 }
+
+const karaOf = (segs: KaraokeSeg[] | null): { kara?: number[][] } =>
+  segs ? { kara: segs.map((s) => s.base.map((t) => Math.round(t * 1000) / 1000)) } : {};
 
 export interface StoryEvent {
   /** ms since the stage mounted (legacy field). */
@@ -35,18 +41,22 @@ export function captionOf(line: {
   jaRuby?: string | { t: string; r?: string }[];
   vi?: string;
   speakerLabel?: string;
+  mouth?: string;
+  moras?: string;
   lyrics?: { at: number; jaRuby: string | { t: string; r?: string }[]; vi: string; speakerLabel?: string }[];
 }): LineCaption {
   const cap: LineCaption = { ja: parseRuby(line.jaRuby ?? ""), vi: line.vi ?? "" };
   if (line.speakerLabel) cap.speaker = line.speakerLabel;
   if (Array.isArray(line.lyrics) && line.lyrics.length) {
-    cap.lyrics = line.lyrics.map((l) => ({
+    const lyrics = [...line.lyrics].sort((a, b) => a.at - b.at);
+    cap.lyrics = lyrics.map((l, k) => ({
       at: l.at,
       ja: parseRuby(l.jaRuby ?? ""),
       vi: l.vi ?? "",
       ...(l.speakerLabel ?? line.speakerLabel ? { speaker: l.speakerLabel ?? line.speakerLabel } : {}),
+      ...karaOf(karaokeOf(l.jaRuby, line, [l.at, lyrics[k + 1]?.at ?? Infinity])),
     }));
-  }
+  } else Object.assign(cap, karaOf(karaokeOf(cap.ja, line)));
   return cap;
 }
 

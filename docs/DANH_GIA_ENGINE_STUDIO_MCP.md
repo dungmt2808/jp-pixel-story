@@ -291,6 +291,46 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 8. Karaoke mora trên phụ đề và Dictation (dữ liệu đã có từ VOICEVOX).
 9. Dockerfile cho render (Chromium + font Nhật + ffmpeg cố định phiên bản).
 
+**Trạng thái P1 (đã làm, nhánh `claude/lucid-galileo-4wr286`):**
+- (5) Mô tả mỗi tool ≤ 400 ký tự (`tools/list` từ ≈ 51k xuống ≈ 42k ký tự). Phần dài chuyển sang resource
+  `jp://guide/<chủ đề>` (`mcp-server/guides/`, `guides.py`; client không đọc resource thì dùng tool `jp_guide`), kèm
+  `jp://lessons`, `jp://lesson/{id}`, `jp://direction`, `jp://schema/story`, `jp://schema/mascot`. Có 3 prompt
+  `make_lesson`, `add_song`, `review_lesson`. `JP_STUDIO_TOOLSETS=studio,voice,…` chỉ đăng ký các nhóm đó.
+- (6) `web/src/types/story.schema.json` sinh từ `story.ts` (`ts-json-schema-generator`, `npm run gen:story-schema`).
+  `npm test` hỏng khi file cũ. Validator kiểm bằng `jsonschema`: trường lạ thành cảnh báo `[Schema]` kèm tên gần đúng
+  (`did you mean`). Mọi bài trong danh mục phải qua schema. Trong lúc làm, tìm ra các trường Studio ghi mà type thiếu
+  (`interaction.mode`, `ttsFor`, `voices.name`…), và một lỗi player: tap `mode: "one"` chưa bao giờ được đọc
+  (`interactionTotal`). Chẩn đoán có cấu trúc (`diagnostics.py`): `{code, severity, message, path, line, fix}`.
+  `fix` là một op `lesson_edit` (dời thẻ kéo chồng nhau, bỏ ruby khỏi ô chữ thường) hoặc tool cần chạy (`lesson_voice`).
+  `lesson_tools` bỏ hai regex, dùng `code`.
+- (7) Exporter `--workers N|auto`: quét timeline một lần, rồi render các đoạn trên các trang riêng, mỗi trang tua
+  đồng hồ ảo tới khung đầu của đoạn mình, sau đó nối bằng concat demuxer, không encode lại. `npm run test:parallel`
+  so md5 từng khung với bản render một trang: 986/986 khung giống nhau, 3 đoạn nhanh hơn ≈ 17%. Phụ đề
+  `.ja.srt`, `.ja-kana.srt`, `.ja.vtt` (ruby, `<v người nói>`), `.vi.srt`, `.vi.vtt` lấy từ chính caption player đã
+  hiện. Exporter in `PROGRESS n/total`, MCP chuyển thành `notifications/progress`. Job ghi ra
+  `exporter/out/jobs/<job>.json`: server khởi động lại vẫn trả lời, server đã chết giữa chừng thì báo rõ.
+- (8) Karaoke theo mora (`web/src/engine/karaoke.ts` + `karaokeDom.ts`). Công cụ VOICEVOX (`voicevox_client`,
+  `studio_server`, `lesson_voice`) ghi `moras` cùng `mouth` (`lipsync.mora_string`: thời điểm bắt đầu từng mora,
+  cùng thang thời gian với miệng). Clip cũ được bổ sung bằng một `audio_query`, không đọc lại. Bài hát lấy từ âm vị
+  đã hát (`song_maker.sung_moras`). Đếm mora của caption (kana + furigana): khớp số thì mỗi mora sáng đúng lúc bắt
+  đầu, lệch thì chia theo tỉ lệ. Chưa có `moras` thì rải theo lúc miệng mở (`mouth`, bỏ quãng nghỉ). Highlight bằng
+  CSS Custom Highlight API: không thêm span, không render lại React mỗi khung. Sân khấu chạy theo đồng hồ của miệng
+  (đồng hồ ảo khi xuất MP4 nên khung nào cũng đúng); đáp án 🎧 Nghe chép sáng khi đang phát. `.ja.vtt` có mốc
+  WebVTT từng mora; `?karaoke=off` để tắt. Test: 7 unit test (kể cả quét mọi câu có giọng của mọi bài: thứ tự
+  không lùi, nằm trong clip) và `npm run test:karaoke` (từng khung trên đồng hồ ảo, đếm pixel màu hổ phách,
+  Nghe chép).
+- (9) `Dockerfile` + `docker/fonts.txt` + `.dockerignore`. Image gốc `mcr.microsoft.com/playwright:v1.65.2-noble`
+  ghim digest, cùng Chromium với `exporter/package.json`. ffmpeg `7:6.1.1-3ubuntu5` lấy từ `snapshot.ubuntu.com`
+  theo ngày. 18 file font của app (Noto Sans JP, DotGothic16, Be Vietnam Pro…) kiểm sha256. Exporter có
+  `--local-fonts` (`JP_LOCAL_FONTS=1`): stylesheet Google Fonts trả rỗng, nên chữ lấy từ font đã cài, giống nhau cả
+  khi offline. `JP_EXPORT_PREBUILT=1` dùng `web/dist` đã build. Báo cáo ghi `renderer` (Chromium, ffmpeg, font).
+  `exporter/tests/docker.test.mjs` giữ Dockerfile, danh sách font (đủ mọi họ / độ đậm `index.html` gọi) và phiên
+  bản Playwright khớp nhau, và các thư mục một lần chạy phải ghi được với mọi user. Đã build image và chạy thử:
+  `--check`, rồi một MP4 đầy đủ với `--user 1000:1000`. Kết quả ra đủ MP4, phụ đề, credits; `renderer` ghi
+  Chromium 159.0.8154.6, ffmpeg 6.1.1-3ubuntu5, font `local`. Lần chạy đầu cho thấy `vite preview` không ghi được
+  `node_modules/.vite-temp` khi chạy bằng user khác root. Đã sửa, và exporter giờ in lý do preview không khởi động
+  được thay vì chỉ báo hết thời gian chờ.
+
 ### P2 — kiến trúc (1–3 tháng)
 10. Timeline biên dịch + `renderAt(t)`; timeline bài học trong Studio; `lesson_preview(line=…)`.
 11. Một lõi mascot ES module dùng chung (bỏ `window.MM`, bỏ bản port TS).

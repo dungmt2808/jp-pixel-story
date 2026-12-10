@@ -37,14 +37,14 @@ def fake_engine(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         calls.append({"text": text, "speaker_id": speaker_id, **kw})
         seconds = 0.5 + 0.1 * len(text)
         _write_wav(Path(output_path), seconds)
-        return {"ok": True, "duration_sec": round(seconds, 3), "mouth": "0.00:n 0.10:a 0.30:n"}
+        return {"ok": True, "duration_sec": round(seconds, 3), "mouth": "0.00:n 0.10:a 0.30:n", "moras": "0.10:ア 0.20:メ"}
 
-    async def fake_query_mouth(spec: TtsSpec, duration: float, base_url: str = "") -> str:
+    async def fake_query_lip(spec: TtsSpec, duration: float, base_url: str = "") -> dict[str, str]:
         calls.append({"query_only": spec.text})
-        return f"0.00:n 0.10:o {duration:.2f}:n"
+        return {"mouth": f"0.00:n 0.10:o {duration:.2f}:n", "moras": "0.10:オ 0.30:ノ"}
 
     monkeypatch.setattr(voicevox_client, "synthesize_line", fake_synthesize_line)
-    monkeypatch.setattr(voicevox_client, "query_mouth", fake_query_mouth)
+    monkeypatch.setattr(voicevox_client, "query_lip", fake_query_lip)
     return calls
 
 
@@ -320,10 +320,37 @@ def test_story_audio_writes_lip_sync_and_backfills_kept_clips(tmp_path: Path, fa
     assert report["generated_count"] == 0 and report["lipsynced_count"] == 2
     assert [c for c in fake_engine if "query_only" not in c] == []
     story = json.loads(path.read_text(encoding="utf-8"))
-    assert all(":o" in line["mouth"] for line in story["scenes"][0]["lines"])
+    # the query fills what is missing; the mora onsets the clip already had stay
+    assert all(":o" in line["mouth"] and line["moras"] == "0.10:ア 0.20:メ" for line in story["scenes"][0]["lines"])
     # a third run touches nothing
     fake_engine.clear()
     assert _run(path)["lipsynced_count"] == 0 and fake_engine == []
+
+
+def test_story_audio_backfills_mora_onsets_and_keeps_the_mouth(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:
+    """Karaoke: a lesson voiced before `moras` gets them from one audio_query per kept clip (no re-synthesis), its
+    mouths stay; a line whose words changed gets a new clip with both, never the old clip's onsets."""
+    _, path = _story(tmp_path)
+    _run(path)
+    story = json.loads(path.read_text(encoding="utf-8"))
+    lines = story["scenes"][0]["lines"]
+    assert all(line["moras"] == "0.10:ア 0.20:メ" for line in lines)
+    for line in lines:
+        del line["moras"]
+        line["mouth"] = "0.00:n 0.20:e 0.40:n"  # reviewed by hand
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    fake_engine.clear()
+    report = _run(path)
+    assert report["generated_count"] == 0 and report["lipsynced_count"] == 2
+    lines = json.loads(path.read_text(encoding="utf-8"))["scenes"][0]["lines"]
+    assert all(ln["moras"] == "0.10:オ 0.30:ノ" and ln["mouth"] == "0.00:n 0.20:e 0.40:n" for ln in lines)
+    # new words: a new clip, and its own timing (the fake synthesis')
+    story = json.loads(path.read_text(encoding="utf-8"))
+    story["scenes"][0]["lines"][0].update(jaPlain="雨です。", jaRuby="{雨|あめ}です。")
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    assert _run(path)["generated_count"] == 1
+    first = json.loads(path.read_text(encoding="utf-8"))["scenes"][0]["lines"][0]
+    assert first["moras"] == "0.10:ア 0.20:メ" and first["mouth"] == "0.00:n 0.10:a 0.30:n"
 
 
 def test_clips_recorded_under_another_name_are_kept(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:

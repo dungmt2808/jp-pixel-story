@@ -54,6 +54,28 @@ test("SRT and VTT: numbered cues with comma / dot times, ruby and speakers in VT
     ["a-9x16.ja.srt", "a-9x16.ja-kana.srt", "a-9x16.ja.vtt", "a-9x16.vi.srt", "a-9x16.vi.vtt"]);
 });
 
+test("karaoke: a caption with mora times gets WebVTT timestamps where each mora starts, inside its cue", () => {
+  const kara = [[0.1], [0.25, 0.4], [0.7, 0.8, 0.9, 1.0, 1.1]]; // お / 月見 (つ, み) / しよう！
+  const cues = buildCues([{ type: "voice", perfMs: 1500, durationSec: 1.6, lineId: "l1", caption: { ja, vi: "x", kara } }], t0, 9000);
+  assert.equal(cues[0].clipMs, 500);
+  const vtt = toVtt(cues, "ja");
+  // a ruby starts once (月見 at つ); ！ (no mora) shares う's time, so it gets none of its own
+  assert.ok(
+    vtt.includes(
+      "00:00:00.500 --> 00:00:02.800\n<00:00:00.600>お<00:00:00.750><ruby>月見<rt>つきみ</rt></ruby><00:00:01.200>し<00:00:01.300>よ<00:00:01.400>う<00:00:01.500>！\n"
+    ),
+    vtt
+  );
+  // nothing at or before the cue's start
+  const early = captionText(ja, "ruby", { kara: [[0], [0.25, 0.4], [0.7, 0.8, 0.9, 1.0, 1.1]], clipMs: 500, startMs: 500, endMs: 9000 });
+  assert.ok(early.startsWith("お<00:00:00.750>"), early);
+  // SRT and the Vietnamese have none
+  assert.ok(!toSrt(cues, "ja").includes("<0"));
+  assert.ok(!toVtt(cues, "vi").includes("<0"));
+  // a time past the cue's end is left out (a player rejects it)
+  assert.ok(!captionText(ja, "ruby", { kara: [[0], [5], [9]], clipMs: 0, startMs: 0, endMs: 1000 }).includes("<0"));
+});
+
 test("no captions (an old page, a silent lesson): no cues", () => {
   assert.deepEqual(buildCues([{ type: "voice", perfMs: 10, durationSec: 1 }], 0), []);
 });

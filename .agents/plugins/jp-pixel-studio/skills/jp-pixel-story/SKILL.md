@@ -93,13 +93,20 @@ there is refused — a second ダイフク needs its own `id`). Someone arrives 
 (x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
 character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
 `add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
-`reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
+`reading`, voice again) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
+is one `lesson_edit` op to send, or a tool to run — `{"tool": "lesson_voice", "lines": […]}`; a `[Schema]` warning
+names a field the app does not read, with the one it probably meant: `jp://schema/story`) → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
 `running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
 minute) → `lesson_package` →
-`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
-voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
-is credited over the lesson itself). For TikTok / Reels / Shorts pass
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done` — a client that sends a progress token gets the
+frames done as progress notifications, and a job outlives the server: `exporter/out/jobs/<job>.json`; open its frames;
+it ends on a 4 s credits card — voices as `VOICEVOX:<character>`, author, licence — and writes
+`<out>.description.txt` to post with the video and subtitles beside it: `.ja.srt`, `.ja-kana.srt` (readings in
+brackets), `.ja.vtt` (ruby, and a timestamp where each mora starts), `.vi.srt`, `.vi.vtt`: nothing is credited over
+the lesson itself). The video's caption lights up mora by mora as it is said (karaoke, the Dictation answer too):
+`voicevox_generate_story_audio` / `lesson_voice` write each line's `moras` with its `mouth`, and a lesson voiced before
+gets them from one audio query per clip, no new synthesis. For TikTok / Reels / Shorts pass
 `aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, the
 caption under the frame, shrunk to fit and kept inside the box every app leaves clear — x 120–888, y 288–1248 of
 1080×1920, `PORTRAIT_SAFE` in `web/src/engine/portrait.ts`: a layout probe fails the export when a caption or TIẾP TỤC
@@ -129,7 +136,11 @@ the prompts `make_lesson` / `add_song` / `review_lesson` carry the workflows. `J
 only those groups of tools (`jp://guide/toolsets`).
 Every MP4 is H.264 in BT.709 (tagged, so players show the art's own colours), its sound at 48 kHz brought to −16 LUFS
 under a −2 dBTP limiter (`--lufs`), moov first (`+faststart`), and read back after the encode (frames, tags,
-loudness: a mismatch fails the export).
+loudness: a mismatch fails the export). `--workers N|auto` renders it in parts at once, each on its own page of the
+same virtual clock (`JP_STUDIO_MP4_WORKERS` for the MCP export): the same frames as one page's (`npm run
+test:parallel`). The same MP4 on another machine: the render image (`Dockerfile`: the exporter's Chromium, ffmpeg from
+a dated Ubuntu snapshot, the app's fonts as checked files — `docker run --rm -v "$PWD/out:/out" jp-pixel-story-render
+--story <id> --out /out/<id>.mp4`); the report's `renderer` names what a video was made with.
 
 ## Direction: how a lesson looks, moves, is shot and cut (`direction_list`)
 
@@ -250,6 +261,6 @@ Read schema references before creating files:
    - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
    - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
-   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at).
+   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files; `--workers auto` in parts at once; subtitles beside it), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at), or the render image (`docker build -t jp-pixel-story-render .`) for the same frames on any machine.
    - Releasing one lesson on its own: `cd mcp-server && uv run python lesson_package.py build <id>` (or タヌ Studio's 📦 Xuất gói) → `<id>.lesson.zip` with its credits (author + licence, `VOICEVOX:<character>` per voice); it opens from the home page's 📦 Mở gói bài and records with `exporter --package` (format: `references/story-schema.md`).
    - Deploy live to GitHub Pages via `git push origin main` (CI re-runs all of the above before deploying).

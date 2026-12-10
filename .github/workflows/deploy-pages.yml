@@ -159,6 +159,12 @@ jobs:
         working-directory: exporter
         run: npm run test:parallel
 
+      # captions light up mora by mora on the voice's clock (frame by frame on the virtual clock, drawn amber, never
+      # going back, all lit at the line's end; ?karaoke=off draws none) and the Dictation answer while its clip plays
+      - name: Karaoke E2E - captions and the Dictation answer light by mora
+        working-directory: exporter
+        run: npm run test:karaoke
+
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json
       - name: Media size budget (site, lessons, files, repository)

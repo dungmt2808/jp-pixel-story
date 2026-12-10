@@ -341,8 +341,9 @@ def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: s
             v = voiced.get(ln.get("id")) if isinstance(ln, dict) else None
             if v:
                 ln.update(v)  # as the Studio merges them (studio.js voiceLines)
-                if not v.get("mouth"):
-                    ln.pop("mouth", None)
+                for k in ("mouth", "moras"):
+                    if not v.get(k):
+                        ln.pop(k, None)
                 if not v.get("ttsFor"):
                     ln.pop("ttsFor", None)
     if not voiced:
@@ -643,7 +644,7 @@ def lesson_song(lesson_id: str, score: dict | str, scene: str | int, voice: str 
         return {"saved": False, "version": version, "errors": made["errors"], "warnings": made["warnings"]}
     fields = made["fields"]
     path, info, styles, dance = made["audio"], {"durationSec": made["durationSec"]}, made["singers"], made["dance"]
-    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"):
+    for k in ("ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "moras", "lyrics", "songScore", "songFingerprint", "speakerId"):
         target.pop(k, None)
     target.update(fields)
     put_song_dance(work, dance)

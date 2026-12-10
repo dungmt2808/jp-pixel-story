@@ -66,7 +66,8 @@ def test_a_good_score_and_what_it_gives() -> None:
     ln = sm.sung_line(norm, info, "tanu", "/stories/x/audio/l04-abc.mp3")
     assert ln["speakerId"] == 3003 and ln["chorus"] == {"piyo": "0.00:n 6.21:o"} and ln["singers"] == {"piyo": 3008}
     assert ln["speakerLabel"] == "みんな ♪" and ln["jaPlain"] == "おはようおはようこんにちはみんな今日もいっしょに"
-    assert ln["lyrics"] == ly and ln["mouth"] == "0.00:n 2.07:o"
+    assert ln["lyrics"] == ly and ln["mouth"] == "0.00:n 2.07:o" and "moras" not in ln
+    assert sm.sung_line(norm, {**info, "moras": "2.07 2.30"}, "tanu", "/x.mp3")["moras"] == "2.07 2.30"
     with pytest.raises(sm.ScoreError):
         sm.sung_line(norm, info, "daifuku", "/x.mp3")
 
@@ -145,6 +146,19 @@ def test_the_mouth_follows_the_vowels() -> None:
           {"phoneme": "a", "frame_length": round(0.4 * f)}, {"phoneme": "N", "frame_length": round(0.2 * f)},
           {"phoneme": "pau", "frame_length": round(0.5 * f)}]
     assert [m.split(":")[1] for m in sm.sung_mouth(ph).split()] == ["n", "a", "n"]
+
+
+def test_sung_moras_start_at_each_consonant_and_merge_across_singers() -> None:
+    f = sm.FPS
+    ph = [{"phoneme": "pau", "frame_length": round(0.5 * f)}, {"phoneme": "m", "frame_length": round(0.1 * f)},
+          {"phoneme": "a", "frame_length": round(0.4 * f)}, {"phoneme": "N", "frame_length": round(0.2 * f)},
+          {"phoneme": "pau", "frame_length": round(0.3 * f)}, {"phoneme": "o", "frame_length": round(0.2 * f)},
+          {"phoneme": "cl", "frame_length": round(0.1 * f)}, {"phoneme": "t", "frame_length": round(0.05 * f)},
+          {"phoneme": "e", "frame_length": round(0.3 * f)}]
+    got = sm.sung_moras(ph)
+    # ま at its m, ん, (rest), お, っ, て at its t
+    assert [round(t, 1) for t in got] == [0.5, 1.0, 1.5, 1.7, 1.8]
+    assert sm.merged_moras([[0.5, 1.0], [0.51, 2.0], [1.5]]) == "0.50 1.00 1.50 2.00"
 
 
 # ------------------------------------------------------------------ more than a 4/4 song in a major key with a ukulele

@@ -1680,6 +1680,11 @@ a.washi-card-thumb {
   color: var(--washi-ink);
 }
 
+/* the answer lights up as its clip says it (karaoke, engine/karaokeDom.ts) */
+::highlight(jp-karaoke-dict) {
+  color: var(--washi-shu);
+}
+
 .dict-answer-vi {
   font-size: 14px;
   color: var(--washi-muted);
@@ -3512,6 +3517,15 @@ a.washi-card-thumb {
 .cine-cap-ja rt {
   font-size: 0.5em;
   color: #ffe38c;
+}
+
+/* karaoke: what the voice has said lights up, mora by mora (engine/karaokeDom.ts; `?karaoke=off` turns it off) */
+::highlight(jp-karaoke) {
+  color: var(--karaoke-sung, #ffb84d);
+}
+
+rt::highlight(jp-karaoke) {
+  color: var(--karaoke-sung-rt, #ff9640);
 }
 
 .cine-cap-vi {

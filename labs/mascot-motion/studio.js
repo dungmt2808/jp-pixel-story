@@ -3086,7 +3086,7 @@
         const ln = now[lid]; if (!ln) continue;
         // typed again while VOICEVOX worked: that clip is for the old words
         if (ML.voiceSig(ln, LS.story.voices) !== asked[lid]) { moved++; continue; }
-        Object.assign(ln, v); if (!v.mouth) delete ln.mouth; if (!v.ttsFor) delete ln.ttsFor;
+        Object.assign(ln, v); if (!v.mouth) delete ln.mouth; if (!v.moras) delete ln.moras; if (!v.ttsFor) delete ln.ttsFor;
         LS.audioBase[v.audioUrl] = ML.voiceSig(ln, LS.story.voices);
         n++;
       }
@@ -3343,7 +3343,7 @@
           if (ln.id !== lineId && !ML.linesById(story)[lineId]) ln.id = lineId;
         }
         // the clip is the song: what a spoken clip kept (its reading, an old song's mouths) goes
-        for (const k of ["ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "lyrics", "songScore", "songFingerprint", "speakerId"]) delete ln[k];
+        for (const k of ["ttsText", "ttsFor", "ttsHash", "chorus", "singers", "mouth", "moras", "lyrics", "songScore", "songFingerprint", "speakerId"]) delete ln[k];
         Object.assign(ln, fields);
         lineIdx = sc.lines.indexOf(ln);
         // the sway in the song's time (sing_sway 4/4, sing_sway_waltz 3/4, re-timed to its BPM: a motion the lesson carries)

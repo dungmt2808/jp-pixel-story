@@ -181,6 +181,8 @@ test("parseArgs validates fps/width and rejects unknown flags", () => {
   assert.equal(a.check, true);
   assert.equal(a.voiceOnly, false);
   assert.equal(parseArgs(["node", "x", "--voice-only"]).voiceOnly, true);
+  assert.equal(parseArgs(["node", "x", "--local-fonts"]).localFonts, true);
+  assert.equal(parseArgs(["node", "x", "--local-fonts", "--web-fonts"]).localFonts, false);
   assert.equal(a.lufs, -16);
   assert.equal(parseArgs(["node", "x", "--lufs", "-14"]).lufs, -14);
   assert.equal(parseArgs(["node", "x", "--lufs", "off"]).lufs, null);

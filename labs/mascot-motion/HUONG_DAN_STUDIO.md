@@ -366,11 +366,11 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
 | `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
-| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
+| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng. Mỗi lỗi có thêm một mục trong `checks`: `{code, severity, message, path, line, fix}`; `fix` là một thao tác `lesson_edit` gửi được ngay (dời thẻ kéo đang chồng nhau, bỏ furigana khỏi ô chữ thường), hoặc tool cần chạy (`{"tool": "lesson_voice", "lines": […]}`). Trường mà app không đọc (gõ sai tên) thành cảnh báo `[Schema]`, kèm tên đúng có lẽ định viết | Kiểm tra |
 | `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
 | `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
-| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu + phụ đề (`.ja.srt`, `.ja-kana.srt` có cách đọc trong ngoặc, `.ja.vtt` có ruby và mốc thời gian từng mora, `.vi.srt`, `.vi.vtt`). Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ (`frames_done` / `frames_total`; client gửi progress token thì nhận thông báo tiến độ); gọi `lesson_export_status` đến khi `done`. Job ghi ra đĩa (`exporter/out/jobs/`): server khởi động lại vẫn trả lời được job cũ. Video render nhiều đoạn cùng lúc (`JP_STUDIO_MP4_WORKERS`, mặc định `auto`), khung hình y như render một trang | 🎬 Xuất video |
 | `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
@@ -436,6 +436,10 @@ Quy tắc an toàn:
   `AGENTS.md`; `add_song` cho bài hát; `review_lesson` liệt kê lỗi kèm thao tác sửa, chưa sửa gì.
 - **Ít tool hơn:** `JP_STUDIO_TOOLSETS=studio` (trong `env` của `.mcp.json`) chỉ nạp các tool soạn bài (`lesson_*`,
   `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả.
+- **Karaoke:** phụ đề (và đáp án của 🎧 Nghe chép khi đang phát) sáng dần từng mora theo giọng đọc. `lesson_voice` ghi
+  `moras` (thời điểm bắt đầu từng mora) cùng với `mouth`; bài tạo giọng trước đó thì chạy lại `lesson_voice` /
+  `voicevox_generate_story_audio`: mỗi clip chỉ cần một `audio_query`, không đọc lại. Chưa có `moras` thì karaoke rải
+  đều theo lúc miệng mở (`mouth`). Tắt: `?karaoke=off`.
 
 Phải tự nhìn kết quả:
 - `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG, kèm một ảnh ghép (tối đa 6 khung, mỗi khung rộng

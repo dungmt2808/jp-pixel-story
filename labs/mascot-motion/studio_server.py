@@ -188,9 +188,9 @@ def synthesize_voicevox(text: str, speaker_id: int = 3, speed_scale: float = 1.0
         raise VoicevoxUnavailableError(f"VOICEVOX synthesis lỗi tại {vv_url}: {exc}") from exc
     dur, peaks = wav_duration_and_peaks(wav_bytes)
     lipsync_mod = _load_mcp_module("lipsync")
-    mouth = lipsync_mod.mouth_string(query, duration=dur if dur > 0 else None)
+    lip = lipsync_mod.lip_timing(query, duration=dur if dur > 0 else None)
     data_url = "data:audio/wav;base64," + base64.b64encode(wav_bytes).decode("ascii")
-    return {"audioDataUrl": data_url, "durationSec": dur, "mouth": mouth, "peaks": peaks}
+    return {"audioDataUrl": data_url, "durationSec": dur, **lip, "peaks": peaks}
 
 
 def find_usages(name: str, root: Path = HERE, stories_dir: Path = STORIES_DIR, guest: bool = False) -> list[str]:
@@ -442,9 +442,10 @@ def _speech_modules():
 _HEARD: dict[str, str] = {}
 
 
-def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
+def render_line_clip(spec, out_path: Path) -> tuple[float, dict]:
     """The same synthesis as voicevox_client.synthesize_line (the spec's prosody, 0.1 s / 0.18 s padding), WAV or
-    MP3 (ffmpeg) by the file's suffix. Returns (duration s, mouth timeline); what it says goes to _HEARD[out_path]."""
+    MP3 (ffmpeg) by the file's suffix. Returns (duration s, {"mouth", "moras"}: lip sync and mora onsets); what it
+    says goes to _HEARD[out_path]."""
     _, lipsync = _speech_modules()
     kw = spec.synth_kwargs()
     vv_url = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021").rstrip("/")
@@ -472,7 +473,7 @@ def render_line_clip(spec, out_path: Path) -> tuple[float, str | None]:
                             "-codec:a", "libmp3lame", "-b:a", os.environ.get("VOICEVOX_MP3_BITRATE", "48k"), str(out_path)], check=True)
     else:
         out_path.write_bytes(wav_bytes)
-    return dur, lipsync.mouth_string(query, dur)
+    return dur, lipsync.lip_timing(query, dur)
 
 
 def _story_lines(story: dict):
@@ -519,16 +520,18 @@ def voice_lines(story_id: str, story: dict, line_ids: list) -> dict:
         url = f"/stories/{story_id}/audio/{name}"
         path = folder / "audio" / name
         if line.get("audioUrl") == url and line.get("ttsHash") == tts_hash and line.get("durationSec") and path.is_file():
-            voiced[lid] = {**{k: line[k] for k in ("audioUrl", "durationSec", "ttsHash", "mouth") if line.get(k) is not None}, **made_for}
+            voiced[lid] = {**{k: line[k] for k in ("audioUrl", "durationSec", "ttsHash", "mouth", "moras") if line.get(k) is not None}, **made_for}
             continue
         try:
-            dur, mouth = render_line_clip(spec, path)
+            dur, lip = render_line_clip(spec, path)
         except VoicevoxUnavailableError:
             raise
         except (OSError, subprocess.CalledProcessError, ValueError) as exc:
             errors[lid] = str(exc)
             continue
-        voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **({"mouth": mouth} if mouth else {}), **made_for}
+        # the clip's lip sync and mora onsets (karaoke); none from a clip that has no query behind it
+        lip = {k: v for k, v in (lip or {}).items() if k in ("mouth", "moras") and v}
+        voiced[lid] = {"audioUrl": url, "durationSec": round(float(dur), 3), "ttsHash": tts_hash, **lip, **made_for}
         heard = _HEARD.pop(str(path), None)
         shown = line.get("jaRuby") if isinstance(line.get("jaRuby"), str) else line.get("ja")
         if heard and isinstance(shown, str):

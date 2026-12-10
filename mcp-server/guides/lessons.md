@@ -74,10 +74,13 @@ as the Studio's save does. Each diagnostic has a `code`, and many a `fix`: a `le
 ## lesson_check
 The Studio's quick check (actions that exist, people in cues, furigana, drag cards > 18 px apart, unknown characters,
 stale voices) + the full content_validator (credits, media, overlaps with faces …) of a saved lesson, and the lines
-that still need a voice.
+that still need a voice. `checks` lists each problem as `{code, severity, message, path, line, fix}`: send a `fix` that
+is an op to `lesson_edit` as it is; `{"tool": "lesson_voice", "lines": […]}` names the tool to run. A `[Schema]`
+warning is a field the app does not read (`jp://schema/story`), with the name it probably meant.
 
 ## lesson_voice
-VOICEVOX voices (+ mouth shapes) for every line that has no clip of its words — or only `lines` — as the Studio's 🔊
+VOICEVOX voices (+ mouth shapes, and `moras`: when each mora starts — the caption lights up by them, karaoke) for
+every line that has no clip of its words — or only `lines` — as the Studio's 🔊
 makes them (`stories/<id>/audio/<line>-<hash>.mp3`), merged into story.json and saved. A line whose reading
 (`ttsText`) still belongs to its old words is an error: `set_line` reading first. `readings` lists lines whose clip
 does not say their furigana ({日本|にほん} heard ニッポン, {十分|じゅっぷん} heard ジュウブン): if VOICEVOX is wrong, `set_line`
@@ -106,11 +109,14 @@ content_validator has issues unless `force=True`.
 An MP4 of the lesson played to the end from its package (virtual clock, voices and music mixed at the exact times,
 credits in the metadata), default `exporter/out/<id>.mp4` (`<id>-9x16.mp4`, `<id>-voice.mp4`). It takes minutes
 (every frame is rendered), so it runs as a job: the call waits up to `wait_sec` (≤ 50) and answers either the result
-or `{running, job, progress}` — then `lesson_export_status(job)` until done (the job is kept on disk in
-`exporter/out/jobs/`, so a new server session still finds it). The result: the scene starts, when each line is heard,
+or `{running, job, progress}` (`frames_done` / `frames_total`; a client that sends a progress token gets them as
+progress notifications) — then `lesson_export_status(job)` until done (the job is kept on disk in
+`exporter/out/jobs/`, so a new server session still finds it). The frames are rendered in parts at once
+(`JP_STUDIO_MP4_WORKERS`, default `auto`): the same frames as one page's. The result: the scene starts, when each line is heard,
 PNG frames of every scene, every line (halfway through), the lesson's end and the end card — look at them — and
 problems (page errors, missing audio, voices overlapping, a caption cut or a button outside the picture), and the
-subtitles as SRT / VTT beside the MP4 (Japanese, Japanese with readings, Vietnamese). The video ends with a card
+subtitles as SRT / VTT beside the MP4 (Japanese, Japanese with readings, Vietnamese; the Japanese VTT has ruby and a
+timestamp where each mora starts). The video ends with a card
 crediting the voices (`VOICEVOX:<character>`), the author and the licence; `description` is `<mp4>.description.txt`,
 the text to post with it (title, what it teaches, the credits, hashtags). `aspect="9:16"`: a vertical 1080×1920
 video (each scene framed round its people, the caption under it, inside the box every app leaves clear);

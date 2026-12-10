@@ -675,6 +675,35 @@ def sung_mouth(phonemes: list[dict]) -> str:
     return " ".join(f"{tm:.2f}:{s}" for tm, s in out)
 
 
+def sung_moras(phonemes: list[dict]) -> list[float]:
+    """onset of every sung mora (s): where its consonant starts, else its vowel; ん and っ are morae, rests none —
+    the caption lights up by them (karaoke, web/src/engine/karaoke.ts)"""
+    out: list[float] = []
+    t = 0.0
+    consonant: float | None = None
+    for p in phonemes:
+        ph = p["phoneme"]
+        if ph in ("pau", "sil"):
+            consonant = None
+        elif ph.lower() in ("a", "i", "u", "e", "o") or ph in ("N", "cl"):
+            out.append(round(consonant if consonant is not None else t, 3))
+            consonant = None
+        elif consonant is None:
+            consonant = t
+        t += p["frame_length"] / FPS
+    return out
+
+
+def merged_moras(onsets: list[list[float]], within: float = 0.03) -> str:
+    """one line's `moras` from every singer's: a duet's turns follow each other, a harmony's syllables (sung together)
+    count once"""
+    out: list[float] = []
+    for t in sorted(x for each in onsets for x in each):
+        if not out or t - out[-1] > within:
+            out.append(t)
+    return " ".join(f"{t:.2f}" for t in out)
+
+
 # ------------------------------------------------------------------ the band (numpy, deterministic)
 class Band:
     def __init__(self, seconds: float, seed: int = 20260606):
@@ -996,17 +1025,18 @@ def pitch_report(norm: dict, sung: dict[str, tuple[np.ndarray, list[dict]]], off
 
 
 def render(norm: dict, out_path: Path, url: str | None = None) -> dict:
-    """the song as one clip (MP3 with ffmpeg, else WAV): {fingerprint, durationSec, mouths: {singer: timeline}}"""
+    """the song as one clip (MP3 with ffmpeg, else WAV): {fingerprint, durationSec, mouths: {singer: timeline}, moras}"""
     spb = beat_sec(norm)
     seconds = total_beats(norm) * spb
     band = Band(seconds)
     play_band(norm, band)
     acc = reverb(band.out, 1.0, 0.10, 7)
-    mouths, vox, takes = {}, np.zeros_like(acc), {}
+    mouths, vox, takes, onsets = {}, np.zeros_like(acc), {}, []
     for singer in singers_of(norm):
         notes = singer_notes(norm, singer)
         pcm, phonemes = sing(notes, norm["singers"][singer], url)
         mouths[singer] = sung_mouth(phonemes)
+        onsets.append(sung_moras(phonemes))
         takes[singer] = (pcm, notes)
         vox[: len(pcm)] += pcm[: len(vox)]
     n_voices = len(mouths)
@@ -1036,7 +1066,8 @@ def render(norm: dict, out_path: Path, url: str | None = None) -> dict:
                                    check=True, capture_output=True, text=True).stdout.strip())
     else:
         dur = len(mix) / SR
-    return {"fingerprint": fingerprint(norm), "durationSec": round(dur, 3), "mouths": mouths, "pitch": pitch_report(norm, takes)}
+    return {"fingerprint": fingerprint(norm), "durationSec": round(dur, 3), "mouths": mouths, "moras": merged_moras(onsets),
+            "pitch": pitch_report(norm, takes)}
 
 
 def plain(ja_ruby: str) -> str:
@@ -1060,6 +1091,7 @@ def sung_line(norm: dict, info: dict, voice: str, audio_url: str, vi: str = "") 
         "audioUrl": audio_url,
         "durationSec": info["durationSec"],
         "mouth": info["mouths"][voice],
+        **({"moras": info["moras"]} if info.get("moras") else {}),
         "sfx": "none",
         "songFingerprint": info["fingerprint"],
     }

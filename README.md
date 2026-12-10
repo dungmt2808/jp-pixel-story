@@ -22,7 +22,8 @@
 - **Smart Furigana (`ふ 全` / `ふ N4+` / `ふ OFF`)**: tự động ẩn furigana trên Kanji N5 quen thuộc (`N5_KANJI`), chỉ hiện furigana cho từ N4+ (tắt hoàn toàn chỉ với 1 chạm, cú pháp gọn `{漢字|かんじ}`).
 - **Learner Controls v3 trên Video (`CinemaStage`):** **Tạm dừng / Phát (`P` / `Space`)**, **Nghe lại câu (`R`)**, **Tốc độ giọng (`0.75×` / `1×` / `1.25×`)**, ngăn kéo **Lịch sử hội thoại (`📜`)**, và bấm từ vựng gạch chân ngay trên phụ đề để lưu **Thẻ SRS (SM-2) + Xuất Anki (`.tsv`)**.
 - **`🇻🇳 Dịch ON/OFF`** trên **tất cả video tương tác**, trang Bài đọc và phòng luyện JLPT.
-- **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt.
+- **🎧 Daily Dictation (`DictationView`):** Chế độ gõ chép chính tả (chấp nhận cả Kanji lẫn Hiragana, diff từng ký tự) & chế độ ghép cụm từ trên điện thoại, phím tắt `Ctrl+Space` / `Alt+H`, tự lưu tiến độ trên trình duyệt. Đáp án sáng dần từng mora khi câu đang phát (đọc theo — shadowing).
+- **Karaoke theo mora:** phụ đề video sáng dần đúng lúc giọng đọc tới từng mora, cả furigana (`web/src/engine/karaoke.ts`). Thời điểm lấy từ `moras` mà công cụ VOICEVOX ghi cùng `mouth`; câu tạo giọng trước đó thì rải theo lúc miệng mở. MP4 có cùng hiệu ứng (khung nào cũng đúng), `.ja.vtt` mang mốc thời gian từng mora. Tắt: `?karaoke=off`.
 
 ### 3. Local MCP Server 54 công cụ (`mcp-server/server.py`)
 Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`) và **Claude Code** (`.mcp.json` & `.claude/skills/jp-pixel-story/`):
@@ -38,6 +39,7 @@ Dùng tự động cho cả **Antigravity** (`.agents/plugins/jp-pixel-studio/`)
 - **Mini-PixelLab — nhân vật (3 tools):** `pixellab_lock_expressions` (áo/tóc không rung giữa các frame), `pixellab_add_expression` (thêm biểu cảm từ mảnh mắt/miệng), `pixellab_build_rig` (tách đầu/thân → thở, gật đầu, nhún khi nói).
 - **Mini-PixelLab — tư thế từ video & cỡ tư thế (5 tools):** `pixellab_stage_clip_input` (khung đầu cho clip image-to-video: nhân vật từ ảnh tham chiếu trên một đường mặt đất, ghép đạo cụ vào tay), `pixellab_clip_sheet` (xem khung theo giây để chọn), `pixellab_poses_from_clip` (khung đã chọn → tư thế đúng tỉ lệ ảnh tham chiếu, nhiều nhân vật một clip, bù camera tự phóng to), `pixellab_pose_beside_master` (tư thế vẽ cạnh nhân vật gốc → cắt đúng cỡ), `pixellab_measure_prescale` (đo `prescale` theo cỡ đầu); art.json cũng nhận thẳng `"prescale": "auto"` và tư thế `{"clip": ..., "t": [...]}`.
 - **JLPT (1 tool):** `jlpt_clean_exam_image`.
+- **Chẩn đoán có cấu trúc + JSON Schema:** `lesson_check` / `lesson_edit` trả `checks` (`story_validate_content`: `diagnostics`) dạng `{code, severity, message, path, line, fix}`; `fix` là một thao tác `lesson_edit` gửi được ngay hoặc tool cần chạy (`mcp-server/diagnostics.py`). `web/src/types/story.schema.json` sinh từ kiểu TS (`npm run gen:story-schema`, `npm test` báo khi cũ), đọc được ở `jp://schema/story`; trường app không đọc (gõ sai tên) thành cảnh báo `[Schema]` kèm tên gần đúng.
 - **タヌ Studio bằng lệnh (12 tools, `mcp-server/lesson_tools.py`):** `lesson_list`, `lesson_get`, `lesson_create`, `lesson_edit`, `lesson_check`, `lesson_voice`, `lesson_preview`, `lesson_package`, `lesson_export_mp4` / `lesson_export_status`, `character_export_card` / `character_import_card` — AI soạn bài mascot bằng chính mã của các nút trong tab Bài học (`labs/mascot-motion/lesson.js` qua `lesson_cli.mjs`): thêm câu `{漢字|かんじ}`, động tác theo câu, nhân vật, bối cảnh, cảnh dựng sẵn, trò kéo / chạm; mỗi lần sửa trả về chỗ đổi + kiểm tra nhanh, chỉ lưu lên đúng `version` đã đọc (bài vừa bị sửa ở chỗ khác thì không ghi đè), không sửa bài sinh từ `build_story.py`. Rồi tạo giọng VOICEVOX, ảnh PNG xem thử cảnh, gói `.lesson.zip`, MP4 kèm ảnh từng cảnh / từng câu để AI tự nhìn. Thẻ nhân vật khách (`tanu-character/1` + ảnh + prompt) cho AI khác sửa rồi nhập lại có kiểm tra. Hướng dẫn: `labs/mascot-motion/HUONG_DAN_STUDIO.md` §9.4.
 
 ### 4. Engine hoạt hình dùng chung (`web/src/engine/`)
@@ -111,9 +113,27 @@ npm run test:e2e                                      # xuất MP4 thật rồi 
 node export_video.mjs --package bai.lesson.zip        # MP4 từ một gói bài (site không cần có bài đó)
 node export_video.mjs --story yo-hisashiburi --aspect 9:16   # video dọc 1080x1920 cho TikTok / Reels / Shorts (chữ nằm trong vùng an toàn của app)
 node export_video.mjs --story tsuru-ongaeshi --direction quiet_drama --verify-frames 30   # thử một preset direction, lưu 30 khung để xem
+node export_video.mjs --story tsukimi --workers auto  # render nhiều đoạn cùng lúc (mỗi đoạn một trang, cùng đồng hồ ảo), nối không encode lại
 # Mọi MP4: H.264 BT.709 (có gắn tag màu), tiếng 48 kHz chuẩn hoá -16 LUFS + limiter, +faststart, đọc lại sau khi xuất
+# Cạnh MP4: phụ đề .ja.srt / .ja-kana.srt (cách đọc trong ngoặc) / .ja.vtt (ruby + mốc từng mora) / .vi.srt / .vi.vtt,
+# <out>.description.txt (ghi công + hashtag), <out>.timeline.json (thời điểm từng câu, lỗi, `renderer`: Chromium / ffmpeg / font)
 npm run test:package                                  # bản nháp → gói → trình duyệt sạch chơi hết (chuột + cảm ứng) → MP4 từ gói
+npm run test:parallel                                 # render song song = đúng từng khung của render một trang (md5)
+npm run test:karaoke                                  # phụ đề + đáp án Nghe chép sáng dần theo mora
 ```
+
+### Render tái lập được bằng Docker (`Dockerfile`)
+Cùng một MP4 trên mọi máy: Chromium của chính bản Playwright exporter dùng (image ghim digest), ffmpeg ghim phiên bản từ
+snapshot Ubuntu theo ngày, font của app tải sẵn và kiểm sha256 (`docker/fonts.txt`, dùng thay Google Fonts:
+`--local-fonts`), app build sẵn trong image. `exporter/tests/docker.test.mjs` (trong `npm test`) báo khi Dockerfile,
+danh sách font và phiên bản Playwright lệch nhau.
+```bash
+docker build -t jp-pixel-story-render .
+docker run --rm -v "$PWD/out:/out" jp-pixel-story-render --story tsukimi --out /out/tsukimi.mp4
+docker run --rm -v "$PWD:/work" jp-pixel-story-render --package /work/bai.lesson.zip --out /work/bai.mp4
+docker run --rm jp-pixel-story-render --story tsukimi --check      # chỉ chạy kiểm tra timeline
+```
+Thêm `--user "$(id -u):$(id -g)"` để file ra thuộc về bạn.
 
 ### Gói bài `.lesson.zip` (phát hành một bài)
 - **Xuất:** タヌ Studio → tab Bài học → **📦 Xuất gói** (bản đang sửa, lưu hay chưa), hoặc

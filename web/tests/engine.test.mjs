@@ -46,6 +46,7 @@ const portrait = await loadTsModule("src/engine/portrait.ts");
 const lyrics = await loadTsModule("src/engine/lyrics.ts");
 const pages = await loadTsModule("src/engine/captionPages.ts");
 const studioSets = await loadTsModule("src/engine/proc/studioSets.ts");
+const kara = await loadTsModule("src/engine/karaoke.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -1460,6 +1461,125 @@ test("easedValue: a set value a cue changed eases over its time (the stage curta
   assert.equal(studioSets.easedValue({ t: 5, values: {}, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "never set: the default");
   assert.equal(studioSets.easedValue({ t: 5, values: { curtain: 3 }, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "clamped to 0..1");
   assert.ok(Math.abs(studioSets.easedValue(st(2.9, { prev: {} }), "curtain", 1, 1.8) - 0.5) < 1e-9, "no previous value: from the default");
+});
+
+// --- karaoke by mora ------------------------------------------------------------------------
+test("karaoke: morae of kana (small kana join, marks are none, kanji are guessed) and mora onsets parse", () => {
+  assert.deepEqual(kara.moraeOf("きょう"), { n: 2, exact: true });
+  assert.deepEqual(kara.moraeOf("ラーメン、ね！"), { n: 5, exact: true });
+  assert.deepEqual(kara.moraeOf("がっこう"), { n: 4, exact: true });
+  assert.equal(kara.moraeOf("3時").exact, false);
+  assert.deepEqual(kara.parseMoras("0.30:ン 0.10:コ  0.2:ニ bad x:y"), [
+    { t: 0.1, kana: "コ" }, { t: 0.2, kana: "ニ" }, { t: 0.3, kana: "ン" },
+  ]);
+  assert.deepEqual(kara.parseMoras(""), []);
+});
+
+test("karaoke: with the voice's morae each character lights at its own mora, furigana too", () => {
+  // お 月(つ き) さ ま 、 こ ん ば ん は 。 — 10 morae, said at 0.1 … 1.0 (a pause after ま)
+  const moras = "0.1:オ 0.2:ツ 0.3:キ 0.4:サ 0.5:マ 0.7:コ 0.75:ン 0.8:バ 0.9:ン 1.0:ワ";
+  const segs = kara.karaokeOf("お{月|つき}さま、こんばんは。", { moras });
+  assert.deepEqual(segs.map((s) => [s.t, s.base, s.read]), [
+    ["お", [0.1], []],
+    ["月", [0.2], [0.2, 0.3]],
+    ["さま、こんばんは。", [0.4, 0.5, 0.5, 0.7, 0.75, 0.8, 0.9, 1.0, 1.0], []],
+  ]);
+  // a two-kanji word lights kanji by kanji over its morae; a small kana with the one before it
+  const kyou = kara.karaokeOf("{今日|きょう}は「はれ」", { moras: "0.1:キョ 0.2:ー 0.3:ワ 0.5:ハ 0.6:レ" });
+  assert.deepEqual(kyou[0].base, [0.1, 0.2]);
+  assert.deepEqual(kyou[0].read, [0.1, 0.1, 0.2]);
+  assert.deepEqual(kyou[1].base, [0.3, 0.5, 0.5, 0.6, 0.6], "「 lights with what follows it, 」 with what came before");
+  // 「〜: the mark after an opening bracket lights with it, never before it (natsu-matsuri l27)
+  assert.deepEqual(kara.karaokeOf("は「〜を", { moras: "0.1 0.4" })[0].base, [0.1, 0.4, 0.4, 0.4]);
+});
+
+test("karaoke: other counts spread by share; a mouth alone spreads the morae over the time it speaks; none: null", () => {
+  // the caption counts 4 morae, the voice said 8 (a reading of numbers, ttsText): every other onset
+  const two = kara.karaokeOf("あいうえ", { moras: "0 0.1 0.2 0.3 0.4 0.5 0.6 0.7" });
+  assert.deepEqual(two[0].base, [0, 0.2, 0.4, 0.6]);
+  // a kanji without furigana is guessed, never exact: shared out the same way
+  const guess = kara.karaokeOf("3時です", { moras: "0.1 0.2 0.3 0.4 0.5" });
+  // 3 (2 guessed) 時 (2) で す = 6 morae over 5 said: 3 → 0.1, 時 → the third share, で, す the last ones
+  assert.deepEqual(guess[0].base, [0.1, 0.2, 0.4, 0.5]);
+  // a line voiced before `moras`: its mouth (0.1-0.5 speaking, a 0.3 s pause, 0.8-1.0) — the pause gets no mora
+  const mouth = "0.00:n 0.10:a 0.30:i 0.50:n 0.80:o 1.00:n";
+  assert.deepEqual(kara.voicedSpans(mouth), [[0.1, 0.5], [0.8, 1.0]]);
+  assert.deepEqual(kara.karaokeOf("あいお", { mouth })[0].base, [0.1, 0.3, 0.8]);
+  // a closure shorter than a pause (ん, っ, m / b / p) is speech
+  assert.deepEqual(kara.voicedSpans("0.00:n 0.10:a 0.20:n 0.25:a 0.40:n"), [[0.1, 0.4]]);
+  assert.equal(kara.karaokeOf("あい", {}), null);
+  assert.equal(kara.karaokeOf("あい", null), null);
+  assert.equal(kara.karaokeOf("。", { moras: "0.1" }), null, "nothing to say");
+});
+
+test("karaoke: a page or lyric lights within its own stretch of the clip", () => {
+  const moras = "0.1 0.2 0.3 1.1 1.2 1.3";
+  assert.deepEqual(kara.karaokeOf("かきく", { moras }, [1.0, 2.0])[0].base, [1.1, 1.2, 1.3]);
+  assert.deepEqual(kara.karaokeOf("あいう", { moras }, [0, 1.0])[0].base, [0.1, 0.2, 0.3]);
+  // no mora in the window: the mouth's stretch there, else nothing
+  assert.equal(kara.karaokeOf("あ", { moras }, [5, 6]), null);
+});
+
+test("karaoke: the page's text (words cut into spans, furigana after their words) maps onto the times", () => {
+  const segs = kara.karaokeOf("お{月|つき}さま、こんばんは。", { moras: "0.1 0.2 0.3 0.4 0.5 0.7 0.75 0.8 0.9 1.0" });
+  const chunks = [
+    { text: "お", kind: "base" },
+    { text: "月", kind: "base" },
+    { text: "つき", kind: "rt" },
+    { text: "さま、", kind: "base" },
+    { text: " ", kind: "base" }, // a space the phrases put between them: not in the caption, takes the time before
+    { text: "こんばんは。", kind: "base" },
+  ];
+  assert.deepEqual(kara.chunkTimes(chunks, segs), [[0.1], [0.2], [0.2, 0.3], [0.4, 0.5, 0.5], [0.5], [0.7, 0.75, 0.8, 0.9, 1.0, 1.0]]);
+  assert.equal(kara.sungPrefix([0.1, 0.2, 0.2, 0.3], 0.2), 3);
+  assert.equal(kara.sungPrefix([0.1, 0.2], 0.05), 0);
+  assert.equal(kara.sungPrefix([0.1, 0.2], Infinity), 2);
+  assert.deepEqual(kara.segmentStarts(segs), [0.1, 0.2, 0.4]);
+});
+
+test("karaoke: subtitles carry the times (captionOf.kara), a song's per lyric; a line without timing none", () => {
+  const cap = rt.captionOf({ jaRuby: "お{月|つき}さま", vi: "x", moras: "0.1 0.2 0.3 0.4 0.5" });
+  assert.deepEqual(cap.kara, [[0.1], [0.2], [0.4, 0.5]]);
+  assert.equal(rt.captionOf({ jaRuby: "あ", vi: "" }).kara, undefined);
+  const song = rt.captionOf({
+    jaRuby: "x", vi: "", moras: "0.5 0.6 2.1 2.2",
+    lyrics: [{ at: 2.0, jaRuby: "まる", vi: "" }, { at: 0.4, jaRuby: "つき", vi: "" }],
+  });
+  assert.deepEqual(song.lyrics.map((l) => [l.at, l.kara]), [[0.4, [[0.5, 0.6]]], [2.0, [[2.1, 2.2]]]]);
+});
+
+test("karaoke: every voiced line of every lesson lights in order, inside its clip", () => {
+  const root = path.join(webRoot, "public/stories");
+  let lines = 0;
+  for (const id of fs.readdirSync(root)) {
+    const file = path.join(root, id, "story.json");
+    if (!fs.existsSync(file)) continue;
+    const story = JSON.parse(fs.readFileSync(file, "utf8"));
+    const all = [];
+    const visit = (node) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        if (typeof node.audioUrl === "string" && node.jaRuby && (node.mouth || node.moras) && !node.lyrics) all.push(node);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(story.scenes);
+    visit(story.reading);
+    for (const ln of all) {
+      const segs = kara.karaokeOf(ln.jaRuby, ln);
+      const where = `${id}/${ln.id}`;
+      if (!segs) {
+        // a mouth that never opens (a sigh, "…") has no speech to light
+        assert.ok(kara.voicedSpans(ln.mouth).length === 0, `${where}: no karaoke`);
+        continue;
+      }
+      const times = segs.flatMap((s) => s.base);
+      for (let i = 1; i < times.length; i++) assert.ok(times[i] >= times[i - 1], `${where}: out of order at ${i}`);
+      assert.ok(times[0] >= 0 && times[times.length - 1] <= (ln.durationSec ?? Infinity) + 1e-6, `${where}: outside its clip`);
+      lines += 1;
+    }
+  }
+  assert.ok(lines > 100, `only ${lines} voiced lines found`);
 });
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

@@ -233,6 +233,7 @@ def test_studio_server_palettes_tts_and_rig_export(tmp_path: Path, monkeypatch) 
         assert tts["durationSec"] > 0.2
         assert ":o" in tts["mouth"] or ":a" in tts["mouth"]
         assert ":n" in tts["mouth"]
+        assert tts["moras"] and all(float(tok.split(":")[0]) >= 0 for tok in tts["moras"].split())
         assert len(tts["peaks"]) == 60
         assert all(0.0 <= p <= 1.0 for p in tts["peaks"])
 
@@ -440,7 +441,7 @@ def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Pat
         rendered.append(spec.text)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(b"ID3 fake clip " + spec.text.encode("utf-8"))
-        return 1.25, "0.10:a 0.30:i 0.50:n"
+        return 1.25, {"mouth": "0.10:a 0.30:i 0.50:n", "moras": "0.10:ア 0.30:イ"}
 
     monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
 
@@ -479,7 +480,7 @@ def test_new_lesson_from_the_template_then_voices_for_edited_lines(tmp_path: Pat
         assert code == 200, res
         v1 = res["voiced"][line["id"]]
         ext = res["format"]
-        assert v1["audioUrl"] == f"/stories/hajimete/audio/{line['id']}-{v1['ttsHash']}.{ext}" and v1["durationSec"] == 1.25 and v1["mouth"]
+        assert v1["audioUrl"] == f"/stories/hajimete/audio/{line['id']}-{v1['ttsHash']}.{ext}" and v1["durationSec"] == 1.25 and v1["mouth"] and v1["moras"] == "0.10:ア 0.30:イ"
         assert res["errors"] == {"nope": "không có câu này trong bài"}
         assert rendered == ["やあ、ピヨ！"]
         assert (stories / "hajimete" / "audio" / Path(v1["audioUrl"]).name).is_file()
@@ -549,7 +550,7 @@ def test_lesson_package_of_the_unsaved_draft(tmp_path: Path, monkeypatch) -> Non
     def fake_render(spec, out_path: Path):
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(b"ID3" + spec.text.encode("utf-8").ljust(700, b"\0"))
-        return 1.25, "0.10:a 0.30:i 0.50:n"
+        return 1.25, {"mouth": "0.10:a 0.30:i 0.50:n", "moras": "0.10:ア 0.30:イ"}
 
     monkeypatch.setattr(studio_server, "render_line_clip", fake_render)
 

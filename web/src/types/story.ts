@@ -55,6 +55,11 @@ export interface DialogueLine {
   durationSec?: number;
   /** Lip sync written by voicevox_generate_story_audio: "0.10:a 0.24:i 0.31:n ..." (engine/lipSync.ts). */
   mouth?: string;
+  /**
+   * When each mora of the clip starts, written with `mouth` ("0.10:コ 0.24:ン 0.31:ニ …", lipsync.py `mora_string`; a
+   * song's from what it sang): the caption lights up mora by mora (karaoke, engine/karaoke.ts).
+   */
+  moras?: string;
   /** Fingerprint of text + voice settings written by the VOICEVOX tools (stale-audio check). */
   ttsHash?: string;
   /** Vibe kit: manga symbol over the speaker ("sweat", "anger", "heart", "sparkle", "shock", "question", "note", "dots", "gloom"). */
@@ -514,6 +519,8 @@ export interface ReadingSentence {
   durationSec?: number;
   /** lip sync of the clip, as DialogueLine.mouth */
   mouth?: string;
+  /** mora onsets of the clip (karaoke), as DialogueLine.moras */
+  moras?: string;
   /** fingerprint of text + voice settings written by the VOICEVOX tools (stale-audio check) */
   ttsHash?: string;
   highlightVocabIds?: string[];
