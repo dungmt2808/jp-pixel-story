@@ -197,6 +197,7 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
   (`labsWorlds.ts`, `labsWindow.ts`).
 - Lâu dài nên dùng **một mã nguồn ES module**: Studio nạp bằng `<script type="module">` (vẫn không cần build), app
   import trực tiếp; bỏ global `MM`. Test parity khi đó trở thành test hồi quy ảnh.
+  (12/2026: chưa làm; kế hoạch từng bước ở mục P2-11 của §9.)
 
 ### 6.4 Exporter
 - Đo được ~3× thời gian thực: từng khung `el.screenshot({type:"png"})` tuần tự, Chrome mã hoá PNG, ffmpeg giải mã.
@@ -338,6 +339,63 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 13. MCP App: player tương tác trong khung chat; elicitation khi furigana bị đọc sai.
 14. Web component `<jp-lesson>` để nhúng gói bài vào LMS/blog.
 15. Adapter PixelLab tuỳ chọn (sinh nhân vật / animation / tile), đi qua pipeline sạch hoá + provenance sẵn có.
+
+**Trạng thái P2 (nhánh `claude/lucid-galileo-4wr286`): 5/6 mục đã làm, mục 11 chưa làm (lý do và kế hoạch ở dưới).**
+- (10) **Timeline + tua tới một câu: đã làm, nhưng không phải `renderAt(t)` thuần.** `exporter/lib/lessonTimeline.mjs`
+  dựng timeline từ chính sự kiện player phát ra (`scene`, `voice`, `phase`, `bgm`…) khi chạy gói bài trên đồng hồ ảo
+  (`export_video.mjs --check --timeline`): mỗi cảnh, câu, trò chơi, nhạc nền bắt đầu lúc nào, dài bao lâu, câu nào
+  không bao giờ phát. Có ở tool `lesson_timeline`, ở ⏱ Timeline của Studio (bấm một câu là xem câu đó) và
+  `/api/story/timeline`. `lesson_preview(line=…, at=start|mid|end|giây)` chụp đúng lúc một câu bắt đầu, giữa, cuối.
+  Tua làm bằng `?scene=&line=` cộng đồng hồ ảo chạy từ đầu cảnh. Trạng thái tại giây *t* vẫn phải phát lại từ đầu
+  cảnh, vì player vẫn là React state theo thời gian thực (§6.1). Một `renderAt(t)` thuần (trạng thái là hàm của *t*)
+  cần tách logic cảnh khỏi component: việc lớn, chưa làm. Timeline này *đo* chứ không *biên dịch* từ dữ liệu, nên
+  luôn khớp MP4 (đã kiểm: giọng lệch ≤ 50 ms trong `test:media`).
+- (11) **Một lõi mascot: chưa làm.** Hai lõi vẫn tồn tại, nhưng `web/tests/mascot_parity.test.mjs` đã chặn chúng lệch
+  nhau tới từng pixel (CI ≈ 1,3 nghìn khung, `PARITY_FULL=1` 15,6 nghìn). Nên cái giá hiện tại là công đọc và sửa hai
+  nơi, không phải lỗi hiển thị. Thay lõi đụng tới: các video đã được chủ repo duyệt (luật 13 của `AGENTS.md`); Studio
+  và 5 công cụ Node ghi thẳng vào registry toàn cục (`MM.DEFS[k] = …`, `MM.ACT`, `MM.MOTIONS`, `delete MM.DEFS[k]`),
+  trong khi lõi TS dùng registry theo instance (`MascotCastRegistry`, `MotionRegistry`); và 6 tập phim, mỗi tập nạp
+  `mascots.js` + `keyframes.js` bằng `<script>`. Kế hoạch đề xuất, mỗi bước một lần commit kiểm được:
+  1. Ảnh chuẩn độc lập với dữ liệu: hash các khung của mọi nhân vật × trang phục × động tác *viết bằng mã* (không
+     gồm `motions.json`, vì Studio sửa file đó hằng ngày), lưu vào `web/tests/`. Đây là thứ còn lại để so khi chỉ
+     còn một lõi.
+  2. Lõi TS là nguồn duy nhất. Build ra `labs/mascot-motion/mm_core.js` (esbuild, IIFE, file sinh ra có test kiểm
+     cũ/mới như `story.schema.json`). `mascots.js` + `keyframes.js` thành lớp `MM` mỏng trên registry mặc định:
+     `MM.DEFS` là `defaultMascotCast.defs`, `MM.ACT` / `MM.MOTIONS` / `MM.DUETS` là các object của
+     `defaultMotionRegistry`, nên mã đang ghi thẳng vào chúng vẫn chạy.
+  3. Chạy lại `test:studio`, `test:authoring`, `test:drafts`, `test:props`, `test:media`, `test:mcp`, `blocks.test`,
+     `record.cjs --sample` của từng tập, so với `videos/*_sheet.jpg`. Xong thì xoá phần vẽ trong `mascots.js`.
+  4. Studio và các tập chuyển sang `<script type="module">` + `import`, rồi bỏ `window.MM`.
+- (12) **Khối cảnh làm sẵn: đã làm.** `labs/mascot-motion/blocks.json` có 6 khối (chào buổi sáng, tự giới thiệu, mua
+  hàng, đếm, hỏi đường, tạm biệt), mỗi khối có ảnh (`gen_blocks.mjs` vẽ bằng chính player). Op `insert_block
+  {block, after, cast}` đổi được vai. Studio có 📚 Thư viện (`POST /api/story/ops`, chạy đúng engine thao tác của MCP).
+  Test: `blocks.test.mjs`, mọi khối qua validator (pytest), bước 12 của `test:authoring` (chèn sau cảnh đang chọn,
+  đổi vai, từ chối hai vai cùng một nhân vật, khối không có thì trả 400 kèm lý do).
+- (13) **MCP App + elicitation: đã làm.** `lesson_play` gắn với View `ui://jp-pixel-studio/lesson-player.html`. View bắt
+  tay `ui/initialize`, nhúng player của site (`JP_STUDIO_PLAYER_URL`; CSP chỉ cho nhúng đúng origin đó), đưa gói bài
+  qua postMessage, vẽ kịch bản có furigana và đánh dấu cảnh đang phát. Gói (≤ 6 MB) nằm trong `_meta` của kết quả:
+  host đưa cho View, không đưa vào ngữ cảnh mô hình. Giới hạn của SDK `mcp` 2.3.0: SDK chỉ giữ
+  `capabilities.extensions` ở giao thức 2026-07-28; các bản bắt tay cũ hơn bỏ trường đó, nên server không biết client
+  có hỗ trợ Apps hay không. Vì vậy tool không phân nhánh theo khả năng của client: client nào cũng nhận tóm tắt +
+  link, host có Apps thì vẽ thêm View. `lesson_voice` hỏi người dùng (elicitation, form có ô kana điền sẵn từ
+  furigana) cho từng câu VOICEVOX đọc khác furigana, tối đa 6 câu một lần gọi. **Có** thì lưu cách đọc và tạo giọng
+  lại, **Không** thì giữ clip; kết quả có `asked`. Test: `test:mcpapp` dùng một host thử tự viết (JSON-RPC theo
+  `@modelcontextprotocol/ext-apps` 2.0.4) và một client trả lời elicitation. Chưa chạy trong một host Apps thật.
+- (14) **`<jp-lesson>`: đã làm.** Gồm `web/public/embed/jp-lesson.js` (một thẻ script, không cần build) và
+  `?embed=1` / `?package=message` của player. Gói ở site khác được thẻ tự tải rồi gửi qua postMessage, không cần
+  CORS. Có các sự kiện loaded / scene / done / error. Test: `test:embed`, trang ở một origin khác.
+- (15) **Adapter PixelLab: đã làm, chưa thử với API thật.** `mcp-server/pixellab_api.py` gửi request đúng hình dạng
+  của SDK Python chính thức `pixellab` 1.0.5 (API v1): pixflux, bitforge khi có ảnh phong cách, animate-with-text,
+  balance. Bảng màu của bài đi kèm làm `color_image`. Ảnh về thành raw kèm `<key>.source.json` (prompt, seed, chi
+  phí, sha ảnh đã gửi), vào `art.json` (item, hoặc nhân vật kiểu `frames` mới), rồi đi đúng pipeline: khoá bảng
+  màu, provenance có thêm `raw_source`, nên `pixellab_reprocess` dựng lại từng byte mà không gọi API lần hai. Raw
+  đã có thì bị từ chối *trước* khi gọi API, để không mất tiền vô ích; test đã bắt được lỗi này ở bản đầu. Hai tool
+  thuộc toolset `paid` (`openWorldHint`, destructive, không idempotent) và chỉ hiện khi có `PIXELLAB_SECRET`, nên
+  danh sách tool mặc định vẫn dưới ngân sách 45k ký tự. Test chạy với một server giả kiểm từng trường SDK gửi. Chưa
+  gọi API thật: host `api.pixellab.ai` bị chặn trong môi trường này, và API cần key trả phí. Trường nào PixelLab đổi
+  tên sau này sẽ trả về `detail` của lỗi HTTP 422.
+- Sửa thêm trong lúc làm: exporter tự khởi động `vite preview` rồi không thoát được (treo cả `docker run`). Nay
+  preview chạy trong process group riêng (`exporter/lib/preview.mjs`), có `tests/preview.test.mjs`.
 
 ---
 
