@@ -1,0 +1,303 @@
+# Đánh giá jp-pixel-story — engine, タヌ Studio và MCP (12/2026)
+
+Tôi đánh giá trên `main` @ `dd284ad` (sau PR #16). Tôi đọc mã, chạy test, đo thực tế và đối chiếu với
+Remotion, HyperFrames, PixelLab, Motion Canvas/Revideo. Các trang tài liệu của Remotion và PixelLab bị chặn mạng trong
+phiên này, nên phần so sánh dựa trên kết quả tìm kiếm (nguồn ở cuối) và README của HyperFrames.
+
+---
+
+## 0. Tóm tắt
+
+**Nhận định chung:** Đây là một hệ "soạn bài học → video" do AI agent điều khiển, đã chín hơn hầu hết dự án cùng
+loại về **kỷ luật kiểm thử, tính tất định khi xuất video và độ an toàn khi agent sửa dữ liệu**. Điểm làm tốt nhất
+của MCP là cho Studio và agent dùng chung một mã: `lesson_edit` chạy chính `lesson.js` của nút bấm, nên bấm nút hay
+gọi lệnh đều ra cùng một bài học. Kèm theo đó là kiểm tra version, batch "tất cả hoặc không", dry-run có diff và
+validator chặn trước khi lưu.
+
+Ba điểm yếu lớn đều thuộc kiến trúc, không phải lỗi vặt:
+
+1. **Player không tua được (not seekable).** Bài học chạy như một máy trạng thái thời gian thực (timer +
+   `performance.now()` + React state), không phải `frame = f(t)` như Remotion/HyperFrames. Hệ quả: tab Bài học không
+   có timeline để kéo, không render song song được, muốn xem "câu l05" phải phát lại từ đầu cảnh. Xuất video đo
+   được **~3× chậm hơn thời gian thực**.
+2. **Định dạng `story.json` không có nguồn chuẩn duy nhất.** Có 4 nơi cùng mô tả nó: `web/src/types/story.ts`,
+   `content_validator.py`, `lesson.js` `quickCheck`, `story-schema.md`. Không có JSON Schema. Chẩn đoán là chuỗi
+   văn bản mà MCP phải tách bằng regex.
+3. **Bề mặt MCP lớn và còn "kiểu cũ".** 53 tool, ~18k token định nghĩa. Không dùng resources, prompts, ảnh trả
+   trực tiếp, `structuredContent`, `isError` hay progress notification, dù SDK `mcp 2.3` đang dùng có sẵn tất cả
+   (kể cả MCP Apps).
+
+**10 việc nên làm trước** (chi tiết ở §9):
+
+| # | Việc | Loại | Công |
+|---|------|------|------|
+| 1 | Kiểm `Host` cho mọi request GET của `studio_server.py` (hiện chỉ PUT/POST) | bảo mật | 0,5 ngày |
+| 2 | Khoá file liên tiến trình + file tạm tên riêng khi ghi `story.json` / `index.json` (MCP và Studio ghi chung) | đúng đắn | 1 ngày |
+| 3 | Tool có tham số đường dẫn: neo đường dẫn tương đối vào gốc repo, chặn ghi ra ngoài repo / `exporter/out` | an toàn, UX | 1 ngày |
+| 4 | Lỗi MCP trả `isError`; preview / export trả kèm **ảnh thu nhỏ inline**; pin `mcp>=2.3,<3` | MCP | 1–2 ngày |
+| 5 | Chia toolset (`JP_STUDIO_TOOLSETS`), chuyển tài liệu dài sang **MCP resources + prompts** | MCP | 3–4 ngày |
+| 6 | Chẩn đoán có cấu trúc `{code, severity, path, message, fix}` dùng chung cho 3 validator | kiến trúc | 1 tuần |
+| 7 | JSON Schema sinh từ `story.ts` (như `mascot/schema.json`), dùng cho validator, form Studio và MCP | kiến trúc | 1 tuần |
+| 8 | Exporter render song song theo đoạn (N tiến trình, ghép bằng concat) + phụ đề SRT/VTT | hiệu năng | 1 tuần |
+| 9 | Studio "một lệnh": `studio_server.py` tự phục vụ `web/dist` cho khung xem thử | UX | 1–2 ngày |
+| 10 | **Timeline biên dịch** (`planLesson → Timeline`, `renderAt(t)`) → player tua được, timeline trong Studio | kiến trúc | 4–6 tuần |
+
+---
+
+## 1. Phạm vi và những gì đã chạy
+
+| Hạng mục | Kết quả |
+|---|---|
+| `cd mcp-server && PYTHONPATH=. uv run pytest` | **260 passed** (88 s) |
+| `cd web && npm test` (utils, engine, direction, 30 test Studio, 5 test parity mascot) | **qua hết** |
+| `cd web && npm run build:site` | qua (CinemaStage chunk 128 kB, index 312 kB) |
+| `cd exporter && npm test` (timeline, credits, package, frames, encode) | **qua hết** |
+| `cd exporter && npm run test:mcp` (server.py qua stdio → bài → gói → MP4) | **8/8 qua**; giọng lệch tối đa 0 ms |
+| Xuất thật `aisatsu-ichinichi` 16:10 | 76,8 s video / 2.304 khung trong **234 s** (4 vCPU) → **~3,05× thời gian thực, ~9,8 fps**; −16,1 LUFS / −1,8 dBTP |
+| `tools/list` của MCP | 53 tool, 62.688 ký tự (~18k token); dài nhất: `song_check` 1.747, `lesson_edit` 1.504 ký tự mô tả |
+| `lesson_get` bài dài (`gongitsune`) | ~17,5k ký tự (~5k token), vừa sức một câu trả lời MCP |
+| Chụp màn hình タヌ Studio (4 tab) | không lỗi trang; khung xem thử tab Bài học cần app chạy riêng (xem §5) |
+
+Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:studio`, `test:authoring`, `test:drafts`,
+`test:props`, `test:media`, `test:package`, `test:site`.
+
+---
+
+## 2. Kiến trúc hiện tại (tóm lược)
+
+```
+            ┌──────────── タヌ Studio (labs/mascot-motion/studio.html + studio.js, JS thuần) ─────────────┐
+ người  ──▶ │ tab Chuyển động · Nhân vật · Cảnh · Bài học  ──HTTP──▶ studio_server.py (127.0.0.1:8765)      │
+            └───────────────┬────────────────────────────────────────────┬────────────────────────────────┘
+                            │ cùng lesson.js (MM.Lesson)                 │ save / validate / voice / package / mp4
+ agent ──MCP stdio──▶ server.py ─▶ lesson_tools.py ─▶ node lesson_cli.mjs (vm: mascots.js, world*.js, lesson.js …)
+                            │                         └▶ studio_server.py (import như module)
+                            ▼
+                 web/public/stories/<id>/story.json  ◀── art-src/<id>/build_story.py (bài sinh từ script, rule 14)
+                            │
+        validator: lesson.js quickCheck (JS) · content_validator.py · direction.py (Python) · story.ts (TS)
+                            │
+                 React player (CinemaStage + web/src/engine; mascot core TS = bản port của labs JS, parity test)
+                            │
+   exporter: Playwright clock.pauseAt → mỗi khung el.screenshot(PNG) → ffmpeg H.264 BT.709 → mix âm −16 LUFS → đọc lại
+                            │
+                 <id>.lesson.zip (manifest + sha256 + credits)  ·  MP4 16:10 / 9:16 + description + credits
+```
+
+---
+
+## 3. Điểm mạnh (nên giữ)
+
+- **Test như sản phẩm thương mại.** 260 pytest, test pixel-parity giữa hai lõi mascot, 12 bộ E2E. Có cả một E2E
+  mà "agent" chỉ nói giao thức MCP, làm bài học tới MP4, rồi đo độ lệch tiếng–hình ≤ 50 ms. Hiếm repo nào có.
+- **MCP "cùng mã với nút bấm".** `lesson_tools.cli()` chạy `lesson.js` trong `vm` qua `lesson_cli.mjs`, nên không
+  có bản sao logic nào bị lệch. Thêm vào đó:
+  - batch op "tất cả hoặc không", `save=False` trả `changes` (đường dẫn JSON, trước/sau);
+  - kiểm `base_version` (sha256 của file), validator chặn trước khi lưu;
+  - chặn sửa bài sinh từ script (rule 14), `needs_voice` gộp một danh sách.
+- **Tác vụ dài làm thành job.** `lesson_preview` và `lesson_export_mp4` chờ tối đa 50 s, gọi lại cùng tham số thì nối
+  vào job đang chạy. Kết quả có khung hình theo cảnh/câu để agent tự xem. Đây là thiết kế thực dụng cho giới hạn
+  thời gian của client MCP.
+- **Annotations đầy đủ** (`readOnlyHint` / `destructiveHint` / `idempotentHint`) và có test.
+- **Xuất video tất định và "chuẩn phát sóng".** `page.clock.pauseAt` trước khi app chạy (có ghi chú vì sao không
+  dùng `install()`), gắn tag BT.709, chuẩn hoá −16 LUFS có limiter, `+faststart`. Sau khi xuất còn đọc lại MP4 để
+  kiểm số khung, tag và độ lớn. Kiểm bố cục từng khung: phụ đề bị cắt, nút ngoài vùng an toàn 9:16.
+- **Direction kit dạng dữ liệu** (`directions.json` dùng chung cho player, validator và MCP). Có luật dựng phim
+  `[Jump Cut]`, `[180 Rule]`, `[Establishing]`, có `interpolate` / `spring` kiểu Remotion. Hướng này giống
+  HyperFrames "skills + lint".
+- **Gói bài `.lesson.zip`.** Manifest kèm sha256, cấm đường dẫn lạ, cấm media http, ghi công VOICEVOX theo từng nhân
+  vật, có giấy phép. Gói chỉ chứa dữ liệu (không có JS), nên mở gói lạ an toàn.
+- **`song_maker.py`.** Agent viết bản nhạc dạng JSON (nốt, hợp âm, bè), VOICEVOX hát, công cụ đo cao độ từng nốt.
+  Chưa thấy công cụ mã nguồn mở nào khác làm được.
+- **Bảo mật khung xem thử:** `postMessage` kiểm `origin` (`studioPreview.ts`). Studio chỉ bind `127.0.0.1`; PUT/POST
+  kiểm `Host`, `Origin` và `Sec-Fetch-Site`.
+
+---
+
+## 4. MCP server — chi tiết
+
+### 4.1 Vấn đề và rủi ro
+
+| Mức | Vấn đề | Chỗ | Đề xuất |
+|---|---|---|---|
+| Trung bình | Tool cũ nhận đường dẫn tự do: đường dẫn tương đối tính từ CWD `mcp-server/` (do `.mcp.json` chạy `--directory mcp-server`), nên `web/public/...` thành `mcp-server/web/public/...`. Tool cũng ghi được ra bất kỳ đâu tiến trình có quyền | `pixel_tools.py:18,35`, `voicevox_client.py:142`, `pixel_processor.py:390…` | Một hàm `resolve_in_repo(p, write=True)`: neo vào `REPO_ROOT`, chỉ cho ghi trong repo / `exporter/out` (hoặc theo MCP *roots* client gửi) |
+| Trung bình | Lỗi trả về như kết quả bình thường `{"error": …}`, không có `isError`, nên client không đánh dấu thất bại | `server.py:669` `_studio_call` | `raise ToolError(json…)` hoặc trả `CallToolResult(isError=True)`; giữ thân JSON |
+| Trung bình | 53 tool (~18k token) nạp vào mọi phiên, kể cả khi chỉ soạn bài | `server.py` | `JP_STUDIO_TOOLSETS=studio,voice,pixel,mascot,qa,jlpt` (mặc định `studio,qa`), hoặc tách 2–3 server |
+| Trung bình | Tài liệu dài nằm trong docstring (`song_check` 1,7k ký tự). Không có **resources** (`jp://schema/story`, `jp://direction`, `jp://song-format`) hay **prompts** (`make_lesson`, `add_song`, `review_lesson`) | `server.py` | Rút gọn docstring, chuyển nội dung sang resources/prompts |
+| Trung bình | Preview / export chỉ trả **đường dẫn PNG**. Claude Code tự `Read` ảnh được, các client khác thì không | `lesson_tools.py` `_preview_wait`, `_export_mp4_run` | Trả 1–3 `Image` thu nhỏ (ảnh grid, contact sheet) cùng đường dẫn |
+| Thấp | Job lưu trong RAM (`_JOBS`, `_PREVIEWS`): MCP server khởi động lại (mỗi phiên client mới) thì mất job, dù MP4 vẫn đang được ghi | `lesson_tools.py:896` | Ghi `exporter/out/jobs/<id>.json`; `lesson_export_status` đọc lại được |
+| Thấp | Không có progress notification; agent phải tự gọi lại `*_status` | — | `ctx.report_progress()` (đã có trong `mcp 2.3`); sau này dùng extension *Tasks* khi client hỗ trợ |
+| Thấp | `lesson_edit(save=True)` không có `base_version` vẫn lưu lên bản mới nhất. Docstring nói "chỉ lưu lên base_version" nhưng tham số là tuỳ chọn | `lesson_tools.py:275` | Thiếu `base_version` thì kèm cảnh báo trong kết quả (hoặc bắt buộc khi `save=True`) |
+| Thấp | `pyproject.toml` ghi `mcp>=1.2.0` nhưng mã dùng `mcp.server.mcpserver` (bản 2.x); lock là 2.3.0. Ở 1.x, tool đồng bộ chạy thẳng trên event loop, nên `lesson_export_mp4` chờ 40 s sẽ chặn server | `pyproject.toml:7`, `server.py:16-19` | `mcp>=2.3,<3` |
+| Thấp | MCP lọc thông báo validator bằng regex trên chuỗi (`AUDIO_LATER`): đổi câu chữ là hỏng | `lesson_tools.py:43-45` | Dùng chẩn đoán có cấu trúc (§6.2) |
+| Thấp | Mỗi lần gọi `cli()` sinh một `node` và nạp ~10 file JS vào `vm` | `lesson_tools.py` `_run_node` | Đủ nhanh lúc này; khi cần thì giữ một worker node sống, giao tiếp JSON-lines |
+| Ý tưởng | Kết quả là JSON trong text. `outputSchema` hiện chỉ là `{result: string}` | — | Trả `dict` / pydantic để SDK sinh `structuredContent` + schema thật cho `lesson_get`, `lesson_check`, `lesson_export_status` |
+
+### 4.2 Cơ hội mới từ SDK đang dùng (`mcp 2.3.0`, đã có trong `.venv`)
+
+- **MCP Apps** (`mcp.server.apps`): một tool `lesson_play` trỏ tới `ui://jp/player.html`, nhúng player (bản rút gọn
+  của `web/dist` + gói bài dạng blob) để người dùng **xem và chơi bài ngay trong khung chat** (Claude, ChatGPT…).
+  Client không hỗ trợ thì vẫn nhận text + ảnh.
+- **Elicitation:** khi `lesson_voice` gặp `readings` (VOICEVOX đọc sai furigana), hỏi người dùng kana đúng ngay tại
+  chỗ thay vì trả lỗi.
+- **`report_progress`** cho export, voice và song.
+
+---
+
+## 5. タヌ Studio — chi tiết
+
+### 5.1 Ưu điểm
+- Tab Chuyển động có **dope sheet / keyframe timeline** thật (kéo key, đường cong easing, xương, lò xo, sự kiện) và
+  thẻ động tác để trao đổi với AI khác (`tanu-motion/1`).
+- Tab Bài học: danh sách cảnh, form thoại có ruby xem trực tiếp, trò kéo/chạm, sân khấu ✎ đặt toạ độ, ghi công,
+  bản nháp từng tab (có test chống mất bản sửa), 🔊 giọng câu đã đổi, 📦 gói, 🎬 video, ♪ bài hát.
+
+### 5.2 Vấn đề
+
+| Mức | Vấn đề | Bằng chứng | Đề xuất |
+|---|---|---|---|
+| Thấp–TB | **GET không kiểm `Host`**: trang độc dùng DNS-rebinding đọc được `/api/story`, `/api/stories`, file MP4 | `studio_server.py:741` (`do_GET` không gọi `is_local_request`). `curl -H "Host: evil.example:8765" /api/story?id=…` → **200**, PUT cùng Host → 403 | Gọi `is_local_request` (phần kiểm Host) ở đầu `do_GET` |
+| Trung bình | Ghi liên tiến trình không an toàn. `_SAVE_LOCK` chỉ khoá trong một tiến trình, nhưng MCP server và Studio là **hai tiến trình** cùng ghi `story.json` và `index.json`. File tạm tên cố định `.json.tmp` có thể bị hai bên ghi đè lẫn nhau. `index.json` được đọc-sửa-ghi mà không kiểm version, nên có thể mất cập nhật | `studio_server.py:549,565,391,610` | Dùng `write_json` (đã có, `mkstemp`) cho mọi chỗ, thêm `fcntl.flock` trên `story.json.lock` / `index.json.lock` quanh đoạn đọc–kiểm–ghi |
+| Trung bình | Xem thử cần **2–3 tiến trình**: `studio_server.py`, app (`npm run dev` ở 5173) và VOICEVOX. App chưa chạy thì khung xem thử chỉ hiện biểu tượng lỗi của trình duyệt | ảnh chụp tab Bài học | `studio_server.py` phục vụ `web/dist` dưới `/app/` (logic `_serve_app` đã có trong `lesson_tools`) và để App URL mặc định trỏ vào đó; khung xem thử báo lỗi rõ khi app không với tới |
+| Trung bình | Tab Bài học **không có timeline**: chỉ có form, danh sách và JSON thô. Không thấy câu nào dài bao lâu, cue rơi vào đâu, cảnh nào dài nhất | ảnh chụp | Track view theo cảnh: câu thoại (độ dài clip), cue theo người, shot, transition, BGM/SFX; bấm vào thì nhảy xem thử. Làm trọn vẹn cần §6.1 |
+| Thấp | `studio.js` 3.468 dòng JS thuần, không kiểm kiểu, không lint | — | `// @ts-check` + JSDoc từng file, `tsc --noEmit` trong CI (không cần build) |
+
+---
+
+## 6. Engine và exporter — chi tiết
+
+### 6.1 Player không tua được — hạn chế kiến trúc lớn nhất
+- `useScenePlayback.ts`, `useInteractionController.ts`, `useStageRuntime.ts` dùng `performance.now()`, timer và
+  React state. Trạng thái tại giây *t* chỉ có được bằng cách phát từ đầu cảnh.
+- Phần lớn mảnh ghép đã ở dạng hàm thuần: `personAt` theo scene clock, `cueMoves` / `setStateAt` / `actorsAt`,
+  `sceneSnapshot.ts` tính trạng thái cuối, `world*.js` là hàm của (thời gian, trạng thái), `planShots` của direction.
+- **Đề xuất:**
+  1. `planLesson(story, clipDurations, autoplayScript) → Timeline`, gồm mốc cảnh / câu / cue / shot / transition /
+     BGM, tương tác ở record mode thành đoạn có độ dài tất định.
+  2. `renderAt(ctx, timeline, t)` dùng chung cho live (đồng hồ thật, tương tác tạm dừng timeline), exporter (seek
+     từng khung), Studio (scrubber) và MCP (`lesson_preview(line="l05", at="mid")`).
+  3. Giữ máy trạng thái hiện tại cho chế độ chơi; timeline chỉ là nguồn thời gian. Chuyển dần theo loại cảnh.
+
+### 6.2 Định dạng và chẩn đoán
+- 4 nguồn mô tả `story.json`; chỉ mascot có schema sinh tự động (`gen_mascot_schema.mjs --check`). Nên làm tương tự
+  cho story: sinh `story.schema.json` từ `story.ts` (ví dụ `ts-json-schema-generator`), CI kiểm "đã sinh lại chưa".
+  Schema này dùng cho:
+  - `content_validator.py` (thư viện `jsonschema` đã có trong `.venv`);
+  - phần cấu trúc của `lesson.js`;
+  - form tự sinh trong Studio, kiểu props editor + zod của Remotion;
+  - `inputSchema` của op `put_scene`;
+  - gợi ý trong VS Code qua `$schema`.
+- Chẩn đoán: thêm dạng có cấu trúc `{code: "MISSING_AUDIO", severity, path: "/scenes/3/lines/2", message, fix:
+  {op…}}`, vẫn giữ dạng chuỗi `[Tag] …` cho tương thích ngược. `fix` là một op `lesson_edit`, để agent và nút "Sửa"
+  trong Studio dùng chung.
+
+### 6.3 Hai lõi mascot
+- `labs/mascot-motion/*.js` (IIFE, `window.MM`) là nguồn gốc. `web/src/engine/mascot/cast.ts` (2.486 dòng) là bản
+  port, giữ bằng nhau nhờ test parity từng pixel. Các file world thì TS import kiểu side-effect qua `window`
+  (`labsWorlds.ts`, `labsWindow.ts`).
+- Lâu dài nên dùng **một mã nguồn ES module**: Studio nạp bằng `<script type="module">` (vẫn không cần build), app
+  import trực tiếp; bỏ global `MM`. Test parity khi đó trở thành test hồi quy ảnh.
+
+### 6.4 Exporter
+- Đo được ~3× thời gian thực: từng khung `el.screenshot({type:"png"})` tuần tự, Chrome mã hoá PNG, ffmpeg giải mã.
+- **Song song theo đoạn** (làm được ngay, chưa cần §6.1): N worker = số nhân − 1. Mỗi worker phát chế độ `--check`
+  (không chụp, rất nhanh) tới đầu đoạn rồi chụp đoạn [a, b), cùng tham số encoder; ghép bằng concat demuxer; kiểm tổng
+  số khung. Thêm test so hash khung giữa bản tuần tự và bản song song. Kỳ vọng ×2,5–3,5 trên 4 nhân.
+- Có thể chụp nhanh hơn: ở record mode vẽ phụ đề vào canvas rồi đọc `getImageData`/`toBlob` gửi ffmpeg
+  `-f rawvideo`; giữ đường DOM làm tham chiếu.
+- **Thiếu phụ đề sidecar:** chưa có SRT/VTT (`ja`, `vi`, `ja` kèm furigana trong ngoặc), dù `timeline.json` đã có đủ
+  mốc thời gian. Cần cho YouTube/TikTok và trợ năng.
+- **Karaoke theo mora:** VOICEVOX đã cho thời điểm từng mora (đang dùng cho khẩu hình). Tô sáng chữ/ruby theo mora
+  trên phụ đề và trong Daily Dictation có giá trị sư phạm rất lớn cho người học tiếng Nhật.
+- Không có Docker / devcontainer: chưa xuất video tái lập được trên máy khác (khác bản Chromium, font, ffmpeg). Ngay
+  trong môi trường đánh giá này, Playwright 1.65.2 không có Chromium của nó và `lib/browser.mjs` phải rơi về
+  Chromium-1243 có sẵn trên máy. Fallback chạy được, nhưng hai máy có thể cho ra khung hình khác nhau.
+
+---
+
+## 7. So sánh với các dự án cùng ý tưởng
+
+| Khả năng | Remotion | HyperFrames (HeyGen) | PixelLab | jp-pixel-story | Khoảng trống → đề xuất |
+|---|---|---|---|---|---|
+| Mô hình render | Frame thuần (`useCurrentFrame`), React DOM | HTML + data-attributes, animation "seekable" (adapter GSAP/CSS/Lottie/Three) | — (sinh ảnh) | Canvas 320×200 + DOM, **máy trạng thái thời gian thực** + đồng hồ ảo | §6.1 timeline biên dịch |
+| Song song / phân tán | `concurrency`, Lambda chia đoạn (`framesPerLambda`, tối đa 200 hàm) | Lambda, cloud render, Docker | — | Một tiến trình, ~3× realtime | §6.4 chia đoạn cục bộ |
+| Studio / timeline | Timeline theo Sequence, props editor từ zod schema lưu ngược vào code | Studio (web + desktop), preview CLI | Web editor | Timeline keyframe cho *động tác*; bài học dùng form + JSON | Timeline bài học, form sinh từ schema |
+| Player nhúng | `@remotion/player` (seek, controls) | `@hyperframes/player` (web component) | — | Player trong app + `?package=` | Web component `<jp-lesson src=…zip>` cho LMS/blog |
+| Agent | Agent Skills (`npx skills add remotion-dev/skills`); MCP được ghi là experimental, tình trạng không rõ | 9 skills, plugin Claude Code/Codex, connector MCP, linter | MCP hosted + npm, job bất đồng bộ (`get_character`) | 53 tool MCP + skill + AGENTS.md (mạnh hơn về **sửa an toàn**) | toolsets, resources/prompts, MCP Apps |
+| Thư viện khối | `@remotion/transitions` (TransitionSeries, presentations) | ~450 block (`hyperframes add`) cài dưới dạng mã sửa được | — | Direction kit 5 preset, `scenes.json` cảnh dựng sẵn | **Danh mục mẫu bài** (chào hỏi, mua hàng, đếm, hỏi đường, bài hát…) có ảnh xem trước + `insert_block` |
+| Phụ đề | `@remotion/captions` (kiểu TikTok) | danh mục captions | — | Phụ đề có furigana, chia trang, kiểm vừa khung | SRT/VTT, karaoke mora |
+| Đồ hoạ pixel | — | — | Sinh nhân vật 4/8 hướng, animation (walk/run/idle), tileset Wang/isometric, inpaint, rotate | **Hậu xử lý** ảnh AI: dò lưới, depixelize, khoá bảng màu, slice, rig, provenance phát lại từng byte | Adapter PixelLab tuỳ chọn (cần key): sinh → đưa thẳng vào pipeline sạch hoá + provenance; giữ đường 0đ làm mặc định |
+| Giấy phép | Source-available, công ty cần mua license | Apache 2.0 | Thương mại | MIT (mã); media riêng | — |
+
+**Bài học rút ra:**
+- Từ Remotion/HyperFrames: *frame = hàm thuần* là điều kiện cho cả scrubbing, render song song lẫn kiểm thử theo
+  khung. Một "registry" khối mẫu cài dưới dạng mã sửa được giúp agent tạo nội dung đẹp mà vẫn hợp lệ.
+- Từ HyperFrames: linter là một lệnh duy nhất cho agent (ở đây đã có `lesson_check`). Nên có Docker image để render
+  tái lập.
+- Từ PixelLab: job bất đồng bộ có ID và trạng thái giống `lesson_export_status` ở đây, nên hướng đi là đúng.
+  PixelLab bổ sung chứ không thay thế Mini-PixelLab.
+
+---
+
+## 8. Rủi ro ngoài mã
+
+- **Bản quyền JLPT:** `CREDITS.md` đã ghi rõ đề và audio 聴解 thuộc JEES / The Japan Foundation, việc phát hành lại
+  "cần chủ repo tự xác nhận quyền". Hiện các file này vẫn đang trên GitHub Pages công khai (~150 MB audio). Đây là
+  rủi ro lớn nhất cho tính bền vững của trang. Nên quyết sớm: gỡ khỏi bản công khai, thay bằng đề tự soạn + giọng
+  VOICEVOX (như `LĐ-01`), hoặc chỉ để link.
+- **Kích thước repo:** `.git` ~420 MB (README). Đã có ngân sách media trong CI; nên chuyển `art-src/` raw và
+  `labs/mascot-motion/videos/` sang LFS trước khi lịch sử còn lớn hơn.
+- **CI:** một job tuần tự rất dài, không lưu artifact khi lỗi (không có `upload-artifact` cho timeline, khung hình,
+  log), không lint (Ruff/ESLint), không kiểm kiểu Python. Skill bị nhân đôi (`.agents/...` và `.claude/skills/...`),
+  hiện giống hệt nhau nhưng không có test giữ cho chúng khớp.
+
+---
+
+## 9. Lộ trình đề xuất
+
+### P0 — sửa nhanh (≤ 1 tuần)
+1. `studio_server.py`: kiểm Host cho mọi request; khoá file + file tạm riêng cho `story.json` / `index.json`; kiểm
+   version cho `index.json`.
+2. MCP: `resolve_in_repo()` cho tham số đường dẫn; lỗi trả `isError`; `mcp>=2.3,<3`; thiếu `base_version` thì cảnh
+   báo; trả ảnh thu nhỏ inline.
+3. CI: `actions/upload-artifact` khi `failure()` (`exporter/out/**/*.json`, `*.frames/`, log); Ruff + ESLint mức nhẹ;
+   test so `.agents/.../skills` với `.claude/skills` (hoặc sinh một bản từ bản kia); tách job (python / web /
+   e2e-player / e2e-studio) chạy song song.
+4. Studio phục vụ `web/dist` tại `/app/`; khung xem thử báo lỗi rõ ràng.
+
+### P1 — nâng chất lượng agent và xuất bản (2–4 tuần)
+5. Toolsets + resources (`jp://schema/story`, `jp://direction`, `jp://song`, `jp://lesson/<id>`) + prompts
+   (`make_lesson`, `add_song`, `review_lesson`); rút docstring còn ≤ 400 ký tự.
+6. `story.schema.json` sinh từ TS; chẩn đoán có cấu trúc kèm `fix` (một op `lesson_edit`); bỏ regex trong `lesson_tools`.
+7. Exporter song song theo đoạn; SRT/VTT; progress notification; job registry ghi ra đĩa.
+8. Karaoke mora trên phụ đề và Dictation (dữ liệu đã có từ VOICEVOX).
+9. Dockerfile cho render (Chromium + font Nhật + ffmpeg cố định phiên bản).
+
+### P2 — kiến trúc (1–3 tháng)
+10. Timeline biên dịch + `renderAt(t)`; timeline bài học trong Studio; `lesson_preview(line=…)`.
+11. Một lõi mascot ES module dùng chung (bỏ `window.MM`, bỏ bản port TS).
+12. Danh mục mẫu bài / khối cảnh có ảnh xem trước, op `insert_block`, thư viện trong Studio.
+13. MCP App: player tương tác trong khung chat; elicitation khi furigana bị đọc sai.
+14. Web component `<jp-lesson>` để nhúng gói bài vào LMS/blog.
+15. Adapter PixelLab tuỳ chọn (sinh nhân vật / animation / tile), đi qua pipeline sạch hoá + provenance sẵn có.
+
+---
+
+## 10. Nguồn tham khảo
+
+- HyperFrames: [github.com/heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) ·
+  [tổng quan](https://www.heygen.com/docs/hyperframes-overview) ·
+  [bài review DEV](https://dev.to/andrew-ooo/hyperframes-review-heygens-html-to-video-for-ai-agents-170i)
+- Remotion: [MCP](https://www.remotion.dev/docs/agents/mcp) · [Skills](https://www.remotion.dev/docs/agents/skills) ·
+  [Skills over MCP](https://www.remotion.dev/docs/agents/skills-over-mcp) · [schemas](https://remotion.dev/docs/schemas) ·
+  [visual editing](https://www.remotion.dev/docs/visual-editing) · [4.0](https://www.remotion.dev/blog/4-0) ·
+  [Lambda concurrency](https://www.remotion.dev/docs/lambda/concurrency) ·
+  [so sánh Motion Canvas](https://www.remotion.dev/docs/compare/motion-canvas)
+- PixelLab: [pixellab-mcp (npm)](https://npmjs.com/package/pixellab-mcp) ·
+  [mcpservers.org](https://mcpservers.org/servers/pixellab-code/pixellab-mcp) ·
+  [PixelLab API](https://www.pixellab.ai/pixellab-api) · [MCP docs](https://api.pixellab.ai/mcp/docs)
+- So sánh công cụ video lập trình:
+  [pkgpulse](https://www.pkgpulse.com/guides/remotion-vs-motion-canvas-vs-revideo-programmatic-video-2026) ·
+  [autoae](https://autoae.online/blog/remotion-alternatives-compared-2026)
+- MCP 2025-11-25: [changelog](https://modelcontextprotocol.io/specification/latest/changelog) ·
+  [WorkOS](https://workos.com/blog/mcp-2025-11-25-spec-update) · [SEP-2663 Tasks](https://modelcontextprotocol.io/seps/2663)
