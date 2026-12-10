@@ -38,7 +38,7 @@ def test_every_tool_description_is_short_and_its_guide_exists() -> None:
 
 
 def test_every_guide_reads_and_the_guides_name_only_tools_that_exist() -> None:
-    names = {t.name for t in _run(server.mcp.list_tools())}
+    names = {t.name for t in _run(server.mcp.list_tools())} | set(_tool_names("paid")[0])  # the paid ones too
     for topic in guides.TOPICS:
         text = guides.topic_text(topic)
         assert len(text) > 300, topic
@@ -101,7 +101,7 @@ def test_prompts_carry_the_workflow_and_the_rules() -> None:
 
 
 def _tool_names(env_value: str | None) -> tuple[list[str], str]:
-    env = {k: v for k, v in os.environ.items() if k != "JP_STUDIO_TOOLSETS"}
+    env = {k: v for k, v in os.environ.items() if k not in ("JP_STUDIO_TOOLSETS", "PIXELLAB_SECRET")}
     if env_value is not None:
         env["JP_STUDIO_TOOLSETS"] = env_value
     code = "import asyncio, json, server; print(json.dumps(sorted(t.name for t in asyncio.run(server.mcp.list_tools()))))"
@@ -121,3 +121,8 @@ def test_toolsets_register_only_the_tools_asked_for() -> None:
     assert set(_tool_names("all")[0]) == every
     only_guide, warned = _tool_names("pixels")
     assert only_guide == ["jp_guide"] and "no toolset ['pixels']" in warned
+    # PixelLab's paid API: not in an agent's context without its key (it could only answer "no key"); named, it is
+    default, _ = _tool_names(None)
+    assert not any(n.startswith("pixellab_api_") for n in default) and "pixellab_clean_sprite" in default
+    assert _tool_names("paid")[0] == ["jp_guide", "pixellab_api_animate", "pixellab_api_generate"]
+    assert set(_tool_names("all,paid")[0]) == set(default) | {"pixellab_api_animate", "pixellab_api_generate"}

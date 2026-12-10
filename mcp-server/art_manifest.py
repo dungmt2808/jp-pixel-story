@@ -36,6 +36,10 @@ blinks, nods) wherever it appears, `castPortrait` switches included. `walk`: a f
 cycle (8 walk + idle + blink, side view facing right) registered as `assets.sprites[key]` for
 route B `people` (`kind: "sprite:<key>"`). Figures are found by the gaps between them, so the
 generator does not have to space them evenly.
+`frames`: N equal frames in a row that are already pixel art at their size (an animation a pixel-art generator
+made, `pixellab_api_animate`), e.g. { "key": "lantern_sway", "raw": "pixellab/lantern_sway.png", "kind": "frames",
+"frames": 4, "frame": [32, 48], "clip": "sway", "fps": 8 }: one drawn pixel stays one pixel (`pixel_pitch` 1), no
+cleanup, the palette locked; `assets.sprites[key]` with clips `<clip>` (every frame, looping) and `idle` (frame 0).
 `poses`: key poses of a character for acting (`pixel_pose.py`), e.g.
   { "key": "ojiisan_poses", "kind": "poses", "pixel_pitch": 11,
     "poses": { "weave": ["raw_pose_weave.png", "raw_pose_weave_b.png"], "bow": ["raw_pose_bow.png"] } }
@@ -95,6 +99,7 @@ import safe_write
 from palettes import PALETTES, _custom_names, save_custom_palette
 from pixel_extract import extract_object
 from pixel_processor import process_pixel_background, process_pixel_sprite, process_sprite_sheet, relock_palette
+from provenance import raw_source
 
 SECTIONS = ("backgrounds", "objects", "characters", "items")
 
@@ -105,6 +110,13 @@ BUST_CLIPS = {
 WALK_CLIPS = {"idle": {"frames": [8] * 11 + [9], "fps": 4}}
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _source(manifest_path: Path, raw: Path, **what: Any) -> dict[str, Any]:
+    """the provenance source of an asset made from `raw`: this manifest's entry, and how the raw itself was made
+    when a generator left a `<raw>.source.json` beside it (pixellab_api)"""
+    made = raw_source(raw)
+    return {"kind": "art-manifest", "manifest": manifest_path.name, **what, **({"raw_source": made} if made else {})}
 
 
 def _set_backdrop(story: dict[str, Any], target: str, ref: str) -> bool:
@@ -130,9 +142,11 @@ def apply_art_manifest(
     only: list[str] | None = None,
     rebuild_palette: bool = False,
     palette_override: str | None = None,
+    keys: list[str] | None = None,
 ) -> dict[str, Any]:
     """`only`: sections to run ("backgrounds", "objects", "characters", "items"); default all. Lets
     new character sheets be added without re-running the backgrounds already in the story.
+    `keys`: only the entries with these keys (in any section), e.g. the one image a generator just brought.
 
     `palette_build` in the manifest: the story palette is built first when it does not exist yet
     (or `rebuild_palette=True`). `palette_override` is internal (palette "none" while building).
@@ -151,6 +165,12 @@ def apply_art_manifest(
         manifest = {**manifest, **{sec: [] for sec in SECTIONS if sec not in only}}
         if "objects" in only:
             manifest["_object_sources"] = raw_manifest.get("backgrounds", [])
+    if keys:
+        known = {e.get("key") for sec in SECTIONS for e in raw_manifest.get(sec, []) or [] if isinstance(e, dict)}
+        if set(keys) - known:
+            raise ValueError(f"keys: not in the manifest: {sorted(set(keys) - known)}")
+        manifest = {**manifest, **{sec: [e for e in manifest.get(sec, []) or [] if e.get("key") in keys] for sec in SECTIONS},
+                    "_object_sources": raw_manifest.get("backgrounds", [])}
     shared_id = manifest.get("shared")
     story_id = manifest.get("story") or shared_id
     if not story_id:
@@ -204,7 +224,7 @@ def apply_art_manifest(
                 palette_name=palette,
                 grid=bg.get("grid", "auto"),
                 dither_strength=float(bg.get("dither", 18.0)),
-                source={"kind": "art-manifest", "manifest": manifest_path.name, "key": key},
+                source=_source(manifest_path, raw, key=key),
             )
             entry["colors"] = res.get("unique_colors") or res.get("colors")
         story.setdefault("assets", {}).setdefault("backgrounds", {})[key] = url
@@ -515,13 +535,13 @@ def _apply_items(
                 native = im.size
             # already pixel art (no bigger than twice the nominal size): keep every hand-placed pixel
             if not size or (native[0] <= 2 * int(size[0]) and native[1] <= 2 * int(size[1])):
-                relock_palette(raw, out, palette_name=palette)
+                relock_palette(raw, out, palette_name=palette, source=_source(manifest_path, raw, item=key))
             else:
                 process_pixel_sprite(raw, out, target_width=int(size[0]), target_height=int(size[1]),
                                      palette_name=palette, bg_mode=it.get("bg_mode", "auto"),
                                      grid=it.get("grid", "auto"), cleanup=bool(it.get("cleanup", True)),
                                      max_colors=int(it.get("max_colors", 0)),
-                                     source={"kind": "art-manifest", "manifest": manifest_path.name, "item": key})
+                                     source=_source(manifest_path, raw, item=key))
         story.setdefault("assets", {}).setdefault("items", {})[key] = url
         done.append({"key": key, "item": url})
     return done
@@ -597,8 +617,8 @@ def _apply_characters(
     done: list[dict[str, Any]] = []
     for ch in manifest.get("characters", []):
         key, kind = ch["key"], ch.get("kind", "bust")
-        if kind not in ("bust", "walk", "poses"):
-            problems.append(f"{key}: kind must be 'bust', 'walk' or 'poses'")
+        if kind not in ("bust", "walk", "poses", "frames"):
+            problems.append(f"{key}: kind must be 'bust', 'walk', 'poses' or 'frames'")
             continue
         if kind == "poses":
             pose_entry = _apply_pose_sheet(ch, manifest, manifest_path, assets, assets_dir, url_base, palette,
@@ -617,7 +637,7 @@ def _apply_characters(
         out = assets_dir / "sprites" / key
         url = f"{url_base}/sprites/{key}/meta.json"
         entry: dict[str, Any] = {"key": key, "kind": kind, "sprite": url}
-        source = {"kind": "art-manifest", "manifest": manifest_path.name, "character": key}
+        source = _source(manifest_path, raw, character=key)
         common = dict(palette_name=palette, bg_mode=ch.get("bg_mode", "chroma_green"), cleanup=True,
                       split="gaps", source=source,
                       max_colors=int(ch.get("max_colors", (manifest.get("palette_build") or {}).get(
@@ -650,6 +670,17 @@ def _apply_characters(
                         entry["rig"] = assets["rigs"][key]
                     except ValueError as err:  # no clear neck: the sprite still talks and blinks
                         problems.append(f"{key}: no rig ({err}); the sheet animates without nodding")
+            elif kind == "frames":
+                n, (fw, fh) = int(ch.get("frames", 4)), ch.get("frame", [64, 64])
+                clip, fps = str(ch.get("clip", "loop")), float(ch.get("fps", 8))
+                clips = ch.get("clips") or {clip: {"frames": list(range(n)), "fps": fps}, "idle": {"frames": [0], "fps": 1}}
+                if not dry_run:
+                    process_sprite_sheet(raw, out, cols=n, frame_width=int(fw), frame_height=int(fh),
+                                         registration=ch.get("registration", "cell"), grid="none",
+                                         pixel_pitch=float(ch.get("pixel_pitch", 1)), clips=clips, fps=fps,
+                                         **{**common, "bg_mode": ch.get("bg_mode", "auto"),
+                                            "cleanup": bool(ch.get("cleanup", False)), "split": "grid"})
+                assets.setdefault("sprites", {})[key] = url
             else:
                 fw, fh = ch.get("frame", [40, 64])
                 clips = {"walk": {"frames": list(range(8)), "fps": 10, "stridePx": float(ch.get("stride", 28))}, **WALK_CLIPS}
@@ -667,10 +698,11 @@ def _apply_characters(
 
 
 if __name__ == "__main__":
-    # uv run python art_manifest.py ../art-src/<story>/art.json [--only characters] [--dry-run] [--rebuild-palette]
+    # uv run python art_manifest.py ../art-src/<story>/art.json [--only characters] [--keys a,b] [--dry-run] [--rebuild-palette]
     import sys
 
     sections = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+    picked = sys.argv[sys.argv.index("--keys") + 1].split(",") if "--keys" in sys.argv else None
     print(json.dumps(apply_art_manifest(sys.argv[1], dry_run="--dry-run" in sys.argv, only=sections,
-                                        rebuild_palette="--rebuild-palette" in sys.argv),
+                                        rebuild_palette="--rebuild-palette" in sys.argv, keys=picked),
                      ensure_ascii=False, indent=2))

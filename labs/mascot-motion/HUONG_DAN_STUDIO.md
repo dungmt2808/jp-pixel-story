@@ -467,7 +467,8 @@ Quy tắc an toàn:
   `_meta` của kết quả: host đưa cho View, không đưa cho mô hình; mô hình chỉ nhận tóm tắt kịch bản + link. Dùng player
   ở máy: `JP_STUDIO_PLAYER_URL=http://localhost:4173/jp-pixel-story/` (sau `cd web && npm run build:site` + preview).
 - **Ít tool hơn:** `JP_STUDIO_TOOLSETS=studio` (trong `env` của `.mcp.json`) chỉ nạp các tool soạn bài (`lesson_*`,
-  `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả.
+  `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả, trừ nhóm `paid`
+  (`pixellab_api_*`, API trả phí của PixelLab): nhóm này chỉ hiện khi server có `PIXELLAB_SECRET`.
 - **Karaoke:** phụ đề (và đáp án của 🎧 Nghe chép khi đang phát) sáng dần từng mora theo giọng đọc. `lesson_voice` ghi
   `moras` (thời điểm bắt đầu từng mora) cùng với `mouth`; bài tạo giọng trước đó thì chạy lại `lesson_voice` /
   `voicevox_generate_story_audio`: mỗi clip chỉ cần một `audio_query`, không đọc lại. Chưa có `moras` thì karaoke rải

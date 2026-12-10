@@ -54,7 +54,9 @@ Make scenes feel like a cinematic lesson, not a slideshow: give most scenes a `s
 `interaction` (drag / tap / hold) every 2–3 scenes with a voiced `doneLine` (see story-schema.md "Cinematic player v2").
 Vibe over detail: keep ONE art source per story (never mix `bg:` and `proc:` backdrops — `[Style Mix]`), set `light`
 and `bgm` per scene, and give key lines an `emote` / `camera` / `telop` (story-schema.md "Vibe kit"; art-style.md §5).
-Missing art: write `art-src/<story>/art.json` + `PROMPTS.md`, then `pixellab_apply_art_manifest`.
+Missing art: write `art-src/<story>/art.json` + `PROMPTS.md`, then `pixellab_apply_art_manifest`. Only if the user
+set `PIXELLAB_SECRET` (paid, optional): `pixellab_api_generate` / `pixellab_api_animate` bring a small prop or an
+animation from PixelLab's API straight into art.json, palette-locked, the prompt and seed in provenance (jp://guide/pixel).
 Make painted scenes move (route C): `scene.motion` layers + art.json `objects` to cut out vehicles/props
 (story-schema.md "Route C"; art-style.md §6 compares the three art routes).
 A scene should never stand still (ごんぎつね, after a teacher's reference video): every scene gets an

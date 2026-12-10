@@ -107,6 +107,24 @@ def record(
     manifest_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+SOURCE_SIDECAR = ".source.json"  # beside a raw: what made it (pixellab_api writes one for every image it brings)
+
+
+def raw_source(raw: str | Path) -> dict[str, Any] | None:
+    """What made a raw image, from `<raw stem>.source.json` beside it (a generator's record: who, which model or
+    endpoint, the prompt, the seed). Goes into the provenance step of every asset made from that raw, with the
+    sidecar's sha, so an asset traces back past its raw to how the raw was made. None without a sidecar."""
+    side = Path(raw).with_suffix(SOURCE_SIDECAR)
+    if not side.is_file():
+        return None
+    try:
+        rec = json.loads(side.read_text(encoding="utf-8"))
+    except ValueError:
+        return {"sidecar": _portable(side), "sha": path_sha(side), "error": "not JSON"}
+    keep = ("generator", "api", "endpoint", "model", "prompt", "description", "action", "seed", "at")
+    return {"sidecar": _portable(side), "sha": path_sha(side), **{k: rec[k] for k in keep if k in rec}}
+
+
 LEGACY_MASTER = "legacy_master"
 
 

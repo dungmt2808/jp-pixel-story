@@ -80,12 +80,14 @@ jp_guide("<topic>"); the workflows are prompts make_lesson, add_song and review_
 lesson_preview answers with before calling a lesson done."""
 
 # toolsets: JP_STUDIO_TOOLSETS="studio,voice" registers only those tools (an agent that makes lessons does not need 25
-# pixel art tools in its context); unset, "" or "all" registers every tool. A tool is in the set of its name's prefix.
+# pixel art tools in its context); unset, "" or "all" registers every tool — `paid` only when its key is set. A tool is
+# in the set of its name's prefix (the first that matches: `paid` before `pixel`).
 TOOLSETS: dict[str, tuple[str, tuple[str, ...]]] = {
     "studio": ("lessons in タヌ Studio: lesson_*, character_*, song_*, direction_*",
                ("lesson_", "character_", "song_", "direction_")),
     "voice": ("VOICEVOX voices and lip sync: voicevox_*, audio_*", ("voicevox_", "audio_")),
-    "pixel": ("pixel art, sprites, poses, palettes: pixellab_*", ("pixellab_",)),
+    "paid": ("PixelLab's paid API, images into art.json: pixellab_api_* (on with PIXELLAB_SECRET)", ("pixellab_api_",)),
+    "pixel": ("pixel art, sprites, poses, palettes: pixellab_* (local, free)", ("pixellab_",)),
     "mascot": ("the mascot lab's motions and guests: mascot_*", ("mascot_",)),
     "qa": ("the content validator: story_validate_*", ("story_validate_",)),
     "jlpt": ("JLPT exam packs: jlpt_*", ("jlpt_",)),
@@ -96,7 +98,8 @@ ALWAYS_ON = {"jp_guide"}
 def _enabled_toolsets(value: str | None) -> set[str]:
     names = {n.strip().lower() for n in (value or "").split(",") if n.strip()}
     if not names or "all" in names:
-        return set(TOOLSETS)
+        # the paid API's tools only answer "no key" without one: not in every agent's context for nothing
+        return set(TOOLSETS) - (set() if os.environ.get("PIXELLAB_SECRET", "").strip() or "paid" in names else {"paid"})
     unknown = names - set(TOOLSETS)
     if unknown:
         print(f"jp-pixel-studio: JP_STUDIO_TOOLSETS: no toolset {sorted(unknown)} — the toolsets: {', '.join(TOOLSETS)}",
@@ -117,16 +120,18 @@ def toolset_of(name: str) -> str | None:
 def _toolsets_guide() -> str:
     rows = "\n".join(f"- `{n}`{' (on)' if n in ENABLED_TOOLSETS else ''}: {what}" for n, (what, _) in TOOLSETS.items())
     return ("# Toolsets\n\nSet `JP_STUDIO_TOOLSETS` in the server's environment to a comma list (e.g. `studio,voice`) "
-            "to register only those tools; unset or `all` registers every tool. `jp_guide` is always on.\n\n"
+            "to register only those tools; unset or `all` registers every tool (`paid` only when PIXELLAB_SECRET is "
+            "set, or named: `all,paid`). `jp_guide` is always on.\n\n"
             f"{rows}\n\nAn agent that only makes lessons needs `studio` (+ `voice` to voice lines outside a lesson).\n")
 
 
 guides.TOPICS["toolsets"] = ("the groups of tools and JP_STUDIO_TOOLSETS, which registers only some", _toolsets_guide)
 
-def _hints(read_only: bool = False, destructive: bool = False, idempotent: bool = False) -> Any:
+def _hints(read_only: bool = False, destructive: bool = False, idempotent: bool = False, open_world: bool = False) -> Any:
     """MCP tool annotations: a client may run a read-only tool without asking and asks before one that can overwrite
-    or remove what is there. Every tool here works on local files and the local VOICEVOX engine (no open world)."""
-    h: dict[str, Any] = {"readOnlyHint": read_only, "openWorldHint": False}
+    or remove what is there. The tools work on local files and the local VOICEVOX engine (no open world), except
+    pixellab_api_*, which call PixelLab's paid API."""
+    h: dict[str, Any] = {"readOnlyHint": read_only, "openWorldHint": open_world}
     if not read_only:
         h.update(destructiveHint=destructive, idempotentHint=idempotent)
     return ToolAnnotations.model_validate(h)
@@ -136,6 +141,9 @@ READS = _hints(read_only=True)  # looks and reports; writes nothing
 MAKES = _hints(idempotent=True)  # new files, or fills in what is missing: the same call again changes nothing more
 ADDS = _hints()  # adds something (a frame, a lesson, a job): the same call again adds again
 OVERWRITES = _hints(destructive=True, idempotent=True)  # may overwrite or remove what is there (in-place edits)
+# an outside service that charges per call: every call makes (and bills) a new image, and puts it into the story
+# (art.json, story.json) as pixellab_apply_art_manifest does
+PAID = _hints(destructive=True, open_world=True)
 
 
 # ---------------------------------------------------------------- MCP Apps: lesson_play shows the lesson in the chat
@@ -683,13 +691,14 @@ def pixellab_extract_object(
 
 @tool(OVERWRITES, paths={"manifest_path": W})
 def pixellab_apply_art_manifest(
-    manifest_path: str, dry_run: bool = False, only: list[str] | None = None, rebuild_palette: bool = False
+    manifest_path: str, dry_run: bool = False, only: list[str] | None = None, rebuild_palette: bool = False,
+    keys: list[str] | None = None,
 ) -> str:
     """Process every raw image of art-src/<story>/art.json that exists (grid, 320x200, palette lock, provenance) and
     point scenes at the new bg:<key> backgrounds; also `objects` (movers), `characters` (bust sheets + rig, walk
-    cycles, poses), `items`, `palette_build`. Missing raws: `waiting_for_art`; `only` runs some sections. More:
-    jp://guide/pixel"""
-    res = apply_art_manifest(manifest_path, dry_run=dry_run, only=only, rebuild_palette=rebuild_palette)
+    cycles, poses, frames), `items`, `palette_build`. Missing raws: `waiting_for_art`; `only` runs some sections,
+    `keys` some entries. More: jp://guide/pixel"""
+    res = apply_art_manifest(manifest_path, dry_run=dry_run, only=only, rebuild_palette=rebuild_palette, keys=keys)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
@@ -705,6 +714,66 @@ def pixellab_repalette_story(
 
     res = repalette_story(story_dir, palette_name, n_colors=n_colors, dither=dither,
                           sprite_max_colors=sprite_max_colors, dry_run=dry_run)
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+def _pixellab_opts(**kw: Any) -> dict[str, Any]:
+    return {k: v for k, v in kw.items() if v not in ("", None)}
+
+
+@tool(PAID, paths={"style_image": R, "out_path": W})
+def pixellab_api_generate(description: str, story: str = "", key: str = "", width: int = 32, height: int = 32,
+                          out_path: str = "", style_image: str = "", palette: str = "", no_background: bool = True,
+                          view: str = "", direction: str = "", outline: str = "", shading: str = "", detail: str = "",
+                          negative: str = "", seed: int = 0, replace: bool = False) -> str:
+    """OPTIONAL, paid (PIXELLAB_SECRET): an image from PixelLab's API (English prompt; style_image → bitforge), the
+    story palette forced. With story+key: raw + source in art-src/<story>/pixellab/, an art.json item, palette locked,
+    provenance → assets.items[key]. Else out_path. More: jp://guide/pixel"""
+    import pixellab_api as pl
+
+    try:
+        opts = _pixellab_opts(style_image=style_image, view=view, direction=direction, outline=outline,
+                              shading=shading, detail=detail, negative=negative)
+        if story or key:
+            res = pl.generate_item(story, key, description, width, height, replace=replace, palette=palette,
+                                   no_background=no_background, seed=seed, **opts)
+        elif out_path:
+            pl.loose_path(out_path, replace)  # before the paid call
+            img, record = pl.generate_image(description, width, height, palette=palette, no_background=no_background,
+                                            seed=seed, **opts)
+            res = pl.save_loose(out_path, [img], record, replace=replace)
+        else:
+            raise pl.PixelLabError("story + key (into a lesson), or out_path (a loose raw)")
+    except (pl.PixelLabError, ValueError) as exc:
+        return json.dumps({"error": str(exc)}, ensure_ascii=False)
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@tool(PAID, paths={"reference_image": R, "out_path": W})
+def pixellab_api_animate(reference_image: str, action: str, story: str = "", key: str = "", n_frames: int = 4,
+                         width: int = 64, height: int = 64, description: str = "", direction: str = "east",
+                         view: str = "side", clip: str = "", fps: float = 8, out_path: str = "", palette: str = "",
+                         seed: int = 0, replace: bool = False) -> str:
+    """OPTIONAL, paid (PIXELLAB_SECRET): n frames of `action` for a reference character from PixelLab's API. With
+    story+key: strip raw + source, an art.json `frames` character, palette locked, provenance → assets.sprites[key]
+    (clip + idle). Else out_path. More: jp://guide/pixel"""
+    import pixellab_api as pl
+
+    try:
+        if story or key:
+            res = pl.animate_sprite(story, key, reference_image, action, n_frames=n_frames, width=width, height=height,
+                                    clip=clip, fps=fps, replace=replace, palette=palette, description=description,
+                                    direction=direction, view=view, seed=seed)
+        elif out_path:
+            pl.loose_path(out_path, replace)  # before the paid call
+            frames, record = pl.animate(reference_image, action, description=description, n_frames=n_frames,
+                                        width=width, height=height, view=view, direction=direction, palette=palette,
+                                        seed=seed)
+            res = pl.save_loose(out_path, frames, record, replace=replace)
+        else:
+            raise pl.PixelLabError("story + key (into a lesson), or out_path (a loose strip)")
+    except (pl.PixelLabError, ValueError) as exc:
+        return json.dumps({"error": str(exc)}, ensure_ascii=False)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
