@@ -197,7 +197,8 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
   (`labsWorlds.ts`, `labsWindow.ts`).
 - Lâu dài nên dùng **một mã nguồn ES module**: Studio nạp bằng `<script type="module">` (vẫn không cần build), app
   import trực tiếp; bỏ global `MM`. Test parity khi đó trở thành test hồi quy ảnh.
-  (12/2026: chưa làm; kế hoạch từng bước ở mục P2-11 của §9.)
+  (12/2026: đã làm bước 1–3 — một lõi, `mm_core.js` sinh từ lõi TS, ảnh chuẩn trong `mascot_golden.test.mjs`; bước 4,
+  bỏ hẳn `window.MM`, chưa làm: xem mục P2-11 của §9.)
 
 ### 6.4 Exporter
 - Đo được ~3× thời gian thực: từng khung `el.screenshot({type:"png"})` tuần tự, Chrome mã hoá PNG, ffmpeg giải mã.
@@ -340,7 +341,8 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 14. Web component `<jp-lesson>` để nhúng gói bài vào LMS/blog.
 15. Adapter PixelLab tuỳ chọn (sinh nhân vật / animation / tile), đi qua pipeline sạch hoá + provenance sẵn có.
 
-**Trạng thái P2 (nhánh `claude/lucid-galileo-4wr286`): 5/6 mục đã làm, mục 11 chưa làm (lý do và kế hoạch ở dưới).**
+**Trạng thái P2 (nhánh `claude/lucid-galileo-4wr286`): 6/6 mục đã làm; mục 11 làm bước 1–3 của kế hoạch, bước 4 (bỏ
+`window.MM`) để lại có lý do (ở dưới).**
 - (10) **Timeline + tua tới một câu: đã làm, nhưng không phải `renderAt(t)` thuần.** `exporter/lib/lessonTimeline.mjs`
   dựng timeline từ chính sự kiện player phát ra (`scene`, `voice`, `phase`, `bgm`…) khi chạy gói bài trên đồng hồ ảo
   (`export_video.mjs --check --timeline`): mỗi cảnh, câu, trò chơi, nhạc nền bắt đầu lúc nào, dài bao lâu, câu nào
@@ -350,22 +352,43 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
   cảnh, vì player vẫn là React state theo thời gian thực (§6.1). Một `renderAt(t)` thuần (trạng thái là hàm của *t*)
   cần tách logic cảnh khỏi component: việc lớn, chưa làm. Timeline này *đo* chứ không *biên dịch* từ dữ liệu, nên
   luôn khớp MP4 (đã kiểm: giọng lệch ≤ 50 ms trong `test:media`).
-- (11) **Một lõi mascot: chưa làm.** Hai lõi vẫn tồn tại, nhưng `web/tests/mascot_parity.test.mjs` đã chặn chúng lệch
-  nhau tới từng pixel (CI ≈ 1,3 nghìn khung, `PARITY_FULL=1` 15,6 nghìn). Nên cái giá hiện tại là công đọc và sửa hai
-  nơi, không phải lỗi hiển thị. Thay lõi đụng tới: các video đã được chủ repo duyệt (luật 13 của `AGENTS.md`); Studio
-  và 5 công cụ Node ghi thẳng vào registry toàn cục (`MM.DEFS[k] = …`, `MM.ACT`, `MM.MOTIONS`, `delete MM.DEFS[k]`),
-  trong khi lõi TS dùng registry theo instance (`MascotCastRegistry`, `MotionRegistry`); và 6 tập phim, mỗi tập nạp
-  `mascots.js` + `keyframes.js` bằng `<script>`. Kế hoạch đề xuất, mỗi bước một lần commit kiểm được:
-  1. Ảnh chuẩn độc lập với dữ liệu: hash các khung của mọi nhân vật × trang phục × động tác *viết bằng mã* (không
-     gồm `motions.json`, vì Studio sửa file đó hằng ngày), lưu vào `web/tests/`. Đây là thứ còn lại để so khi chỉ
-     còn một lõi.
-  2. Lõi TS là nguồn duy nhất. Build ra `labs/mascot-motion/mm_core.js` (esbuild, IIFE, file sinh ra có test kiểm
-     cũ/mới như `story.schema.json`). `mascots.js` + `keyframes.js` thành lớp `MM` mỏng trên registry mặc định:
-     `MM.DEFS` là `defaultMascotCast.defs`, `MM.ACT` / `MM.MOTIONS` / `MM.DUETS` là các object của
-     `defaultMotionRegistry`, nên mã đang ghi thẳng vào chúng vẫn chạy.
-  3. Chạy lại `test:studio`, `test:authoring`, `test:drafts`, `test:props`, `test:media`, `test:mcp`, `blocks.test`,
-     `record.cjs --sample` của từng tập, so với `videos/*_sheet.jpg`. Xong thì xoá phần vẽ trong `mascots.js`.
-  4. Studio và các tập chuyển sang `<script type="module">` + `import`, rồi bỏ `window.MM`.
+- (11) **Một lõi mascot: đã làm (bước 1–3); bước 4 chưa làm.** Trước đó có hai lõi (`labs/mascot-motion/mascots.js` +
+  `keyframes.js` cho Studio / các tập / công cụ Node, và `web/src/engine/mascot/` cho bài học), giữ bằng nhau bởi test
+  parity. Nay chỉ còn lõi TS:
+  1. *Ảnh chuẩn trước khi đổi* — `web/tests/mascot_golden.test.mjs` + `mascot_golden.json`, ghi từ lõi lab cũ: 255 nhóm
+     khung (mọi động tác viết bằng mã × 5 nhân vật × 3 cỡ × 5 thời điểm, có lật hướng; trang phục trên 6 động tác), 31
+     motion / duet của `motions.json` khoá theo hash của spec (motion bị sửa hay mới thì bỏ qua và ghi chú, không báo
+     lỗi, vì Studio sửa file này hằng ngày), và 23 phép thử API trên dữ liệu cố định: thông báo của mọi phép kiểm,
+     `packOrder`, khẩu hình, trộn tư thế, với tay, lò xo, chạm và thứ tự lớp của duet, nạp dàn nhân vật, cache raster,
+     `loadData`, cả hình dạng của `MM`. Thử đột biến: đổi chu kỳ chớp mắt thì 34 nhóm khung báo lệch (ban đầu không
+     mốc thời gian nào rơi vào lúc chớp mắt, đã thêm mốc 2,95 s và 5,3 s); bật cảnh báo động tác lạ thì phép thử API
+     báo lệch.
+  2. *Lõi TS là nguồn duy nhất* — `web/src/engine/mascot/labsMM.ts` dựng `window.MM` trên `MascotCastRegistry` /
+     `MotionRegistry` với đúng ngữ nghĩa của lab (`MM.DEFS` / `ACT` / `MOTIONS` / `DUETS` / `COLORS` là chính các
+     registry nên mã đang ghi thẳng vào chúng vẫn chạy; `makeMascot` kiểu lab; động tác lạ thì đứng yên lặng lẽ;
+     `defineMotion` / `loadCharacters` báo lỗi ra console như cũ; duet với tay qua `MM.applyReach` tra lúc gọi).
+     `web/scripts/build_labs_core.mjs` (`npm run gen:labs-core`) build ra `labs/mascot-motion/mm_core.js` (IIFE, ghi
+     "GENERATED"), `npm test` báo khi file cũ. Registry mặc định của web app (nạp sẵn `motions.json`) tách sang
+     `defaults.ts`, nên `mm_core.js` không mang bản sao dữ liệu của Studio. 11 trang lab, `lesson_cli.mjs`,
+     `motion_card.mjs` và test Studio nạp `mm_core.js`; một test kiểm mọi trang nạp lõi trước tiên và không còn gì
+     nhắc tới hai file cũ, rồi xoá chúng. Lõi TS sửa cho khớp lab ở 4 chỗ golden bắt được: thứ tự khoá của anchor
+     (`feet` cuối, thẻ động tác in theo thứ tự này), thông báo `checkDuet` (sep, ±40, kiểm cả track thừa như `C`),
+     thông báo tai / đuôi của `checkCharacter` (kèm danh sách chọn), và `stepSprings(null)` (TS đọc `m.pose` của null
+     rồi ném lỗi).
+  3. *Kiểm* — golden 27/27 trên `mm_core.js`; `mascot_parity.test.mjs` nay so registry mặc định của web app với
+     `mm_core.js` + `motions.json`; `npm test` của web (gồm studio.test, blocks.test); pytest 328; `test:studio` (21),
+     `test:authoring` (16), `test:drafts` (16), `test:props` (6), `test:media` (9), `test:mcp` (10), `test:mcpapp` (3);
+     `check:all` (16 bài × 16:9 và 9:16, chạy thời gian thực 16/16).
+     Sáu tập phim chụp mỗi giây (`record.cjs --sample`) bằng lõi cũ (commit trước) và lõi mới: 408 khung giống nhau
+     từng byte. `crafts` và `matane` có hạt (rơm, mưa) dùng `Math.random`, nên chính lõi cũ chạy hai lần cũng ra khung
+     khác ở các hạt đó; khi cố định `Math.random` bằng một PRNG có hạt giống thì hai lõi giống nhau từng byte. Đã xem khung
+     mới của ころころ村 cạnh ảnh mẫu `videos/korokoro_mura_sheet.jpg`: khớp.
+  4. *Chưa làm: bỏ `window.MM`, chuyển Studio / các tập sang `<script type="module">`.* Mục tiêu của mục này (một nguồn,
+     sửa một nơi) đã đạt. `window.MM` nay chỉ còn là mặt API của trang lab: `studio.js` (~2.800 dòng), `world*.js`,
+     `props.js`, `lesson.js`, `motioncard.js`, `gif.js` đều treo vào nó, công cụ Node chạy các file đó trong `vm`, và
+     web app mượn `window` cho `world*.js`. Đổi sang ES module phải viết lại cả nhóm đó và cách công cụ Node nạp chúng
+     (vm chưa có module ổn định), rủi ro lớn mà không thêm khả năng mới. Nên làm khi có lý do khác để động vào
+     `studio.js`.
 - (12) **Khối cảnh làm sẵn: đã làm.** `labs/mascot-motion/blocks.json` có 6 khối (chào buổi sáng, tự giới thiệu, mua
   hàng, đếm, hỏi đường, tạm biệt), mỗi khối có ảnh (`gen_blocks.mjs` vẽ bằng chính player). Op `insert_block
   {block, after, cast}` đổi được vai. Studio có 📚 Thư viện (`POST /api/story/ops`, chạy đúng engine thao tác của MCP).
