@@ -75,6 +75,30 @@
           <span></span><small class="hint">Giọng đọc tự ghi VOICEVOX:&lt;nhân vật&gt; theo giọng từng câu.</small>
         </form>
       </div>
+      <div id="lessonDirectionBox" hidden>
+        <div class="group-h">Đạo diễn <small>máy quay · chuyển cảnh</small></div>
+        <form class="form new-lesson" onsubmit="return false">
+          <span>Phong cách</span><select id="lessonDirection" title="story.direction (web/src/engine/direction): mỗi câu tự có cỡ cảnh (toàn cảnh khi tới nơi mới, cận mặt khi có cảm xúc, zoom giật khi sốc…), mỗi lần đổi cảnh tự có kiểu chuyển, nhịp chuyển động theo phong cách">
+            <option value="">— cổ điển (không tự chọn cỡ cảnh)</option>
+            <option value="storybook">storybook · truyện tranh</option>
+            <option value="anime_comedy">anime_comedy · hài anime</option>
+            <option value="documentary">documentary · phóng sự</option>
+            <option value="quiet_drama">quiet_drama · chính kịch lặng</option>
+            <option value="music_video">music_video · video ca nhạc</option>
+          </select>
+          <span>Vào cảnh này</span><select id="lessonTransition" title="scene.transition: cách chuyển VÀO cảnh đang chọn (để trống: theo phong cách — cùng nơi: cut, nơi mới: dissolve…, thời gian trôi: fade)">
+            <option value="">— theo phong cách</option>
+            <option value="cut">cut · cắt thẳng</option>
+            <option value="dissolve">dissolve · hoà tan</option>
+            <option value="fade">fade · tối dần (thời gian trôi)</option>
+            <option value="wipe">wipe · gạt ngang</option>
+            <option value="iris">iris · khép vòng tròn</option>
+            <option value="slide">slide · đẩy trượt</option>
+            <option value="pixelate">pixelate · vỡ ô pixel</option>
+          </select>
+          <span></span><small class="hint">Từng câu: <code>"shot"</code> trong JSON của cảnh (vd. <code>"cu push_in"</code>). ▶ để xem thử.</small>
+        </form>
+      </div>
     </div>
   </aside>
 

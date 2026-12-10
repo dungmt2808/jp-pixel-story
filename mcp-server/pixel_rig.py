@@ -271,6 +271,8 @@ def build_rig(
         "fps": meta.get("fps", 8),
         "clips": meta.get("clips", {}),
     }
+    if meta.get("mouths"):
+        rig["mouths"] = meta["mouths"]  # which head frame is which mouth: the lip sync reads it (lipSync.ts mouthFrame)
     (odir / "rig.json").write_text(json.dumps(rig, indent=2) + "\n", encoding="utf-8")
     if record_provenance:
         provenance.record(

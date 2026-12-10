@@ -21,6 +21,13 @@ export async function pinStageSize(page, width) {
   }
 }
 
+/**
+ * What every app leaves clear of a 9:16 video (fractions of the frame; 1080x1920: x 120-888, y 288-1248): TikTok,
+ * Reels and Shorts draw over the top band, the bottom 35 % and a button column on the right. The same numbers as the
+ * web player's PORTRAIT_SAFE (web/src/engine/portrait.ts; tests/frames.test.mjs holds them equal).
+ */
+export const PORTRAIT_SAFE = { left: 120 / 1080, right: 888 / 1080, top: 288 / 1920, bottom: 1248 / 1920 };
+
 /** the player in portrait (9:16), CSS px: the video is this times the device pixel ratio (1080x1920 = 2x) */
 export const PORTRAIT_CSS = { w: 540, h: 960 };
 export const ASPECTS = ["16:10", "9:16"];
@@ -73,25 +80,56 @@ export async function pinPlayer(page, layout) {
 /**
  * What a viewer of the video would miss, at this frame: a caption whose text does not fit its box even shrunk
  * (CaptionBar's fitCaption sets `data-fits` / `data-fit`), a button or a reveal note outside the picture (in portrait
- * the frame shows a window of the stage and cuts its edges). Also whether the story is done.
- * @returns {{done: boolean, fit: number|null, text: string, cut: string[]}}
+ * the frame shows a window of the stage and cuts its edges), and in portrait any of them (the caption's speaker,
+ * Japanese, Vietnamese and hint lines too) outside the SAFE box the apps leave clear (`safe`: PORTRAIT_SAFE). On-stage
+ * text that runs out of the safe box (name tags, telops, choices, the title card) is listed in `unsafe`, not failed:
+ * the sky of the stage may sit under the apps' top band. Also whether the story is done.
+ * @returns {{done: boolean, fit: number|null, text: string, cut: string[], unsafe: string[]}}
  */
-export async function probeFrame(page) {
-  return page.evaluate(() => {
+export async function probeFrame(page, safe = null) {
+  return page.evaluate((safe) => {
     const cap = document.querySelector(".cine-caption");
     const text = cap ? cap.innerText.replace(/\s+/g, " ").trim() : "";
     const cut = [];
+    const unsafe = [];
     if (cap && cap.dataset.fits === "0") cut.push(`caption cut at ×${cap.dataset.fit}: "${text.slice(0, 90)}"`);
     const view = document.querySelector(".cine-player.portrait .cine-frame") ?? document.querySelector(".cine-stage");
+    const name = (el) =>
+      el.classList.contains("cine-note") ? "note" : el.classList.contains("cine-btn") ? `button "${el.textContent.trim()}"` : `${[...el.classList][0]} "${el.textContent.replace(/\s+/g, " ").trim().slice(0, 40)}"`;
     if (view) {
       const f = view.getBoundingClientRect();
       for (const el of document.querySelectorAll(".cine-stage-actions .cine-btn, .cine-note")) {
         const b = el.getBoundingClientRect();
         if (b.width && (b.left < f.left - 1 || b.right > f.right + 1 || b.top < f.top - 1 || b.bottom > f.bottom + 1)) {
-          cut.push(`${el.classList.contains("cine-note") ? "note" : `button "${el.textContent.trim()}"`} out of the picture`);
+          cut.push(`${name(el)} out of the picture`);
         }
       }
     }
-    return { done: window.__JP_STORY_DONE__ === true, fit: cap && cap.dataset.fit ? Number(cap.dataset.fit) : null, text, cut };
-  });
+    const player = document.querySelector(".cine-player.portrait");
+    if (safe && player) {
+      const p = player.getBoundingClientRect();
+      const box = { left: p.left + safe.left * p.width, right: p.left + safe.right * p.width, top: p.top + safe.top * p.height, bottom: p.top + safe.bottom * p.height };
+      const outside = (b) => b.left < box.left - 1 || b.right > box.right + 1 || b.top < box.top - 1 || b.bottom > box.bottom + 1;
+      // a telop pops in at x1.6 (cine-telop-pop): measure it where it settles, not mid-pop
+      const popping = (el) => {
+        for (let n = el, k = 0; n && k < 3; n = n.parentElement, k++) {
+          if (n.getAnimations?.().some((a) => a.playState === "running")) return true;
+        }
+        return false;
+      };
+      const must = ".cine-cap-speaker, .cine-cap-ja, .cine-cap-vi, .cine-cap-hint, .cine-stage-actions .cine-btn, .cine-note";
+      for (const el of document.querySelectorAll(must)) {
+        const b = el.getBoundingClientRect();
+        if (b.width && b.height && el.textContent.trim() && !popping(el) && outside(b)) cut.push(`${name(el)} outside the apps' safe box`);
+      }
+      for (const el of document.querySelectorAll(".cine-tag, .cine-telop-t, .cine-telop-s, .cine-choice, .cine-titlecard")) {
+        const b = el.getBoundingClientRect();
+        // only what is in the picture at all (the frame cuts the stage's edges)
+        const f = document.querySelector(".cine-player.portrait .cine-frame")?.getBoundingClientRect();
+        const seen = f && b.right > f.left && b.left < f.right && b.bottom > f.top && b.top < f.bottom;
+        if (b.width && b.height && seen && getComputedStyle(el).visibility !== "hidden" && !popping(el) && outside(b)) unsafe.push(name(el));
+      }
+    }
+    return { done: window.__JP_STORY_DONE__ === true, fit: cap && cap.dataset.fit ? Number(cap.dataset.fit) : null, text, cut, unsafe };
+  }, safe);
 }

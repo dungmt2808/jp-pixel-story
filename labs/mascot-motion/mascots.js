@@ -1349,7 +1349,7 @@
       const field = which === "R" ? "armR" : "armL";
       const restY = -24 - Math.min(1, Math.max(0, (p[field] || 0) / 2.2)) * 7;
       const hy = restY + (T[1] - restY) * w;
-      p[field] = Math.min(2.2, Math.max(0, (-24 - hy) / 7)) * 2.2;
+      p[field] = Math.min(1, Math.max(0, (-24 - hy) / 7)) * 2.2; // the inverse of restY: a wing opens 0..2.2
       return;
     }
     if (which === "R") {

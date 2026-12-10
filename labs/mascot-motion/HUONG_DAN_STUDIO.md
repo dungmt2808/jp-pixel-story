@@ -224,6 +224,15 @@ xong thì Studio vẫn giữ chữ bạn gõ trong nháp. Mọi sửa đổi b�
 Cột trái, dưới danh sách cảnh: **Tác giả**, **Giấy phép** (ví dụ `CC BY 4.0`; để trống = tác giả giữ quyền), **Nguồn**
 (nguyên tác, sách…). Đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>`.
 
+### 6.6b. Đạo diễn (máy quay, chuyển cảnh)
+Cột trái, dưới Ghi công: **Phong cách** (`story.direction`: `storybook`, `anime_comedy`, `documentary`, `quiet_drama`,
+`music_video`) — mỗi câu tự có cỡ cảnh theo "ngữ pháp máy quay" (toàn cảnh khi tới nơi mới, cận cảnh người nói, đẩy máy
+vào khi có cảm xúc, zoom giật khi sốc, mặt người nghe khi phản ứng, kéo ra ở câu cuối; mắt ở 1/3 trên, chừa khoảng trước
+mặt, không jump cut), mỗi lần đổi cảnh tự có kiểu chuyển, nhịp chữ / nhân vật theo phong cách. **Vào cảnh này**
+(`scene.transition`): cut, dissolve, fade, wipe, iris, slide, pixelate cho riêng cảnh đang chọn. Một câu riêng: thêm
+`"shot": "cu push_in"` vào JSON của cảnh. Thử nhiều phong cách: ▶ Xem thử, hay trên app `&direction=<phong cách>`.
+Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/direction.md`.
+
 ### 6.7. Xem thử, giọng, kiểm tra
 - **▶ Xem thử cảnh này:** app chính mở trong khung bên phải và phát cảnh đang chọn **với bản đang sửa** (chưa cần lưu).
   Ô **App**: trên web là `../../`; trên máy là `http://127.0.0.1:5173/` (`npm run dev`).
@@ -359,7 +368,10 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
 Các thao tác của `lesson_edit`:
-- **Bài:** `set_story` (tên, cấp độ, `author`, `license`…).
+- **Bài:** `set_story` (tên, cấp độ, `author`, `license`…); `set_direction` (phong cách đạo diễn, §6.6b — công cụ
+  `direction_list` liệt kê preset, cỡ cảnh, cách máy chạy, kiểu chuyển cảnh và quy tắc).
+- **Máy quay / chuyển cảnh:** `set_shot {line, shot: "cu push_in"}` (cỡ cảnh + cách máy chạy của một câu),
+  `set_transition {scene, transition: "fade"}` (cách chuyển vào một cảnh).
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
   `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
   "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"). Tên núm và tên lưu trong bài có chỗ khác nhau (hiên nhà: núm

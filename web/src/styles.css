@@ -3562,10 +3562,13 @@ a.washi-card-thumb {
 /* =============================================================================================
    Portrait (9:16, `?aspect=9:16`; the exporter's `--aspect 9:16` → 1080x1920 for TikTok / Reels / Shorts).
    Title, then a frame holding a WINDOW of the stage round the people (engine/portrait.ts sets the stage's box in it),
-   then the caption under it. The caption ends at 85% of the height and its text stays within the middle 84% of the
-   width; the bottom band is left empty for the apps' own text and buttons. TIẾP TỤC and a reveal note are pinned to the
-   frame (`.cine-frame-pins`), not to the stage, whose edges the window cuts. No voice credits over the lesson: they
-   are under the player in the app, and on the video's end card and in its description (exporter).
+   then the caption under it. The apps draw over a vertical video: their tabs over the top ~15 %, their name, caption
+   and music line over the bottom ~35 %, their buttons down the right ~18 %. What all of them leave clear is the SAFE
+   BOX (engine/portrait.ts PORTRAIT_SAFE: x 11.1-82.2 cqw, y 26.7-115.6 cqw; 120-888 x 288-1248 px of 1080x1920): the
+   caption's text, TIẾP TỤC and a reveal note stay inside it (the exporter fails a frame where they do not). The frame
+   may run into the top band (the stage's sky); the bottom band is left calm. TIẾP TỤC and a reveal note are pinned
+   to the frame (`.cine-frame-pins`), not to the stage, whose edges the window cuts. No voice credits over the lesson:
+   they are under the player in the app, and on the video's end card and in its description (exporter).
    ============================================================================================= */
 .cine-player.portrait {
   position: relative;
@@ -3581,7 +3584,7 @@ a.washi-card-thumb {
 
 .cine-player.portrait .cine-topbar {
   flex: none;
-  height: 9cqw;
+  height: 7cqw;
   padding: 0 4cqw;
   justify-content: center;
   background: transparent;
@@ -3600,7 +3603,8 @@ a.washi-card-thumb {
   display: block;
   position: relative;
   flex: none;
-  height: 100cqw;
+  /* 7 (title) + 0.8 + 66 + 0.8 + 40.5 (caption) = 115.1 cqw: the caption ends inside the safe box (115.6) */
+  height: 66cqw;
   overflow: hidden;
   background: #101322;
   border-top: 0.8cqw solid #241712;
@@ -3629,10 +3633,20 @@ a.washi-card-thumb {
   pointer-events: auto;
 }
 
+/* inside the safe box: clear of the apps' button column on the right */
 .cine-frame-pins > .cine-stage-actions {
-  right: 4cqw;
-  bottom: 4cqw;
+  right: 19cqw;
+  bottom: 3cqw;
   gap: 2cqw;
+  /* a long label ("ĐỘI NÓN CHO 5 TƯỢNG ĐỊA TẠNG →") wraps inside the safe box, never runs past its left edge */
+  left: 12cqw;
+  justify-content: flex-end;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.cine-frame-pins > .cine-stage-actions > * {
+  pointer-events: auto;
 }
 
 .cine-frame-pins > .cine-stage-actions .cine-btn {
@@ -3640,25 +3654,67 @@ a.washi-card-thumb {
   border-width: 0.5cqw;
   box-shadow: 0 0 0 0.4cqw #f6eed8, 0.9cqw 0.9cqw 0 0.4cqw rgba(0, 0, 0, 0.55);
   padding: 1.5cqw 3cqw;
+  text-align: center;
+  line-height: 1.25;
 }
 
+/* under the apps' top band (the safe box starts 18.9 cqw below the frame's top) and left of their buttons */
 .cine-frame-pins > .cine-note {
-  top: 4cqw;
-  width: 88%;
+  top: 19.5cqw;
+  left: 12cqw;
+  transform: none;
+  width: 69.5cqw;
   border-width: 0.5cqw;
   font-size: 3.2cqw;
   padding: 1.6cqw 3cqw;
 }
 
+/* the text column is the safe box's (x 12-81.5 cqw): a little left of the middle, clear of the apps' buttons */
 .cine-player.portrait .cine-caption {
   flex: none;
-  height: 40cqw;
+  height: 40.5cqw;
   min-height: 0;
   overflow: hidden;
   border-top: 0;
   background: transparent;
   justify-content: flex-start;
-  padding: 3.5cqw 8cqw 1cqw;
+  padding: 2.5cqw 18.5cqw 1cqw 12cqw;
+}
+
+/* a telop and the title card read in the safe box too: pinned to the frame (StageOverlays' inSight), centred on
+   the safe box (x 46.7 %) under the apps' top band, whatever window of the stage the frame shows */
+.cine-frame-pins > .cine-telop {
+  left: 46.7% !important;
+  top: 26cqw !important;
+}
+
+.cine-frame-pins > .cine-telop .cine-telop-t {
+  font-size: 6.4cqw;
+}
+
+.cine-frame-pins > .cine-telop .cine-telop-s {
+  font-size: 3.4cqw;
+  max-width: 69cqw;
+}
+
+.cine-frame-pins > .cine-titlecard {
+  left: 12cqw;
+  right: auto;
+  top: 19.5cqw;
+  width: 69.5cqw;
+  padding: 3cqw;
+}
+
+.cine-frame-pins > .cine-titlecard h1 {
+  font-size: 6.4cqw;
+}
+
+.cine-frame-pins > .cine-titlecard .sub {
+  font-size: 2.6cqw;
+}
+
+.cine-frame-pins > .cine-titlecard .credit {
+  font-size: 2.2cqw;
 }
 
 .cine-player.portrait .cine-cap-fit {
@@ -4382,6 +4438,30 @@ a.washi-card-thumb {
   0% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
   60% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+/* ---- direction kit (story.direction, engine/direction): the HTML layer keeps the canvas's timing. The player
+   carries the preset's motion tokens as custom properties (--dir-fast / base / slow, --dir-enter-ease,
+   --dir-stagger, --dir-spring-ease = the preset's spring as a CSS linear() curve); a lesson without a direction
+   never matches these rules. ---- */
+.cine-player[data-telop-pop="spring"] .cine-telop {
+  animation: cine-telop-spring var(--dir-spring-dur, 0.6s) var(--dir-spring-ease, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+}
+@keyframes cine-telop-spring {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+/* the answers of a checklist come in one after another (backwards fill: :hover keeps its lift afterwards) */
+.cine-player[data-direction] .cine-choice {
+  animation: cine-choice-in var(--dir-base, 0.5s) var(--dir-enter-ease, ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--dir-stagger, 0.1s));
+}
+@keyframes cine-choice-in {
+  0% { transform: translateY(45%); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine-player[data-telop-pop="spring"] .cine-telop,
+  .cine-player[data-direction] .cine-choice { animation: none; }
 }
 /* ---- series mascot tip (scene `tips`): StackChan pops up at the bottom centre, between the two
    portraits (the part of the shot nobody stands in), with its speech bubble above ---- */

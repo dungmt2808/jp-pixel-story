@@ -120,6 +120,7 @@ def adopt_legacy(path: str | Path, note: str = "") -> None:
 
 
 def _ops() -> dict[str, Callable[..., Any]]:
+    import mascot_tools as mt
     import pixel_extract as pe
     import pixel_pose as ppose
     import pixel_processor as pp
@@ -138,6 +139,7 @@ def _ops() -> dict[str, Callable[..., Any]]:
         "build_rig": lambda i, o, **k: pr.build_rig(i, o, record_provenance=False, **k),
         "extract_object": lambda i, o, **k: pe.extract_object(i, o, record_provenance=False, **k),
         "process_pose_sheet": lambda i, o, **k: ppose.process_pose_sheet(i, o, record_provenance=False, **k),
+        "mascot_export": lambda i, o, **k: mt.lock_mascot_export(i, o, record_provenance=False, **k),
     }
 
 

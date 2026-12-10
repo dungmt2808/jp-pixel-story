@@ -186,9 +186,16 @@ export function useScenePlayback({
       return;
     }
     setTelopOn(true);
-    const id = window.setTimeout(() => setTelopOn(false), Math.round((activeLine?.durationSec ?? 3) * 1000) + 300);
-    return () => window.clearTimeout(id);
-  }, [activeLine]);
+    // the line's time on screen, on the player's clock: held while paused, at the playback rate (a raw timeout took
+    // the telop away mid-line after a pause, and too early at 0.75x)
+    let cancelled = false;
+    void pauseableSleep(Math.round((activeLine?.durationSec ?? 3) * 1000) + 300, () => cancelled).then(() => {
+      if (!cancelled) setTelopOn(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLine, pauseableSleep]);
 
   // Portraits, exits, and line SFX
   useEffect(() => {

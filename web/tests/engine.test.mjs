@@ -276,6 +276,19 @@ test("normalizeRig exposes head frames as a sprite meta and validates the neck",
   assert.throws(() => rig.normalizeRig({ frameWidth: 96, frameHeight: 96, neckRow: 120 }));
 });
 
+test("a rig keeps its mouth frames: the lip sync opens the frame rig.json names", () => {
+  assert.equal(rigData.head.mouths, undefined); // none named: the default order (open 1, small 3, closed 0)
+  assert.equal(lip.mouthFrame(rigData.head, "a"), 1);
+  const other = rig.normalizeRig({
+    frameWidth: 96, frameHeight: 96, neckRow: 57,
+    head: { sheet: "head.png", frameHeight: 57, frameCount: 4 },
+    mouths: { open: 3, small: 1, closed: 0 },
+  });
+  assert.deepEqual(other.head.mouths, { open: 3, small: 1, closed: 0 });
+  assert.equal(lip.mouthFrame(other.head, "a"), 3);
+  assert.equal(lip.mouthFrame(other.head, "u"), 1);
+});
+
 test("rigPose only ever moves parts by whole pixels, within the hidden neck extension", () => {
   for (let i = 0; i < 400; i++) {
     const t = i * 0.037;
@@ -1105,11 +1118,58 @@ test("TypeScript procedural mascot core: cast, costumes, channel keyframes, IK, 
   // people.ts integration: mascot:tanu box, do/costume moves, and drawPerson
   const box = people.personBox("mascot:tanu");
   assert.ok(box.w > 30 && box.h > 30);
+  // a person's own scale: emotes, tips and the camera sit on the head it is drawn with (it used to be 1.4 for all)
+  const big = people.personBox("mascot:tanu", undefined, 2);
+  assert.equal(big.h, Math.round(procMascot.defaultMascotCast.get("tanu").height * 2));
+  assert.deepEqual(people.personBox("mascot:tanu", undefined, 1.4), box);
+  assert.equal(people.personBox("mascot:tanu", undefined, 0.5).h, people.personBox("mascot:tanu", undefined, 1).h); // drawn at 1 at least
+  const chan = people.personBox("stackchan");
+  assert.deepEqual(people.personBox("stackchan", undefined, 3), { w: (chan.w / 2) * 3, h: (chan.h / 2) * 3 });
   const pdef = { kind: "mascot:tanu", x: 100, y: 180, scale: 1.5, costume: "ojiisan" };
   const pState = people.personAt(pdef, [{ time: 1, move: { who: "tanu", do: "wave", costume: "ojiisan+kasa" } }], 1.5);
   assert.equal(pState.pose, "wave");
   assert.equal(pState.costume, "ojiisan+kasa");
   people.drawPerson(mockCtx, pdef, pState, 1.5, {});
+});
+
+test("a stage leaving never wipes the motions another stage claimed after it (shared registries)", () => {
+  const { claimStoryPacks, releaseStoryPacks, defaultMotionRegistry: reg } = procMascot;
+  const motion = (hop) => ({ dur: 1, keys: [{ t: 0, hop }, { t: 1, hop }] });
+  const has = (name) => !!reg.getMotion(name);
+  const a = {}, b = {};
+  claimStoryPacks(a, { mascotMotions: { only_a: motion(1) } });
+  assert.ok(has("only_a"));
+  claimStoryPacks(b, { mascotMotions: { only_b: motion(2) } }); // the next lesson mounts before the old one leaves
+  releaseStoryPacks(a);
+  assert.ok(has("only_b") && !has("only_a"), "the old stage's leaving kept the new one's motions");
+  releaseStoryPacks(b);
+  assert.ok(!has("only_b") && has("count_up"), "the last one leaving puts the shared pack back");
+  // StrictMode: claim, release, claim by the same stage
+  claimStoryPacks(a, { mascotMotions: { only_a: motion(1) } });
+  releaseStoryPacks(a);
+  claimStoryPacks(a, { mascotMotions: { only_a: motion(1) } });
+  assert.ok(has("only_a"));
+  releaseStoryPacks(a);
+});
+
+test("a crane reaching above its head opens its wing at most fully (2.2): the reach is the inverse of the wing", () => {
+  const m = procMascot.defaultMascotCast.makeMascot("tsuru", 100, 180, { s: 1.4, facing: 1, action: "idle", seed: 0.5 });
+  procMascot.defaultMascotCast.updatePose(m, 1, procMascot.defaultMotionRegistry);
+  for (const ty of [60, 120, 150, 160, 175]) {
+    for (const which of ["R", "L"]) {
+      m.pose.armR = 0;
+      m.pose.armL = 0;
+      m.pose.reachR = 1;
+      m.pose.reachL = 1;
+      procMascot.applyReach(m, [110, ty], which);
+      const a = which === "R" ? m.pose.armR : m.pose.armL;
+      assert.ok(a >= 0 && a <= 2.2 + 1e-9, `target y ${ty} ${which}: ${a}`);
+    }
+  }
+  m.pose.armR = 0;
+  m.pose.reachR = 1;
+  procMascot.applyReach(m, [110, 20], "R"); // far above: fully open
+  assert.ok(Math.abs(m.pose.armR - 2.2) < 1e-9, String(m.pose.armR));
 });
 
 test("motion packs load the same whatever the key order: bases first, cycles and missing bases left out", () => {
@@ -1172,6 +1232,33 @@ test("studio preview: the studio's unsaved motions stand in for the bundled pack
   cast.updatePose(m, 0.6, reg);
   console.warn = warn;
   assert.equal(seen.filter((x) => x.includes("no_such_motion")).length, 1, seen.join(" | "));
+});
+
+test("FrameClock: the stage and the line hold still while paused, the line runs at the playback rate", () => {
+  const fc = new rt.FrameClock();
+  let start = 0; // a line that started at page time 0 (the player moves its start by lineShift every frame)
+  const frame = (now, paused, rate) => {
+    const r = fc.tick(now, paused, rate);
+    start += r.lineShift;
+    return { t: r.t, lineAge: (now - start) / 1000 };
+  };
+  assert.deepEqual(frame(0, false, 1), { t: 0, lineAge: 0 });
+  let f = frame(1000, false, 1);
+  assert.equal(f.t, 1);
+  assert.equal(f.lineAge, 1);
+  frame(1500, true, 1); // paused from 1 s to 3 s: nothing moves
+  f = frame(3000, true, 1);
+  assert.equal(f.t, 1);
+  assert.equal(f.lineAge, 1);
+  f = frame(4000, false, 0.75); // played on at 0.75x: the stage at its own pace, the line at the voice's
+  assert.equal(f.t, 2);
+  assert.equal(f.lineAge, 1.75);
+  f = frame(5000, false, 1.25);
+  assert.equal(f.t, 3);
+  assert.equal(f.lineAge, 3);
+  // recording: never paused, 1x — the page clock itself
+  const rec = new rt.FrameClock();
+  for (const now of [0, 16.7, 33.4, 1000]) assert.deepEqual(rec.tick(now, false, 1), { t: now / 1000, lineShift: 0 });
 });
 
 test("lip-sync clock: clip seconds, stopped while paused, at the playback rate; a playing clip's time wins", () => {

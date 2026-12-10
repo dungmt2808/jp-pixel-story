@@ -56,6 +56,8 @@ export function normalizeRig(raw: Record<string, unknown>): RigData {
     pivot,
     fps: raw.fps ?? 8,
     clips: raw.clips ?? {},
+    // which head frame is which mouth (open / small / closed): the lip sync reads it, as for a sprite sheet
+    mouths: raw.mouths,
   });
   return {
     frameWidth,

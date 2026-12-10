@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { gridSvg, parseFrameArgs } from "../lesson_frames.mjs";
 import { launchChromium, machineBrowsers } from "../lib/browser.mjs";
-import { captureLayout } from "../lib/stage.mjs";
+import { PORTRAIT_SAFE, captureLayout } from "../lib/stage.mjs";
 import { parseArgs } from "../lib/timeline.mjs";
 
 let passed = 0;
@@ -94,6 +94,14 @@ await test("--aspect 9:16: a 1080x1920 phone player (540x960 CSS px at 2x), the 
   const f = parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--aspect", "9:16"]);
   assert.deepEqual([f.aspect, f.width], ["9:16", 1080]);
   assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--aspect", "2:1"]), /--aspect 2:1/);
+});
+
+await test("the apps' safe box of a 9:16 video is the web player's (engine/portrait.ts PORTRAIT_SAFE): 120-888 x 288-1248 of 1080x1920", () => {
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "..", "..", "web", "src", "engine", "portrait.ts"), "utf8");
+  const m = src.match(/PORTRAIT_SAFE = \{ left: ([\d.]+) \/ 1080, right: ([\d.]+) \/ 1080, top: ([\d.]+) \/ 1920, bottom: ([\d.]+) \/ 1920 \}/);
+  assert.ok(m, "portrait.ts declares PORTRAIT_SAFE");
+  assert.deepEqual(m.slice(1).map(Number), [120, 888, 288, 1248]);
+  assert.deepEqual(PORTRAIT_SAFE, { left: 120 / 1080, right: 888 / 1080, top: 288 / 1920, bottom: 1248 / 1920 });
 });
 
 console.log(`\nALL ${passed} FRAMES / BROWSER TESTS PASSED!`);

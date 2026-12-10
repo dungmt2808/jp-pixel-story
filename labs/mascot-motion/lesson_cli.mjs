@@ -51,6 +51,8 @@ export function loadStudio() {
 }
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+/** the direction kit's names (web/src/engine/direction/directions.json, the player's own data) */
+const DIRECTIONS = readJson(path.resolve(HERE, "../../web/src/engine/direction/directions.json"), null);
 const clone = (v) => JSON.parse(JSON.stringify(v));
 class OpError extends Error {}
 const fail = (msg) => { throw new OpError(msg); };
@@ -82,6 +84,9 @@ export const OPS = {
   set_game_item: "{scene, item, from?, to?, x?, y?, r?, label?, labelVi?, remove?: true} — move / relabel / remove one drag card (from, to) or tap spot (x, y, r) by its id; a spot's line: set_line",
   add_game_item: "{scene, label, labelVi?, from + to (drag) | x, y, r?, line? (tap), id?} — one more card / spot",
   remove_game: "{scene} — the scene's interaction",
+  set_direction: "{direction: preset | {preset, autoShots?, visual?, motion?, camera?, edit?} | null} — the lesson's direction kit (info.direction): a shot for every line, a transition for every scene change, motion timing, listener dimming (null: the classic player)",
+  set_shot: "{line, shot: 'cu' | 'cu push_in' | {size, move, on?, to?, dur?} | null} — the camera on one line (wins over the planned shot; on: left, right, both or a person of the scene)",
+  set_transition: "{scene, transition: 'wipe' | {type, dur?, dir?, color?} | null} — the way INTO a scene (wins over the edit grammar)",
 };
 const ALIASES = { move_person: "set_person", set_text: "set_line", set_reading: "set_line", set_voice: "set_line" };
 const STORY_FIELDS = new Set(["titleJa", "titleVi", "level", "author", "license", "series", "characterCard", "reading"]);
@@ -516,7 +521,71 @@ function makeOps(MM, motions, staged) {
       delete sc.interaction;
       return { scene: sc.id };
     },
+    set_direction(story, a) {
+      if (!("direction" in a)) fail("direction: a preset name, {preset, …} or null");
+      if (a.direction === null) {
+        delete story.direction;
+        return { direction: null };
+      }
+      const name = typeof a.direction === "string" ? a.direction : isObj(a.direction) ? a.direction.preset ?? "storybook" : null;
+      if (name === null) fail("direction: a preset name, {preset, …} or null");
+      if (DIRECTIONS && !DIRECTIONS.presets[name]) fail(`direction preset '${name}': ${Object.keys(DIRECTIONS.presets).join(", ")}`);
+      if (isObj(a.direction)) {
+        const bad = Object.keys(a.direction).filter((k) => !["preset", "autoShots", "visual", "motion", "camera", "edit"].includes(k));
+        if (bad.length) fail(`direction: unknown keys ${bad.join(", ")} (preset, autoShots, visual, motion, camera, edit)`);
+      }
+      story.direction = clone(a.direction);
+      return { direction: name };
+    },
+    set_shot(story, a) {
+      const { line } = findLine(story, a.line);
+      if (!("shot" in a)) fail("shot: 'cu', 'cu push_in', {size, move, on, to, dur} or null");
+      if (a.shot === null) {
+        delete line.shot;
+        return { line: line.id, shot: null };
+      }
+      const bad = shotProblem(a.shot);
+      if (bad) fail(bad);
+      line.shot = clone(a.shot);
+      return { line: line.id, shot: line.shot };
+    },
+    set_transition(story, a) {
+      const sc = sceneOf(story, a.scene);
+      if (!("transition" in a)) fail("transition: 'wipe', {type, dur, dir, color} or null");
+      if (a.transition === null) {
+        delete sc.transition;
+        return { scene: sc.id, transition: null };
+      }
+      const type = typeof a.transition === "string" ? a.transition : isObj(a.transition) ? a.transition.type : null;
+      if (DIRECTIONS && !DIRECTIONS.transitions[type]) fail(`transition '${type}': ${Object.keys(DIRECTIONS.transitions).join(", ")}`);
+      sc.transition = clone(a.transition);
+      return { scene: sc.id, transition: sc.transition };
+    },
   };
+}
+
+/** what is wrong with a line's `shot` (shots.ts parseShot), or "" */
+function shotProblem(shot) {
+  if (!DIRECTIONS) return "";
+  const sizes = Object.keys(DIRECTIONS.shots);
+  const moves = Object.keys(DIRECTIONS.moves);
+  const help = `a size (${sizes.join(", ")}), a move (${moves.join(", ")}), both ('cu push_in') or {size, move, on, to, dur}`;
+  if (typeof shot === "string") {
+    const words = shot.trim().split(/\s+/).filter(Boolean);
+    let size = 0;
+    let move = 0;
+    for (const w of words) {
+      if (sizes.includes(w)) size++;
+      else if (moves.includes(w)) move++;
+      else return `shot '${shot}': '${w}' is not ${help}`;
+    }
+    return !words.length || size > 1 || move > 1 ? `shot '${shot}': ${help}` : "";
+  }
+  if (!isObj(shot)) return `shot: ${help}`;
+  if (shot.size !== undefined && !sizes.includes(shot.size)) return `shot size '${shot.size}': ${sizes.join(", ")}`;
+  if (shot.move !== undefined && !moves.includes(shot.move)) return `shot move '${shot.move}': ${moves.join(", ")}`;
+  if (shot.to !== undefined && !sizes.includes(shot.to)) return `shot to '${shot.to}': ${sizes.join(", ")}`;
+  return "";
 }
 
 // ------------------------------------------------------------------ what changed (paths with the values before / after)
@@ -580,6 +649,12 @@ export function run(req, studio = loadStudio()) {
         actions: [...new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions)])].sort(),
         personPoses: ML.PERSON_POSES,
         stagedScenes: Object.fromEntries(Object.entries(staged).map(([k, s]) => [k, `${s.set}: ${(s.actors || []).map((x) => `${x.who} ${x.action}`).join(", ")}`])),
+        direction: DIRECTIONS && {
+          presets: Object.fromEntries(Object.entries(DIRECTIONS.presets).map(([k, p]) => [k, p.use])),
+          shots: Object.fromEntries(Object.entries(DIRECTIONS.shots).map(([k, v]) => [k, v.use])),
+          moves: Object.fromEntries(Object.entries(DIRECTIONS.moves).map(([k, v]) => [k, v.use])),
+          transitions: Object.fromEntries(Object.entries(DIRECTIONS.transitions).map(([k, v]) => [k, v.use])),
+        },
         ops: OPS,
       };
     }

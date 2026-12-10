@@ -323,6 +323,12 @@ def test_rig_splits_at_neck_and_recombines_exactly(tmp_path: Path) -> None:
     rig_dir = sdir / "rig"
     rig = json.loads((rig_dir / "rig.json").read_text())
     assert rig["head"]["frameCount"] == 4 and rig["clips"]["talk"]["frames"] == [1, 0]
+    assert "mouths" not in rig  # the sheet names none: the lip sync's default order
+    # a sheet whose mouths are in another order keeps that order in the rig (the lip sync reads it from rig.json)
+    meta = json.loads((sdir / "meta.json").read_text())
+    (sdir / "meta.json").write_text(json.dumps({**meta, "mouths": {"open": 3, "small": 1, "closed": 0}}))
+    build_rig(sdir, record_provenance=False)
+    assert json.loads((rig_dir / "rig.json").read_text())["mouths"] == {"open": 3, "small": 1, "closed": 0}
     frames = [np.array(Image.open(sdir / f"frame_{i:02d}.png")) for i in range(4)]
     for i in range(4):
         assert np.array_equal(compose_rig_frame(rig_dir, i), frames[i])

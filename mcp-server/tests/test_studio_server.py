@@ -120,15 +120,16 @@ def test_origin_host_guard_and_ai_key_status(tmp_path: Path, monkeypatch) -> Non
         assert gemini_calls == []
 
         # Valid same-origin PUT succeeds and writes inside tmp_path
+        motions = {"_doc": "x", "nod": {"dur": 1, "keys": [{"t": 0, "headTilt": 0.1}]}}
         code, saved = _http_json(
             f"{base}/api/save/motions.json",
             method="PUT",
-            body={"ok": True},
+            body=motions,
             headers={"Origin": base},
         )
         assert code == 200
         assert saved == {"saved": "motions.json"}
-        assert json.loads((tmp_path / "motions.json").read_text(encoding="utf-8")) == {"ok": True}
+        assert json.loads((tmp_path / "motions.json").read_text(encoding="utf-8")) == motions
 
         # With GEMINI_API_KEY configured, /api/status reports ai: True
         monkeypatch.setenv("GEMINI_API_KEY", "test-key")
@@ -672,3 +673,57 @@ def test_usage_of_a_guest_character_finds_the_lessons_that_cast_it(tmp_path: Pat
     assert find("mimi", labs, stories) == ["stories/names_motion"]
     assert find("mimi_2", labs, stories, guest=True) == []
     assert find("bad name!", labs, stories, guest=True) == []
+
+
+def test_save_refuses_a_file_of_the_wrong_shape_and_export_stays_in_export(tmp_path: Path) -> None:
+    """PUT /api/save used to write any object over motions.json; POST /api/export took ".." for a name and wrote
+    into the folder above export/."""
+
+    class TmpHandler(studio_server.Handler):
+        root = tmp_path
+
+    good = {"_doc": "kept", "nod": {"dur": 1, "keys": [{"t": 0}]}}
+    (tmp_path / "motions.json").write_text(json.dumps(good), encoding="utf-8")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), TmpHandler)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        h = {"Origin": base}
+        for fname, bad in (
+            ("motions.json", {"nod": [1, 2]}),
+            ("motions.json", {"nod": {"dur": 1}}),
+            ("motions.json", {"hug": {"dur": 1, "tracks": {"A": "x"}}}),
+            ("characters.json", {"guests": []}),
+            ("scenes.json", {"scenes": {"s1": {"set": "plain", "actors": {"who": "tanu"}}}}),
+        ):
+            code, err = _http_json(f"{base}/api/save/{fname}", method="PUT", body=bad, headers=h)
+            assert code == 400, (fname, bad)
+            assert err["issues"] and err["issues"][0].startswith("[Studio File]")
+        assert json.loads((tmp_path / "motions.json").read_text(encoding="utf-8")) == good
+        assert not (tmp_path / "characters.json").exists() and not (tmp_path / "scenes.json").exists()
+
+        # work in progress with errors inside a motion is still saved (the Studio lists those itself)
+        wip = {"nod": {"dur": 99, "keys": [{"t": 0, "armR": 40}]}}
+        code, _ = _http_json(f"{base}/api/save/motions.json", method="PUT", body=wip, headers=h)
+        assert code == 200
+
+        png = "data:image/png;base64,iVBORw0KGgo="
+        for name in (".", "..", ".hidden", "../x", "a/b", ""):
+            code, _ = _http_json(f"{base}/api/export", method="POST", body={"name": name, "files": {"preview.gif": png}}, headers=h)
+            assert code == 400, name
+        assert not (tmp_path / "preview.gif").exists() and not (tmp_path / "export" / "preview.gif").exists()
+        code, res = _http_json(f"{base}/api/export", method="POST", body={"name": "tanu_bust", "files": {"preview.gif": png}}, headers=h)
+        assert code == 200 and res["written"] == ["export/tanu_bust/preview.gif"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)
+
+
+def test_palettes_are_read_fresh_and_pure_modules_once() -> None:
+    """palettes.py takes palettes_custom.json at import, which the MCP tools add to while the Studio runs."""
+    a = studio_server._load_mcp_module("lipsync")
+    assert studio_server._load_mcp_module("lipsync") is a
+    p1 = studio_server._load_mcp_module("palettes", fresh=True)
+    assert studio_server._load_mcp_module("palettes", fresh=True) is not p1

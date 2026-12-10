@@ -36,6 +36,9 @@ test("the end card names every voice with whom it plays, the author and the lice
   assert.ok(html.includes("Lớp cô Lan &lt;tác giả&gt;"), "text is escaped");
   assert.ok(/\.jp-endcredits\{position:absolute;inset:0;z-index:60/.test(css));
   assert.ok(!endCreditsMarkup(spec, "16:10").html.includes("portrait"));
+  // 9:16: centred in the apps' safe box (x 120-888, y 288-1248 of 1080x1920 = 11.1-82.2 x 26.7-115.6 cqw)
+  assert.match(css, /\.jp-endcredits\.portrait\{padding:26\.7cqw 17\.8cqw 62\.3cqw 11\.2cqw\}/);
+  assert.ok(!endCreditsMarkup(spec, "16:10").css.includes(".jp-endcredits.portrait{padding"));
 });
 
 test("a package's credits join the card (not its voices twice); an old page's credits (voices only) still work", () => {

@@ -181,7 +181,9 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
 - `characterCard` (parchment info card, opened with `?`): `nameJa`, `subtitle` and fact values accept ruby; `locked: true`
   facts show "??? — hoàn thành truyện để mở khoá" until the outro is reached.
 - `brand`: small watermark in the stage corner. `look.vignette`: opt-in subtle dithered corner vignette.
-- Scene changes use a Bayer-dither dissolve; voices are generated for `doneLine` (`sXX_done`) and spot lines (`sXX_tNN`) too.
+- Scene changes use a Bayer-dither dissolve (a scene's `transition` or the lesson's `direction` choose another: cut,
+  fade, wipe, iris, slide, pixelate — references/direction.md); voices are generated for `doneLine` (`sXX_done`) and
+  spot lines (`sXX_tNN`) too.
 - Furigana rule: every kanji in `titleCard.title`, `labels[].text`, interaction labels, `summary` and `characterCard` must use
   `{漢字|かな}` — the validator fails stories with `artQuality` (warning for legacy stories).
 
@@ -199,6 +201,10 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
   the speaker (or `emoteSide`), pops in and animates while the line plays; brings a default sound effect.
 - `camera`: `push` (slow zoom toward the speaker), `punch` (comedic snap zoom), `close`, `shake`, `pan_left`, `pan_right`.
   With `emoteSide` the camera frames the actor who reacts. The 320x200 frame is cropped at presentation, never resampled.
+- `shot` (direction kit, wins over `camera`): a size `ws` `fs` `ms` `mcu` `cu` `ecu` `two`, a move `static` `push_in`
+  `pull_out` `zoom_in` `zoom_out` `pan` `shake` `handheld`, both (`"cu push_in"`) or `{ size, move, on, to, dur }`
+  (`on`: `left`, `right`, `both` or a person of the scene; default the speaker). Framed by the rules of composition
+  (eyes on the upper third, lead room); with `story.direction` every line gets a planned shot — references/direction.md.
 - `telop`: big variety-show caption (string or `{ text, sub?, color?: "shu"|"gold"|"ai"|"white", x?, y? }`, % of stage).
 - `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart`, `chomp` (`"none"` silences the
   emote sound — e.g. a line over an action that sounds itself, below).
@@ -209,6 +215,12 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
 Choices (`cinema_checklist`): `minigame.mode: "one"` makes the buttons a single pick (the others lock, the story goes on
 after one answer) — `"all"` (default) asks to try every answer. `autoPick` is the answer taken in autoplay / videos;
 `prompt` is shown in the caption bar until a choice is made.
+
+Lesson-wide: `direction` — a preset (`storybook`, `anime_comedy`, `documentary`, `quiet_drama`, `music_video`) or
+`{ preset, autoShots, visual, motion, camera, edit }` to change parts of one: a shot for every line, a transition for
+every scene change, the preset's motion timing and listener dimming (references/direction.md; `direction_list`).
+Per scene: `transition` — the way INTO it (`cut`, `dissolve`, `fade`, `wipe`, `iris`, `slide`, `pixelate`, or
+`{ type, dur, dir, color }`).
 
 Per scene: `light` (`day`, `morning`, `golden`, `dusk`, `night`, `rain`, `warm`, `dark` = lights out) — one grade over
 backdrop, actors and items (the game UI — beacons, tracks, dials, meters — is drawn above it and stays lit); `bgm` (`calm`, `happy`, `tender`, `night`, `sad`, `rain`, `snow`, `none`, or a theme name) — switches the music from this scene on. Moods play recorded loops (`web/src/audio/themes.ts` `BGM_FILES`, from `labs/mascot-motion`): calm = koto, happy/bright = ukulele, tender = music box, night = music box + crickets, sad = music box in A minor, rain = the sad tune under rain, snow = winter bells, club/dance = a 140 BPM jersey-club beat for the dances; `chiptune` / `default`, `depato_sunny`, `depato_rain` keep the 8-bit themes. No `bgm` anywhere = koto. The MP4 exporter renders the same loops.
@@ -252,6 +264,8 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   + **every motion of タヌ Studio's `labs/mascot-motion/motions.json`** (bundled into the app: count_up, blow, moon_gaze,
   sneak_eat, sob, write_letter, hug_duet.A …) + the story's own `mascotMotions`. The validator fails on any other name
   (`[Mascot Action]`, with close names) — a typo used to play `idle` silently.
+  The story's own motions and guests are checked as タヌ Studio's (`[Mascot Motion]`: dur, keys, ranges, eases, a
+  `base` loop through the shared pack; `[Mascot Cast]`: guest kind, colours #rrggbb, palette).
 - Dances: `dance_wassup` (16 beats, looped: groove, a hand-to-forehead "wassup" salute, a point at the camera, the
   jersey arm pump, hands on the head, a jump — an original routine in the spirit of the 2026 jersey-club trend) is
   written in BEATS by `labs/mascot-motion/dances.mjs` and stored at 140 BPM. Dance to the beat with the scene's

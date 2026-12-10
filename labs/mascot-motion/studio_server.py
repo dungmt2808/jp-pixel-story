@@ -5,7 +5,7 @@
     python3 studio_server.py --port 9000
 
 Serves this folder and adds three endpoints, all bound to 127.0.0.1:
-  PUT  /api/save/<motions.json | characters.json | scenes.json>   write the studio's data (JSON checked first)
+  PUT  /api/save/<motions.json | characters.json | scenes.json>   write the studio's data (its shape checked first)
   POST /api/export   {"name", "files": {"spritesheet.png": dataURL, "meta.json": obj, "preview.gif": dataURL}}
                      -> export/<name>/ (sprite sheet + meta.json in the main engine's format, GIF preview)
   POST /api/ai       {"prompt", "n"} -> {"texts": [...], "model"}: Gemini writes motion / character JSON.
@@ -88,18 +88,26 @@ class VoicevoxUnavailableError(RuntimeError):
     """Raised when the local VOICEVOX engine is not reachable."""
 
 
-def _load_mcp_module(name: str):
+_MCP_MODULES: dict[str, object] = {}
+
+
+def _load_mcp_module(name: str, fresh: bool = False):
+    """An mcp-server module, loaded once. fresh=True reads it again: palettes.py takes palettes_custom.json at import,
+    and the MCP tools add to that file while the Studio runs (pixellab_extract_palette save_as)."""
+    if not fresh and name in _MCP_MODULES:
+        return _MCP_MODULES[name]
     path = REPO_ROOT / "mcp-server" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(f"studio_{name}", path)
     if not spec or not spec.loader:
         raise RuntimeError(f"cannot load {path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    _MCP_MODULES[name] = mod
     return mod
 
 
 def load_palettes() -> dict:
-    mod = _load_mcp_module("palettes")
+    mod = _load_mcp_module("palettes", fresh=True)
     return {
         k: {"description": str(v.get("description", "")), "colors": list(v.get("colors", []))}
         for k, v in mod.PALETTES.items()
@@ -800,6 +808,10 @@ class Handler(SimpleHTTPRequestHandler):
             obj = self.body()
             if not isinstance(obj, dict):
                 raise ValueError("expected a JSON object")
+            # a file every reader would choke on is refused; errors inside a motion are the Studio's to list
+            shape = _load_mcp_module("mascot_schema").studio_file_issues(m.group(1), obj)
+            if shape:
+                return self.reply(400, {"error": "; ".join(shape[:5]), "issues": shape})
             write_json(self.root / m.group(1), obj)
         except (ValueError, json.JSONDecodeError) as e:
             return self.reply(400, {"error": str(e)})
@@ -909,9 +921,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(404, {"error": str(e)})
         if self.path == "/api/export":
             name = str(req.get("name", ""))
-            if not re.fullmatch(r"[a-z0-9_.-]{1,64}", name):
-                return self.reply(400, {"error": "name: a-z 0-9 _ . -"})
-            out = self.root / "export" / name
+            # starts with a letter or digit: "." and ".." would name export/ itself or the folder above it
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,63}", name):
+                return self.reply(400, {"error": "name: a-z 0-9 _ . - (starting with a-z 0-9)"})
+            export_root = (self.root / "export").resolve()
+            out = export_root / name
+            if out.resolve().parent != export_root:
+                return self.reply(400, {"error": "name: one folder inside export/"})
             out.mkdir(parents=True, exist_ok=True)
             files = req.get("files") or {}
             if not isinstance(files, dict):

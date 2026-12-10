@@ -4,7 +4,7 @@ import { retroAudio } from "../audio/chiptune";
 import type { DialogueLine, StoryData } from "../types/story";
 import { resolveAssetUrl } from "../utils/assetUrl";
 import { drawBayerDitherOverlay } from "./bayerDither";
-import { ditherDissolve } from "./cinemaUi";
+import { composeTransition, parseTransition, type TransitionSpec } from "./direction/transitions";
 import { VIRTUAL_H, VIRTUAL_W } from "./pixelRenderer";
 import { loadRig, type Rig } from "./rigAnimator";
 import { loadSpriteSheet, type SpriteSheet } from "./spriteAnimator";
@@ -44,6 +44,25 @@ function present(canvas: HTMLCanvasElement, buffer: HTMLCanvasElement, view: Cam
   // camera move: present a crop of the frame (the virtual frame itself is never resampled)
   const { sx, sy, sw, sh } = cameraSourceRect(view);
   out.drawImage(buffer, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+}
+
+const makeFrameCanvas = () => Object.assign(document.createElement("canvas"), { width: VIRTUAL_W, height: VIRTUAL_H });
+
+/**
+ * The frame as the camera shows it, at 320x200 (a crop scaled up by whole source pixels, no smoothing) in `into`;
+ * the identity view copies the buffer as it is.
+ */
+function bakeView(buffer: HTMLCanvasElement, view: CameraView, into: HTMLCanvasElement): HTMLCanvasElement {
+  const c = into.getContext("2d", { willReadFrequently: true });
+  if (!c) return buffer;
+  c.imageSmoothingEnabled = false;
+  c.clearRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+  if (view.zoom <= 1 && view.cx === VIRTUAL_W / 2 && view.cy === VIRTUAL_H / 2) c.drawImage(buffer, 0, 0);
+  else {
+    const { sx, sy, sw, sh } = cameraSourceRect(view);
+    c.drawImage(buffer, sx, sy, sw, sh, 0, 0, VIRTUAL_W, VIRTUAL_H);
+  }
+  return into;
 }
 
 /**
@@ -93,8 +112,16 @@ export function useStageRuntime({
   const [activeLine, setActiveLine] = useState<DialogueLine | null>(null);
 
   const transitionRef = useRef<TransitionState>(idleTransition());
-  /** "dissolve" transitions: last frame of the old scene + remaining amount (1 -> 0). */
-  const dissolveRef = useRef<{ snapshot: ImageData | null; amount: number }>({ snapshot: null, amount: 0 });
+  /**
+   * Scene transitions of the direction kit (dissolve, wipe, iris…): the old scene's last frame as it was shown (its
+   * camera crop baked in) and the progress 0 → 1 against the new scene's live frames.
+   */
+  const sceneFxRef = useRef<{ spec: TransitionSpec | null; snapshot: ImageData | null; p: number; canvas: HTMLCanvasElement | null }>({
+    spec: null,
+    snapshot: null,
+    p: 1,
+    canvas: null,
+  });
   const sceneStartRef = useRef<number>(performance.now());
   const stageStartRef = useRef<number>(performance.now());
   const speakingRef = useRef<string | null>(null);
@@ -349,6 +376,10 @@ export function useStageRuntime({
           if (fellBack || settled) return;
           fellBack = true;
           audioFallbackRef.current = null;
+          // the line goes on by the timer: a resume after a pause must not start this clip as well (it played over the
+          // next line when play() had only been refused, e.g. autoplay blocked)
+          if (audioElRef.current === audio) audioElRef.current = null;
+          audio.pause();
           scheduleHold(voiceHoldMs(line.durationSec) / playbackRateRef.current);
           // Override onDone so fallback settles properly
           if (voiceTimerMetaRef.current) voiceTimerMetaRef.current.onDone = done;
@@ -368,20 +399,27 @@ export function useStageRuntime({
 
   /**
    * "fade": Bayer-dither to a solid colour, swap, dither back (legacy stages).
-   * "dissolve": swap immediately and dither the OLD frame away over the new one (player v2).
+   * "dissolve" or a transition of the direction kit ({ type: "wipe", … }): swap at once and compose the OLD frame
+   * with the new scene's frames (engine/direction/transitions.ts); "cut" swaps with nothing between.
    */
   const goToScene = useCallback(
-    (targetIdx: number, style: "fade" | "dissolve" = "fade") => {
-      if (transitionRef.current.active || dissolveRef.current.amount > 0) return;
+    (targetIdx: number, style: "fade" | "dissolve" | TransitionSpec = "fade") => {
+      if (transitionRef.current.active || sceneFxRef.current.spec) return;
       stopVoice();
       retroAudio.playTransition();
-      if (style === "dissolve") {
-        const ctx = bufferRef.current?.getContext("2d", { willReadFrequently: true });
-        dissolveRef.current = { snapshot: ctx ? ctx.getImageData(0, 0, VIRTUAL_W, VIRTUAL_H) : null, amount: 1 };
-        setSceneIdx(targetIdx);
+      if (style === "fade") {
+        transitionRef.current = { active: true, phase: "out", amount: 0, nextIdx: targetIdx };
         return;
       }
-      transitionRef.current = { active: true, phase: "out", amount: 0, nextIdx: targetIdx };
+      const spec = style === "dissolve" ? parseTransition("dissolve")! : style;
+      const buffer = bufferRef.current;
+      if (spec.type !== "cut" && spec.dur > 0 && buffer) {
+        const fx = sceneFxRef.current;
+        const shown = bakeView(buffer, cameraRef.current, (fx.canvas ??= makeFrameCanvas()));
+        const sctx = shown.getContext("2d", { willReadFrequently: true });
+        if (sctx) Object.assign(fx, { spec, snapshot: sctx.getImageData(0, 0, VIRTUAL_W, VIRTUAL_H), p: 0 });
+      }
+      setSceneIdx(targetIdx);
     },
     [stopVoice]
   );
@@ -446,15 +484,21 @@ export function useStageRuntime({
           const swapTo = stepTransition(tr, dt, transitionSpeed);
           if (swapTo !== null) setSceneIdx(swapTo);
           if (tr.active) drawBayerDitherOverlay(ctx, tr.amount, transitionColor);
-          const dz = dissolveRef.current;
-          if (dz.amount > 0 && dz.snapshot) {
-            const img = ctx.getImageData(0, 0, VIRTUAL_W, VIRTUAL_H);
-            ditherDissolve(img.data, dz.snapshot.data, VIRTUAL_W, VIRTUAL_H, dz.amount, 2);
-            ctx.putImageData(img, 0, 0);
-            dz.amount = Math.max(0, dz.amount - dt * 1.7);
-            if (dz.amount === 0) dz.snapshot = null;
-          }
-          present(canvas, buffer, cameraRef.current);
+          const fx = sceneFxRef.current;
+          if (fx.spec && fx.snapshot && fx.canvas) {
+            // the new frame as it will be shown (camera baked in), composed with the old one, shown uncropped
+            const shown = bakeView(buffer, cameraRef.current, fx.canvas);
+            const sctx = shown.getContext("2d", { willReadFrequently: true });
+            if (sctx) {
+              const img = sctx.getImageData(0, 0, VIRTUAL_W, VIRTUAL_H);
+              composeTransition(img.data, fx.snapshot.data, VIRTUAL_W, VIRTUAL_H, fx.spec, fx.p);
+              const fctx = fx.canvas.getContext("2d", { willReadFrequently: true });
+              fctx?.putImageData(img, 0, 0);
+            }
+            fx.p = Math.min(1, fx.p + dt / fx.spec.dur);
+            if (fx.p >= 1) Object.assign(fx, { spec: null, snapshot: null });
+            present(canvas, fx.canvas, IDENTITY_VIEW);
+          } else present(canvas, buffer, cameraRef.current);
         }
       }
       rafId = window.requestAnimationFrame(frame);
@@ -483,6 +527,7 @@ export function useStageRuntime({
     canvasRef,
     cameraRef,
     pausedRef,
+    playbackRateRef,
     voiceAge,
     imagesRef,
     spritesRef,

@@ -254,6 +254,8 @@ dạng JSON (lỗi cú pháp báo dòng/cột), **Kiểm tra** và **▶ Xem th�
 - Màn hình điện thoại (390 px): thanh trên cùng gói lại, nút **Lưu** luôn ở đó (trong tab Bài học nó lưu bài).
 - **Ghi công** (cột trái, dưới danh sách cảnh): Tác giả / Giấy phép / Nguồn → `story.author` / `story.license` /
   `story.source`; đi vào gói bài, `CREDITS.md` và MP4. Giọng tự ghi `VOICEVOX:<nhân vật>` theo giọng từng câu.
+- **Đạo diễn** (dưới Ghi công): Phong cách → `story.direction` (cỡ cảnh từng câu, chuyển cảnh, nhịp chuyển động theo
+  preset của `web/src/engine/direction/`), Vào cảnh này → `scene.transition` của cảnh đang chọn.
 - **📦 Xuất gói** (cần `studio_server.py`, `POST /api/story/package`): `<bài>.lesson.zip` của **bản đang sửa** (lưu hay
   chưa) — `manifest.json` (sha256 từng file, ghi công, giấy phép), `CREDITS.md`, `story.json`, mọi file giọng / hình bài
   dùng, và các động tác / khách mời bài dùng đúng như trong Studio lúc đó (sửa chưa lưu cũng vào: `story.mascotMotions`). Câu đã đổi chữ mà chưa tạo giọng lại thì hỏi trước (trong gói câu đó không có giọng); còn lỗi `content_validator`

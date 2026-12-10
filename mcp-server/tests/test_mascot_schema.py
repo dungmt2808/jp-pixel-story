@@ -70,6 +70,33 @@ def test_code_shared_and_story_actions_pass(tmp_path: Path) -> None:
     assert _action_issues(res) == [], _action_issues(res)
 
 
+def test_story_guests_and_motions_are_checked_like_the_studios(tmp_path: Path) -> None:
+    """story.mascotCast / mascotMotions used to be checked for names only: a broken guest or motion shipped."""
+    good = {"my_jump": {"dur": 1, "keys": [{"t": 0, "hop": 0}, {"t": 1, "hop": 0}]}}
+    res = _story_with_mascots(tmp_path / "ok", [{"who": "tanu", "do": "my_jump"}], story_motions=good)
+    assert not [i for i in res["issues"] if i.startswith(("[Mascot Motion]", "[Mascot Cast]"))], res["issues"]
+
+    bad = {
+        "my_jump": {"dur": 99, "keys": [{"t": 0, "hop": 0}]},  # dur out of (0, 20]
+        "loop_a": {"dur": 1, "base": "loop_b", "keys": [{"t": 0}]},
+        "loop_b": {"dur": 1, "base": "loop_a", "keys": [{"t": 0}]},
+    }
+    res = _story_with_mascots(tmp_path / "bad", [{"who": "tanu", "do": "my_jump"}], story_motions=bad)
+    motion = [i for i in res["issues"] if i.startswith("[Mascot Motion]")]
+    assert any("my_jump: dur 99" in i for i in motion), motion
+    assert any("base cycle" in i for i in motion), motion
+    assert not res["ok"]
+
+    dst = tmp_path / "cast" / "hanami-first"
+    shutil.copytree(STORIES / "hanami-first", dst)
+    data = json.loads((dst / "story.json").read_text(encoding="utf-8"))
+    data["mascotCast"] = {"palette": {"tanuFur": "brown"}, "guests": {"kappa": {"kind": "biped", "name": "カッパ", "colors": {"fur": "green"}}}}
+    (dst / "story.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    cast = [i for i in cv.validate_story_folder(str(dst))["issues"] if i.startswith("[Mascot Cast]")]
+    assert any("palette.tanuFur" in i for i in cast), cast
+    assert any("kappa: colors.fur = 'green'" in i for i in cast), cast
+
+
 def test_mascot_cast_palette_is_lossless_and_merges_are_reported() -> None:
     from PIL import Image
 
