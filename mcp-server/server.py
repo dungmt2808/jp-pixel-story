@@ -22,9 +22,11 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from mcp.server.apps import Apps, ResourceCsp, client_supports_apps
 from mcp.server.mcpserver import Context, MCPServer as FastMCP
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.prompts.base import UserMessage
+from pydantic import BaseModel, Field, create_model
 from mcp.types import CallToolResult, EmbeddedResource, ImageContent, TextContent, TextResourceContents, ToolAnnotations
 
 try:
@@ -40,6 +42,7 @@ from art_manifest import apply_art_manifest
 from pixel_extract import extract_object
 from content_validator import validate_catalog, validate_story_folder
 from lipsync import fill_story_mouths, mouth_from_audio
+import lesson_app
 import lesson_tools
 from mascot_tools import (
     export_motion_card,
@@ -75,8 +78,6 @@ VOICEVOX voices, pixel art, JLPT packs, MP4 videos. Paths are relative to the re
 with furigana {漢字|かんじ}. The long documentation is in resources jp://guide/<topic> (index: jp://guides) or \
 jp_guide("<topic>"); the workflows are prompts make_lesson, add_song and review_lesson. Look at the pictures \
 lesson_preview answers with before calling a lesson done."""
-
-mcp = FastMCP("jp-pixel-studio", instructions=INSTRUCTIONS)
 
 # toolsets: JP_STUDIO_TOOLSETS="studio,voice" registers only those tools (an agent that makes lessons does not need 25
 # pixel art tools in its context); unset, "" or "all" registers every tool. A tool is in the set of its name's prefix.
@@ -135,6 +136,56 @@ READS = _hints(read_only=True)  # looks and reports; writes nothing
 MAKES = _hints(idempotent=True)  # new files, or fills in what is missing: the same call again changes nothing more
 ADDS = _hints()  # adds something (a frame, a lesson, a job): the same call again adds again
 OVERWRITES = _hints(destructive=True, idempotent=True)  # may overwrite or remove what is there (in-place edits)
+
+
+# ---------------------------------------------------------------- MCP Apps: lesson_play shows the lesson in the chat
+def _supports_apps(ctx: Context | None) -> bool:
+    """the client renders MCP Apps (outside a request — a direct call — it does not)"""
+    try:
+        return ctx is not None and client_supports_apps(ctx)
+    except (LookupError, ValueError, AttributeError, RuntimeError):
+        return False
+
+
+def _lesson_apps() -> list[Apps]:
+    """the View ui://jp-pixel-studio/lesson-player.html and the tool bound to it (lesson_app.py), with the studio
+    toolset. Its CSP lets it frame the player's site only (JP_STUDIO_PLAYER_URL, default the published site)."""
+    if "studio" not in ENABLED_TOOLSETS:
+        return []
+    try:
+        origin = lesson_app.player_origin()
+    except lesson_app.LessonAppError as exc:
+        print(f"jp-pixel-studio: {exc} — lesson_play uses {lesson_app.DEFAULT_PLAYER}", file=sys.stderr)
+        os.environ.pop("JP_STUDIO_PLAYER_URL", None)
+        origin = lesson_app.player_origin()
+    apps = Apps()
+    apps.add_html_resource(lesson_app.VIEW_URI, lesson_app.view_html(), name="lesson-player", title="Lesson player",
+                           description="lesson_play's View: the site's player with the lesson package, and its script",
+                           csp=ResourceCsp(frame_domains=[origin]))
+
+    @apps.tool(resource_uri=lesson_app.VIEW_URI, name="lesson_play", annotations=READS, structured_output=False,
+               description="Play a lesson in the chat (MCP Apps clients): the site's player with the lesson as saved "
+                           "now (its package: voices, pictures), from `scene`, autoplay or by hand, 9:16 with "
+                           "aspect, and its script (furigana, Vietnamese) under it. Other clients get the script and "
+                           "a link. The player: JP_STUDIO_PLAYER_URL (default the published site).")
+    async def lesson_play(lesson_id: str, scene: int = 0, aspect: str = "16:10", autoplay: bool = False,
+                          ctx: Context | None = None) -> CallToolResult:
+        try:
+            for_model, for_view, package = await asyncio.to_thread(lesson_app.play, lesson_id, scene=scene,
+                                                                   aspect=aspect, autoplay=autoplay)
+        except (lesson_tools.LessonToolError, lesson_app.LessonAppError, ValueError) as exc:
+            return CallToolResult(content=[TextContent(type="text", text=json.dumps({"error": str(exc)}, ensure_ascii=False))],
+                                  is_error=True)
+        if _supports_apps(ctx):  # the View shows the script (a 2026-07-28 client that said so)
+            for_model["shown"] = "in the chat's lesson player"
+        # the package in _meta: the View reads it, no client shows it to the model
+        return CallToolResult(content=[TextContent(type="text", text=json.dumps(for_model, ensure_ascii=False, indent=2))],
+                              structured_content=for_view, meta={lesson_app.PACKAGE_META: package} if package else None)
+
+    return [apps]
+
+
+mcp = FastMCP("jp-pixel-studio", instructions=INSTRUCTIONS, extensions=_lesson_apps())
 
 
 R, W = "r", "w"  # a path parameter the tool reads / writes (paths.resolve_in_repo)
@@ -883,13 +934,93 @@ def lesson_check(lesson_id: str) -> str:
 
 
 @tool(MAKES)
-def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "",
-                 allow_generated: bool = False) -> str:
+async def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "",
+                       allow_generated: bool = False, ask: bool = True, ctx: Context | None = None) -> str:
     """VOICEVOX voices + mouth shapes for every line without a clip of its words (or `lines`), as the Studio's 🔊, merged
-    and saved onto base_version. A reading (ttsText) of old words is an error: set_line reading first. `readings`:
-    lines whose clip does not say their furigana — set_line reading (kana), voice again. Needs VOICEVOX."""
-    return _studio_call(lesson_tools.lesson_voice, lesson_id, lines=lines, base_version=base_version,
-                        allow_generated=allow_generated)
+    and saved onto base_version. `readings`: lines whose clip does not say their furigana — a client with elicitation
+    is asked per line (ask=False: not) and a yes re-voices it from the furigana; else set_line reading, voice again."""
+    out = await asyncio.to_thread(_studio_call, lesson_tools.lesson_voice, lesson_id, lines=lines,
+                                  base_version=base_version, allow_generated=allow_generated)
+    data = json.loads(out)
+    if not (ask and data.get("readings") and data.get("saved") and ctx is not None and _can_elicit(ctx)):
+        return out
+    return json.dumps(await _ask_readings(ctx, lesson_id, data, allow_generated), ensure_ascii=False, indent=2)
+
+
+ASK_READINGS_MAX = 6  # questions one lesson_voice call asks at most; the rest stay in `readings`
+
+
+def _can_elicit(ctx: Context) -> bool:
+    """the client takes form elicitations (an empty `elicitation: {}` means forms, as before modes existed)"""
+    try:
+        caps = ctx.client_capabilities
+    except (LookupError, ValueError, AttributeError, RuntimeError):
+        return False
+    el = caps.elicitation if caps else None
+    return el is not None and (el.form is not None or el.url is None)
+
+
+def _reading_form(suggested: str) -> type[BaseModel]:
+    return create_model(
+        "FuriganaReading",
+        use_furigana=(bool, Field(True, title="Đọc theo furigana",
+                                  description="Tạo lại giọng câu này, VOICEVOX đọc theo cách đọc bên dưới")),
+        reading=(str, Field(suggested, title="Cách đọc (kana)", description="VOICEVOX đọc đúng chuỗi kana này")),
+    )
+
+
+async def _ask_readings(ctx: Context, lesson_id: str, data: dict[str, Any], allow_generated: bool) -> dict[str, Any]:
+    """each line VOICEVOX reads otherwise than its furigana: asked (the person hears the clip in the app and decides);
+    a yes sets the line's reading (set_line reading) and voices it again, a no keeps the clip as it is"""
+    story, _, _ = await asyncio.to_thread(lesson_tools._read, lesson_id)
+    shown = {ln["id"]: ln.get("jaRuby") or ln.get("ja") or "" for sc in story.get("scenes") or [] if isinstance(sc, dict)
+             for _, ln in lesson_tools._spoken(sc) if isinstance(ln, dict) and ln.get("id")}
+    readings: dict[str, str] = dict(data["readings"])
+    asked: dict[str, str] = {}
+    fixes: dict[str, str] = {}
+    for lid, note in list(readings.items())[:ASK_READINGS_MAX]:
+        ja = shown.get(lid, "")
+        suggested = lesson_app.RUBY.sub(r"\2", ja).strip()
+        plain = lesson_app.RUBY.sub(r"\1", ja)
+        try:
+            answer = await ctx.elicit(f"{lid}「{plain}」\n{note}\nĐọc theo furigana: 「{suggested}」?", _reading_form(suggested))
+        except Exception as exc:  # noqa: BLE001 — a client that cannot answer: the readings stay as they were
+            data["ask_error"] = f"{type(exc).__name__}: {exc}"
+            break
+        if answer.action != "accept":
+            asked[lid] = answer.action  # decline / cancel: nothing changes
+            continue
+        reading = str(answer.data.reading or "").strip()
+        if answer.data.use_furigana and reading:
+            fixes[lid] = reading
+        else:
+            asked[lid] = "kept"
+    if fixes:
+        edit = await asyncio.to_thread(lesson_tools.lesson_edit, lesson_id,
+                                       [{"op": "set_line", "line": lid, "reading": r} for lid, r in fixes.items()],
+                                       base_version=data.get("version", ""), allow_generated=allow_generated)
+        if not edit.get("saved"):
+            data["ask_error"] = f"set_line reading: {edit.get('error') or 'not saved'}"
+        else:
+            again = await asyncio.to_thread(_studio_call, lesson_tools.lesson_voice, lesson_id, lines=list(fixes),
+                                            base_version=edit["version"], allow_generated=allow_generated)
+            redo = json.loads(again)
+            if redo.get("error"):
+                data["ask_error"] = redo["error"]
+            else:
+                for lid in fixes:
+                    readings.pop(lid, None)
+                    asked[lid] = "fixed"
+                readings.update(redo.get("readings") or {})  # still not what the furigana says
+                data["version"] = redo.get("version", data.get("version"))
+                data["durations"] = {**data.get("durations", {}), **redo.get("durations", {})}
+                data["revoiced"] = sorted(fixes)
+    data["asked"] = asked
+    if readings:
+        data["readings"] = readings
+    else:
+        data.pop("readings", None)
+    return data
 
 
 @tool(MAKES, paths={"out_dir": W}, pictures=True)

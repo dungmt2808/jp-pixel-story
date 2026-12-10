@@ -254,6 +254,13 @@ jobs:
         working-directory: exporter
         run: npm run test:mcp
 
+      # MCP Apps + elicitation: lesson_play bound to its View (ui://…, a CSP that frames only the player), the lesson's
+      # package in the result's _meta; a test host renders the View, which plays the package in the player to the end;
+      # lesson_voice asks the client about each misread furigana (elicitation/create): a yes voices it again, a no keeps it
+      - name: MCP App E2E - lesson_play in a host, furigana asked by elicitation
+        working-directory: exporter
+        run: npm run test:mcpapp
+
       # タヌ Studio's ♪ Bài hát (a score checked, sung to listen to, sung into a line, sung again from its stored score;
       # the stand-in VOICEVOX sings on the score's pitch) and 🎬 Xuất video (a 9:16 MP4 of the unsaved draft + its
       # description, served back to the page)

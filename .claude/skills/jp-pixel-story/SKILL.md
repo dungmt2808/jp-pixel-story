@@ -96,14 +96,15 @@ there is refused — a second ダイフク needs its own `id`). Someone arrives 
 (x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
 character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
 `add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
-`reading`, voice again) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
+`reading`, voice again; a client with elicitation is asked per line, a yes does both, `asked` says what happened) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
 is one `lesson_edit` op to send, or a tool to run — `{"tool": "lesson_voice", "lines": […]}`; a `[Schema]` warning
 names a field the app does not read, with the one it probably meant: `jp://schema/story`) → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
 `running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
 minute; `line: "l07"` with `at: ["start", "mid", "end"]` shoots a line where its voice starts, halfway, at its end) →
 `lesson_timeline` (when each scene, line and game plays and for how long, measured by the player on the MP4's clock,
-lines that never play; タヌ Studio's ⏱ Timeline) → `lesson_package` →
+lines that never play; タヌ Studio's ⏱ Timeline) → `lesson_play` (MCP Apps clients: the site's player with the lesson
+plays in the chat, its script under it; others get the script and a link) → `lesson_package` →
 `lesson_export_mp4` (a job: poll `lesson_export_status` until `done` — a client that sends a progress token gets the
 frames done as progress notifications, and a job outlives the server: `exporter/out/jobs/<job>.json`; open its frames;
 it ends on a 4 s credits card — voices as `VOICEVOX:<character>`, author, licence — and writes

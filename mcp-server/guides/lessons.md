@@ -6,7 +6,7 @@ Open it in the Studio afterwards to look and edit by hand.
 
 Workflow: `lesson_list` → `lesson_create` → `lesson_edit` (pass the `version` you read as `base_version`) →
 `lesson_voice` → `lesson_check` → `lesson_preview` (`grid: true` first; LOOK at the pictures) → `lesson_timeline`
-(when each scene / line / game plays) → `lesson_package` → `lesson_export_mp4` (+ `lesson_export_status`). The
+(when each scene / line / game plays) → `lesson_play` (MCP Apps: the lesson in the chat) → `lesson_package` → `lesson_export_mp4` (+ `lesson_export_status`). The
 prompt `make_lesson` walks through it. A scene that is a common lesson moment (a greeting, introductions, shopping,
 counting, directions, goodbye) can start from a ready-made block: `lesson_edit` `insert_block`.
 
@@ -92,6 +92,20 @@ makes them (`stories/<id>/audio/<line>-<hash>.mp3`), merged into story.json and 
 (`ttsText`) still belongs to its old words is an error: `set_line` reading first. `readings` lists lines whose clip
 does not say their furigana ({日本|にほん} heard ニッポン, {十分|じゅっぷん} heard ジュウブン): if VOICEVOX is wrong, `set_line`
 `reading` (kana) and voice that line again. Needs VOICEVOX running (`voicevox_health`).
+
+A client that takes elicitation forms is asked about each such line instead (at most 6 per call; `ask=False`: not):
+"l04「日本の朝です。」 … Đọc theo furigana: 「にほんの あさです。」?" with a yes/no and the kana filled in from the furigana
+(editable). The person hears the clip in their app and decides. A yes sets the line's `reading` and voices it again
+(`revoiced`); a no / cancel keeps the clip. The result says what happened per line in `asked`
+(`fixed` / `kept` / `decline` / `cancel`); lines still misread stay in `readings`.
+
+## lesson_play (MCP Apps clients)
+`lesson_play(lesson_id, scene=0, aspect="16:10", autoplay=False)` plays the lesson as saved now inside the chat: a
+View (`ui://jp-pixel-studio/lesson-player.html`) frames the site's player (`JP_STUDIO_PLAYER_URL`, default the
+published site; its CSP may frame only that origin) and hands it the lesson's package by postMessage — voices and
+pictures as on disk, nothing uploaded anywhere. The script (furigana, Vietnamese) is drawn under the player and the
+scene playing is marked. The package (≤ 6 MB) rides in the result's `_meta`, which the host gives the View and not
+the model; the model gets the script summary and a link. A client without MCP Apps gets the same summary + link.
 
 ## lesson_preview
 PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4) — or from a line: `line="l07"`

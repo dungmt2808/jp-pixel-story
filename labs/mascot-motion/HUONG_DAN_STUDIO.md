@@ -306,6 +306,17 @@ Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/directi
   ```bash
   cd mcp-server && uv run python lesson_package.py verify <bài>.lesson.zip --validate
   ```
+- **Nhúng vào blog / LMS — `<jp-lesson>`:** một dòng script, không cần build. Player chính của site chạy trong khung:
+  ```html
+  <script src="https://<site>/jp-pixel-story/embed/jp-lesson.js"></script>
+  <jp-lesson src="bai-cua-toi.lesson.zip"></jp-lesson>
+  <jp-lesson story="yo-hisashiburi" aspect="9:16" autoplay></jp-lesson>
+  ```
+  `src` là gói `.lesson.zip` (đường dẫn tính từ trang), `story` là id một bài của site; thêm `aspect="9:16"`, `autoplay`,
+  `scene` (cảnh bắt đầu), `height`, `player` (địa chỉ player khác, mặc định là site của script). Gói nằm ở site khác
+  với player thì thẻ tự tải gói (trang tải từ chính site của nó, không cần CORS) rồi gửi cho player. Trang nghe được
+  `jp-lesson-loaded`, `jp-lesson-scene`, `jp-lesson-done` (ví dụ LMS đánh dấu xong bài), `jp-lesson-error`. Trong khung
+  không có nút ✕ đóng bài.
 
 ## 9. Dùng AI với Studio
 
@@ -376,9 +387,10 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 | `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
 | `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng. Mỗi lỗi có thêm một mục trong `checks`: `{code, severity, message, path, line, fix}`; `fix` là một thao tác `lesson_edit` gửi được ngay (dời thẻ kéo đang chồng nhau, bỏ furigana khỏi ô chữ thường), hoặc tool cần chạy (`{"tool": "lesson_voice", "lines": […]}`). Trường mà app không đọc (gõ sai tên) thành cảnh báo `[Schema]`, kèm tên đúng có lẽ định viết | Kiểm tra |
-| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
+| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana; client có elicitation thì được hỏi từng câu (xem "Cách đọc" dưới) | 🔊 Giọng câu đã đổi |
 | `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước, hoặc của một câu (`line: "l07"`, `at`: `start` / `mid` / `end` của giọng câu đó, hay số giây sau khi câu bắt đầu); `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
 | `lesson_timeline` | mỗi cảnh, mỗi câu, trò chơi, nhạc nền phát lúc nào và bao lâu — đo bằng player trên đồng hồ của MP4 từ gói bài (không quay video); câu không bao giờ phát. Chạy nền như `lesson_preview` | ⏱ Timeline |
+| `lesson_play` | client có MCP Apps: player của site phát bài (bản đang lưu, cả giọng và hình) ngay trong khung chat, kịch bản có furigana + tiếng Việt bên dưới, đánh dấu cảnh đang phát, nút ↗ mở trang đầy đủ. Client khác nhận kịch bản + link | 🔗 Chia sẻ / ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
 | `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu + phụ đề (`.ja.srt`, `.ja-kana.srt` có cách đọc trong ngoặc, `.ja.vtt` có ruby và mốc thời gian từng mora, `.vi.srt`, `.vi.vtt`). Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ (`frames_done` / `frames_total`; client gửi progress token thì nhận thông báo tiến độ); gọi `lesson_export_status` đến khi `done`. Job ghi ra đĩa (`exporter/out/jobs/`): server khởi động lại vẫn trả lời được job cũ. Video render nhiều đoạn cùng lúc (`JP_STUDIO_MP4_WORKERS`, mặc định `auto`), khung hình y như render một trang | 🎬 Xuất video |
 | `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
@@ -432,7 +444,10 @@ Quy tắc an toàn:
 - **Cách đọc:** VOICEVOX đọc từ chữ thường, không từ furigana, nên có thể đọc khác: {日本|にほん} thành ニッポン,
   {十分|じゅっぷん} thành ジュウブン, {一日|ついたち} thành イチニチ. `lesson_voice` (và nút 🔊) so cách đọc của VOICEVOX
   với furigana, câu nào lệch thì nằm trong `readings`. Đúng thì bỏ qua; sai thì `set_line` `reading` (ô Cách đọc) rồi
-  tạo giọng lại.
+  tạo giọng lại. Client hỗ trợ *elicitation* (hỏi người dùng giữa chừng) thì `lesson_voice` tự hỏi từng câu lệch (tối
+  đa 6 câu một lần gọi): "l04「日本の朝です。」… Đọc theo furigana: 「にほんの あさです。」?" kèm ô kana điền sẵn từ furigana
+  (sửa được). Người dùng nghe clip trong app rồi chọn: **Có** thì lưu cách đọc và tạo giọng lại câu đó, **Không** thì
+  giữ nguyên. Kết quả có `asked` (`fixed` / `kept` / `decline` / `cancel`). Không muốn hỏi: `ask: false`.
 - **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
   `allow_generated`. Muốn đổi thì sửa script.
 - **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
@@ -446,6 +461,11 @@ Quy tắc an toàn:
   `jp://guide/direction`…; client không đọc resource thì gọi `jp_guide("lessons")`. Bài đang lưu là `jp://lesson/<id>`.
   Prompt `make_lesson` (chủ đề, trình độ) đưa agent đi hết các bước từ `lesson_create` tới MP4 kèm các luật của
   `AGENTS.md`; `add_song` cho bài hát; `review_lesson` liệt kê lỗi kèm thao tác sửa, chưa sửa gì.
+- **Player trong khung chat (`lesson_play`):** client có MCP Apps (một khung HTML trong cuộc trò chuyện) hiện View
+  `ui://jp-pixel-studio/lesson-player.html`; View nhúng player của site (`JP_STUDIO_PLAYER_URL`, mặc định trang GitHub
+  Pages; CSP chỉ cho nhúng đúng site đó) và gửi gói bài qua postMessage — không tải lên đâu cả. Gói (≤ 6 MB) nằm trong
+  `_meta` của kết quả: host đưa cho View, không đưa cho mô hình; mô hình chỉ nhận tóm tắt kịch bản + link. Dùng player
+  ở máy: `JP_STUDIO_PLAYER_URL=http://localhost:4173/jp-pixel-story/` (sau `cd web && npm run build:site` + preview).
 - **Ít tool hơn:** `JP_STUDIO_TOOLSETS=studio` (trong `env` của `.mcp.json`) chỉ nạp các tool soạn bài (`lesson_*`,
   `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả.
 - **Karaoke:** phụ đề (và đáp án của 🎧 Nghe chép khi đang phát) sáng dần từng mora theo giọng đọc. `lesson_voice` ghi
@@ -465,6 +485,11 @@ Phải tự nhìn kết quả:
 Kiểm thử:
 - `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
   tạo bài, sửa, giọng, xem thử, gói, MP4.
+- `cd exporter && npm run test:mcpapp`: một client có elicitation + MCP Apps — `lesson_voice` hỏi hai câu đọc sai (một
+  "không", một "có" → giọng mới đọc theo furigana); `lesson_play` gắn với View, gói nằm trong `_meta`; một trang "host"
+  dựng View dưới CSP của nó, View bắt tay `ui/initialize`, player nhận gói và phát hết bài.
+- `cd exporter && npm run test:embed`: `<jp-lesson>` trên một trang ở origin khác (gói gửi qua postMessage, sự kiện
+  loaded / scene / done, bài của site ở 9:16, gói thiếu báo lỗi).
 - `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py tests/test_mcp_contract.py tests/test_mcp_guides.py`
   kiểm tra các tool, hợp đồng chung (đường dẫn, `isError`, ảnh ghép), mô tả ngắn, resource, prompt và toolset.
 

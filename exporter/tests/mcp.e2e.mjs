@@ -20,13 +20,13 @@
  *        Playwright's Chromium; KEEP_E2E=1 keeps the scratch folder)
  */
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readPackage } from "../lib/lessonPackage.mjs";
 import { onsetSec, videoSize } from "../lib/media.mjs";
-import { LABS, REPO, needDist, scratchStories, startFakeVoicevox } from "./studio_harness.mjs";
+import { LABS, REPO, needDist, scratchStories, startFakeVoicevox, startMcpServer as startServer } from "./studio_harness.mjs";
 
 needDist();
 const ID = "mcp-e2e";
@@ -42,52 +42,6 @@ const untouched = ["characters.json", "motions.json", "scenes.json"].map((f) => 
 
 let passed = 0;
 const ok = (msg) => { passed++; console.log(`  ✓ ${msg}`); };
-
-// ---------------------------------------------------------------- an MCP client over stdio (newline-delimited JSON-RPC)
-function startServer(env) {
-  const py = process.env.STUDIO_PYTHON
-    ? process.env.STUDIO_PYTHON.split(" ")
-    : spawnSync("uv", ["--version"]).status === 0
-      ? ["uv", "run", "--project", path.join(REPO, "mcp-server"), "python"]
-      : ["python3"];
-  const proc = spawn(py[0], [...py.slice(1), path.join(REPO, "mcp-server", "server.py")], {
-    cwd: path.join(REPO, "mcp-server"), env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"],
-  });
-  let buf = "", log = "", nextId = 1;
-  const pending = new Map();
-  const notes = []; // notifications from the server (notifications/progress of a waiting export call)
-  proc.stderr.on("data", (d) => (log += d));
-  proc.stdout.on("data", (d) => {
-    buf += d;
-    for (let i; (i = buf.indexOf("\n")) >= 0; ) {
-      const line = buf.slice(0, i).trim();
-      buf = buf.slice(i + 1);
-      let msg = null;
-      try { msg = JSON.parse(line); } catch { /* not a message */ }
-      if (msg && msg.id != null && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
-      else if (msg && msg.method && msg.id == null) notes.push(msg);
-    }
-  });
-  proc.on("exit", (code) => { for (const done of pending.values()) done({ error: { message: `server exited (${code}): ${log.slice(-2000)}` } }); });
-  const request = (method, params) => new Promise((resolve, reject) => {
-    const id = nextId++;
-    pending.set(id, (m) => (m.error ? reject(new Error(m.error.message || JSON.stringify(m.error))) : resolve(m.result)));
-    proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
-  });
-  const notify = (method, params) => proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method, ...(params ? { params } : {}) }) + "\n");
-  /** a tool's JSON answer; {error} from the tool throws unless allowed. The contract (server.py `tool`): an answer
-   * {error} is an MCP error result (isError) with that JSON as its text, and an isError result says why */
-  const call = async (name, args = {}, { allowError = false, raw = false, progressToken = null } = {}) => {
-    const r = await request("tools/call", { name, arguments: args, ...(progressToken ? { _meta: { progressToken } } : {}) });
-    const text = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
-    let out;
-    try { out = JSON.parse(text); } catch { throw new Error(`${name}${r.isError ? " (isError)" : ""}: ${text}`); }
-    if (!!out.error !== !!r.isError) throw new Error(`${name}: {error} and isError disagree (isError ${!!r.isError}): ${text.slice(0, 400)}`);
-    if (out.error && !allowError) throw new Error(`${name}: ${out.error}`);
-    return raw ? { out, result: r } : out;
-  };
-  return { proc, request, notify, call, notes, log: () => log };
-}
 
 /** share of the PNG's pixels within ±12 of `rgb` (ffmpeg decodes it) */
 function colourShare(png, rgb) {

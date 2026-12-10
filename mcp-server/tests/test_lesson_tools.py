@@ -858,3 +858,117 @@ def test_set_backdrop_takes_what_lesson_get_shows(studio) -> None:
     assert _story(studio["stories"], "engawa")["scenes"] == before
     with pytest.raises(lt.LessonToolError, match=r"dango 9"):
         lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": "talk", "set": "engawa", "params": {"tray": 9}}])
+
+
+# ------------------------------------------------------------------ furigana VOICEVOX misreads: asked (elicitation)
+class _AskingClient:
+    """a client's side of ctx.elicit: records each question, answers from `answers` ("decline" or the form's fields)"""
+
+    def __init__(self, answers: list, can: bool = True) -> None:
+        from mcp.types import ClientCapabilities, ElicitationCapability, FormElicitationCapability
+        self.client_capabilities = ClientCapabilities(elicitation=ElicitationCapability(form=FormElicitationCapability())) if can else ClientCapabilities()
+        self.answers = list(answers)
+        self.asked: list[tuple[str, dict]] = []
+
+    async def elicit(self, message, schema):
+        from mcp.server.elicitation import AcceptedElicitation, DeclinedElicitation
+        self.asked.append((message, schema.model_json_schema()))
+        a = self.answers.pop(0)
+        return DeclinedElicitation() if a == "decline" else AcceptedElicitation(data=schema(**a))
+
+
+def _misread_lesson(lid: str) -> str:
+    made = lt.lesson_create(lid, "くに", "Đất nước")
+    ed = lt.lesson_edit(lid, [{"op": "add_line", "scene": "talk", "ja": "{日本|にほん}の {朝|あさ}です。", "vi": "Buổi sáng ở Nhật."}],
+                        base_version=made["version"])
+    return ed["version"]
+
+
+def test_a_misread_furigana_is_asked_and_a_yes_voices_it_again_from_the_furigana(studio) -> None:
+    import asyncio
+    import server
+    version = _misread_lesson("kuni")
+    client = _AskingClient([{"use_furigana": True, "reading": "にほんの あさです。"}])
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni", base_version=version, ctx=client)))
+    (message, form), = client.asked
+    assert "l04" in message and "ニッポン" in message and "日本=にほん" in message and "「にほんの あさです。」" in message
+    assert form["properties"]["reading"]["default"] == "にほんの あさです。" and form["properties"]["use_furigana"]["default"] is True
+    assert vo["asked"] == {"l04": "fixed"} and vo["revoiced"] == ["l04"] and "readings" not in vo, vo
+    assert _FakeVoicevox.spoken[-1] == "にほんの あさです。", "voiced again from the reading"
+    line = next(ln for ln in _story(studio["stories"], "kuni")["scenes"][1]["lines"] if ln["id"] == "l04")
+    assert line["ttsText"] == "にほんの あさです。" and vo["version"] == lt._read("kuni")[2], "saved, and the answer's version is the lesson's"
+
+
+def test_a_misread_declined_or_a_client_that_cannot_ask_keeps_the_readings(studio) -> None:
+    import asyncio
+    import server
+    version = _misread_lesson("kuni")
+    no = _AskingClient(["decline"])
+    _FakeVoicevox.spoken = []
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni", base_version=version, ctx=no)))
+    assert vo["asked"] == {"l04": "decline"} and set(vo["readings"]) == {"l04"} and "ニッポン" in vo["readings"]["l04"]
+    assert _FakeVoicevox.spoken[-1] == "日本の朝です。" and _FakeVoicevox.spoken.count("日本の朝です。") == 1 and "ttsText" not in _story(studio["stories"], "kuni")["scenes"][1]["lines"][-1], "nothing voiced again"
+    # a client without elicitation, or ask=False: the readings as before, nobody asked
+    version = _misread_lesson("kuni2")
+    mute = _AskingClient([], can=False)
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni2", base_version=version, ctx=mute)))
+    assert set(vo["readings"]) == {"l04"} and "asked" not in vo and mute.asked == []
+    version = _misread_lesson("kuni3")
+    quiet = _AskingClient([{"use_furigana": True, "reading": "x"}])
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni3", base_version=version, ask=False, ctx=quiet)))
+    assert set(vo["readings"]) == {"l04"} and quiet.asked == []
+
+
+# ------------------------------------------------------------------ lesson_play: the lesson in the chat (MCP Apps)
+def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(studio, monkeypatch) -> None:
+    import asyncio
+    import base64
+    import io
+    import zipfile
+    import lesson_app
+    import server
+    made = lt.lesson_create("asobi", "あそび", "Chơi")
+    lt.lesson_edit("asobi", [{"op": "insert_block", "block": "kaimono", "cast": {"a": "piyo", "b": "neko"}}], base_version=made["version"])
+    for_model, for_view, package = lesson_app.play("asobi", scene=9, aspect="9x16", autoplay=True)
+    assert for_view["scene"] == 2 and for_view["aspect"] == "9:16" and for_view["autoplay"] is True, "scene clamped, aspect named"
+    shop = for_view["scenes"][2]
+    assert shop["game"] == "tap" and [ln.get("kind") for ln in shop["lines"]][-1] == "game", "the game's done line is in the script"
+    assert shop["lines"][0]["ja"].startswith("すみません") and shop["lines"][0]["vi"]
+    pkg = zipfile.ZipFile(io.BytesIO(base64.b64decode(package["base64"])))
+    assert json.loads(pkg.read("manifest.json"))["id"] == "asobi" and for_model["package_bytes"] == package["bytes"]
+    assert for_view["package"] == {"name": "asobi.lesson.zip", "bytes": package["bytes"], "meta": lesson_app.PACKAGE_META}
+    assert for_view["player"] == lesson_app.DEFAULT_PLAYER and for_model["link"] == f"{lesson_app.DEFAULT_PLAYER}?story=asobi&scene=2"
+    assert "base64" not in json.dumps(for_model) and "base64" not in json.dumps(for_view), "the package only in _meta"
+    # too big for a chat app: no package, the site's copy, and why
+    monkeypatch.setattr(lesson_app, "MAX_PACKAGE_BYTES", 100)
+    _, big, none = lesson_app.play("asobi")
+    assert none is None and big["package"] is None and "MB" in big["note"]
+    monkeypatch.setattr(lesson_app, "MAX_PACKAGE_BYTES", 6 * 1024 * 1024)
+    # through the server: the model's text, the View's script, the package in _meta (no client shows it to a model)
+    res = asyncio.run(server.mcp.call_tool("lesson_play", {"lesson_id": "asobi"}))
+    text = json.loads(res.content[0].text)
+    assert not res.is_error and res.structured_content["scenes"][2]["lines"][0]["ja"].startswith("すみません")
+    assert res.meta[lesson_app.PACKAGE_META]["bytes"] == text["package_bytes"] and "MCP Apps" in text["shown"]
+    assert "base64" not in res.content[0].text
+    bad = asyncio.run(server.mcp.call_tool("lesson_play", {"lesson_id": "nope"}))
+    assert bad.is_error and "nope" in bad.content[0].text
+    # another player (a local preview): JP_STUDIO_PLAYER_URL, ending with /
+    monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "http://127.0.0.1:4173/jp-pixel-story")
+    assert lesson_app.player_url() == "http://127.0.0.1:4173/jp-pixel-story/" and lesson_app.player_origin() == "http://127.0.0.1:4173"
+    monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "file:///x")
+    with pytest.raises(lesson_app.LessonAppError):
+        lesson_app.player_url()
+
+
+def test_lesson_play_is_bound_to_its_view_which_may_frame_only_the_player() -> None:
+    import asyncio
+    import lesson_app
+    import server
+    tool = next(t for t in asyncio.run(server.mcp.list_tools()) if t.name == "lesson_play")
+    assert tool.meta["ui"]["resourceUri"] == lesson_app.VIEW_URI and tool.annotations.read_only_hint
+    res = next(r for r in asyncio.run(server.mcp.list_resources()) if str(r.uri) == lesson_app.VIEW_URI)
+    assert res.mime_type == "text/html;profile=mcp-app"
+    assert res.meta["ui"]["csp"] == {"frameDomains": [lesson_app.player_origin()]}, "frames from the player's site only"
+    html = asyncio.run(server.mcp.read_resource(lesson_app.VIEW_URI))[0].content
+    assert html.startswith("<!doctype html>") and '"ui/initialize"' in html and "ui/notifications/tool-result" in html
+    assert "fetch(" not in html, "no network of its own: the package comes in the result"

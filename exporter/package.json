@@ -20,7 +20,8 @@
     "test:media": "node tests/media.e2e.mjs",
     "test:parallel": "node tests/parallel.e2e.mjs",
     "test:karaoke": "node tests/karaoke.e2e.mjs",
-    "test:embed": "node tests/embed.e2e.mjs"
+    "test:embed": "node tests/embed.e2e.mjs",
+    "test:mcpapp": "node tests/mcpapp.e2e.mjs"
   },
   "dependencies": {
     "playwright": "1.65.2"
