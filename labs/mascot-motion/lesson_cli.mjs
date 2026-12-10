@@ -38,7 +38,7 @@ export function loadStudio() {
   };
   vm.createContext(sandbox);
   // the sets' code too: SET_FEET reads the ground of the village (MM.FEET) and the snowfield (MM.SNOW_GROUND) from them
-  for (const f of ["mascots.js", "world.js", "world2.js", "world3.js", "props.js", "keyframes.js", "motioncard.js", "lesson.js"]) {
+  for (const f of ["mm_core.js", "world.js", "world2.js", "world3.js", "props.js", "motioncard.js", "lesson.js"]) {
     vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
   }
   const MM = sandbox.window.MM;

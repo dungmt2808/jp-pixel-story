@@ -23,8 +23,11 @@ Mở `index.html` cần một web server tĩnh (font và `audio/manifest.json` t
 
 ## Cấu trúc
 
-- `mascots.js`: 3 mascot gốc (タヌ tanuki, ピヨ gà con, ダイフク bánh daifuku dâu) dựng từ hình elip / viên nang /
-  đa giác. Mỗi khung: tính tư thế → **raster lại thành pixel** (đổ bóng 2 tông, viền ngoài + viền chỗ chồng nhau,
+- `mm_core.js` (**sinh ra**, đừng sửa tay): lõi mascot — `window.MM` — dựng từ lõi TypeScript của bài học
+  (`web/src/engine/mascot/`: `cast.ts` dàn nhân vật, `keyframes.ts` động tác bằng dữ liệu, `labsMM.ts` API của trang lab;
+  `cd web && npm run gen:labs-core`). Một lõi cho bài học, Studio, các tập và công cụ Node; nét vẽ của lõi lab đã duyệt
+  được khoá trong `web/tests/mascot_golden.test.mjs`. Dàn gốc (タヌ tanuki, ピヨ gà con, ダイフク bánh daifuku dâu…) dựng từ
+  hình elip / viên nang / đa giác. Mỗi khung: tính tư thế → **raster lại thành pixel** (đổ bóng 2 tông, viền ngoài + viền chỗ chồng nhau,
   mặt bằng stamp ở cỡ nhỏ, hình học ở cỡ lớn). Tư thế được lượng tử hoá theo pixel nên đứng yên không "sôi".
   20 hành động: `idle walk run hop happy wave bow surprise cry laugh eat sleep think catch point nod yawn
   lookup talk roll`. `MM.lipTimeline` + `MM.mouthAt`: khẩu hình từ kana.
@@ -46,7 +49,7 @@ nên ダイフク dùng bản lite với câu trần.
 
 ## Đưa vào engine chính (bước sau)
 
-1. Port `mascots.js` thành `web/src/engine/mascot/cast.ts` (giống `stackchan.ts`): `people` kind `"mascot:<key>"`,
+1. (Đã làm; nay chỉ còn **một** lõi `web/src/engine/mascot/`, trang lab nạp bản dựng `mm_core.js`.) `people` kind `"mascot:<key>"`,
    `cues` gọi hành động (`{"at": ..., "who": "tanu", "do": "bow"}`), `actors` cận cảnh dùng cùng nhân vật ×3.
 2. Khẩu hình lấy từ `audio_query` của VOICEVOX (mora + độ dài thật) khi `voicevox_generate_story_audio` chạy.
 3. Thiết kế nhân vật: vẽ concept bằng AI (STYLE-v2), rồi dịch sang hình khối trong `mascots.js`
@@ -57,7 +60,7 @@ nên ダイフク dùng bản lite với câu trần.
 
 Trả lời câu hỏi "dàn cố định thì kể được bao nhiêu chuyện": các bạn là **diễn viên**.
 
-- **Tủ đồ** (`MM.COSTUMES` trong `mascots.js`): `ojiisan` (áo hanten, râu, lông mày bạc, `{kasa: true}` nón rơm),
+- **Tủ đồ** (`MM.COSTUMES`, `COSTUMES` trong `web/src/engine/mascot/cast.ts`): `ojiisan` (áo hanten, râu, lông mày bạc, `{kasa: true}` nón rơm),
   `obaasan` (khăn tenugui, kính tròn, tạp dề), `musume` (kimono đỏ, obi vàng, hoa cài). Đồ chồng lên nhân vật, nên
   lá của タヌ vẫn nhô khỏi nón, quả dâu của ダイフク vẫn thò khỏi khăn.
 - **ぽん** (`poof` trong `theater_src.js`): khói che đúng lúc đổi đồ, hoặc đổi hẳn thân (ピヨ ⇄ chim hạc).
@@ -114,7 +117,7 @@ Phiên cloud không có VOICEVOX sẵn: nếu có `dockerd` thì `dockerd &` r�
 cảnh rộng ×1; `?set=motions` cho các động tác buồn của `motions.json`, `?t=1.3` chọn thời điểm (giọt lệ đang rơi).
 Dùng nó trước khi viết một tập mới có cảm xúc mạnh.
 
-Bộ biểu cảm (trong `mascots.js`, giới hạn trong `MM.RANGE` nên AI và Studio dùng được ngay):
+Bộ biểu cảm (trong lõi mascot `cast.ts`, giới hạn trong `MM.RANGE` nên AI và Studio dùng được ngay):
 
 | Thông số | Ý nghĩa |
 | :-- | :-- |
@@ -145,7 +148,7 @@ nhấn giữ để タヌ viết thư dọc (縦書き), giữa chừng một gi
 
 ## 編む・釣る — hành động khó = 4 lớp (`crafts.html`)
 
-1. **Thân người bằng dữ liệu keyframe** (`motions.json`, chạy bằng `keyframes.js`): `weave_hat`, `hat_up`, `cast`,
+1. **Thân người bằng dữ liệu keyframe** (`motions.json`, chạy bằng lõi `keyframes.ts` → `mm_core.js`): `weave_hat`, `hat_up`, `cast`,
    `wait_fish`, `reel`, `show_fish`. Mỗi key là vài thông số tư thế + `ease` (linear/in/out/inOut/back/bounce/step),
    có thể đặt trên một động tác nền (`"base": "sit"`), có sự kiện (`"emit": "release"` = thả phao). `MM.checkMotion`
    chặn thông số ngoài giới hạn: đây là định dạng để AI viết động tác mới từ một câu mô tả.
@@ -160,8 +163,8 @@ giọng: `uv run python ../labs/mascot-motion/gen_voices_vv.py crafts`, ghi: `PA
 ## Tay chính / tay phụ (`main` trong `motions.json`)
 
 Như clip Veo: **tay chính vẽ trước thân, tay phụ vẽ sau thân**. Mỗi động tác (hoặc mỗi vai trong duet) ghi
-`"main": "R"` hoặc `"L"` (theo phía màn hình); `keyframes.js` đổi thành `armMain` theo hướng nhân vật đang quay,
-`mascots.js` đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
+`"main": "R"` hoặc `"L"` (theo phía màn hình); lõi động tác (`keyframes.ts`) đổi thành `armMain` theo hướng nhân vật đang
+quay, lõi nhân vật (`cast.ts`) đổi lớp vẽ của hai tay (tay chính mang nhãn `armN` để vẽ đè lên bạn diễn). Ôm (`hug_duet`): タヌ tay
 phải chính ôm phía trước ピヨ, tay trái phụ vòng sau lưng; ピヨ ngược lại (`"main": {"A": "R", "B": "L"}`).
 Ôm một phía (`hug_one`): chỉ A ôm. `armLTurn` = 1 xoay người A: vai xa ra trước ngực (`MM.SHOULDER_TURNED`), tay xa đặt
 lên thân B; tay gần vòng sau lưng B. `"layerOrder": "wrapA"` vẽ A (trừ tay `armN`), B, rồi tay `armN` của A. Hai tay
@@ -287,13 +290,14 @@ biết rõ giới hạn của từng khớp.
 
 Tập お月見 đã có bản **bài học** `web/public/stories/tsukimi` (dựng bằng `art-src/tsukimi/build_story.py`): cùng kịch bản,
 cùng giọng VOICEVOX (clip của `audio/tsukimi.json` → MP3, `ttsHash` theo `tts_spec`), cùng bối cảnh — `world.js` / `world3.js`
-được engine chính nạp **nguyên văn** (`web/src/engine/proc/labsWorlds.ts`), dàn nhân vật vẽ bằng lõi TypeScript giống từng
-pixel `mascots.js` (`web/tests/mascot_parity.test.mjs`) và mọi động tác của `motions.json` có sẵn trong mọi bài học.
+được engine chính nạp **nguyên văn** (`web/src/engine/proc/labsWorlds.ts`), dàn nhân vật vẽ bằng **chính** lõi mà Studio nạp
+(`web/src/engine/mascot/` → `mm_core.js`; `web/tests/mascot_golden.test.mjs`, `mascot_parity.test.mjs`) và mọi động tác của `motions.json` có sẵn trong mọi bài học.
 Vì vậy:
 
 - `world*.js` phải là hàm thuần của (thời gian, trạng thái) — không `Math.random`, không đọc đồng hồ — vì video xuất từ bài
   học phải tất định.
-- Sửa `mascots.js` / `keyframes.js` thì sửa cùng lúc `web/src/engine/mascot/*.ts`; test parity báo ngay nếu hai bên lệch.
+- Lõi mascot chỉ có một nơi: sửa `web/src/engine/mascot/*.ts`, chạy `cd web && npm run gen:labs-core` rồi `npm test`
+  (`mm_core.js` cũ → test báo; nét vẽ đổi → test golden báo; `UPDATE_GOLDEN=1` chỉ khi cố ý đổi).
 - Động tác mới trong Studio (lưu vào `motions.json`) dùng được trong `story.json` bằng `{"who": "tanu", "do": "<tên>"}`.
 
 

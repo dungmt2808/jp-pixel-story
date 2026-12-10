@@ -1,81 +1,47 @@
 /**
- * Pixel parity: the TypeScript mascot core (web/src/engine/mascot/, used by the lessons) must draw EXACTLY what the
- * owner-approved lab core draws (labs/mascot-motion/mascots.js + keyframes.js, used by タヌ Studio and the episodes).
+ * Pixel parity: the lessons' mascot core as the web app runs it (web/src/engine/mascot/index.ts: the default registries,
+ * タヌ Studio's motions.json / characters.json bundled by sharedPack.ts) must draw EXACTLY what タヌ Studio and the
+ * episodes draw (labs/mascot-motion/mm_core.js, the build of the same core, motions.json loaded by MM.loadMotions).
  * Every character x costume x action (code actions + every motion of motions.json) x size x time x facing, plus the
  * duets, is rasterized by both and every blit (position, size, RGBA bytes) is compared.
- * (The first run found TS `sit` and `talk` drifting from the lab: 2,100 of 15,600 frames differed.)
+ * (Before one core, this compared two: the first run found TS `sit` and `talk` drifting from the lab — 2,100 of 15,600
+ * frames differed. What the lab core drew is pinned in mascot_golden.test.mjs.)
  * And every costume fits every body: each was drawn for one cast member and kept its numbers on the others; and a hug
  * holds every partner by the body (a crane's stands high on its legs).
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { LABS, PixelCanvas, frameDiff, loadLabCore } from "./mascot_lab.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const LABS = path.resolve(here, "../../labs/mascot-motion");
-
-/** a canvas that records what is drawn: both cores rasterize into a scratch (putImageData) and blit it (drawImage),
- * so a frame is the list of blits: where, how big, and the exact RGBA bytes */
-class PixelCanvas {
-  constructor() { this.width = 1; this.height = 1; this.img = null; this.blits = []; }
-  getContext() {
-    const cv = this;
-    return {
-      canvas: cv, fillStyle: "", globalAlpha: 1,
-      save() {}, restore() {}, fillRect() {}, beginPath() {}, ellipse() {}, fill() {}, arc() {},
-      createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-      putImageData(img) { cv.img = img; },
-      drawImage(src, sx, sy, sw, sh, dx, dy) {
-        const s = src.img;
-        const rows = [];
-        for (let y = 0; y < sh; y++) rows.push(Buffer.from(s.data.buffer, s.data.byteOffset + ((sy + y) * s.width + sx) * 4, sw * 4));
-        cv.blits.push({ at: `${Math.round(dx)},${Math.round(dy)},${sw}x${sh}`, px: Buffer.concat(rows) });
-      },
-    };
-  }
-}
-/** number of differing blits (position, size or bytes) */
-const frameDiff = (a, b) => {
-  let n = Math.abs(a.blits.length - b.blits.length);
-  for (let i = 0; i < Math.min(a.blits.length, b.blits.length); i++) {
-    if (a.blits[i].at !== b.blits[i].at || !a.blits[i].px.equals(b.blits[i].px)) n++;
-  }
-  return n;
-};
 
 // the lab core, as the studio loads it
-const sandbox = {
-  window: { MM: {} }, document: { createElement: () => new PixelCanvas() }, console, Math, Object, Array, Number, String,
-  Set, Map, Uint8Array, Uint32Array, Int16Array, Uint8ClampedArray, JSON, Error, performance,
-};
-vm.createContext(sandbox);
-for (const f of ["mascots.js", "keyframes.js"]) vm.runInContext(fs.readFileSync(path.join(LABS, f), "utf8"), sandbox, { filename: f });
-const L = sandbox.window.MM;
+const L = loadLabCore();
 L.loadCharacters(JSON.parse(fs.readFileSync(path.join(LABS, "characters.json"), "utf8")));
 const motions = JSON.parse(fs.readFileSync(path.join(LABS, "motions.json"), "utf8"));
-for (const [k, v] of Object.entries(motions)) if (!k.startsWith("_")) (v.tracks ? L.defineDuet : L.defineMotion)(k, v);
+L.loadMotions(JSON.parse(JSON.stringify(motions)));
 
-// the TS core
+// the web app's core
 globalThis.document = { createElement: () => new PixelCanvas() };
 const res = await build({ entryPoints: [path.resolve(here, "../src/engine/mascot/index.ts")], bundle: true, format: "esm", platform: "node", write: false, logLevel: "silent" });
 const T = await import(`data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text).toString("base64")}`);
-const cast = new T.MascotCastRegistry();
-const reg = new T.MotionRegistry(T.BUILTIN_ACTIONS, T.applyReach);
-reg.loadPack(motions);
+const cast = T.defaultMascotCast;
+const reg = T.defaultMotionRegistry;
+assert.deepEqual(Object.keys(reg.motions).sort(), Object.keys(L.MOTIONS).sort(), "the web app's shared pack = the studio's motions.json");
 
 const costumeOpts = (cos) => { const [c, x] = cos.split("+"); return { costume: c || undefined, costumeOpts: x ? { kasa: true } : {} }; };
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log(`  ✓ ${name}`); }
-console.log("Running mascot parity (labs JS vs TS core)...");
+console.log("Running mascot parity (the web app's core vs the lab build mm_core.js)...");
 
 test("every character x costume x action x size x time x facing draws the same pixels in both cores", () => {
   const solo = [...Object.keys(T.BUILTIN_ACTIONS), ...Object.keys(motions).filter((k) => !k.startsWith("_") && !motions[k].tracks)];
   const bad = [];
   let n = 0;
-  // CI matrix (~1.3k frames, ~15 s): every action on every character at two sizes / times and mirrored, the costumes on
+  // CI matrix (~1.3k frames, ~8 s): every action on every character at two sizes / times and mirrored, the costumes on
   // a spread of actions. PARITY_FULL=1 runs the full product (15.6k frames, ~2.5 min) after a big change to a core.
   const FULL = process.env.PARITY_FULL === "1";
   const cases = [];

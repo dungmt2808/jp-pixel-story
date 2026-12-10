@@ -129,7 +129,7 @@ có một key mang tư thế của lúc đó; các key sau điểm cắt bị b�
 Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhân vật đang chọn để thấy ngay nó trông thế nào khi cử
 động. Chọn *Đồ* và hướng ở thanh trên sân khấu.
 
-- **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (`mascots.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
+- **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (lõi mascot `web/src/engine/mascot/cast.ts`, trang Studio nạp bản dựng `mm_core.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
   **Nhân bản thành khách mới để sửa**.
 - **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
   Nhân bản từ ネコ座長 / つる để có điểm khởi đầu.
@@ -372,8 +372,9 @@ Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert
 - Trong Studio vẫn dán được `{"key": "<tên>", "spec": {…}}` vào *Dán JSON từ chatbot khác*: chung một cách đọc và kiểm
   tra với dòng lệnh.
 - Agent dùng MCP: `character_export_card` / `character_import_card` (hoặc `mascot_register_guest` khi đã có sẵn spec).
-- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ
-  đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio.
+- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (một lõi TypeScript `web/src/engine/mascot/` cho cả bài học lẫn Studio;
+  Studio nạp bản dựng `mm_core.js`), nên AI khác chỉ đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio
+  (`cd web && npm run gen:labs-core`, rồi `npm test`: test golden báo ngay nếu nét vẽ đổi).
 
 ### 9.4. AI soạn bài học — MCP cho Studio
 Một agent (Claude Code…) làm bằng lệnh những gì người soạn bài làm bằng chuột trong tab Bài học. Các lệnh gọi **chính mã**

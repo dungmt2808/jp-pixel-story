@@ -59,7 +59,7 @@ export function loadCore() {
     Set, Map, Uint8Array, Uint32Array, Int16Array, Uint8ClampedArray, JSON, Error, performance,
   };
   vm.createContext(sandbox);
-  for (const f of ["mascots.js", "keyframes.js", "motioncard.js"]) vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
+  for (const f of ["mm_core.js", "motioncard.js"]) vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
   const MM = sandbox.window.MM;
   // CHARACTERS_JSON: another characters.json (tests, character_card.mjs on a copy)
   const chars = process.env.CHARACTERS_JSON ? path.resolve(process.env.CHARACTERS_JSON) : path.join(HERE, "characters.json");

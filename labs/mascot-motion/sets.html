@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
 <canvas id="c" width="320" height="200" style="width:960px;height:600px;image-rendering:pixelated"></canvas>
-<script src="mascots.js"></script><script src="world.js"></script><script src="world2.js"></script>
+<script src="mm_core.js"></script><script src="world.js"></script><script src="world2.js"></script>
 <script>
 const c = document.getElementById('c'), x = c.getContext('2d');
 function put(k, cos, opts, a, px, py, s, t, face) { const m = MM.makeMascot(k, px, py, {seed:.3, s: s||1, facing: face||1}); m.costume = cos; m.costumeOpts = opts||{}; m.action=a; m.dist=t*30; MM.updatePose(m,t); MM.drawMascot(x,m); }

@@ -1,5 +1,5 @@
 /**
- * props.js (the pond, the rod, the bobber) reads the cast's outline colour when it loads; in the lab mascots.js
+ * props.js (the pond, the rod, the bobber) reads the cast's outline colour when it loads; in the lab mm_core.js
  * sets it first. The app draws the cast with its TS port (engine/mascot/cast.ts), so the colour is lent here,
  * between world2.js and props.js (labsWorlds.ts imports them in that order).
  */

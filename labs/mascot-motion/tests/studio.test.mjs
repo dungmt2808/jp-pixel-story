@@ -1,5 +1,5 @@
 /**
- * Unit tests for labs/mascot-motion (mascots.js + keyframes.js + motions.json).
+ * Unit tests for labs/mascot-motion (the mascot core mm_core.js + motions.json).
  * Runs in pure Node using a lightweight 2D canvas mock inside node:vm.
  */
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ function loadStudioRuntime() {
     },
   };
   vm.createContext(sandbox);
-  for (const fname of ["mascots.js", "keyframes.js", "motioncard.js", "lesson.js"]) {
+  for (const fname of ["mm_core.js", "motioncard.js", "lesson.js"]) {
     const code = fs.readFileSync(path.join(rootDir, fname), "utf8");
     vm.runInContext(code, sandbox, { filename: fname });
   }
@@ -332,7 +332,7 @@ test("solveTwoBoneIK, stepSprings, data-driven drawDuet, and raster cache", () =
 
 test("the lab core speaks the generated schema (web/src/engine/mascot/schema.json): ranges, eyes, mouths, eases, cast", () => {
   const schema = JSON.parse(fs.readFileSync(path.resolve(rootDir, "../../web/src/engine/mascot/schema.json"), "utf8"));
-  assert.deepEqual(JSON.parse(JSON.stringify(MM.RANGE)), schema.ranges, "MM.RANGE (keyframes.js) != TS RANGE");
+  assert.deepEqual(JSON.parse(JSON.stringify(MM.RANGE)), schema.ranges, "MM.RANGE (mm_core.js) != schema.json ranges");
   assert.deepEqual([...MM.EYES], schema.eyes);
   assert.deepEqual([...MM.MOUTHS], schema.mouths);
   assert.deepEqual(Object.keys(MM.EASE), schema.eases);

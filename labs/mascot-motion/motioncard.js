@@ -19,7 +19,7 @@
  * (number | name | name.x | name.y, joined by + -), op one of < <= > >= == !=  (== on numbers allows ±0.5).
  * Over a time range every frame (30 fps) must pass, or one frame with "any": true.
  *
- * Works in the studio (window.MM) and in Node (motion_card.mjs loads mascots.js + keyframes.js + this file).
+ * Works in the studio (window.MM) and in Node (motion_card.mjs loads mm_core.js + this file).
  */
 (function () {
   "use strict";
@@ -434,7 +434,7 @@
     return { key: String(key), spec };
   }
   const lum = (hex) => { const n = parseInt(String(hex).slice(1), 16); return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };
-  /** errors (it cannot be cast: mascots.js checkCharacter, a main-cast key) and warnings (shadows not darker) */
+  /** errors (it cannot be cast: MM.checkCharacter, a main-cast key) and warnings (shadows not darker) */
   function validateCharacter(key, spec) {
     const errors = MM.checkCharacter(key, spec || {});
     if ((MM.BUILTIN_DEFS || []).includes(key)) errors.push(`${key}: a main-cast character — pick another key`);

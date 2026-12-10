@@ -17,6 +17,7 @@
     "**/node_modules/**",
     "**/dist/**",
     "exporter/out/**",
-    "labs/mascot-motion/*_src.js"
+    "labs/mascot-motion/*_src.js",
+    "labs/mascot-motion/mm_core.js"
   ]
 }

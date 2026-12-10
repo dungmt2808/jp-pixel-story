@@ -1,10 +1,10 @@
 /**
- * Procedural pixel mascots — fixed cast + customizable guests rasterized cleanly onto the 320x200 frame
+ * Procedural pixel mascots (the one mascot core: the lessons import it, the lab pages load its build mm_core.js —
+ * labsMM.ts) — fixed cast + customizable guests rasterized cleanly onto the 320x200 frame
  * with consistent 1-2 px outlines, 2-bone arm IK, secondary springs, lip-sync, costumes, and a 128-entry
  * pose-hash LRU raster cache.
  */
-import { MotionRegistry } from "./keyframes";
-import { installMascotPacks } from "./sharedPack";
+import type { MotionRegistry } from "./keyframes";
 import type {
   BipedGuestSpec,
   BirdGuestSpec,
@@ -458,7 +458,7 @@ type Pt = [number, number];
 
 // Each costume was drawn for one body (おじいさん on タヌ, おばあさん on ダイフク, むすめ on ピヨ: タヌ劇場) and is drawn
 // exactly so on it and on the bodies it already fitted. On another body plan (`plan`: the wearer's skeleton) it is
-// fitted to that body's landmarks (labs/mascot-motion/mascots.js FIT, pixel-identical: mascot_parity.test.mjs).
+// fitted to that body's landmarks (the lab core's FIT, pixel-identical: mascot_golden.test.mjs).
 const FIT: Record<string, { body: [number, number, number, number]; top: number; dress: number; mouth: number; hatZ: number; flat: boolean }> = {
   wing: { body: [0, -11.5, 11.2, 10.6], top: -22.1, dress: -9.2, mouth: -11.4, hatZ: 6.45, flat: false },
   nub: { body: [0, -10.5, 13.4, 10.6], top: -21.1, dress: -6.6, mouth: -8.1, hatZ: 3.95, flat: true },
@@ -1154,10 +1154,10 @@ export function checkCharacter(key: string, spec: GuestSpec): string[] {
   }
   if (spec.kind === "biped") {
     if (spec.ears && !(GUEST_SCHEMA.biped.ears as readonly string[]).includes(spec.ears)) {
-      errs.push(`${key}: ears ${spec.ears}`);
+      errs.push(`${key}: ears ${spec.ears} (${GUEST_SCHEMA.biped.ears})`); // the choices, as the studio shows them
     }
     if (spec.tail && !(GUEST_SCHEMA.biped.tail as readonly string[]).includes(spec.tail)) {
-      errs.push(`${key}: tail ${spec.tail}`);
+      errs.push(`${key}: tail ${spec.tail} (${GUEST_SCHEMA.biped.tail})`);
     }
     if (spec.bowtie && !HEX.test(spec.bowtie)) errs.push(`${key}: bowtie = #rrggbb or nothing`);
     if (spec.height != null && !(spec.height >= 24 && spec.height <= 44)) errs.push(`${key}: height 24..44`);
@@ -1379,7 +1379,7 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
     return { mouth: k > 0.4 ? "o" : "small", eyes: k > 0.3 ? "closed" : "dot", armL: 2.0 * k, armR: 2.0 * k, sq: -0.08 * k, lean: -0.08 * k, turn: 0.4 };
   },
   lookup: (t, m) => ({ lookY: -1, lookX: 0.4, eyes: blink(t, m.seed) ? "blink" : "dot", mouth: "o", headTilt: -0.15, turn: 0.6 }),
-  // as labs/mascot-motion/mascots.js: idle (with its glances) + the near arm gesturing, half turned
+  // as the lab core drew it: idle (with its glances) + the near arm gesturing, half turned
   talk: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), armR: 0.4 + Math.sin(t * 3) * 0.25, turn: 0.5 }),
   fly: (t) => {
     const w = Math.sin(t * 11);
@@ -1405,7 +1405,7 @@ export const BUILTIN_ACTIONS: Record<string, MascotActionFn> = {
   knock: (t) => ({ armR: 1.5 + Math.max(0, Math.sin(t * 14)) * 0.35, armL: 0.1, lean: 0.05, eyes: "dot", mouth: "smile", turn: 1 }),
   shiver: (t) => ({ headX: Math.round(Math.sin(t * 45)) * 0.35, armL: 0.9, armR: 0.9, sq: 0.06, eyes: "squeeze", mouth: "wavy", blush: 0.6 }),
   peek: () => ({ lean: 0.22, headTilt: 0.12, eyes: "wide", mouth: "o", armR: 1.1, armL: 0.2, turn: 1 }),
-  // as labs/mascot-motion/mascots.js: idle (breath, glances, blinks) with its own slower squash and folded legs
+  // as the lab core drew it: idle (breath, glances, blinks) with its own slower squash and folded legs
   sit: (t, m) => ({ ...BUILTIN_ACTIONS.idle(t, m), sq: 0.1 + 0.03 * Math.sin((TAU * t) / 2.6), legL: -1, legR: -1, footLx: 2, footRx: 2 }),
 };
 
@@ -1606,8 +1606,8 @@ export function applyReach(m: MascotInstance, target: readonly [number, number],
   }
 }
 
-export function stepSprings(m: MascotInstance, dt: number): MascotPose {
-  if (!m || !m.pose) return m.pose;
+export function stepSprings(m: MascotInstance | null | undefined, dt: number): MascotPose {
+  if (!m || !m.pose) return (m && m.pose) as MascotPose; // nothing to move (it read m.pose of a null mascot and threw)
   const hop = m.pose.hop || 0;
   const lean = m.pose.lean || 0;
   if (!m.springs) {
@@ -1738,6 +1738,8 @@ export class MascotCastRegistry {
   readonly colors: Record<string, string> = { ...DEFAULT_COLORS };
   readonly defs: Record<string, MascotDef>;
   paletteVersion = 1;
+  /** an action no pack defines plays idle and says so once (console.warn); the lab build plays idle quietly, as the lab did */
+  warnUnknownActions = true;
 
   private scratch: HTMLCanvasElement | ScratchCanvasLike | null = null;
   private scratchCtx: ReturnType<ScratchCanvasLike["getContext"]> | null = null;
@@ -1831,7 +1833,7 @@ export class MascotCastRegistry {
 
   updatePose(m: MascotInstance, time: number, motionReg?: MotionRegistry): MascotPose {
     const actMap = motionReg ? motionReg.actions : BUILTIN_ACTIONS;
-    const cur = actMap[m.action] || BUILTIN_ACTIONS[m.action] || unknownAction(m.action);
+    const cur = actMap[m.action] || BUILTIN_ACTIONS[m.action] || (this.warnUnknownActions ? unknownAction(m.action) : BUILTIN_ACTIONS.idle);
     const tA = time - (m.actionStart || 0);
     const pose: MascotPose = { ...BASE_POSE, ...cur(tA, m) };
     if (m.prevAction && tA < 0.16) {
@@ -1950,10 +1952,11 @@ export class MascotCastRegistry {
       if (this.scratch) {
         ctx.drawImage(this.scratch as unknown as CanvasImageSource, 0, 0, hit.W, hit.Hh, rootX + hit.dx, rootY + hit.dy, hit.W, hit.Hh);
       }
-      const A: MascotAnchors = { feet: [rootX, Math.round(m.y)] };
+      const A = {} as MascotAnchors;
       for (const k of Object.keys(hit.anchorsLocal)) {
         A[k] = [rootX + hit.anchorsLocal[k][0], rootY + hit.anchorsLocal[k][1]];
       }
+      A.feet = [rootX, Math.round(m.y)]; // last, as the lab core listed them (a motion card prints them in this order)
       return A;
     }
 
@@ -2427,7 +2430,7 @@ export class MascotCastRegistry {
       ctx.drawImage(this.scratch as unknown as CanvasImageSource, 0, 0, Wp, Hh, X0, Y0, Wp, Hh);
     }
 
-    const A: MascotAnchors = { feet: [rootX, Math.round(m.y)] };
+    const A = {} as MascotAnchors;
     const anchorsLocal: Record<string, [number, number]> = {};
     for (const k of Object.keys(anchors)) {
       const pt = anchors[k];
@@ -2436,6 +2439,7 @@ export class MascotCastRegistry {
       A[k] = [X, Y];
       anchorsLocal[k] = [X - rootX, Y - rootY];
     }
+    A.feet = [rootX, Math.round(m.y)];
     if (this.rasterCache.size >= RASTER_CACHE_MAX) {
       const oldest = this.rasterCache.keys().next().value;
       if (oldest !== undefined) this.rasterCache.delete(oldest);
@@ -2444,43 +2448,3 @@ export class MascotCastRegistry {
     return A;
   }
 }
-
-export const defaultMascotCast = new MascotCastRegistry();
-export const defaultMotionRegistry = new MotionRegistry(BUILTIN_ACTIONS, applyReach);
-// the default registries start with タヌ Studio's shared pack (labs/mascot-motion), see sharedPack.ts
-installMascotPacks(defaultMotionRegistry, defaultMascotCast);
-
-let storyPacksOwner: object | null = null;
-
-/**
- * A stage puts its story's motions and guests into the default registries (the people and actors it draws read them).
- * `owner` is that stage (any object it keeps): releasing puts the shared pack back only while it is still the last
- * stage that claimed — a stage leaving after another one claimed (a story switch, a second stage) used to wipe the
- * other's motions, which then idled.
- */
-export function claimStoryPacks(owner: object, story: { mascotMotions?: unknown; mascotCast?: unknown }): void {
-  installMascotPacks(defaultMotionRegistry, defaultMascotCast, story);
-  storyPacksOwner = owner;
-}
-
-export function releaseStoryPacks(owner: object): void {
-  if (storyPacksOwner !== owner) return;
-  installMascotPacks(defaultMotionRegistry, defaultMascotCast);
-  storyPacksOwner = null;
-}
-
-export const makeMascot = (
-  key: string,
-  x: number,
-  y: number,
-  opts?: { s?: number; facing?: 1 | -1; action?: string; seed?: number; costume?: string; costumeOpts?: { kasa?: boolean } }
-) => defaultMascotCast.makeMascot(key, x, y, opts);
-
-export const updatePose = (m: MascotInstance, time: number, motionReg: MotionRegistry = defaultMotionRegistry) =>
-  defaultMascotCast.updatePose(m, time, motionReg);
-
-export const drawMascot = (ctx: MascotContext2D, m: MascotInstance, opts?: DrawMascotOptions) =>
-  defaultMascotCast.drawMascot(ctx, m, opts);
-
-export const clearRasterCache = () => defaultMascotCast.clearRasterCache();
-export const rasterCacheStats = () => defaultMascotCast.rasterCacheStats();

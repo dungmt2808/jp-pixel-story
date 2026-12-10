@@ -253,8 +253,8 @@ The same pixel StackChan as the ことば畑 Anki add-on (dungmt2808/kotoba-anki
 
 ### Procedural mascot cast: タヌ / ピヨ / ダイフク (`people` kind `mascot:<key>`, cast `mascot: "<key>"`)
 
-The code-drawn cast of `labs/mascot-motion` runs in the lessons too (`web/src/engine/mascot/`, pixel-identical to the
-lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
+The code-drawn cast of `labs/mascot-motion` runs in the lessons too: one core, `web/src/engine/mascot/`, which タヌ Studio
+and the episodes load as its build `labs/mascot-motion/mm_core.js` (`web/tests/mascot_golden.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
 `labs/mascot-motion/characters.json` or `story.mascotCast.guests`); costumes `ojiisan`, `ojiisan+kasa`, `obaasan`, `musume`.
 
 - Wide shot: `"people": { "tanu": { "kind": "mascot:tanu", "x": 120, "y": 186, "scale": 1.4, "pose": "stand" } }`;

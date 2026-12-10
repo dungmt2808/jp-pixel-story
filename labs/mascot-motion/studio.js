@@ -1,5 +1,5 @@
 /*
- * タヌ Studio — the editor for the mascot data (keyframes.js / mascots.js stay the players), in the spirit of
+ * タヌ Studio — the editor for the mascot data (the mascot core mm_core.js — the lessons' TypeScript core, web/src/engine/mascot — stays the player), in the spirit of
  * Theatre.js (studio edits data, core plays it) and Apple's Keyframer (an LLM writes the animation data,
  * several variants side by side, then you refine by hand):
  *   Chuyển động  motions.json: timeline of keys, eases, events, main arm, duets with contact points,
@@ -1867,7 +1867,7 @@
     }
     const own = ST.chars.guests[k];
     if (!own) {
-      card.append(h("h3", {}, def.name, h("small", {}, `khách viết trong mascots.js (${def.spec ? def.spec.kind : "?"})`)),
+      card.append(h("h3", {}, def.name, h("small", {}, `khách viết sẵn trong lõi mascot (${def.spec ? def.spec.kind : "?"})`)),
         h("pre", { class: "mono", style: "white-space:pre-wrap;font-size:11px;color:#9097ad;max-height:200px;overflow:auto" }, JSON.stringify(def.spec || {}, null, 1)),
         h("button", { class: "primary", onclick: () => cloneGuest(k) }, "Nhân bản thành khách mới để sửa"));
       return;

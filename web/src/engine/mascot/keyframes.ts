@@ -1,5 +1,5 @@
 /**
- * Keyframe & Duet Engine (TypeScript port of labs/mascot-motion/keyframes.js):
+ * Keyframe & Duet Engine (the one keyframe core: the lessons import it, タヌ Studio and the episodes load its build labs/mascot-motion/mm_core.js):
  * - Named easing curves + CSS cubic-bezier([x1, y1, x2, y2])
  * - Per-channel interpolation (`interp: "channel"`) or legacy snapshot hold (`interp: "hold"`)
  * - Per-field easing overrides (`key.eases[field]`)
@@ -446,19 +446,19 @@ export class MotionRegistry {
   checkDuet(name: string, d: MascotDuet): string[] {
     const errs: string[] = [];
     if (!d.tracks || !d.tracks.A || !d.tracks.B) errs.push(`${name}: a duet needs tracks A and B`);
-    if (d.sep != null && !(d.sep >= 5 && d.sep <= 120)) errs.push(`${name}: sep ${d.sep} not in [5, 120]`);
+    if (d.sep != null && !(d.sep >= 5 && d.sep <= 120)) errs.push(`${name}: sep ${d.sep} not in [5, 120] (start distance, body units)`);
     if (d.layerOrder != null && !DUET_LAYERS.includes(d.layerOrder)) {
       errs.push(`${name}: layerOrder must be one of ${DUET_LAYERS.join(", ")}`);
     }
-    for (const role of ["A", "B"] as const) {
-      const track = d.tracks?.[role];
-      if (!track) continue;
+    // every track is checked, a stray one ("C") too: it is a mistake the author should see
+    for (const role of Object.keys(d.tracks || {})) {
+      const track = (d.tracks as Record<string, MascotMotion["keys"]>)[role];
       errs.push(
         ...this.checkMotion(`${name}.${role}`, {
           dur: d.dur,
           interp: d.interp,
           base: d.base,
-          main: d.main?.[role],
+          main: (d.main as Record<string, "R" | "L"> | undefined)?.[role],
           keys: track,
         })
       );
@@ -471,7 +471,7 @@ export class MotionRegistry {
       for (const [hand, v] of Object.entries(c || {})) {
         if (hand !== "R" && hand !== "L") errs.push(`${name}: contact.${role}.${hand} (R or L)`);
         else if (!Array.isArray(v) || v.length < 2 || v.length > 3 || v.some((n) => typeof n !== "number" || !(Math.abs(n) <= 40))) {
-          errs.push(`${name}: contact.${role}.${hand} = [x, y, maxLen?] within +-40`);
+          errs.push(`${name}: contact.${role}.${hand} = [x, y, maxLen?] within ±40`);
         }
       }
     }
