@@ -10,6 +10,7 @@ import { loadRig, type Rig } from "./rigAnimator";
 import { loadSpriteSheet, type SpriteSheet } from "./spriteAnimator";
 import {
   backingScale,
+  captionOf,
   idleTransition,
   isRecordMode,
   logStoryEvent,
@@ -327,7 +328,7 @@ export function useStageRuntime({
         speakingRef.current = line.voice;
         voiceClockRef.current.start(performance.now(), playbackRateRef.current, !recordMode && pausedRef.current);
         logStoryEvent(
-          { type: "voice", audioUrl: line.audioUrl, durationSec: line.durationSec, lineId: line.id },
+          { type: "voice", audioUrl: line.audioUrl, durationSec: line.durationSec, lineId: line.id, caption: captionOf(line) },
           stageStartRef.current
         );
         const finish = () => {

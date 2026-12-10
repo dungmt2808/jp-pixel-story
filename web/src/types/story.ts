@@ -47,6 +47,8 @@ export interface DialogueLine {
   intonationScale?: number;
   jaPlain: string;
   ttsText?: string;
+  /** The words `ttsText` was written for (タヌ Studio): words changed since make it an old reading to redo. */
+  ttsFor?: string;
   jaRuby: RubyTextValue;
   vi: string;
   audioUrl?: string;
@@ -140,14 +142,17 @@ export interface MiniGameChoice {
   id: string;
   labelJa: string;
   labelRuby?: RubyTextValue;
-  labelVi: string;
-  effect: "microwave" | "polite_bow" | string;
+  labelVi?: string;
+  /** a tag of what the choice does (not read by the player) */
+  effect?: string;
   responseLine: DialogueLine;
   /** Cinema checklist: backdrop to show while this item's response plays (e.g. "proc:washoku_table"). */
   backdrop?: string;
 }
 
 export interface SceneMiniGame {
+  /** the game's kind: "choice" (the only one; older stories name it) */
+  kind?: "choice";
   /** "one": pick a single answer (then continue); default: try every choice. */
   mode?: "one" | "all";
   /** Choice the autoplay director picks in "one" mode (default: the first). */
@@ -376,6 +381,8 @@ export interface PumpSpec {
 
 export interface SceneInteraction {
   type: "drag" | "tap" | "hold" | "slide" | "turn" | "pump";
+  /** A tap game where ONE right spot ends the game ("one"; the Studio's add_tap_game / set_game); default: every spot. */
+  mode?: "one";
   /** Vietnamese instruction; shown uppercase at the top of the frame with progress (the caption bar keeps the subtitles). */
   hint: string;
   items?: DragItem[];
@@ -497,11 +504,18 @@ export interface CharacterCard {
 export interface ReadingSentence {
   id: string;
   voice: string;
+  speakerLabel?: string;
   jaPlain: string;
+  /** what VOICEVOX reads when it differs from jaPlain (a reading of a name) */
+  ttsText?: string;
   jaRuby: RubyTextValue;
   vi: string;
   audioUrl?: string;
   durationSec?: number;
+  /** lip sync of the clip, as DialogueLine.mouth */
+  mouth?: string;
+  /** fingerprint of text + voice settings written by the VOICEVOX tools (stale-audio check) */
+  ttsHash?: string;
   highlightVocabIds?: string[];
   highlightGrammarIds?: string[];
 }
@@ -511,10 +525,10 @@ export interface VocabItem {
   word: string;
   reading: string;
   romaji?: string;
-  level: string;
-  partOfSpeech: string;
+  level?: string;
+  partOfSpeech?: string;
   meaningVi: string;
-  note: string;
+  note?: string;
   /** Sino-Vietnamese reading of the kanji, e.g. 約束 -> "ƯỚC THÚC". */
   hanViet?: string;
   /** Spellings to find in the text when it differs from `word` (conjugations, kana spelling...). */
@@ -583,8 +597,12 @@ export interface StoryData {
   /** Route C: ambient motion that belongs to a painted background (steam over its bowls, scenery
    *  past its windows); it runs whenever `bg:<key>` is on screen, in any scene or checklist answer. */
   backdropMotion?: Record<string, MotionFx[]>;
-  /** Chiptune BGM theme started when the story begins. */
-  bgm?: "default" | "depato_sunny" | "depato_rain";
+  /** BGM started when the story begins: a theme ("default", "depato_sunny", "ukulele" …) or a mood ("calm", "happy",
+   *  "rain" …) — audio/themes.ts resolveBgmTheme; "none" for silence. */
+  bgm?: string;
+  /** Sprite craft checks a sprite is excused from, and why: { "<url>": { "noise": "the rain is meant to be noisy" } }
+   *  (the validator's artQuality; not read by the player). */
+  artExceptions?: Record<string, Record<string, string>>;
   series: string;
   titleJa: string;
   titleVi: string;
@@ -597,6 +615,8 @@ export interface StoryData {
     string,
     {
       label: string;
+      /** The speaker's name on a caption (タヌ Studio's add_voice: "キツネ"); `label` adds the VOICEVOX character. */
+      name?: string;
       speakerId: number;
       speedScale: number;
       pitchScale?: number;
@@ -607,8 +627,9 @@ export interface StoryData {
   characterCard: CharacterCard;
   scenes: StoryScene[];
   reading: {
-    sectionTitle: string;
-    subtitle: string;
+    /** the reading page's title when it has no chapters (default: the story's titleJa) */
+    sectionTitle?: string;
+    subtitle?: string;
     sentences: ReadingSentence[];
     /** Optional chapters (TOC + illustration); default: one chapter with every sentence. */
     chapters?: ReadingChapter[];

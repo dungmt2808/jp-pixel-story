@@ -36,8 +36,8 @@ export function WordCard({
       </div>
       <div className="rd-wc-tags">
         {item.hanViet && <span className="rd-tag shu">Hán Việt · {item.hanViet}</span>}
-        <span className="rd-tag">{item.level}</span>
-        <span className="rd-tag ghost">{item.partOfSpeech}</span>
+        {item.level && <span className="rd-tag">{item.level}</span>}
+        {item.partOfSpeech && <span className="rd-tag ghost">{item.partOfSpeech}</span>}
       </div>
       <div className="rd-wc-meaning">{item.meaningVi}</div>
       {item.note && <div className="rd-wc-note">{item.note}</div>}

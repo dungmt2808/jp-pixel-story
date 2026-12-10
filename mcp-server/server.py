@@ -10,6 +10,7 @@ Exposes two local toolkits to AI Coding Agents (Antigravity & Claude Code):
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import functools
 import inspect
@@ -17,10 +18,11 @@ import io
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable
 
-from mcp.server.mcpserver import MCPServer as FastMCP
+from mcp.server.mcpserver import Context, MCPServer as FastMCP
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.prompts.base import UserMessage
 from mcp.types import CallToolResult, EmbeddedResource, ImageContent, TextContent, TextResourceContents, ToolAnnotations
@@ -239,7 +241,10 @@ def _contact_sheet(data: dict[str, Any]) -> str | None:
     PICTURE_WIDTH wide (nearest-neighbour), 3 a row, in the order of `frames` — base64 PNG, or None without frames"""
     from PIL import Image
 
-    files = [Path(f["file"]) for f in data.get("frames") or [] if isinstance(f, dict) and isinstance(f.get("file"), str)]
+    listed = data.get("frames")
+    if not isinstance(listed, list):
+        return None
+    files = [Path(f["file"]) for f in listed if isinstance(f, dict) and isinstance(f.get("file"), str)]
     files = [f for f in files if f.suffix.lower() == ".png" and f.is_file()]
     if not files:
         return None
@@ -907,24 +912,62 @@ def lesson_package(lesson_id: str, out_path: str = "", force: bool = False) -> s
     return _studio_call(lesson_tools.lesson_package, lesson_id, out_path=out_path, force=force)
 
 
+JOB_POLL_SEC = 1.0  # how often a waiting export call looks at its job (and reports its progress)
+
+
+async def _follow_job(first: dict[str, Any], wait_sec: float, ctx: Context | None) -> str:
+    """wait for an MP4 job up to wait_sec (≤ lesson_tools.MAX_WAIT_SEC), reporting its frames as MCP progress
+    (notifications/progress, when the client sent a progressToken), then answer where it is or its result"""
+    view = first
+    deadline = time.monotonic() + max(0.0, min(float(wait_sec), lesson_tools.MAX_WAIT_SEC))
+    last = None
+    while view.get("running") and not view.get("error"):
+        if ctx is not None and view.get("frames_done") is not None and view.get("frames_done") != last:
+            last = view["frames_done"]
+            total = view.get("frames_total")
+            try:
+                await ctx.report_progress(float(last), float(total) if total else None,
+                                          f"{last}/{total} frames" if total else f"{last} frames")
+            except Exception:  # noqa: BLE001 — progress is a courtesy: the call goes on without it
+                ctx = None
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        await asyncio.sleep(min(JOB_POLL_SEC, left))
+        try:
+            view = await asyncio.to_thread(lesson_tools.lesson_export_status, view["job"], "", 0)
+        except lesson_tools.LessonToolError as exc:
+            view = {"error": str(exc)}
+    return json.dumps(view, ensure_ascii=False, indent=2)
+
+
 @tool(MAKES, paths={"out_path": W}, pictures=True)
-def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
-                      voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10",
-                      pictures: bool = True) -> str:
+async def lesson_export_mp4(lesson_id: str, out_path: str = "", fps: int = 30, width: int = 0, force: bool = False,
+                            voice_only: bool = False, max_sec: int = 600, wait_sec: float = 40, aspect: str = "16:10",
+                            pictures: bool = True, ctx: Context | None = None) -> str:
     """An MP4 of the lesson played to the end from its package (voices and music at the exact times, a credits card,
     <mp4>.description.txt, SRT/VTT subtitles). A job: waits wait_sec ≤ 50, then lesson_export_status(job) until done;
     the result lists problems and frames to look at (+ a contact-sheet image). aspect="9:16" 1080×1920; voice_only
     drops the music. More: jp://guide/lessons"""
-    return _studio_call(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
-                        force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=wait_sec, aspect=aspect)
+    try:
+        first = await asyncio.to_thread(lesson_tools.lesson_export_mp4, lesson_id, out_path=out_path, fps=fps, width=width,
+                                        force=force, voice_only=voice_only, max_sec=max_sec, wait_sec=0, aspect=aspect)
+    except lesson_tools.LessonToolError as exc:
+        first = {"error": str(exc)}
+    return await _follow_job(first, wait_sec, ctx)
 
 
 @tool(READS, pictures=True)
-def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40, pictures: bool = True) -> str:
+async def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 40, pictures: bool = True,
+                               ctx: Context | None = None) -> str:
     """The MP4 job lesson_export_mp4 started (`job`, or the latest of `lesson_id`): waits up to wait_sec (≤ 50), then
     its result (as lesson_export_mp4 gives it, frames as one image unless pictures=False) or {running, progress} —
     call again until done."""
-    return _studio_call(lesson_tools.lesson_export_status, job=job, lesson_id=lesson_id, wait_sec=wait_sec)
+    try:
+        first = await asyncio.to_thread(lesson_tools.lesson_export_status, job, lesson_id, 0)
+    except lesson_tools.LessonToolError as exc:
+        first = {"error": str(exc)}
+    return await _follow_job(first, wait_sec, ctx)
 
 
 @tool(READS)
@@ -1023,6 +1066,12 @@ def _lessons_resource() -> str:
               description="one lesson's story.json as saved (its version: lesson_get)")
 def _lesson_resource(lesson_id: str) -> str:
     return lesson_tools._read(lesson_id)[1]
+
+
+@mcp.resource("jp://schema/story", name="schema-story", title="story.json schema", mime_type="application/schema+json",
+              description="JSON Schema of story.json, generated from the player's TypeScript types (web/src/types/story.ts)")
+def _story_schema_resource() -> str:
+    return STORY_SCHEMA.read_text(encoding="utf-8")
 
 
 @mcp.resource("jp://schema/mascot", name="schema-mascot", title="Mascot vocabulary", mime_type="application/json",

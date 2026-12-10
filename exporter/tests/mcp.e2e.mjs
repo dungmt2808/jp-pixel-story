@@ -55,6 +55,7 @@ function startServer(env) {
   });
   let buf = "", log = "", nextId = 1;
   const pending = new Map();
+  const notes = []; // notifications from the server (notifications/progress of a waiting export call)
   proc.stderr.on("data", (d) => (log += d));
   proc.stdout.on("data", (d) => {
     buf += d;
@@ -64,6 +65,7 @@ function startServer(env) {
       let msg = null;
       try { msg = JSON.parse(line); } catch { /* not a message */ }
       if (msg && msg.id != null && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+      else if (msg && msg.method && msg.id == null) notes.push(msg);
     }
   });
   proc.on("exit", (code) => { for (const done of pending.values()) done({ error: { message: `server exited (${code}): ${log.slice(-2000)}` } }); });
@@ -75,8 +77,8 @@ function startServer(env) {
   const notify = (method, params) => proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method, ...(params ? { params } : {}) }) + "\n");
   /** a tool's JSON answer; {error} from the tool throws unless allowed. The contract (server.py `tool`): an answer
    * {error} is an MCP error result (isError) with that JSON as its text, and an isError result says why */
-  const call = async (name, args = {}, { allowError = false, raw = false } = {}) => {
-    const r = await request("tools/call", { name, arguments: args });
+  const call = async (name, args = {}, { allowError = false, raw = false, progressToken = null } = {}) => {
+    const r = await request("tools/call", { name, arguments: args, ...(progressToken ? { _meta: { progressToken } } : {}) });
     const text = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
     let out;
     try { out = JSON.parse(text); } catch { throw new Error(`${name}${r.isError ? " (isError)" : ""}: ${text}`); }
@@ -84,7 +86,7 @@ function startServer(env) {
     if (out.error && !allowError) throw new Error(`${name}: ${out.error}`);
     return raw ? { out, result: r } : out;
   };
-  return { proc, request, notify, call, log: () => log };
+  return { proc, request, notify, call, notes, log: () => log };
 }
 
 /** share of the PNG's pixels within ±12 of `rgb` (ffmpeg decodes it) */
@@ -235,11 +237,16 @@ try {
   let vid = await srv.call("lesson_export_mp4", { lesson_id: ID, out_path: mp4, fps: 10, width: 640, voice_only: true, wait_sec: 2 });
   assert.ok(vid.job && vid.mp4 === mp4, JSON.stringify(vid));
   const polls = [];
+  let counted = 0; // running answers that knew their frames: each was reported as MCP progress while the call waited
   while (!vid.done) {
     assert.ok(vid.running, JSON.stringify(vid));
     if (vid.progress) polls.push(vid.progress);
-    vid = await srv.call("lesson_export_status", { job: vid.job, wait_sec: 20 });
+    if (vid.frames_done !== undefined) counted++;
+    vid = await srv.call("lesson_export_status", { job: vid.job, wait_sec: 20 }, { progressToken: "mp4" });
   }
+  const progress = srv.notes.filter((n) => n.method === "notifications/progress" && n.params?.progressToken === "mp4");
+  assert.ok(counted === 0 || progress.length > 0, `${counted} answers had frames, ${progress.length} progress notifications`);
+  for (const n of progress) assert.ok(n.params.progress >= 0 && (n.params.total == null || n.params.progress <= n.params.total), JSON.stringify(n));
   assert.ok(vid.exported, JSON.stringify(vid).slice(0, 2000));
   assert.deepEqual(vid.problems, []);
   assert.deepEqual(vid.voices.map((v) => v.line), ["l01", "l02", "l03", "l04", "l05", "l06", "l07"], "every line heard once, in order (the game played itself)");
@@ -273,6 +280,21 @@ try {
     worst = Math.max(worst, Math.abs(diffMs));
     assert.ok(Math.abs(diffMs) <= TOLERANCE_MS, `${v.line}: starts ${diffMs} ms off its plan`);
   }
+  // subtitles beside the MP4: what the player showed, Japanese (with readings) and Vietnamese
+  assert.deepEqual(vid.subtitles.map((f) => path.basename(f)), ["ja.srt", "ja-kana.srt", "ja.vtt", "vi.srt", "vi.vtt"].map((x) => `${ID}.${x}`));
+  const kana = fs.readFileSync(vid.subtitles[1], "utf8");
+  assert.ok(kana.includes("カエルも 来(き)ました。") && fs.readFileSync(vid.subtitles[3], "utf8").includes("Ếch cũng đến."), kana.slice(0, 400));
+  // a new server (the MCP client restarted it) still answers for the finished job: exporter/out/jobs/<job>.json
+  const again = startServer({ STUDIO_STORIES_DIR: STORIES, VOICEVOX_URL: vv.url });
+  try {
+    await again.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "mcp-e2e-2", version: "1" } });
+    again.notify("notifications/initialized");
+    const old = await again.call("lesson_export_status", { job: vid.job, wait_sec: 0, pictures: false });
+    assert.ok(old.done && old.exported && old.mp4 === mp4 && old.from_disk, JSON.stringify(old).slice(0, 400));
+  } finally {
+    again.proc.kill();
+  }
+  ok(`subtitles ${vid.subtitles.length} files; ${progress.length} progress notification(s) while waiting; a restarted server answers for job ${vid.job}`);
   ok(`lesson_export_mp4 (a job, ${polls.length} status answers on the way): ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS}); a ${vid.endCreditsSec} s credits card and ${path.basename(vid.description)}`);
 
   for (const [f, h] of untouched) assert.equal(hashOf(f), h, `${path.relative(REPO, f)} untouched`);

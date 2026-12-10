@@ -153,6 +153,12 @@ jobs:
         working-directory: exporter
         run: npm run test:package
 
+      # --workers: a lesson rendered in parts (pages fast-forwarded on the virtual clock, joined without re-encoding)
+      # gives every frame's picture of one page's render, the same voices and the same SRT / VTT subtitles
+      - name: Parallel render E2E - the parts are the same frames as one page
+        working-directory: exporter
+        run: npm run test:parallel
+
       # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
       # fail over the failMB budgets of media-budget.json
       - name: Media size budget (site, lessons, files, repository)

@@ -366,7 +366,9 @@ def validate_lesson(story_id: str, story: dict) -> dict:
         fix = lambda m: str(m).replace(str(mirror.resolve()), str(folder)).replace(str(mirror), str(folder))
     issues = [fix(m) for m in res.get("issues", [])]
     warnings = [fix(m) for m in res.get("warnings", [])]
-    return {"ok": not issues, "issues": issues, "warnings": warnings, "stats": res.get("stats", {})}
+    # each with its code, path and fix (mcp-server/diagnostics.py): what a program reads instead of the message
+    diagnostics = [{**d, "message": fix(d.get("message", ""))} for d in res.get("diagnostics", [])]
+    return {"ok": not issues, "issues": issues, "warnings": warnings, "diagnostics": diagnostics, "stats": res.get("stats", {})}
 
 
 LESSON_ID = re.compile(r"[a-z0-9][a-z0-9-]{1,40}")

@@ -1,7 +1,18 @@
+import { parseRuby } from "../utils/ruby";
+
 /**
  * Pure (DOM-free) helpers shared by every interactive stage.
  * Kept separate from the React hook so they can be unit-tested in Node.
  */
+
+/** What a line shows as its caption, for subtitles (the exporter's SRT / VTT): words with their furigana, the
+ *  translation, who speaks, and a song's lyric cues (seconds into the clip). */
+export interface LineCaption {
+  ja: { t: string; r?: string }[];
+  vi: string;
+  speaker?: string;
+  lyrics?: { at: number; ja: { t: string; r?: string }[]; vi: string; speaker?: string }[];
+}
 
 export interface StoryEvent {
   /** ms since the stage mounted (legacy field). */
@@ -15,6 +26,28 @@ export interface StoryEvent {
   durationSec?: number;
   lineId?: string;
   sceneIdx?: number;
+  /** "voice" events: the line's caption (captionOf), so a video's subtitles are what the player showed */
+  caption?: LineCaption;
+}
+
+/** The caption of a line as subtitles need it (jaRuby in segments, a song's lyrics with their times). */
+export function captionOf(line: {
+  jaRuby?: string | { t: string; r?: string }[];
+  vi?: string;
+  speakerLabel?: string;
+  lyrics?: { at: number; jaRuby: string | { t: string; r?: string }[]; vi: string; speakerLabel?: string }[];
+}): LineCaption {
+  const cap: LineCaption = { ja: parseRuby(line.jaRuby ?? ""), vi: line.vi ?? "" };
+  if (line.speakerLabel) cap.speaker = line.speakerLabel;
+  if (Array.isArray(line.lyrics) && line.lyrics.length) {
+    cap.lyrics = line.lyrics.map((l) => ({
+      at: l.at,
+      ja: parseRuby(l.jaRuby ?? ""),
+      vi: l.vi ?? "",
+      ...(l.speakerLabel ?? line.speakerLabel ? { speaker: l.speakerLabel ?? line.speakerLabel } : {}),
+    }));
+  }
+  return cap;
 }
 
 declare global {

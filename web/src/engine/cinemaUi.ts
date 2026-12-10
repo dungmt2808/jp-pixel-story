@@ -163,6 +163,17 @@ export function hitTapSpot(spots: TapSpot[], found: string[], p: Vec): string | 
   return null;
 }
 
+/**
+ * How many steps finish an interaction: every drag card, every tap spot — or ONE spot of a pick-one tap game
+ * (`mode: "one"`, the Studio's add_tap_game / set_game) — the pump's beats, else one (hold, slide, turn).
+ */
+export function interactionTotal(inter: { type: string; mode?: string; items?: unknown[]; spots?: unknown[]; pump?: { count?: number } }): number {
+  if (inter.type === "drag") return inter.items?.length ?? 0;
+  if (inter.type === "tap") return inter.mode === "one" ? Math.min(1, inter.spots?.length ?? 0) : inter.spots?.length ?? 0;
+  if (inter.type === "pump") return Math.max(1, inter.pump?.count ?? 1);
+  return 1;
+}
+
 /** Hold-to-fill: progress grows while held, slowly drains when released (never below 0). */
 export function stepHold(progress: number, holding: boolean, dt: number, durationSec: number): number {
   const rate = 1 / Math.max(0.2, durationSec);

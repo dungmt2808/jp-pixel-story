@@ -625,7 +625,8 @@ function changes(a, b, limit = 80) {
 export function run(req, studio = loadStudio()) {
   const { MM, motions, staged } = studio;
   const ML = MM.Lesson;
-  const quick = (story, baseline) => ML.quickCheck(story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions, audioBaseline: baseline,
+  // audioLater: a line without a voice is in needsVoice, not also an [Audio] warning
+  const quick = (story, baseline) => ML.quickCheck(story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions, audioBaseline: baseline, audioLater: true,
     mascots: Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")) });
   // the lines 🔊 "Giọng câu đã đổi" would voice (studio.js linesNeedingVoice): words to say, no clip of these words
   const needsVoice = (story, baseline) => {

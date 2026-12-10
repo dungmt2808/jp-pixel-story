@@ -5,6 +5,24 @@
  * clock that drives the captured frames, so `perfMs - t0` is exactly the video timestamp of a line.
  */
 
+import os from "node:os";
+
+/** --workers auto: half the CPUs (each part is a browser page and an encoder), at most 4 */
+export function autoWorkers(cpus = os.cpus().length) {
+  return Math.max(1, Math.min(4, Math.floor(cpus / 2)));
+}
+
+/**
+ * The parts of a parallel render: [from, to) frame ranges of the lesson, none under `minFrames` (a part costs a page
+ * and the fast-forward to its start), the last one also renders the end card.
+ */
+export function splitFrames(total, workers, minFrames = 90) {
+  const n = Math.max(1, Math.min(workers, Math.floor(total / minFrames)));
+  const parts = [];
+  for (let k = 0; k < n; k++) parts.push([Math.round((k * total) / n), Math.round(((k + 1) * total) / n)]);
+  return parts;
+}
+
 /** Integer milliseconds to advance for frame `i` so rounding never drifts (33,33,34,33,...). */
 export function frameStepMs(i, fps) {
   return Math.round(((i + 1) * 1000) / fps) - Math.round((i * 1000) / fps);
@@ -241,6 +259,11 @@ export function parseArgs(argv) {
     verifyFrames: 0,
     // play the lesson under a direction preset (web/src/engine/direction) instead of its own: "off" = none
     direction: "",
+    // render the video in this many parts at once (browser pages on the same virtual clock), joined without
+    // re-encoding: "auto" = half the CPUs, at most 4
+    workers: 1,
+    // the md5 of every frame's picture in the report (frameHashes): a parallel render is the same frames as one page's
+    frameHashes: false,
   };
   let widthGiven = false;
   for (let i = 2; i < argv.length; i++) {
@@ -269,7 +292,11 @@ export function parseArgs(argv) {
       args.lufs = v === "off" ? null : Number(v);
     } else if (a === "--verify-frames") args.verifyFrames = Number(next());
     else if (a === "--direction") args.direction = next();
-    else throw new Error(`Unknown argument: ${a}`);
+    else if (a === "--frame-hashes") args.frameHashes = true;
+    else if (a === "--workers") {
+      const v = next();
+      args.workers = v === "auto" ? autoWorkers() : Number(v);
+    } else throw new Error(`Unknown argument: ${a}`);
   }
   if (args.aspect === "9x16") args.aspect = "9:16";
   if (args.aspect !== "16:10" && args.aspect !== "9:16") throw new Error(`--aspect ${args.aspect}: 16:10 or 9:16`);
@@ -279,6 +306,7 @@ export function parseArgs(argv) {
   if (!(args.width >= 320)) throw new Error("--width must be >= 320");
   if (args.lufs !== null && !(args.lufs >= -36 && args.lufs <= -8)) throw new Error("--lufs must be in -36..-8 (or off)");
   if (!(Number.isInteger(args.verifyFrames) && args.verifyFrames >= 0 && args.verifyFrames <= 60)) throw new Error("--verify-frames must be 0..60");
+  if (!(Number.isInteger(args.workers) && args.workers >= 1 && args.workers <= 16)) throw new Error("--workers must be 1..16 (or auto)");
   if (args.direction && !/^[a-z_]+$/.test(args.direction)) throw new Error("--direction: a preset name (storybook, anime_comedy, …) or off");
   return args;
 }

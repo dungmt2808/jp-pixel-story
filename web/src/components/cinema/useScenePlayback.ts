@@ -344,7 +344,9 @@ export function useScenePlayback({
             if (said && dragRef.current[i]?.placed) await pauseableSleep((said.durationSec ?? 1.2) * 1000 + 350, isCancelled);
           }
         } else if (interaction.type === "tap") {
-          for (const s of interaction.spots ?? []) {
+          // a pick-one game ends on its first spot: the director taps that one
+          const toTap = interaction.mode === "one" ? (interaction.spots ?? []).slice(0, 1) : interaction.spots ?? [];
+          for (const s of toTap) {
             if (cancelled) return;
             await moveCursor([s.x, s.y], 550, false);
             if (cancelled) return;

@@ -368,6 +368,12 @@ test("tap spots are found once, hold gauge fills while held and drains slowly", 
   assert.equal(ui.hitTapSpot(spots, [], [55, 52]), "p1");
   assert.equal(ui.hitTapSpot(spots, ["p1"], [55, 52]), null);
   assert.equal(ui.hitTapSpot(spots, [], [108, 60]), null);
+  // a pick-one tap game (the Studio's mode "one") ends on its first spot; the player used to wait for every spot
+  assert.equal(ui.interactionTotal({ type: "tap", spots }), 2);
+  assert.equal(ui.interactionTotal({ type: "tap", mode: "one", spots }), 1);
+  assert.equal(ui.interactionTotal({ type: "drag", items: [{}, {}, {}] }), 3);
+  assert.equal(ui.interactionTotal({ type: "pump", pump: { count: 4 } }), 4);
+  assert.equal(ui.interactionTotal({ type: "hold" }), 1);
   let p = 0;
   for (let i = 0; i < 30; i++) p = ui.stepHold(p, true, 0.1, 2);
   assert.equal(p, 1);

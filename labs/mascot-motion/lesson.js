@@ -297,7 +297,10 @@
         if (line.voice && isObj(story.voices) && !story.voices[line.voice]) issues.push(`[Voice] ${sid}/${line.id || where}: giọng '${line.voice}' không có trong story.voices`);
         if (oldReading(line, story, opts.audioBaseline)) {
           issues.push(`[ttsText] ${sid}/${line.id || where}: chữ đã đổi nhưng ttsText "${line.ttsText}" vẫn là cách đọc của câu cũ — sửa cách đọc (hoặc bỏ để đọc theo chữ mới) rồi tạo giọng lại (xem thử: phát không tiếng)`);
-        } else if (!line.audioUrl) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có giọng (nút 🔊 — lesson_voice qua MCP)`);
+        } else if (!line.audioUrl) {
+          // opts.audioLater (lesson_cli, the MCP tools): the lines without a voice are listed once, as needsVoice
+          if (!opts.audioLater) warnings.push(`[Audio] ${sid}/${line.id || where}: chưa có giọng (nút 🔊 — lesson_voice qua MCP)`);
+        }
         else if (isStale(line, story, opts.audioBaseline)) {
           issues.push(`[Audio cũ] ${sid}/${line.id || where}: chữ hoặc giọng đã đổi, ${line.audioUrl} vẫn đọc câu cũ — tạo lại giọng: nút 🔊 (lesson_voice qua MCP) (xem thử: phát không tiếng)`);
         }

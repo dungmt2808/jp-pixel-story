@@ -36,6 +36,7 @@ import {
   turnTotal,
   turnValue,
   type Vec,
+  interactionTotal,
 } from "../engine/cinemaUi";
 import { cameraAt, drawEmote, drawGrade, drawLightGrade, IDENTITY_VIEW, type CameraView } from "../engine/cinemaVibe";
 import {
@@ -262,15 +263,7 @@ export function CinemaStage({
   const kind = cinemaSceneKind(currentScene.type);
   const cast = useMemo(() => ({ ...resolveCast(story), ...(currentScene.cast ?? {}) }), [story, currentScene]);
   const interaction = currentScene.interaction;
-  const total = interaction
-    ? interaction.type === "drag"
-      ? interaction.items?.length ?? 0
-      : interaction.type === "tap"
-        ? interaction.spots?.length ?? 0
-        : interaction.type === "pump"
-          ? Math.max(1, interaction.pump?.count ?? 1)
-          : 1
-    : 0;
+  const total = interaction ? interactionTotal(interaction) : 0;
 
   const go = useCallback(
     (idx: number) => goToScene(idx, transitionInto(story, sceneIdx, idx, direction?.edit)),
@@ -692,14 +685,7 @@ export function CinemaStage({
           const drv = inter?.drive?.who === id ? inter.drive : undefined;
           const sheet = drv && def.kind.startsWith("sprite:") ? spritesRef.current[def.kind.slice(7)] : undefined;
           if (drv && sheet && inter) {
-            const steps =
-              inter.type === "drag"
-                ? inter.items?.length ?? 1
-                : inter.type === "tap"
-                  ? inter.spots?.length ?? 1
-                  : inter.type === "pump"
-                    ? Math.max(1, inter.pump?.count ?? 1)
-                    : 1;
+            const steps = Math.max(1, interactionTotal(inter));
             const finished = phaseNow === "doneLine" || phaseNow === "ready";
             const live =
               inter.type === "hold"

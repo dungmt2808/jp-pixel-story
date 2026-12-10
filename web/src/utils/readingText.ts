@@ -107,7 +107,7 @@ export function chunkByVocab(input: string | RubySegment[], vocab: VocabLike[]):
 }
 
 /** Chapters of a story's reading; falls back to one chapter holding every sentence. */
-export function readingChapters(story: Pick<StoryData, "reading" | "scenes">): ReadingChapter[] {
+export function readingChapters(story: Pick<StoryData, "reading" | "scenes" | "titleJa">): ReadingChapter[] {
   const sentences = story.reading.sentences;
   const known = new Set(sentences.map((s) => s.id));
   const declared = (story.reading.chapters ?? [])
@@ -118,7 +118,7 @@ export function readingChapters(story: Pick<StoryData, "reading" | "scenes">): R
   return [
     {
       id: "all",
-      title: story.reading.sectionTitle,
+      title: story.reading.sectionTitle ?? story.titleJa,
       sentenceIds: sentences.map((s) => s.id),
       scene: firstBgScene?.id,
     },

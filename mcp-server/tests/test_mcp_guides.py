@@ -64,7 +64,7 @@ def test_jp_guide_lists_and_reads_the_guides() -> None:
 
 def test_resources_read_the_guides_lessons_direction_and_schemas() -> None:
     uris = {str(r.uri) for r in _run(server.mcp.list_resources())}
-    assert {"jp://guides", "jp://direction", "jp://lessons", "jp://schema/mascot"} <= uris
+    assert {"jp://guides", "jp://direction", "jp://lessons", "jp://schema/mascot", "jp://schema/story"} <= uris
     assert {f"jp://guide/{t}" for t in guides.TOPICS} <= uris
     assert [t.uri_template for t in _run(server.mcp.list_resource_templates())] == ["jp://lesson/{lesson_id}"]
 
@@ -78,6 +78,8 @@ def test_resources_read_the_guides_lessons_direction_and_schemas() -> None:
     story = json.loads(read(f"jp://lesson/{cinema}"))
     assert story.get("scenes") or story.get("id")
     assert "actions" in json.loads(read("jp://schema/mascot"))
+    schema = json.loads(read("jp://schema/story"))
+    assert schema["$ref"] == "#/definitions/StoryData" and "DialogueLine" in schema["definitions"]
     with pytest.raises(Exception):
         read("jp://lesson/no-such-lesson")
 

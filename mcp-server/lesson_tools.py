@@ -39,10 +39,8 @@ LABS = REPO_ROOT / "labs" / "mascot-motion"
 EXPORTER = REPO_ROOT / "exporter"
 WEB_DIST = REPO_ROOT / "web" / "dist"
 OUT_DIR = EXPORTER / "out"  # git-ignored: packages, frames and videos made by the tools
-# a validator issue that lesson_voice fixes: a lesson being written is saved without its voices yet
-VOICE_LATER = re.compile(r"^\[Missing audioUrl\]")
-# "[Audio] talk/l05: …" (lesson.js), "[Missing audioUrl] talk/l05" or "… moon/done (l06)" (content_validator)
-AUDIO_LATER = re.compile(r"^\[(?:Audio|Missing audioUrl)\] [^/\s]+/(?:\S+ \((\S+)\)$|([^:\s]+)(?::|$))")
+# the validator's code of a line without a clip: lesson_voice makes it, so a lesson being written saves without it
+VOICE_LATER = "missing-audio"
 
 
 def _unbased(res: dict[str, Any], base_version: str, version_read: str) -> dict[str, Any]:
@@ -55,21 +53,19 @@ def _unbased(res: dict[str, Any], base_version: str, version_read: str) -> dict[
                               "pass the version lesson_get / the last edit returned as base_version"}
 
 
-def _voice_later(out: dict[str, Any]) -> dict[str, Any]:
-    """the lines lesson_voice makes are listed once (needs_voice), not three times: the quick check's [Audio] warning
-    and content_validator's [Missing audioUrl] issue of each become one count"""
+def _voice_later(out: dict[str, Any], diagnostics: list[dict[str, Any]]) -> dict[str, Any]:
+    """the validator's diagnostics as `checks` (code, severity, message, path, fix: diagnostics.py), and the lines
+    lesson_voice makes listed once (needs_voice), not once more per line: the lesson.js quick check leaves them out
+    (audioLater) and content_validator's missing-audio issue of each becomes one count"""
     need = set(out.get("needs_voice") or [])
-    if not need:
-        return out
-    later = lambda m: bool((g := AUDIO_LATER.match(m)) and (g.group(1) or g.group(2)) in need)  # noqa: E731
-    q = out.get("quick")
-    if isinstance(q, dict) and isinstance(q.get("warnings"), list):
-        out["quick"] = {**q, "warnings": [w for w in q["warnings"] if not later(w)]}
-    if isinstance(out.get("issues"), list):
-        kept = [m for m in out["issues"] if not later(m)]
-        if len(kept) < len(out["issues"]):
-            kept.append(f"[Missing audioUrl] {len(out['issues']) - len(kept)} line(s) of needs_voice: lesson_voice makes them")
-        out["issues"] = kept
+    later = [d for d in diagnostics if d.get("code") == VOICE_LATER and d.get("line") in need]
+    checks = [d for d in diagnostics if d not in later]
+    if later:
+        checks.append({"code": VOICE_LATER, "severity": "error", "message": f"[Missing audioUrl] {len(later)} line(s) of "
+                       "needs_voice: lesson_voice makes them", "fix": {"tool": "lesson_voice", "lines": sorted(need)}})
+    out["issues"] = [d["message"] for d in checks if d.get("severity") == "error"]
+    out["warnings"] = [d["message"] for d in checks if d.get("severity") != "error"]
+    out["checks"] = checks
     return out
 
 
@@ -270,14 +266,14 @@ def lesson_create(lesson_id: str, title_ja: str, title_vi: str = "", level: str 
     except (ValueError, FileExistsError) as exc:
         raise LessonToolError(str(exc)) from exc
     checked = cli({"cmd": "check", "story": story})
-    return _voice_later({**res, "id": lesson_id, "scenes": _summary(story), "quick": checked["quick"], "needs_voice": checked["needsVoice"],
-            "next": "lesson_edit to write the scenes (version above as base_version), then lesson_voice, lesson_check, lesson_preview"})
+    return {**res, "id": lesson_id, "scenes": _summary(story), "quick": checked["quick"], "needs_voice": checked["needsVoice"],
+            "next": "lesson_edit to write the scenes (version above as base_version), then lesson_voice, lesson_check, lesson_preview"}
 
 
 def lesson_edit(lesson_id: str, ops: list[dict], base_version: str = "", save: bool = True, force: bool = False,
                 allow_generated: bool = False, full: bool = False) -> dict:
     res = _lesson_edit(lesson_id, ops, base_version, save, force, allow_generated, full)
-    return _voice_later(_unbased(res, base_version, res.pop("_read_version", "")))
+    return _unbased(res, base_version, res.pop("_read_version", ""))
 
 
 def _lesson_edit(lesson_id: str, ops: list[dict], base_version: str, save: bool, force: bool, allow_generated: bool,
@@ -298,11 +294,11 @@ def _lesson_edit(lesson_id: str, ops: list[dict], base_version: str, save: bool,
     if blocked and not allow_generated:
         return {**out, "saved": False, "version": version, "error": blocked}
     full = studio().validate_lesson(lesson_id, edited["story"])
-    blocking = [m for m in full["issues"] if not VOICE_LATER.match(m)]
-    out.update(issues=full["issues"], warnings=full["warnings"])
+    blocking = [d for d in full["diagnostics"] if d["severity"] == "error" and d["code"] != VOICE_LATER]
+    _voice_later(out, full["diagnostics"])
     if blocking and not force:
         return {**out, "saved": False, "version": version,
-                "error": f"content_validator: {len(blocking)} issue(s) — fix them with more ops (or force=True); lines without a voice yet do not block a save"}
+                "error": f"content_validator: {len(blocking)} issue(s) — fix them with more ops — a check's `fix` is the op when one repairs it (or force=True); lines without a voice yet do not block a save"}
     res = studio().save_lesson(lesson_id, edited["story"], force=True, base_version=version)
     if res.get("conflict"):
         return {**out, "saved": False, "conflict": True, "version": res["version"], "error": res.get("error")}
@@ -316,8 +312,8 @@ def lesson_check(lesson_id: str) -> dict:
     quick = cli({"cmd": "check", "story": story})
     full = studio().validate_lesson(lesson_id, story)
     return _voice_later({"id": lesson_id, "version": version, "ok": quick["quick"]["ok"] and full["ok"], "quick": quick["quick"],
-                         "issues": full["issues"], "warnings": full["warnings"], "stats": full.get("stats", {}),
-                         "needs_voice": quick["needsVoice"], "generator": studio().story_generator(lesson_id)})
+                         "stats": full.get("stats", {}), "needs_voice": quick["needsVoice"],
+                         "generator": studio().story_generator(lesson_id)}, full["diagnostics"])
 
 
 def lesson_voice(lesson_id: str, lines: list[str] | None = None, base_version: str = "", allow_generated: bool = False) -> dict:
@@ -859,7 +855,7 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
         zpath.write_bytes(zip_bytes)
         with _serve_app() as url, log_path.open("w", encoding="utf-8") as log:
             args = ["--package", str(zpath), "--url", url, "--out", str(out), "--fps", str(int(fps)), *_aspect_args(aspect, width),
-                    "--max-sec", str(int(max_sec))] + (["--voice-only"] if voice_only else [])
+                    "--max-sec", str(int(max_sec)), "--workers", MP4_WORKERS] + (["--voice-only"] if voice_only else [])
             r = subprocess.run([_node(), str(EXPORTER / "export_video.mjs"), *args], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                text=True, timeout=max(600, int(max_sec) * 6), env=dict(os.environ), cwd=str(EXPORTER))
     tail = log_path.read_text(encoding="utf-8", errors="replace")[-1500:]
@@ -897,6 +893,8 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
             "durationSec": tl.get("durationSec"), "lessonSec": tl.get("lessonSec"), "endCreditsSec": tl.get("endCreditsSec"),
             "scenes": tl.get("scenes", []), "voices": voices, "frames": frames,
             "credits": tl.get("credits", {}).get("lines", []), "problems": problems,
+            # beside the MP4: Japanese, Japanese with readings (kana in SRT, <ruby> in VTT), Vietnamese
+            "subtitles": tl.get("subtitles", []),
             # captions set smaller to fit their box (the smallest first): readable down to ×0.7 on a phone
             **({"captions_shrunk": shrunk[:8]} if shrunk else {}),
             **({"description": str(desc), "description_text": desc.read_text(encoding="utf-8")} if desc.is_file() else {}),
@@ -905,12 +903,37 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
 
 # An MP4 takes minutes (every frame is rendered on the virtual clock) and an MCP client gives a tool call about a
 # minute: the export runs as a job of this server, and lesson_export_mp4 / lesson_export_status each wait for it at most
-# `wait_sec` before they answer with where it is.
+# `wait_sec` before they answer with where it is. Each job is also a file, exporter/out/jobs/<job>.json (its state,
+# then its result), so a new server session — the MCP client restarted it — still answers for a finished job, and
+# says so plainly of one whose server stopped before it finished.
 _JOBS: dict[str, dict[str, Any]] = {}
+JOBS_DIR = OUT_DIR / "jobs"
+JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,120}")
+# export_video.mjs prints "PROGRESS <frames done>/<total or ?>" as it renders (a parallel render knows its total)
+PROGRESS = re.compile(r"^PROGRESS (\d+)/(\d+|\?)\s*$")
+MP4_WORKERS = os.environ.get("JP_STUDIO_MP4_WORKERS", "auto")  # export_video.mjs --workers: parts rendered at once
 _JOBS_LOCK = threading.Lock()
 MAX_WAIT_SEC = 50
 _PREVIEWS: dict[str, dict[str, Any]] = {}  # lesson_preview's jobs (pictures: seconds, but a cold browser took 66 s)
 _PREVIEW_IDS = itertools.count(1)
+
+
+def _job_progress(log: Path) -> tuple[str, dict[str, Any] | None]:
+    """the log's last words on the render ("…s rendered", "N frames in K part(s)") and its last PROGRESS line as
+    {frames, total} (total None while a one-page render does not know where the lesson ends)"""
+    try:
+        lines = [ln for ln in log.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    except OSError:
+        return "", None
+    counted = None
+    for ln in reversed(lines):
+        m = PROGRESS.match(ln.strip())
+        if m:
+            counted = {"frames": int(m.group(1)), "total": None if m.group(2) == "?" else int(m.group(2))}
+            break
+    said = [ln.strip() for ln in lines if not PROGRESS.match(ln.strip())]
+    text = next((ln for ln in reversed(said) if "rendered" in ln or "Rendering" in ln or "part(s)" in ln), said[-1] if said else "")
+    return text, counted
 
 
 def _job_view(job: dict[str, Any]) -> dict:
@@ -919,15 +942,66 @@ def _job_view(job: dict[str, Any]) -> dict:
         return {**view, "done": True, "exported": False, "error": job["error"]}
     if job.get("result") is not None:
         return {**view, "done": True, **job["result"]}
-    log = Path(job["log"])
-    progress = ""
-    try:
-        lines = [ln for ln in log.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
-        progress = next((ln.strip() for ln in reversed(lines) if "rendered" in ln or "Rendering" in ln), lines[-1].strip() if lines else "")
-    except OSError:
-        pass
+    progress, counted = _job_progress(Path(job["log"]))
     return {**view, "done": False, "running": True, "mp4": job["out"], "progress": progress,
+            **({"frames_done": counted["frames"], "frames_total": counted["total"]} if counted else {}),
             "next": f"lesson_export_status(job=\"{job['id']}\") waits for it again (up to wait_sec each call)"}
+
+
+def _save_job(job: dict[str, Any]) -> None:
+    """exporter/out/jobs/<job>.json: what a later server needs to answer for the job"""
+    from safe_write import atomic_write_text
+
+    state = "failed" if job.get("error") else "done" if job.get("result") is not None else "running"
+    record = {"id": job["id"], "lesson": job["lesson"], "out": job["out"], "log": job["log"], "pid": os.getpid(),
+              "started": job["started"], "state": state, "result": job.get("result"), "error": job.get("error")}
+    try:
+        JOBS_DIR.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(JOBS_DIR / f"{job['id']}.json", json.dumps(record, ensure_ascii=False, indent=1) + "\n")
+    except OSError:
+        pass  # the job still runs and answers in this server; only a later one would not find it
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _job_on_disk(job_id: str = "", lesson_id: str = "") -> dict | None:
+    """a job of an earlier server (exporter/out/jobs/): its result, or what became of it"""
+    if job_id:
+        if not JOB_ID.fullmatch(job_id):
+            return None
+        files = [JOBS_DIR / f"{job_id}.json"]
+    else:
+        files = sorted(JOBS_DIR.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True) if JOBS_DIR.is_dir() else []
+    for f in files:
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if lesson_id and rec.get("lesson") != lesson_id:
+            continue
+        view = {"job": rec["id"], "lesson": rec["lesson"], "from_disk": str(f),
+                "elapsed_sec": round(time.time() - float(rec.get("started") or time.time()), 1)}
+        if rec.get("state") == "done" and rec.get("result") is not None:
+            return {**view, "done": True, **rec["result"]}
+        if rec.get("state") == "failed":
+            return {**view, "done": True, "exported": False, "error": rec.get("error")}
+        if rec.get("pid") and rec["pid"] != os.getpid() and _pid_alive(int(rec["pid"])):
+            progress, counted = _job_progress(Path(rec["log"]))
+            return {**view, "done": False, "running": True, "mp4": rec["out"], "progress": progress,
+                    **({"frames_done": counted["frames"], "frames_total": counted["total"]} if counted else {}),
+                    "note": f"another server process (pid {rec['pid']}) is making it: ask again later"}
+        return {**view, "done": True, "exported": False,
+                "error": "the server that ran this job stopped before it finished (the MCP client restarted it?): "
+                         "lesson_export_mp4 again"}
+    return None
 
 
 def _wait(job: dict[str, Any], wait_sec: float) -> dict:
@@ -946,7 +1020,7 @@ def start_export(lesson_id: str, zip_bytes: bytes, out: Path, fps: int = 30, wid
         if busy is not None:
             return busy, True
         job_id = f"{lesson_id}-{int(time.time())}-{len(_JOBS) + 1}"
-        job: dict[str, Any] = {"id": job_id, "lesson": lesson_id, "out": str(out), "t0": time.monotonic(),
+        job: dict[str, Any] = {"id": job_id, "lesson": lesson_id, "out": str(out), "t0": time.monotonic(), "started": time.time(),
                                "log": str(out) + ".log", "result": None, "error": None}
 
         def run(job=job) -> None:
@@ -955,9 +1029,12 @@ def start_export(lesson_id: str, zip_bytes: bytes, out: Path, fps: int = 30, wid
                                                 aspect=aspect)
             except Exception as exc:  # noqa: BLE001 — the job answers with it instead of a lost traceback
                 job["error"] = str(exc)[-2000:]
+            finally:
+                _save_job(job)
 
         job["thread"] = threading.Thread(target=run, name=f"mp4-{job_id}", daemon=True)
         _JOBS[job_id] = job
+        _save_job(job)
         job["thread"].start()
     return job, False
 
@@ -971,6 +1048,9 @@ def export_job_view(job_id: str, wait_sec: float = 0) -> dict:
     """where an MP4 job is (the Studio asks every few seconds): {running, progress} or its result"""
     job = export_job(job_id)
     if job is None:
+        old = _job_on_disk(job_id)
+        if old is not None:
+            return old
         raise LessonToolError(f"no MP4 job '{job_id}' in this server")
     return _wait(job, wait_sec)
 
@@ -998,8 +1078,12 @@ def lesson_export_status(job: str = "", lesson_id: str = "", wait_sec: float = 4
             mine = [j for j in _JOBS.values() if j["lesson"] == lesson_id]
             found = max(mine, key=lambda j: j["t0"]) if mine else None
     if found is None:
+        old = _job_on_disk(job, "" if job else lesson_id)
+        if old is not None:
+            return old
         known = ", ".join(_JOBS) or "none"
-        raise LessonToolError(f"no MP4 job '{job or lesson_id}' in this server (jobs: {known}) — lesson_export_mp4 starts one")
+        raise LessonToolError(f"no MP4 job '{job or lesson_id}' in this server or {_shown(JOBS_DIR)} (jobs here: {known}) — "
+                              "lesson_export_mp4 starts one")
     return _wait(found, wait_sec)
 
 
