@@ -20,7 +20,7 @@ export const LABS = path.resolve(__dirname, "../../labs/mascot-motion");
 
 /** rsync-style: a name matches anywhere; `dir/` a directory; `a/b*` the end of the path */
 export const LABS_EXCLUDE = [
-  "__pycache__/", "export/", "tests/", "*.py", "*.cjs", "*.md", "*.sh", "*.mjs",
+  "__pycache__/", "export/", "tests/", "*.py", "*.cjs", "*.md", "*.sh", "*.mjs", "package.json",
   "videos/*.mp4", "videos/*_sheet.jpg", "videos/gyu_hug*",
   "gallery.html", "hug.*", "hug_src.js", "audio/hug.json",
 ];

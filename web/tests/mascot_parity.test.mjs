@@ -18,14 +18,13 @@ import { LABS, PixelCanvas, frameDiff, loadLabCore } from "./mascot_lab.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// the lab core, as the studio loads it
-const L = loadLabCore();
+// the lab core, as the studio imports it
+const L = await loadLabCore();
 L.loadCharacters(JSON.parse(fs.readFileSync(path.join(LABS, "characters.json"), "utf8")));
 const motions = JSON.parse(fs.readFileSync(path.join(LABS, "motions.json"), "utf8"));
 L.loadMotions(JSON.parse(JSON.stringify(motions)));
 
 // the web app's core
-globalThis.document = { createElement: () => new PixelCanvas() };
 const res = await build({ entryPoints: [path.resolve(here, "../src/engine/mascot/index.ts")], bundle: true, format: "esm", platform: "node", write: false, logLevel: "silent" });
 const T = await import(`data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text).toString("base64")}`);
 const cast = T.defaultMascotCast;
@@ -156,36 +155,43 @@ test("a hug holds a crane by its body, not its legs; a short mochi hugs the legs
   const bad = [];
   const hugs = Object.keys(motions).filter((k) => !k.startsWith("_") && motions[k].contact);
   assert.ok(hugs.length >= 1);
-  const reach = L.applyReach, targets = [];
-  L.applyReach = (m, T, hand, maxLen) => { targets.push({ who: m.key, T, w: (hand === "R" ? m.pose.reachR : m.pose.reachL) || 0 }); return reach(m, T, hand, maxLen); };
-  try {
-    for (const name of hugs) for (const [ka, kb] of [["tanu", "tsuru"], ["tsuru", "tanu"], ["daifuku", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"], ["piyo", "tsuru"]]) {
-      const s = 2.1, sep = (motions[name].sep || 37.4) * s;
-      const A = L.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = L.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
-      B.facing = -1;
-      A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
-      for (const [m, role] of [[A, "A"], [B, "B"]]) {
-        m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
-        L.updatePose(m, motions[name].dur * 0.5);
-        m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
-      }
-      targets.length = 0;
-      L.duetContact(name, A, B);
-      const crane = A.key === "tsuru" ? A : B, other = crane === A ? B : A;
-      // the crane's body is y -29.4..-16.6 above its feet; its legs below
-      for (const q of targets.filter((q) => q.who === other.key && q.w > 0.5)) {
-        const ly = (q.T[1] - crane.y) / crane.s;
-        if (ly > -16) bad.push(`${name} ${ka}&${kb}: ${other.key} reaches the crane at y ${ly.toFixed(1)} (its legs)`);
-      }
-      const wingY = other.pose.wingLY;
-      if (other.def.wingReach && wingY != null && wingY > -16) bad.push(`${name} ${ka}&${kb}: the far wing goes round the legs (y ${wingY.toFixed(1)})`);
-      // ダイフク's nubs stay below its upper body (they rose to the crane's body and floated over its head)
-      if (other.key === "daifuku") for (const [f, y0, k] of [["armR", -8, 3.4], ["armL", -7.5, 3.2]]) {
-        const hy = y0 - (other.pose[f] || 0) * k;
-        if (hy < -14.05) bad.push(`${name} ${ka}&${kb}: daifuku's ${f} nub at y ${hy.toFixed(1)} floats up`);
-      }
+  // the core's own registries with a reach hook that records where each paw goes (the lab core's are a module's own)
+  const targets = [];
+  const rec = new T.MotionRegistry(T.BUILTIN_ACTIONS, (m, at, hand, maxLen) => {
+    targets.push({ who: m.key, T: at, w: (hand === "R" ? m.pose.reachR : m.pose.reachL) || 0 });
+    return T.applyReach(m, at, hand, maxLen);
+  });
+  const rc = new T.MascotCastRegistry();
+  T.installMascotPacks(rec, rc);
+  let reached = 0;
+  for (const name of hugs) for (const [ka, kb] of [["tanu", "tsuru"], ["tsuru", "tanu"], ["daifuku", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"], ["piyo", "tsuru"]]) {
+    const s = 2.1, sep = (motions[name].sep || 37.4) * s;
+    const A = rc.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = rc.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
+    B.facing = -1;
+    A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
+    for (const [m, role] of [[A, "A"], [B, "B"]]) {
+      m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
+      rc.updatePose(m, motions[name].dur * 0.5, rec);
+      m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
     }
-  } finally { L.applyReach = reach; }
+    targets.length = 0;
+    rec.duetContact(name, A, B);
+    reached += targets.length;
+    const crane = A.key === "tsuru" ? A : B, other = crane === A ? B : A;
+    // the crane's body is y -29.4..-16.6 above its feet; its legs below
+    for (const q of targets.filter((q) => q.who === other.key && q.w > 0.5)) {
+      const ly = (q.T[1] - crane.y) / crane.s;
+      if (ly > -16) bad.push(`${name} ${ka}&${kb}: ${other.key} reaches the crane at y ${ly.toFixed(1)} (its legs)`);
+    }
+    const wingY = other.pose.wingLY;
+    if (other.def.wingReach && wingY != null && wingY > -16) bad.push(`${name} ${ka}&${kb}: the far wing goes round the legs (y ${wingY.toFixed(1)})`);
+    // ダイフク's nubs stay below its upper body (they rose to the crane's body and floated over its head)
+    if (other.key === "daifuku") for (const [f, y0, k] of [["armR", -8, 3.4], ["armL", -7.5, 3.2]]) {
+      const hy = y0 - (other.pose[f] || 0) * k;
+      if (hy < -14.05) bad.push(`${name} ${ka}&${kb}: daifuku's ${f} nub at y ${hy.toFixed(1)} floats up`);
+    }
+  }
+  assert.ok(reached > 0, "the reach hook saw the paws");
   assert.deepEqual(bad, []);
 });
 

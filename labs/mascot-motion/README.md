@@ -8,8 +8,8 @@ chuyển động, nhiều tương tác**. Mọi thứ vẽ bằng code nên khô
 - `node record.cjs out.mp4`: xuất MP4 30 fps theo đồng hồ ảo (tất định như `exporter/`), kèm tiếng.
 - `node record.cjs --sample <dir> 2`: mỗi 2 giây chụp một khung để duyệt nhanh.
 
-Mở `index.html` cần một web server tĩnh (font và `audio/manifest.json` tải qua HTTP), ví dụ
-`python3 -m http.server -d labs/mascot-motion 8000`.
+Mở `index.html` cần một web server tĩnh (các ES module, font và `audio/manifest.json` tải qua HTTP; mở thẳng file bằng
+`file://` thì trình duyệt không chạy module), ví dụ `python3 -m http.server -d labs/mascot-motion 8000`.
 
 ## Vì sao dàn mascot cố định giải quyết được "ít chuyển động"
 
@@ -23,9 +23,13 @@ Mở `index.html` cần một web server tĩnh (font và `audio/manifest.json` t
 
 ## Cấu trúc
 
-- `mm_core.js` (**sinh ra**, đừng sửa tay): lõi mascot — `window.MM` — dựng từ lõi TypeScript của bài học
+- **ES module, không biến toàn cục**: mọi trang nạp `<script type="module">`, `mm.js` gom cả API của lab
+  (`import * as MM from "./mm.js"`: lõi, `world*.js`, `props.js`, `motioncard.js`, `lesson.js`, `gif.js`), công cụ Node
+  `import` thẳng các module (`package.json` của thư mục: `"type": "module"`). Module không chạy từ `file://`: mở trang qua
+  HTTP (`python3 -m http.server -d labs/mascot-motion 8000`, `studio_server.py`; `record.cjs` / `shoot*.cjs` dùng `serve.cjs`).
+- `mm_core.js` (**sinh ra**, đừng sửa tay): lõi mascot, một ES module dựng từ lõi TypeScript của bài học
   (`web/src/engine/mascot/`: `cast.ts` dàn nhân vật, `keyframes.ts` động tác bằng dữ liệu, `labsMM.ts` API của trang lab;
-  `cd web && npm run gen:labs-core`). Một lõi cho bài học, Studio, các tập và công cụ Node; nét vẽ của lõi lab đã duyệt
+  `cd web && npm run gen:labs-core`, cùng `mm_outline.js`: màu viền của dàn nhân vật cho `props.js`). Một lõi cho bài học, Studio, các tập và công cụ Node; nét vẽ của lõi lab đã duyệt
   được khoá trong `web/tests/mascot_golden.test.mjs`. Dàn gốc (タヌ tanuki, ピヨ gà con, ダイフク bánh daifuku dâu…) dựng từ
   hình elip / viên nang / đa giác. Mỗi khung: tính tư thế → **raster lại thành pixel** (đổ bóng 2 tông, viền ngoài + viền chỗ chồng nhau,
   mặt bằng stamp ở cỡ nhỏ, hình học ở cỡ lớn). Tư thế được lượng tử hoá theo pixel nên đứng yên không "sôi".

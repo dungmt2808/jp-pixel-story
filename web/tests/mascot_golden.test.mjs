@@ -1,20 +1,22 @@
 /**
- * Golden output of the lab mascot core — window.MM as タヌ Studio, the episodes and the Node tools load it
- * (mascot_lab.mjs LAB_CORE) — recorded from the owner-approved core, so that the core can change hands (the lab's own
- * mascots.js + keyframes.js → one build of the TypeScript core) without one pixel or one answer changing:
+ * Golden output of the lab mascot core — labs/mascot-motion/mm_core.js as タヌ Studio, the episodes and the Node tools
+ * import it (mascot_lab.mjs LAB_CORE) — recorded from the owner-approved core, so that the core can change hands (the
+ * lab's own mascots.js + keyframes.js → one build of the TypeScript core → an ES module) without one pixel or one answer
+ * changing:
  *   - frames: every code action on every character (sizes, times, mirrored) and the costumes, hashed per group;
  *   - motions: every motion / duet of motions.json, keyed by a hash of its spec (and of the motions it is built on), so
  *     an edited or new motion is skipped (noted), never failed: the data is the studio's, the code is what is pinned;
  *   - api: what each MM function answers on fixed inputs (checks and their messages, pack order, lip sync, blending,
- *     reach, springs, duet contact and layer order, the cast loader, the raster cache…) and the shape of MM itself.
+ *     reach, springs, duet contact and layer order, the cast loader, the raster cache…) and the shape of the API itself;
+ *   - the lab's modules: no window.MM left, every page script a module, mm.js re-exports every module's names.
  * UPDATE_GOLDEN=1 rewrites mascot_golden.json (only after a change that is meant to change what the core draws or says).
  */
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { LAB_CORE, LABS, PixelCanvas, loadLabCore } from "./mascot_lab.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { LABS, PixelCanvas, loadLabCore, withGlobals } from "./mascot_lab.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const GOLDEN = path.join(here, "mascot_golden.json");
@@ -388,38 +390,40 @@ async function snapshot() {
   for (const [name, probe] of Object.entries(PROBES)) {
     const con = recordingConsole(), fetched = [];
     const fetch = async (url) => { fetched.push(url); const body = FETCHED[url]; return { ok: !!body, json: async () => structuredClone(body) }; };
-    const MM = loadLabCore({ console: con, fetch });
-    try { api[name] = await probe(MM, con, fetched); } catch (e) { api[name] = { probeThrew: String(e && e.stack || e).split("\n").slice(0, 3).join(" | ") }; }
+    const MM = await loadLabCore();
+    try { api[name] = await withGlobals({ console: con, fetch }, () => probe(MM, con, fetched)); } catch (e) { api[name] = { probeThrew: String(e && e.stack || e).split("\n").slice(0, 3).join(" | ") }; }
     if (con.said.length) api[name] = { value: api[name], said: con.said };
   }
-  const MM = loadLabCore({ console: recordingConsole() });
-  MM.loadCharacters(JSON.parse(fs.readFileSync(path.join(LABS, "characters.json"), "utf8")));
-  const frames = codeFrames(MM);
-  MM.loadMotions(structuredClone(motionsPack)); // a copy: the former lab core wrote _filled / _channels into what it was given
-  // through JSON: the sandbox's objects and arrays come from another realm (deepStrictEqual compares prototypes)
-  return JSON.parse(JSON.stringify({ api, frames, motions: motionFrames(MM) }));
+  const MM = await loadLabCore();
+  return withGlobals({ console: recordingConsole() }, () => {
+    MM.loadCharacters(JSON.parse(fs.readFileSync(path.join(LABS, "characters.json"), "utf8")));
+    const frames = codeFrames(MM);
+    MM.loadMotions(structuredClone(motionsPack)); // a copy: the former lab core wrote _filled / _channels into what it was given
+    // through JSON, as the file stores it
+    return JSON.parse(JSON.stringify({ api, frames, motions: motionFrames(MM) }));
+  });
 }
 
 // ------------------------------------------------------------------------------------ compare / update
 const now = await snapshot();
 if (UPDATE || !fs.existsSync(GOLDEN)) {
-  fs.writeFileSync(GOLDEN, JSON.stringify({ _doc: "Golden output of the lab mascot core (window.MM): web/tests/mascot_golden.test.mjs. Rewrite with UPDATE_GOLDEN=1 only after a change meant to change what the core draws or answers.", ...now }, null, 1) + "\n");
+  fs.writeFileSync(GOLDEN, JSON.stringify({ _doc: "Golden output of the lab mascot core (labs/mascot-motion/mm_core.js): web/tests/mascot_golden.test.mjs. Rewrite with UPDATE_GOLDEN=1 only after a change meant to change what the core draws or answers.", ...now }, null, 1) + "\n");
   console.log(`wrote ${path.relative(process.cwd(), GOLDEN)}: ${Object.keys(now.frames).length} frame groups, ${Object.keys(now.motions).length} motions, ${Object.keys(now.api).length} api probes`);
   if (!UPDATE) throw new Error("mascot_golden.json was missing: written now, run the test again");
 }
 const gold = JSON.parse(fs.readFileSync(GOLDEN, "utf8"));
 let passed = 0;
-function test(name, fn) { fn(); passed++; console.log(`  ✓ ${name}`); }
+async function test(name, fn) { await fn(); passed++; console.log(`  ✓ ${name}`); }
 console.log("Running mascot golden (the lab core's pixels and answers)...");
 
-test("every code action on every character and costume draws the golden pixels", () => {
+await test("every code action on every character and costume draws the golden pixels", () => {
   const bad = Object.keys(gold.frames).filter((k) => now.frames[k] !== gold.frames[k]);
   const extra = Object.keys(now.frames).filter((k) => !(k in gold.frames));
   assert.deepEqual(extra, [], "frame groups the golden does not know (a new code action / character / costume: UPDATE_GOLDEN=1)");
   assert.equal(bad.length, 0, `${bad.length}/${Object.keys(gold.frames).length} frame groups differ, e.g.\n  ${bad.slice(0, 10).join("\n  ")}`);
 });
 
-test("every motion and duet of motions.json whose spec is unchanged draws the golden pixels", () => {
+await test("every motion and duet of motions.json whose spec is unchanged draws the golden pixels", () => {
   const bad = [], notes = [];
   for (const [name, g] of Object.entries(gold.motions)) {
     const n = now.motions[name];
@@ -433,22 +437,42 @@ test("every motion and duet of motions.json whose spec is unchanged draws the go
 });
 
 for (const name of Object.keys(gold.api)) {
-  test(`MM api: ${name}`, () => assert.deepEqual(now.api[name], gold.api[name]));
+  await test(`MM api: ${name}`, () => assert.deepEqual(now.api[name], gold.api[name]));
 }
-test("every lab page and Node tool loads the core (LAB_CORE) first, and nothing loads the former mascots.js / keyframes.js", () => {
+// ------------------------------------------------------------------------------------ the lab's modules
+const labFiles = (re) => fs.readdirSync(LABS).filter((n) => re.test(n)).sort();
+await test("no lab page, module or tool uses window.MM, and nothing loads the former mascots.js / keyframes.js", () => {
   const bad = [];
-  for (const f of fs.readdirSync(LABS).filter((n) => n.endsWith(".html"))) {
-    const srcs = [...fs.readFileSync(path.join(LABS, f), "utf8").matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
-    if (srcs.length && srcs.slice(0, LAB_CORE.length).join() !== LAB_CORE.join()) bad.push(`${f}: ${srcs.join(", ")}`);
-  }
-  for (const f of ["lesson_cli.mjs", "motion_card.mjs", "tests/studio.test.mjs"]) {
-    if (!fs.readFileSync(path.join(LABS, f), "utf8").includes(`["${LAB_CORE.join('", "')}"`)) bad.push(`${f}: does not load ${LAB_CORE.join(" + ")} first`);
-  }
-  for (const f of fs.readdirSync(LABS).filter((n) => /\.(html|m?js|cjs)$/.test(n))) {
-    if (/["'(]\.?\/?(mascots|keyframes)\.js["')]/.test(fs.readFileSync(path.join(LABS, f), "utf8"))) bad.push(`${f}: loads the former lab core`);
+  for (const f of [...labFiles(/\.(html|m?js|cjs)$/), ...fs.readdirSync(path.join(LABS, "tests")).map((n) => `tests/${n}`)]) {
+    const src = fs.readFileSync(path.join(LABS, f), "utf8");
+    if (/\bwindow\.MM\b|\broot\.MM\b/.test(src)) bad.push(`${f}: window.MM`);
+    if (/\bvm\.runInContext\b/.test(src)) bad.push(`${f}: runs lab code in a vm sandbox (import the module)`);
+    if (/["'(]\.?\/?(mascots|keyframes)\.js["')]/.test(src)) bad.push(`${f}: loads the former lab core`);
   }
   assert.deepEqual(bad, []);
 });
-test("no api probe the golden does not know", () => assert.deepEqual(Object.keys(now.api).filter((k) => !(k in gold.api)), []));
+await test("every script of a lab page is a module, and a page that draws imports mm.js (through its episode script)", () => {
+  const bad = [];
+  for (const f of labFiles(/\.html$/)) {
+    const html = fs.readFileSync(path.join(LABS, f), "utf8");
+    const tags = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
+    if (f === "gallery.html") continue; // the video gallery: no mascot code, one inline list of videos
+    for (const attrs of tags) if (!/\btype="module"/.test(attrs)) bad.push(`${f}: <script${attrs}> is not a module`);
+    const srcs = tags.map((a) => (/\bsrc="([^"]+)"/.exec(a) || [])[1]).filter(Boolean);
+    const inline = /<script type="module">\s*import \* as MM from "\.\/mm\.js";/.test(html);
+    const viaScript = srcs.some((s) => /^import \* as MM from "\.\/mm\.js";$/m.test(fs.readFileSync(path.join(LABS, s), "utf8")));
+    if (!inline && !viaScript) bad.push(`${f}: imports no mm.js`);
+  }
+  assert.deepEqual(bad, []);
+});
+await test("mm.js re-exports every name of every lab module (two modules exporting one name would drop it silently)", async () => {
+  const MMall = await import(pathToFileURL(path.join(LABS, "mm.js")).href);
+  const reexported = [...fs.readFileSync(path.join(LABS, "mm.js"), "utf8").matchAll(/^export \* from "\.\/([\w.]+)";$/gm)].map((m) => m[1]);
+  assert.deepEqual(reexported, ["mm_core.js", "world.js", "world2.js", "world3.js", "props.js", "motioncard.js", "lesson.js", "gif.js"]);
+  const missing = [];
+  for (const f of reexported) for (const k of Object.keys(await import(pathToFileURL(path.join(LABS, f)).href))) if (!(k in MMall)) missing.push(`${f}: ${k}`);
+  assert.deepEqual(missing, []);
+});
+await test("no api probe the golden does not know", () => assert.deepEqual(Object.keys(now.api).filter((k) => !(k in gold.api)), []));
 
 console.log(`\nALL ${passed} MASCOT GOLDEN TESTS PASSED!`);

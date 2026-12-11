@@ -1,15 +1,14 @@
 /**
- * The lab mascot core as タヌ Studio, the episodes and the Node tools load it (window.MM), in a vm sandbox, and a canvas
- * that records what is drawn. Shared by mascot_golden.test.mjs and mascot_parity.test.mjs.
+ * The lab mascot core as タヌ Studio, the episodes and the Node tools import it (labs/mascot-motion/mm_core.js, an ES
+ * module), a fresh instance at a time, and a canvas that records what is drawn. Shared by mascot_golden.test.mjs and
+ * mascot_parity.test.mjs.
  */
-import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const LABS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../labs/mascot-motion");
-/** the files a page loads for window.MM, in order (the same list as the <script> tags of the lab pages) */
-export const LAB_CORE = ["mm_core.js"];
+/** the core module (the lab's modules import it, mm.js re-exports it) */
+export const LAB_CORE = "mm_core.js";
 
 /** a canvas that records what is drawn: the core rasterizes into a scratch (putImageData) and blits it (drawImage),
  * so a frame is the list of blits: where, how big, and the exact RGBA bytes */
@@ -41,14 +40,26 @@ export const frameDiff = (a, b) => {
   return n;
 };
 
-/** a fresh window.MM from the lab core files (a console / fetch to record or stub them) */
-export function loadLabCore({ console: con = console, fetch, files = LAB_CORE } = {}) {
-  const sandbox = {
-    window: { MM: {} }, document: { createElement: () => new PixelCanvas() }, console: con, Math, Object, Array, Number, String,
-    Set, Map, Uint8Array, Uint32Array, Int16Array, Uint8ClampedArray, JSON, Error, performance,
-  };
-  if (fetch) sandbox.fetch = fetch;
-  vm.createContext(sandbox);
-  for (const f of files) vm.runInContext(fs.readFileSync(path.join(LABS, f), "utf8"), sandbox, { filename: f });
-  return sandbox.window.MM;
+let fresh = 0;
+/**
+ * A fresh instance of the lab core: the module imported again under another URL (?fresh=n), with registries of its own.
+ * The core makes its scratch canvases with document.createElement: a PixelCanvas here.
+ */
+export async function loadLabCore() {
+  globalThis.document = { createElement: () => new PixelCanvas() };
+  return import(`${pathToFileURL(path.join(LABS, LAB_CORE)).href}?fresh=${++fresh}`);
+}
+
+/** run fn with the globals the core calls (console, fetch) swapped, and put them back */
+export async function withGlobals(swap, fn) {
+  const before = Object.fromEntries(Object.keys(swap).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, v] of Object.entries(swap)) if (v !== undefined) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  try {
+    return await fn();
+  } finally {
+    for (const [k, d] of Object.entries(before)) {
+      if (d) Object.defineProperty(globalThis, k, d);
+      else delete globalThis[k];
+    }
+  }
 }

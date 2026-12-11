@@ -26,10 +26,11 @@ import type {
   PartShape,
   RasterCacheStats,
 } from "./types";
+import { OUTLINE } from "./outline";
 
 export const BUILTIN_MASCOT_KEYS = ["tanu", "piyo", "daifuku", "neko", "tsuru"] as const;
 export const MASCOT_COSTUME_KEYS = ["ojiisan", "ojiisan+kasa", "obaasan", "musume"] as const;
-export const OUTLINE = "#3a2620";
+export { OUTLINE };
 export const SHOULDER: readonly [number, number] = [7.6, -12.2];
 /**
  * `armLTurn` (0..1, a hug): the body turns toward where it faces, so the far shoulder comes round to the front of the

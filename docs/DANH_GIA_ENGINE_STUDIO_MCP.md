@@ -70,7 +70,7 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
  người  ──▶ │ tab Chuyển động · Nhân vật · Cảnh · Bài học  ──HTTP──▶ studio_server.py (127.0.0.1:8765)      │
             └───────────────┬────────────────────────────────────────────┬────────────────────────────────┘
                             │ cùng lesson.js (MM.Lesson)                 │ save / validate / voice / package / mp4
- agent ──MCP stdio──▶ server.py ─▶ lesson_tools.py ─▶ node lesson_cli.mjs (vm: mascots.js, world*.js, lesson.js …)
+ agent ──MCP stdio──▶ server.py ─▶ lesson_tools.py ─▶ node lesson_cli.mjs (import mm.js: lõi, world*.js, lesson.js …)
                             │                         └▶ studio_server.py (import như module)
                             ▼
                  web/public/stories/<id>/story.json  ◀── art-src/<id>/build_story.py (bài sinh từ script, rule 14)
@@ -90,8 +90,8 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 
 - **Test như sản phẩm thương mại.** 260 pytest, test pixel-parity giữa hai lõi mascot, 12 bộ E2E. Có cả một E2E
   mà "agent" chỉ nói giao thức MCP, làm bài học tới MP4, rồi đo độ lệch tiếng–hình ≤ 50 ms. Hiếm repo nào có.
-- **MCP "cùng mã với nút bấm".** `lesson_tools.cli()` chạy `lesson.js` trong `vm` qua `lesson_cli.mjs`, nên không
-  có bản sao logic nào bị lệch. Thêm vào đó:
+- **MCP "cùng mã với nút bấm".** `lesson_tools.cli()` chạy `lesson.js` qua `lesson_cli.mjs` (lúc đánh giá: trong `vm`; nay
+  `import` ES module, P2-11 bước 4), nên không có bản sao logic nào bị lệch. Thêm vào đó:
   - batch op "tất cả hoặc không", `save=False` trả `changes` (đường dẫn JSON, trước/sau);
   - kiểm `base_version` (sha256 của file), validator chặn trước khi lưu;
   - chặn sửa bài sinh từ script (rule 14), `needs_voice` gộp một danh sách.
@@ -130,7 +130,7 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 | Thấp | `lesson_edit(save=True)` không có `base_version` vẫn lưu lên bản mới nhất. Docstring nói "chỉ lưu lên base_version" nhưng tham số là tuỳ chọn | `lesson_tools.py:275` | Thiếu `base_version` thì kèm cảnh báo trong kết quả (hoặc bắt buộc khi `save=True`) |
 | Thấp | `pyproject.toml` ghi `mcp>=1.2.0` nhưng mã dùng `mcp.server.mcpserver` (bản 2.x); lock là 2.3.0. Ở 1.x, tool đồng bộ chạy thẳng trên event loop, nên `lesson_export_mp4` chờ 40 s sẽ chặn server | `pyproject.toml:7`, `server.py:16-19` | `mcp>=2.3,<3` |
 | Thấp | MCP lọc thông báo validator bằng regex trên chuỗi (`AUDIO_LATER`): đổi câu chữ là hỏng | `lesson_tools.py:43-45` | Dùng chẩn đoán có cấu trúc (§6.2) |
-| Thấp | Mỗi lần gọi `cli()` sinh một `node` và nạp ~10 file JS vào `vm` | `lesson_tools.py` `_run_node` | Đủ nhanh lúc này; khi cần thì giữ một worker node sống, giao tiếp JSON-lines |
+| Thấp | Mỗi lần gọi `cli()` sinh một `node` và nạp ~10 module JS | `lesson_tools.py` `_run_node` | Đủ nhanh lúc này; khi cần thì giữ một worker node sống, giao tiếp JSON-lines |
 | Ý tưởng | Kết quả là JSON trong text. `outputSchema` hiện chỉ là `{result: string}` | — | Trả `dict` / pydantic để SDK sinh `structuredContent` + schema thật cho `lesson_get`, `lesson_check`, `lesson_export_status` |
 
 ### 4.2 Cơ hội mới từ SDK đang dùng (`mcp 2.3.0`, đã có trong `.venv`)
@@ -197,8 +197,8 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
   (`labsWorlds.ts`, `labsWindow.ts`).
 - Lâu dài nên dùng **một mã nguồn ES module**: Studio nạp bằng `<script type="module">` (vẫn không cần build), app
   import trực tiếp; bỏ global `MM`. Test parity khi đó trở thành test hồi quy ảnh.
-  (12/2026: đã làm bước 1–3 — một lõi, `mm_core.js` sinh từ lõi TS, ảnh chuẩn trong `mascot_golden.test.mjs`; bước 4,
-  bỏ hẳn `window.MM`, chưa làm: xem mục P2-11 của §9.)
+  (12/2026: đã làm cả 4 bước — một lõi, `mm_core.js` sinh từ lõi TS thành ES module, ảnh chuẩn trong
+  `mascot_golden.test.mjs`, lab là ES module không còn `window.MM`: xem mục P2-11 của §9.)
 
 ### 6.4 Exporter
 - Đo được ~3× thời gian thực: từng khung `el.screenshot({type:"png"})` tuần tự, Chrome mã hoá PNG, ffmpeg giải mã.
@@ -341,8 +341,7 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 14. Web component `<jp-lesson>` để nhúng gói bài vào LMS/blog.
 15. Adapter PixelLab tuỳ chọn (sinh nhân vật / animation / tile), đi qua pipeline sạch hoá + provenance sẵn có.
 
-**Trạng thái P2 (nhánh `claude/lucid-galileo-4wr286`): 6/6 mục đã làm; mục 11 làm bước 1–3 của kế hoạch, bước 4 (bỏ
-`window.MM`) để lại có lý do (ở dưới).**
+**Trạng thái P2 (nhánh `claude/lucid-galileo-4wr286`): 6/6 mục đã làm, mục 11 đủ cả 4 bước của kế hoạch.**
 - (10) **Timeline + tua tới một câu: đã làm, nhưng không phải `renderAt(t)` thuần.** `exporter/lib/lessonTimeline.mjs`
   dựng timeline từ chính sự kiện player phát ra (`scene`, `voice`, `phase`, `bgm`…) khi chạy gói bài trên đồng hồ ảo
   (`export_video.mjs --check --timeline`): mỗi cảnh, câu, trò chơi, nhạc nền bắt đầu lúc nào, dài bao lâu, câu nào
@@ -352,7 +351,7 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
   cảnh, vì player vẫn là React state theo thời gian thực (§6.1). Một `renderAt(t)` thuần (trạng thái là hàm của *t*)
   cần tách logic cảnh khỏi component: việc lớn, chưa làm. Timeline này *đo* chứ không *biên dịch* từ dữ liệu, nên
   luôn khớp MP4 (đã kiểm: giọng lệch ≤ 50 ms trong `test:media`).
-- (11) **Một lõi mascot: đã làm (bước 1–3); bước 4 chưa làm.** Trước đó có hai lõi (`labs/mascot-motion/mascots.js` +
+- (11) **Một lõi mascot ES module: đã làm (bước 1–4).** Trước đó có hai lõi (`labs/mascot-motion/mascots.js` +
   `keyframes.js` cho Studio / các tập / công cụ Node, và `web/src/engine/mascot/` cho bài học), giữ bằng nhau bởi test
   parity. Nay chỉ còn lõi TS:
   1. *Ảnh chuẩn trước khi đổi* — `web/tests/mascot_golden.test.mjs` + `mascot_golden.json`, ghi từ lõi lab cũ: 255 nhóm
@@ -383,12 +382,38 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
      từng byte. `crafts` và `matane` có hạt (rơm, mưa) dùng `Math.random`, nên chính lõi cũ chạy hai lần cũng ra khung
      khác ở các hạt đó; khi cố định `Math.random` bằng một PRNG có hạt giống thì hai lõi giống nhau từng byte. Đã xem khung
      mới của ころころ村 cạnh ảnh mẫu `videos/korokoro_mura_sheet.jpg`: khớp.
-  4. *Chưa làm: bỏ `window.MM`, chuyển Studio / các tập sang `<script type="module">`.* Mục tiêu của mục này (một nguồn,
-     sửa một nơi) đã đạt. `window.MM` nay chỉ còn là mặt API của trang lab: `studio.js` (~2.800 dòng), `world*.js`,
-     `props.js`, `lesson.js`, `motioncard.js`, `gif.js` đều treo vào nó, công cụ Node chạy các file đó trong `vm`, và
-     web app mượn `window` cho `world*.js`. Đổi sang ES module phải viết lại cả nhóm đó và cách công cụ Node nạp chúng
-     (vm chưa có module ổn định), rủi ro lớn mà không thêm khả năng mới. Nên làm khi có lý do khác để động vào
-     `studio.js`.
+  4. *Bỏ `window.MM`: lab là ES module.* `mm_core.js` nay là ES module (esbuild `format: "esm"`) xuất từng tên của API
+     lab (`labsMM.ts` hết ghi vào `window`); registry là của module, mọi nơi `import` cùng một URL dùng chung. `world.js`,
+     `world2.js`, `world3.js`, `props.js`, `gif.js`, `motioncard.js`, `lesson.js` thành module có `import` / `export` thật
+     (`world2/3.js` và `props.js` lấy `R` / `disc` / `mix` / `hash` từ `world.js`; `lesson.js` lấy `FEET` / `SNOW_GROUND`
+     từ chính thế giới thay vì đọc `MM` lúc nạp). `mm.js` gom cả API (`export * from` 8 module): `studio.js`, `demo.js`,
+     5 tập phim (`build_theater.py` sinh lại) và các trang `faces` / `sets` / `sheet*` viết `import * as MM from
+     "./mm.js"`, giữ nguyên mọi chỗ `MM.x`. Mọi `<script>` của trang lab là `type="module"`. Hai chỗ đổi API: cờ
+     `MM.WORLD_LAYERS = false` (gán từ ngoài, module không cho) thành `setWorldLayers(false)`; `drawKaki` nội bộ đổi tên
+     `paintKaki` để tên xuất `drawKaki(c, x, y, tod, big)` giữ nguyên. Tập tên của `mm.js` = 128 thành viên `window.MM`
+     cũ + `setWorldLayers`, cùng kiểu.
+     *Web app:* `labsWorlds.ts` `import * as` bốn file thế giới / đạo cụ, bỏ `labsWindow.ts` (cho mượn `window` giả) và
+     `labsOutline.ts`. `props.js` cần màu viền của dàn nhân vật: màu này tách ra `outline.ts`, build thành
+     `mm_outline.js` (một hằng số), nên bundle của app không kéo theo bản lõi thứ hai (kích thước bundle như cũ);
+     `tsconfig` bật `allowJs` để TS đọc kiểu của các module lab.
+     *Node:* `labs/mascot-motion/package.json` (`"type": "module"`); `lesson_cli.mjs`, `motion_card.mjs`,
+     `character_card.mjs`, test Studio, `utils.test.mjs`, test Python `test_studio_server.py` `import` module thay cho
+     `vm` + `window` giả. Một tiến trình nay có một instance, nên `loadStudio()` / `loadCore()` nạp lại dữ liệu vào
+     registry mỗi lần gọi (xoá motion, thay khách / bảng màu), đúng như một trang Studio mới mở. Test golden lấy instance
+     mới bằng URL có query (`mm_core.js?fresh=n`) và đổi `console` / `fetch` toàn cục trong từng phép thử. Test ôm của
+     parity không còn vá được `applyReach` trên namespace: chạy trên một `MotionRegistry` TS có hook ghi lại (kèm khẳng
+     định hook có được gọi — lần đầu viết nó chưa được gọi, khẳng định này bắt được). E2E (`studio.e2e`, `drafts.e2e`)
+     lấy đúng instance của trang bằng `await import(new URL("mm.js", location.href))` trong `page.evaluate`. Trang
+     module không chạy từ `file://`: `shoot*.cjs` (trước mở `file://`) và `record.cjs` dùng chung `serve.cjs`.
+     *Kiểm:* golden 29/29 (cả "hình dạng" API: tên + kiểu y hệt) và 3 test mới: không file lab / test nào còn
+     `window.MM` hay `vm.runInContext`, mọi script trang lab là module và trang vẽ thì import `mm.js`, `mm.js` không
+     đánh rơi tên nào (hai module trùng tên thì `export *` bỏ tên đó trong im lặng). `info` của `lesson_cli`, thẻ motion
+     (`hug_duet`, `sob`: JSON, prompt, PNG khung) và thẻ nhân vật (`neko`: PNG bảng) ra giống hệt từng byte so với bản
+     trước. Sáu tập phim chụp mỗi giây trên cây bước 3 và cây ES module, `Math.random` cố định: 408/408 khung giống
+     hệt từng byte (index 71, theater 98, crafts 30, matane 114, tsukimi 85, hug 10), cùng số khung. `web npm test`,
+     lint, `tsc`, pytest (328), exporter `npm test`, `build:site` rồi `test:studio` / `authoring` / `drafts` / `props` /
+     `media` / `mcp` / `mcpapp` / `site` / `package` / `embed` / `karaoke`, `check:all`, `test:e2e`, `test:input`:
+     tất cả qua.
 - (12) **Khối cảnh làm sẵn: đã làm.** `labs/mascot-motion/blocks.json` có 6 khối (chào buổi sáng, tự giới thiệu, mua
   hàng, đếm, hỏi đường, tạm biệt), mỗi khối có ảnh (`gen_blocks.mjs` vẽ bằng chính player). Op `insert_block
   {block, after, cast}` đổi được vai. Studio có 📚 Thư viện (`POST /api/story/ops`, chạy đúng engine thao tác của MCP).

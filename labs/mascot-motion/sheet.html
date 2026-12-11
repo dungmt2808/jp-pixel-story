@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
 <canvas id="c" width="320" height="200" style="width:960px;height:600px;image-rendering:pixelated"></canvas>
-<script src="mm_core.js"></script><script src="world.js"></script>
-<script>
+<script type="module">
+import * as MM from "./mm.js";
 const c = document.getElementById('c'), x = c.getContext('2d');
 function sheet(t, which) {
   x.fillStyle = '#bfe3c8'; x.fillRect(0,0,320,200);

@@ -1,11 +1,10 @@
 /**
- * Unit tests for labs/mascot-motion (the mascot core mm_core.js + motions.json).
- * Runs in pure Node using a lightweight 2D canvas mock inside node:vm.
+ * Unit tests for labs/mascot-motion (the mascot core mm_core.js + motions.json, motioncard.js, lesson.js, lesson_cli.mjs).
+ * Runs in pure Node: the lab's ES modules imported as the Studio imports them, a lightweight 2D canvas mock.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { loadStudio, run as lessonCli } from "../lesson_cli.mjs";
 import { DANCES, allDances, danceMotion } from "../dances.mjs";
@@ -33,40 +32,12 @@ function makeCanvas() {
   };
 }
 
-function loadStudioRuntime() {
-  const windowObj = { MM: {} };
-  const sandbox = {
-    window: windowObj,
-    document: { createElement: () => makeCanvas() },
-    console,
-    Math,
-    Object,
-    Array,
-    Number,
-    String,
-    Set,
-    Map,
-    Uint8Array,
-    URL,
-    Uint32Array,
-    Int16Array,
-    JSON,
-    Error,
-    fetch: async () => {
-      throw new Error("fetch not mocked");
-    },
-  };
-  vm.createContext(sandbox);
-  for (const fname of ["mm_core.js", "motioncard.js", "lesson.js"]) {
-    const code = fs.readFileSync(path.join(rootDir, fname), "utf8");
-    vm.runInContext(code, sandbox, { filename: fname });
-  }
-  return sandbox.window.MM;
-}
-
-const MM = loadStudioRuntime();
+// the Studio's API as the Studio imports it (mm.js: the core, motioncard.js, lesson.js…), its registries as a page
+// starts them (no motions.json loaded). Node has no canvas: the core's scratch canvases are mocks.
+if (typeof globalThis.document === "undefined") globalThis.document = { createElement: () => makeCanvas() };
+const MM = await import("../mm.js");
 function sandboxConsoleWarn() {
-  const c = MM.__console || console;
+  const c = console;
   const prev = c.warn;
   c.warn = () => {};
   return { restore: () => { c.warn = prev; } };
@@ -359,7 +330,7 @@ test("motion cards: parse any answer shape, diff, the loop check and the check l
   m2.keys[1].armR = 3.1; m2.dur = 1.2; m2.keys[2].t = 1.2; m2.keys.push({ t: 1.2, sq: 0.1 });
   const d = C.diff(m, m2);
   assert.ok(d.includes("dur: 1 → 1.2") && d.some((x) => x.includes("armR 2.9 → 3.1")) && d.some((x) => x.startsWith("+ key 4")), d.join(" | "));
-  assert.deepEqual([...C.diff(m, m)], ["(không đổi)"]); // arrays from the vm realm: copy before deepEqual
+  assert.deepEqual([...C.diff(m, m)], ["(không đổi)"]);
   // the loop check and checks on the drawn character
   const loop = { dur: 1, loop: true, keys: [{ t: 0, armR: 0 }, { t: 1, armR: 1 }] };
   assert.ok(C.validate("l", loop).errors.some((e) => e.includes("loop pops")));
@@ -493,7 +464,7 @@ test("lesson tab: changed words keep no old clip — flagged, and the preview pl
 test("lesson tab: draft hash and conflict paths (what changed on disk, by scene id)", () => {
   const a = { id: "x", scenes: [{ id: "intro", lines: [{ id: "l1", vi: "a" }] }, { id: "talk", lines: [] }] };
   const b = JSON.parse(JSON.stringify(a));
-  const diff = (x, y, n) => [...MM.Lesson.diffPaths(x, y, n)]; // an array of the vm sandbox's realm → this one
+  const diff = (x, y, n) => [...MM.Lesson.diffPaths(x, y, n)];
   assert.deepEqual(diff(a, b), []);
   b.scenes[0].lines[0].vi = "b";
   b.scenes[1].stamp = "十五夜";
@@ -838,7 +809,7 @@ test("lesson tab: a game list typed as {} is a [Cấu trúc] problem, not a cras
   assert.deepEqual(sc.interaction.spots.map((s) => s.id), ["s1", "s2"], "a keyed object keeps its spots");
 });
 
-/** a value made in the vm sandbox as a plain value of this realm (deepStrictEqual compares prototypes) */
+/** a plain JSON copy (drops undefined fields and prototypes, as the Studio's saved files do) */
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 test("lesson tools: SET_FEET is the ground the sets draw (world.js, world2.js), and the Studio's backdrops read it", () => {
@@ -969,7 +940,7 @@ test("dances: written in beats, motions.json holds exactly what dances.mjs makes
     const m = stored[name];
     assert.ok(m, `${name} is in motions.json (node dances.mjs --write)`);
     assert.deepEqual(m, danceMotion(name, m.bpm), `${name}: motions.json is not dances.mjs's output at ${m.bpm} BPM — run node dances.mjs --bpm ${m.bpm} --write`);
-    assert.equal(MM.checkMotion(name, m).join("\n"), ""); // (an array of the vm's realm: compare its text)
+    assert.equal(MM.checkMotion(name, m).join("\n"), "");
     assert.equal(m.loop, true);
     const beat = 60 / m.bpm;
     assert.ok(Math.abs(m.dur - m.beats * beat) < 1e-3);

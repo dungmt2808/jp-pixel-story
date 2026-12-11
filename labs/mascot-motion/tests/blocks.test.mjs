@@ -21,7 +21,7 @@ const test = (name, fn) => {
   passed++;
   console.log(`  ✓ ${name}`);
 };
-// what the Studio's code (a vm sandbox) makes is of another realm: plain JSON to compare
+// plain JSON to compare (drops undefined fields, as a saved story.json does)
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const fresh = () => plain(run({ cmd: "new", id: "blk-test", titleJa: "テスト", titleVi: "Thử" }, studio).story);
 const edit = (story, ops) => plain(run({ cmd: "edit", story, ops }, studio));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * タヌ Studio's lesson tab on the command line: the same lesson.js the Studio's buttons call (MM.Lesson), run on a
+ * タヌ Studio's lesson tab on the command line: the same lesson.js the Studio's buttons call (Lesson), run on a
  * story.json given on stdin. The MCP tools (mcp-server/lesson_tools.py: lesson_create, lesson_edit, lesson_check)
  * call this, so a command and a click make the same lesson.
  *
@@ -19,32 +19,25 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import * as MM from "./mm.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dataFile = (env, name) => (process.env[env] ? path.resolve(process.env[env]) : path.join(HERE, name));
 const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
 
-// ------------------------------------------------------------------ the Studio's code in a sandbox (no drawing)
-function noCanvas() {
-  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) })), set: (t, k, v) => { t[k] = v; return true; } });
-  return { width: 1, height: 1, getContext: () => ctx };
-}
+// ------------------------------------------------------------------ the Studio's code (no drawing)
+/**
+ * The Studio's API (mm.js: the mascot core, the sets — SET_FEET reads the ground of the village and the snowfield —
+ * and lesson.js) with the Studio's data loaded. One module instance per process: each call loads the data files again
+ * into its registries (the motions cleared first, the guests and palette replaced), so a call sees exactly the files'
+ * motions and characters, as a fresh Studio page would.
+ */
 export function loadStudio() {
-  const sandbox = {
-    window: { MM: {} }, document: { createElement: noCanvas }, console, Math, Object, Array, Number, String, Set, Map, Uint8Array, Uint32Array,
-    Int16Array, Uint8ClampedArray, Float32Array, JSON, Error, performance, URL,
-  };
-  vm.createContext(sandbox);
-  // the sets' code too: SET_FEET reads the ground of the village (MM.FEET) and the snowfield (MM.SNOW_GROUND) from them
-  for (const f of ["mm_core.js", "world.js", "world2.js", "world3.js", "props.js", "motioncard.js", "lesson.js"]) {
-    vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
-  }
-  const MM = sandbox.window.MM;
   const characters = readJson(dataFile("CHARACTERS_JSON", "characters.json"), { palette: {}, guests: {} });
-  MM.loadCharacters(characters);
   const motions = readJson(dataFile("MOTIONS_JSON", "motions.json"), {});
+  MM.clearMotions("");
+  MM.loadCharacters(characters);
   MM.loadMotions(JSON.parse(JSON.stringify(motions)));
   const staged = readJson(dataFile("SCENES_JSON", "scenes.json"), { scenes: {} }).scenes || {};
   const blocks = readJson(dataFile("BLOCKS_JSON", "blocks.json"), { blocks: {} }).blocks || {};

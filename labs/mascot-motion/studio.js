@@ -9,9 +9,9 @@
  *   Cảnh         scenes.json: a set + its knobs, actors placed by dragging on a 320x200 grid
  * Data is saved through studio_server.py (or downloaded when the page is served statically).
  */
+import * as MM from "./mm.js";
 (function () {
   "use strict";
-  const MM = window.MM;
   const LW = 320, LH = 200, SC = 3;
   const $ = (s) => document.querySelector(s);
   const clone = (o) => JSON.parse(JSON.stringify(o));

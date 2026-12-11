@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Character cards on the command line: hand a guest character to another AI (or a person) and take the edited one
- * back — the same check as タヌ Studio's character tab (motioncard.js MM.CharacterCard, MM.checkCharacter of the mascot core mm_core.js).
+ * back — the same check as タヌ Studio's character tab (motioncard.js CharacterCard, checkCharacter of the mascot core mm_core.js).
  *
  *   node labs/mascot-motion/character_card.mjs export <key> [--out dir] [--request "…"]
  *        -> <dir>/<key>.character.json  the card (spec + guide: every field, the colours, the rules)

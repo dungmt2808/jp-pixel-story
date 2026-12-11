@@ -5,9 +5,9 @@
  * mouths from its mora timeline. theater.js is built from this file + shared parts of demo.js
  * (`python3 build_theater.py`).
  */
+import * as MM from "./mm.js";
 (function () {
   "use strict";
-  const MM = window.MM;
   const LW = 320, LH = 200, SC = 3, SW = LW * SC, SH = LH * SC, CAP = 120;
   const params = new URLSearchParams(location.search);
   const RECORD = params.get("record") === "1";

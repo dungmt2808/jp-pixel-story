@@ -16,9 +16,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import * as MM from "./mm.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // MOTIONS_JSON: another motions.json (tests, a copy to try things on)
@@ -53,17 +53,18 @@ export class PixelCanvas {
   }
 }
 
+/**
+ * The Studio's mascot API (mm.js: the core of mm_core.js + MotionCard / CharacterCard) with the Studio's data loaded.
+ * One module instance per process: each call loads the data again (the motions cleared first, the guests and palette
+ * replaced), as a fresh Studio page would. The core rasterizes into canvases it makes with document.createElement:
+ * Node has none, so a PixelCanvas stands in (only when there is no document at all).
+ */
 export function loadCore() {
-  const sandbox = {
-    window: { MM: {} }, document: { createElement: () => new PixelCanvas() }, console, Math, Object, Array, Number, String,
-    Set, Map, Uint8Array, Uint32Array, Int16Array, Uint8ClampedArray, JSON, Error, performance,
-  };
-  vm.createContext(sandbox);
-  for (const f of ["mm_core.js", "motioncard.js"]) vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
-  const MM = sandbox.window.MM;
+  if (typeof globalThis.document === "undefined") globalThis.document = { createElement: () => new PixelCanvas() };
   // CHARACTERS_JSON: another characters.json (tests, character_card.mjs on a copy)
   const chars = process.env.CHARACTERS_JSON ? path.resolve(process.env.CHARACTERS_JSON) : path.join(HERE, "characters.json");
-  if (fs.existsSync(chars)) MM.loadCharacters(JSON.parse(fs.readFileSync(chars, "utf8")));
+  MM.clearMotions("");
+  MM.loadCharacters(fs.existsSync(chars) ? JSON.parse(fs.readFileSync(chars, "utf8")) : { palette: {}, guests: {} });
   const data = JSON.parse(fs.readFileSync(MOTIONS, "utf8"));
   MM.loadMotions(JSON.parse(JSON.stringify(data)));
   return { MM, data };

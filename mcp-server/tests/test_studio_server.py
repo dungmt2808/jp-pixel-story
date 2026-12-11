@@ -418,12 +418,13 @@ def _lesson_template(story_id: str) -> tuple[dict, dict]:
     if not node:
         pytest.skip("node is needed to build the Studio's lesson template")
     lesson_js = Path(__file__).resolve().parents[2] / "labs" / "mascot-motion" / "lesson.js"
-    code = (
-        "global.window = global; require(process.argv[1]); const L = MM.Lesson;"
+    code = (  # lesson.js is an ES module (as the Studio imports it)
+        "const { Lesson: L } = await import(process.argv[1]);"
         "const s = L.newStory({ id: process.argv[2], titleJa: 'はじめて', titleVi: 'Lần đầu' });"
         "console.log(JSON.stringify({ story: s, entry: L.catalogEntry(s) }));"
     )
-    out = subprocess.run([node, "-e", code, str(lesson_js), story_id], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run([node, "--input-type=module", "-e", code, lesson_js.as_uri(), story_id],
+                         check=True, capture_output=True, text=True).stdout
     data = json.loads(out)
     return data["story"], data["entry"]
 

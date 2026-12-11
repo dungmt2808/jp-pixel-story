@@ -84,7 +84,10 @@ async function open(page, id) {
   await page.click(`#lessonList li[data-id="${id}"]`);
   await page.waitForFunction(([id, s]) => window.__lesson && window.__lesson.id === id && window.__lesson.session > s && window.__lesson.story, [id, s], { timeout: 15000 });
 }
-const lineOf = (page, lid) => page.evaluate((lid) => JSON.parse(JSON.stringify(window.MM.Lesson.linesById(window.__lesson.story)[lid])), lid);
+const lineOf = (page, lid) => page.evaluate(async (lid) => {
+  const { Lesson } = await import(new URL("lesson.js", location.href).href); // the page's own module
+  return JSON.parse(JSON.stringify(Lesson.linesById(window.__lesson.story)[lid]));
+}, lid);
 // each tab keeps its own draft of a lesson: studio.lessonDraft.<lesson>.<tab> (or <tab>~<n> once it kept an older one)
 const draftOf = (page, id) => page.evaluate((id) => JSON.parse(localStorage.getItem(window.__studioDraftKey(id)) || "null"), id);
 const draftsOf = (page, id) => page.evaluate((id) => Object.keys(localStorage).filter((k) => k.startsWith(`studio.lessonDraft.${id}.`)).map((k) => JSON.parse(localStorage.getItem(k))), id);
@@ -120,10 +123,11 @@ try {
   const p1 = await studioPage(ctx);
   // seven lessons from the template; C's and E's first line has a reading (ttsText) for the name 兵十
   await p1.evaluate(async ([A, B, C, D, E, F, G]) => {
+    const { Lesson } = await import(new URL("lesson.js", location.href).href);
     for (const [id, ja, vi] of [[A, "したがき", "Nháp A"], [B, "べつのか", "Bài B"], [C, "よみかた", "Cách đọc"], [D, "ふたつのタブ", "Hai tab"], [E, "ほぞんしてよむ", "Lưu rồi đọc"], [F, "にかい", "Hai lần"], [G, "コンストラクタ", "constructor"]]) {
-      const story = window.MM.Lesson.newStory({ id, titleJa: ja, titleVi: vi });
+      const story = Lesson.newStory({ id, titleJa: ja, titleVi: vi });
       if (id === C || id === E) Object.assign(story.scenes[0].lines[0], { jaRuby: "{兵十|ひょうじゅう}は {川|かわ}へ {行|い}きました。", jaPlain: "兵十は川へ行きました。", ttsText: "ひょうじゅうは川へ行きました。" });
-      const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: window.MM.Lesson.catalogEntry(story) }) });
+      const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: Lesson.catalogEntry(story) }) });
       if (!r.ok) throw new Error(await r.text());
     }
   }, [A, B, C, D, E, F, G]);

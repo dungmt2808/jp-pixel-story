@@ -1,5 +1,5 @@
 {
- "_doc": "Golden output of the lab mascot core (window.MM): web/tests/mascot_golden.test.mjs. Rewrite with UPDATE_GOLDEN=1 only after a change meant to change what the core draws or answers.",
+ "_doc": "Golden output of the lab mascot core (labs/mascot-motion/mm_core.js): web/tests/mascot_golden.test.mjs. Rewrite with UPDATE_GOLDEN=1 only after a change meant to change what the core draws or answers.",
  "api": {
   "surface": [
    "ACT:object",

@@ -7,9 +7,9 @@
  *  index.html?interactive=1   you play: tap the tree, drag the kaki, tap the friends
  *  index.html?record=1        the recorder drives window.__frame(i) on a fixed 30 fps clock
  */
+import * as MM from "./mm.js";
 (function () {
   "use strict";
-  const MM = window.MM;
   const LW = 320, LH = 200, SC = 3, SW = LW * SC, SH = LH * SC, CAP = 120;
   const params = new URLSearchParams(location.search);
   const RECORD = params.get("record") === "1";
