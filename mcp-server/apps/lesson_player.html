@@ -128,7 +128,7 @@
     $("titleVi").textContent = [v.titleVi, v.level].filter(Boolean).join(" · ");
     $("script").replaceChildren(...v.scenes.map((sc) => el("li", "scene",
       el("h2", "", `${sc.idx + 1}. ${String(sc.title).replace(/\{([^{}|]+)\|[^{}|]+\}/g, "$1")}`, el("small", "", sc.game ? `trò chơi: ${sc.game}` : "")),
-      ...sc.lines.map((ln) => el("div", `ln${ln.kind === "game" ? " game" : ""}`,
+      ...sc.lines.map((ln) => el("div", `ln${ln.kind === "game" || ln.kind === "tap" ? " game" : ""}`,
         el("div", "", el("span", "who", ln.voice || ""), el("span", "ja", ruby(ln.ja))),
         ...(ln.vi ? [el("div", "vi", ln.vi)] : []))))));
     [...$("script").children].forEach((li, i) => (li.dataset.scene = String(v.scenes[i].idx)));

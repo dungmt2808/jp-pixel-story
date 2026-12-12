@@ -113,6 +113,15 @@ def test_the_notes_sing_the_caption() -> None:
     # a long vowel is held, not sung again: ようび → よ-び, いっしゅうかん → い-っ-しゅ-か-ん, せんせい → せ-ん-せ
     r, _ = sm.reading_morae("{曜日|ようび}　{一週間|いっしゅうかん}　{先生|せんせい}")
     assert sm.compare_reading(list("よびいっ") + ["しゅ"] + list("かんせんせ"), r) == (True, [])
+    # the same vowel again inside a word is long too: とお held on と, おかあさん → お-か-さ-ん; sung as its own note too
+    r, _ = sm.reading_morae("ここのつ とお いただきます")
+    assert sm.compare_reading(list("ここのつといただきます"), r) == (True, [])
+    assert sm.compare_reading(list("ここのつとおいただきます"), r) == (True, [])
+    r, _ = sm.reading_morae("{お母|おかあ}さん {大|おお}きい")
+    assert sm.compare_reading(list("おかさんおきい"), r) == (True, [])
+    # ... but not across a space: a word that starts with the vowel is sung (はな あめ ≠ は-な-め)
+    r, _ = sm.reading_morae("はな あめ")
+    assert sm.compare_reading(list("はなめ"), r)[0] is False
     # the particle は is sung わ: written は in the note, a hint; わ is right
     r, _ = sm.reading_morae("{土曜日|どようび}は おまつり")
     ok, hints = sm.compare_reading(list("どよびはおまつり"), r)

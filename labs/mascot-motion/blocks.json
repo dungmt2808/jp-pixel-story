@@ -50,10 +50,10 @@
    "ops": [
     {"op": "put_scene", "as": "s", "json": {"id": "kaimono", "type": "cinema_dialogue", "backdrop": "set:village", "actors": [], "set": {"cam": 300, "tod": 0.6, "matsuri": true}, "people": {}, "lines": []}},
     {"op": "add_person", "scene": "$s", "who": "@a", "x": 104, "face": "right"},
-    {"op": "add_person", "scene": "$s", "who": "@b", "x": 210, "face": "left"},
+    {"op": "add_person", "scene": "$s", "who": "@b", "x": 186, "face": "left"},
     {"op": "add_line", "scene": "$s", "as": "l1", "voice": "@a", "ja": "すみません、この わたあめは いくらですか。", "vi": "Xin lỗi, kẹo bông này bao nhiêu tiền ạ?"},
     {"op": "add_cue", "line": "$l1", "who": "@a", "action": "point"},
-    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "ひゃく{円|えん}です。", "vi": "100 yên."},
+    {"op": "add_line", "scene": "$s", "as": "l2", "voice": "@b", "ja": "{百|ひゃく}{円|えん}です。", "vi": "100 yên."},
     {"op": "add_cue", "line": "$l2", "who": "@b", "action": "nod"},
     {"op": "add_line", "scene": "$s", "as": "l3", "voice": "@a", "ja": "じゃあ、ひとつ ください。", "vi": "Vậy cho tôi một cây."},
     {"op": "add_tap_game", "scene": "$s", "hint": "Chạm vào cây kẹo bông để mua", "mode": "one",

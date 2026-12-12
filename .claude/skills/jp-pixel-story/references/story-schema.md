@@ -143,7 +143,9 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
 - `labels[]`: pixel tags `{ text, sub?, x, y, to?, afterLine?, style? }`; `to` draws a crisp 1px leader line, `sub` (Vietnamese)
   hides when VI is off, `afterLine` delays the tag until that line (0-based) starts.
 - `interaction` runs after the scene's lines; `hint` shows in uppercase at the top of the frame with progress (`1/3`).
-  `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot),
+  `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot; a
+  press finds the NEAREST spot not found yet within its `r` — at least 8 px — and of two found spots' word tags that
+  would cover each other only the later shows, so spots side by side count ひとつ → ふたつ → みっつ in one place),
   `hold` (press-and-hold meter for `durationSec`, optional `item` sprite + pixel `streamTo`). `doneLine` plays on completion.
   A drag item may carry its own voiced `line` (`sXX_dNN`: ピヨ names each day card as it lands in ようびの うた): it is
   queued on the voice chain, so quick drops never talk over each other, and autoplay waits for it before the next drag.
@@ -290,7 +292,9 @@ and the episodes load as its build `labs/mascot-motion/mm_core.js` (`web/tests/m
   the others sing, so a mouth is shut during another's solo; `""` = the line's `mouth`); `singers` = the VOICEVOX style
   each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
   `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
-  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score.
+  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score. The clip
+  carries its own band, so the scene's music rests while it plays and comes back after it (the player and the MP4:
+  `bgmAroundLine`, `web/src/engine/stageRuntime.ts`); a sung line with its own `bgm` keeps that music instead.
 - Caption pages: in a fixed caption box (the 9:16 player, and every recording / MP4) a line too long for it is shown in
   2-3 pages, cut at its sentences or clauses (never inside 「」), the Vietnamese cut at the matching sentence (or the
   clause nearest the same share), each page timed on the voice's own pauses (its `mouth`): `web/src/engine/captionPages.ts`,

@@ -177,7 +177,8 @@ async function main() {
         nowMs += step;
       }
     };
-    let shots = opts.at.map((t) => ({ label: `${t.toFixed(2)}s`, ms: Math.round(t * 1000), at: t }));
+    // a scene's marks are seconds; a line's (start / mid / end / seconds) are placed once the line plays, below
+    let shots = lineAt ? [] : opts.at.map((t) => ({ label: `${t.toFixed(2)}s`, ms: Math.round(t * 1000), at: t }));
     if (lineAt) {
       // play to the line (its voice event), then the marks against where it started
       let seen = null;

@@ -6,7 +6,7 @@ import type { Vec } from "../../engine/cinemaUi";
 import { lineSfx } from "../../engine/cinemaVibe";
 import type { CueAnchors } from "../../engine/cues";
 import { hasTelop } from "../../engine/lyrics";
-import { logStoryEvent } from "../../engine/stageRuntime";
+import { bgmAroundLine, logStoryEvent } from "../../engine/stageRuntime";
 import type { DialogueLine, MascotTip, MiniGameChoice, StoryData, StoryScene } from "../../types/story";
 import { easeOutCubic, type CinemaPhase } from "./stageActor";
 import type { useInteractionController } from "./useInteractionController";
@@ -95,6 +95,18 @@ export function useScenePlayback({
   const leftStartRef = useRef(false);
   if (sceneIdx !== startScene) leftStartRef.current = true;
 
+  // BGM switching
+  const switchBgm = useCallback(
+    (name: string) => {
+      const theme = resolveBgmTheme(name);
+      if (theme === bgmThemeRef.current) return;
+      bgmThemeRef.current = theme;
+      logStoryEvent({ type: "bgm", theme }, stageStartRef.current);
+      if (bgmStartedRef.current && !recordMode) retroAudio.startBgm(theme);
+    },
+    [recordMode, stageStartRef]
+  );
+
   // Record every active line into Transcript history (deduplicated per sceneIdx + line id)
   useEffect(() => {
     if (!activeLine) return;
@@ -152,8 +164,11 @@ export function useScenePlayback({
         }
         setLineIdx(i);
         anchorsRef.current.lines[i] = (performance.now() - sceneStartRef.current) / 1000;
+        const music = bgmAroundLine(currentScene.lines[i], bgmThemeRef.current); // a song's band, not the scene's music
+        if (music.during) switchBgm(music.during);
         await playVoiceLine(currentScene.lines[i]);
         if (cancelled) return;
+        if (music.after && bgmThemeRef.current === "none") switchBgm(music.after);
         await pauseableSleep(420, isCancelled);
         await showTips(i);
       }
@@ -209,18 +224,6 @@ export function useScenePlayback({
     logStoryEvent({ type: "sfx", audioUrl: url, lineId: activeLine?.id }, stageStartRef.current);
     if (!recordMode) retroAudio.playSfx(name);
   }, [activeLine, recordMode, stageStartRef]);
-
-  // BGM switching
-  const switchBgm = useCallback(
-    (name: string) => {
-      const theme = resolveBgmTheme(name);
-      if (theme === bgmThemeRef.current) return;
-      bgmThemeRef.current = theme;
-      logStoryEvent({ type: "bgm", theme }, stageStartRef.current);
-      if (bgmStartedRef.current && !recordMode) retroAudio.startBgm(theme);
-    },
-    [recordMode, stageStartRef]
-  );
 
   useEffect(() => {
     if (!assetsReady) return;

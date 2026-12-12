@@ -11,7 +11,7 @@ export interface OutlineScene {
   title: string;
   lines: string[];
   game: { type: string; hint: string } | null;
-  /** stepLines, then doneLine and doneLines */
+  /** what a tap spot or a drag card says as the learner finds or places it, stepLines, then doneLine and doneLines */
   gameLines: string[];
 }
 
@@ -26,7 +26,14 @@ export function storyOutline(story: Pick<StoryData, "id" | "scenes">): StoryOutl
     scenes: story.scenes.map((s, i) => {
       const inter = s.interaction;
       const gameLines = inter
-        ? [...(inter.stepLines ?? []), ...(inter.doneLine ? [inter.doneLine] : []), ...(inter.doneLines ?? [])].map((l) => l.id)
+        ? [
+            // a spot's / a card's own line is the game's too (counting ひとつ, ふたつ … read "other" on the timeline)
+            ...(inter.spots ?? []).flatMap((sp) => (sp.line ? [sp.line] : [])),
+            ...(inter.items ?? []).flatMap((it) => (it.line ? [it.line] : [])),
+            ...(inter.stepLines ?? []),
+            ...(inter.doneLine ? [inter.doneLine] : []),
+            ...(inter.doneLines ?? []),
+          ].map((l) => l.id)
         : [];
       return {
         id: s.id,

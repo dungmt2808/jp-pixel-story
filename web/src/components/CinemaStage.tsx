@@ -1202,6 +1202,7 @@ export function CinemaStage({
             progress={interactionCtrl.progress}
             total={total}
             draggingId={interactionCtrl.draggingId}
+            cameraZoomed={cameraZoomed}
             foundIds={interactionCtrl.foundIds}
             turnReadout={interactionCtrl.turnReadout}
             pumpPop={interactionCtrl.pumpPop}

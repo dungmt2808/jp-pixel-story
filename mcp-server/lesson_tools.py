@@ -844,10 +844,11 @@ def lesson_preview(lesson_id: str, scene: int = 0, at: list[float | str] | None 
 
 
 def _scene_line_ids(sc: dict) -> list[str]:
-    """the ids of a scene's lines and of its game's step / done lines"""
-    inter = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else {}
-    game = [*(inter.get("stepLines") or []), inter.get("doneLine"), *(inter.get("doneLines") or [])]
-    return [str(ln.get("id")) for ln in [*(sc.get("lines") or []), *game] if isinstance(ln, dict) and ln.get("id")]
+    """the ids of every voiced line of a scene: its lines, its game's (a tap spot's, a drag card's, a step's, the done
+    line) and a person's tap line — what the voices and the timeline count (tts_spec.iter_story_lines)"""
+    from tts_spec import iter_story_lines
+
+    return [str(ln.get("id")) for ln, _ in iter_story_lines({"scenes": [sc]}) if isinstance(ln, dict) and ln.get("id")]
 
 
 def _preview_run(lesson_id: str, zip_bytes: bytes, out: Path, args: list[str]) -> dict:

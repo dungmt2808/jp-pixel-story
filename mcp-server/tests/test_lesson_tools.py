@@ -404,10 +404,15 @@ def test_reading_check_warns_when_a_clip_does_not_say_its_furigana(studio) -> No
     ed = lt.lesson_edit("kuni", [{"op": "add_line", "scene": "talk", "ja": "{日本|にほん}の {朝|あさ}です。", "vi": "Buổi sáng ở Nhật."}], base_version=made["version"])
     vo = lt.lesson_voice("kuni", base_version=ed["version"])
     assert vo["saved"] and set(vo["readings"]) == {"l04"} and "ニッポン" in vo["readings"]["l04"] and "日本=にほん" in vo["readings"]["l04"]
-    fix = lt.lesson_edit("kuni", [{"op": "set_line", "line": "l04", "reading": "にほんの あさです。"}], base_version=vo["version"])
+    # ... and every check after says it too (the line's moras keep what the clip says): the fix is the reading
+    said = [c for c in lt.lesson_check("kuni")["checks"] if c["code"] == "reading"]
+    assert len(said) == 1 and said[0]["line"] == "l04" and "ニッポン" in said[0]["message"], said
+    assert said[0]["fix"] == {"op": "set_line", "line": "l04", "reading": "にほんの あさです。"} and said[0]["severity"] == "warning"
+    fix = lt.lesson_edit("kuni", [said[0]["fix"]], base_version=vo["version"])
     assert fix["needs_voice"] == ["l04"]
     vo2 = lt.lesson_voice("kuni", base_version=fix["version"])
     assert vo2["voiced"] == ["l04"] and "readings" not in vo2 and _FakeVoicevox.spoken[-1] == "にほんの あさです。"
+    assert not [c for c in lt.lesson_check("kuni")["checks"] if c["code"] == "reading"]
 
 
 def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
@@ -503,14 +508,16 @@ def test_a_preview_seeks_to_a_line_and_the_timeline_is_a_job_of_its_own(studio, 
     made = lt.lesson_create("aisatsu", "あいさつ", "Chào hỏi")
     story = _story(studio["stories"], "aisatsu")
     scene, line = next((i, sc["lines"][-1]["id"]) for i, sc in enumerate(story["scenes"]) if i > 0 and sc.get("lines"))
-    story["scenes"][scene]["interaction"] = {"type": "tap", "hint": "Chạm", "spots": [{"id": "a", "x": 40, "y": 40}],
-                                             "doneLine": {"id": "zdone", "speaker": "tanu", "ja": "できた", "vi": "Xong"}}
+    story["scenes"][scene]["interaction"] = {"type": "tap", "hint": "Chạm", "doneLine": {"id": "zdone", "speaker": "tanu", "ja": "できた", "vi": "Xong"},
+                                             "spots": [{"id": "a", "x": 40, "y": 40, "line": {"id": "zspot", "speaker": "tanu", "ja": "ひとつ", "vi": "Một"}}]}
     lt.lesson_edit("aisatsu", [{"op": "put_scene", "scene": scene, "json": story["scenes"][scene]}], base_version=made["version"])
     out = str(studio["out"] / "frames")
     lt.lesson_preview("aisatsu", line=line, out_dir=out, wait_sec=5)
     assert runs[-1][:2] == ["--line", line] and "--scene" not in runs[-1] and "--at" not in runs[-1], runs[-1]
     lt.lesson_preview("aisatsu", line="zdone", at=["end", 0.5], out_dir=out, wait_sec=5)  # a game's done line
     assert runs[-1][:4] == ["--line", "zdone", "--at", "end,0.5"], runs[-1]
+    lt.lesson_preview("aisatsu", line="zspot", at=["start"], out_dir=out, wait_sec=5)  # a tap spot's line (it was "no line")
+    assert runs[-1][:4] == ["--line", "zspot", "--at", "start"], runs[-1]
     with pytest.raises(lt.LessonToolError, match="no line 'l99'"):
         lt.lesson_preview("aisatsu", line="l99", wait_sec=0)
     with pytest.raises(lt.LessonToolError, match="need line="):
@@ -934,6 +941,11 @@ def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(
     shop = for_view["scenes"][2]
     assert shop["game"] == "tap" and [ln.get("kind") for ln in shop["lines"]][-1] == "game", "the game's done line is in the script"
     assert shop["lines"][0]["ja"].startswith("すみません") and shop["lines"][0]["vi"]
+    # what a spot says while the learner plays is in the script too (the counting ひとつ, ふたつ … was left out)
+    count = lesson_app.script_of({"scenes": [{"lines": [], "interaction": {"type": "tap", "spots": [
+        {"id": "a", "x": 1, "y": 1, "line": {"id": "t1", "ja": "ひとつ", "vi": "Một"}}], "doneLine": {"id": "d", "ja": "できた"}},
+        "people": {"neko": {"onTap": {"line": {"id": "p1", "ja": "にゃあ"}}}}}]})[0]["lines"]
+    assert [(ln["id"], ln.get("kind")) for ln in count] == [("t1", "game"), ("d", "game"), ("p1", "tap")], count
     pkg = zipfile.ZipFile(io.BytesIO(base64.b64decode(package["base64"])))
     assert json.loads(pkg.read("manifest.json"))["id"] == "asobi" and for_model["package_bytes"] == package["bytes"]
     assert for_view["package"] == {"name": "asobi.lesson.zip", "bytes": package["bytes"], "meta": lesson_app.PACKAGE_META}

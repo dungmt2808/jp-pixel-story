@@ -71,7 +71,8 @@ def _line(ln: dict[str, Any], kind: str = "line") -> dict[str, Any] | None:
 
 
 def script_of(story: dict[str, Any]) -> list[dict[str, Any]]:
-    """each scene's spoken words in order: its lines, then its game's step lines and done line"""
+    """each scene's spoken words in order: its lines, then its game's — what a tap spot, a drag card or a step says
+    while the learner plays (ひとつ, ふたつ … were left out), its done line — and what a person says when tapped"""
     scenes = []
     for i, sc in enumerate(story.get("scenes") or []):
         if not isinstance(sc, dict):
@@ -79,7 +80,8 @@ def script_of(story: dict[str, Any]) -> list[dict[str, Any]]:
         lines = [x for x in (_line(ln) for ln in sc.get("lines") or []) if x]
         game = sc.get("interaction") if isinstance(sc.get("interaction"), dict) else None
         if game:
-            for step in game.get("stepLines") or []:
+            during = [part.get("line") for key in ("spots", "items") for part in game.get(key) or [] if isinstance(part, dict)]
+            for step in during + list(game.get("stepLines") or []):
                 x = _line(step, "game")
                 if x:
                     lines.append(x)
@@ -87,6 +89,11 @@ def script_of(story: dict[str, Any]) -> list[dict[str, Any]]:
                 x = _line(done, "game")
                 if x:
                     lines.append(x)
+        for person in (sc.get("people") or {}).values():
+            tap = person.get("onTap") if isinstance(person, dict) else None
+            x = _line(tap.get("line"), "tap") if isinstance(tap, dict) else None
+            if x:
+                lines.append(x)
         card = sc.get("titleCard") if isinstance(sc.get("titleCard"), dict) else {}
         title = sc.get("bannerTitle") or card.get("title")
         scenes.append({"idx": i, "id": sc.get("id") or f"scene{i}", "title": title or f"Cảnh {i + 1}", "lines": lines,

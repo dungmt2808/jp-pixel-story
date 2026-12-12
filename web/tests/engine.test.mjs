@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -364,11 +364,38 @@ test("drag: pick the item under the pointer, snap onto the target or return home
   assert.equal(ui.pickDragItem(items, [160, 130]), -1); // placed items can't be picked again
 });
 
+test("a placed word card keeps its word after the game; a picture, the card in the hand, a zoomed camera none", () => {
+  const word = { label: "まど" };
+  assert.equal(ui.dragTagShown("interact", false, word, false, false), true);
+  assert.equal(ui.dragTagShown("interact", false, word, true, false), false); // in the hand: the card shows it
+  // after the game the canvas still draws the placed word cards: their words stay (they went blank)
+  for (const phase of ["doneLine", "ready"]) {
+    assert.equal(ui.dragTagShown(phase, true, word, false, false), true);
+    assert.equal(ui.dragTagShown(phase, false, word, false, false), false);
+    assert.equal(ui.dragTagShown(phase, true, word, false, true), false); // zoomed: the tag would leave its card
+    assert.equal(ui.dragTagShown(phase, true, { ...word, item: "pot" }, false, false), false);
+  }
+  assert.equal(ui.dragTagShown("lines", false, word, false, false), false);
+  assert.equal(ui.dragTagShown("interact", false, {}, false, false), false);
+});
+
 test("tap spots are found once, hold gauge fills while held and drains slowly", () => {
   const spots = [{ id: "p1", x: 50, y: 50 }, { id: "p2", x: 100, y: 60, r: 6 }];
   assert.equal(ui.hitTapSpot(spots, [], [55, 52]), "p1");
   assert.equal(ui.hitTapSpot(spots, ["p1"], [55, 52]), null);
-  assert.equal(ui.hitTapSpot(spots, [], [108, 60]), null);
+  assert.equal(ui.hitTapSpot(spots, [], [109, 60]), null);
+  // spots side by side (dango 7 px apart on a plate, r 4): the NEAREST unfound one answers, each at least TAP_MIN_R
+  // away — the first in the list took every press between them, and a 4 px target was 5 px on a phone
+  const dango = [{ id: "a", x: 121, y: 184, r: 4 }, { id: "b", x: 128, y: 184, r: 4 }, { id: "c", x: 135, y: 184, r: 4 }];
+  assert.equal(ui.hitTapSpot(dango, [], [126, 184]), "b");
+  assert.equal(ui.hitTapSpot(dango, [], [133, 189]), "c");
+  assert.equal(ui.hitTapSpot(dango, ["b"], [126, 184]), "a");
+  assert.equal(ui.hitTapSpot(dango, [], [121, 184 - ui.TAP_MIN_R]), "a");
+  // their word tags: one that a later found spot's tag covers is hidden (ひとつ → ふたつ → みっつ in one place)
+  assert.deepEqual(ui.shownTapTags(dango, ["a"]), ["a"]);
+  assert.deepEqual(ui.shownTapTags(dango, ["a", "b"]), ["b"]);
+  assert.deepEqual(ui.shownTapTags(dango, ["c", "a", "b"]), ["b"]);
+  assert.deepEqual(ui.shownTapTags(spots, ["p2", "p1"]), ["p2", "p1"]); // apart: both stay
   // a pick-one tap game (the Studio's mode "one") ends on its first spot; the player used to wait for every spot
   assert.equal(ui.interactionTotal({ type: "tap", spots }), 2);
   assert.equal(ui.interactionTotal({ type: "tap", mode: "one", spots }), 1);
@@ -949,6 +976,17 @@ test("tags near the frame edge hang inwards instead of being cut off", () => {
 
 // --- authoring guardrail: interactions never cover a face (AGENTS.md rule 5) --------------------
 
+/**
+ * a procedural mascot's head where it stands, as people.ts draws it: the top 65 % of its figure, 64 % of its box wide
+ * (measured on frames: tanu's head 38 px of 62, neko's 40), and 2 px each side for the idle sway
+ */
+function mascotFace(def) {
+  const { w, h } = people.personBox(def.kind, undefined, def.scale);
+  const [x, y] = [def.x, def.y ?? 150];
+  const half = w * 0.32 + 2;
+  return [x - half, y - h, x + half, y - h * 0.35];
+}
+
 test("no hold / drag / tap / slide / turn / pump target of any cinema story covers an on-stage character's face", () => {
   const publicDir = path.join(webRoot, "public");
   const pngSize = (url) => {
@@ -999,6 +1037,12 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
         const h = meta.pivot?.y ?? meta.frameHeight;
         faces.push({ side: `person ${pid}`, box: [x - 12, y - h, x + 12, y - h + 24] });
       }
+      // procedural mascots (the Studio's cast) on stage while the player acts: their big head
+      for (const [pid, def] of Object.entries(scene.people ?? {})) {
+        if (!String(def.kind).startsWith("mascot:") || dragged.has(pid) || def.hideWhileInteract || def.prop) continue;
+        if (def.hidden && !def.onlyWhileInteract) continue;
+        faces.push({ side: `mascot ${pid}`, box: mascotFace(def) });
+      }
       const targets = [];
       const itemSize = (k) => (k && story.assets?.items?.[k] ? pngSize(story.assets.items[k]) : { w: 16, h: 16 });
       if (inter.hold) ui.holdBoxes(inter.hold, inter.hold.item ? itemSize(inter.hold.item) : undefined).forEach((b) => targets.push(["hold", b]));
@@ -1016,6 +1060,36 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
     }
   }
   assert.ok(checked > 0, "no interaction was checked");
+  assert.deepEqual(problems, []);
+});
+
+test("the Studio's ready-made blocks (📚) keep their tap spots off the mascots' faces", async () => {
+  // a block is ops (labs/mascot-motion/blocks.json): its people stand where add_person puts them, on the set's ground
+  const { Lesson } = await import(pathToFileURL(path.join(webRoot, "..", "labs", "mascot-motion", "lesson.js")).href);
+  const { blocks } = JSON.parse(fs.readFileSync(path.join(webRoot, "..", "labs", "mascot-motion", "blocks.json"), "utf8"));
+  const problems = [];
+  let checked = 0;
+  for (const [id, block] of Object.entries(blocks)) {
+    const role = (who) => (String(who).startsWith("@") ? block.roles[String(who).slice(1)] : who);
+    let scene = null;
+    const faces = [];
+    const spots = [];
+    for (const op of block.ops) {
+      if (op.op === "put_scene") scene = op.json;
+      if (op.op === "add_person") {
+        const kind = `mascot:${role(op.who)}`;
+        faces.push({ who: role(op.who), box: mascotFace({ kind, x: op.x ?? 160, y: op.y ?? Lesson.feetOf(scene), scale: 1.4 }) });
+      }
+      if (op.op === "add_tap_game") spots.push(...(op.spots ?? []));
+    }
+    for (const f of faces) {
+      for (const sp of spots) {
+        checked += 1;
+        if (ui.boxesOverlap(f.box, ui.tapBox(sp))) problems.push(`${id}: tap ${sp.label} [${ui.tapBox(sp)}] covers ${f.who}'s face [${f.box.map(Math.round)}]`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "no block game was checked");
   assert.deepEqual(problems, []);
 });
 
@@ -1535,6 +1609,25 @@ test("karaoke: the page's text (words cut into spans, furigana after their words
   assert.equal(kara.sungPrefix([0.1, 0.2], 0.05), 0);
   assert.equal(kara.sungPrefix([0.1, 0.2], Infinity), 2);
   assert.deepEqual(kara.segmentStarts(segs), [0.1, 0.2, 0.4]);
+});
+
+test("the outline the timeline reads: a tap spot's and a drag card's own lines are the game's", async () => {
+  const { storyOutline } = await loadTsModule("src/engine/storyOutline.ts");
+  const line = (id) => ({ id, voice: "tanu", jaRuby: "ひとつ", vi: "" });
+  const out = storyOutline({ id: "x", scenes: [
+    { id: "count", lines: [line("l1")], interaction: { type: "tap", hint: "Đếm", spots: [{ id: "a", x: 1, y: 1, line: line("t1") }, { id: "b", x: 9, y: 1 }], doneLine: line("d1") } },
+    { id: "cards", lines: [], interaction: { type: "drag", items: [{ id: "c", from: [0, 0], to: [9, 9], line: line("k1") }], stepLines: [line("s1")] } },
+  ] });
+  assert.deepEqual(out.scenes.map((s) => s.gameLines), [["t1", "d1"], ["k1", "s1"]]);
+});
+
+test("a sung line rests the scene's music while its band plays and brings it back after (bgmAroundLine)", () => {
+  const song = { lyrics: [{ at: 0, jaRuby: "♪", vi: "" }] };
+  assert.deepEqual(rt.bgmAroundLine(song, "koto"), { during: "none", after: "koto" });
+  // the scene was silent already, the line names its own music, or it is a spoken line: nothing changes
+  for (const [line, playing] of [[song, "none"], [song, null], [{ ...song, bgm: "happy" }, "koto"], [{ jaRuby: "あ" }, "koto"], [null, "koto"]]) {
+    assert.deepEqual(rt.bgmAroundLine(line, playing), { during: null, after: null });
+  }
 });
 
 test("karaoke: subtitles carry the times (captionOf.kara), a song's per lyric; a line without timing none", () => {

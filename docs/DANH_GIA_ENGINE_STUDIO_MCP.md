@@ -447,7 +447,44 @@ Chưa chạy (để dành CI): `check:all`, `test:e2e`, `test:input`, `test:stud
 
 ---
 
-## 10. Nguồn tham khảo
+## 10. Chạy thử một bài dài (12/2026)
+
+Sau P0–P2, tôi soạn một bài dài **chỉ bằng tool MCP**, như một agent sẽ làm: `ころころ{村|むら}の{日曜日|にちようび}`,
+11 cảnh, 49 câu, 3:18.6. Bài dùng: 5 khối cảnh có sẵn (`insert_block`, có đổi vai), một cảnh dàn dựng
+(`insert_staged_scene`), một trò kéo thẻ chữ, hai trò chạm, một bài hát 6 câu (`song_check` → `lesson_song`, nhún
+theo nhịp), preset dựng phim `storybook`, `lesson_voice` (một câu bị đọc sai đã sửa bằng cách đọc), `lesson_check`,
+`lesson_timeline`, `lesson_preview` theo cảnh / theo câu / 9:16 / lưới, `lesson_export_mp4` (16:10, phụ đề, thẻ ghi
+công), `lesson_package` + `verify --validate`, `lesson_play`.
+
+Container không có VOICEVOX (Docker Hub giới hạn tải, không có daemon), nên tôi dựng một engine giả nói đúng API
+VOICEVOX: mora lấy từ front-end OpenJTalk (cùng kana VOICEVOX dùng), tiếng từ HTS. Nhờ vậy cả đường đi chạy thật (độ
+dài clip, khẩu hình, karaoke, MP4), chỉ có giọng là không phải VOICEVOX. Bài này **không commit** (ghi công
+`VOICEVOX:<nhân vật>` sẽ sai). Giọng thật, cách đọc thật của VOICEVOX cần kiểm lại trên máy có engine.
+
+Lỗi tìm được và đã sửa (mỗi lỗi có test hỏng khi bỏ bản sửa):
+
+| # | Lỗi | Sửa | Test |
+|---|-----|-----|------|
+| F1 | `song_check` cảnh báo sai khi trường âm viết bằng chính nguyên âm (とお, おかあさん, おおきい) được ngân trên nốt trước | `compare_reading`: nguyên âm lặp lại trong cùng một từ là trường âm (không tính qua dấu cách) | `test_song_maker.py` |
+| F2 | Câu VOICEVOX đọc khác furigana chỉ được báo một lần (`lesson_voice` → `readings`); `lesson_check` sau đó im lặng | validator so furigana với kana trong `moras` của câu → cảnh báo `reading`, `fix` là `set_line reading` | `test_lesson_tools.py` |
+| F3 | Ba điểm chạm r=4 cách nhau 7 px (khối `kazoe`): bấm vào giữa luôn trúng điểm đầu danh sách, nhãn ひとつ/ふたつ chồng lên nhau, mục tiêu 5 px trên điện thoại | `hitTapSpot` chọn điểm **gần nhất** chưa tìm, tầm với ≥ 8 px; `shownTapTags` ẩn nhãn bị nhãn tìm sau che | `engine.test.mjs` |
+| F4 | Khối `kaimono`: ネコ đứng trước quầy kẹo bông, điểm chạm sát tai nó | ネコ x 210 → 186, `{百|ひゃく}{円|えん}`; kiểm tra "mục tiêu không che mặt" nay tính cả đầu mascot, cho cả bài lẫn các khối có sẵn | `engine.test.mjs` |
+| F7 | Nhạc nền của cảnh (koto) vẫn chơi dưới clip hát có ban nhạc riêng (cả `natsu-matsuri` cũng bị) | player và MP4: câu hát cho nhạc cảnh nghỉ, hết bài thì trở lại (`bgmAroundLine`); câu hát có `bgm` riêng thì giữ | `engine.test.mjs`; timeline bài thử: koto 0→128.4 s, im, koto 158.0 s→ |
+| F8 | `lesson_preview(line=…)` **lần nào cũng hỏng** (`'start'.toFixed`); test cũ chỉ kiểm phần đọc tham số | `lesson_frames.mjs` đặt mốc của câu sau khi câu phát | `mcp.e2e.mjs` chụp thật 3 khung của một câu |
+| F9 | `lesson_preview(line=…)` từ chối câu của điểm chạm / thẻ kéo ("no line") | `_scene_line_ids` lấy mọi câu có giọng của cảnh (`iter_story_lines`) | `test_lesson_tools.py` |
+| F10 | Sau trò kéo thẻ chữ, thẻ vẫn vẽ ở đích nhưng chữ biến mất (thẻ trắng) | `dragTagShown`: thẻ chữ đã đặt giữ chữ sau trò chơi, trừ khi camera đang zoom | `engine.test.mjs` |
+| F11 | Kịch bản của `lesson_play` thiếu câu của điểm chạm / thẻ kéo / chạm người | `script_of` thêm các câu đó (`game`, `tap`) | `test_lesson_tools.py` |
+| F12 | `lesson_timeline` gắn câu đếm của điểm chạm là `other` | `storyOutline`: câu của điểm chạm / thẻ kéo là câu của trò chơi | `engine.test.mjs` |
+
+Đã chạy đúng, không thấy lỗi: dựng bài bằng ops (dry-run bắt được một op tôi gõ nhầm), khối cảnh + đổi vai, bài hát
+(cao độ đo khớp nốt), phụ đề `.ja.vtt` có ruby và mốc từng mora, thẻ ghi công, mô tả video, âm lượng −16.2 LUFS,
+gói bài qua `verify --validate`, preview 9:16. Còn để ngỏ: MP4 không có tiếng của trò chơi (bíp khi chạm, chuyển
+cảnh) vì `retroAudio` không ghi sự kiện `sfx`; `lesson_play` đưa link tới site công khai, nơi bài chưa xuất bản thì
+chưa có.
+
+---
+
+## 11. Nguồn tham khảo
 
 - HyperFrames: [github.com/heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) ·
   [tổng quan](https://www.heygen.com/docs/hyperframes-overview) ·

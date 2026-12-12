@@ -16,6 +16,7 @@ from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, share
 from mascot_tools import story_mascot_pack_issues
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
+from reading_check import reading_mismatches
 from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, old_reading, shown_words, standalone_spec, story_line_spec
 
 KANJI_RE = re.compile(r"[\u4e00-\u9faf]")
@@ -368,6 +369,33 @@ def _check_reading_words(label: str, line: dict[str, Any], issues: list[str]) ->
                       f"not of '{now}' — fix ttsText and set ttsFor to the new words (or drop ttsText), then voice it")
 
 
+def heard_of(moras: Any) -> str:
+    """what a clip says, from the line's `moras` ("0.09:ラ 0.21:イ …", the VOICEVOX tools write them): its kana, ""
+    when the line has none or only onsets"""
+    if not isinstance(moras, str):
+        return ""
+    return "".join(tok.split(":", 1)[1] for tok in moras.split() if ":" in tok)
+
+
+def _check_heard_reading(label: str, line: dict[str, Any], warnings: list[str]) -> None:
+    """a clip that says a word otherwise than its furigana ({一日|ついたち} heard イチニチ): lesson_voice said so once,
+    when it voiced the line, and nothing after — the line's `moras` keep what VOICEVOX said, so every check sees it"""
+    ja = line.get("jaRuby")
+    heard = heard_of(line.get("moras"))
+    if not heard or not isinstance(ja, str) or "{" not in ja or not line.get("audioUrl") or line.get("lyrics"):
+        return
+    misses = reading_mismatches(ja, heard)
+    if not misses:
+        return
+    lid = line.get("id") if isinstance(line.get("id"), str) else None
+    shown = "、".join(f"{m['word']}={m['reading']}" for m in misses)
+    reading = re.sub(r"\{([^{}|]+)\|([^{}|]+)\}", r"\2", ja).strip()
+    warnings.append(Diag(
+        f"[Reading] {label}: the clip says 「{heard}」, not {shown} — if the furigana is right, set the line's reading "
+        f"(set_line reading: 「{reading}」) and voice it again (lesson_voice); if VOICEVOX is right, fix the furigana",
+        code="reading", path=label, line=lid, fix={"op": "set_line", "line": lid, "reading": reading} if lid else None))
+
+
 def _check_voice_credits(data: dict[str, Any], issues: list[str]) -> None:
     """every voiced line can be credited 'VOICEVOX:<character>' (web/src/data/voicevox_characters.json)"""
     from lesson_package import VOICES_TABLE, unknown_speakers
@@ -646,6 +674,7 @@ def _validate_story_folder(
         for line, default_id in iter_story_lines(data):
             _check_tts_hash(f"story/{line.get('id') or default_id}", line, story_line_spec(line, voices), issues, stats)
             _check_reading_words(f"story/{line.get('id') or default_id}", line, issues)
+            _check_heard_reading(f"story/{line.get('id') or default_id}", line, warnings)
         for sc in data.get("scenes", []):
             for ln in sc.get("lines", []):
                 stats["kanji_blocks_checked"] += 1

@@ -97,7 +97,9 @@ A client that takes elicitation forms is asked about each such line instead (at 
 "l04「日本の朝です。」 … Đọc theo furigana: 「にほんの あさです。」?" with a yes/no and the kana filled in from the furigana
 (editable). The person hears the clip in their app and decides. A yes sets the line's `reading` and voices it again
 (`revoiced`); a no / cancel keeps the clip. The result says what happened per line in `asked`
-(`fixed` / `kept` / `decline` / `cancel`); lines still misread stay in `readings`.
+(`fixed` / `kept` / `decline` / `cancel`); lines still misread stay in `readings`. A misread a no kept is not
+forgotten: the line's `moras` hold what the clip says, so `lesson_check` reports it as a `reading` warning each time,
+its `fix` the `set_line` reading from the furigana (then `lesson_voice` that line again) — or fix the furigana.
 
 ## lesson_play (MCP Apps clients)
 `lesson_play(lesson_id, scene=0, aspect="16:10", autoplay=False)` plays the lesson as saved now inside the chat: a

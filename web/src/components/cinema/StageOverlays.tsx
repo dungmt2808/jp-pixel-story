@@ -2,7 +2,7 @@ import type { CSSProperties, MutableRefObject, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
-import { jaClockRuby, tagEdge, toPct, type DragItemState } from "../../engine/cinemaUi";
+import { dragTagShown, jaClockRuby, shownTapTags, tagEdge, toPct, type DragItemState } from "../../engine/cinemaUi";
 import { personBox, type PersonState } from "../../engine/people";
 import type { SpriteSheet } from "../../engine/spriteAnimator";
 import type {
@@ -34,6 +34,8 @@ interface StageOverlaysProps {
   total: number;
   draggingId: string | null;
   foundIds: string[];
+  /** the camera is zoomed in: the word tags of a finished game would float off their cards */
+  cameraZoomed: boolean;
   turnReadout: number | null;
   pumpPop: number;
   dragRef: MutableRefObject<DragItemState[]>;
@@ -80,6 +82,7 @@ export function StageOverlays({
   total,
   draggingId,
   foundIds,
+  cameraZoomed,
   turnReadout,
   pumpPop,
   dragRef,
@@ -108,6 +111,7 @@ export function StageOverlays({
 }: StageOverlaysProps) {
   const interaction = currentScene.interaction;
   const inSight = (node: ReactNode) => (frameHost ? createPortal(node, frameHost) : node);
+  const tapTags = interaction?.type === "tap" && (phase === "interact" || !cameraZoomed) ? shownTapTags((interaction.spots ?? []).filter((s) => s.label), foundIds) : [];
 
   return (
     <>
@@ -128,12 +132,11 @@ export function StageOverlays({
       ))}
 
       {interaction?.type === "drag" &&
-        phase === "interact" &&
         (interaction.items ?? []).map((it, i) => {
-          // a word card (no picture, no person) keeps its word where it was put: the learner sees which word went
-          // where (a blank card on each target told nothing); a picture or a person placed speaks for itself
+          // a word card (no picture, no person) keeps its word where it was put, after the game too: the learner sees
+          // which word went where (a blank card on each target told nothing); a picture or a person speaks for itself
           const placed = !!dragRef.current[i]?.placed;
-          if (!it.label || draggingId === it.id || (placed && (it.item || it.person))) return null;
+          if (!it.label || !dragTagShown(phase, placed, it, draggingId === it.id, cameraZoomed)) return null;
           const pdef = it.person ? currentScene.people?.[it.person] : undefined;
           // a word card (no picture) is small: its label sits just above it
           const lift = pdef ? personBox(pdef.kind, spritesRef.current, pdef.scale).h + 12 : !it.item ? 14 : 22;
@@ -148,7 +151,7 @@ export function StageOverlays({
 
       {interaction?.type === "tap" &&
         (interaction.spots ?? []).map((s) =>
-          foundIds.includes(s.id) && s.label ? (
+          s.label && tapTags.includes(s.id) ? (
             <div key={s.id} className={`cine-tag ${tagEdge(s.x)}`} style={toPct(s.x, s.y - 18)}>
               <RubyText segments={s.label} showFurigana={furiganaMode} />
               {s.labelVi && <span className="cine-tag-sub">{s.labelVi}</span>}

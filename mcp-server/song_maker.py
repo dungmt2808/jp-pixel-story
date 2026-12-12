@@ -232,7 +232,7 @@ SUNG_AS = {"は": "わ", "を": "お", "へ": "え"}
 
 def compare_reading(sung: list[str], reading: list[tuple[str, bool]]) -> tuple[bool, list[str]]:
     """Do the notes sing the caption? A long vowel may be held instead of sung again (よう → よ, しゅう → しゅ,
-    せい → せ, ー) or sung on a note of its own as its vowel (きょう → きょ-お), a particle は / を / へ is sung
+    せい → せ, とお → と, おかあさん → お-か-さ-ん, ー) or sung on a note of its own as its vowel (きょう → きょ-お), a particle は / を / へ is sung
     わ / お / え. Returns (matches, hints) — hints: a は / を / へ ending a word written as is in a note."""
     sung = [hira(x) for x in sung]
     memo: dict[tuple[int, int], list[str] | None] = {}
@@ -246,7 +246,10 @@ def compare_reading(sung: list[str], reading: list[tuple[str, bool]]) -> tuple[b
         else:
             r, word_end = reading[j]
             pv = vowel_of(reading[j - 1][0]) if j else ""
-            long_vowel = j > 0 and (r == "ー" or (r == "う" and pv in ("o", "u")) or (r == "い" and pv == "e"))
+            # a long vowel: ー, おう / うう, えい, or the same vowel again inside a word (とお, おかあさん, おにいさん,
+            # おねえさん) — not across a space, where a word that starts with the vowel must be sung
+            long_vowel = j > 0 and (r == "ー" or (r == "う" and pv in ("o", "u")) or (r == "い" and pv == "e")
+                                    or (r == VOWEL_KANA.get(pv) and not reading[j - 1][1]))
             s = sung[i] if i < len(sung) else None
             tries: list[tuple[int, int, list[str]]] = []
             if s is not None and s == r:

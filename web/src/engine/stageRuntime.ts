@@ -39,6 +39,22 @@ export interface StoryEvent {
   caption?: LineCaption;
 }
 
+/**
+ * The music around a line. A sung line (`lyrics`: lesson_song, ♪ Bài hát) is one clip with its own band, so the scene's
+ * BGM rests while it plays and comes back after it — two musics at once clashed (koto under a ukulele song). A line that
+ * names its own `bgm` keeps that choice. `playing`: the theme playing as the line starts. Returns the theme to switch to
+ * as the line starts and after it ends (null: no change).
+ */
+export function bgmAroundLine(
+  line: { bgm?: string; lyrics?: unknown[] } | null | undefined,
+  playing: string | null
+): { during: string | null; after: string | null } {
+  if (!line || line.bgm || !Array.isArray(line.lyrics) || !line.lyrics.length || !playing || playing === "none") {
+    return { during: null, after: null };
+  }
+  return { during: "none", after: playing };
+}
+
 /** The caption of a line as subtitles need it (jaRuby in segments, a song's lyrics with their times). */
 export function captionOf(line: {
   jaRuby?: string | { t: string; r?: string }[];

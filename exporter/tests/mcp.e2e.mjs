@@ -174,6 +174,15 @@ try {
   assert.ok(colourShare(gp.frames[0].file, [0xff, 0xb8, 0xf0]) > 0.0003, "the marks' words (people's feet, the cards and where they go) in pink");
   assert.equal(colourShare(pv.frames[1].file, [0xff, 0xb8, 0xf0]), 0, "no marks without grid");
   ok("lesson_preview grid: the 320×200 grid and the stage marks over the picture, in a -grid.png");
+  // at a line: its start, middle and a second in — every call of it crashed ('start'.toFixed) and only the parsing was tested
+  let lp = await srv.call("lesson_preview", { lesson_id: ID, line: "l03", at: ["start", "mid", 0.5], out_dir: path.join(OUT, "frames"), wait_sec: 0 });
+  while (!lp.done) lp = await srv.call("lesson_preview", { lesson_id: ID, job: lp.job, wait_sec: 20 });
+  assert.ok(lp.ok && lp.errors.length === 0 && lp.frames.length === 3, JSON.stringify(lp).slice(0, 1500));
+  // in the order they play (a number is seconds from the line's start, labelled as such), each while l03 plays
+  assert.deepEqual(lp.frames.map((f) => f.at).sort(), ["0.50s", "mid", "start"], JSON.stringify(lp.frames));
+  assert.ok(lp.frames.every((f) => f.sceneIdx === 1 && f.lineId === "l03"), JSON.stringify(lp.frames));
+  assert.ok(lp.frames.every((f, i) => i === 0 || f.sceneSec >= lp.frames[i - 1].sceneSec), JSON.stringify(lp.frames));
+  ok("lesson_preview line: 3 PNGs of line l03 (start, mid, +0.5 s), each while the line plays");
 
   // ---------------------------------------------------------------- 4. the package
   const pk = await srv.call("lesson_package", { lesson_id: ID, out_path: path.join(OUT, `${ID}.lesson.zip`) });

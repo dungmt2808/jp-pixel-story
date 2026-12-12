@@ -98,7 +98,7 @@ there is refused — a second ダイフク needs its own `id`). Someone arrives 
 (x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
 character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
 `add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
-`reading`, voice again; a client with elicitation is asked per line, a yes does both, `asked` says what happened) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
+`reading`, voice again; a client with elicitation is asked per line, a yes does both, `asked` says what happened; one left misread stays a `reading` check) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
 is one `lesson_edit` op to send, or a tool to run — `{"tool": "lesson_voice", "lines": […]}`; a `[Schema]` warning
 names a field the app does not read, with the one it probably meant: `jp://schema/story`) → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
