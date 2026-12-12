@@ -173,9 +173,10 @@ def _lesson_apps() -> list[Apps]:
 
     @apps.tool(resource_uri=lesson_app.VIEW_URI, name="lesson_play", annotations=READS, structured_output=False,
                description="Play a lesson in the chat (MCP Apps clients): the site's player with the lesson as saved "
-                           "now (its package: voices, pictures), from `scene`, autoplay or by hand, 9:16 with "
-                           "aspect, and its script (furigana, Vietnamese) under it. Other clients get the script and "
-                           "a link. The player: JP_STUDIO_PLAYER_URL (default the published site).")
+                           "now (its package), from `scene`, autoplay or by hand, 9:16 with aspect, and its script "
+                           "(furigana, Vietnamese) under it. Other clients get the script and a link that plays it as "
+                           "saved: the site's page, or タヌ Studio's server here for a lesson the site lacks. Player: "
+                           "JP_STUDIO_PLAYER_URL (default the site).")
     async def lesson_play(lesson_id: str, scene: int = 0, aspect: str = "16:10", autoplay: bool = False,
                           ctx: Context | None = None) -> CallToolResult:
         try:

@@ -211,6 +211,10 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
 - `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart`, `chomp` (`"none"` silences the
   emote sound — e.g. a line over an action that sounds itself, below).
   Files live in `web/public/audio/sfx/` (regenerate with `cd web && npm run render:audio`).
+- The stage's own sounds need nothing in the story: a card grabbed (`click`), a tap spot found / a card placed / a
+  slide or dial done (`scan`), the game won (`fanfare`), a scene change (`transition`), the outro (`chime`) are logged
+  as sfx `ui:<name>` and mixed into the MP4 (`/audio/sfx/ui_<name>.wav`, rendered from `UI_SOUNDS` in
+  `web/src/audio/themes.ts` — the tones the app plays live).
 - `castPortrait`: switch a cast member's expression from this line on (`{ "right": "otsu_plead" }`, keys of
   `assets.portraits`); `castExit`: sides that slide off the stage when the line starts (`["right"]`, a farewell).
 

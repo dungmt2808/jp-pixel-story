@@ -478,9 +478,14 @@ Lỗi tìm được và đã sửa (mỗi lỗi có test hỏng khi bỏ bản s
 
 Đã chạy đúng, không thấy lỗi: dựng bài bằng ops (dry-run bắt được một op tôi gõ nhầm), khối cảnh + đổi vai, bài hát
 (cao độ đo khớp nốt), phụ đề `.ja.vtt` có ruby và mốc từng mora, thẻ ghi công, mô tả video, âm lượng −16.2 LUFS,
-gói bài qua `verify --validate`, preview 9:16. Còn để ngỏ: MP4 không có tiếng của trò chơi (bíp khi chạm, chuyển
-cảnh) vì `retroAudio` không ghi sự kiện `sfx`; `lesson_play` đưa link tới site công khai, nơi bài chưa xuất bản thì
-chưa có.
+gói bài qua `verify --validate`, preview 9:16.
+
+Hai mục còn để ngỏ sau lần chạy thử, nay đã sửa:
+
+| # | Vấn đề | Sửa | Test |
+|---|---|---|---|
+| F13 | MP4 không có tiếng của sân khấu (bíp khi chạm, click khi cầm thẻ, fanfare, chuyển cảnh, chuông kết) vì `retroAudio` phát thẳng, không ghi sự kiện `sfx` | Bảng nốt `UI_SOUNDS` (`themes.ts`) là nguồn duy nhất: `retroAudio.playUi` phát nó trực tiếp, `npm run render:audio` render ra `audio/sfx/ui_<tên>.wav`; sân khấu phát qua `playStageSound`, ghi `sfx` `ui:<tên>` nên exporter trộn vào MP4 | `audio.test.mjs` (WAV = bản render, sân khấu không gọi tiếng không ghi), `package.e2e.mjs` (click → scan → fanfare trong cảnh có trò chơi, một tiếng ở mỗi lần chuyển cảnh, cùng ms ở MP4 từ gói và từ thư mục) |
+| F14 | `lesson_play` đưa link tới site công khai, nơi bài chưa xuất bản thì chưa có | `site` cho biết site có gì (so `web/public/stories/<id>/story.json` của `origin/main` với bài đã lưu): `published` → link của site; `not published` / `older version` → link tới server タヌ Studio trên máy này (`/app/?story=<id>`, kèm `site_link`), `how` nói server đang chạy chưa và cách mở gói `.lesson.zip` trên site bằng 📦 Mở gói bài; `not checked` khi là player khác hoặc không có git | `test_lesson_tools.py` |
 
 ---
 

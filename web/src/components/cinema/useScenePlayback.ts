@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { retroAudio } from "../../audio/chiptune";
+import { playStageSound } from "../../audio/stageSound";
 import { resolveBgmTheme, sfxUrl } from "../../audio/themes";
 import { type CinemaSceneKind, type Side } from "../../engine/cinemaModel";
 import type { Vec } from "../../engine/cinemaUi";
@@ -182,7 +183,7 @@ export function useScenePlayback({
         logStoryEvent({ type: "phase", phase: "interact", sceneIdx }, stageStartRef.current);
       } else {
         setPhase("ready");
-        if (kind === "outro") retroAudio.playKotoChime();
+        if (kind === "outro") playStageSound("chime", stageStartRef.current, recordMode);
       }
     };
     void run();
@@ -253,7 +254,7 @@ export function useScenePlayback({
   // Checklist choices
   const selectChoice = useCallback(
     async (choice: MiniGameChoice) => {
-      retroAudio.playClick();
+      playStageSound("click", stageStartRef.current, recordMode);
       const now = (performance.now() - sceneStartRef.current) / 1000;
       anchorsRef.current.choices = { ...(anchorsRef.current.choices ?? {}), [choice.id]: now };
       if (!pickedRef.current.includes(choice.id)) pickedRef.current = [...pickedRef.current, choice.id];
@@ -262,7 +263,7 @@ export function useScenePlayback({
       setCheckedIds((prev) => (prev.includes(choice.id) ? prev : [...prev, choice.id]));
       await playVoiceLine(choice.responseLine);
     },
-    [playVoiceLine, sceneStartRef]
+    [playVoiceLine, recordMode, sceneStartRef, stageStartRef]
   );
 
   const checklistChoices = currentScene.minigame?.choices ?? [];

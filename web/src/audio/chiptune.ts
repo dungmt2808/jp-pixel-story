@@ -4,7 +4,7 @@
  */
 
 import { resolveAssetUrl } from "../utils/assetUrl";
-import { BGM_BASS_SEC, BGM_BASS_VOL, BGM_FILES, BGM_LEAD_SEC, BGM_STEP_MS, BGM_THEMES, isFileTheme, resolveBgmTheme, sfxUrl } from "./themes";
+import { BGM_BASS_SEC, BGM_BASS_VOL, BGM_FILES, BGM_LEAD_SEC, BGM_STEP_MS, BGM_THEMES, UI_SOUNDS, isFileTheme, resolveBgmTheme, sfxUrl, type UiSoundName } from "./themes";
 
 /** Level of the recorded loops under the voices (and while a voice plays). */
 const FILE_BGM_VOL = 0.47;
@@ -214,20 +214,20 @@ class RetroAudioEngine {
     osc.stop(t0 + duration + 0.02);
   }
 
-  public playClick(): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.muted) return;
-    this.playTone(680, 0.06, "square", 0.18, this.masterGain);
-    this.playTone(920, 0.07, "square", 0.12, this.masterGain, ctx.currentTime + 0.04);
-  }
-
-  public playTransition(): void {
+  /** A stage sound (`UI_SOUNDS`: the same tones the MP4's ui_<name>.wav is rendered from). */
+  public playUi(name: UiSoundName): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain || this.muted) return;
     const now = ctx.currentTime;
-    [330, 440, 587].forEach((f, i) => {
-      this.playTone(f, 0.08, "triangle", 0.16, this.masterGain!, now + i * 0.045);
-    });
+    for (const t of UI_SOUNDS[name]) this.playTone(t.freq, t.dur, t.type, t.vol, this.masterGain, now + t.at);
+  }
+
+  public playClick(): void {
+    this.playUi("click");
+  }
+
+  public playTransition(): void {
+    this.playUi("transition");
   }
 
   public playFootstep(): void {
@@ -236,13 +236,9 @@ class RetroAudioEngine {
     this.playTone(145, 0.045, "triangle", 0.16, this.masterGain);
   }
 
+  /** the konbini barcode scanner's "ピッ！" */
   public playBeepScan(): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.muted) return;
-    const now = ctx.currentTime;
-    // Authentic Japanese konbini barcode scanner "ピッ！"
-    this.playTone(2150, 0.09, "square", 0.22, this.masterGain, now);
-    this.playTone(2450, 0.06, "square", 0.12, this.masterGain, now + 0.09);
+    this.playUi("scan");
   }
 
   public playMicrowaveDing(): void {
@@ -255,13 +251,7 @@ class RetroAudioEngine {
   }
 
   public playFanfare(): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.muted) return;
-    const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((f, idx) => {
-      this.playTone(f, 0.22, "square", 0.18, this.masterGain!, now + idx * 0.09);
-    });
+    this.playUi("fanfare");
   }
 
   /** Traditional wooden weaving loom rhythm: "トン…カラリ…" */
@@ -312,15 +302,7 @@ class RetroAudioEngine {
 
   /** Delicate Japanese pentatonic koto shimmer for magical story beats */
   public playKotoChime(): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.muted) return;
-    const now = ctx.currentTime;
-    // Japanese Hirajoshi / Yo pentatonic shimmer (D5, E5, G5, A5, D6)
-    const notes = [587.33, 659.25, 783.99, 880.0, 1174.66];
-    notes.forEach((f, idx) => {
-      this.playTone(f, 0.36, "triangle", 0.16, this.masterGain!, now + idx * 0.085);
-      this.playTone(f * 2, 0.18, "sine", 0.06, this.masterGain!, now + idx * 0.085);
-    });
+    this.playUi("chime");
   }
 }
 

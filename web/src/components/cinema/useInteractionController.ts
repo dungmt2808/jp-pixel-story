@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { retroAudio } from "../../audio/chiptune";
+import { playStageSound } from "../../audio/stageSound";
 import { sfxUrl } from "../../audio/themes";
 import { spawnBurst, type Particle } from "../../engine/cinemaFx";
 import {
@@ -124,7 +125,7 @@ export function useInteractionController({
         await pauseableSleep(300, isDead);
         if (isDead()) return;
       }
-      retroAudio.playFanfare();
+      playStageSound("fanfare", stageStartRef.current, recordMode);
       spawnBurst(particlesRef.current, [160, 90], ["#ffe38c", "#f6eed8", "#f4b6c2"], 18, 70);
       anchorsRef.current.done = (performance.now() - sceneStartRef.current) / 1000;
       const inter = scene.interaction;
@@ -142,7 +143,7 @@ export function useInteractionController({
       }
       if (!isDead()) setPhase("ready");
     },
-    [anchorsRef, particlesRef, pauseableSleep, playVoiceLine, scene.interaction, sceneStartRef, setPhase, stageStartRef]
+    [anchorsRef, particlesRef, pauseableSleep, playVoiceLine, recordMode, scene.interaction, sceneStartRef, setPhase, stageStartRef]
   );
 
   /** a line said after whatever is still being said (the voice chain the step lines share) */
@@ -193,7 +194,7 @@ export function useInteractionController({
         if (i >= 0) {
           dragIdxRef.current = i;
           setDraggingId(dragRef.current[i].id);
-          retroAudio.playClick();
+          playStageSound("click", stageStartRef.current, recordMode);
         }
       } else if (interaction.type === "tap") {
         const id = hitTapSpot(interaction.spots ?? [], foundRef.current, p);
@@ -203,7 +204,7 @@ export function useInteractionController({
             ...(anchorsRef.current.spots ?? {}),
             [id]: (performance.now() - sceneStartRef.current) / 1000,
           };
-          retroAudio.playBeepScan();
+          playStageSound("scan", stageStartRef.current, recordMode);
           spawnBurst(particlesRef.current, [spot?.x ?? p[0], spot?.y ?? p[1]], ["#ffe38c", "#f6eed8"], 10, 45);
           const next = [...foundRef.current, id];
           foundRef.current = next;
@@ -222,14 +223,14 @@ export function useInteractionController({
         const [hx, hy] = slidePoint(sl.from, sl.to, slideRef.current.u);
         if (slideRef.current.u < 1 && Math.hypot(p[0] - hx, p[1] - hy) <= 14) {
           slideRef.current.dragging = true;
-          retroAudio.playClick();
+          playStageSound("click", stageStartRef.current, recordMode);
         }
       } else if (interaction.type === "turn" && interaction.turn) {
         const tn = interaction.turn;
         if (Math.hypot(p[0] - tn.x, p[1] - tn.y) <= tn.r + 10) {
           turnRef.current.dragging = true;
           turnRef.current.last = dialAngle([tn.x, tn.y], p);
-          retroAudio.playClick();
+          playStageSound("click", stageStartRef.current, recordMode);
         }
       } else if (interaction.type === "pump" && interaction.pump) {
         const pm = interaction.pump;
@@ -257,7 +258,7 @@ export function useInteractionController({
         slideRef.current.u = u >= 0.97 ? 1 : u;
         if (u >= 0.97) {
           slideRef.current.dragging = false;
-          retroAudio.playBeepScan();
+          playStageSound("scan", stageStartRef.current, recordMode);
           registerProgressRef.current(1);
         }
       } else if (interaction.type === "turn" && interaction.turn && turnRef.current.dragging) {
@@ -271,12 +272,12 @@ export function useInteractionController({
         if (tr.acc >= fullTurn * 0.995) {
           tr.acc = fullTurn;
           tr.dragging = false;
-          retroAudio.playBeepScan();
+          playStageSound("scan", stageStartRef.current, recordMode);
           registerProgressRef.current(1);
         }
       }
     },
-    [interaction, phaseRef]
+    [interaction, phaseRef, recordMode, stageStartRef]
   );
 
   const releaseAt = useCallback(
@@ -292,12 +293,12 @@ export function useInteractionController({
       const r = dropDragItem(dragRef.current, i, p);
       dragRef.current = r.items;
       if (r.placed) {
-        retroAudio.playBeepScan();
+        playStageSound("scan", stageStartRef.current, recordMode);
         spawnBurst(particlesRef.current, r.items[i].target, ["#c78b56", "#f6eed8", "#995f39"], 12, 40);
         registerProgress(r.items.filter((it) => it.placed).length, undefined, interaction?.type === "drag" ? interaction.items?.[i]?.line : undefined);
       }
     },
-    [interaction, particlesRef, registerProgress]
+    [interaction, particlesRef, recordMode, registerProgress, stageStartRef]
   );
 
   // pump: Space / Enter is a beat too

@@ -108,6 +108,12 @@ published site; its CSP may frame only that origin) and hands it the lesson's pa
 pictures as on disk, nothing uploaded anywhere. The script (furigana, Vietnamese) is drawn under the player and the
 scene playing is marked. The package (≤ 6 MB) rides in the result's `_meta`, which the host gives the View and not
 the model; the model gets the script summary and a link. A client without MCP Apps gets the same summary + link.
+The link plays the lesson as saved: `site` says what the published site has — `published` (as saved: its page),
+`older version` or `not published` (the link is then タヌ Studio's server on this machine, `/app/?story=<id>` —
+`python3 labs/mascot-motion/studio_server.py`, `JP_STUDIO_SERVER_URL`, default http://127.0.0.1:8765/ — with
+`site_link` beside it), or `not checked` (another player, or no git). The site is built from `origin/main`: its
+`web/public/stories/<id>/story.json` as this checkout last fetched it. Anywhere else, `how` says it: `lesson_package`
+makes `<id>.lesson.zip`, opened on the site with 📦 Mở gói bài.
 
 ## lesson_preview
 PNG pictures of the player from `scene` (index) at `at` seconds (default 0.5, 2, 4) — or from a line: `line="l07"`

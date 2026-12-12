@@ -106,7 +106,8 @@ names a field the app does not read, with the one it probably meant: `jp://schem
 minute; `line: "l07"` with `at: ["start", "mid", "end"]` shoots a line where its voice starts, halfway, at its end) →
 `lesson_timeline` (when each scene, line and game plays and for how long, measured by the player on the MP4's clock,
 lines that never play; タヌ Studio's ⏱ Timeline) → `lesson_play` (MCP Apps clients: the site's player with the lesson
-plays in the chat, its script under it; others get the script and a link) → `lesson_package` →
+plays in the chat, its script under it; others get the script and a link that plays it as saved — the site's page
+when `site` is `published`, else タヌ Studio's server here, `studio_server.py`) → `lesson_package` →
 `lesson_export_mp4` (a job: poll `lesson_export_status` until `done` — a client that sends a progress token gets the
 frames done as progress notifications, and a job outlives the server: `exporter/out/jobs/<job>.json`; open its frames;
 it ends on a 4 s credits card — voices as `VOICEVOX:<character>`, author, licence — and writes

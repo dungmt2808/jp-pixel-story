@@ -936,6 +936,10 @@ def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(
     import server
     made = lt.lesson_create("asobi", "あそび", "Chơi")
     lt.lesson_edit("asobi", [{"op": "insert_block", "block": "kaimono", "cast": {"a": "piyo", "b": "neko"}}], base_version=made["version"])
+    # a new lesson: the published site has none (its branch as this checkout knows it)
+    monkeypatch.delenv("JP_STUDIO_PLAYER_URL", raising=False)
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("no", None))
+    monkeypatch.setattr(lesson_app, "studio_status", lambda: "not running")
     for_model, for_view, package = lesson_app.play("asobi", scene=9, aspect="9x16", autoplay=True)
     assert for_view["scene"] == 2 and for_view["aspect"] == "9:16" and for_view["autoplay"] is True, "scene clamped, aspect named"
     shop = for_view["scenes"][2]
@@ -949,7 +953,12 @@ def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(
     pkg = zipfile.ZipFile(io.BytesIO(base64.b64decode(package["base64"])))
     assert json.loads(pkg.read("manifest.json"))["id"] == "asobi" and for_model["package_bytes"] == package["bytes"]
     assert for_view["package"] == {"name": "asobi.lesson.zip", "bytes": package["bytes"], "meta": lesson_app.PACKAGE_META}
-    assert for_view["player"] == lesson_app.DEFAULT_PLAYER and for_model["link"] == f"{lesson_app.DEFAULT_PLAYER}?story=asobi&scene=2"
+    # the site has no page for it: the link plays it as saved through タヌ Studio's server here, the package anywhere
+    assert for_view["player"] == lesson_app.DEFAULT_PLAYER and for_model["site"] == "not published"
+    assert for_model["link"] == for_view["link"] == "http://127.0.0.1:8765/app/?story=asobi&scene=2", for_model
+    assert for_model["site_link"] == f"{lesson_app.DEFAULT_PLAYER}?story=asobi&scene=2"
+    assert "no page" in for_model["how"] and "studio_server.py" in for_model["how"] and "📦 Mở gói bài" in for_model["how"]
+    assert "asobi.lesson.zip" in for_model["how"] and "lesson_package" in for_model["how"]
     assert "base64" not in json.dumps(for_model) and "base64" not in json.dumps(for_view), "the package only in _meta"
     # too big for a chat app: no package, the site's copy, and why
     monkeypatch.setattr(lesson_app, "MAX_PACKAGE_BYTES", 100)
@@ -964,12 +973,70 @@ def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(
     assert "base64" not in res.content[0].text
     bad = asyncio.run(server.mcp.call_tool("lesson_play", {"lesson_id": "nope"}))
     assert bad.is_error and "nope" in bad.content[0].text
-    # another player (a local preview): JP_STUDIO_PLAYER_URL, ending with /
+    # published as saved: the site's page; an older version there: the Studio's server again; no git: the site's page
+    story = lt.lesson_get("asobi", full=True)["story"]
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("yes", json.loads(json.dumps(story))))
+    m, v, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"], v["link"]) == ("published", f"{lesson_app.DEFAULT_PLAYER}?story=asobi", f"{lesson_app.DEFAULT_PLAYER}?story=asobi")
+    assert "site_link" not in m and "as saved" in m["how"]
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("yes", {**story, "titleVi": "cũ"}))
+    monkeypatch.setattr(lesson_app, "studio_status", lambda: "running")
+    m, _, _ = lesson_app.play("asobi", scene=1)
+    assert (m["site"], m["link"]) == ("older version", "http://127.0.0.1:8765/app/?story=asobi&scene=1") and "running now" in m["how"]
+    monkeypatch.setenv("JP_STUDIO_SERVER_URL", "http://127.0.0.1:9000")
+    assert lesson_app.play("asobi")[0]["link"] == "http://127.0.0.1:9000/app/?story=asobi"
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("unknown", None))
+    m, _, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"]) == ("not checked", f"{lesson_app.DEFAULT_PLAYER}?story=asobi") and "origin/main" in m["how"]
+    # another player (a local preview): JP_STUDIO_PLAYER_URL, ending with /; what it serves is not checked
     monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "http://127.0.0.1:4173/jp-pixel-story")
+    m, _, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"]) == ("not checked", "http://127.0.0.1:4173/jp-pixel-story/?story=asobi")
     assert lesson_app.player_url() == "http://127.0.0.1:4173/jp-pixel-story/" and lesson_app.player_origin() == "http://127.0.0.1:4173"
     monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "file:///x")
     with pytest.raises(lesson_app.LessonAppError):
         lesson_app.player_url()
+    monkeypatch.setenv("JP_STUDIO_SERVER_URL", "ftp://x")
+    with pytest.raises(lesson_app.LessonAppError):
+        lesson_app.studio_url()
+
+
+def test_lesson_play_asks_the_studio_server_and_git_what_plays_a_lesson(monkeypatch: pytest.MonkeyPatch) -> None:
+    import lesson_app
+
+    class Status(BaseHTTPRequestHandler):
+        app: str | None = "app/"
+
+        def do_GET(self) -> None:  # noqa: N802
+            body = json.dumps({"ok": True, "app": Status.app}).encode()
+            self.send_response(200 if self.path == "/api/status" else 404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Status)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setenv("JP_STUDIO_SERVER_URL", f"http://127.0.0.1:{srv.server_address[1]}")
+        assert lesson_app.studio_status() == "running"
+        Status.app = None
+        assert lesson_app.studio_status() == "no app", "running, without web/dist"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    assert lesson_app.studio_status() == "not running"
+    # the published branch's copy, by git: a lesson of the site, a lesson it has not (a checkout without the branch:
+    # unknown, and lesson_play says it did not check)
+    found, story = lesson_app.published_story("youbi-uta")
+    assert found in ("yes", "unknown")
+    if found == "yes":
+        assert story["id"] == "youbi-uta" and lesson_app.published_story("no-such-lesson-zz") == ("no", None)
+    monkeypatch.setattr(lesson_app, "PUBLISHED_REF", "refs/heads/no-such-branch-zz")
+    assert lesson_app.published_story("youbi-uta") == ("unknown", None)
 
 
 def test_lesson_play_is_bound_to_its_view_which_may_frame_only_the_player() -> None:
