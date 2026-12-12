@@ -20,13 +20,13 @@
  *        Playwright's Chromium; KEEP_E2E=1 keeps the scratch folder)
  */
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readPackage } from "../lib/lessonPackage.mjs";
 import { onsetSec, videoSize } from "../lib/media.mjs";
-import { LABS, REPO, needDist, scratchStories, startFakeVoicevox } from "./studio_harness.mjs";
+import { LABS, REPO, needDist, scratchStories, startFakeVoicevox, startMcpServer as startServer } from "./studio_harness.mjs";
 
 needDist();
 const ID = "mcp-e2e";
@@ -42,48 +42,6 @@ const untouched = ["characters.json", "motions.json", "scenes.json"].map((f) => 
 
 let passed = 0;
 const ok = (msg) => { passed++; console.log(`  ✓ ${msg}`); };
-
-// ---------------------------------------------------------------- an MCP client over stdio (newline-delimited JSON-RPC)
-function startServer(env) {
-  const py = process.env.STUDIO_PYTHON
-    ? process.env.STUDIO_PYTHON.split(" ")
-    : spawnSync("uv", ["--version"]).status === 0
-      ? ["uv", "run", "--project", path.join(REPO, "mcp-server"), "python"]
-      : ["python3"];
-  const proc = spawn(py[0], [...py.slice(1), path.join(REPO, "mcp-server", "server.py")], {
-    cwd: path.join(REPO, "mcp-server"), env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"],
-  });
-  let buf = "", log = "", nextId = 1;
-  const pending = new Map();
-  proc.stderr.on("data", (d) => (log += d));
-  proc.stdout.on("data", (d) => {
-    buf += d;
-    for (let i; (i = buf.indexOf("\n")) >= 0; ) {
-      const line = buf.slice(0, i).trim();
-      buf = buf.slice(i + 1);
-      let msg = null;
-      try { msg = JSON.parse(line); } catch { /* not a message */ }
-      if (msg && msg.id != null && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
-    }
-  });
-  proc.on("exit", (code) => { for (const done of pending.values()) done({ error: { message: `server exited (${code}): ${log.slice(-2000)}` } }); });
-  const request = (method, params) => new Promise((resolve, reject) => {
-    const id = nextId++;
-    pending.set(id, (m) => (m.error ? reject(new Error(m.error.message || JSON.stringify(m.error))) : resolve(m.result)));
-    proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
-  });
-  const notify = (method, params) => proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method, ...(params ? { params } : {}) }) + "\n");
-  /** a tool's JSON answer; {error} from the tool throws unless allowed */
-  const call = async (name, args = {}, { allowError = false } = {}) => {
-    const r = await request("tools/call", { name, arguments: args });
-    const text = (r.content || []).map((c) => c.text || "").join("");
-    if (r.isError) throw new Error(`${name}: ${text}`);
-    const out = JSON.parse(text);
-    if (out.error && !allowError) throw new Error(`${name}: ${out.error}`);
-    return out;
-  };
-  return { proc, request, notify, call, log: () => log };
-}
 
 /** share of the PNG's pixels within ±12 of `rgb` (ffmpeg decodes it) */
 function colourShare(png, rgb) {
@@ -107,6 +65,18 @@ try {
   const studioTools = ["lesson_list", "lesson_get", "lesson_create", "lesson_edit", "lesson_check", "lesson_voice", "lesson_preview", "lesson_package", "lesson_export_mp4", "lesson_export_status", "character_export_card", "character_import_card"];
   for (const t of studioTools) assert.ok(tools.some((x) => x.name === t), `tool ${t}`);
   ok(`${init.serverInfo.name}: ${tools.length} tools over stdio, the ${studioTools.length} Studio tools among them`);
+  // the long documentation is a resource and a prompt away, not in every description (server.py: guides)
+  assert.ok(init.instructions?.includes("jp://guide/"), "the server's instructions point at the guides");
+  assert.ok(tools.every((t) => t.description.length <= 400), "every description ≤ 400 characters");
+  const { resources } = await srv.request("resources/list", {});
+  assert.ok(resources.some((r) => r.uri === "jp://guide/lessons") && resources.some((r) => r.uri === "jp://direction"));
+  const guide = await srv.request("resources/read", { uri: "jp://guide/lessons" });
+  assert.ok(guide.contents[0].text.includes("base_version"));
+  const { prompts } = await srv.request("prompts/list", {});
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["add_song", "make_lesson", "review_lesson"]);
+  const recipe = await srv.request("prompts/get", { name: "make_lesson", arguments: { topic: "あいさつ" } });
+  assert.ok(recipe.messages[0].content.text.includes("lesson_create"));
+  ok(`${resources.length} resources (guides, lessons, direction) and ${prompts.length} prompts`);
 
   const list = await srv.call("lesson_list");
   assert.deepEqual(list.lessons, []);
@@ -138,6 +108,8 @@ try {
   const made = await srv.call("lesson_create", { lesson_id: ID, title_ja: "カエルとお{月見|つきみ}", title_vi: "Ếch ngắm trăng", author: "Lớp cô Lan", license: "CC BY 4.0" });
   assert.ok(made.created);
   assert.equal(made.entry.titleJa, "カエルとお月見", "the catalog: the plain title");
+  const asResource = await srv.request("resources/read", { uri: `jp://lesson/${ID}` });
+  assert.equal(JSON.parse(asResource.contents[0].text).id, ID, "the new lesson is the resource jp://lesson/<id>");
   const ops = [
     { op: "add_person", scene: "talk", who: "kaeru", x: 262, face: "left" },
     { op: "set_person", scene: "talk", person: "piyo", x: 196 },
@@ -162,6 +134,9 @@ try {
   assert.ok(stale.conflict && !stale.saved && stale.version === ed.version);
   const bad = await srv.call("lesson_edit", { lesson_id: ID, ops: [{ op: "add_cue", line: "l04", who: "kaeru", action: "flyy" }] }, { allowError: true });
   assert.match(bad.error, /ops\[0\] add_cue: action 'flyy': no such action/);
+  // a path the server must not write: refused with its reason (an isError result), nothing made
+  const outside = await srv.request("tools/call", { name: "lesson_package", arguments: { lesson_id: ID, out_path: "/etc/mcp-e2e.lesson.zip" } });
+  assert.ok(outside.isError && /out_path: .*outside the folders/.test(outside.content[0].text), JSON.stringify(outside));
   const vo = await srv.call("lesson_voice", { lesson_id: ID, base_version: ed.version });
   assert.deepEqual(vo.voiced, ["l01", "l02", "l03", "l04", "l05", "l06", "l07"]);
   assert.equal(vv.spoken.length, 7);
@@ -181,8 +156,12 @@ try {
   assert.ok(pv.running && pv.job && !pv.done, JSON.stringify(pv));
   const same = await srv.call("lesson_preview", { ...ask, wait_sec: 0 });
   assert.ok(same.job === pv.job && /being made already/.test(same.note), JSON.stringify(same)); // asked again: the same job
-  while (!pv.done) pv = await srv.call("lesson_preview", { lesson_id: ID, job: pv.job, wait_sec: 20 });
+  let pvResult = null;
+  while (!pv.done) ({ out: pv, result: pvResult } = await srv.call("lesson_preview", { lesson_id: ID, job: pv.job, wait_sec: 20 }, { raw: true }));
   assert.ok(pv.ok && pv.errors.length === 0, JSON.stringify(pv));
+  // the frames come back as one picture too (a contact sheet), so the agent sees them without opening a file
+  const sheets = pvResult.content.filter((c) => c.type === "image");
+  assert.ok(sheets.length === 1 && sheets[0].mimeType === "image/png" && sheets[0].data.length > 1000, JSON.stringify(pvResult.content.map((c) => c.type)));
   assert.equal(pv.frames.length, 2);
   for (const f of pv.frames) assert.equal(f.sceneIdx, 1);
   const green = colourShare(pv.frames[1].file, FROG);
@@ -195,6 +174,15 @@ try {
   assert.ok(colourShare(gp.frames[0].file, [0xff, 0xb8, 0xf0]) > 0.0003, "the marks' words (people's feet, the cards and where they go) in pink");
   assert.equal(colourShare(pv.frames[1].file, [0xff, 0xb8, 0xf0]), 0, "no marks without grid");
   ok("lesson_preview grid: the 320×200 grid and the stage marks over the picture, in a -grid.png");
+  // at a line: its start, middle and a second in — every call of it crashed ('start'.toFixed) and only the parsing was tested
+  let lp = await srv.call("lesson_preview", { lesson_id: ID, line: "l03", at: ["start", "mid", 0.5], out_dir: path.join(OUT, "frames"), wait_sec: 0 });
+  while (!lp.done) lp = await srv.call("lesson_preview", { lesson_id: ID, job: lp.job, wait_sec: 20 });
+  assert.ok(lp.ok && lp.errors.length === 0 && lp.frames.length === 3, JSON.stringify(lp).slice(0, 1500));
+  // in the order they play (a number is seconds from the line's start, labelled as such), each while l03 plays
+  assert.deepEqual(lp.frames.map((f) => f.at).sort(), ["0.50s", "mid", "start"], JSON.stringify(lp.frames));
+  assert.ok(lp.frames.every((f) => f.sceneIdx === 1 && f.lineId === "l03"), JSON.stringify(lp.frames));
+  assert.ok(lp.frames.every((f, i) => i === 0 || f.sceneSec >= lp.frames[i - 1].sceneSec), JSON.stringify(lp.frames));
+  ok("lesson_preview line: 3 PNGs of line l03 (start, mid, +0.5 s), each while the line plays");
 
   // ---------------------------------------------------------------- 4. the package
   const pk = await srv.call("lesson_package", { lesson_id: ID, out_path: path.join(OUT, `${ID}.lesson.zip`) });
@@ -212,11 +200,16 @@ try {
   let vid = await srv.call("lesson_export_mp4", { lesson_id: ID, out_path: mp4, fps: 10, width: 640, voice_only: true, wait_sec: 2 });
   assert.ok(vid.job && vid.mp4 === mp4, JSON.stringify(vid));
   const polls = [];
+  let counted = 0; // running answers that knew their frames: each was reported as MCP progress while the call waited
   while (!vid.done) {
     assert.ok(vid.running, JSON.stringify(vid));
     if (vid.progress) polls.push(vid.progress);
-    vid = await srv.call("lesson_export_status", { job: vid.job, wait_sec: 20 });
+    if (vid.frames_done !== undefined) counted++;
+    vid = await srv.call("lesson_export_status", { job: vid.job, wait_sec: 20 }, { progressToken: "mp4" });
   }
+  const progress = srv.notes.filter((n) => n.method === "notifications/progress" && n.params?.progressToken === "mp4");
+  assert.ok(counted === 0 || progress.length > 0, `${counted} answers had frames, ${progress.length} progress notifications`);
+  for (const n of progress) assert.ok(n.params.progress >= 0 && (n.params.total == null || n.params.progress <= n.params.total), JSON.stringify(n));
   assert.ok(vid.exported, JSON.stringify(vid).slice(0, 2000));
   assert.deepEqual(vid.problems, []);
   assert.deepEqual(vid.voices.map((v) => v.line), ["l01", "l02", "l03", "l04", "l05", "l06", "l07"], "every line heard once, in order (the game played itself)");
@@ -250,6 +243,21 @@ try {
     worst = Math.max(worst, Math.abs(diffMs));
     assert.ok(Math.abs(diffMs) <= TOLERANCE_MS, `${v.line}: starts ${diffMs} ms off its plan`);
   }
+  // subtitles beside the MP4: what the player showed, Japanese (with readings) and Vietnamese
+  assert.deepEqual(vid.subtitles.map((f) => path.basename(f)), ["ja.srt", "ja-kana.srt", "ja.vtt", "vi.srt", "vi.vtt"].map((x) => `${ID}.${x}`));
+  const kana = fs.readFileSync(vid.subtitles[1], "utf8");
+  assert.ok(kana.includes("カエルも 来(き)ました。") && fs.readFileSync(vid.subtitles[3], "utf8").includes("Ếch cũng đến."), kana.slice(0, 400));
+  // a new server (the MCP client restarted it) still answers for the finished job: exporter/out/jobs/<job>.json
+  const again = startServer({ STUDIO_STORIES_DIR: STORIES, VOICEVOX_URL: vv.url });
+  try {
+    await again.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "mcp-e2e-2", version: "1" } });
+    again.notify("notifications/initialized");
+    const old = await again.call("lesson_export_status", { job: vid.job, wait_sec: 0, pictures: false });
+    assert.ok(old.done && old.exported && old.mp4 === mp4 && old.from_disk, JSON.stringify(old).slice(0, 400));
+  } finally {
+    again.proc.kill();
+  }
+  ok(`subtitles ${vid.subtitles.length} files; ${progress.length} progress notification(s) while waiting; a restarted server answers for job ${vid.job}`);
   ok(`lesson_export_mp4 (a job, ${polls.length} status answers on the way): ${vid.durationSec} s from the package in a clean browser, scenes at ${vid.scenes.map((s) => s.atSec).join(" / ")} s, 7 lines heard in order, a frame of every scene and line (the frog on stage), voices worst ${worst} ms off (≤ ${TOLERANCE_MS}); a ${vid.endCreditsSec} s credits card and ${path.basename(vid.description)}`);
 
   for (const [f, h] of untouched) assert.equal(hashOf(f), h, `${path.relative(REPO, f)} untouched`);

@@ -6,7 +6,7 @@
   "scripts": {
     "export": "node export_video.mjs",
     "check": "node export_video.mjs --check",
-    "test": "node tests/timeline.test.mjs && node tests/credits.test.mjs && node tests/package.test.mjs && node tests/frames.test.mjs && node tests/encode.test.mjs",
+    "test": "node tests/preview.test.mjs && node tests/timeline.test.mjs && node tests/subtitles.test.mjs && node tests/credits.test.mjs && node tests/package.test.mjs && node tests/frames.test.mjs && node tests/encode.test.mjs && node tests/docker.test.mjs",
     "test:e2e": "node tests/sync.e2e.mjs",
     "test:input": "node tests/input.e2e.mjs",
     "check:all": "node check_all.mjs",
@@ -17,7 +17,11 @@
     "test:site": "node tests/site.e2e.mjs",
     "test:package": "node tests/package.e2e.mjs",
     "test:mcp": "node tests/mcp.e2e.mjs",
-    "test:media": "node tests/media.e2e.mjs"
+    "test:media": "node tests/media.e2e.mjs",
+    "test:parallel": "node tests/parallel.e2e.mjs",
+    "test:karaoke": "node tests/karaoke.e2e.mjs",
+    "test:embed": "node tests/embed.e2e.mjs",
+    "test:mcpapp": "node tests/mcpapp.e2e.mjs"
   },
   "dependencies": {
     "playwright": "1.65.2"

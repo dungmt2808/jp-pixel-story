@@ -169,3 +169,65 @@ export async function startFakeVoicevox() {
   const url = await listen(srv);
   return { url, spoken, sung, close: () => srv.close() };
 }
+
+/**
+ * mcp-server/server.py over stdio, as Claude Code starts it: an MCP client (newline-delimited JSON-RPC). `onRequest`
+ * answers what the server asks the client (elicitation/create …): (method, params) => result; unanswered: an error.
+ */
+export function startMcpServer(env, { onRequest = null } = {}) {
+  const py = process.env.STUDIO_PYTHON
+    ? process.env.STUDIO_PYTHON.split(" ")
+    : spawnSync("uv", ["--version"]).status === 0
+      ? ["uv", "run", "--project", path.join(REPO, "mcp-server"), "python"]
+      : ["python3"];
+  const proc = spawn(py[0], [...py.slice(1), path.join(REPO, "mcp-server", "server.py")], {
+    cwd: path.join(REPO, "mcp-server"), env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"],
+  });
+  let buf = "", log = "", nextId = 1;
+  const pending = new Map();
+  const notes = []; // notifications from the server (notifications/progress of a waiting export call)
+  proc.stderr.on("data", (d) => (log += d));
+  proc.stdout.on("data", (d) => {
+    buf += d;
+    for (let i; (i = buf.indexOf("\n")) >= 0; ) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      let msg = null;
+      try { msg = JSON.parse(line); } catch { /* not a message */ }
+      if (msg && msg.method && msg.id != null) answer(msg); // a request of the server's
+      else if (msg && msg.id != null && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+      else if (msg && msg.method && msg.id == null) notes.push(msg);
+    }
+  });
+  proc.on("exit", (code) => { for (const done of pending.values()) done({ error: { message: `server exited (${code}): ${log.slice(-2000)}` } }); });
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, (m) => (m.error ? reject(new Error(m.error.message || JSON.stringify(m.error))) : resolve(m.result)));
+    proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
+  });
+  const asked = []; // the server's requests, in order
+  async function answer(msg) {
+    asked.push(msg);
+    let reply;
+    try {
+      if (!onRequest) throw new Error(`the client does not answer ${msg.method}`);
+      reply = { result: await onRequest(msg.method, msg.params || {}) };
+    } catch (e) {
+      reply = { error: { code: -32601, message: String(e.message || e) } };
+    }
+    proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, ...reply }) + "\n");
+  }
+  const notify = (method, params) => proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", method, ...(params ? { params } : {}) }) + "\n");
+  /** a tool's JSON answer; {error} from the tool throws unless allowed. The contract (server.py `tool`): an answer
+   * {error} is an MCP error result (isError) with that JSON as its text, and an isError result says why */
+  const call = async (name, args = {}, { allowError = false, raw = false, progressToken = null } = {}) => {
+    const r = await request("tools/call", { name, arguments: args, ...(progressToken ? { _meta: { progressToken } } : {}) });
+    const text = (r.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    let out;
+    try { out = JSON.parse(text); } catch { throw new Error(`${name}${r.isError ? " (isError)" : ""}: ${text}`); }
+    if (!!out.error !== !!r.isError) throw new Error(`${name}: {error} and isError disagree (isError ${!!r.isError}): ${text.slice(0, 400)}`);
+    if (out.error && !allowError) throw new Error(`${name}: ${out.error}`);
+    return raw ? { out, result: r } : out;
+  };
+  return { proc, request, notify, call, notes, asked, log: () => log };
+}

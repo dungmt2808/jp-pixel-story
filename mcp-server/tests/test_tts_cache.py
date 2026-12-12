@@ -37,14 +37,14 @@ def fake_engine(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         calls.append({"text": text, "speaker_id": speaker_id, **kw})
         seconds = 0.5 + 0.1 * len(text)
         _write_wav(Path(output_path), seconds)
-        return {"ok": True, "duration_sec": round(seconds, 3), "mouth": "0.00:n 0.10:a 0.30:n"}
+        return {"ok": True, "duration_sec": round(seconds, 3), "mouth": "0.00:n 0.10:a 0.30:n", "moras": "0.10:ア 0.20:メ"}
 
-    async def fake_query_mouth(spec: TtsSpec, duration: float, base_url: str = "") -> str:
+    async def fake_query_lip(spec: TtsSpec, duration: float, base_url: str = "") -> dict[str, str]:
         calls.append({"query_only": spec.text})
-        return f"0.00:n 0.10:o {duration:.2f}:n"
+        return {"mouth": f"0.00:n 0.10:o {duration:.2f}:n", "moras": "0.10:オ 0.30:ノ"}
 
     monkeypatch.setattr(voicevox_client, "synthesize_line", fake_synthesize_line)
-    monkeypatch.setattr(voicevox_client, "query_mouth", fake_query_mouth)
+    monkeypatch.setattr(voicevox_client, "query_lip", fake_query_lip)
     return calls
 
 
@@ -76,6 +76,46 @@ def _story(tmp_path: Path) -> tuple[Path, Path]:
 
 def _run(story_path: Path, **kw: Any) -> dict[str, Any]:
     return asyncio.run(voicevox_client.generate_story_audio(story_path, audio_format="wav", **kw))
+
+
+def test_a_story_saved_while_its_voices_are_made_keeps_both(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                            fake_engine: list) -> None:
+    """a batch takes minutes; タヌ Studio saved story.json in between (a new title, l2's words changed): the old code
+    wrote back the story it read at the start — the Studio's save was lost. Now the clips go onto the lines as they
+    are, each where its words still match (l1); l2 says other words now and keeps none (`changed_meanwhile`)."""
+    _, story_path = _story(tmp_path)
+    story_path.write_text(json.dumps(json.loads(story_path.read_text(encoding="utf-8")), ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+    synth = voicevox_client.synthesize_line
+    saved = {"done": False}
+
+    async def synth_then_studio_saves(text: str, speaker_id: int, output_path: str | Path, **kw: Any) -> dict[str, Any]:
+        out = await synth(text, speaker_id, output_path, **kw)
+        if not saved["done"]:  # after the first clip: the Studio's save (title + l2's words)
+            saved["done"] = True
+            data = json.loads(story_path.read_text(encoding="utf-8"))
+            data["title"] = "Studio title"
+            data["scenes"][0]["lines"][1]["jaPlain"] = "傘を貸しましょうか。"
+            data["scenes"][0]["lines"][1]["jaRuby"] = "{傘|かさ}を{貸|か}しましょうか。"
+            story_path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return out
+
+    monkeypatch.setattr(voicevox_client, "synthesize_line", synth_then_studio_saves)
+    report = _run(story_path)
+    text = story_path.read_text(encoding="utf-8")
+    data = json.loads(text)
+    assert data["title"] == "Studio title", "the Studio's save is kept"
+    l1, l2 = data["scenes"][0]["lines"]
+    assert l1["audioUrl"] == "/stories/demo/audio/l1.wav" and l1["ttsHash"] and l1["mouth"], "l1's clip went on"
+    assert l2["jaPlain"] == "傘を貸しましょうか。" and "audioUrl" not in l2 and "ttsHash" not in l2, "no clip of old words"
+    assert report["changed_meanwhile"] == ["l2"]
+    assert text.split("\n")[1].startswith(" \"") , "the Studio's indent (1) is kept"
+    assert [p.name for p in story_path.parent.iterdir() if p.name.endswith(".tmp")] == []
+
+    monkeypatch.setattr(voicevox_client, "synthesize_line", synth)
+    again = _run(story_path)  # the next run voices l2's new words
+    assert again["generated_count"] == 1 and "changed_meanwhile" not in again
+    assert json.loads(story_path.read_text(encoding="utf-8"))["scenes"][0]["lines"][1]["audioUrl"] == "/stories/demo/audio/l2.wav"
 
 
 def test_cache_decision_table() -> None:
@@ -280,10 +320,37 @@ def test_story_audio_writes_lip_sync_and_backfills_kept_clips(tmp_path: Path, fa
     assert report["generated_count"] == 0 and report["lipsynced_count"] == 2
     assert [c for c in fake_engine if "query_only" not in c] == []
     story = json.loads(path.read_text(encoding="utf-8"))
-    assert all(":o" in line["mouth"] for line in story["scenes"][0]["lines"])
+    # the query fills what is missing; the mora onsets the clip already had stay
+    assert all(":o" in line["mouth"] and line["moras"] == "0.10:ア 0.20:メ" for line in story["scenes"][0]["lines"])
     # a third run touches nothing
     fake_engine.clear()
     assert _run(path)["lipsynced_count"] == 0 and fake_engine == []
+
+
+def test_story_audio_backfills_mora_onsets_and_keeps_the_mouth(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:
+    """Karaoke: a lesson voiced before `moras` gets them from one audio_query per kept clip (no re-synthesis), its
+    mouths stay; a line whose words changed gets a new clip with both, never the old clip's onsets."""
+    _, path = _story(tmp_path)
+    _run(path)
+    story = json.loads(path.read_text(encoding="utf-8"))
+    lines = story["scenes"][0]["lines"]
+    assert all(line["moras"] == "0.10:ア 0.20:メ" for line in lines)
+    for line in lines:
+        del line["moras"]
+        line["mouth"] = "0.00:n 0.20:e 0.40:n"  # reviewed by hand
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    fake_engine.clear()
+    report = _run(path)
+    assert report["generated_count"] == 0 and report["lipsynced_count"] == 2
+    lines = json.loads(path.read_text(encoding="utf-8"))["scenes"][0]["lines"]
+    assert all(ln["moras"] == "0.10:オ 0.30:ノ" and ln["mouth"] == "0.00:n 0.20:e 0.40:n" for ln in lines)
+    # new words: a new clip, and its own timing (the fake synthesis')
+    story = json.loads(path.read_text(encoding="utf-8"))
+    story["scenes"][0]["lines"][0].update(jaPlain="雨です。", jaRuby="{雨|あめ}です。")
+    path.write_text(json.dumps(story, ensure_ascii=False), encoding="utf-8")
+    assert _run(path)["generated_count"] == 1
+    first = json.loads(path.read_text(encoding="utf-8"))["scenes"][0]["lines"][0]
+    assert first["moras"] == "0.10:ア 0.20:メ" and first["mouth"] == "0.00:n 0.10:a 0.30:n"
 
 
 def test_clips_recorded_under_another_name_are_kept(tmp_path: Path, fake_engine: list[dict[str, Any]]) -> None:

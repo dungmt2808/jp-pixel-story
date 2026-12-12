@@ -136,3 +136,45 @@ export type SfxName = (typeof SFX_NAMES)[number];
 export function sfxUrl(name: string): string | null {
   return (SFX_NAMES as readonly string[]).includes(name) ? `/audio/sfx/${name}.wav` : null;
 }
+
+/** One tone of a stage sound: what RetroAudioEngine.playTone plays and audio_synth's addTone renders. */
+export interface UiTone {
+  at: number;
+  freq: number;
+  dur: number;
+  type: "square" | "triangle" | "sine";
+  vol: number;
+}
+
+const notes = (freqs: number[], step: number, tone: Omit<UiTone, "at" | "freq">): UiTone[] =>
+  freqs.map((freq, i) => ({ at: i * step, freq, ...tone }));
+
+/**
+ * The stage's own sounds: a card or a choice picked (click), a spot found / a card placed / a slide or a dial done
+ * (scan, the konbini scanner's ピッ), a game won (fanfare), a scene change (transition), the last scene ready (chime).
+ * Played live on Web Audio and rendered from the same tones to `/audio/sfx/ui_<name>.wav` (`npm run render:audio`):
+ * the stage logs each as an `sfx` event, so the MP4 has them where the player had them — a video had none of them.
+ */
+export const UI_SOUNDS = {
+  click: [
+    { at: 0, freq: 680, dur: 0.06, type: "square", vol: 0.18 },
+    { at: 0.04, freq: 920, dur: 0.07, type: "square", vol: 0.12 },
+  ],
+  scan: [
+    { at: 0, freq: 2150, dur: 0.09, type: "square", vol: 0.22 },
+    { at: 0.09, freq: 2450, dur: 0.06, type: "square", vol: 0.12 },
+  ],
+  transition: notes([330, 440, 587], 0.045, { dur: 0.08, type: "triangle", vol: 0.16 }),
+  fanfare: notes([523.25, 659.25, 783.99, 1046.5], 0.09, { dur: 0.22, type: "square", vol: 0.18 }),
+  // a pentatonic koto shimmer (D5 E5 G5 A5 D6), each with its octave
+  chime: [587.33, 659.25, 783.99, 880.0, 1174.66].flatMap((f, i) => [
+    { at: i * 0.085, freq: f, dur: 0.36, type: "triangle", vol: 0.16 },
+    { at: i * 0.085, freq: f * 2, dur: 0.18, type: "sine", vol: 0.06 },
+  ]),
+} satisfies Record<string, UiTone[]>;
+export type UiSoundName = keyof typeof UI_SOUNDS;
+export const UI_SOUND_NAMES = Object.keys(UI_SOUNDS) as UiSoundName[];
+
+export function uiSoundUrl(name: UiSoundName): string {
+  return `/audio/sfx/ui_${name}.wav`;
+}

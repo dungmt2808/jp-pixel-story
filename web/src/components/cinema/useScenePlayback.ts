@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { retroAudio } from "../../audio/chiptune";
+import { playStageSound } from "../../audio/stageSound";
 import { resolveBgmTheme, sfxUrl } from "../../audio/themes";
 import { type CinemaSceneKind, type Side } from "../../engine/cinemaModel";
 import type { Vec } from "../../engine/cinemaUi";
 import { lineSfx } from "../../engine/cinemaVibe";
 import type { CueAnchors } from "../../engine/cues";
 import { hasTelop } from "../../engine/lyrics";
-import { logStoryEvent } from "../../engine/stageRuntime";
+import { bgmAroundLine, logStoryEvent } from "../../engine/stageRuntime";
 import type { DialogueLine, MascotTip, MiniGameChoice, StoryData, StoryScene } from "../../types/story";
 import { easeOutCubic, type CinemaPhase } from "./stageActor";
 import type { useInteractionController } from "./useInteractionController";
@@ -95,6 +96,18 @@ export function useScenePlayback({
   const leftStartRef = useRef(false);
   if (sceneIdx !== startScene) leftStartRef.current = true;
 
+  // BGM switching
+  const switchBgm = useCallback(
+    (name: string) => {
+      const theme = resolveBgmTheme(name);
+      if (theme === bgmThemeRef.current) return;
+      bgmThemeRef.current = theme;
+      logStoryEvent({ type: "bgm", theme }, stageStartRef.current);
+      if (bgmStartedRef.current && !recordMode) retroAudio.startBgm(theme);
+    },
+    [recordMode, stageStartRef]
+  );
+
   // Record every active line into Transcript history (deduplicated per sceneIdx + line id)
   useEffect(() => {
     if (!activeLine) return;
@@ -152,8 +165,11 @@ export function useScenePlayback({
         }
         setLineIdx(i);
         anchorsRef.current.lines[i] = (performance.now() - sceneStartRef.current) / 1000;
+        const music = bgmAroundLine(currentScene.lines[i], bgmThemeRef.current); // a song's band, not the scene's music
+        if (music.during) switchBgm(music.during);
         await playVoiceLine(currentScene.lines[i]);
         if (cancelled) return;
+        if (music.after && bgmThemeRef.current === "none") switchBgm(music.after);
         await pauseableSleep(420, isCancelled);
         await showTips(i);
       }
@@ -164,9 +180,10 @@ export function useScenePlayback({
       if (currentScene.interaction) {
         setActiveLine(null);
         setPhase("interact");
+        logStoryEvent({ type: "phase", phase: "interact", sceneIdx }, stageStartRef.current);
       } else {
         setPhase("ready");
-        if (kind === "outro") retroAudio.playKotoChime();
+        if (kind === "outro") playStageSound("chime", stageStartRef.current, recordMode);
       }
     };
     void run();
@@ -209,18 +226,6 @@ export function useScenePlayback({
     if (!recordMode) retroAudio.playSfx(name);
   }, [activeLine, recordMode, stageStartRef]);
 
-  // BGM switching
-  const switchBgm = useCallback(
-    (name: string) => {
-      const theme = resolveBgmTheme(name);
-      if (theme === bgmThemeRef.current) return;
-      bgmThemeRef.current = theme;
-      logStoryEvent({ type: "bgm", theme }, stageStartRef.current);
-      if (bgmStartedRef.current && !recordMode) retroAudio.startBgm(theme);
-    },
-    [recordMode, stageStartRef]
-  );
-
   useEffect(() => {
     if (!assetsReady) return;
     switchBgm(currentScene.bgm ?? story.bgm ?? "calm");
@@ -249,7 +254,7 @@ export function useScenePlayback({
   // Checklist choices
   const selectChoice = useCallback(
     async (choice: MiniGameChoice) => {
-      retroAudio.playClick();
+      playStageSound("click", stageStartRef.current, recordMode);
       const now = (performance.now() - sceneStartRef.current) / 1000;
       anchorsRef.current.choices = { ...(anchorsRef.current.choices ?? {}), [choice.id]: now };
       if (!pickedRef.current.includes(choice.id)) pickedRef.current = [...pickedRef.current, choice.id];
@@ -258,7 +263,7 @@ export function useScenePlayback({
       setCheckedIds((prev) => (prev.includes(choice.id) ? prev : [...prev, choice.id]));
       await playVoiceLine(choice.responseLine);
     },
-    [playVoiceLine, sceneStartRef]
+    [playVoiceLine, recordMode, sceneStartRef, stageStartRef]
   );
 
   const checklistChoices = currentScene.minigame?.choices ?? [];
@@ -344,7 +349,9 @@ export function useScenePlayback({
             if (said && dragRef.current[i]?.placed) await pauseableSleep((said.durationSec ?? 1.2) * 1000 + 350, isCancelled);
           }
         } else if (interaction.type === "tap") {
-          for (const s of interaction.spots ?? []) {
+          // a pick-one game ends on its first spot: the director taps that one
+          const toTap = interaction.mode === "one" ? (interaction.spots ?? []).slice(0, 1) : interaction.spots ?? [];
+          for (const s of toTap) {
             if (cancelled) return;
             await moveCursor([s.x, s.y], 550, false);
             if (cancelled) return;

@@ -1,0 +1,15 @@
+# The render image (Dockerfile) needs the app (web/, labs/mascot-motion for the worlds it bundles) and the exporter.
+.git
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+web/dist
+exporter/out
+exporter/.tmp_*
+art-src
+labs/mascot-motion/videos
+labs/mascot-motion/export
+*.mp4
+*.log

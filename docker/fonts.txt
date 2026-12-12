@@ -1,0 +1,22 @@
+# The fonts the app asks Google Fonts for (web/index.html), as the render image installs them: the same files in
+# every build (sha256-checked), so a video renders the same letters offline and on any machine (exporter --local-fonts).
+# <sha256>  <url>  <file>   — exporter/tests/docker.test.mjs fails when index.html asks for a family / weight not here.
+# Update: curl the index.html stylesheet URL (a plain user agent gets one TTF per weight), then sha256sum each file.
+4ad53eac036092be79a34b5fa0aa32d0ebb3c7e5df4bc058764f5614fbf148a0  https://fonts.gstatic.com/s/bevietnampro/v12/QdVPSTAyLFyeg_IDWvOJmVES_Eww.ttf  BeVietnamPro-400.ttf
+557a1c42a7f8eb83f84255d475017b1235c1101b899367f974a1cbfa19cd7c3d  https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJl8y.ttf  BeVietnamPro-500.ttf
+cbf437bf71c8536a7aaed632dce2583ea5ec97c07efffc625c31991d1027ba3b  https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HToIV8y.ttf  BeVietnamPro-600.ttf
+aef76cd15b8c9faa1ff21951bb71963a774aa381526c557e5a52f38d430c4650  https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSMIF8y.ttf  BeVietnamPro-700.ttf
+116124d76142998ec6b49b76b0024314d5f0ef910e8898fa75a5dc38f6f03c6a  https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSQI18y.ttf  BeVietnamPro-800.ttf
+b2c051a7964f18ab7e68c877ef6b8411a1678076e40bed072d89d4ac0eb187ec  https://fonts.gstatic.com/s/dotgothic16/v22/v6-QGYjBJFKgyw5nSoDAGE7L.ttf  DotGothic16-400.ttf
+3386a05f6ece969e4537de6be894170d20558e82f7d56c8c5d332972ef172160  https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8-qxjPQ.ttf  JetBrainsMono-500.ttf
+a1d92abc6b02a87faed23d98067ab1027e8e95242fd7c9978a072ea383b89d1a  https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tjPQ.ttf  JetBrainsMono-700.ttf
+bc31e0b0583e8530795907883e768597bf7bdb4e47a65861dc393b4411439e22  https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8SKtjPQ.ttf  JetBrainsMono-800.ttf
+f037d714109f22d57ce75fd9a6b9d23439c903061fb11106c070b2dcc03f2021  https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFBEj75s.ttf  NotoSansJP-400.ttf
+204d7384924216356f64dd3a9d17368fffe36d29553120b4d65af0655ba8e148  https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFCMj75s.ttf  NotoSansJP-500.ttf
+59bb5d2915bba3a256950116e7a48a810bd8cde63793d5111b9e5726eec1e799  https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFPYk75s.ttf  NotoSansJP-700.ttf
+eacd503eeed9fdc0a721bcdb0b3be5cd56594198bd50645a27934248d4c865e2  https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFJEk75s.ttf  NotoSansJP-800.ttf
+7b939b816f8ce185dd8c2c59e85fb05d3dcd5cde0c0b0de4a1651cb5af9c2c2b  https://fonts.gstatic.com/s/pressstart2p/v16/e3t4euO8T-267oIAQAu6jDQyK0nS.ttf  PressStart2P-400.ttf
+c53f47d09ca4405fcdaf93632f980b34b532cf5dd466681283ef4f13aa690ad9  https://fonts.gstatic.com/s/shipporimincho/v17/VdGDAZweH5EbgHY6YExcZfDoj0B4L9am5A.ttf  ShipporiMincho-500.ttf
+90c7a624e901b30b769f70007288617645a475ac3563cdce2bf30f35a90750cf  https://fonts.gstatic.com/s/shipporimincho/v17/VdGDAZweH5EbgHY6YExcZfDoj0B4Z9Cm5A.ttf  ShipporiMincho-700.ttf
+931c763c9002775fb0113fd1acc9ebcd39976ddffa2d49e476d112c5892bf3ea  https://fonts.gstatic.com/s/shipporimincho/v17/VdGDAZweH5EbgHY6YExcZfDoj0B4e9Om5A.ttf  ShipporiMincho-800.ttf
+954e44d25e0ccd643f4ef15e75d56d3d76590d3c2b1e42b71b13d5df740a51a6  https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2hsY.ttf  VT323-400.ttf

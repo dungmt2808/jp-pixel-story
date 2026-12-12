@@ -154,13 +154,69 @@ export interface TapSpot {
   r?: number;
 }
 
-/** Id of the not-yet-found spot under the pointer, or null. */
+/**
+ * Whether a drag card's word tag shows: while the game runs, every card's but the one in the hand (a placed picture or
+ * person speaks for itself); after it (done line, ready) a placed WORD card's still — the canvas keeps drawing the card,
+ * and a blank card on each target told nothing — unless the camera is zoomed (a tag would float off its card).
+ */
+export function dragTagShown(
+  phase: string,
+  placed: boolean,
+  card: { label?: unknown; item?: string; person?: string },
+  inHand: boolean,
+  zoomed: boolean
+): boolean {
+  if (!card.label || inHand || (placed && (card.item || card.person))) return false;
+  return phase === "interact" || (placed && !zoomed);
+}
+
+/** A spot answers a press at least this far from it (stage px): a 4 px dango was a 5 px target on a phone. */
+export const TAP_MIN_R = 8;
+
+/**
+ * Id of the not-yet-found spot under the pointer, or null: the NEAREST of those within reach (its `r`, at least
+ * TAP_MIN_R) — dango 7 px apart on a plate took the first in the list wherever the press fell between them.
+ */
 export function hitTapSpot(spots: TapSpot[], found: string[], p: Vec): string | null {
+  let best: string | null = null;
+  let bestD = Infinity;
   for (const s of spots) {
     if (found.includes(s.id)) continue;
-    if (Math.hypot(s.x - p[0], s.y - p[1]) <= (s.r ?? 12)) return s.id;
+    const d = Math.hypot(s.x - p[0], s.y - p[1]);
+    if (d <= Math.max(TAP_MIN_R, s.r ?? 12) && d < bestD) {
+      best = s.id;
+      bestD = d;
+    }
   }
-  return null;
+  return best;
+}
+
+/**
+ * The found spots whose word tag shows (a tag sits over its spot, about `tagW` × `tagH` stage px): a tag that a LATER
+ * found spot's tag would cover is hidden, so counting spots side by side reads ひとつ → ふたつ → みっつ in one place
+ * instead of a pile of cards. `found` in the order they were found.
+ */
+export function shownTapTags(spots: TapSpot[], found: string[], tagW = 24, tagH = 14): string[] {
+  const at = new Map(spots.map((s) => [s.id, s] as const));
+  const order = found.filter((id) => at.has(id));
+  return order.filter((id, k) => {
+    const s = at.get(id)!;
+    return !order.slice(k + 1).some((o) => {
+      const t = at.get(o)!;
+      return Math.abs(t.x - s.x) < tagW && Math.abs(t.y - s.y) < tagH;
+    });
+  });
+}
+
+/**
+ * How many steps finish an interaction: every drag card, every tap spot — or ONE spot of a pick-one tap game
+ * (`mode: "one"`, the Studio's add_tap_game / set_game) — the pump's beats, else one (hold, slide, turn).
+ */
+export function interactionTotal(inter: { type: string; mode?: string; items?: unknown[]; spots?: unknown[]; pump?: { count?: number } }): number {
+  if (inter.type === "drag") return inter.items?.length ?? 0;
+  if (inter.type === "tap") return inter.mode === "one" ? Math.min(1, inter.spots?.length ?? 0) : inter.spots?.length ?? 0;
+  if (inter.type === "pump") return Math.max(1, inter.pump?.count ?? 1);
+  return 1;
 }
 
 /** Hold-to-fill: progress grows while held, slowly drains when released (never below 0). */
@@ -398,7 +454,7 @@ export function pumpBeat(t: number, beatSec: number = PUMP_BEAT_SEC): number {
 
 /** The tappable circle of a tap spot, as a box. */
 export function tapBox(spot: TapSpot): Box {
-  const r = spot.r ?? 12;
+  const r = Math.max(TAP_MIN_R, spot.r ?? 12); // what a press reaches (hitTapSpot)
   return [spot.x - r, spot.y - r, spot.x + r, spot.y + r];
 }
 

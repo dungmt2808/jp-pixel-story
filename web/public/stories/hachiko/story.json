@@ -3,12 +3,15 @@
   "engine": "cinema",
   "titleJa": "ハチ公の話",
   "titleVi": "Câu chuyện chú chó Hachikō ở ga Shibuya",
+  "series": "jp-pixel-story · 日本のお話 (Truyện tương tác · JLPT N4)",
   "level": "JLPT N4",
+  "author": "jp-pixel-studio",
   "palette": "jp_story_master",
   "brand": "jp-pixel-story.vn",
   "bgm": "calm",
   "voices": {
     "narrator": {
+      "label": "ナレーター",
       "speakerId": 13,
       "speedScale": 0.91,
       "intonationScale": 1.05,

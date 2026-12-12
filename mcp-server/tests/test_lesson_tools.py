@@ -404,10 +404,15 @@ def test_reading_check_warns_when_a_clip_does_not_say_its_furigana(studio) -> No
     ed = lt.lesson_edit("kuni", [{"op": "add_line", "scene": "talk", "ja": "{日本|にほん}の {朝|あさ}です。", "vi": "Buổi sáng ở Nhật."}], base_version=made["version"])
     vo = lt.lesson_voice("kuni", base_version=ed["version"])
     assert vo["saved"] and set(vo["readings"]) == {"l04"} and "ニッポン" in vo["readings"]["l04"] and "日本=にほん" in vo["readings"]["l04"]
-    fix = lt.lesson_edit("kuni", [{"op": "set_line", "line": "l04", "reading": "にほんの あさです。"}], base_version=vo["version"])
+    # ... and every check after says it too (the line's moras keep what the clip says): the fix is the reading
+    said = [c for c in lt.lesson_check("kuni")["checks"] if c["code"] == "reading"]
+    assert len(said) == 1 and said[0]["line"] == "l04" and "ニッポン" in said[0]["message"], said
+    assert said[0]["fix"] == {"op": "set_line", "line": "l04", "reading": "にほんの あさです。"} and said[0]["severity"] == "warning"
+    fix = lt.lesson_edit("kuni", [said[0]["fix"]], base_version=vo["version"])
     assert fix["needs_voice"] == ["l04"]
     vo2 = lt.lesson_voice("kuni", base_version=fix["version"])
     assert vo2["voiced"] == ["l04"] and "readings" not in vo2 and _FakeVoicevox.spoken[-1] == "にほんの あさです。"
+    assert not [c for c in lt.lesson_check("kuni")["checks"] if c["code"] == "reading"]
 
 
 def test_mp4_export_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
@@ -487,6 +492,97 @@ def test_a_preview_is_a_job_the_client_waits_on(studio, monkeypatch) -> None:
         lt.lesson_preview("aisatsu", job="nope", wait_sec=0)
     with pytest.raises(lt.LessonToolError, match="no preview job"):  # another lesson's job
         lt.lesson_preview("other", job=first["job"], wait_sec=0)
+
+
+def test_a_preview_seeks_to_a_line_and_the_timeline_is_a_job_of_its_own(studio, monkeypatch) -> None:
+    """lesson_preview(line=…) opens the line's scene at that line and takes `at` from where it starts (start / mid /
+    end or seconds), for a scene's line or a game's; lesson_timeline measures the lesson in a job of its own"""
+    runs = []
+
+    def fake_run(lesson_id, zip_bytes, out, args):
+        runs.append(args)
+        return {"frames": [{"file": str(out / "a.png"), "at": "mid"}], "errors": [], "ok": True}
+
+    monkeypatch.setattr(lt, "_package_bytes", lambda lesson_id, force: {"packaged": True, "zip": b"PK", "issues": []})
+    monkeypatch.setattr(lt, "_preview_run", fake_run)
+    made = lt.lesson_create("aisatsu", "あいさつ", "Chào hỏi")
+    story = _story(studio["stories"], "aisatsu")
+    scene, line = next((i, sc["lines"][-1]["id"]) for i, sc in enumerate(story["scenes"]) if i > 0 and sc.get("lines"))
+    story["scenes"][scene]["interaction"] = {"type": "tap", "hint": "Chạm", "doneLine": {"id": "zdone", "speaker": "tanu", "ja": "できた", "vi": "Xong"},
+                                             "spots": [{"id": "a", "x": 40, "y": 40, "line": {"id": "zspot", "speaker": "tanu", "ja": "ひとつ", "vi": "Một"}}]}
+    lt.lesson_edit("aisatsu", [{"op": "put_scene", "scene": scene, "json": story["scenes"][scene]}], base_version=made["version"])
+    out = str(studio["out"] / "frames")
+    lt.lesson_preview("aisatsu", line=line, out_dir=out, wait_sec=5)
+    assert runs[-1][:2] == ["--line", line] and "--scene" not in runs[-1] and "--at" not in runs[-1], runs[-1]
+    lt.lesson_preview("aisatsu", line="zdone", at=["end", 0.5], out_dir=out, wait_sec=5)  # a game's done line
+    assert runs[-1][:4] == ["--line", "zdone", "--at", "end,0.5"], runs[-1]
+    lt.lesson_preview("aisatsu", line="zspot", at=["start"], out_dir=out, wait_sec=5)  # a tap spot's line (it was "no line")
+    assert runs[-1][:4] == ["--line", "zspot", "--at", "start"], runs[-1]
+    with pytest.raises(lt.LessonToolError, match="no line 'l99'"):
+        lt.lesson_preview("aisatsu", line="l99", wait_sec=0)
+    with pytest.raises(lt.LessonToolError, match="need line="):
+        lt.lesson_preview("aisatsu", scene=1, at=["mid"], wait_sec=0)
+    with pytest.raises(lt.LessonToolError, match="start / mid / end"):
+        lt.lesson_preview("aisatsu", line=line, at=["soon"], wait_sec=0)
+
+    measured = {"timeline": {"durationSec": 9.5, "scenes": [{"idx": 0, "lines": []}]}, "text": "0:09.5 in 1 scene(s)", "problems": []}
+    monkeypatch.setattr(lt, "timeline_of_package", lambda lesson_id, zip_bytes, out: measured)
+    tl = lt.lesson_timeline("aisatsu", wait_sec=5)
+    assert tl["done"] and tl["timeline"]["durationSec"] == 9.5 and tl["text"].startswith("0:09.5") and "look_at" not in tl, tl
+    assert "-timeline-" in tl["job"] and lt.lesson_timeline("aisatsu", job=tl["job"], wait_sec=0)["timeline"] == measured["timeline"]
+    with pytest.raises(lt.LessonToolError, match="no preview job"):  # a timeline job is not a preview's
+        lt.lesson_preview("aisatsu", job=tl["job"], wait_sec=0)
+
+
+def test_the_timeline_reads_the_check_run_of_the_package(studio, monkeypatch, tmp_path) -> None:
+    """timeline_of_package: export_video.mjs --check --timeline on the package; its report's timeline, the text beside
+    it, and the problems the run found (a failed run says why)"""
+    calls = []
+
+    class Done:
+        returncode = 0
+        stdout = stderr = ""
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        out = Path(cmd[cmd.index("--out") + 1]).parent
+        (out / "aisatsu.check.json").write_text(json.dumps({"timeline": {"durationSec": 3.0, "scenes": []}, "errors": [],
+                                                            "missingAudio": ["/stories/aisatsu/audio/l01.mp3"], "overlaps": []}))
+        (out / "aisatsu.timeline.txt").write_text("0:03.0 in 0 scene(s)\n")
+        return Done()
+
+    import contextlib
+    monkeypatch.setattr(lt, "_serve_app", lambda: contextlib.nullcontext("http://127.0.0.1:1"))
+    monkeypatch.setattr(lt.subprocess, "run", fake_run)
+    res = lt.timeline_of_package("aisatsu", b"PK", tmp_path / "tl")
+    assert "--check" in calls[0] and "--timeline" in calls[0] and "--package" in calls[0]
+    assert res["timeline"]["durationSec"] == 3.0 and res["text"].startswith("0:03.0")
+    assert res["problems"] == ["missing audio: /stories/aisatsu/audio/l01.mp3"]
+
+    def failed(cmd, **kw):
+        Done.returncode, Done.stdout = 1, "Error: the stage never got ready"
+        return Done()
+
+    monkeypatch.setattr(lt.subprocess, "run", failed)
+    with pytest.raises(lt.LessonToolError, match="never got ready"):
+        lt.timeline_of_package("aisatsu", b"PK", tmp_path / "tl")
+
+
+def test_every_ready_made_block_passes_the_content_validator(studio) -> None:
+    """insert_block (blocks.json, the Studio's 📚 Thư viện) through lesson_edit: each block, with another cast, is a
+    scene content_validator passes — only the voices are left to make (lesson_voice)"""
+    made = lt.lesson_create("thuvien", "ライブラリ", "Thư viện")
+    blocks = lt.lesson_list()["studio"]["blocks"]
+    assert {"aisatsu_asa", "jikoshoukai", "kaimono", "kazoe", "michi", "sayonara"} <= set(blocks)
+    ops = [{"op": "insert_block", "block": name, **({"cast": {"a": "neko"}} if name == "michi" else {})} for name in blocks]
+    ed = lt.lesson_edit("thuvien", ops, base_version=made["version"])
+    assert ed["saved"], ed
+    story = _story(studio["stories"], "thuvien")
+    assert [sc["id"] for sc in story["scenes"]][-len(blocks):] == [r["scenes"][0] for r in ed["results"]]
+    checked = lt.lesson_check("thuvien")
+    errors = [c for c in checked["checks"] if c["severity"] == "error" and c["code"] != "missing-audio"]
+    assert errors == [], errors
+    assert {ln for sc in story["scenes"][-len(blocks):] for ln in [x["id"] for x in sc["lines"]]} <= set(checked["needs_voice"])
 
 
 def test_a_save_keeps_the_catalog_entry_in_step(studio) -> None:
@@ -769,3 +865,189 @@ def test_set_backdrop_takes_what_lesson_get_shows(studio) -> None:
     assert _story(studio["stories"], "engawa")["scenes"] == before
     with pytest.raises(lt.LessonToolError, match=r"dango 9"):
         lt.lesson_edit("engawa", [{"op": "set_backdrop", "scene": "talk", "set": "engawa", "params": {"tray": 9}}])
+
+
+# ------------------------------------------------------------------ furigana VOICEVOX misreads: asked (elicitation)
+class _AskingClient:
+    """a client's side of ctx.elicit: records each question, answers from `answers` ("decline" or the form's fields)"""
+
+    def __init__(self, answers: list, can: bool = True) -> None:
+        from mcp.types import ClientCapabilities, ElicitationCapability, FormElicitationCapability
+        self.client_capabilities = ClientCapabilities(elicitation=ElicitationCapability(form=FormElicitationCapability())) if can else ClientCapabilities()
+        self.answers = list(answers)
+        self.asked: list[tuple[str, dict]] = []
+
+    async def elicit(self, message, schema):
+        from mcp.server.elicitation import AcceptedElicitation, DeclinedElicitation
+        self.asked.append((message, schema.model_json_schema()))
+        a = self.answers.pop(0)
+        return DeclinedElicitation() if a == "decline" else AcceptedElicitation(data=schema(**a))
+
+
+def _misread_lesson(lid: str) -> str:
+    made = lt.lesson_create(lid, "くに", "Đất nước")
+    ed = lt.lesson_edit(lid, [{"op": "add_line", "scene": "talk", "ja": "{日本|にほん}の {朝|あさ}です。", "vi": "Buổi sáng ở Nhật."}],
+                        base_version=made["version"])
+    return ed["version"]
+
+
+def test_a_misread_furigana_is_asked_and_a_yes_voices_it_again_from_the_furigana(studio) -> None:
+    import asyncio
+    import server
+    version = _misread_lesson("kuni")
+    client = _AskingClient([{"use_furigana": True, "reading": "にほんの あさです。"}])
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni", base_version=version, ctx=client)))
+    (message, form), = client.asked
+    assert "l04" in message and "ニッポン" in message and "日本=にほん" in message and "「にほんの あさです。」" in message
+    assert form["properties"]["reading"]["default"] == "にほんの あさです。" and form["properties"]["use_furigana"]["default"] is True
+    assert vo["asked"] == {"l04": "fixed"} and vo["revoiced"] == ["l04"] and "readings" not in vo, vo
+    assert _FakeVoicevox.spoken[-1] == "にほんの あさです。", "voiced again from the reading"
+    line = next(ln for ln in _story(studio["stories"], "kuni")["scenes"][1]["lines"] if ln["id"] == "l04")
+    assert line["ttsText"] == "にほんの あさです。" and vo["version"] == lt._read("kuni")[2], "saved, and the answer's version is the lesson's"
+
+
+def test_a_misread_declined_or_a_client_that_cannot_ask_keeps_the_readings(studio) -> None:
+    import asyncio
+    import server
+    version = _misread_lesson("kuni")
+    no = _AskingClient(["decline"])
+    _FakeVoicevox.spoken = []
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni", base_version=version, ctx=no)))
+    assert vo["asked"] == {"l04": "decline"} and set(vo["readings"]) == {"l04"} and "ニッポン" in vo["readings"]["l04"]
+    assert _FakeVoicevox.spoken[-1] == "日本の朝です。" and _FakeVoicevox.spoken.count("日本の朝です。") == 1 and "ttsText" not in _story(studio["stories"], "kuni")["scenes"][1]["lines"][-1], "nothing voiced again"
+    # a client without elicitation, or ask=False: the readings as before, nobody asked
+    version = _misread_lesson("kuni2")
+    mute = _AskingClient([], can=False)
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni2", base_version=version, ctx=mute)))
+    assert set(vo["readings"]) == {"l04"} and "asked" not in vo and mute.asked == []
+    version = _misread_lesson("kuni3")
+    quiet = _AskingClient([{"use_furigana": True, "reading": "x"}])
+    vo = json.loads(asyncio.run(server.lesson_voice("kuni3", base_version=version, ask=False, ctx=quiet)))
+    assert set(vo["readings"]) == {"l04"} and quiet.asked == []
+
+
+# ------------------------------------------------------------------ lesson_play: the lesson in the chat (MCP Apps)
+def test_lesson_play_gives_an_apps_client_the_package_and_any_client_the_script(studio, monkeypatch) -> None:
+    import asyncio
+    import base64
+    import io
+    import zipfile
+    import lesson_app
+    import server
+    made = lt.lesson_create("asobi", "あそび", "Chơi")
+    lt.lesson_edit("asobi", [{"op": "insert_block", "block": "kaimono", "cast": {"a": "piyo", "b": "neko"}}], base_version=made["version"])
+    # a new lesson: the published site has none (its branch as this checkout knows it)
+    monkeypatch.delenv("JP_STUDIO_PLAYER_URL", raising=False)
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("no", None))
+    monkeypatch.setattr(lesson_app, "studio_status", lambda: "not running")
+    for_model, for_view, package = lesson_app.play("asobi", scene=9, aspect="9x16", autoplay=True)
+    assert for_view["scene"] == 2 and for_view["aspect"] == "9:16" and for_view["autoplay"] is True, "scene clamped, aspect named"
+    shop = for_view["scenes"][2]
+    assert shop["game"] == "tap" and [ln.get("kind") for ln in shop["lines"]][-1] == "game", "the game's done line is in the script"
+    assert shop["lines"][0]["ja"].startswith("すみません") and shop["lines"][0]["vi"]
+    # what a spot says while the learner plays is in the script too (the counting ひとつ, ふたつ … was left out)
+    count = lesson_app.script_of({"scenes": [{"lines": [], "interaction": {"type": "tap", "spots": [
+        {"id": "a", "x": 1, "y": 1, "line": {"id": "t1", "ja": "ひとつ", "vi": "Một"}}], "doneLine": {"id": "d", "ja": "できた"}},
+        "people": {"neko": {"onTap": {"line": {"id": "p1", "ja": "にゃあ"}}}}}]})[0]["lines"]
+    assert [(ln["id"], ln.get("kind")) for ln in count] == [("t1", "game"), ("d", "game"), ("p1", "tap")], count
+    pkg = zipfile.ZipFile(io.BytesIO(base64.b64decode(package["base64"])))
+    assert json.loads(pkg.read("manifest.json"))["id"] == "asobi" and for_model["package_bytes"] == package["bytes"]
+    assert for_view["package"] == {"name": "asobi.lesson.zip", "bytes": package["bytes"], "meta": lesson_app.PACKAGE_META}
+    # the site has no page for it: the link plays it as saved through タヌ Studio's server here, the package anywhere
+    assert for_view["player"] == lesson_app.DEFAULT_PLAYER and for_model["site"] == "not published"
+    assert for_model["link"] == for_view["link"] == "http://127.0.0.1:8765/app/?story=asobi&scene=2", for_model
+    assert for_model["site_link"] == f"{lesson_app.DEFAULT_PLAYER}?story=asobi&scene=2"
+    assert "no page" in for_model["how"] and "studio_server.py" in for_model["how"] and "📦 Mở gói bài" in for_model["how"]
+    assert "asobi.lesson.zip" in for_model["how"] and "lesson_package" in for_model["how"]
+    assert "base64" not in json.dumps(for_model) and "base64" not in json.dumps(for_view), "the package only in _meta"
+    # too big for a chat app: no package, the site's copy, and why
+    monkeypatch.setattr(lesson_app, "MAX_PACKAGE_BYTES", 100)
+    _, big, none = lesson_app.play("asobi")
+    assert none is None and big["package"] is None and "MB" in big["note"]
+    monkeypatch.setattr(lesson_app, "MAX_PACKAGE_BYTES", 6 * 1024 * 1024)
+    # through the server: the model's text, the View's script, the package in _meta (no client shows it to a model)
+    res = asyncio.run(server.mcp.call_tool("lesson_play", {"lesson_id": "asobi"}))
+    text = json.loads(res.content[0].text)
+    assert not res.is_error and res.structured_content["scenes"][2]["lines"][0]["ja"].startswith("すみません")
+    assert res.meta[lesson_app.PACKAGE_META]["bytes"] == text["package_bytes"] and "MCP Apps" in text["shown"]
+    assert "base64" not in res.content[0].text
+    bad = asyncio.run(server.mcp.call_tool("lesson_play", {"lesson_id": "nope"}))
+    assert bad.is_error and "nope" in bad.content[0].text
+    # published as saved: the site's page; an older version there: the Studio's server again; no git: the site's page
+    story = lt.lesson_get("asobi", full=True)["story"]
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("yes", json.loads(json.dumps(story))))
+    m, v, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"], v["link"]) == ("published", f"{lesson_app.DEFAULT_PLAYER}?story=asobi", f"{lesson_app.DEFAULT_PLAYER}?story=asobi")
+    assert "site_link" not in m and "as saved" in m["how"]
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("yes", {**story, "titleVi": "cũ"}))
+    monkeypatch.setattr(lesson_app, "studio_status", lambda: "running")
+    m, _, _ = lesson_app.play("asobi", scene=1)
+    assert (m["site"], m["link"]) == ("older version", "http://127.0.0.1:8765/app/?story=asobi&scene=1") and "running now" in m["how"]
+    monkeypatch.setenv("JP_STUDIO_SERVER_URL", "http://127.0.0.1:9000")
+    assert lesson_app.play("asobi")[0]["link"] == "http://127.0.0.1:9000/app/?story=asobi"
+    monkeypatch.setattr(lesson_app, "published_story", lambda lid: ("unknown", None))
+    m, _, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"]) == ("not checked", f"{lesson_app.DEFAULT_PLAYER}?story=asobi") and "origin/main" in m["how"]
+    # another player (a local preview): JP_STUDIO_PLAYER_URL, ending with /; what it serves is not checked
+    monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "http://127.0.0.1:4173/jp-pixel-story")
+    m, _, _ = lesson_app.play("asobi")
+    assert (m["site"], m["link"]) == ("not checked", "http://127.0.0.1:4173/jp-pixel-story/?story=asobi")
+    assert lesson_app.player_url() == "http://127.0.0.1:4173/jp-pixel-story/" and lesson_app.player_origin() == "http://127.0.0.1:4173"
+    monkeypatch.setenv("JP_STUDIO_PLAYER_URL", "file:///x")
+    with pytest.raises(lesson_app.LessonAppError):
+        lesson_app.player_url()
+    monkeypatch.setenv("JP_STUDIO_SERVER_URL", "ftp://x")
+    with pytest.raises(lesson_app.LessonAppError):
+        lesson_app.studio_url()
+
+
+def test_lesson_play_asks_the_studio_server_and_git_what_plays_a_lesson(monkeypatch: pytest.MonkeyPatch) -> None:
+    import lesson_app
+
+    class Status(BaseHTTPRequestHandler):
+        app: str | None = "app/"
+
+        def do_GET(self) -> None:  # noqa: N802
+            body = json.dumps({"ok": True, "app": Status.app}).encode()
+            self.send_response(200 if self.path == "/api/status" else 404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Status)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setenv("JP_STUDIO_SERVER_URL", f"http://127.0.0.1:{srv.server_address[1]}")
+        assert lesson_app.studio_status() == "running"
+        Status.app = None
+        assert lesson_app.studio_status() == "no app", "running, without web/dist"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    assert lesson_app.studio_status() == "not running"
+    # the published branch's copy, by git: a lesson of the site, a lesson it has not (a checkout without the branch:
+    # unknown, and lesson_play says it did not check)
+    found, story = lesson_app.published_story("youbi-uta")
+    assert found in ("yes", "unknown")
+    if found == "yes":
+        assert story["id"] == "youbi-uta" and lesson_app.published_story("no-such-lesson-zz") == ("no", None)
+    monkeypatch.setattr(lesson_app, "PUBLISHED_REF", "refs/heads/no-such-branch-zz")
+    assert lesson_app.published_story("youbi-uta") == ("unknown", None)
+
+
+def test_lesson_play_is_bound_to_its_view_which_may_frame_only_the_player() -> None:
+    import asyncio
+    import lesson_app
+    import server
+    tool = next(t for t in asyncio.run(server.mcp.list_tools()) if t.name == "lesson_play")
+    assert tool.meta["ui"]["resourceUri"] == lesson_app.VIEW_URI and tool.annotations.read_only_hint
+    res = next(r for r in asyncio.run(server.mcp.list_resources()) if str(r.uri) == lesson_app.VIEW_URI)
+    assert res.mime_type == "text/html;profile=mcp-app"
+    assert res.meta["ui"]["csp"] == {"frameDomains": [lesson_app.player_origin()]}, "frames from the player's site only"
+    html = asyncio.run(server.mcp.read_resource(lesson_app.VIEW_URI))[0].content
+    assert html.startswith("<!doctype html>") and '"ui/initialize"' in html and "ui/notifications/tool-result" in html
+    assert "fetch(" not in html, "no network of its own: the package comes in the result"

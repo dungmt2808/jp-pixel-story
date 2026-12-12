@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { sfxUrl } from "../audio/themes";
-import { FrameClock, logStoryEvent } from "../engine/stageRuntime";
+import { FrameClock, logStoryEvent, overlayPass, worldCacheable as canCacheWorld } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -36,6 +36,7 @@ import {
   turnTotal,
   turnValue,
   type Vec,
+  interactionTotal,
 } from "../engine/cinemaUi";
 import { cameraAt, drawEmote, drawGrade, drawLightGrade, IDENTITY_VIEW, type CameraView } from "../engine/cinemaVibe";
 import {
@@ -63,6 +64,8 @@ import { isPortraitMode, portraitBox } from "../engine/portrait";
 import { PROC_SET_LAYERS, PROC_SETS, type CastLight } from "../engine/proc/sets";
 import { drawSceneMotion, followPoint, fxAlpha, sceneRumble, type MotionFx } from "../engine/sceneMotion";
 import { poseFrames } from "../engine/spriteAnimator";
+import { karaokeOf } from "../engine/karaoke";
+import { KaraokeHighlighter } from "../engine/karaokeDom";
 import { useStageRuntime } from "../engine/useStageRuntime";
 import type { DialogueLine, LineTelop, StoryData, VocabItem } from "../types/story";
 import { furiganaShortLabel, type FuriganaMode } from "../utils/furigana";
@@ -85,7 +88,8 @@ interface CinemaStageProps {
   onCycleFurigana: () => void;
   onToggleVi: () => void;
   onToggleMute: () => void;
-  onClose: () => void;
+  /** ✕ back to the library; none inside <jp-lesson> (the page round it is the way out) */
+  onClose?: () => void;
   onOpenReading: () => void;
   onOpenDictation: () => void;
   /** Scene index to start from (reading page "watch this scene again"). */
@@ -187,6 +191,14 @@ export function CinemaStage({
   // a sung line (`lyrics`): which lyric its clip is at, set by the draw loop on the mouths' clock
   const [lyricAt, setLyricAt] = useState<{ line: string; idx: number } | null>(null);
   const lyricAtRef = useRef<{ line: string; idx: number } | null>(null);
+  // karaoke: the caption's words light up as the voice says them, on the mouths' clock (engine/karaoke.ts)
+  const capJaRef = useRef<HTMLDivElement | null>(null);
+  const karaokeRef = useRef<KaraokeHighlighter | null>(null);
+  const karaokeOn = useMemo(
+    () => typeof window === "undefined" || new URLSearchParams(window.location.search).get("karaoke") !== "off",
+    []
+  );
+  useEffect(() => () => karaokeRef.current?.clear(), []);
   // Portrait (9:16, `?aspect=9:16`): the stage sits in a phone-shaped frame and each scene shows a window of it
   // round its people (engine/portrait.ts); the caption goes under it. The voices are credited at the end of a video
   // (exporter: the end card, <out>.description.txt) and under the player, never over the lesson.
@@ -262,15 +274,7 @@ export function CinemaStage({
   const kind = cinemaSceneKind(currentScene.type);
   const cast = useMemo(() => ({ ...resolveCast(story), ...(currentScene.cast ?? {}) }), [story, currentScene]);
   const interaction = currentScene.interaction;
-  const total = interaction
-    ? interaction.type === "drag"
-      ? interaction.items?.length ?? 0
-      : interaction.type === "tap"
-        ? interaction.spots?.length ?? 0
-        : interaction.type === "pump"
-          ? Math.max(1, interaction.pump?.count ?? 1)
-          : 1
-    : 0;
+  const total = interaction ? interactionTotal(interaction) : 0;
 
   const go = useCallback(
     (idx: number) => goToScene(idx, transitionInto(story, sceneIdx, idx, direction?.edit)),
@@ -476,6 +480,18 @@ export function CinemaStage({
           setLyricAt(lyricAtRef.current);
         }
       }
+      if (karaokeOn) {
+        const kh = (karaokeRef.current ??= new KaraokeHighlighter("jp-karaoke"));
+        if (vLine) {
+          // the part shown (a long line's page, a song's lyric) lights within its own stretch of the clip
+          const ci = vCues ? Math.max(0, lyricIndexAt(vCues, lipAge)) : -1;
+          const cue = vCues?.[ci];
+          const span: [number, number] | undefined = cue && vCues ? [cue.at, vCues[ci + 1]?.at ?? Infinity] : undefined;
+          // only while the caption shows the line being said (a tap's line can speak under another caption)
+          const root = capJaRef.current?.dataset.line === vLine.id ? capJaRef.current : null;
+          kh.update(root, `${vLine.id}#${ci}`, () => karaokeOf(cue ? cue.jaRuby : vLine.jaRuby, vLine, span), lipAge);
+        } else kh.finish(capJaRef.current);
+      }
       const lipProbe = window.__JP_LIP_PROBE__;
       if (lipProbe) {
         lipProbe.age = lipAge;
@@ -554,14 +570,19 @@ export function CinemaStage({
       if (bump) ctx.translate(0, bump);
       const setName = backdropRef.startsWith("set:") ? backdropRef.slice(4) : "";
       const setState = setName && PROC_SETS[setName] ? setStateAt(currentScene.set, currentScene.cues, anchors, elapsed) : null;
-      // Live play of a code-drawn world with a cast (タヌ Studio's sets, procedural mascots): the world (set, people,
-      // props, their light) is redrawn 30 times a second — 20 when one redraw costs over 4 ms (a slow phone) — and
-      // reused on the frames between; the UI, cursor and emotes still run every frame. Recording draws every frame
-      // (the exporter steps at 30 fps), so videos are unchanged.
+      // Live play of a code-drawn world with a cast (タヌ Studio's sets, procedural mascots): the world (set, the
+      // overlays under the cast, people, props, their light) is redrawn 30 times a second — 20 when one redraw costs
+      // over 4 ms (a slow phone) — and reused on the frames between; the UI, cursor, emotes and the overlays over the
+      // grade still run every frame. Recording draws every frame (the exporter steps at 30 fps), so videos are unchanged.
       const wc = worldCacheRef.current;
       const worldInterval = wc.costMs > 4 ? 1000 / 20 : 1000 / 30;
-      const worldCacheable =
-        !recordMode && !!setState && !!PROC_SET_LAYERS[setName] && !motion.length && !overlayNames.length && !bump && inter?.type !== "slide";
+      const worldCacheable = canCacheWorld({
+        recordMode,
+        procSet: !!setState && !!PROC_SET_LAYERS[setName],
+        motion: motion.length,
+        bump,
+        slide: inter?.type === "slide",
+      });
       const reuseWorld =
         worldCacheable && wc.canvas !== null && now - wc.at < worldInterval - 2 && now >= wc.at && wc.key === `${currentScene.id}|${backdropRef}`;
       const worldStart = worldCacheable && !reuseWorld ? performance.now() : 0;
@@ -626,8 +647,9 @@ export function CinemaStage({
         } else paint();
       }
       for (const name of overlayNames) {
-        if (OVERLAYS_OVER_GRADE.has(name)) litLayer.push(() => OVERLAYS[name]?.(ctx, t));
-        else OVERLAYS[name]?.(ctx, t);
+        const pass = overlayPass(OVERLAYS_OVER_GRADE.has(name), reuseWorld);
+        if (pass === "lit") litLayer.push(() => OVERLAYS[name]?.(ctx, t));
+        else if (pass === "under") OVERLAYS[name]?.(ctx, t);
       }
 
       // a set's props stand among the people by depth, and the set's light colours them (never the painted set)
@@ -692,14 +714,7 @@ export function CinemaStage({
           const drv = inter?.drive?.who === id ? inter.drive : undefined;
           const sheet = drv && def.kind.startsWith("sprite:") ? spritesRef.current[def.kind.slice(7)] : undefined;
           if (drv && sheet && inter) {
-            const steps =
-              inter.type === "drag"
-                ? inter.items?.length ?? 1
-                : inter.type === "tap"
-                  ? inter.spots?.length ?? 1
-                  : inter.type === "pump"
-                    ? Math.max(1, inter.pump?.count ?? 1)
-                    : 1;
+            const steps = Math.max(1, interactionTotal(inter));
             const finished = phaseNow === "doneLine" || phaseNow === "ready";
             const live =
               inter.type === "hold"
@@ -1151,9 +1166,11 @@ export function CinemaStage({
           <button type="button" className="cine-tool" onClick={onToggleMute} title="Âm thanh">
             {muted ? "🔇" : "🔊"}
           </button>
-          <button type="button" className="cine-tool" onClick={onClose} title="Đóng">
-            ✕
-          </button>
+          {onClose && (
+            <button type="button" className="cine-tool" onClick={onClose} title="Đóng">
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -1191,6 +1208,7 @@ export function CinemaStage({
             progress={interactionCtrl.progress}
             total={total}
             draggingId={interactionCtrl.draggingId}
+            cameraZoomed={cameraZoomed}
             foundIds={interactionCtrl.foundIds}
             turnReadout={interactionCtrl.turnReadout}
             pumpPop={interactionCtrl.pumpPop}
@@ -1238,6 +1256,7 @@ export function CinemaStage({
         onOpenDictation={onOpenDictation}
         onOpenCard={() => setShowCard(true)}
         onReplayStory={() => go(0)}
+        jaRef={capJaRef}
       />
 
       {pickedVocab && (

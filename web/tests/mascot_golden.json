@@ -1,0 +1,4641 @@
+{
+ "_doc": "Golden output of the lab mascot core (labs/mascot-motion/mm_core.js): web/tests/mascot_golden.test.mjs. Rewrite with UPDATE_GOLDEN=1 only after a change meant to change what the core draws or answers.",
+ "api": {
+  "surface": [
+   "ACT:object",
+   "BASE:object",
+   "BUILTIN_ACT:array",
+   "BUILTIN_DEFS:array",
+   "COLORS:object",
+   "COSTUMES:object",
+   "DEFAULT_COLORS:object",
+   "DEFS:object",
+   "DUETS:object",
+   "DUET_LAYERS:array",
+   "EASE:object",
+   "EYES:array",
+   "FIELD_DOC:object",
+   "GUEST_SCHEMA:object",
+   "MOTIONS:object",
+   "MOUTHS:array",
+   "OUTLINE:string",
+   "PALETTE_GROUPS:object",
+   "RANGE:object",
+   "RASTER_CACHE_MAX:number",
+   "SHOULDER:array",
+   "SHOULDER_TURNED:array",
+   "applyReach:function",
+   "checkCharacter:function",
+   "checkDuet:function",
+   "checkEaseSpec:function",
+   "checkMotion:function",
+   "clearMotions:function",
+   "clearRasterCache:function",
+   "cubicBezier:function",
+   "defineDuet:function",
+   "defineMotion:function",
+   "drawDuet:function",
+   "drawMascot:function",
+   "duetContact:function",
+   "duetPlace:function",
+   "isBezierSpec:function",
+   "lipTimeline:function",
+   "loadCharacters:function",
+   "loadData:function",
+   "loadMotions:function",
+   "localToWorld:function",
+   "makeBiped:function",
+   "makeBird:function",
+   "makeMascot:function",
+   "motionEvents:function",
+   "mouthAt:function",
+   "nearTag:function",
+   "packOrder:function",
+   "playKeys:function",
+   "rasterCacheStats:function",
+   "resolveEase:function",
+   "setAction:function",
+   "solveTwoBoneIK:function",
+   "stepSprings:function",
+   "unregisterMotion:function",
+   "updatePose:function",
+   "worldToLocal:function"
+  ],
+  "consts": {
+   "OUTLINE": "#3a2620",
+   "SHOULDER": [
+    7.6,
+    -12.2
+   ],
+   "SHOULDER_TURNED": [
+    2.4,
+    -11.8
+   ],
+   "RASTER_CACHE_MAX": 128,
+   "BUILTIN_ACT": [
+    "idle",
+    "walk",
+    "run",
+    "roll",
+    "hop",
+    "happy",
+    "wave",
+    "bow",
+    "surprise",
+    "cry",
+    "laugh",
+    "eat",
+    "sleep",
+    "think",
+    "catch",
+    "point",
+    "nod",
+    "yawn",
+    "lookup",
+    "talk",
+    "fly",
+    "trapped",
+    "weave",
+    "knock",
+    "shiver",
+    "peek",
+    "sit"
+   ],
+   "builtinActFrozen": true,
+   "ACT": [
+    "idle",
+    "walk",
+    "run",
+    "roll",
+    "hop",
+    "happy",
+    "wave",
+    "bow",
+    "surprise",
+    "cry",
+    "laugh",
+    "eat",
+    "sleep",
+    "think",
+    "catch",
+    "point",
+    "nod",
+    "yawn",
+    "lookup",
+    "talk",
+    "fly",
+    "trapped",
+    "weave",
+    "knock",
+    "shiver",
+    "peek",
+    "sit"
+   ],
+   "BUILTIN_DEFS": [
+    "tanu",
+    "piyo",
+    "daifuku",
+    "neko",
+    "tsuru"
+   ],
+   "builtinDefsFrozen": true,
+   "DEFS": [
+    "tanu",
+    "piyo",
+    "daifuku",
+    "neko",
+    "tsuru"
+   ],
+   "defs": {
+    "tanu": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "height:number",
+     "name:string",
+     "skeleton:string",
+     "stride:number"
+    ],
+    "piyo": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "height:number",
+     "name:string",
+     "skeleton:string",
+     "stride:number",
+     "wingReach:boolean"
+    ],
+    "daifuku": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "height:number",
+     "name:string",
+     "skeleton:string",
+     "stride:number"
+    ],
+    "neko": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "guest:boolean",
+     "height:number",
+     "name:string",
+     "skeleton:string",
+     "spec:object",
+     "stride:number"
+    ],
+    "tsuru": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "guest:boolean",
+     "height:number",
+     "hugLift:number",
+     "name:string",
+     "skeleton:string",
+     "spec:object",
+     "stride:number"
+    ]
+   },
+   "COSTUMES": [
+    "ojiisan",
+    "obaasan",
+    "musume"
+   ],
+   "COLORS": {
+    "tan": "#d9a066",
+    "tanD": "#b27a45",
+    "tanL": "#ecbf88",
+    "brown": "#7a4a2c",
+    "brownD": "#5c3520",
+    "cream": "#fbe9c8",
+    "creamD": "#e8cc9f",
+    "mask": "#a96d3e",
+    "yel": "#ffe170",
+    "yelD": "#f2b43c",
+    "yelL": "#fff3b0",
+    "org": "#f7943c",
+    "orgD": "#d96b22",
+    "mochi": "#fffaf4",
+    "mochiD": "#f1d2cc",
+    "red": "#ff5a6e",
+    "redD": "#d63a52",
+    "leaf": "#68c04c",
+    "leafD": "#3e8d3a",
+    "pink": "#f59aa5",
+    "mouth": "#6e2430",
+    "tongue": "#f07c8c",
+    "white": "#ffffff",
+    "eye": "#2a1a14",
+    "tear": "#7cc8ff",
+    "tearD": "#3c8fe0"
+   },
+   "DEFAULT_COLORS": {
+    "tan": "#d9a066",
+    "tanD": "#b27a45",
+    "tanL": "#ecbf88",
+    "brown": "#7a4a2c",
+    "brownD": "#5c3520",
+    "cream": "#fbe9c8",
+    "creamD": "#e8cc9f",
+    "mask": "#a96d3e",
+    "yel": "#ffe170",
+    "yelD": "#f2b43c",
+    "yelL": "#fff3b0",
+    "org": "#f7943c",
+    "orgD": "#d96b22",
+    "mochi": "#fffaf4",
+    "mochiD": "#f1d2cc",
+    "red": "#ff5a6e",
+    "redD": "#d63a52",
+    "leaf": "#68c04c",
+    "leafD": "#3e8d3a",
+    "pink": "#f59aa5",
+    "mouth": "#6e2430",
+    "tongue": "#f07c8c",
+    "white": "#ffffff",
+    "eye": "#2a1a14",
+    "tear": "#7cc8ff",
+    "tearD": "#3c8fe0"
+   },
+   "PALETTE_GROUPS": {
+    "tanu": [
+     "tan",
+     "tanD",
+     "tanL",
+     "brown",
+     "brownD",
+     "cream",
+     "creamD",
+     "mask",
+     "leaf",
+     "leafD"
+    ],
+    "piyo": [
+     "yel",
+     "yelD",
+     "yelL",
+     "org",
+     "orgD"
+    ],
+    "daifuku": [
+     "mochi",
+     "mochiD",
+     "red",
+     "redD",
+     "leaf",
+     "leafD"
+    ],
+    "face": [
+     "eye",
+     "white",
+     "pink",
+     "mouth",
+     "tongue",
+     "tear",
+     "tearD"
+    ]
+   },
+   "GUEST_SCHEMA": {
+    "biped": {
+     "ears": [
+      "round",
+      "pointy",
+      "long",
+      "eyes",
+      "none"
+     ],
+     "tail": [
+      "bushy",
+      "curl",
+      "none"
+     ],
+     "flags": [
+      "whiskers",
+      "stripes"
+     ],
+     "accessory": "bowtie",
+     "colors": [
+      "fur",
+      "furD",
+      "furL",
+      "belly",
+      "bellyD",
+      "dark",
+      "darkD",
+      "ear",
+      "nose",
+      "paw"
+     ],
+     "optional": [
+      "ear",
+      "nose",
+      "paw"
+     ]
+    },
+    "bird": {
+     "colors": [
+      "body",
+      "bodyD",
+      "tail",
+      "tip",
+      "neck",
+      "crown",
+      "beak",
+      "beakD",
+      "leg"
+     ],
+     "optional": []
+    }
+   },
+   "RANGE": {
+    "armL": [
+     -1.2,
+     3.2
+    ],
+    "armR": [
+     -1.2,
+     3.2
+    ],
+    "armFront": [
+     0,
+     1
+    ],
+    "armLTurn": [
+     0,
+     1
+    ],
+    "armMain": [
+     0,
+     1
+    ],
+    "armRLen": [
+     0.6,
+     2.8
+    ],
+    "armLLen": [
+     0.6,
+     6
+    ],
+    "reachR": [
+     0,
+     1
+    ],
+    "reachL": [
+     0,
+     1
+    ],
+    "armRX": [
+     -3,
+     4.5
+    ],
+    "armRY": [
+     -3,
+     4
+    ],
+    "armRBend": [
+     -1,
+     1
+    ],
+    "x": [
+     -80,
+     80
+    ],
+    "gait": [
+     0,
+     1
+    ],
+    "lean": [
+     -0.8,
+     0.8
+    ],
+    "sq": [
+     -0.3,
+     0.3
+    ],
+    "hop": [
+     0,
+     30
+    ],
+    "headTilt": [
+     -0.5,
+     0.5
+    ],
+    "headX": [
+     -3,
+     3
+    ],
+    "headY": [
+     -4,
+     4
+    ],
+    "legL": [
+     -2,
+     5
+    ],
+    "legR": [
+     -2,
+     5
+    ],
+    "footLx": [
+     -5,
+     5
+    ],
+    "footRx": [
+     -5,
+     5
+    ],
+    "tail": [
+     -2,
+     2
+    ],
+    "leaf": [
+     -1.5,
+     1.5
+    ],
+    "turn": [
+     0,
+     1
+    ],
+    "lookX": [
+     -1,
+     1
+    ],
+    "lookY": [
+     -1,
+     1
+    ],
+    "blush": [
+     0,
+     2
+    ],
+    "cheek": [
+     0,
+     1.5
+    ],
+    "rodA": [
+     -3.2,
+     1.2
+    ],
+    "rodBend": [
+     0,
+     1.2
+    ],
+    "tears": [
+     0,
+     1.5
+    ],
+    "worry": [
+     0,
+     1
+    ]
+   },
+   "EYES": [
+    "dot",
+    "blink",
+    "happy",
+    "closed",
+    "wide",
+    "squeeze",
+    "sad",
+    "spiral",
+    "star",
+    "teary"
+   ],
+   "MOUTHS": [
+    "smile",
+    "w",
+    "open",
+    "a",
+    "e",
+    "i",
+    "o",
+    "u",
+    "flat",
+    "wavy",
+    "frown",
+    "grin",
+    "chomp",
+    "chew",
+    "small",
+    "wail"
+   ],
+   "DUET_LAYERS": [
+    "auto",
+    "AB",
+    "BA",
+    "splitA",
+    "splitB",
+    "wrapA",
+    "wrapB"
+   ],
+   "FIELD_DOC": {
+    "armR": "near/right arm angle, rad (0 down, 1.57 forward, 3 straight up)",
+    "armL": "far/left arm angle, rad (same as armR)",
+    "armFront": "1 = far arm comes in front too (two-handed work)",
+    "armLTurn": "1 = the body turns toward its partner: the far shoulder comes to the front of the chest and the far arm reaches forward from it, full length (a hug)",
+    "armMain": "1 = far arm is the main one (set by \"main\")",
+    "armRLen": "right arm length x",
+    "armLLen": "left arm length x",
+    "reachR": "weight of the right hand on the contact point (duets)",
+    "reachL": "weight of the left hand on the contact point (duets)",
+    "armRX": "right shoulder shift x (px)",
+    "armRY": "right shoulder shift y (px)",
+    "armRBend": "right elbow bend",
+    "x": "duets: units walked toward the partner",
+    "gait": "duets: 1 = feet walk",
+    "lean": "body lean, rad (+ forward)",
+    "sq": "squash (+) / stretch (-)",
+    "hop": "jump height, px",
+    "headTilt": "head tilt, rad",
+    "headX": "head shift x",
+    "headY": "head shift y",
+    "legL": "left foot lift",
+    "legR": "right foot lift",
+    "footLx": "left foot x",
+    "footRx": "right foot x",
+    "tail": "tail swing",
+    "leaf": "leaf / tuft swing",
+    "turn": "0 = faces the viewer, 1 = faces its direction",
+    "lookX": "pupils x",
+    "lookY": "pupils y (-1 up)",
+    "blush": "cheek blush",
+    "cheek": "puffed cheeks",
+    "rodA": "fishing rod angle (prop)",
+    "rodBend": "rod bend (prop)",
+    "tears": "tears: 0.25 a pool on the lower lid, 0.7+ a stream down the cheek and falling drops, 1.2+ a wider stream",
+    "worry": "sad brows: 1 = the inner ends raised (sad / teary eyes always have them)"
+   },
+   "BASE": {
+    "sq": 0,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": 0,
+    "leaf": 0,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0
+   },
+   "EASE": [
+    "linear",
+    "in",
+    "out",
+    "inOut",
+    "back",
+    "bounce",
+    "step"
+   ],
+   "MOTIONS": [],
+   "DUETS": []
+  },
+  "ease": {
+   "named": {
+    "linear": [
+     0,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     0.9,
+     1
+    ],
+    "in": [
+     0,
+     0.01,
+     0.0625,
+     0.25,
+     0.5625,
+     0.81,
+     1
+    ],
+    "out": [
+     0,
+     0.19,
+     0.4375,
+     0.75,
+     0.9375,
+     0.99,
+     1
+    ],
+    "inOut": [
+     0,
+     0.028,
+     0.1563,
+     0.5,
+     0.8438,
+     0.972,
+     1
+    ],
+    "back": [
+     0,
+     0.4087,
+     0.8172,
+     1.0875,
+     1.0641,
+     1.0143,
+     1
+    ],
+    "bounce": [
+     0,
+     0.0756,
+     0.4727,
+     0.7656,
+     0.9727,
+     0.9881,
+     1
+    ],
+    "step": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "bezier": [
+    [
+     0,
+     0.0197,
+     0.1292,
+     0.5,
+     0.8708,
+     0.9803,
+     1
+    ],
+    [
+     0,
+     0.4516,
+     0.7338,
+     0.9188,
+     0.9844,
+     0.9978,
+     1
+    ],
+    [
+     0,
+     -0.0663,
+     -0.0829,
+     0.5966,
+     1.0888,
+     1.0627,
+     1
+    ]
+   ],
+   "specs": [
+    [
+     true,
+     true,
+     [
+      0,
+      0.0197,
+      0.1292,
+      0.5,
+      0.8708,
+      0.9803,
+      1
+     ]
+    ],
+    [
+     true,
+     true,
+     [
+      0,
+      0.4516,
+      0.7338,
+      0.9188,
+      0.9844,
+      0.9978,
+      1
+     ]
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     true,
+     [
+      0,
+      0.028,
+      0.1563,
+      0.5,
+      0.8438,
+      0.972,
+      1
+     ]
+    ],
+    [
+     false,
+     true,
+     [
+      0,
+      0.4087,
+      0.8172,
+      1.0875,
+      1.0641,
+      1.0143,
+      1
+     ]
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     false,
+     null
+    ],
+    [
+     false,
+     false,
+     null
+    ]
+   ],
+   "unknownName": [
+    0,
+    0.028,
+    0.1563,
+    0.5,
+    0.8438,
+    0.972,
+    1
+   ],
+   "none": [
+    0,
+    0.028,
+    0.1563,
+    0.5,
+    0.8438,
+    0.972,
+    1
+   ]
+  },
+  "checkMotion": {
+   "ok": [],
+   "dur0": [
+    "dur0: dur 0 not in (0, 20]",
+    "dur0: key t=1 out of order / range"
+   ],
+   "dur25": [
+    "dur25: dur 25 not in (0, 20]"
+   ],
+   "interp": [
+    "interp: interp must be \"hold\" or \"channel\""
+   ],
+   "channel": [],
+   "oneKey": [
+    "oneKey: needs at least 2 keys"
+   ],
+   "noKeys": [
+    "noKeys: needs at least 2 keys"
+   ],
+   "order": [
+    "order: key t=0.2 out of order / range"
+   ],
+   "late": [
+    "late: key t=1.5 out of order / range"
+   ],
+   "ease": [
+    "ease: unknown ease \"wobble\""
+   ],
+   "bezier": [],
+   "easesArray": [
+    "easesArray: eases must be an object"
+   ],
+   "easesField": [
+    "easesField: eases.nose unknown field",
+    "easesField: eases.armR invalid ease \"zz\""
+   ],
+   "eyes": [
+    "eyes: unknown eyes glare"
+   ],
+   "mouth": [
+    "mouth: unknown mouth yell"
+   ],
+   "emit": [],
+   "field": [
+    "field: unknown field wings"
+   ],
+   "range": [
+    "range: armR=9 outside -1.2,3.2",
+    "range: hop=-1 outside 0,30"
+   ],
+   "baseCode": [],
+   "baseMissing": [
+    "baseMissing: unknown base zz_none"
+   ],
+   "main": [
+    "main: main must be \"R\" or \"L\" (screen side)"
+   ],
+   "mainR": []
+  },
+  "checkDuet": {
+   "ok": [],
+   "noTracks": [
+    "noTracks: a duet needs tracks A and B"
+   ],
+   "oneTrack": [
+    "oneTrack: a duet needs tracks A and B"
+   ],
+   "sep": [
+    "sep: sep 3 not in [5, 120] (start distance, body units)"
+   ],
+   "layer": [
+    "layer: layerOrder must be one of auto, AB, BA, splitA, splitB, wrapA, wrapB"
+   ],
+   "third": [
+    "third.C: needs at least 2 keys",
+    "third.C: armR=9 outside -1.2,3.2"
+   ],
+   "badTrack": [
+    "badTrack.B: unknown field nope"
+   ],
+   "contactRole": [
+    "contactRole: contact role C (A or B)"
+   ],
+   "contactHand": [
+    "contactHand: contact.A.X (R or L)"
+   ],
+   "contactFar": [
+    "contactFar: contact.A.R = [x, y, maxLen?] within ±40"
+   ],
+   "contactShort": [
+    "contactShort: contact.B.L = [x, y, maxLen?] within ±40"
+   ],
+   "contactOk": []
+  },
+  "checkCharacter": {
+   "kuma": [],
+   "sagi": [],
+   "key": [
+    "Kuma!: key = lowercase letters/digits/_"
+   ],
+   "kind": [
+    "kuma: kind must be \"biped\" or \"bird\""
+   ],
+   "name": [
+    "kuma: needs a name"
+   ],
+   "missing": [
+    "kuma: colors.furD missing",
+    "kuma: colors.furL missing",
+    "kuma: colors.belly missing",
+    "kuma: colors.bellyD missing",
+    "kuma: colors.dark missing",
+    "kuma: colors.darkD missing"
+   ],
+   "hex": [
+    "kuma: colors.fur = red (#rrggbb)"
+   ],
+   "ears": [
+    "kuma: ears floppy (round,pointy,long,eyes,none)"
+   ],
+   "tail": [
+    "kuma: tail fan (bushy,curl,none)"
+   ],
+   "bowtie": [
+    "kuma: bowtie = #rrggbb or nothing"
+   ],
+   "height": [
+    "kuma: height 24..44"
+   ],
+   "birdMissing": [
+    "sagi: colors.bodyD missing",
+    "sagi: colors.tail missing",
+    "sagi: colors.tip missing",
+    "sagi: colors.neck missing",
+    "sagi: colors.crown missing",
+    "sagi: colors.beak missing",
+    "sagi: colors.beakD missing",
+    "sagi: colors.leg missing"
+   ]
+  },
+  "packOrder": {
+   "order": [
+    "b",
+    "a",
+    "du",
+    "f",
+    "h"
+   ],
+   "errors": [
+    "c: unknown base zz",
+    "d: base cycle d → e → d",
+    "e: its base d could not be loaded",
+    "g: its base c could not be loaded"
+   ]
+  },
+  "defineMotion": {
+   "thrown": "bad: dur 0 not in (0, 20]",
+   "duetThrown": "badd: a duet needs tracks A and B",
+   "said": [
+    [
+     "error",
+     "bad: dur 0 not in (0, 20]\nbad: needs at least 2 keys"
+    ],
+    [
+     "error",
+     "badd: a duet needs tracks A and B\nbadd.A: needs at least 2 keys"
+    ]
+   ],
+   "filled": [
+    {
+     "t": 0,
+     "armR": 0.2,
+     "eyes": "happy",
+     "ease": "∅",
+     "eases": "∅",
+     "emit": "∅",
+     "armL": 1
+    },
+    {
+     "t": 0.4,
+     "armR": 0.2,
+     "eyes": "happy",
+     "armL": 1,
+     "ease": "out",
+     "eases": "∅",
+     "emit": "∅"
+    },
+    {
+     "t": 0.8,
+     "armR": 1.4,
+     "eyes": "happy",
+     "armL": 1,
+     "ease": "∅",
+     "eases": {
+      "armR": "back"
+     },
+     "emit": "∅"
+    }
+   ],
+   "channels": {
+    "armR": [
+     {
+      "t": 0,
+      "v": 0.2,
+      "ease": "∅"
+     },
+     {
+      "t": 0.8,
+      "v": 1.4,
+      "ease": "back"
+     }
+    ],
+    "eyes": [
+     {
+      "t": 0,
+      "v": "happy",
+      "ease": "∅"
+     }
+    ],
+    "armL": [
+     {
+      "t": 0.4,
+      "v": 1,
+      "ease": "out"
+     }
+    ]
+   },
+   "fields": [
+    "_channels",
+    "_filled",
+    "base",
+    "dur",
+    "keys",
+    "main"
+   ],
+   "inAct": "function",
+   "bad": false
+  },
+  "loadMotions": {
+   "errs": [
+    "zz_lost: unknown base nowhere",
+    "zz_bad: armR=99 outside -1.2,3.2",
+    "zz_orphan: unknown base zz_bad"
+   ],
+   "said": [
+    [
+     "error",
+     "zz_bad: armR=99 outside -1.2,3.2"
+    ],
+    [
+     "error",
+     "zz_orphan: unknown base zz_bad"
+    ],
+    [
+     "warn",
+     "motions left out:\nzz_lost: unknown base nowhere\nzz_bad: armR=99 outside -1.2,3.2\nzz_orphan: unknown base zz_bad"
+    ]
+   ],
+   "motions": [
+    "zz_mom",
+    "zz_kid",
+    "zz_du.A",
+    "zz_du.B"
+   ],
+   "duets": [
+    "zz_du"
+   ],
+   "acts": [
+    "zz_mom",
+    "zz_kid",
+    "zz_du.A",
+    "zz_du.B"
+   ]
+  },
+  "playKeys": {
+   "zz_hold": [
+    {
+     "armR": 0.4428,
+     "eyes": "happy",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.1563,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.5,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 1,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.8142,
+     "eyes": "happy",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.0561,
+     "eyes": "happy",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.6836,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.2132,
+     "eyes": "happy",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.1563,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    },
+    {
+     "armR": 0.8437,
+     "eyes": "dot",
+     "mouth": "o",
+     "hop": 4
+    }
+   ],
+   "zz_once": [
+    {
+     "lean": 0.2
+    },
+    {
+     "lean": 0.2
+    },
+    {
+     "lean": 0.2
+    },
+    {
+     "lean": 0.2
+    },
+    {
+     "lean": 0.2
+    },
+    {
+     "lean": -0.1916
+    },
+    {
+     "lean": 0.0688
+    },
+    {
+     "lean": 0.1
+    },
+    {
+     "lean": 0.1
+    },
+    {
+     "lean": 0.1
+    },
+    {
+     "lean": 0.1
+    },
+    {
+     "lean": 0.1
+    }
+   ],
+   "zz_chan": [
+    {
+     "armR": 0.104,
+     "armL": 0,
+     "mouth": "a"
+    },
+    {
+     "armR": 0,
+     "armL": 1,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.104,
+     "armL": 0.8711,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.352,
+     "armL": 0.7511,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.896,
+     "armL": 0.5378,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.9967,
+     "armL": 0.4011,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.8246,
+     "armL": 0.16,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.7407,
+     "armL": 0.1111,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.5,
+     "armL": 0.0278,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.0486,
+     "armL": 0,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.104,
+     "armL": 0.8711,
+     "mouth": "a"
+    },
+    {
+     "armR": 0.4501,
+     "armL": 0.0178,
+     "mouth": "a"
+    }
+   ]
+  },
+  "motionActions": {
+   "zz_sit_wave f1": [
+    {
+     "sq": 0.1,
+     "tail": 0,
+     "leaf": 0,
+     "armL": 0,
+     "armR": 0.5,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 0
+    },
+    {
+     "sq": 0.1199,
+     "tail": 0.6365,
+     "leaf": 0.0648,
+     "armL": 0.033,
+     "armR": 0.716,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 0
+    },
+    {
+     "sq": 0.1291,
+     "tail": 0.9881,
+     "leaf": 0.1187,
+     "armL": 0.0487,
+     "armR": 1.3438,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 0
+    }
+   ],
+   "zz_sit_wave f-1": [
+    {
+     "sq": 0.1,
+     "tail": 0,
+     "leaf": 0,
+     "armL": 0,
+     "armR": 0.5,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 1
+    },
+    {
+     "sq": 0.1199,
+     "tail": 0.6365,
+     "leaf": 0.0648,
+     "armL": 0.033,
+     "armR": 0.716,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 1
+    },
+    {
+     "sq": 0.1291,
+     "tail": 0.9881,
+     "leaf": 0.1187,
+     "armL": 0.0487,
+     "armR": 1.3438,
+     "eyes": "dot",
+     "lookX": 0,
+     "legL": -1,
+     "legR": -1,
+     "footLx": 2,
+     "footRx": 2,
+     "armMain": 1
+    }
+   ],
+   "zz_mainL f1": [
+    {
+     "armL": 0.5,
+     "armMain": 1
+    },
+    {
+     "armL": 0.716,
+     "armMain": 1
+    },
+    {
+     "armL": 1.3438,
+     "armMain": 1
+    }
+   ],
+   "zz_mainL f-1": [
+    {
+     "armL": 0.5,
+     "armMain": 0
+    },
+    {
+     "armL": 0.716,
+     "armMain": 0
+    },
+    {
+     "armL": 1.3438,
+     "armMain": 0
+    }
+   ],
+   "zz_stroll f1": [
+    {
+     "gait": 0.5,
+     "legL": 0.1,
+     "legR": 0.5112,
+     "footLx": -0.9297,
+     "footRx": 0.9297,
+     "hop": 0.2788,
+     "tail": 0.4115,
+     "leaf": -0.0581
+    },
+    {
+     "gait": 0.608,
+     "legL": 0.0615,
+     "legR": 0.6216,
+     "footLx": -1.1306,
+     "footRx": 1.1306,
+     "hop": 0.3391,
+     "tail": 0.5004,
+     "leaf": -0.0706
+    },
+    {
+     "gait": 0.9219,
+     "legL": 0.0024,
+     "legR": 0.9425,
+     "footLx": -1.7142,
+     "footRx": 1.7142,
+     "hop": 0.5141,
+     "tail": 0.7587,
+     "leaf": -0.1071
+    }
+   ],
+   "zz_stroll f-1": [
+    {
+     "gait": 0.5,
+     "legL": 0.1,
+     "legR": 0.5112,
+     "footLx": -0.9297,
+     "footRx": 0.9297,
+     "hop": 0.2788,
+     "tail": 0.4115,
+     "leaf": -0.0581
+    },
+    {
+     "gait": 0.608,
+     "legL": 0.0615,
+     "legR": 0.6216,
+     "footLx": -1.1306,
+     "footRx": 1.1306,
+     "hop": 0.3391,
+     "tail": 0.5004,
+     "leaf": -0.0706
+    },
+    {
+     "gait": 0.9219,
+     "legL": 0.0024,
+     "legR": 0.9425,
+     "footLx": -1.7142,
+     "footRx": 1.7142,
+     "hop": 0.5141,
+     "tail": 0.7587,
+     "leaf": -0.1071
+    }
+   ]
+  },
+  "motionEvents": {
+   "loop": [
+    [
+     {
+      "sfx": "b"
+     }
+    ],
+    [
+     {
+      "sfx": "b"
+     }
+    ],
+    [
+     {
+      "sfx": "a"
+     },
+     {
+      "sfx": "c"
+     }
+    ],
+    [],
+    [
+     {
+      "sfx": "a"
+     },
+     {
+      "sfx": "c"
+     }
+    ],
+    []
+   ],
+   "once": [
+    [
+     "x"
+    ],
+    [],
+    [],
+    [
+     "y"
+    ],
+    [],
+    []
+   ],
+   "unknown": []
+  },
+  "unregister": {
+   "before": {
+    "motions": [
+     "zz_a",
+     "__keep",
+     "zz_d.A",
+     "zz_d.B",
+     "wave"
+    ],
+    "duets": [
+     "zz_d"
+    ],
+    "acts": [
+     "wave",
+     "zz_a",
+     "__keep",
+     "zz_d.A",
+     "zz_d.B"
+    ]
+   },
+   "afterOne": {
+    "motions": [
+     "zz_a",
+     "__keep",
+     "wave"
+    ],
+    "duets": [],
+    "acts": [
+     "wave",
+     "zz_a",
+     "__keep"
+    ]
+   },
+   "afterClear": {
+    "motions": [
+     "__keep"
+    ],
+    "acts": [
+     "wave",
+     "__keep"
+    ],
+    "wave": "function",
+    "waveIsMotion": 0.5
+   },
+   "all": [],
+   "builtins": true
+  },
+  "lip": {
+   "tl": {
+    "marks": [
+     {
+      "t": 0,
+      "v": "o"
+     },
+     {
+      "t": 0.125,
+      "v": "n"
+     },
+     {
+      "t": 0.25,
+      "v": "i"
+     },
+     {
+      "t": 0.375,
+      "v": "i"
+     },
+     {
+      "t": 0.5,
+      "v": "a"
+     },
+     {
+      "t": 0.625,
+      "v": "n"
+     },
+     {
+      "t": 0.805,
+      "v": "o"
+     },
+     {
+      "t": 0.93,
+      "v": "u"
+     },
+     {
+      "t": 1.055,
+      "v": "a"
+     },
+     {
+      "t": 1.18,
+      "v": "n"
+     },
+     {
+      "t": 1.36,
+      "v": "i"
+     },
+     {
+      "t": 1.485,
+      "v": "i"
+     },
+     {
+      "t": 1.61,
+      "v": "e"
+     },
+     {
+      "t": 1.735,
+      "v": "n"
+     },
+     {
+      "t": 1.86,
+      "v": "i"
+     },
+     {
+      "t": 1.985,
+      "v": "e"
+     },
+     {
+      "t": 2.11,
+      "v": "u"
+     },
+     {
+      "t": 2.235,
+      "v": "e"
+     },
+     {
+      "t": 2.36,
+      "v": "n"
+     },
+     {
+      "t": 2.66,
+      "v": "a"
+     },
+     {
+      "t": 2.785,
+      "v": "n"
+     },
+     {
+      "t": 2.91,
+      "v": "o"
+     },
+     {
+      "t": 3.035,
+      "v": "o"
+     },
+     {
+      "t": 3.16,
+      "v": "n"
+     },
+     {
+      "t": 3.285,
+      "v": "n"
+     },
+     {
+      "t": 3.585,
+      "v": "a"
+     },
+     {
+      "t": 3.71,
+      "v": "n"
+     },
+     {
+      "t": 3.835,
+      "v": "a"
+     },
+     {
+      "t": 3.96,
+      "v": "n"
+     },
+     {
+      "t": 4.26,
+      "v": "n"
+     }
+    ],
+    "duration": 4.26
+   },
+   "slow": {
+    "marks": [
+     {
+      "t": 0,
+      "v": "a"
+     },
+     {
+      "t": 0.2,
+      "v": "i"
+     },
+     {
+      "t": 0.4,
+      "v": "u"
+     },
+     {
+      "t": 0.6,
+      "v": "e"
+     },
+     {
+      "t": 0.8,
+      "v": "o"
+     },
+     {
+      "t": 1,
+      "v": "n"
+     }
+    ],
+    "duration": 1
+   },
+   "empty": {
+    "marks": [
+     {
+      "t": 0,
+      "v": "n"
+     }
+    ],
+    "duration": 0
+   },
+   "at": [
+    null,
+    "o",
+    "o",
+    "small",
+    "small",
+    "smile",
+    "i",
+    "a",
+    "o",
+    "i",
+    "e",
+    "smile",
+    "smile",
+    null
+   ],
+   "env": [
+    null,
+    "smile",
+    "smile",
+    "a",
+    "a",
+    "smile",
+    "u",
+    "e",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "vv": [
+    null,
+    "a",
+    "a",
+    "i",
+    "i",
+    "i",
+    "o",
+    "o",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "none": null
+  },
+  "makeMascot": {
+   "a": {
+    "key": "piyo",
+    "def": true,
+    "x": 10,
+    "y": 20,
+    "s": 2,
+    "facing": -1,
+    "action": "wave",
+    "actionStart": 0,
+    "seed": 1.25,
+    "dist": 0,
+    "pose": {
+     "sq": 0,
+     "lean": 0,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0,
+     "armL": 0,
+     "armR": 0,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0,
+     "leaf": 0,
+     "turn": 1,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "tears": 0,
+     "worry": 0
+    }
+   },
+   "keysA": [
+    "key",
+    "def",
+    "x",
+    "y",
+    "s",
+    "facing",
+    "action",
+    "actionStart",
+    "seed",
+    "dist",
+    "pose"
+   ],
+   "b": {
+    "key": "neko",
+    "def": true,
+    "x": 1,
+    "y": 2,
+    "s": 1,
+    "facing": 1,
+    "action": "idle",
+    "actionStart": 0,
+    "seed": [
+     "number",
+     true
+    ],
+    "dist": 0,
+    "pose": {
+     "sq": 0,
+     "lean": 0,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0,
+     "armL": 0,
+     "armR": 0,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0,
+     "leaf": 0,
+     "turn": 1,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "tears": 0,
+     "worry": 0
+    }
+   },
+   "keysB": [
+    "key",
+    "def",
+    "x",
+    "y",
+    "s",
+    "facing",
+    "action",
+    "actionStart",
+    "seed",
+    "dist",
+    "pose"
+   ],
+   "z": {
+    "key": "piyo",
+    "def": true,
+    "x": 1,
+    "y": 2,
+    "s": 1,
+    "facing": 1,
+    "action": "idle",
+    "actionStart": 0,
+    "seed": 0,
+    "dist": 0,
+    "pose": {
+     "sq": 0,
+     "lean": 0,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0,
+     "armL": 0,
+     "armR": 0,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0,
+     "leaf": 0,
+     "turn": 1,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "tears": 0,
+     "worry": 0
+    }
+   },
+   "unknown": {
+    "key": "nobody",
+    "def": true
+   }
+  },
+  "updatePose": {
+   "set": {
+    "action": "wave",
+    "prevAction": "idle",
+    "prevStart": 0,
+    "actionStart": 1
+   },
+   "same": {
+    "actionStart": 1,
+    "prevAction": "idle"
+   },
+   "blend": [
+    {
+     "sq": 0.0175,
+     "lean": 0,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0,
+     "armL": 0.0338,
+     "armR": -0.0128,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.7457,
+     "leaf": 0.1136,
+     "turn": 1,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1
+    },
+    {
+     "sq": 0.0138,
+     "lean": -0.0078,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0.0019,
+     "armL": 0.041,
+     "armR": 0.4003,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.612,
+     "leaf": 0.0931,
+     "turn": 0.9375,
+     "lookX": 0.5062,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "dot",
+     "mouth": "smile",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1.04
+    },
+    {
+     "sq": 0.0162,
+     "lean": -0.025,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0.0117,
+     "armL": 0.0631,
+     "armR": 1.3826,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.5365,
+     "leaf": 0.0532,
+     "turn": 0.8,
+     "lookX": 0.3,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "happy",
+     "mouth": "open",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1.08
+    },
+    {
+     "sq": 0.0247,
+     "lean": -0.0422,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0.0286,
+     "armL": 0.0878,
+     "armR": 2.4199,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.6401,
+     "leaf": 0.0159,
+     "turn": 0.6625,
+     "lookX": 0.0937,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "happy",
+     "mouth": "open",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1.12
+    },
+    {
+     "sq": 0.03,
+     "lean": -0.05,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0.043,
+     "armL": 0.1,
+     "armR": 2.8998,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.8192,
+     "leaf": 0,
+     "turn": 0.6,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "happy",
+     "mouth": "open",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1.16
+    },
+    {
+     "sq": 0.0042,
+     "lean": -0.05,
+     "hop": 0,
+     "roll": 0,
+     "headX": 0,
+     "headY": 0,
+     "headTilt": 0.0598,
+     "armL": 0.1,
+     "armR": 2.5564,
+     "armFront": 0,
+     "legL": 0,
+     "legR": 0,
+     "footLx": 0,
+     "footRx": 0,
+     "tail": 0.9738,
+     "leaf": 0,
+     "turn": 0.6,
+     "lookX": 0,
+     "lookY": 0,
+     "blush": 1,
+     "cheek": 0,
+     "eyes": "happy",
+     "mouth": "open",
+     "tears": 0,
+     "worry": 0,
+     "_t": 1.3
+    }
+   ],
+   "overrides": {
+    "sq": -0.0227,
+    "lean": -0.05,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.0546,
+    "armL": 0.1,
+    "armR": 2.1973,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": 0.6755,
+    "leaf": 0,
+    "turn": -0.4,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "star",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 1.4
+   },
+   "lip": [
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ],
+    [
+     "open",
+     "done"
+    ]
+   ],
+   "unknownIsIdle": true,
+   "unknownPrev": {
+    "sq": 0.0258,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.0456,
+    "armR": 0.009,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": 0.3943,
+    "leaf": 0.1536,
+    "turn": 1,
+    "lookX": 0.4608,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 1.05
+   },
+   "tanu walk": {
+    "sq": -0.01,
+    "lean": 0.0334,
+    "hop": 0.3983,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": -0.01,
+    "armL": 0.4494,
+    "armR": 0.1506,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0.7302,
+    "footLx": 1.981,
+    "footRx": -1.981,
+    "tail": -0.6262,
+    "leaf": -0.083,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tanu run": {
+    "sq": -0.0126,
+    "lean": 0.2,
+    "hop": 1.4117,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.05,
+    "armL": -0.0113,
+    "armR": -0.9887,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 1.7374,
+    "footLx": -2.8552,
+    "footRx": 2.8552,
+    "tail": 1.3678,
+    "leaf": -0.3176,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tanu sit": {
+    "sq": 0.0827,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": -0.0305,
+    "armR": 0.0169,
+    "armFront": 0,
+    "legL": -1,
+    "legR": -1,
+    "footLx": 2,
+    "footRx": 2,
+    "tail": -0.7769,
+    "leaf": -0.1161,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tanu cry": {
+    "sq": 0.06,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.6,
+    "armR": 0.6,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -1,
+    "leaf": 0.5,
+    "turn": 0.3,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1.3,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "wavy",
+    "tears": 1.1,
+    "worry": 1,
+    "_t": 2.345
+   },
+   "tanu sleep": {
+    "sq": 0.011,
+    "lean": -0.04,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.22,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -0.8,
+    "leaf": 0.6,
+    "turn": 0.2,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "closed",
+    "mouth": "small",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "piyo walk": {
+    "sq": -0.0298,
+    "lean": 0.1393,
+    "hop": 1.1905,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.0298,
+    "armL": -0.1465,
+    "armR": 0.7465,
+    "armFront": 0,
+    "legL": 1.5874,
+    "legR": 0,
+    "footLx": 0.2632,
+    "footRx": -0.2632,
+    "tail": 0.2487,
+    "leaf": 0.248,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "piyo run": {
+    "sq": -0.0396,
+    "lean": 0.2,
+    "hop": 2.582,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.05,
+    "armL": 0.3938,
+    "armR": -1.3938,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 3.1778,
+    "footLx": 0.3996,
+    "footRx": -0.3996,
+    "tail": -0.3502,
+    "leaf": -0.5467,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "piyo sit": {
+    "sq": 0.0827,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": -0.0305,
+    "armR": 0.0169,
+    "armFront": 0,
+    "legL": -1,
+    "legR": -1,
+    "footLx": 2,
+    "footRx": 2,
+    "tail": -0.7769,
+    "leaf": -0.1161,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "piyo cry": {
+    "sq": 0.06,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.6,
+    "armR": 0.6,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -1,
+    "leaf": 0.5,
+    "turn": 0.3,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1.3,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "wavy",
+    "tears": 1.1,
+    "worry": 1,
+    "_t": 2.345
+   },
+   "piyo sleep": {
+    "sq": 0.011,
+    "lean": -0.04,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.22,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -0.8,
+    "leaf": 0.6,
+    "turn": 0.2,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "closed",
+    "mouth": "small",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "daifuku walk": {
+    "sq": -0.0664,
+    "lean": 0.05,
+    "hop": 2.9891,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.5314,
+    "armR": 0.5314,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": 0,
+    "leaf": -0.3986,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "happy",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "daifuku run": {
+    "sq": -0.0999,
+    "lean": 0.12,
+    "hop": 6.9946,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.7994,
+    "armR": 0.7994,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": 0,
+    "leaf": -0.5995,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "daifuku sit": {
+    "sq": 0.0827,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": -0.0305,
+    "armR": 0.0169,
+    "armFront": 0,
+    "legL": -1,
+    "legR": -1,
+    "footLx": 2,
+    "footRx": 2,
+    "tail": -0.7769,
+    "leaf": -0.1161,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "daifuku cry": {
+    "sq": 0.06,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.6,
+    "armR": 0.6,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -1,
+    "leaf": 0.5,
+    "turn": 0.3,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1.3,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "wavy",
+    "tears": 1.1,
+    "worry": 1,
+    "_t": 2.345
+   },
+   "daifuku sleep": {
+    "sq": 0.131,
+    "lean": -0.04,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.22,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -0.8,
+    "leaf": 0.6,
+    "turn": 0.2,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "closed",
+    "mouth": "small",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "neko walk": {
+    "sq": -0.01,
+    "lean": 0.0334,
+    "hop": 0.3983,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": -0.01,
+    "armL": 0.4494,
+    "armR": 0.1506,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0.7302,
+    "footLx": 1.981,
+    "footRx": -1.981,
+    "tail": -0.6262,
+    "leaf": -0.083,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "neko run": {
+    "sq": -0.0126,
+    "lean": 0.2,
+    "hop": 1.4117,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.05,
+    "armL": -0.0113,
+    "armR": -0.9887,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 1.7374,
+    "footLx": -2.8552,
+    "footRx": 2.8552,
+    "tail": 1.3678,
+    "leaf": -0.3176,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "neko sit": {
+    "sq": 0.0827,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": -0.0305,
+    "armR": 0.0169,
+    "armFront": 0,
+    "legL": -1,
+    "legR": -1,
+    "footLx": 2,
+    "footRx": 2,
+    "tail": -0.7769,
+    "leaf": -0.1161,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "neko cry": {
+    "sq": 0.06,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.6,
+    "armR": 0.6,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -1,
+    "leaf": 0.5,
+    "turn": 0.3,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1.3,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "wavy",
+    "tears": 1.1,
+    "worry": 1,
+    "_t": 2.345
+   },
+   "neko sleep": {
+    "sq": 0.011,
+    "lean": -0.04,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.22,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -0.8,
+    "leaf": 0.6,
+    "turn": 0.2,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "closed",
+    "mouth": "small",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tsuru walk": {
+    "sq": -0.0298,
+    "lean": 0.0003,
+    "hop": 1.1917,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": -0.0298,
+    "armL": 0.7469,
+    "armR": -0.1469,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 2.1848,
+    "footLx": 0.2468,
+    "footRx": -0.2468,
+    "tail": -0.2334,
+    "leaf": -0.2483,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tsuru run": {
+    "sq": 0.0127,
+    "lean": 0.2,
+    "hop": 0.3183,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.05,
+    "armL": -0.6102,
+    "armR": -0.3898,
+    "armFront": 0,
+    "legL": 0.3917,
+    "legR": 0,
+    "footLx": -3.3744,
+    "footRx": 3.3744,
+    "tail": -0.3645,
+    "leaf": -0.5486,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "open",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tsuru sit": {
+    "sq": 0.0827,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": -0.0305,
+    "armR": 0.0169,
+    "armFront": 0,
+    "legL": -1,
+    "legR": -1,
+    "footLx": 2,
+    "footRx": 2,
+    "tail": -0.7769,
+    "leaf": -0.1161,
+    "turn": 1,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "dot",
+    "mouth": "smile",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   },
+   "tsuru cry": {
+    "sq": 0.06,
+    "lean": 0,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0,
+    "armL": 0.6,
+    "armR": 0.6,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -1,
+    "leaf": 0.5,
+    "turn": 0.3,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1.3,
+    "cheek": 0,
+    "eyes": "squeeze",
+    "mouth": "wavy",
+    "tears": 1.1,
+    "worry": 1,
+    "_t": 2.345
+   },
+   "tsuru sleep": {
+    "sq": 0.011,
+    "lean": -0.04,
+    "hop": 0,
+    "roll": 0,
+    "headX": 0,
+    "headY": 0,
+    "headTilt": 0.22,
+    "armL": 0,
+    "armR": 0,
+    "armFront": 0,
+    "legL": 0,
+    "legR": 0,
+    "footLx": 0,
+    "footRx": 0,
+    "tail": -0.8,
+    "leaf": 0.6,
+    "turn": 0.2,
+    "lookX": 0,
+    "lookY": 0,
+    "blush": 1,
+    "cheek": 0,
+    "eyes": "closed",
+    "mouth": "small",
+    "tears": 0,
+    "worry": 0,
+    "_t": 2.345
+   }
+  },
+  "reach": {
+   "tanu R plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu R plain 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu R plain 1": [
+    0.5976,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu R turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu R turn 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu R turn 1": [
+    0.5976,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu R front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu R front 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu R front 1": [
+    0.5976,
+    1,
+    0.041,
+    "∅"
+   ],
+   "tanu L plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu L plain 0.5": [
+    0.0463,
+    "∅",
+    -1.546,
+    1.4904
+   ],
+   "tanu L plain 1": [
+    0.0463,
+    "∅",
+    -1.868,
+    1.6
+   ],
+   "tanu L turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu L turn 0.5": [
+    0.0463,
+    "∅",
+    0.6594,
+    1
+   ],
+   "tanu L turn 1": [
+    0.0463,
+    "∅",
+    1.1481,
+    1.2351
+   ],
+   "tanu L front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tanu L front 0.5": [
+    0.0463,
+    "∅",
+    1.0243,
+    1.6
+   ],
+   "tanu L front 1": [
+    0.0463,
+    "∅",
+    1.3353,
+    1.6
+   ],
+   "piyo R plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R plain 0.5": [
+    1.2556,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R plain 1": [
+    2.465,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R turn 0.5": [
+    1.2556,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R turn 1": [
+    2.465,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R front 0.5": [
+    1.2556,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo R front 1": [
+    2.465,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo L plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo L plain 0.5": [
+    0.0463,
+    "∅",
+    0.817,
+    "∅"
+   ],
+   "piyo L plain 1": [
+    0.0463,
+    "∅",
+    1.5929,
+    "∅"
+   ],
+   "piyo L turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo L turn 0.5": [
+    0.0463,
+    "∅",
+    0.817,
+    "∅"
+   ],
+   "piyo L turn 1": [
+    0.0463,
+    "∅",
+    1.5929,
+    "∅"
+   ],
+   "piyo L front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "piyo L front 0.5": [
+    0.0463,
+    "∅",
+    0.817,
+    "∅"
+   ],
+   "piyo L front 1": [
+    0.0463,
+    "∅",
+    1.5929,
+    "∅"
+   ],
+   "daifuku R plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R plain 0.5": [
+    0.5221,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R plain 1": [
+    0.9979,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R turn 0.5": [
+    0.5221,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R turn 1": [
+    0.9979,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R front 0.5": [
+    0.5221,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku R front 1": [
+    0.9979,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku L plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku L plain 0.5": [
+    0.0463,
+    "∅",
+    0.6287,
+    "∅"
+   ],
+   "daifuku L plain 1": [
+    0.0463,
+    "∅",
+    1.2165,
+    "∅"
+   ],
+   "daifuku L turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku L turn 0.5": [
+    0.0463,
+    "∅",
+    0.6287,
+    "∅"
+   ],
+   "daifuku L turn 1": [
+    0.0463,
+    "∅",
+    1.2165,
+    "∅"
+   ],
+   "daifuku L front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "daifuku L front 0.5": [
+    0.0463,
+    "∅",
+    0.6287,
+    "∅"
+   ],
+   "daifuku L front 1": [
+    0.0463,
+    "∅",
+    1.2165,
+    "∅"
+   ],
+   "neko R plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko R plain 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko R plain 1": [
+    0.6048,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko R turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko R turn 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko R turn 1": [
+    0.6048,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko R front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko R front 0.5": [
+    0.166,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko R front 1": [
+    0.6048,
+    1,
+    0.041,
+    "∅"
+   ],
+   "neko L plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko L plain 0.5": [
+    0.0463,
+    "∅",
+    -1.547,
+    1.4886
+   ],
+   "neko L plain 1": [
+    0.0463,
+    "∅",
+    -1.8693,
+    1.6
+   ],
+   "neko L turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko L turn 0.5": [
+    0.0463,
+    "∅",
+    0.6606,
+    1
+   ],
+   "neko L turn 1": [
+    0.0463,
+    "∅",
+    1.1513,
+    1.2326
+   ],
+   "neko L front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "neko L front 0.5": [
+    0.0463,
+    "∅",
+    1.0255,
+    1.6
+   ],
+   "neko L front 1": [
+    0.0463,
+    "∅",
+    1.337,
+    1.6
+   ],
+   "tsuru R plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R plain 0.5": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R plain 1": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R turn 0.5": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R turn 1": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R front 0.5": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru R front 1": [
+    0,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru L plain 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru L plain 0.5": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "tsuru L plain 1": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "tsuru L turn 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru L turn 0.5": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "tsuru L turn 1": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "tsuru L front 0": [
+    0.0463,
+    "∅",
+    0.041,
+    "∅"
+   ],
+   "tsuru L front 0.5": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "tsuru L front 1": [
+    0.0463,
+    "∅",
+    0,
+    "∅"
+   ],
+   "noTarget": [
+    0.0421,
+    "∅"
+   ]
+  },
+  "springs": [
+   null,
+   [
+    0,
+    0,
+    0,
+    {
+     "v": 0,
+     "vel": 0
+    },
+    {
+     "v": 0,
+     "vel": 0
+    },
+    {
+     "v": 0,
+     "vel": 0
+    }
+   ],
+   [
+    -0.018,
+    0.0005,
+    -0.0031,
+    {
+     "v": -0.018,
+     "vel": -0.54
+    },
+    {
+     "v": 0.0005,
+     "vel": 0.015
+    },
+    {
+     "v": -0.0031,
+     "vel": -0.0935
+    }
+   ],
+   [
+    -0.0428,
+    0.0012,
+    -0.0074,
+    {
+     "v": -0.0428,
+     "vel": -0.744
+    },
+    {
+     "v": 0.0012,
+     "vel": 0.0207
+    },
+    {
+     "v": -0.0074,
+     "vel": -0.1288
+    }
+   ],
+   [
+    -0.0314,
+    -0.0221,
+    -0.0037,
+    {
+     "v": -0.0314,
+     "vel": 0.3429
+    },
+    {
+     "v": -0.0221,
+     "vel": -0.6995
+    },
+    {
+     "v": -0.0037,
+     "vel": 0.1124
+    }
+   ],
+   [
+    -0.0384,
+    -0.0306,
+    -0.0042,
+    {
+     "v": -0.0384,
+     "vel": -0.2107
+    },
+    {
+     "v": -0.0306,
+     "vel": -0.2548
+    },
+    {
+     "v": -0.0042,
+     "vel": -0.0165
+    }
+   ],
+   [
+    0,
+    0,
+    0,
+    {
+     "v": -0.0384,
+     "vel": -0.2107
+    },
+    {
+     "v": -0.0306,
+     "vel": -0.2548
+    },
+    {
+     "v": -0.0042,
+     "vel": -0.0165
+    }
+   ],
+   [
+    -0.0362,
+    -0.0534,
+    -0.0021,
+    {
+     "v": -0.0362,
+     "vel": 0.0668
+    },
+    {
+     "v": -0.0534,
+     "vel": -0.683
+    },
+    {
+     "v": -0.0021,
+     "vel": 0.0639
+    }
+   ],
+   [
+    -0.0474,
+    -0.0567,
+    -0.0037,
+    {
+     "v": -0.0474,
+     "vel": -0.3356
+    },
+    {
+     "v": -0.0567,
+     "vel": -0.1001
+    },
+    {
+     "v": -0.0037,
+     "vel": -0.0497
+    }
+   ]
+  ],
+  "geometry": {
+   "ik": [
+    {
+     "elbow": [
+      0.1734,
+      2.995
+     ],
+     "hand": [
+      3,
+      4
+     ]
+    },
+    {
+     "elbow": [
+      2.8266,
+      1.005
+     ],
+     "hand": [
+      3,
+      4
+     ]
+    },
+    {
+     "elbow": [
+      2.9713,
+      0.4137
+     ],
+     "hand": [
+      5.9474,
+      0.793
+     ]
+    },
+    {
+     "elbow": [
+      1,
+      4
+     ],
+     "hand": [
+      1,
+      1
+     ]
+    },
+    {
+     "elbow": [
+      0.25,
+      2.9896
+     ],
+     "hand": [
+      0.5,
+      0
+     ]
+    }
+   ],
+   "l2w": [
+    [
+     131.6596,
+     169.0228
+    ],
+    [
+     113.5772,
+     158.248
+    ],
+    [
+     119.9162,
+     134.1316
+    ]
+   ],
+   "w2l": [
+    [
+     7.2386,
+     2.2309
+    ],
+    [
+     2.9491,
+     -1.2884
+    ],
+    [
+     3.9891,
+     -8.2463
+    ]
+   ],
+   "nearTag": [
+    "armN",
+    null,
+    null,
+    "armN"
+   ]
+  },
+  "duet": {
+   "out": {
+    "tanu&tsuru 0.2": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0.5303,
+      "armR": 0.4441,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 0.104,
+      "reachL": 0.104,
+      "armLTurn": 1,
+      "_t": 0.2,
+      "x": 2,
+      "armRLen": 1,
+      "armLLen": 1
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 0.104,
+      "_t": 0.2,
+      "x": 2
+     }
+    ],
+    "tanu&tsuru 1.5": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 1.8135,
+      "armR": 2.0942,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 1,
+      "reachL": 1,
+      "armLTurn": 1,
+      "_t": 1.5,
+      "x": 2,
+      "armRLen": 1.6,
+      "armLLen": 1
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 1,
+      "_t": 1.5,
+      "x": 2
+     }
+    ],
+    "tsuru&piyo 0.2": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 0.104,
+      "reachL": 0.104,
+      "armLTurn": 1,
+      "_t": 0.2,
+      "x": 2
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 0.104,
+      "_t": 0.2,
+      "x": 2,
+      "wingLX": -6.2384,
+      "wingLY": -9.7216
+     }
+    ],
+    "tsuru&piyo 1.5": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 1,
+      "reachL": 1,
+      "armLTurn": 1,
+      "_t": 1.5,
+      "x": 2
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 1,
+      "_t": 1.5,
+      "x": 2,
+      "wingLX": 21,
+      "wingLY": -28
+     }
+    ],
+    "daifuku&neko 0.2": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 0.1463,
+      "armR": 0.1835,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 0.104,
+      "reachL": 0.104,
+      "armLTurn": 1,
+      "_t": 0.2,
+      "x": 2
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": -0.675,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 0.104,
+      "_t": 0.2,
+      "x": 2,
+      "armLLen": 1
+     }
+    ],
+    "daifuku&neko 1.5": [
+     134,
+     2,
+     186,
+     2,
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": 1.4063,
+      "armR": 1.7647,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachR": 1,
+      "reachL": 1,
+      "armLTurn": 1,
+      "_t": 1.5,
+      "x": 2
+     },
+     {
+      "sq": 0,
+      "lean": 0,
+      "hop": 0,
+      "roll": 0,
+      "headX": 0,
+      "headY": 0,
+      "headTilt": 0,
+      "armL": -2.0184,
+      "armR": 0,
+      "armFront": 0,
+      "legL": 0,
+      "legR": 0,
+      "footLx": 0,
+      "footRx": 0,
+      "tail": 0,
+      "leaf": 0,
+      "turn": 1,
+      "lookX": 0,
+      "lookY": 0,
+      "blush": 1,
+      "cheek": 0,
+      "eyes": "dot",
+      "mouth": "smile",
+      "tears": 0,
+      "worry": 0,
+      "reachL": 1,
+      "_t": 1.5,
+      "x": 2,
+      "armLLen": 5.5263
+     }
+    ]
+   },
+   "orders": {
+    "auto {} {}": "A B",
+    "auto {\"reachR\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "auto {} {\"reachL\":0.5,\"armMain\":1}": "A+armN B-armN A-armN B+armN",
+    "auto {\"reachL\":0.5} {}": "A B",
+    "AB {} {}": "A B",
+    "AB {\"reachR\":0.5} {}": "A B",
+    "AB {} {\"reachL\":0.5,\"armMain\":1}": "A B",
+    "AB {\"reachL\":0.5} {}": "A B",
+    "BA {} {}": "B A",
+    "BA {\"reachR\":0.5} {}": "B A",
+    "BA {} {\"reachL\":0.5,\"armMain\":1}": "B A",
+    "BA {\"reachL\":0.5} {}": "B A",
+    "splitA {} {}": "B+armN A-armN B-armN A+armN",
+    "splitA {\"reachR\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "splitA {} {\"reachL\":0.5,\"armMain\":1}": "B+armN A-armN B-armN A+armN",
+    "splitA {\"reachL\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "splitB {} {}": "A+armN B-armN A-armN B+armN",
+    "splitB {\"reachR\":0.5} {}": "A+armN B-armN A-armN B+armN",
+    "splitB {} {\"reachL\":0.5,\"armMain\":1}": "A+armN B-armN A-armN B+armN",
+    "splitB {\"reachL\":0.5} {}": "A+armN B-armN A-armN B+armN",
+    "wrapA {} {}": "A-armN B A+armN",
+    "wrapA {\"reachR\":0.5} {}": "A-armN B A+armN",
+    "wrapA {} {\"reachL\":0.5,\"armMain\":1}": "A-armN B A+armN",
+    "wrapA {\"reachL\":0.5} {}": "A-armN B A+armN",
+    "wrapB {} {}": "B-armN A B+armN",
+    "wrapB {\"reachR\":0.5} {}": "B-armN A B+armN",
+    "wrapB {} {\"reachL\":0.5,\"armMain\":1}": "B-armN A B+armN",
+    "wrapB {\"reachL\":0.5} {}": "B-armN A B+armN",
+    "zz_hug {} {}": "A B",
+    "zz_hug {\"reachR\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "zz_hug {} {\"reachL\":0.5,\"armMain\":1}": "A+armN B-armN A-armN B+armN",
+    "zz_hug {\"reachL\":0.5} {}": "A B",
+    "zz_none {} {}": "A B",
+    "zz_none {\"reachR\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "zz_none {} {\"reachL\":0.5,\"armMain\":1}": "A+armN B-armN A-armN B+armN",
+    "zz_none {\"reachL\":0.5} {}": "A B",
+    "undefined {} {}": "A B",
+    "undefined {\"reachR\":0.5} {}": "B+armN A-armN B-armN A+armN",
+    "undefined {} {\"reachL\":0.5,\"armMain\":1}": "A+armN B-armN A-armN B+armN",
+    "undefined {\"reachL\":0.5} {}": "A B"
+   }
+  },
+  "cast": {
+   "before": {
+    "tanu": [
+     "7be51342c1c9b854",
+     "2b894cc3355d67c5",
+     "43dac9fdb6f7beea"
+    ]
+   },
+   "loaded": {
+    "defs": [
+     "tanu",
+     "piyo",
+     "daifuku",
+     "neko",
+     "tsuru",
+     "kuma",
+     "sagi"
+    ],
+    "tan": "#112233",
+    "tanD": "#b27a45",
+    "zz": false,
+    "said": [
+     [
+      "error",
+      "Bad!: key = lowercase letters/digits/_"
+     ],
+     [
+      "error",
+      "nope: kind must be \"biped\" or \"bird\""
+     ]
+    ],
+    "frames": {
+     "tanu": [
+      "0640629ff18b98a0",
+      "b287b522823cbfac",
+      "8742880672109495"
+     ],
+     "kuma": [
+      "baee6912df4e7825",
+      "19adc8b01dc638a6",
+      "6861c0a3189d0f1f"
+     ],
+     "sagi": [
+      "c1fcc57a839a6c2b",
+      "c5a22cfdf1bf4e7f",
+      "d96d402122a5b303"
+     ]
+    },
+    "kumaDef": [
+     "bounds:object",
+     "build:function",
+     "eye:object",
+     "guest:boolean",
+     "height:number",
+     "name:string",
+     "skeleton:string",
+     "spec:object",
+     "stride:number"
+    ],
+    "sagiSkel": "bird"
+   },
+   "reset": {
+    "defs": [
+     "tanu",
+     "piyo",
+     "daifuku",
+     "neko",
+     "tsuru",
+     "__tmp"
+    ],
+    "tan": "#d9a066",
+    "frames": {
+     "tanu": [
+      "7be51342c1c9b854",
+      "2b894cc3355d67c5",
+      "43dac9fdb6f7beea"
+     ]
+    }
+   },
+   "sameAfterReset": true
+  },
+  "rasterCache": {
+   "s0": {
+    "size": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "same": true,
+   "s1": {
+    "size": 1,
+    "hits": 1,
+    "misses": 1
+   },
+   "parts": {
+    "only": "b3d8249880c53e96",
+    "skip": "a853b12abe3e5ce2"
+   },
+   "partsDiffer": true,
+   "moved": "6cbe2035399ba581",
+   "s2": {
+    "size": 3,
+    "hits": 2,
+    "misses": 3
+   },
+   "s3": {
+    "size": 128,
+    "hits": 2,
+    "misses": 143
+   },
+   "s4": {
+    "size": 0,
+    "hits": 0,
+    "misses": 0
+   }
+  },
+  "loadData": {
+   "fetched": [
+    "motions.json",
+    "characters.json"
+   ],
+   "said": [
+    [
+     "error",
+     "zz_bad: dur 0 not in (0, 20]\nzz_bad: needs at least 2 keys"
+    ],
+    [
+     "warn",
+     "motions left out:\nzz_bad: dur 0 not in (0, 20]"
+    ]
+   ],
+   "motions": [
+    "zz_up"
+   ],
+   "defs": [
+    "tanu",
+    "piyo",
+    "daifuku",
+    "neko",
+    "tsuru",
+    "sagi"
+   ],
+   "tan": "#445566",
+   "returned": [
+    "_doc",
+    "zz_up",
+    "zz_bad"
+   ]
+  }
+ },
+ "frames": {
+  "tanu idle": "d08cdd543ad380de",
+  "tanu walk": "696cf8411b6a776e",
+  "tanu run": "68b0f8356bb7c55f",
+  "tanu roll": "24712a48ac083fd4",
+  "tanu hop": "686660ae7f34567a",
+  "tanu happy": "acd30e7fe1396845",
+  "tanu wave": "028e28969d083917",
+  "tanu bow": "3346aad3207acaac",
+  "tanu surprise": "3b94ac81b38337f0",
+  "tanu cry": "c4d5ffa9a5da8c27",
+  "tanu laugh": "fa21b5d35ce967ca",
+  "tanu eat": "c97d73a6084fef22",
+  "tanu sleep": "fb89782a7c0b6a7b",
+  "tanu think": "65c98ff666d7fb14",
+  "tanu catch": "fc66d446a3681091",
+  "tanu point": "0cfc4e2081eefff0",
+  "tanu nod": "e5db7aa6e90013a6",
+  "tanu yawn": "d93e149ebb328dbc",
+  "tanu lookup": "e1e7d1fe0119f3c4",
+  "tanu talk": "48d1d448610aa8d9",
+  "tanu fly": "d5f401df3f4e95e9",
+  "tanu trapped": "df414479b2c5da37",
+  "tanu weave": "b8a7feb21ed98919",
+  "tanu knock": "d11eaf8bf2650a0b",
+  "tanu shiver": "12eb3ed4edf640b1",
+  "tanu peek": "d8318bb1b5e35ae2",
+  "tanu sit": "909681de9b106b0f",
+  "piyo idle": "cccb7da5b5276847",
+  "piyo walk": "f4a87ffc2fb7dd75",
+  "piyo run": "1548b43af382f48a",
+  "piyo roll": "f18954c840bcb66e",
+  "piyo hop": "cf47c9b5561308d1",
+  "piyo happy": "b8fe0abdf1f589c7",
+  "piyo wave": "35179708936b6eb1",
+  "piyo bow": "d66a6be577077a5d",
+  "piyo surprise": "05e5913d2714e291",
+  "piyo cry": "fe4bee1ebf1fd7fe",
+  "piyo laugh": "640b407bc3e3da67",
+  "piyo eat": "bb9cf581584571fc",
+  "piyo sleep": "873a459fe1aac82d",
+  "piyo think": "72753cf4ca37658a",
+  "piyo catch": "8444ab15a15dc745",
+  "piyo point": "928baba390f2ec21",
+  "piyo nod": "10b75ab0829b2659",
+  "piyo yawn": "030b991d304dd886",
+  "piyo lookup": "da78f58ec57a2d66",
+  "piyo talk": "ba9d6b8567e942cd",
+  "piyo fly": "fede8fd759763592",
+  "piyo trapped": "634ff4080cb2b1c6",
+  "piyo weave": "936012b9c5c0f2e3",
+  "piyo knock": "e4a4a28a4619d8cb",
+  "piyo shiver": "a5c97271e9308435",
+  "piyo peek": "9a7aee4363e6b646",
+  "piyo sit": "3933d71b04ffd0c7",
+  "daifuku idle": "d7b3204331aa4bdc",
+  "daifuku walk": "c7855ccd8f1170e3",
+  "daifuku run": "49471e8e8b03a2c0",
+  "daifuku roll": "bd7021a6669b3872",
+  "daifuku hop": "7037c46f391b2c30",
+  "daifuku happy": "0427d36fefc7b999",
+  "daifuku wave": "4bcc1e5ea2da57ea",
+  "daifuku bow": "9f91db2d0e7536c7",
+  "daifuku surprise": "e8922ce7068220ec",
+  "daifuku cry": "81e2ee9f8a65d814",
+  "daifuku laugh": "7d8659bf94428284",
+  "daifuku eat": "82050bd234f0eee6",
+  "daifuku sleep": "09da45226a83da4f",
+  "daifuku think": "a7dc8ee078576280",
+  "daifuku catch": "57ad97a859343848",
+  "daifuku point": "87b0382301f8ca57",
+  "daifuku nod": "143e8feecf8a9ba6",
+  "daifuku yawn": "6cf3a5df7a191656",
+  "daifuku lookup": "eb8ebe21f73c1feb",
+  "daifuku talk": "5f042e1e926ab5cf",
+  "daifuku fly": "72e0a6c1c103512b",
+  "daifuku trapped": "d66c66a42d9ab458",
+  "daifuku weave": "298cbd37d4e465c8",
+  "daifuku knock": "becc10fb8b635e50",
+  "daifuku shiver": "512cac243b5f065d",
+  "daifuku peek": "c35316d540a03b38",
+  "daifuku sit": "792724f72e5c81f0",
+  "neko idle": "e2991c455204c293",
+  "neko walk": "30ed4f71a876560b",
+  "neko run": "060017511f63f1e0",
+  "neko roll": "5ba2858e05c317a0",
+  "neko hop": "016bc8520b7ceba1",
+  "neko happy": "71020b92920023cd",
+  "neko wave": "6b4c6cface35a911",
+  "neko bow": "af7c5fe2b10900fb",
+  "neko surprise": "fe76e58d8a61557e",
+  "neko cry": "138e58ed5787ef96",
+  "neko laugh": "857183aa4a177772",
+  "neko eat": "02a22345e8f5e8a0",
+  "neko sleep": "6c791fc31687537a",
+  "neko think": "01caaeb31d1fb19c",
+  "neko catch": "ef256ecf8ba5bcba",
+  "neko point": "5ddc01decd5ec503",
+  "neko nod": "cf4b14f9b8927971",
+  "neko yawn": "14793db469014a1f",
+  "neko lookup": "a1e0438a8f9a089d",
+  "neko talk": "5cd90e8ba08ef951",
+  "neko fly": "76c7e1f1cf1558cc",
+  "neko trapped": "debe7bb43f40d45b",
+  "neko weave": "d37ded34612fc81f",
+  "neko knock": "5c76044c612d051c",
+  "neko shiver": "a18fe566f30aee20",
+  "neko peek": "3086e3e5613aea5b",
+  "neko sit": "bb2f7b6badf194af",
+  "tsuru idle": "9d118fa0f989ca61",
+  "tsuru walk": "a6c67c7bfc9cd8c2",
+  "tsuru run": "91550ed47b1dd809",
+  "tsuru roll": "228651d0e880bd2f",
+  "tsuru hop": "9326227f21979b37",
+  "tsuru happy": "fe5504d6bbe713b8",
+  "tsuru wave": "1b0f501e1a41dea0",
+  "tsuru bow": "702c1aed4492d90f",
+  "tsuru surprise": "8f1cb71861b00344",
+  "tsuru cry": "76c639a32faa33fc",
+  "tsuru laugh": "627dcb5ef52829a1",
+  "tsuru eat": "88013a56e576b9ec",
+  "tsuru sleep": "762f208a2a4b2cd1",
+  "tsuru think": "a5a42435d9abad54",
+  "tsuru catch": "5487d23546a8b909",
+  "tsuru point": "d9e565740ac57d5d",
+  "tsuru nod": "2b1d44c9ad00ddf4",
+  "tsuru yawn": "cc3f9438d8aed976",
+  "tsuru lookup": "2460dba8e875affb",
+  "tsuru talk": "8c8b4da4c6ed0203",
+  "tsuru fly": "27db0c2b5f44fc66",
+  "tsuru trapped": "683280200e4ef742",
+  "tsuru weave": "b39714c6106301ad",
+  "tsuru knock": "d8ee7a7bb74e2715",
+  "tsuru shiver": "0882a1c319c867d4",
+  "tsuru peek": "e670af0c3b80626a",
+  "tsuru sit": "4995b83b19e31ff8",
+  "tanu+ojiisan idle": "ca682d054e9f4834",
+  "tanu+ojiisan sit": "909421d3e2f22944",
+  "tanu+ojiisan walk": "e61f54991960fb07",
+  "tanu+ojiisan bow": "3f288be1c80b612b",
+  "tanu+ojiisan cry": "5483b62d4055097d",
+  "tanu+ojiisan weave": "664816b1f2953fb5",
+  "tanu+ojiisan+kasa idle": "8725f40fb215182a",
+  "tanu+ojiisan+kasa sit": "67b9586c27b9e197",
+  "tanu+ojiisan+kasa walk": "ea6fc767eacc2c2a",
+  "tanu+ojiisan+kasa bow": "e741807c140cdd16",
+  "tanu+ojiisan+kasa cry": "96fce8fc03e62501",
+  "tanu+ojiisan+kasa weave": "f128f52ab83b8189",
+  "tanu+obaasan idle": "9c379e11fdfc7d79",
+  "tanu+obaasan sit": "bb5b16c0f55fa030",
+  "tanu+obaasan walk": "84ef56ffa825f66c",
+  "tanu+obaasan bow": "b0114c7dce2086d1",
+  "tanu+obaasan cry": "15748f85b893f158",
+  "tanu+obaasan weave": "0e0496df7c3d5d1a",
+  "tanu+musume idle": "ac1898eb44deca58",
+  "tanu+musume sit": "c241bab06b1f5d2c",
+  "tanu+musume walk": "0cc678ee3f5ed587",
+  "tanu+musume bow": "8a6dcef6e7cc7699",
+  "tanu+musume cry": "6248450c29010a06",
+  "tanu+musume weave": "4370823a3540fd4d",
+  "piyo+ojiisan idle": "f39d1c3d76151a9d",
+  "piyo+ojiisan sit": "89109e53e38fc8f3",
+  "piyo+ojiisan walk": "3dc80a2776f68b7a",
+  "piyo+ojiisan bow": "d8485c58a8c4e849",
+  "piyo+ojiisan cry": "88b85b8000c6af21",
+  "piyo+ojiisan weave": "c6135e1b49fd99e3",
+  "piyo+ojiisan+kasa idle": "d5dd7436b0f0e4aa",
+  "piyo+ojiisan+kasa sit": "45415591a2658f64",
+  "piyo+ojiisan+kasa walk": "e65527c2ab63c3a7",
+  "piyo+ojiisan+kasa bow": "7df7d027d21c0843",
+  "piyo+ojiisan+kasa cry": "2d0adce1403f0d8b",
+  "piyo+ojiisan+kasa weave": "6bc851fc15312848",
+  "piyo+obaasan idle": "b1b92bae056d98aa",
+  "piyo+obaasan sit": "05a7e91d0a3d79b9",
+  "piyo+obaasan walk": "99ae24667e779521",
+  "piyo+obaasan bow": "4600845e29b56733",
+  "piyo+obaasan cry": "06913d27e09e9a14",
+  "piyo+obaasan weave": "b78a13b4da9a9977",
+  "piyo+musume idle": "28ba573d9b2b2a76",
+  "piyo+musume sit": "ce9c8dfc057f5509",
+  "piyo+musume walk": "bc42f202384a27f7",
+  "piyo+musume bow": "462b4bb661860314",
+  "piyo+musume cry": "b211f5bc7ef0f6be",
+  "piyo+musume weave": "5029c5a6a79f06ff",
+  "daifuku+ojiisan idle": "d3c89ebe304634b8",
+  "daifuku+ojiisan sit": "3009d72fe6e2f5fc",
+  "daifuku+ojiisan walk": "9d5a7de8a4e12cf7",
+  "daifuku+ojiisan bow": "7a153fdfec7bd804",
+  "daifuku+ojiisan cry": "181ad96163f99fe8",
+  "daifuku+ojiisan weave": "8a32ec85ee60a6fb",
+  "daifuku+ojiisan+kasa idle": "be296ff8fba7e751",
+  "daifuku+ojiisan+kasa sit": "8076602c28f8830c",
+  "daifuku+ojiisan+kasa walk": "af095431136ab2cf",
+  "daifuku+ojiisan+kasa bow": "dea42620553e3ca5",
+  "daifuku+ojiisan+kasa cry": "272d527c973b04ac",
+  "daifuku+ojiisan+kasa weave": "1c39d0acc86ec8bc",
+  "daifuku+obaasan idle": "3c3a1ec6a7cdd407",
+  "daifuku+obaasan sit": "2d216289daea6f26",
+  "daifuku+obaasan walk": "6b6307d94a0e9066",
+  "daifuku+obaasan bow": "502dab1173787844",
+  "daifuku+obaasan cry": "671e26e6788cb210",
+  "daifuku+obaasan weave": "9bbe2f1cb6a945e6",
+  "daifuku+musume idle": "e9733775c98b5cb6",
+  "daifuku+musume sit": "c13c35b7be461fd9",
+  "daifuku+musume walk": "8a1e73ed86ba8242",
+  "daifuku+musume bow": "6b33b3ec78536df9",
+  "daifuku+musume cry": "623ab2a3e6ec521e",
+  "daifuku+musume weave": "e2a865d432455839",
+  "neko+ojiisan idle": "dc586062794fa78a",
+  "neko+ojiisan sit": "16c00aa7ae14418c",
+  "neko+ojiisan walk": "4b8ecf51acbaa9cd",
+  "neko+ojiisan bow": "1ba34d3d489e6c8c",
+  "neko+ojiisan cry": "8d0dae6933593ee9",
+  "neko+ojiisan weave": "4a8e60decd18f1a2",
+  "neko+ojiisan+kasa idle": "7e5ffe51555f96d7",
+  "neko+ojiisan+kasa sit": "47580f6c678e0bbb",
+  "neko+ojiisan+kasa walk": "63b886f59e037d01",
+  "neko+ojiisan+kasa bow": "498eb9fcf6c0cac2",
+  "neko+ojiisan+kasa cry": "87f438f6096daa2e",
+  "neko+ojiisan+kasa weave": "7dad18111516be91",
+  "neko+obaasan idle": "2b2e9ae103664491",
+  "neko+obaasan sit": "ac53c6eca681209a",
+  "neko+obaasan walk": "10b292bda7721ad8",
+  "neko+obaasan bow": "802840774f46c965",
+  "neko+obaasan cry": "509d82320baa40ca",
+  "neko+obaasan weave": "513595b49126d7e4",
+  "neko+musume idle": "108854f5e9534a6e",
+  "neko+musume sit": "7f3da8f88a610597",
+  "neko+musume walk": "dd59da709b886f23",
+  "neko+musume bow": "251fa453339acc5e",
+  "neko+musume cry": "0452ae120acf6e7d",
+  "neko+musume weave": "8faefa593a23c70e",
+  "tsuru+ojiisan idle": "f59a3ef0fe510111",
+  "tsuru+ojiisan sit": "44c7bfeb2b01a2fb",
+  "tsuru+ojiisan walk": "fed39743b959ff19",
+  "tsuru+ojiisan bow": "2cbbf9035be75a6d",
+  "tsuru+ojiisan cry": "1b1b9c1eb93513d1",
+  "tsuru+ojiisan weave": "624623c5e256cc40",
+  "tsuru+ojiisan+kasa idle": "2e4d726849667d4a",
+  "tsuru+ojiisan+kasa sit": "63b0827d0fb6547f",
+  "tsuru+ojiisan+kasa walk": "e758d523de8d8fc7",
+  "tsuru+ojiisan+kasa bow": "4963453973d931fd",
+  "tsuru+ojiisan+kasa cry": "eaf2dbac051174af",
+  "tsuru+ojiisan+kasa weave": "8cefcdc3ef4c8e1a",
+  "tsuru+obaasan idle": "7aa9ac2c6efe4386",
+  "tsuru+obaasan sit": "7feb0b717959e00f",
+  "tsuru+obaasan walk": "df526ff02492dba4",
+  "tsuru+obaasan bow": "295d29597da1bf69",
+  "tsuru+obaasan cry": "3e225ba1969a1122",
+  "tsuru+obaasan weave": "7dd2552e2210386e",
+  "tsuru+musume idle": "dc0cb544ece94d4a",
+  "tsuru+musume sit": "53473293c0dd19a8",
+  "tsuru+musume walk": "cade3c38ba2aad74",
+  "tsuru+musume bow": "03c1bb9d16ddbde8",
+  "tsuru+musume cry": "4a338fd1ee7949f3",
+  "tsuru+musume weave": "4c5a1da9fdba6f2e"
+ },
+ "motions": {
+  "weave_hat": {
+   "spec": "82699983296ae187",
+   "frames": "cd4e3b3ba09c2e06"
+  },
+  "hat_up": {
+   "spec": "54217c11d5d9efa5",
+   "frames": "42eeed231cee3c21"
+  },
+  "cast": {
+   "spec": "e0d31d26faa476cd",
+   "frames": "04d6440bd04f5c36"
+  },
+  "wait_fish": {
+   "spec": "b90e3005c95a8a75",
+   "frames": "855818c80bb38991"
+  },
+  "reel": {
+   "spec": "dc5f9df1267115dd",
+   "frames": "2be6c14536912f93"
+  },
+  "show_fish": {
+   "spec": "e94a7ac5e4aec67e",
+   "frames": "d5ce5d4bb2b9b956"
+  },
+  "hug_duet": {
+   "spec": "6ab77d871b5efb4e",
+   "frames": "b4b43efee93580a0"
+  },
+  "count_up": {
+   "spec": "30cc5937955e5e1e",
+   "frames": "381abaac248c64c1"
+  },
+  "blow": {
+   "spec": "51d02a32af595bde",
+   "frames": "c713d05d470fb4ca"
+  },
+  "moon_gaze": {
+   "spec": "e61366746c0f60dc",
+   "frames": "893cac9f3ff83ed5"
+  },
+  "sneak_eat": {
+   "spec": "d03add98d7e7ca16",
+   "frames": "f634751dbd575b5b"
+  },
+  "sad_stand": {
+   "spec": "62cb9303808f757a",
+   "frames": "c35f006532a8a38b"
+  },
+  "sad_sit": {
+   "spec": "4541488e85c1427f",
+   "frames": "e3012d43ab1268a7"
+  },
+  "worried": {
+   "spec": "19615740af3ca7de",
+   "frames": "2b917d8b37ec421b"
+  },
+  "shock": {
+   "spec": "5d327c603acb5555",
+   "frames": "236b60490b7ae9e2"
+  },
+  "hold_tears": {
+   "spec": "c878c3e67f674252",
+   "frames": "5e7297fe159c3288"
+  },
+  "hold_tears_sit": {
+   "spec": "71275f9725ac337e",
+   "frames": "77c139f38a44435b"
+  },
+  "sob": {
+   "spec": "83fd85b602739088",
+   "frames": "e2199192fa8f7c21"
+  },
+  "sob_sit": {
+   "spec": "31dfb99927c1d0db",
+   "frames": "a47f360366ef718e"
+  },
+  "tearful_smile": {
+   "spec": "86e8b7170a4bffd7",
+   "frames": "200fec65d71bf18e"
+  },
+  "tearful_smile_sit": {
+   "spec": "ba9d92c814a92417",
+   "frames": "f532e6b2aba10498"
+  },
+  "wave_bye": {
+   "spec": "1727375c62c2f5d0",
+   "frames": "2f08234d918f20c5"
+  },
+  "write_letter": {
+   "spec": "e25e72874321066d",
+   "frames": "2642e44c4fbe4a7f"
+  },
+  "rub_eyes": {
+   "spec": "33e45a5f4784c0b1",
+   "frames": "9bafcb99a76d0c0d"
+  },
+  "read_letter": {
+   "spec": "3eef91e18c56548c",
+   "frames": "e993fc2335eb8e1c"
+  },
+  "hug_bye": {
+   "spec": "26c6f53c7fa75802",
+   "frames": "24d2c9b49af32e8c"
+  },
+  "hug_one": {
+   "spec": "e8ed04abe1bbfced",
+   "frames": "e14b5ea28d600239"
+  },
+  "tearful_gaze": {
+   "spec": "ff7ae207c1cf174f",
+   "frames": "c8dbee4a5ff0de1d"
+  },
+  "dance_wassup": {
+   "spec": "d8060c1a8137b987",
+   "frames": "545b0c251efd3b3b"
+  },
+  "sing_sway": {
+   "spec": "ab0651dea218129d",
+   "frames": "747167f4ce0ae1a1"
+  },
+  "sing_sway_waltz": {
+   "spec": "c587bcb85b5f46c4",
+   "frames": "5e1e63d15ee933fe"
+  }
+ }
+}

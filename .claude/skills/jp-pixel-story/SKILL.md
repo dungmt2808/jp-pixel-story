@@ -54,7 +54,9 @@ Make scenes feel like a cinematic lesson, not a slideshow: give most scenes a `s
 `interaction` (drag / tap / hold) every 2–3 scenes with a voiced `doneLine` (see story-schema.md "Cinematic player v2").
 Vibe over detail: keep ONE art source per story (never mix `bg:` and `proc:` backdrops — `[Style Mix]`), set `light`
 and `bgm` per scene, and give key lines an `emote` / `camera` / `telop` (story-schema.md "Vibe kit"; art-style.md §5).
-Missing art: write `art-src/<story>/art.json` + `PROMPTS.md`, then `pixellab_apply_art_manifest`.
+Missing art: write `art-src/<story>/art.json` + `PROMPTS.md`, then `pixellab_apply_art_manifest`. Only if the user
+set `PIXELLAB_SECRET` (paid, optional): `pixellab_api_generate` / `pixellab_api_animate` bring a small prop or an
+animation from PixelLab's API straight into art.json, palette-locked, the prompt and seed in provenance (jp://guide/pixel).
 Make painted scenes move (route C): `scene.motion` layers + art.json `objects` to cut out vehicles/props
 (story-schema.md "Route C"; art-style.md §6 compares the three art routes).
 A scene should never stand still (ごんぎつね, after a teacher's reference video): every scene gets an
@@ -83,9 +85,12 @@ Stages are routed by `story.engine` (`web/src/engine/stageEngines.ts`), never by
 procedural cast (タヌ, ピヨ, ダイフク, ネコ座長, つる, guests) on the Studio's sets, drive it with `lesson_*` instead of
 hand-writing story.json:
 `lesson_list` (voices, sets + ground y + each knob's range and meaning, characters, costumes, actions, staged scenes,
-every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
+ready-made scene blocks, every op) → `lesson_create` (a title with kanji in furigana: `{一日|いちにち}のあいさつ`) → `lesson_edit` (ops: `add_line`
 with `{漢字|かんじ}`, `add_cue`, `add_person` / `set_person`, `set_backdrop` (`lesson_get` shows each set scene's own
-`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`, `add_drag_game` /
+`set_backdrop` args: the knob names differ from the stored ones — engawa's `dango` is `set.tray`), `insert_staged_scene`,
+`insert_block {block, after, cast: {a, b}}` (a ready-made scene of `labs/mascot-motion/blocks.json` — greeting,
+introductions, shopping with a tap game, counting, directions, goodbye — with its set, lines, cues and game, the roles
+recast; タヌ Studio's 📚 Thư viện is the same op), `add_drag_game` /
 `add_tap_game` with a voiced `doneLine` (game words in furigana too), then `set_game` / `set_game_item` / `add_game_item` to change it in place,
 `put_scene` for anything else; pass the `version` you read as `base_version` — a lesson changed since is never
 overwritten. A new scene keeps the people of the one before: `set_person` moves them (`add_person` of someone already
@@ -93,13 +98,24 @@ there is refused — a second ダイフク needs its own `id`). Someone arrives 
 (x -60…0 or 320…380) and `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`). Every
 character in `lesson_list`'s voices speaks; another VOICEVOX voice is `add_voice {voice, speakerId, name}` →
 `add_line {voice}`) → `lesson_voice` (its `readings`: lines VOICEVOX reads otherwise than their furigana — fix with `set_line`
-`reading`, voice again) → `lesson_check` → `lesson_preview` (`grid: true` first to place people and cards on the
+`reading`, voice again; a client with elicitation is asked per line, a yes does both, `asked` says what happened; one left misread stays a `reading` check) → `lesson_check` (each problem in `checks` as `{code, severity, message, path, line, fix}`: a `fix`
+is one `lesson_edit` op to send, or a tool to run — `{"tool": "lesson_voice", "lines": […]}`; a `[Schema]` warning
+names a field the app does not read, with the one it probably meant: `jp://schema/story`) → `lesson_preview` (`grid: true` first to place people and cards on the
 320×200 grid; OPEN the PNGs: characters on their marks, game cards clear of faces; a job like the MP4: an answer with
 `running` is waited on again with `lesson_preview(lesson_id, job=…)` — a fresh container's first browser takes about a
-minute) → `lesson_package` →
-`lesson_export_mp4` (a job: poll `lesson_export_status` until `done`; open its frames; it ends on a 4 s credits card —
-voices as `VOICEVOX:<character>`, author, licence — and writes `<out>.description.txt` to post with the video: nothing
-is credited over the lesson itself). For TikTok / Reels / Shorts pass
+minute; `line: "l07"` with `at: ["start", "mid", "end"]` shoots a line where its voice starts, halfway, at its end) →
+`lesson_timeline` (when each scene, line and game plays and for how long, measured by the player on the MP4's clock,
+lines that never play; タヌ Studio's ⏱ Timeline) → `lesson_play` (MCP Apps clients: the site's player with the lesson
+plays in the chat, its script under it; others get the script and a link that plays it as saved — the site's page
+when `site` is `published`, else タヌ Studio's server here, `studio_server.py`) → `lesson_package` →
+`lesson_export_mp4` (a job: poll `lesson_export_status` until `done` — a client that sends a progress token gets the
+frames done as progress notifications, and a job outlives the server: `exporter/out/jobs/<job>.json`; open its frames;
+it ends on a 4 s credits card — voices as `VOICEVOX:<character>`, author, licence — and writes
+`<out>.description.txt` to post with the video and subtitles beside it: `.ja.srt`, `.ja-kana.srt` (readings in
+brackets), `.ja.vtt` (ruby, and a timestamp where each mora starts), `.vi.srt`, `.vi.vtt`: nothing is credited over
+the lesson itself). The video's caption lights up mora by mora as it is said (karaoke, the Dictation answer too):
+`voicevox_generate_story_audio` / `lesson_voice` write each line's `moras` with its `mouth`, and a lesson voiced before
+gets them from one audio query per clip, no new synthesis. For TikTok / Reels / Shorts pass
 `aspect: "9:16"` to `lesson_preview` and `lesson_export_mp4` (1080×1920; each scene framed round its people, the
 caption under the frame, shrunk to fit and kept inside the box every app leaves clear — x 120–888, y 288–1248 of
 1080×1920, `PORTRAIT_SAFE` in `web/src/engine/portrait.ts`: a layout probe fails the export when a caption or TIẾP TỤC
@@ -119,9 +135,21 @@ written), `mascot_export_motion` / `mascot_import_motion` (a motion card for ano
 (a Studio sprite / rig export palette-locked into a lesson's `assets`, with a provenance record; `asset_key` a-z 0-9 _ -).
 A lesson's own guests and motions (`story.mascotCast.guests`, `story.mascotMotions`) pass the same checks in the validator
 (`[Mascot Cast]`, `[Mascot Motion]`). Tools carry MCP annotations: the checks are read-only, the in-place edits destructive.
+Every tool of the server: a relative path is from the repo root (the server runs in `mcp-server/`); it writes only in the
+repo, the system temp folder, the lessons folder and `JP_STUDIO_ALLOWED_ROOTS`; a failure is an `isError` result with
+its reason (an answer `{"error": …}` too); `lesson_preview` / `lesson_export_mp4` / `lesson_export_status` add their
+frames as one contact-sheet image (`pictures: false` leaves it out); a save without `base_version` answers a `warning`.
+A tool's description is short; its full text is the resource `jp://guide/<topic>` (`lessons`, `songs`, `direction`,
+`pixel`, `story-schema`, …; `jp_guide("<topic>")` for a client without resources), a lesson is `jp://lesson/<id>`, and
+the prompts `make_lesson` / `add_song` / `review_lesson` carry the workflows. `JP_STUDIO_TOOLSETS=studio,voice` loads
+only those groups of tools (`jp://guide/toolsets`).
 Every MP4 is H.264 in BT.709 (tagged, so players show the art's own colours), its sound at 48 kHz brought to −16 LUFS
 under a −2 dBTP limiter (`--lufs`), moov first (`+faststart`), and read back after the encode (frames, tags,
-loudness: a mismatch fails the export).
+loudness: a mismatch fails the export). `--workers N|auto` renders it in parts at once, each on its own page of the
+same virtual clock (`JP_STUDIO_MP4_WORKERS` for the MCP export): the same frames as one page's (`npm run
+test:parallel`). The same MP4 on another machine: the render image (`Dockerfile`: the exporter's Chromium, ffmpeg from
+a dated Ubuntu snapshot, the app's fonts as checked files — `docker run --rm -v "$PWD/out:/out" jp-pixel-story-render
+--story <id> --out /out/<id>.mp4`); the report's `renderer` names what a video was made with.
 
 ## Direction: how a lesson looks, moves, is shot and cut (`direction_list`)
 
@@ -242,6 +270,6 @@ Read schema references before creating files:
    - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
    - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
-   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at).
+   - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files; `--workers auto` in parts at once; subtitles beside it), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at), or the render image (`docker build -t jp-pixel-story-render .`) for the same frames on any machine.
    - Releasing one lesson on its own: `cd mcp-server && uv run python lesson_package.py build <id>` (or タヌ Studio's 📦 Xuất gói) → `<id>.lesson.zip` with its credits (author + licence, `VOICEVOX:<character>` per voice); it opens from the home page's 📦 Mở gói bài and records with `exporter --package` (format: `references/story-schema.md`).
    - Deploy live to GitHub Pages via `git push origin main` (CI re-runs all of the above before deploying).

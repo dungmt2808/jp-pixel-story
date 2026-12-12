@@ -17,10 +17,8 @@
   board shows exactly what a scene gets. `?t=1.3` picks the moment (tears fall), `?only=sad` one row set.
 -->
 <canvas id="c"></canvas>
-<script src="mascots.js"></script>
-<script src="world.js"></script>
-<script src="keyframes.js"></script>
-<script>
+<script type="module">
+import * as MM from "./mm.js";
 (async () => {
   const FACES = [
     { ja: "ふつう", vi: "bình thường", act: "idle", pose: { eyes: "dot", mouth: "smile" } },

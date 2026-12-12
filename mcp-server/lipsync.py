@@ -17,6 +17,8 @@ import struct
 from pathlib import Path
 from typing import Any
 
+import safe_write
+
 BILABIAL = {"m", "my", "b", "by", "p", "py"}
 
 
@@ -26,6 +28,42 @@ def _shape(vowel: str | None) -> str:
     if vowel in ("N", "cl", "pau") or vowel.isupper():  # ん, っ, pause, devoiced (す in です)
         return "n"
     return vowel if vowel in ("a", "i", "u", "e", "o") else "n"
+
+
+def _clip_scale(query: dict[str, Any], spoken: float, duration: float | None) -> float:
+    """query seconds -> clip seconds: the real WAV length when known (exact whatever speed / pause scaling the
+    engine applied), else the query's speedScale"""
+    total = spoken + float(query.get("postPhonemeLength") or 0.0)
+    if duration and total > 0:
+        return duration / total
+    return 1.0 / float(query.get("speedScale") or 1.0)
+
+
+def mora_marks(query: dict[str, Any], duration: float | None = None) -> list[tuple[float, str]]:
+    """(onset, mora) of every mora of one clip — where its consonant starts, else its vowel — timed exactly as
+    mouth_marks. Pauses are no mora. The caption lights up by them (karaoke, web/src/engine/karaoke.ts)."""
+    pause_scale = float(query.get("pauseLengthScale") or 1.0)
+    t = float(query.get("prePhonemeLength") or 0.0)
+    out: list[tuple[float, str]] = []
+    for phrase in query.get("accent_phrases") or []:
+        for mora in phrase.get("moras") or []:
+            out.append((t, str(mora.get("text") or "").strip()))
+            t += float(mora.get("consonant_length") or 0.0) + float(mora.get("vowel_length") or 0.0)
+        pause = phrase.get("pause_mora")
+        if pause:
+            t += float(pause.get("vowel_length") or 0.0) * pause_scale
+    k = _clip_scale(query, t, duration)
+    return [(round(tm * k, 3), text) for tm, text in out]
+
+
+def mora_string(query: dict[str, Any], duration: float | None = None) -> str:
+    """"0.10:コ 0.24:ン 0.31:ニ …" — a line's `moras`"""
+    return " ".join(f"{tm:.2f}:{text}" if text and ":" not in text else f"{tm:.2f}" for tm, text in mora_marks(query, duration))
+
+
+def lip_timing(query: dict[str, Any], duration: float | None = None) -> dict[str, str]:
+    """what a voiced line gets from its clip's query: `mouth` (lip sync) and `moras` (karaoke)"""
+    return {"mouth": mouth_string(query, duration), "moras": mora_string(query, duration)}
 
 
 def mouth_marks(query: dict[str, Any], duration: float | None = None) -> list[tuple[float, str]]:
@@ -49,11 +87,7 @@ def mouth_marks(query: dict[str, Any], duration: float | None = None) -> list[tu
             marks.append((t, "n"))
             t += float(pause.get("vowel_length") or 0.0) * pause_scale
     marks.append((t, "n"))
-    total = t + float(query.get("postPhonemeLength") or 0.0)
-    if duration and total > 0:
-        k = duration / total
-    else:
-        k = 1.0 / float(query.get("speedScale") or 1.0)
+    k = _clip_scale(query, t, duration)
     out: list[tuple[float, str]] = []
     for tm, shape in marks:
         tm = round(tm * k, 3)
@@ -255,8 +289,37 @@ def fill_story_mouths(story_dir: str | Path, overwrite: bool = False, rhubarb_bi
                 visit(v)
 
     visit(story)
+    changed_meanwhile = False
     if write and done:
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(story, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
-        tmp.replace(path)
-    return {"story": str(path), "filled": done, "missingAudio": missing, "written": bool(write and done)}
+        # under the lesson's lock (safe_write: タヌ Studio's server, lesson_edit): a save made while the clips were
+        # read keeps its edits, and gets the mouths of the clips still on it (same audioUrl and ttsHash)
+        with safe_write.locked(path):
+            now = path.read_text(encoding="utf-8")
+            if now != text:
+                changed_meanwhile = True
+                mouths = {(n.get("audioUrl"), n.get("ttsHash")): n["mouth"] for n in _with_audio(story) if n.get("mouth")}
+                story = json.loads(now)
+                indent = safe_write.json_indent(now)
+                for node in _with_audio(story):
+                    sung = bool(node.get("lyrics")) and bool(node.get("mouth"))
+                    got = mouths.get((node.get("audioUrl"), node.get("ttsHash")))
+                    if got and not sung and (overwrite or not node.get("mouth")):
+                        node["mouth"] = got
+            safe_write.atomic_write_text(path, json.dumps(story, ensure_ascii=False, indent=indent) + "\n")
+    return {"story": str(path), "filled": done, "missingAudio": missing, "written": bool(write and done),
+            **({"changedMeanwhile": True} if changed_meanwhile else {})}
+
+
+def _with_audio(node: Any) -> list[dict[str, Any]]:
+    """every object in a story with an `audioUrl` (lines, doneLine, stepLines, tap lines)"""
+    out: list[dict[str, Any]] = []
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, list):
+            stack.extend(reversed(n))
+        elif isinstance(n, dict):
+            if isinstance(n.get("audioUrl"), str) and n["audioUrl"]:
+                out.append(n)
+            stack.extend(v for v in reversed(list(n.values())) if isinstance(v, (dict, list)))
+    return out

@@ -30,6 +30,8 @@ import {
   PixelRepeatIcon,
   PixelTranslateIcon,
 } from "./PixelIcons";
+import { karaokeOf } from "../engine/karaoke";
+import { KaraokeHighlighter } from "../engine/karaokeDom";
 import { RubyText } from "./RubyText";
 
 interface DictationViewProps {
@@ -77,6 +79,9 @@ export function DictationView({
   });
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // shadowing: the answer lights up mora by mora while its clip plays (engine/karaoke.ts)
+  const answerRef = useRef<HTMLDivElement | null>(null);
+  const karaokeRef = useRef<KaraokeHighlighter | null>(null);
   const loopTimerRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -132,6 +137,24 @@ export function DictationView({
     audio.addEventListener("error", () => setIsPlaying(false), { once: true });
     void audio.play().catch(() => setIsPlaying(false));
   }, [item, loop, speed, stopAudio]);
+
+  useEffect(() => {
+    const kh = (karaokeRef.current ??= new KaraokeHighlighter("jp-karaoke-dict"));
+    if (!revealed || !isPlaying || !item) {
+      kh.clear();
+      return;
+    }
+    let raf = 0;
+    const tick = () => {
+      kh.update(answerRef.current, item.id, () => karaokeOf(item.jaRuby, item), audioRef.current?.currentTime ?? 0);
+      raf = window.requestAnimationFrame(tick);
+    };
+    tick();
+    return () => {
+      window.cancelAnimationFrame(raf);
+      kh.clear();
+    };
+  }, [revealed, isPlaying, item]);
 
   // Update playback rate dynamically if user clicks a speed pill while playing
   useEffect(() => {
@@ -651,7 +674,7 @@ export function DictationView({
           {revealed && (
             <div className="dict-answer-card">
               <div className="dict-answer-label">ĐÁP ÁN CHUẨN · NGHE &amp; ĐỌC THEO (SHADOWING)</div>
-              <div className="dict-answer-ja">
+              <div className="dict-answer-ja" ref={answerRef}>
                 <RubyText segments={item.jaRuby} showFurigana={showFurigana} />
               </div>
               <div className="dict-answer-vi">{item.vi}</div>

@@ -13,6 +13,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { chromium } from "playwright";
 import { DIST, LABS, listen, needDist, scratchStories, serveFiles, startFakeVoicevox, startStudioServer } from "./studio_harness.mjs";
@@ -63,6 +64,8 @@ try {
   await page.goto(`${STUDIO}/studio.html`);
   await page.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
   await page.click('.tabs button[data-tab="lesson"]');
+  // studio_server.py serves the built app at /app/: the lesson tab previews there unless told otherwise
+  assert.equal(await page.inputValue("#lessonApp"), `${STUDIO}/app/`, "the default app is the server's /app/");
   await page.fill("#lessonApp", APP + "/");
   await page.dispatchEvent("#lessonApp", "change");
 
@@ -78,6 +81,30 @@ try {
   assert.deepEqual(catalog.map((e) => [e.id, e.kind, e.sceneCount]), [[ID, "engine", 2]]);
   assert.equal(await page.evaluate(() => window.__lesson.scene), 1, "opens on the dialogue scene");
   ok("+ Bài mới: web/public/stories/<id>/story.json + its catalog entry, opened on the stage");
+
+  // no app at the address: the pane says so and how to start one (it showed the browser's broken-page icon);
+  // then the server's own /app/ (same origin) plays the new lesson, read from the scratch folder
+  const setApp = async (url) => { await page.fill("#lessonApp", url); await page.dispatchEvent("#lessonApp", "change"); };
+  // a port nothing listens on (a free one, closed again: Chrome refuses the "unsafe" ones such as 9 outright)
+  const deadPort = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
+  const DEAD = `http://127.0.0.1:${deadPort}/`;
+  const errorsBefore = errors.length;
+  await setApp(DEAD);
+  await page.click("#lessonPlay");
+  await page.waitForFunction(() => window.__lessonPreviewDown, null, { timeout: 15000 });
+  const down = await page.locator("#lessonFrame").getAttribute("srcdoc");
+  assert.ok(/Không mở được app/.test(down) && down.includes(DEAD) && /npm run (build|dev)/.test(down), down);
+  assert.ok((await page.textContent("#lessonPreviewNote")).includes(`không mở được app ở ${DEAD}`));
+  // the probe's refused connection is the browser's own console line: expected here, nothing else is
+  errors.splice(errorsBefore, errors.length, ...errors.slice(errorsBefore).filter((e) => !/net::ERR_CONNECTION_REFUSED/.test(e)));
+  await setApp("");
+  await page.click("#lessonPlay");
+  await page.waitForFunction(() => window.__lessonPreviewSent >= 1, null, { timeout: 20000 });
+  assert.ok(page.frames().some((f) => f.url().startsWith(`${STUDIO}/app/?story=${ID}`)), page.frames().map((f) => f.url()).join(" "));
+  await page.evaluate(() => { window.__lessonPreviewSent = 0; window.__lessonPreviewDown = null; });
+  await setApp(APP + "/");
+  await page.click("#lessonViewStage"); // back to the stage the lesson was made on
+  ok("preview: an address with no app says so in the pane (and how to start one); the server's /app/ plays the lesson");
 
   // 2. two mascots placed on the stage (dragged where the teacher wants them)
   await page.waitForFunction(() => window.__lessonStage && window.__lessonStage.people.length === 2);
@@ -287,9 +314,59 @@ try {
   assert.equal(await web.evaluate(() => window.__lesson.story.scenes[1].lines[0].jaPlain), "おはよう、ピヨ！");
   assert.equal(await web.evaluate(() => document.querySelector("#lessonDirty").textContent), "", "saved: nothing pending");
   assert.match(await web.textContent('#lessonList li[data-id="web-lesson"]'), /máy này/);
+  assert.ok(await web.locator("#lessonBlocks").isDisabled(), "📚 needs the server (lesson_cli.mjs runs the op)");
   await wctx.close();
   site.close();
   ok("website: a new lesson is kept in the browser, saved there and back after a reload");
+
+  // 12. 📚 the block library: a ready-made scene (set, people, lines, cues, a tap game) with the roles recast
+  const bctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const lib = await bctx.newPage();
+  watch(lib);
+  await lib.goto(`${STUDIO}/studio.html`);
+  await lib.waitForFunction(() => window.__studioReady === true, null, { timeout: 20000 });
+  await lib.click('.tabs button[data-tab="lesson"]');
+  await lib.click(`#lessonList li[data-id="${ID}"]`);
+  await lib.waitForFunction(() => window.__lesson.story && window.__lesson.story.scenes.length === 3, null, { timeout: 10000 });
+  await lib.locator("#lessonScenes li").nth(1).click();
+  const beforeIds = await lib.evaluate(() => window.__lesson.story.scenes.map((sc) => sc.id));
+  await lib.click("#lessonBlocks");
+  const bdlg = lib.locator("#lessonBlocksDlg");
+  await bdlg.locator(".block-card").first().waitFor();
+  const names = await lib.evaluate(() => Object.keys(window.__lessonBlocks));
+  assert.deepEqual(await bdlg.locator(".block-card").evaluateAll((els) => els.map((e) => e.dataset.block)), names);
+  assert.ok(names.length >= 6, `${names.length} blocks`);
+  await lib.waitForFunction(() => [...document.querySelectorAll("#lessonBlocksDlg .block-card img")].every((i) => i.complete && i.naturalWidth >= 240));
+  const card = bdlg.locator('.block-card[data-block="kaimono"]');
+  // one character for both roles: refused, nothing inserted
+  await card.locator('select[data-role="a"]').selectOption("neko");
+  await card.getByRole("button", { name: "Chèn" }).click();
+  await card.locator("small.hint", { hasText: "mỗi vai một nhân vật" }).waitFor();
+  await card.locator('select[data-role="a"]').selectOption("piyo");
+  await card.locator('select[data-role="b"]').selectOption("daifuku");
+  await card.getByRole("button", { name: "Chèn" }).click();
+  await lib.waitForFunction(() => window.__lastBlockInsert, null, { timeout: 30000 });
+  const inserted = await lib.evaluate(() => window.__lastBlockInsert);
+  const after = await lib.evaluate(() => ({ ids: window.__lesson.story.scenes.map((sc) => sc.id), at: window.__lesson.scene, sc: window.__lesson.story.scenes[2], dirty: document.querySelector("#lessonDirty").textContent }));
+  assert.deepEqual(after.ids, [...beforeIds.slice(0, 2), ...inserted.scenes, ...beforeIds.slice(2)], "inserted after the scene chosen");
+  assert.equal(after.at, 2, "the new scene is selected");
+  assert.deepEqual(inserted.cast, { a: "piyo", b: "daifuku" });
+  assert.deepEqual(Object.keys(after.sc.people).sort(), ["daifuku", "piyo"], "the roles recast: ピヨ buys, ダイフク sells");
+  assert.deepEqual([...new Set(after.sc.lines.map((l) => l.voice))].sort(), ["daifuku", "piyo"]);
+  assert.equal(after.sc.interaction.type, "tap");
+  assert.deepEqual(after.sc.interaction.spots.map((sp) => sp.label), ["わたあめ"]);
+  for (const id of [...after.sc.lines.map((l) => l.id), after.sc.interaction.doneLine.id]) assert.ok(inserted.needsVoice.includes(id), `${id} waits for 🔊`);
+  assert.ok(inserted.quick.ok, (inserted.quick.issues || []).join("\n"));
+  assert.ok(after.dirty, "a change to save");
+  assert.equal(await bdlg.count(), 0, "the dialog closed");
+  // the route refuses what it cannot do, with the reason
+  const draftNow = await lib.evaluate(() => window.__lesson.story);
+  const badRes = await fetch(`${STUDIO}/api/story/ops`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story: draftNow, ops: [{ op: "insert_block", block: "nope" }] }) });
+  const bad = { status: badRes.status, body: await badRes.json() };
+  assert.equal(bad.status, 400);
+  assert.match(bad.body.error, /block 'nope'.*kaimono/);
+  await bctx.close();
+  ok(`📚 library: ${names.length} blocks with pictures; お店 inserted as ${inserted.scenes.join(", ")} with ピヨ and ダイフク, its tap game and lines ready for 🔊`);
 
   assert.deepEqual(errors, [], errors.join("\n"));
   ok("no page errors");

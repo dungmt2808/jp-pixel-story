@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * タヌ Studio's lesson tab on the command line: the same lesson.js the Studio's buttons call (MM.Lesson), run on a
+ * タヌ Studio's lesson tab on the command line: the same lesson.js the Studio's buttons call (Lesson), run on a
  * story.json given on stdin. The MCP tools (mcp-server/lesson_tools.py: lesson_create, lesson_edit, lesson_check)
  * call this, so a command and a click make the same lesson.
  *
@@ -19,35 +19,29 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import * as MM from "./mm.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dataFile = (env, name) => (process.env[env] ? path.resolve(process.env[env]) : path.join(HERE, name));
 const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
 
-// ------------------------------------------------------------------ the Studio's code in a sandbox (no drawing)
-function noCanvas() {
-  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) })), set: (t, k, v) => { t[k] = v; return true; } });
-  return { width: 1, height: 1, getContext: () => ctx };
-}
+// ------------------------------------------------------------------ the Studio's code (no drawing)
+/**
+ * The Studio's API (mm.js: the mascot core, the sets — SET_FEET reads the ground of the village and the snowfield —
+ * and lesson.js) with the Studio's data loaded. One module instance per process: each call loads the data files again
+ * into its registries (the motions cleared first, the guests and palette replaced), so a call sees exactly the files'
+ * motions and characters, as a fresh Studio page would.
+ */
 export function loadStudio() {
-  const sandbox = {
-    window: { MM: {} }, document: { createElement: noCanvas }, console, Math, Object, Array, Number, String, Set, Map, Uint8Array, Uint32Array,
-    Int16Array, Uint8ClampedArray, Float32Array, JSON, Error, performance, URL,
-  };
-  vm.createContext(sandbox);
-  // the sets' code too: SET_FEET reads the ground of the village (MM.FEET) and the snowfield (MM.SNOW_GROUND) from them
-  for (const f of ["mascots.js", "world.js", "world2.js", "world3.js", "props.js", "keyframes.js", "motioncard.js", "lesson.js"]) {
-    vm.runInContext(fs.readFileSync(path.join(HERE, f), "utf8"), sandbox, { filename: f });
-  }
-  const MM = sandbox.window.MM;
   const characters = readJson(dataFile("CHARACTERS_JSON", "characters.json"), { palette: {}, guests: {} });
-  MM.loadCharacters(characters);
   const motions = readJson(dataFile("MOTIONS_JSON", "motions.json"), {});
+  MM.clearMotions("");
+  MM.loadCharacters(characters);
   MM.loadMotions(JSON.parse(JSON.stringify(motions)));
   const staged = readJson(dataFile("SCENES_JSON", "scenes.json"), { scenes: {} }).scenes || {};
-  return { MM, motions, characters, staged };
+  const blocks = readJson(dataFile("BLOCKS_JSON", "blocks.json"), { blocks: {} }).blocks || {};
+  return { MM, motions, characters, staged, blocks };
 }
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -87,13 +81,14 @@ export const OPS = {
   set_direction: "{direction: preset | {preset, autoShots?, visual?, motion?, camera?, edit?} | null} — the lesson's direction kit (info.direction): a shot for every line, a transition for every scene change, motion timing, listener dimming (null: the classic player)",
   set_shot: "{line, shot: 'cu' | 'cu push_in' | {size, move, on?, to?, dur?} | null} — the camera on one line (wins over the planned shot; on: left, right, both or a person of the scene)",
   set_transition: "{scene, transition: 'wipe' | {type, dur?, dir?, color?} | null} — the way INTO a scene (wins over the edit grammar)",
+  insert_block: "{block, after?, cast?: {a: 'neko', b: …}} — a ready-made scene (blocks.json, info.blocks: greeting, introductions, shopping, counting game, directions, goodbye) after `after` (default: the last), its roles played by `cast` (default the block's): its set, people, lines, cues and game made by these same ops",
 };
 const ALIASES = { move_person: "set_person", set_text: "set_line", set_reading: "set_line", set_voice: "set_line" };
 const STORY_FIELDS = new Set(["titleJa", "titleVi", "level", "author", "license", "series", "characterCard", "reading"]);
 const OWN_OPS = new Set(["lines", "people", "cues", "interaction"]);
 
 // ------------------------------------------------------------------ the ops
-function makeOps(MM, motions, staged) {
+function makeOps(MM, motions, staged, blocks = {}) {
   const ML = MM.Lesson;
   const mascots = (story) => new Set([...Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")), ...Object.keys((isObj(story.mascotCast) && story.mascotCast.guests) || {})]);
   const actions = (story) => new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions), ...ML.packActions(story.mascotMotions), ...ML.PERSON_POSES]);
@@ -228,7 +223,56 @@ function makeOps(MM, motions, staged) {
     return { scene: sc.id, type: kind, ...(kind === "drag" ? { items: sc.interaction.items.map((it) => it.id), clashes: ML.dragClashes(sc) } : { spots: sc.interaction.spots.map((s) => s.id) }) };
   };
 
-  return {
+  /** insert_block: a block's ops with its roles cast (@a → the mascot, {{a}} → its name in the words) and what an op made
+   * named by `as` ($name → that scene / line id); each put_scene of the block goes after the one before, under a free id */
+  const insertBlock = (ops, story, a) => {
+    const block = isObj(blocks[a.block]) ? blocks[a.block] : fail(`block '${a.block}': ${Object.keys(blocks).join(", ") || "none (blocks.json)"}`);
+    const roles = { ...(block.roles || {}), ...(isObj(a.cast) ? a.cast : {}) };
+    const cast = mascots(story);
+    for (const [r, who] of Object.entries(roles)) {
+      if (!(r in (block.roles || {}))) fail(`cast.${r}: the block's roles are ${Object.keys(block.roles || {}).join(", ")}`);
+      if (!cast.has(who)) fail(`cast.${r} '${who}': ${[...cast].join(", ")}`);
+    }
+    if (new Set(Object.values(roles)).size !== Object.keys(roles).length) fail(`cast: one character per role (${JSON.stringify(roles)})`);
+    // the name said in the words: its kana (ネコ座長 → ネコ: a kanji title would need its furigana)
+    const names = Object.fromEntries(Object.entries(roles).map(([r, who]) => {
+      const full = (MM.DEFS[who] && MM.DEFS[who].name) || who;
+      return [r, (full.match(/^[\u3040-\u30ffー]+/) || [full])[0]];
+    }));
+    const refs = {};
+    const fill = (v) => {
+      if (typeof v === "string") {
+        if (/^@\w+$/.test(v) && roles[v.slice(1)]) return roles[v.slice(1)];
+        if (/^\$\w+$/.test(v)) return v.slice(1) in refs ? refs[v.slice(1)] : fail(`block ${a.block}: ${v} before the op that makes it`);
+        // {{a}}: the name in the Japanese (タヌ), {{a:vi}}: in the Vietnamese (Tanu)
+        return v.replace(/\{\{(\w+)(:vi)?\}\}/g, (m, r, vi) => (!roles[r] ? m : vi ? roles[r][0].toUpperCase() + roles[r].slice(1) : names[r]));
+      }
+      if (Array.isArray(v)) return v.map(fill);
+      return isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
+    };
+    let after = a.after !== undefined ? sceneIndex(story, a.after) : story.scenes.length - 1;
+    const made = [];
+    (block.ops || []).forEach((raw, k) => {
+      const { as, ...o } = fill(raw);
+      const name = ALIASES[o.op] || o.op;
+      if (name === "insert_block" || !ops[name]) fail(`block ${a.block} ops[${k}]: unknown op '${o.op}'`);
+      if (name === "put_scene") {
+        let id = (isObj(o.json) && o.json.id) || a.block, n = 2;
+        while (story.scenes.some((x) => isObj(x) && x.id === id)) id = `${(o.json && o.json.id) || a.block}_${n++}`;
+        o.json = { ...o.json, id };
+        o.after = after;
+        delete o.scene;
+      }
+      let res;
+      try { res = ops[name](story, o); } catch (e) { fail(`block ${a.block} ops[${k}] ${o.op}: ${e.message}`); }
+      if (name === "put_scene") { after = res.index; made.push(res.scene); }
+      if (as) refs[as] = res.line ?? res.scene ?? res.person;
+    });
+    return { block: a.block, scenes: made, cast: roles };
+  };
+
+  const self = {
+    insert_block: (story, a) => insertBlock(self, story, a),
     set_story(story, a) {
       setFields(story, a.fields, (k) => STORY_FIELDS.has(k), "set_story");
       return { fields: Object.keys(a.fields) };
@@ -562,6 +606,7 @@ function makeOps(MM, motions, staged) {
       return { scene: sc.id, transition: sc.transition };
     },
   };
+  return self;
 }
 
 /** what is wrong with a line's `shot` (shots.ts parseShot), or "" */
@@ -623,9 +668,10 @@ function changes(a, b, limit = 80) {
 
 // ------------------------------------------------------------------ commands
 export function run(req, studio = loadStudio()) {
-  const { MM, motions, staged } = studio;
+  const { MM, motions, staged, blocks = {} } = studio;
   const ML = MM.Lesson;
-  const quick = (story, baseline) => ML.quickCheck(story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions, audioBaseline: baseline,
+  // audioLater: a line without a voice is in needsVoice, not also an [Audio] warning
+  const quick = (story, baseline) => ML.quickCheck(story, { codeActions: Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), motions, audioBaseline: baseline, audioLater: true,
     mascots: Object.keys(MM.DEFS).filter((k) => !k.startsWith("__")) });
   // the lines 🔊 "Giọng câu đã đổi" would voice (studio.js linesNeedingVoice): words to say, no clip of these words
   const needsVoice = (story, baseline) => {
@@ -649,6 +695,9 @@ export function run(req, studio = loadStudio()) {
         actions: [...new Set([...Object.keys(MM.ACT).filter((n) => !n.startsWith("__")), ...ML.packActions(motions)])].sort(),
         personPoses: ML.PERSON_POSES,
         stagedScenes: Object.fromEntries(Object.entries(staged).map(([k, s]) => [k, `${s.set}: ${(s.actors || []).map((x) => `${x.who} ${x.action}`).join(", ")}`])),
+        // ready-made scenes for insert_block: what each teaches, its roles (cast: {role: character}), its picture
+        blocks: Object.fromEntries(Object.entries(blocks).map(([k, b]) => [k, { title: b.title, titleJa: b.titleJa, level: b.level, about: b.about,
+          roles: b.roles, game: b.game || null, thumb: b.thumb || null }])),
         direction: DIRECTIONS && {
           presets: Object.fromEntries(Object.entries(DIRECTIONS.presets).map(([k, p]) => [k, p.use])),
           shots: Object.fromEntries(Object.entries(DIRECTIONS.shots).map(([k, v]) => [k, v.use])),
@@ -676,7 +725,7 @@ export function run(req, studio = loadStudio()) {
       const before = clone(req.story);
       const story = clone(req.story);
       const baseline = ML.audioBaseline(isObj(req.baseline) ? req.baseline : before);
-      const ops = makeOps(MM, motions, staged);
+      const ops = makeOps(MM, motions, staged, blocks);
       const results = [];
       req.ops.forEach((o, k) => {
         const name = isObj(o) ? ALIASES[o.op] || o.op : null;

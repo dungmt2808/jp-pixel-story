@@ -70,7 +70,7 @@ def _check_ease(spec: Any) -> bool:
 
 
 def validate_motion_spec(name: str, m: Any, known_actions: set[str] | None = None) -> list[str]:
-    """Validate one solo motion dict against keyframes.js schema."""
+    """Validate one solo motion dict against the mascot core's checkMotion rules (web/src/engine/mascot/keyframes.ts)."""
     issues: list[str] = []
     if not isinstance(m, dict):
         return [f"[Motion] {name}: expected object"]
@@ -137,7 +137,7 @@ def validate_motion_spec(name: str, m: Any, known_actions: set[str] | None = Non
 
 
 def validate_duet_spec(name: str, d: Any, known_actions: set[str] | None = None) -> list[str]:
-    """Validate one duet dict against keyframes.js checkDuet rules."""
+    """Validate one duet dict against the mascot core's checkDuet rules (web/src/engine/mascot/keyframes.ts)."""
     issues: list[str] = []
     if not isinstance(d, dict):
         return [f"[Duet] {name}: expected object"]
@@ -187,7 +187,7 @@ def validate_duet_spec(name: str, d: Any, known_actions: set[str] | None = None)
 
 
 def validate_guest_spec(key: str, spec: Any) -> list[str]:
-    """Validate a custom biped/bird guest spec against mascots.js checkCharacter rules."""
+    """Validate a custom biped/bird guest spec against the mascot core's checkCharacter rules (web/src/engine/mascot/cast.ts)."""
     issues: list[str] = []
     if not GUEST_KEY_RE.match(key):
         issues.append(f"[Character] {key}: key must match ^[a-z][a-z0-9_]{{1,23}}$")

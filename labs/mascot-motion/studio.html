@@ -64,6 +64,7 @@
       <ul id="lessonList" class="list"></ul>
       <div class="group-h">Cảnh của bài<span class="grow"></span>
         <button id="lessonSceneAdd" class="mini" title="Cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn">+ cảnh</button>
+        <button id="lessonBlocks" class="mini" title="Thư viện cảnh làm sẵn (chào hỏi, tự giới thiệu, mua hàng, đếm, hỏi đường, tạm biệt): chọn ai đóng vai, chèn sau cảnh đang chọn — bối cảnh, thoại, động tác, trò chơi (cần studio_server.py)">📚 Thư viện</button>
       </div>
       <ul id="lessonScenes" class="list"></ul>
       <div id="lessonCreditsBox" hidden>
@@ -113,6 +114,7 @@
         <button id="lessonPackage" title="Gói bài (.lesson.zip): story.json của bản đang sửa + mọi file giọng / hình bài dùng + ghi công — mở trên trang bằng 📦 Mở gói bài, xuất MP4 bằng exporter --package (cần studio_server.py)">📦 Xuất gói</button>
         <button id="lessonVideo" title="Video MP4 của bản đang sửa (chưa cần lưu), làm từ gói bài: phụ đề dưới khung, thẻ ghi công ở cuối, kèm đoạn mô tả để đăng (cần studio_server.py + web/dist)">🎬 Xuất video</button>
         <select id="lessonVideoAspect" title="Khung video: ngang 16:10 (YouTube, lớp học) hoặc dọc 9:16 1080×1920 (TikTok / Reels / Shorts)"><option value="16:10">ngang 16:10</option><option value="9:16">dọc 9:16</option></select>
+        <button id="lessonTimeline" title="Timeline của bản đang sửa: mỗi cảnh, mỗi câu (lúc nào, dài bao lâu), trò chơi, nhạc — đo bằng chính player trên đồng hồ của MP4; bấm một câu để xem thử từ câu đó (cần studio_server.py + web/dist)">⏱ Timeline</button>
         <button id="lessonSong" title="Bài hát của cảnh đang chọn: viết bản nhạc (nốt, hợp âm, lời), kiểm tra, hát thử, rồi chèn thành một câu hát (cần studio_server.py + VOICEVOX)">♪ Bài hát</button>
         <label title="Địa chỉ app chính (web/): trên trang web là ../../, ở máy là npm run dev (http://127.0.0.1:5173/)"><span>App</span><input id="lessonApp" type="text"></label>
         <span class="grow"></span>
@@ -297,15 +299,6 @@
     </div>
   </aside>
 </main>
-<script src="mascots.js"></script>
-<script src="world.js"></script>
-<script src="world2.js"></script>
-<script src="world3.js"></script>
-<script src="props.js"></script>
-<script src="keyframes.js"></script>
-<script src="motioncard.js"></script>
-<script src="lesson.js"></script>
-<script src="gif.js"></script>
-<script src="studio.js"></script>
+<script type="module" src="studio.js"></script>
 </body>
 </html>

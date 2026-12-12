@@ -13,7 +13,7 @@ AI agent không xem được MP4 thì mở ảnh `videos/<tên>_sheet.jpg`: 12 k
 
 | Video | Trang | Nguồn chính | Cho thấy |
 | :-- | :-- | :-- | :-- |
-| `videos/korokoro_mura.mp4` | `index.html` | `demo.js`, `world.js`, `mascots.js` | nền parallax sống, ngày → đêm, chạm / kéo-thả, người nghe phản ứng |
+| `videos/korokoro_mura.mp4` | `index.html` | `demo.js`, `world.js`, `mm_core.js` | nền parallax sống, ngày → đêm, chạm / kéo-thả, người nghe phản ứng |
 | `videos/tanu_gekijo_tsuru.mp4` | `theater.html` | `theater_src.js`, `world2.js`, `MM.COSTUMES` | dàn cố định đóng vai (trang phục, ぽん, khách mời), 8 giọng VOICEVOX |
 | `videos/amu_tsuru.mp4` | `crafts.html` | `crafts_src.js`, `props.js`, `motions.json` | hành động khó = keyframe + đạo cụ + trạng thái đạo cụ + vật lý dây |
 | `videos/gyu_hug.mp4` | `hug.html` | `hug_src.js`, `hug_duet` trong `motions.json` | chuyển động lấy từ clip Veo, tay chính trước / tay phụ sau, điểm chạm |
@@ -57,8 +57,9 @@ cho bước trộn tiếng). Duyệt nhanh trước khi ghi: `PAGE=tsukimi.html 
 6. Tập có tương tác thì thêm vào `MASCOT_EPISODES` trong `web/src/components/StoryLibrary.tsx` để lên web.
 7. Muốn tập thành **bài học** (ふりがな / Dịch / đọc bài / quiz / Daily Dictation / xuất MP4 bằng `exporter`): port sang
    `story.json` như お月見 — `art-src/tsukimi/build_story.py` dựng truyện từ chính kịch bản, giọng và bối cảnh của tập
-   (`set:village` / `set:engawa` / `set:moon_close` vẽ bằng `world*.js` của thư mục này). Sửa `world*.js` / `mascots.js`
-   là sửa luôn bài học: chạy `cd web && npm test` (có test giống-từng-pixel) và `exporter` `check:all`.
+   (`set:village` / `set:engawa` / `set:moon_close` vẽ bằng `world*.js` của thư mục này). Sửa `world*.js` / lõi mascot
+   (`web/src/engine/mascot/`, trang lab nạp bản dựng `mm_core.js`: `cd web && npm run gen:labs-core`) là sửa luôn bài học:
+   chạy `cd web && npm test` (test golden giữ từng pixel của lõi đã duyệt) và `exporter` `check:all`.
 
 ## Lỗi đã gặp, đừng lặp lại
 

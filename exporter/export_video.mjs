@@ -26,14 +26,21 @@
  *   Every MP4 is H.264 High in BT.709 (tagged), sound at 48 kHz brought to -16 LUFS (--lufs N | off) under a
  *   look-ahead limiter, moov first (+faststart); it is read back (frames, tags, loudness) and a mismatch fails.
  *   --verify-frames N saves N frames of the finished MP4 to <out>.frames/ to look at.
+ *   --timeline prints the lesson as it played (scenes, lines with their clips' lengths, games, from --check too) and
+ *   writes it to <id>.timeline.txt (--check) / <out>.timeline.txt; the report's `timeline` holds it in every mode.
  *   --direction <preset> plays the lesson under a direction preset of web/src/engine/direction (shots, transitions,
  *       motion; "off" = none) whatever its story.direction says: out/<id>-<preset>.mp4, to compare presets side by side.
  *   node export_video.mjs --package my-lesson.lesson.zip [--url http://…]  # a lesson package (タヌ Studio "📦 Xuất gói"):
  *       checked like the app does, handed to the page as `?package=` (nothing of the lesson needs to be on the site),
  *       its own clips mixed; the credits (VOICEVOX:<character>, …) go into the MP4's metadata and <out>.credits.txt
+ *   --local-fonts (JP_LOCAL_FONTS=1): the page's fonts from the machine, never Google Fonts (the render image,
+ *       Dockerfile: the same pinned font files, so the same pictures offline and in every run); the report's
+ *       `renderer` names the Chromium, ffmpeg and fonts a video was made with.
+ *   JP_EXPORT_PREBUILT=1: serve the web/dist already built (the image builds it once) instead of building it again.
  */
 
 import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -44,12 +51,16 @@ import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
 import { creditsSpec, descriptionText, endCreditsOpacity, setEndCreditsOpacity, showEndCredits } from "./lib/endCredits.mjs";
 import { PORTRAIT_SAFE, captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
 import { mp4Boxes, muxAtLoudness, saveFrames, videoStream } from "./lib/media.mjs";
+import { buildCues, subtitleFiles } from "./lib/subtitles.mjs";
+import { compileTimeline, timelineText } from "./lib/lessonTimeline.mjs";
+import { startVitePreview, stopServer } from "./lib/preview.mjs";
 import {
   buildAudioPlan,
   buildBgmPlan,
   findOverlaps,
   frameStepMs,
   parseArgs,
+  splitFrames,
   videoEncodeArgs,
 } from "./lib/timeline.mjs";
 
@@ -78,31 +89,14 @@ async function writeFrame(ffmpeg, png) {
   });
 }
 
-async function waitForHttp(url, maxMs = 20000) {
-  const start = Date.now();
-  while (Date.now() - start < maxMs) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {
-      // retry
-    }
-    await realSleep(250);
-  }
-  throw new Error(`Timed out waiting for web server at ${url}`);
-}
-
 async function startPreview() {
-  console.log("Building web app and starting Vite preview server...");
-  execFileSync("npm", ["run", "build"], { cwd: path.join(repoRoot, "web"), stdio: "inherit" });
-  const port = 4300 + Math.floor(Math.random() * 500);
-  const proc = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
-    cwd: path.join(repoRoot, "web"),
-    stdio: "ignore",
-  });
-  const url = `http://127.0.0.1:${port}`;
-  await waitForHttp(url);
-  return { proc, url };
+  const prebuilt = process.env.JP_EXPORT_PREBUILT === "1" && fs.existsSync(path.join(repoRoot, "web/dist/index.html"));
+  if (prebuilt) console.log("Starting Vite preview server of the app already built (JP_EXPORT_PREBUILT=1)...");
+  else {
+    console.log("Building web app and starting Vite preview server...");
+    execFileSync("npm", ["run", "build"], { cwd: path.join(repoRoot, "web"), stdio: "inherit" });
+  }
+  return startVitePreview(path.join(repoRoot, "web"), 4300 + Math.floor(Math.random() * 500));
 }
 
 /** a clip's file: under web/public, or under `--public <dir>` (a lesson served from elsewhere, e.g. a test's scratch copy) */
@@ -151,7 +145,113 @@ function creditsOf(credits, pkg) {
   return { lines, metadata };
 }
 
+const shoot = (el) => el.screenshot({ type: "png", animations: "disabled", caret: "hide" });
+
+/**
+ * Let the page finish what the last clock step started before the next one: React schedules its renders with
+ * MessageChannel tasks (real time, not the virtual clock), so a message posted now is answered after them. Every
+ * render — one page or the parts of a parallel one — steps the same way, so a frame never depends on how long the
+ * step before it took in real time.
+ */
+const settle = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let n = 0;
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => (++n < 3 ? ch.port2.postMessage(0) : resolve(true));
+        ch.port2.postMessage(0);
+      })
+  );
+
+/** one clock step of frame `i`, then the page settles */
+async function step(page, i, fps) {
+  await page.clock.runFor(frameStepMs(i, fps));
+  await settle(page);
+}
+
+/**
+ * A page playing the lesson on a paused virtual clock, ready at frame 0. Freeze time BEFORE the app runs: nothing
+ * animates until we step the clock. pauseAt alone installs the clock already paused, so the page's
+ * performance.now() starts at exactly 0. With install() first, the real 1–4 ms between the two calls were replayed
+ * into the page's clock: the story started 1–4 ms off the 16 ms animation-frame grid, differently in every run, so a
+ * frame in a scene's dither dissolve could be one dither level apart between two MP4s of the same lesson (4.31% of the
+ * pixels at 9.31 s in the release E2E).
+ */
+/** the page's Google Fonts stylesheet answered empty: its families come from the fonts installed (--local-fonts) */
+const WEB_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+
+async function openPlayer(browser, layout, target, pkg, errors, localFonts = false) {
+  const context = await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr });
+  if (localFonts) await context.route(WEB_FONTS, (route) => route.fulfill({ status: 200, contentType: "text/css", body: "/* --local-fonts */" }));
+  const page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => {
+    // a full Chrome (PW_CHANNEL=chrome) asks for /favicon.ico, which the app does not ship
+    if (m.type() === "error" && !/\/favicon\.ico$/.test(m.location()?.url ?? "")) errors.push(`console: ${m.text()}`);
+  });
+  // the console line of a failed load has no URL: name it
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
+  });
+  await page.clock.pauseAt(1000);
+  if (pkg) {
+    // the page fetches the package from its own origin; nothing of the lesson needs to be on the site
+    await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
+  }
+  await page.goto(target, { waitUntil: "load" });
+  const readyBy = Date.now() + 30000;
+  while (!(await page.evaluate(() => window.__JP_STAGE_READY__ === true))) {
+    if (Date.now() > readyBy) throw new Error("Stage never became ready (assets failed to load?)");
+    await realSleep(100);
+  }
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  return { context, page };
+}
+
+/** "ffmpeg version 6.1.1-3ubuntu5 …" → "6.1.1-3ubuntu5" */
+function ffmpegVersion() {
+  try {
+    return execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0].replace(/^ffmpeg version (\S+).*$/, "$1");
+  } catch {
+    return null;
+  }
+}
+
+/** an H.264 encoder reading PNGs on its stdin (lib/timeline.mjs videoEncodeArgs: BT.709, tagged) */
+function startEncoder(fps, file) {
+  const ff = spawn("ffmpeg", videoEncodeArgs(fps, file), { stdio: ["pipe", "inherit", "inherit"] });
+  ff.exitCode_ = null;
+  ff.on("close", (code) => {
+    ff.exitCode_ = code;
+  });
+  ff.stdin.on("error", () => {}); // surfaced through exitCode_
+  return ff;
+}
+
+async function finishEncoder(ff, what) {
+  ff.stdin.end();
+  const code = ff.exitCode_ !== null ? ff.exitCode_ : await new Promise((r) => ff.on("close", r));
+  if (code !== 0) throw new Error(`ffmpeg (${what}) exited with ${code}`);
+}
+
+/** "PROGRESS done/total" for the job that started this export (mcp-server lesson_tools: the MCP progress) */
+function progressLine(done, total) {
+  console.log(`PROGRESS ${done}/${total ?? "?"}`);
+}
+
+/** the usage at the top of this file */
+function printHelp() {
+  const head = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0];
+  const usage = head.slice(head.indexOf(" * Usage:"));
+  console.log(usage.split("\n").map((l) => l.replace(/^ \* ?/, "")).join("\n").trim());
+}
+
 async function main() {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    printHelp();
+    return;
+  }
   const opts = parseArgs(process.argv);
   let pkg = null;
   let pkgDir = null;
@@ -183,41 +283,14 @@ async function main() {
   let report;
   let audio = null;
   let verified = [];
+  let subtitles = [];
   try {
     const layout = captureLayout(opts.aspect, opts.width);
-    const context = await browser.newContext({ viewport: layout.viewport, deviceScaleFactor: layout.dpr });
-    const page = await context.newPage();
-    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-    page.on("console", (m) => {
-      // a full Chrome (PW_CHANNEL=chrome) asks for /favicon.ico, which the app does not ship
-      if (m.type() === "error" && !/\/favicon\.ico$/.test(m.location()?.url ?? "")) errors.push(`console: ${m.text()}`);
-    });
-    // the console line of a failed load has no URL: name it
-    page.on("response", (r) => {
-      if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
-    });
-
-    // Freeze time BEFORE the app runs: nothing animates until we step the clock. pauseAt alone installs the clock
-    // already paused, so the page's performance.now() starts at exactly 0. With install() first, the real 1–4 ms
-    // between the two calls were replayed into the page's clock: the story started 1–4 ms off the 16 ms animation-frame
-    // grid, differently in every run, so a frame in a scene's dither dissolve could be one dither level apart between
-    // two MP4s of the same lesson (4.31% of the pixels at 9.31 s in the release E2E).
-    await page.clock.pauseAt(1000);
     let target = `${baseUrl}/?story=${encodeURIComponent(opts.story)}&autoplay=true&record=1${layout.query}${opts.direction ? `&direction=${opts.direction}` : ""}`;
-    if (pkg) {
-      // the page fetches the package from its own origin; nothing of the lesson needs to be on the site
-      await page.route("**/__jp_package__/**", (route) => route.fulfill({ status: 200, contentType: "application/zip", body: pkg.bytes }));
-      target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
-    }
-    console.log(`Rendering ${target} (${opts.check ? "check mode" : `${opts.fps} fps`})`);
-    await page.goto(target, { waitUntil: "load" });
-
-    const readyBy = Date.now() + 30000;
-    while (!(await page.evaluate(() => window.__JP_STAGE_READY__ === true))) {
-      if (Date.now() > readyBy) throw new Error("Stage never became ready (assets failed to load?)");
-      await realSleep(100);
-    }
-    await page.evaluate(() => document.fonts.ready.then(() => true));
+    if (pkg) target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
+    const parallel = !opts.check && opts.workers > 1;
+    console.log(`Rendering ${target} (${opts.check ? "check mode" : `${opts.fps} fps${parallel ? `, up to ${opts.workers} parts at once` : ""}`})`);
+    const { context, page } = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
     const shown = await page.evaluate(() => window.__JP_CREDITS__ ?? null);
     if (pkg) {
       const opened = await page.evaluate(() => window.__JP_PACKAGE__ ?? null);
@@ -229,20 +302,20 @@ async function main() {
     const t0 = await page.evaluate(() => performance.now());
 
     // record the whole cinematic player (tool bar + stage + caption bar) when present
-    const el = (await page.$(".cine-player")) ?? (await page.$(".canvas-viewport"));
-    let ffmpeg = null;
+    const playerOf = async (pg) => (await pg.$(".cine-player")) ?? (await pg.$(".canvas-viewport"));
+    const el = await playerOf(page);
     const tmpVideo = `${outPath}.video.mp4`;
-    if (!opts.check) {
-      // H.264 in BT.709, tagged (lib/timeline.mjs videoEncodeArgs: untagged BT.601 shifted colours by up to 13 levels)
-      ffmpeg = spawn("ffmpeg", videoEncodeArgs(opts.fps, tmpVideo), { stdio: ["pipe", "inherit", "inherit"] });
-      ffmpeg.exitCode_ = null;
-      ffmpeg.on("close", (code) => {
-        ffmpeg.exitCode_ = code;
-      });
-      ffmpeg.stdin.on("error", () => {}); // surfaced through exitCode_ below
-    }
+    // one encoder for the whole video, or none: a check, or the scan of a parallel render (its parts encode)
+    const ffmpeg = !opts.check && !parallel ? startEncoder(opts.fps, tmpVideo) : null;
 
     const stepFps = opts.check ? 20 : opts.fps; // check mode only needs coarse steps
+    // --frame-hashes: each picture's md5, by frame (the parallel E2E compares one page's render with the parts')
+    const hashes = opts.frameHashes && !opts.check ? [] : null;
+    const picture = async (elk, ff, idx) => {
+      const png = await shoot(elk);
+      if (hashes) hashes[idx] = createHash("md5").update(png).digest("hex");
+      await writeFrame(ff, png);
+    };
     const maxFrames = Math.ceil(opts.maxSec * stepFps);
     const tailFrames = Math.round(opts.tailSec * stepFps);
     let frames = 0;
@@ -252,10 +325,11 @@ async function main() {
     const unsafe = new Map();
     const shrunk = new Map();
     const started = Date.now();
+    // the lesson to its end on the virtual clock: each frame's picture (when encoding), a clock step, the layout probe
     for (let i = 0; ; i++) {
-      if (ffmpeg) await writeFrame(ffmpeg, await el.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
+      if (ffmpeg) await picture(el, ffmpeg, i);
       frames++;
-      await page.clock.runFor(frameStepMs(i, stepFps));
+      await step(page, i, stepFps);
       const probe = await probeFrame(page, layout.aspect === "9:16" ? PORTRAIT_SAFE : null);
       if (doneAt < 0 && probe.done) doneAt = i;
       // the layout: every caption read in full, every button in the picture (each problem once)
@@ -278,34 +352,75 @@ async function main() {
           `Story did not finish within ${opts.maxSec}s of virtual time (stuck in scene ${tail.scene}; last events: ${JSON.stringify(tail.last)})`
         );
       }
-      if (!opts.check && i % (opts.fps * 5) === 0 && i > 0) {
+      if (ffmpeg && i % (opts.fps * 5) === 0 && i > 0) {
         console.log(`  ${(i / opts.fps).toFixed(0)}s rendered (${((Date.now() - started) / 1000).toFixed(0)}s wall)`);
+        progressLine(i, null);
       }
     }
 
     // the end card: the lesson's credits over the player, faded in, held (the clock runs on: the stage idles under it)
     const spec = creditsSpec(shown, pkg);
-    const creditFrames = ffmpeg && opts.creditsSec > 0 ? Math.round(opts.creditsSec * opts.fps) : 0;
-    if (creditFrames) {
-      await showEndCredits(page, spec, layout.aspect);
+    const creditFrames = !opts.check && opts.creditsSec > 0 ? Math.round(opts.creditsSec * opts.fps) : 0;
+    const endCard = async (pg, elk, ff) => {
+      await showEndCredits(pg, spec, layout.aspect);
       for (let k = 0; k < creditFrames; k++) {
-        await setEndCreditsOpacity(page, endCreditsOpacity(k, opts.fps));
-        await writeFrame(ffmpeg, await el.screenshot({ type: "png", animations: "disabled", caret: "hide" }));
-        frames++;
-        await page.clock.runFor(frameStepMs(lessonFrames + k, opts.fps));
+        await setEndCreditsOpacity(pg, endCreditsOpacity(k, opts.fps));
+        await picture(elk, ff, lessonFrames + k);
+        await step(pg, lessonFrames + k, opts.fps);
       }
+    };
+    if (ffmpeg && creditFrames) {
+      await endCard(page, el, ffmpeg);
+      frames += creditFrames;
+    }
+
+    let parts = [];
+    if (parallel) {
+      // the parts: each a page of its own, its clock run to the part's first frame without pictures (the same steps,
+      // so the same state), then its frames into its own encoder; the last one adds the end card. Joined without
+      // re-encoding (the concat demuxer): the same frames as one page would make (tests/parallel.e2e.mjs)
+      parts = splitFrames(lessonFrames, opts.workers);
+      const total = lessonFrames + creditFrames;
+      let done = 0;
+      console.log(`  ${lessonFrames} frames (+${creditFrames} end card) in ${parts.length} part(s), scanned in ${((Date.now() - started) / 1000).toFixed(0)}s`);
+      const files = parts.map((_, k) => `${outPath}.part${k}.mp4`);
+      await Promise.all(parts.map(async ([from, to], k) => {
+        const w = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
+        try {
+          await pinPlayer(w.page, layout);
+          const t0k = await w.page.evaluate(() => performance.now());
+          if (t0k !== t0) throw new Error(`part ${k} starts its clock at ${t0k}, the scan at ${t0}`);
+          const elk = await playerOf(w.page);
+          for (let i = 0; i < from; i++) await step(w.page, i, opts.fps);
+          const ff = startEncoder(opts.fps, files[k]);
+          for (let i = from; i < to; i++) {
+            await picture(elk, ff, i);
+            await step(w.page, i, opts.fps);
+            if (++done % (opts.fps * 5) === 0) progressLine(done, total);
+          }
+          if (k === parts.length - 1 && creditFrames) await endCard(w.page, elk, ff);
+          await finishEncoder(ff, `part ${k}`);
+        } finally {
+          await w.context.close();
+        }
+      }));
+      frames += creditFrames;
+      const list = `${outPath}.parts.txt`;
+      fs.writeFileSync(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join("\n") + "\n");
+      execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", tmpVideo]);
+      for (const f of [...files, list]) fs.rmSync(f, { force: true });
+      progressLine(total, total);
     }
 
     const events = await page.evaluate(() => window.__JP_STORY_EVENTS__ ?? []);
+    const outline = await page.evaluate(() => window.__JP_OUTLINE__ ?? null);
     const { clips, missing } = buildAudioPlan(events, t0, (u) => resolveAudio(u, audioDir));
     const overlaps = findOverlaps(clips);
     const durationSec = frames / stepFps;
     const bgmPlan = buildBgmPlan(events, t0, Math.round(durationSec * 1000));
 
-    if (ffmpeg) {
-      ffmpeg.stdin.end();
-      const code = ffmpeg.exitCode_ !== null ? ffmpeg.exitCode_ : await new Promise((r) => ffmpeg.on("close", r));
-      if (code !== 0) throw new Error(`ffmpeg (video) exited with ${code}`);
+    if (ffmpeg || parallel) {
+      if (ffmpeg) await finishEncoder(ffmpeg, "video");
       // render each BGM segment at its exact length with the same synth/tables as the web player
       const { renderBgm, encodeWav } = await import("../web/scripts/audio_synth.mjs");
       const bgmFiles = [];
@@ -337,6 +452,15 @@ async function main() {
       }
       if (opts.verifyFrames) verified = saveFrames(outPath, `${outPath}.frames`, opts.verifyFrames, durationSec, opts.fps);
       fs.writeFileSync(`${outPath}.credits.txt`, credits.lines.join("\n") + "\n");
+      // subtitles from what the player showed (lib/subtitles.mjs): Japanese, Japanese with readings, Vietnamese
+      subtitles = [];
+      const cues = buildCues(events, t0, Math.round((lessonFrames / stepFps) * 1000));
+      if (cues.length) {
+        for (const [file, text] of Object.entries(subtitleFiles(outPath, cues))) {
+          fs.writeFileSync(file, text);
+          subtitles.push(file);
+        }
+      }
       fs.writeFileSync(`${outPath}.description.txt`, descriptionText(spec, { about: catalogueAbout(opts.story, audioDir) }));
       fs.rmSync(tmpVideo, { force: true });
       for (const b of bgmFiles) fs.rmSync(b.file, { force: true });
@@ -355,6 +479,8 @@ async function main() {
       voiceClips: clips.filter((c) => c.kind === "voice").length,
       sfxClips: clips.filter((c) => c.kind === "sfx").length,
       bgm: bgmPlan,
+      // the lesson as it played: scenes, lines, games, music (lib/lessonTimeline.mjs; lesson_timeline, Studio ⏱)
+      timeline: compileTimeline({ events, t0, outline, lessonSec: lessonFrames / stepFps, bgm: bgmPlan }),
       // when each scene starts in the video (seconds): to look at a scene's frames
       scenes: events
         .filter((e) => e.type === "scene" && typeof e.perfMs === "number")
@@ -375,6 +501,13 @@ async function main() {
       audio,
       // frames saved from the finished MP4 (--verify-frames N)
       verifyFrames: verified,
+      // <out>.ja.srt, .ja-kana.srt, .ja.vtt (ruby), .vi.srt, .vi.vtt
+      subtitles,
+      // how it was rendered: parts of a parallel render ([from, to) frames), each picture's md5 (--frame-hashes)
+      parts,
+      // what it was rendered with: the same Chromium, ffmpeg and fonts make the same frames (the render image)
+      renderer: { chromium: browser.version(), ffmpeg: ffmpegVersion(), fonts: opts.localFonts ? "local" : "web" },
+      ...(hashes ? { frameHashes: hashes } : {}),
       errors,
       output: opts.check ? null : outPath,
     };
@@ -382,10 +515,15 @@ async function main() {
       ? path.join(path.dirname(outPath), `${opts.story}.check.json`)
       : `${outPath}.timeline.json`;
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+    if (opts.timeline) {
+      const text = timelineText(report.timeline);
+      fs.writeFileSync(opts.check ? path.join(path.dirname(outPath), `${opts.story}.timeline.txt`) : `${outPath}.timeline.txt`, text + "\n");
+      console.log(text);
+    }
     await context.close();
   } finally {
     await browser.close();
-    if (server) server.proc.kill();
+    stopServer(server);
     if (pkgDir) fs.rmSync(pkgDir, { recursive: true, force: true });
   }
 

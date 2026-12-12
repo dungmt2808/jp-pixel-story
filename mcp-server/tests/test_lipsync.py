@@ -1,6 +1,6 @@
 """Mouth timelines from VOICEVOX audio queries (pure, no engine)."""
 
-from lipsync import mouth_marks, mouth_string, parse_mouth
+from lipsync import lip_timing, mora_marks, mora_string, mouth_marks, mouth_string, parse_mouth
 
 
 def _query(**kw):
@@ -36,6 +36,19 @@ def test_real_duration_rescales_and_speed_scale_is_the_fallback() -> None:
     assert abs(min(t for t, s in doubled.items() if s == "o") - 1.28) < 0.01
     fast = mouth_marks(_query(speedScale=2.0))
     assert fast[1] == (0.075, "a")
+
+
+def test_mora_onsets_start_at_each_consonant_skip_pauses_and_share_the_clip_scale() -> None:
+    marks = mora_marks(_query())
+    assert [k for _, k in marks] == ["マ", "ス", "ン", "オ", "イ"]
+    # マ at the lead-in (its m starts there), ス after マ, オ after the 0.2 s pause
+    assert [t for t, _ in marks] == [0.1, 0.25, 0.36, 0.64, 0.76]
+    # the same instants as the mouth: オ opens the mouth when its mora starts
+    assert dict((s, t) for t, s in mouth_marks(_query()))["o"] == marks[3][0]
+    total = 0.1 + 0.05 + 0.1 + 0.06 + 0.05 + 0.08 + 0.2 + 0.12 + 0.1 + 0.1
+    assert mora_marks(_query(), duration=total * 2)[3][0] == 1.28
+    assert mora_string(_query()) == "0.10:マ 0.25:ス 0.36:ン 0.64:オ 0.76:イ"
+    assert set(lip_timing(_query())) == {"mouth", "moras"}
 
 
 def test_string_round_trip() -> None:
@@ -128,6 +141,38 @@ def test_fill_story_mouths_only_where_missing_and_keeps_the_indent(tmp_path: Pat
     out = json.loads(text)["scenes"][0]
     assert out["lines"][0]["mouth"].startswith("0.00:n") and out["lines"][1]["mouth"] == "0.00:n 0.10:a"
     assert out["doneLine"]["mouth"]
+
+
+def test_fill_story_mouths_keeps_a_save_made_while_it_ran(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """タヌ Studio saved story.json while the clips were read (a new title; line b now has another clip): the old code
+    wrote back the story it read first. Now the save stays, and only the clip still on its line gets its mouth."""
+    import lipsync
+
+    (tmp_path / "audio").mkdir()
+    story = {"id": "x", "scenes": [{"lines": [
+        {"id": "a", "audioUrl": "/stories/x/audio/a.wav", "ttsHash": "ha"},
+        {"id": "b", "audioUrl": "/stories/x/audio/b.wav", "ttsHash": "hb"}]}]}
+    (tmp_path / "story.json").write_text(json.dumps(story, indent=1) + "\n", encoding="utf-8")
+    for n in ("a", "b"):
+        (tmp_path / "audio" / f"{n}.wav").write_bytes(b"RIFF")
+    calls = []
+
+    def fake_mouth(audio, text=None, rhubarb_bin=None):
+        calls.append(audio.name)
+        if len(calls) == 2:  # the Studio saves between the two clips
+            saved = json.loads((tmp_path / "story.json").read_text(encoding="utf-8"))
+            saved["title"] = "edited"
+            saved["scenes"][0]["lines"][1].update(audioUrl="/stories/x/audio/b-new.wav", ttsHash="hb2")
+            (tmp_path / "story.json").write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
+        return {"mouth": f"0.00:n 0.10:{audio.stem[0]}", "method": "fake"}
+
+    monkeypatch.setattr(lipsync, "mouth_from_audio", fake_mouth)
+    res = fill_story_mouths(tmp_path)
+    out = json.loads((tmp_path / "story.json").read_text(encoding="utf-8"))
+    assert out["title"] == "edited" and res.get("changedMeanwhile") is True
+    a, b = out["scenes"][0]["lines"]
+    assert a["mouth"] == "0.00:n 0.10:a", "the clip still on its line gets its mouth"
+    assert "mouth" not in b and b["audioUrl"].endswith("b-new.wav"), "no mouth of the clip the line no longer plays"
 
 
 def test_stereo_wav_at_an_odd_rate_needs_no_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

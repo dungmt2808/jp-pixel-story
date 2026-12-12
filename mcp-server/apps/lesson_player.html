@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jp-pixel-story · lesson player</title>
+<!--
+  The View of the MCP tool lesson_play (mcp-server/lesson_app.py), an MCP App (io.modelcontextprotocol/ui): the host
+  renders it in a sandboxed frame and talks to it in JSON-RPC over postMessage — ui/initialize, then
+  ui/notifications/initialized; the tool's result comes as ui/notifications/tool-result (a CallToolResult whose
+  structuredContent is the lesson and its script, and whose _meta["jp-pixel-studio/package"] is the lesson package:
+  lesson_app.py). It frames the site's player (?embed=1, like <jp-lesson>), sends it
+  the lesson package, and shows the script under it, following the scene being played. No network of its own: the
+  package is in the result; only the player's origin may be framed (the resource's CSP).
+-->
+<style>
+  :root { color-scheme: dark; --bg: #10131f; --card: #181c2c; --line: #2b3150; --text: #e9e6dc; --muted: #9ea3b8; --accent: #f4c26b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, "Noto Sans JP", sans-serif; }
+  header { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  header .vi { color: var(--muted); }
+  header .grow { flex: 1; }
+  button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 14; background: #000; }
+  .stage.portrait { aspect-ratio: 9 / 16; max-width: 420px; margin: 0 auto; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #status { padding: 6px 10px; color: var(--muted); font-size: 13px; min-height: 1.5em; }
+  #status.bad { color: #ffb4a8; }
+  ol.script { list-style: none; margin: 0; padding: 0 10px 12px; }
+  .scene { border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; background: var(--card); }
+  .scene.now { border-color: var(--accent); }
+  .scene h2 { margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--accent); display: flex; gap: 8px; }
+  .scene h2 small { color: var(--muted); font-weight: 400; }
+  .ln { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
+  .ln .who { color: var(--muted); font-size: 11px; margin-right: 6px; }
+  .ln .ja { font-size: 16px; }
+  .ln.game .ja::before { content: "🎮 "; font-size: 12px; }
+  .ln .vi { color: var(--muted); font-size: 13px; }
+  rt { font-size: 9px; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">…</h1><span class="vi" id="titleVi"></span><span class="grow"></span>
+  <button id="open" type="button" hidden title="Mở bài ở trang đầy đủ">↗ Trang đầy đủ</button>
+</header>
+<div class="stage" id="stage" hidden></div>
+<div id="status">Đang chờ bài học…</div>
+<ol class="script" id="script"></ol>
+<script>
+(() => {
+  "use strict";
+  const PROTOCOL = "2026-01-26";
+  const $ = (id) => document.getElementById(id);
+  const state = { lesson: null, frame: null, playerOrigin: "", sent: false, nextId: 1, pending: new Map(), events: [] };
+  window.__lessonApp = state; // for tests
+
+  // ---- JSON-RPC with the host (window.parent)
+  const send = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = state.nextId++;
+    state.pending.set(id, { resolve, reject });
+    send({ id, method, params });
+  });
+  const notify = (method, params) => send({ method, ...(params ? { params } : {}) });
+
+  window.addEventListener("message", (e) => {
+    if (state.frame && e.source === state.frame.contentWindow) return fromPlayer(e);
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.jsonrpc !== "2.0") return;
+    if (m.id != null && !m.method && state.pending.has(m.id)) {
+      const p = state.pending.get(m.id);
+      state.pending.delete(m.id);
+      return m.error ? p.reject(new Error(m.error.message || "error")) : p.resolve(m.result);
+    }
+    if (m.method === "ui/notifications/tool-input") {
+      const id = m.params && m.params.arguments && m.params.arguments.lesson_id;
+      if (id && !state.lesson) setStatus(`Đang chuẩn bị bài ${id}…`);
+    } else if (m.method === "ui/notifications/tool-result") {
+      show(m.params || {});
+    } else if (m.method === "ui/notifications/tool-cancelled") {
+      setStatus("Đã huỷ.", true);
+    } else if (m.method === "ui/resource-teardown" && m.id != null) {
+      send({ id: m.id, result: {} });
+    } else if (m.id != null && m.method) {
+      send({ id: m.id, error: { code: -32601, message: `not supported: ${m.method}` } });
+    }
+  });
+
+  function setStatus(text, bad = false) {
+    const s = $("status");
+    s.textContent = text;
+    s.classList.toggle("bad", bad);
+    resized();
+  }
+
+  // ---- the script: {漢字|かんじ} as ruby, everything else as text
+  function ruby(text) {
+    const out = document.createDocumentFragment();
+    let last = 0;
+    for (const m of String(text).matchAll(/\{([^{}|]+)\|([^{}|]+)\}/g)) {
+      if (m.index > last) out.append(text.slice(last, m.index));
+      const r = document.createElement("ruby");
+      const rt = document.createElement("rt");
+      rt.textContent = m[2];
+      r.append(m[1], rt);
+      out.append(r);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) out.append(text.slice(last));
+    return out;
+  }
+  const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+
+  function show(result) {
+    const v = result.structuredContent;
+    if (result.isError || !v || !Array.isArray(v.scenes)) {
+      const text = (result.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+      return setStatus(`Không mở được bài: ${text || "kết quả không có bài học"}`, true);
+    }
+    // the package rides in the result's _meta (never in the model's context)
+    const pkg = v.package && result._meta && result._meta[v.package.meta];
+    state.lesson = { ...v, package: pkg && pkg.base64 ? pkg : null };
+    $("title").replaceChildren(ruby(v.title || v.id));
+    $("titleVi").textContent = [v.titleVi, v.level].filter(Boolean).join(" · ");
+    $("script").replaceChildren(...v.scenes.map((sc) => el("li", "scene",
+      el("h2", "", `${sc.idx + 1}. ${String(sc.title).replace(/\{([^{}|]+)\|[^{}|]+\}/g, "$1")}`, el("small", "", sc.game ? `trò chơi: ${sc.game}` : "")),
+      ...sc.lines.map((ln) => el("div", `ln${ln.kind === "game" || ln.kind === "tap" ? " game" : ""}`,
+        el("div", "", el("span", "who", ln.voice || ""), el("span", "ja", ruby(ln.ja))),
+        ...(ln.vi ? [el("div", "vi", ln.vi)] : []))))));
+    [...$("script").children].forEach((li, i) => (li.dataset.scene = String(v.scenes[i].idx)));
+    const open = $("open");
+    open.hidden = !v.link;
+    open.onclick = () => request("ui/open-link", { url: v.link }).catch((e) => setStatus(`Không mở được trang: ${e.message}`, true));
+    startPlayer(state.lesson);
+  }
+
+  function startPlayer(v) {
+    let url;
+    try { url = new URL(v.player); } catch { return setStatus(`Địa chỉ player sai: ${v.player}`, true); }
+    state.playerOrigin = url.origin;
+    const q = new URLSearchParams({ embed: "1" });
+    if (v.package) q.set("package", "message");
+    else q.set("story", v.id);
+    if (v.scene) q.set("scene", String(v.scene));
+    if (v.aspect === "9:16") q.set("aspect", "9:16");
+    if (v.autoplay) q.set("autoplay", "true");
+    url.search = q.toString();
+    const stage = $("stage");
+    stage.classList.toggle("portrait", v.aspect === "9:16");
+    const frame = document.createElement("iframe");
+    frame.title = "Bài học tiếng Nhật";
+    frame.allow = "autoplay; fullscreen";
+    frame.src = url.href;
+    state.frame = frame;
+    state.sent = false;
+    stage.replaceChildren(frame);
+    stage.hidden = false;
+    setStatus(v.note ? `Đang mở player… (${v.note})` : "Đang mở player…");
+  }
+
+  // ---- the player in the frame (web/src/utils/embed.ts)
+  function fromPlayer(e) {
+    if (e.origin !== state.playerOrigin) return;
+    const d = e.data || {};
+    if (d.source !== "jp-lesson") return;
+    state.events.push(d.type);
+    const v = state.lesson;
+    if (d.type === "ready" && v && v.package && !state.sent) {
+      const bin = atob(v.package.base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      state.sent = true;
+      state.frame.contentWindow.postMessage({ type: "jp-lesson:package", name: v.package.name, bytes: bytes.buffer }, state.playerOrigin, [bytes.buffer]);
+    } else if (d.type === "loaded") {
+      setStatus(`▶ ${v.scenes.length} cảnh · ${v.scenes.reduce((n, s) => n + s.lines.length, 0)} câu${v.package ? " · bản đang soạn" : ""}`);
+    } else if (d.type === "scene") {
+      [...$("script").children].forEach((li) => li.classList.toggle("now", li.dataset.scene === String(d.sceneIdx)));
+      setStatus(`▶ cảnh ${d.sceneIdx + 1} / ${v.scenes.length}`);
+    } else if (d.type === "done") {
+      setStatus("✓ Hết bài. Bấm ↻ trong player để xem lại.");
+    } else if (d.type === "error") {
+      setStatus(String(d.message || "lỗi"), true);
+    }
+  }
+
+  // ---- size: the host fits the frame to the content
+  let lastH = 0;
+  let ready = false; // nothing is sent to the host before the handshake is done
+  function resized() {
+    if (!ready) return;
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    notify("ui/notifications/size-changed", { width: Math.ceil(document.documentElement.scrollWidth), height: h });
+  }
+  request("ui/initialize", {
+    appInfo: { name: "jp-pixel-story lesson player", version: "1.0.0" },
+    appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    protocolVersion: PROTOCOL,
+  }).then(() => {
+    notify("ui/notifications/initialized");
+    ready = true;
+    new ResizeObserver(resized).observe(document.body);
+    resized();
+  }).catch((e) => setStatus(`Host không trả lời ui/initialize: ${e.message}`, true));
+})();
+</script>
+</body>
+</html>

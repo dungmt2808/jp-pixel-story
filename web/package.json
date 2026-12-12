@@ -8,9 +8,12 @@
     "build": "tsc && vite build",
     "build:site": "npm run build && node scripts/add_labs.mjs",
     "preview": "vite preview",
-    "test": "node scripts/gen_mascot_schema.mjs --check && node tests/utils.test.mjs && node tests/engine.test.mjs && node tests/direction.test.mjs && node ../labs/mascot-motion/tests/studio.test.mjs && node tests/mascot_parity.test.mjs",
+    "test": "node scripts/gen_mascot_schema.mjs --check && node scripts/build_labs_core.mjs --check && node scripts/gen_story_schema.mjs --check && node tests/utils.test.mjs && node tests/engine.test.mjs && node tests/audio.test.mjs && node tests/direction.test.mjs && node ../labs/mascot-motion/tests/studio.test.mjs && node ../labs/mascot-motion/tests/blocks.test.mjs && node tests/mascot_golden.test.mjs && node tests/mascot_parity.test.mjs",
     "render:audio": "node scripts/render_audio.mjs",
-    "gen:mascot-schema": "node scripts/gen_mascot_schema.mjs"
+    "gen:mascot-schema": "node scripts/gen_mascot_schema.mjs",
+    "gen:labs-core": "node scripts/build_labs_core.mjs",
+    "gen:story-schema": "node scripts/gen_story_schema.mjs",
+    "lint": "cd .. && oxlint -c .oxlintrc.json --deny-warnings web/src web/scripts web/tests labs/mascot-motion exporter"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -20,6 +23,8 @@
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "oxlint": "^1.97.0",
+    "ts-json-schema-generator": "^2.10.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.3"
   }

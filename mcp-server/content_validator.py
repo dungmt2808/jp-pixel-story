@@ -10,11 +10,13 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from diagnostics import Diag, as_dicts
 from direction import direction_issues
 from mascot_schema import PERSON_POSES, known_mascot_actions, load_schema, shared_guest_keys
 from mascot_tools import story_mascot_pack_issues
 from palettes import PALETTES, get_palette_rgb
 from pixel_quality import quality_metrics
+from reading_check import reading_mismatches
 from tts_spec import braced_to_plain, dokkai_sentence_spec, iter_story_lines, old_reading, shown_words, standalone_spec, story_line_spec
 
 KANJI_RE = re.compile(r"[\u4e00-\u9faf]")
@@ -367,6 +369,33 @@ def _check_reading_words(label: str, line: dict[str, Any], issues: list[str]) ->
                       f"not of '{now}' — fix ttsText and set ttsFor to the new words (or drop ttsText), then voice it")
 
 
+def heard_of(moras: Any) -> str:
+    """what a clip says, from the line's `moras` ("0.09:ラ 0.21:イ …", the VOICEVOX tools write them): its kana, ""
+    when the line has none or only onsets"""
+    if not isinstance(moras, str):
+        return ""
+    return "".join(tok.split(":", 1)[1] for tok in moras.split() if ":" in tok)
+
+
+def _check_heard_reading(label: str, line: dict[str, Any], warnings: list[str]) -> None:
+    """a clip that says a word otherwise than its furigana ({一日|ついたち} heard イチニチ): lesson_voice said so once,
+    when it voiced the line, and nothing after — the line's `moras` keep what VOICEVOX said, so every check sees it"""
+    ja = line.get("jaRuby")
+    heard = heard_of(line.get("moras"))
+    if not heard or not isinstance(ja, str) or "{" not in ja or not line.get("audioUrl") or line.get("lyrics"):
+        return
+    misses = reading_mismatches(ja, heard)
+    if not misses:
+        return
+    lid = line.get("id") if isinstance(line.get("id"), str) else None
+    shown = "、".join(f"{m['word']}={m['reading']}" for m in misses)
+    reading = re.sub(r"\{([^{}|]+)\|([^{}|]+)\}", r"\2", ja).strip()
+    warnings.append(Diag(
+        f"[Reading] {label}: the clip says 「{heard}」, not {shown} — if the furigana is right, set the line's reading "
+        f"(set_line reading: 「{reading}」) and voice it again (lesson_voice); if VOICEVOX is right, fix the furigana",
+        code="reading", path=label, line=lid, fix={"op": "set_line", "line": lid, "reading": reading} if lid else None))
+
+
 def _check_voice_credits(data: dict[str, Any], issues: list[str]) -> None:
     """every voiced line can be credited 'VOICEVOX:<character>' (web/src/data/voicevox_characters.json)"""
     from lesson_package import VOICES_TABLE, unknown_speakers
@@ -484,6 +513,76 @@ def story_structure_issues(data: Any) -> list[str]:
     return out
 
 
+STORY_SCHEMA = Path(__file__).resolve().parent.parent / "web" / "src" / "types" / "story.schema.json"
+SCHEMA_ISSUES_MAX = 20  # a story of another shape would list hundreds: the first ones say what is wrong
+_schema_validator: Any = None
+
+
+def _story_schema_validator() -> Any:
+    """story.schema.json (generated from web/src/types/story.ts: web/scripts/gen_story_schema.mjs)"""
+    global _schema_validator
+    if _schema_validator is None:
+        from jsonschema import Draft7Validator
+
+        _schema_validator = Draft7Validator(json.loads(STORY_SCHEMA.read_text(encoding="utf-8")))
+    return _schema_validator
+
+
+def _check_schema(data: dict[str, Any], issues: list[str]) -> None:
+    """story.json against the TypeScript types the player reads it with: a field the app does not know (a typo:
+    `emoteWHo`), a wrong type or a missing field is a `[Schema]` diagnostic with its JSON path. The validator lists
+    them as warnings (a lesson being written in the Studio is not whole yet); every lesson of the catalog passes the
+    schema outright (tests/test_story_schema.py)."""
+    import difflib
+
+    from jsonschema.exceptions import best_match
+
+    errors = sorted(_story_schema_validator().iter_errors(data), key=lambda e: list(map(str, e.absolute_path)))
+    for err in errors[:SCHEMA_ISSUES_MAX]:
+        if err.context:  # anyOf / oneOf: the branch that came closest says more than "not valid under any"
+            err = best_match(err.context)
+        path = "/".join(str(p) for p in err.absolute_path) or "(story)"
+        msg = err.message
+        if err.validator == "additionalProperties" and isinstance(err.instance, dict):
+            known = set((err.schema.get("properties") or {}))
+            extra = [k for k in err.instance if k not in known]
+            hints = []
+            for k in extra:
+                near = difflib.get_close_matches(k, known, n=1, cutoff=0.75)
+                hints.append(f"'{k}'" + (f" (did you mean '{near[0]}'?)" if near else ""))
+            msg = f"not a field the app reads: {', '.join(hints)} (web/src/types/story.ts)"
+        issues.append(Diag(f"[Schema] {path}: {msg}", code="schema", path=path))
+    if len(errors) > SCHEMA_ISSUES_MAX:
+        issues.append(Diag(f"[Schema] … and {len(errors) - SCHEMA_ISSUES_MAX} more", code="schema"))
+
+
+def _free_drag_spot(item: dict[str, Any], others: list[dict[str, Any]]) -> list[int] | None:
+    """the nearest place on the 320×200 stage, around `item`'s start, more than 18 px (22 with a margin) from every
+    other drag card's start — the `from` of a set_game_item fix"""
+    x0, y0 = float(item["from"][0]), float(item["from"][1])
+    starts = [(float(o["from"][0]), float(o["from"][1])) for o in others]
+    for radius in range(22, 90, 4):
+        for k in range(16):
+            ang = k * np.pi / 8
+            x, y = round(x0 + radius * np.cos(ang)), round(y0 + radius * np.sin(ang))
+            if 12 <= x <= 308 and 20 <= y <= 188 and all(np.hypot(x - ox, y - oy) > 22 for ox, oy in starts):
+                return [int(x), int(y)]
+    return None
+
+
+def _plain_text_fix(sc: dict[str, Any], where: str, plain: str) -> dict[str, Any] | None:
+    """the set_scene op that writes `plain` into the scene's plain-text field `where` (stamp, titleCard.subtitle …)"""
+    if not isinstance(sc.get("id"), str):
+        return None
+    if where == "stamp":
+        stamp = sc.get("stamp")
+        value: Any = {**stamp, "text": plain} if isinstance(stamp, dict) else plain
+        return {"op": "set_scene", "scene": sc["id"], "fields": {"stamp": value}}
+    if where.startswith("titleCard."):
+        return {"op": "set_scene", "scene": sc["id"], "fields": {"titleCard": {**(sc.get("titleCard") or {}), where[10:]: plain}}}
+    return None
+
+
 def _read_story(path: Path, issues: list[str]) -> dict[str, Any] | None:
     """story.json for the content checks, or None (its problems added to `issues`) when it is not JSON or its shape
     is broken"""
@@ -516,7 +615,7 @@ def validate_story_folder(
         issue = (f"[Validator Error] {type(exc).__name__}: {exc} (content_validator.py:{frame.lineno}): a story shape "
                  "the checks do not expect; the checks after it did not run")
         return {"ok": False, "story_dir": str(sdir), "registered_in_catalog": False, "stats": {},
-                "issue_count": 1, "issues": [issue], "warnings": []}
+                "issue_count": 1, "issues": [issue], "warnings": [], "diagnostics": as_dicts([issue], [])}
 
 
 def _line_id(ln: dict) -> str:
@@ -540,9 +639,11 @@ def _validate_story_folder(
     warnings: list[str] = []
     stats: dict[str, int] = {"audio_checked": 0, "kanji_blocks_checked": 0}
 
-    def check_audio_ref(label: str, audio_url: str | None) -> None:
+    def check_audio_ref(label: str, audio_url: str | None, line: Any = None) -> None:
         if not audio_url:
-            issues.append(f"[Missing audioUrl] {label}")
+            lid = line if isinstance(line, str) and line else None
+            issues.append(Diag(f"[Missing audioUrl] {label}", code="missing-audio", path=label, line=lid,
+                               fix={"tool": "lesson_voice", "lines": [lid]} if lid else None))
             return
         fp = public_root / audio_url.lstrip("/")
         if not fp.exists() or fp.stat().st_size < 500:
@@ -566,24 +667,26 @@ def _validate_story_folder(
 
     data = _read_story(story_json, issues) if story_json.exists() else None
     if data is not None:
+        _check_schema(data, warnings)
         _check_story_assets(data, sdir, public_root, catalog_entry, issues, stats, warnings)
         _check_voice_credits(data, issues)
         voices = data.get("voices", {})
         for line, default_id in iter_story_lines(data):
             _check_tts_hash(f"story/{line.get('id') or default_id}", line, story_line_spec(line, voices), issues, stats)
             _check_reading_words(f"story/{line.get('id') or default_id}", line, issues)
+            _check_heard_reading(f"story/{line.get('id') or default_id}", line, warnings)
         for sc in data.get("scenes", []):
             for ln in sc.get("lines", []):
                 stats["kanji_blocks_checked"] += 1
                 _check_ruby_segments(f"{sc['id']}/{ln['id']}", ln.get("jaRuby", []), issues)
-                check_audio_ref(f"{sc['id']}/{ln['id']}", ln.get("audioUrl"))
+                check_audio_ref(f"{sc['id']}/{ln['id']}", ln.get("audioUrl"), ln.get("id"))
             # a voiced reaction when the player taps someone (people `onTap.line`)
             for pid, pd in (sc.get("people") or {}).items():
                 ln = (pd.get("onTap") or {}).get("line") if isinstance(pd, dict) else None
                 if isinstance(ln, dict):
                     stats["kanji_blocks_checked"] += 1
                     _check_ruby_segments(f"{sc['id']}/tap:{pid}", ln.get("jaRuby", []), issues)
-                    check_audio_ref(f"{sc['id']}/tap:{pid}{_line_id(ln)}", ln.get("audioUrl"))
+                    check_audio_ref(f"{sc['id']}/tap:{pid}{_line_id(ln)}", ln.get("audioUrl"), ln.get("id"))
             inter = sc.get("interaction")
             if isinstance(inter, dict):
                 extra = [("done", inter.get("doneLine"))] + [
@@ -599,7 +702,7 @@ def _validate_story_folder(
                     if isinstance(ln, dict):
                         stats["kanji_blocks_checked"] += 1
                         _check_ruby_segments(f"{sc['id']}/{tag}", ln.get("jaRuby", []), issues)
-                        check_audio_ref(f"{sc['id']}/{tag}{_line_id(ln)}", ln.get("audioUrl"))
+                        check_audio_ref(f"{sc['id']}/{tag}{_line_id(ln)}", ln.get("audioUrl"), ln.get("id"))
                 texts = [it.get("label") for it in inter.get("items") or []]
                 texts += [sp.get("label") for sp in inter.get("spots") or []]
                 texts += [(inter.get("hold") or {}).get("label")]
@@ -643,10 +746,13 @@ def _validate_story_folder(
                         if a.get("pool") is not None and a.get("pool") == b.get("pool"):
                             continue
                         if float(np.hypot(a["from"][0] - b["from"][0], a["from"][1] - b["from"][1])) <= 18:
-                            issues.append(
+                            free = _free_drag_spot(b, [it for it in drag if it is not b])
+                            issues.append(Diag(
                                 f"[Drag Clash] {sc['id']}: '{a.get('id')}' at {a['from']} is under '{b.get('id')}' at {b['from']} "
-                                "(< 18 px): pressing it picks up the other item; keep drag items > 18 px apart"
-                            )
+                                "(< 18 px): pressing it picks up the other item; keep drag items > 18 px apart",
+                                path=f"{sc['id']}/interaction/items/{b.get('id')}",
+                                fix={"op": "set_game_item", "scene": sc["id"], "item": b["id"], "from": free}
+                                if free and isinstance(b.get("id"), str) else None))
                 hold_item = (inter.get("hold") or {}).get("item")
                 if hold_item and hold_item not in ((data.get("assets") or {}).get("items") or {}):
                     issues.append(f"[Missing Item] {sc['id']}/hold: '{hold_item}' is not in assets.items")
@@ -660,7 +766,8 @@ def _validate_story_folder(
             for where, txt in (("stamp", stamp.get("text") if isinstance(stamp, dict) else stamp),
                                ("titleCard.subtitle", tc.get("subtitle")), ("titleCard.credit", tc.get("credit"))):
                 if isinstance(txt, str) and re.search(r"\{[^{}|]+\|[^{}]+\}", txt):
-                    issues.append(f"[Raw Ruby] {sc['id']}/{where}: '{txt}' is drawn as plain text, the braces would show")
+                    issues.append(Diag(f"[Raw Ruby] {sc['id']}/{where}: '{txt}' is drawn as plain text, the braces would show",
+                                       path=f"{sc['id']}/{where}", fix=_plain_text_fix(sc, where, braced_to_plain(txt))))
             if (sc.get("titleCard") or {}).get("title"):
                 _check_ruby_segments(f"{sc['id']}/titleCard", sc["titleCard"]["title"], issues)
             mg = sc.get("minigame")
@@ -671,7 +778,7 @@ def _validate_story_folder(
                     rl = ch.get("responseLine")
                     if isinstance(rl, dict):
                         _check_ruby_segments(f"{sc['id']}/{ch['id']}.resp", rl.get("jaRuby", []), issues)
-                        check_audio_ref(f"{sc['id']}/{ch['id']}.resp", rl.get("audioUrl"))
+                        check_audio_ref(f"{sc['id']}/{ch['id']}.resp", rl.get("audioUrl"), rl.get("id"))
 
         # direction kit (web/src/engine/direction/): preset, shots, transitions + the cinematography lints
         d_issues, d_warnings = direction_issues(data)
@@ -1296,6 +1403,8 @@ def _validate_story_folder(
         "issue_count": len(issues),
         "issues": issues,
         "warnings": warnings,
+        # the same, each with its code, path and (when one change repairs it) its fix: diagnostics.py
+        "diagnostics": as_dicts(issues, warnings),
     }
 
 

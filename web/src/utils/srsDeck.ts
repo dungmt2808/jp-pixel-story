@@ -44,7 +44,7 @@ export function createSrsCard(
     word: vocab.word,
     reading: vocab.reading,
     hanViet: vocab.hanViet,
-    level: vocab.level,
+    level: vocab.level ?? "",
     partOfSpeech: vocab.partOfSpeech,
     meaningVi: vocab.meaningVi,
     note: vocab.note,

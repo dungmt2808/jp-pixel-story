@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -313,10 +313,7 @@ test("studio preview: only inside a frame, only from the same origin or between 
 
 // a lesson sent as a link: タヌ Studio packs it (labs/mascot-motion/lesson.js), the app reads it back
 {
-  const lessonSrc = fs.readFileSync(path.resolve(webRoot, "../labs/mascot-motion/lesson.js"), "utf8");
-  const sandbox = { window: undefined };
-  new Function("window", lessonSrc)(sandbox);
-  const L = sandbox.MM.Lesson;
+  const { Lesson: L } = await import(pathToFileURL(path.resolve(webRoot, "../labs/mascot-motion/lesson.js")).href);
   const story = L.newStory({ id: "shared-demo", titleJa: "ともだち", titleVi: "Bạn bè" });
   story.scenes[1].lines[0].audioUrl = "stories/shared-demo/audio/l02-abc.mp3";
   story.scenes[1].lines[1].audioUrl = "https://evil.example/track.mp3";

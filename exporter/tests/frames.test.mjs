@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { gridSvg, parseFrameArgs } from "../lesson_frames.mjs";
+import { findLine, gridSvg, lineTimes, parseFrameArgs } from "../lesson_frames.mjs";
 import { launchChromium, machineBrowsers } from "../lib/browser.mjs";
 import { PORTRAIT_SAFE, captureLayout } from "../lib/stage.mjs";
 import { parseArgs } from "../lib/timeline.mjs";
@@ -27,6 +27,28 @@ await test("--grid and --marks: marks are kept with a number x and y; anything e
   assert.deepEqual(o.marks, [{ label: "tanu", x: 120, y: 174, r: 0 }, { label: "つき", x: 58, y: 30, r: 12 }]);
   assert.equal(parseFrameArgs(["node", "f", "--url", "u", "--story", "s"]).grid, false);
   assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--marks", "{}"]), /--marks: a JSON list/);
+});
+
+await test("--line: seek to a line (a scene's, or a game's), --at start / mid / end against its clip", () => {
+  const o = parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--line", "l05"]);
+  assert.deepEqual([o.line, o.at], ["l05", ["start", "mid", "end"]], "the line's start, middle and end by default");
+  assert.deepEqual(parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--line", "l05", "--at", "end,0.5,start"]).at, ["end", 0.5, "start"]);
+  assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--at", "mid"]), /with --line/);
+  assert.throws(() => parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--line", "l1", "--at", "soon"]), /seconds/);
+  assert.deepEqual(parseFrameArgs(["node", "f", "--url", "u", "--story", "s", "--at", "4,0.5"]).at, [0.5, 4], "scene times in order");
+  const story = { scenes: [
+    { lines: [{ id: "l01" }, { id: "l02" }] },
+    { lines: [{ id: "l03" }], interaction: { stepLines: [{ id: "s1" }], doneLine: { id: "d1" }, doneLines: [{ id: "d2" }] } },
+  ] };
+  assert.deepEqual(findLine(story, "l02"), { scene: 0, index: 1 });
+  assert.deepEqual(findLine(story, "l03"), { scene: 1, index: 0 });
+  for (const id of ["s1", "d1", "d2"]) assert.deepEqual(findLine(story, id), { scene: 1, index: -1 }, `${id}: played up to`);
+  assert.equal(findLine(story, "zz"), null);
+  // a 2 s line that started at 1000 ms of the page clock
+  assert.deepEqual(lineTimes(["end", "start", "mid", 0.5], 1000, 2), [
+    { label: "start", ms: 1100 }, { label: "0.50s", ms: 1500 }, { label: "mid", ms: 2000 }, { label: "end", ms: 2900 },
+  ]);
+  assert.deepEqual(lineTimes(["start", "end"], 0, 0.1).map((s) => s.ms), [50, 50], "a very short clip: both inside it");
 });
 
 await test("the grid: lines every 20 px (yellow every 40) with their numbers, each mark a cross + its coordinates, a radius a circle", () => {

@@ -3,6 +3,7 @@
  *
  *  - `renderBgm(theme, seconds)`  -> Float32Array of what `chiptune.ts` plays live (chiptune notes or a recorded loop)
  *  - `renderSfx(name)`           -> Float32Array of one sound effect
+ *  - `renderUiSound(name)`       -> Float32Array of one of the stage's own sounds (click, scan, fanfare…)
  *  - `encodeWav(samples)`        -> 16-bit mono WAV bytes
  *
  * Used by `npm run render:audio` (writes web/public/audio/sfx/*.wav) and by the MP4 exporter,
@@ -175,6 +176,22 @@ export function renderSfx(name) {
   const buf = new Float32Array(Math.round(0.9 * SAMPLE_RATE));
   make(buf);
   // trim trailing silence
+  let end = buf.length;
+  while (end > 1 && Math.abs(buf[end - 1]) < 1e-4) end--;
+  return buf.subarray(0, Math.min(buf.length, end + Math.round(0.02 * SAMPLE_RATE)));
+}
+
+/**
+ * One of the stage's own sounds (`UI_SOUNDS` in themes.ts: click, scan, transition, fanfare, chime) —
+ * the tones `RetroAudioEngine.playUi` plays live, as `/audio/sfx/ui_<name>.wav` for the MP4.
+ */
+export async function renderUiSound(name) {
+  const T = await loadThemes();
+  const tones = T.UI_SOUNDS[name];
+  if (!tones) throw new Error(`unknown stage sound "${name}"`);
+  const len = Math.max(...tones.map((t) => t.at + t.dur));
+  const buf = new Float32Array(Math.round((len + 0.05) * SAMPLE_RATE));
+  for (const t of tones) addTone(buf, t);
   let end = buf.length;
   while (end > 1 && Math.abs(buf[end - 1]) < 1e-4) end--;
   return buf.subarray(0, Math.min(buf.length, end + Math.round(0.02 * SAMPLE_RATE)));

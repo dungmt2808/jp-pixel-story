@@ -82,8 +82,8 @@ try {
   // the village's static layers come from layer canvases (world.js layerOf) and the foreground grass draws a blade's
   // run of pixels as one rect: both only to draw faster (youbi-uta had gone over check_all's 2.5 ms a frame), never
   // other pixels — compared with the plain draw over cams, times of day, festival / full moon, on a CPU and a GPU canvas
-  const px = await page.evaluate(() => {
-    const MM = window.MM;
+  const px = await page.evaluate(async () => {
+    const MM = await import(new URL("mm.js", location.href).href); // the page's own instance (one URL, one module)
     const mk = (wrf) => Object.assign(document.createElement("canvas"), { width: 320, height: 200 }).getContext("2d", wrf ? { willReadFrequently: true } : {});
     const same = (a, b) => { const A = a.getImageData(0, 0, 320, 200).data, B = b.getImageData(0, 0, 320, 200).data; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return false; return true; };
     const hash = MM.hash;
@@ -107,9 +107,9 @@ try {
     for (const wrf of [true, false]) for (const cam of [0, 37.5, 260, 430, 812.3]) for (const tod of [0, 0.15, 1, 1.6, 2]) for (const t of [0, 7.3]) {
       const state = cam === 260 ? { shake: 0, fruitsOn: [1, 1], matsuri: true, fullMoon: true } : { shake: 0, fruitsOn: [] };
       const plain = mk(wrf), layered = mk(wrf);
-      MM.WORLD_LAYERS = false;
+      MM.setWorldLayers(false);
       MM.drawWorld(plain, cam, t, tod, state);
-      MM.WORLD_LAYERS = true;
+      MM.setWorldLayers(true);
       for (let k = 0; k < 3; k++) MM.drawWorld(layered, cam, t, tod, state); // the 2nd paints the layers, the 3rd reuses them
       const g0 = mk(wrf), g1 = mk(wrf);
       grass(g0, cam, t + tod, tod);
@@ -157,7 +157,7 @@ try {
 
   // a shorter motion with "giãn key" off is cut: the same pose at the new end, no keys piled up there
   const cut = await page.evaluate(() => { const m = window.__studio.data.count_up; return { dur: m.dur, t: Math.round(m.dur * 0.55 * 100) / 100 }; });
-  const poseAt = (t) => page.evaluate((t) => { const p = window.MM.playKeys(window.MM.MOTIONS.count_up, t); return Object.fromEntries(Object.entries(p).filter(([, v]) => typeof v === "number")); }, t);
+  const poseAt = (t) => page.evaluate(async (t) => { const MM = await import(new URL("mm.js", location.href).href); const p = MM.playKeys(MM.MOTIONS.count_up, t); return Object.fromEntries(Object.entries(p).filter(([, v]) => typeof v === "number")); }, t);
   const want = await poseAt(cut.t);
   await page.uncheck("#stretchKeys");
   await page.fill("#motionCard .form input[type=number] >> nth=0", String(cut.t));
@@ -339,7 +339,8 @@ try {
     // the app's registry plays the studio's motions (not the motions.json it was built with): same pose at the same time
     const frame = page.frames().find((f) => f.url().includes("preview=studio"));
     await frame.waitForFunction(() => typeof window.__JP_MASCOT_PROBE__ === "function");
-    const studioPose = await page.evaluate(() => {
+    const studioPose = await page.evaluate(async () => {
+      const MM = await import(new URL("mm.js", location.href).href);
       const pose = (a, t) => { const m = MM.makeMascot("tanu", 0, 0, { action: a }); return { ...MM.ACT[a](t, m) }; };
       return { count: pose("count_up", 0.5), hop: pose("e2e_hop", 0.3) };
     });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 import { retroAudio } from "../../audio/chiptune";
 import type { CinemaSceneKind } from "../../engine/cinemaModel";
 import type { DialogueLine, StoryScene, VocabItem } from "../../types/story";
@@ -51,6 +51,8 @@ interface CaptionBarProps {
   onOpenDictation: () => void;
   onOpenCard: () => void;
   onReplayStory: () => void;
+  /** the Japanese line's element: the stage lights it up as the voice says it (karaoke, engine/karaokeDom.ts) */
+  jaRef?: Ref<HTMLDivElement>;
 }
 
 export function CaptionBar({
@@ -69,6 +71,7 @@ export function CaptionBar({
   onOpenDictation,
   onOpenCard,
   onReplayStory,
+  jaRef,
 }: CaptionBarProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -137,7 +140,7 @@ export function CaptionBar({
             </button>
           )}
         </div>
-        <div className="cine-cap-ja">
+        <div className="cine-cap-ja" ref={jaRef} data-line={activeLine.id}>
           {chunks ? (
             chunks.map((ch, idx) => {
               const item = ch.vocabId ? vocabById.get(ch.vocabId) : undefined;

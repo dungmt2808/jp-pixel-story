@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,6 +46,7 @@ const portrait = await loadTsModule("src/engine/portrait.ts");
 const lyrics = await loadTsModule("src/engine/lyrics.ts");
 const pages = await loadTsModule("src/engine/captionPages.ts");
 const studioSets = await loadTsModule("src/engine/proc/studioSets.ts");
+const kara = await loadTsModule("src/engine/karaoke.ts");
 
 let passed = 0;
 function test(name, fn) {
@@ -363,11 +364,44 @@ test("drag: pick the item under the pointer, snap onto the target or return home
   assert.equal(ui.pickDragItem(items, [160, 130]), -1); // placed items can't be picked again
 });
 
+test("a placed word card keeps its word after the game; a picture, the card in the hand, a zoomed camera none", () => {
+  const word = { label: "まど" };
+  assert.equal(ui.dragTagShown("interact", false, word, false, false), true);
+  assert.equal(ui.dragTagShown("interact", false, word, true, false), false); // in the hand: the card shows it
+  // after the game the canvas still draws the placed word cards: their words stay (they went blank)
+  for (const phase of ["doneLine", "ready"]) {
+    assert.equal(ui.dragTagShown(phase, true, word, false, false), true);
+    assert.equal(ui.dragTagShown(phase, false, word, false, false), false);
+    assert.equal(ui.dragTagShown(phase, true, word, false, true), false); // zoomed: the tag would leave its card
+    assert.equal(ui.dragTagShown(phase, true, { ...word, item: "pot" }, false, false), false);
+  }
+  assert.equal(ui.dragTagShown("lines", false, word, false, false), false);
+  assert.equal(ui.dragTagShown("interact", false, {}, false, false), false);
+});
+
 test("tap spots are found once, hold gauge fills while held and drains slowly", () => {
   const spots = [{ id: "p1", x: 50, y: 50 }, { id: "p2", x: 100, y: 60, r: 6 }];
   assert.equal(ui.hitTapSpot(spots, [], [55, 52]), "p1");
   assert.equal(ui.hitTapSpot(spots, ["p1"], [55, 52]), null);
-  assert.equal(ui.hitTapSpot(spots, [], [108, 60]), null);
+  assert.equal(ui.hitTapSpot(spots, [], [109, 60]), null);
+  // spots side by side (dango 7 px apart on a plate, r 4): the NEAREST unfound one answers, each at least TAP_MIN_R
+  // away — the first in the list took every press between them, and a 4 px target was 5 px on a phone
+  const dango = [{ id: "a", x: 121, y: 184, r: 4 }, { id: "b", x: 128, y: 184, r: 4 }, { id: "c", x: 135, y: 184, r: 4 }];
+  assert.equal(ui.hitTapSpot(dango, [], [126, 184]), "b");
+  assert.equal(ui.hitTapSpot(dango, [], [133, 189]), "c");
+  assert.equal(ui.hitTapSpot(dango, ["b"], [126, 184]), "a");
+  assert.equal(ui.hitTapSpot(dango, [], [121, 184 - ui.TAP_MIN_R]), "a");
+  // their word tags: one that a later found spot's tag covers is hidden (ひとつ → ふたつ → みっつ in one place)
+  assert.deepEqual(ui.shownTapTags(dango, ["a"]), ["a"]);
+  assert.deepEqual(ui.shownTapTags(dango, ["a", "b"]), ["b"]);
+  assert.deepEqual(ui.shownTapTags(dango, ["c", "a", "b"]), ["b"]);
+  assert.deepEqual(ui.shownTapTags(spots, ["p2", "p1"]), ["p2", "p1"]); // apart: both stay
+  // a pick-one tap game (the Studio's mode "one") ends on its first spot; the player used to wait for every spot
+  assert.equal(ui.interactionTotal({ type: "tap", spots }), 2);
+  assert.equal(ui.interactionTotal({ type: "tap", mode: "one", spots }), 1);
+  assert.equal(ui.interactionTotal({ type: "drag", items: [{}, {}, {}] }), 3);
+  assert.equal(ui.interactionTotal({ type: "pump", pump: { count: 4 } }), 4);
+  assert.equal(ui.interactionTotal({ type: "hold" }), 1);
   let p = 0;
   for (let i = 0; i < 30; i++) p = ui.stepHold(p, true, 0.1, 2);
   assert.equal(p, 1);
@@ -942,6 +976,17 @@ test("tags near the frame edge hang inwards instead of being cut off", () => {
 
 // --- authoring guardrail: interactions never cover a face (AGENTS.md rule 5) --------------------
 
+/**
+ * a procedural mascot's head where it stands, as people.ts draws it: the top 65 % of its figure, 64 % of its box wide
+ * (measured on frames: tanu's head 38 px of 62, neko's 40), and 2 px each side for the idle sway
+ */
+function mascotFace(def) {
+  const { w, h } = people.personBox(def.kind, undefined, def.scale);
+  const [x, y] = [def.x, def.y ?? 150];
+  const half = w * 0.32 + 2;
+  return [x - half, y - h, x + half, y - h * 0.35];
+}
+
 test("no hold / drag / tap / slide / turn / pump target of any cinema story covers an on-stage character's face", () => {
   const publicDir = path.join(webRoot, "public");
   const pngSize = (url) => {
@@ -992,6 +1037,12 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
         const h = meta.pivot?.y ?? meta.frameHeight;
         faces.push({ side: `person ${pid}`, box: [x - 12, y - h, x + 12, y - h + 24] });
       }
+      // procedural mascots (the Studio's cast) on stage while the player acts: their big head
+      for (const [pid, def] of Object.entries(scene.people ?? {})) {
+        if (!String(def.kind).startsWith("mascot:") || dragged.has(pid) || def.hideWhileInteract || def.prop) continue;
+        if (def.hidden && !def.onlyWhileInteract) continue;
+        faces.push({ side: `mascot ${pid}`, box: mascotFace(def) });
+      }
       const targets = [];
       const itemSize = (k) => (k && story.assets?.items?.[k] ? pngSize(story.assets.items[k]) : { w: 16, h: 16 });
       if (inter.hold) ui.holdBoxes(inter.hold, inter.hold.item ? itemSize(inter.hold.item) : undefined).forEach((b) => targets.push(["hold", b]));
@@ -1009,6 +1060,36 @@ test("no hold / drag / tap / slide / turn / pump target of any cinema story cove
     }
   }
   assert.ok(checked > 0, "no interaction was checked");
+  assert.deepEqual(problems, []);
+});
+
+test("the Studio's ready-made blocks (📚) keep their tap spots off the mascots' faces", async () => {
+  // a block is ops (labs/mascot-motion/blocks.json): its people stand where add_person puts them, on the set's ground
+  const { Lesson } = await import(pathToFileURL(path.join(webRoot, "..", "labs", "mascot-motion", "lesson.js")).href);
+  const { blocks } = JSON.parse(fs.readFileSync(path.join(webRoot, "..", "labs", "mascot-motion", "blocks.json"), "utf8"));
+  const problems = [];
+  let checked = 0;
+  for (const [id, block] of Object.entries(blocks)) {
+    const role = (who) => (String(who).startsWith("@") ? block.roles[String(who).slice(1)] : who);
+    let scene = null;
+    const faces = [];
+    const spots = [];
+    for (const op of block.ops) {
+      if (op.op === "put_scene") scene = op.json;
+      if (op.op === "add_person") {
+        const kind = `mascot:${role(op.who)}`;
+        faces.push({ who: role(op.who), box: mascotFace({ kind, x: op.x ?? 160, y: op.y ?? Lesson.feetOf(scene), scale: 1.4 }) });
+      }
+      if (op.op === "add_tap_game") spots.push(...(op.spots ?? []));
+    }
+    for (const f of faces) {
+      for (const sp of spots) {
+        checked += 1;
+        if (ui.boxesOverlap(f.box, ui.tapBox(sp))) problems.push(`${id}: tap ${sp.label} [${ui.tapBox(sp)}] covers ${f.who}'s face [${f.box.map(Math.round)}]`);
+      }
+    }
+  }
+  assert.ok(checked > 0, "no block game was checked");
   assert.deepEqual(problems, []);
 });
 
@@ -1454,6 +1535,159 @@ test("easedValue: a set value a cue changed eases over its time (the stage curta
   assert.equal(studioSets.easedValue({ t: 5, values: {}, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "never set: the default");
   assert.equal(studioSets.easedValue({ t: 5, values: { curtain: 3 }, prev: {}, since: {} }, "curtain", 1, 1.8), 1, "clamped to 0..1");
   assert.ok(Math.abs(studioSets.easedValue(st(2.9, { prev: {} }), "curtain", 1, 1.8) - 0.5) < 1e-9, "no previous value: from the default");
+});
+
+// --- karaoke by mora ------------------------------------------------------------------------
+test("karaoke: morae of kana (small kana join, marks are none, kanji are guessed) and mora onsets parse", () => {
+  assert.deepEqual(kara.moraeOf("きょう"), { n: 2, exact: true });
+  assert.deepEqual(kara.moraeOf("ラーメン、ね！"), { n: 5, exact: true });
+  assert.deepEqual(kara.moraeOf("がっこう"), { n: 4, exact: true });
+  assert.equal(kara.moraeOf("3時").exact, false);
+  assert.deepEqual(kara.parseMoras("0.30:ン 0.10:コ  0.2:ニ bad x:y"), [
+    { t: 0.1, kana: "コ" }, { t: 0.2, kana: "ニ" }, { t: 0.3, kana: "ン" },
+  ]);
+  assert.deepEqual(kara.parseMoras(""), []);
+});
+
+test("karaoke: with the voice's morae each character lights at its own mora, furigana too", () => {
+  // お 月(つ き) さ ま 、 こ ん ば ん は 。 — 10 morae, said at 0.1 … 1.0 (a pause after ま)
+  const moras = "0.1:オ 0.2:ツ 0.3:キ 0.4:サ 0.5:マ 0.7:コ 0.75:ン 0.8:バ 0.9:ン 1.0:ワ";
+  const segs = kara.karaokeOf("お{月|つき}さま、こんばんは。", { moras });
+  assert.deepEqual(segs.map((s) => [s.t, s.base, s.read]), [
+    ["お", [0.1], []],
+    ["月", [0.2], [0.2, 0.3]],
+    ["さま、こんばんは。", [0.4, 0.5, 0.5, 0.7, 0.75, 0.8, 0.9, 1.0, 1.0], []],
+  ]);
+  // a two-kanji word lights kanji by kanji over its morae; a small kana with the one before it
+  const kyou = kara.karaokeOf("{今日|きょう}は「はれ」", { moras: "0.1:キョ 0.2:ー 0.3:ワ 0.5:ハ 0.6:レ" });
+  assert.deepEqual(kyou[0].base, [0.1, 0.2]);
+  assert.deepEqual(kyou[0].read, [0.1, 0.1, 0.2]);
+  assert.deepEqual(kyou[1].base, [0.3, 0.5, 0.5, 0.6, 0.6], "「 lights with what follows it, 」 with what came before");
+  // 「〜: the mark after an opening bracket lights with it, never before it (natsu-matsuri l27)
+  assert.deepEqual(kara.karaokeOf("は「〜を", { moras: "0.1 0.4" })[0].base, [0.1, 0.4, 0.4, 0.4]);
+});
+
+test("karaoke: other counts spread by share; a mouth alone spreads the morae over the time it speaks; none: null", () => {
+  // the caption counts 4 morae, the voice said 8 (a reading of numbers, ttsText): every other onset
+  const two = kara.karaokeOf("あいうえ", { moras: "0 0.1 0.2 0.3 0.4 0.5 0.6 0.7" });
+  assert.deepEqual(two[0].base, [0, 0.2, 0.4, 0.6]);
+  // a kanji without furigana is guessed, never exact: shared out the same way
+  const guess = kara.karaokeOf("3時です", { moras: "0.1 0.2 0.3 0.4 0.5" });
+  // 3 (2 guessed) 時 (2) で す = 6 morae over 5 said: 3 → 0.1, 時 → the third share, で, す the last ones
+  assert.deepEqual(guess[0].base, [0.1, 0.2, 0.4, 0.5]);
+  // a line voiced before `moras`: its mouth (0.1-0.5 speaking, a 0.3 s pause, 0.8-1.0) — the pause gets no mora
+  const mouth = "0.00:n 0.10:a 0.30:i 0.50:n 0.80:o 1.00:n";
+  assert.deepEqual(kara.voicedSpans(mouth), [[0.1, 0.5], [0.8, 1.0]]);
+  assert.deepEqual(kara.karaokeOf("あいお", { mouth })[0].base, [0.1, 0.3, 0.8]);
+  // a closure shorter than a pause (ん, っ, m / b / p) is speech
+  assert.deepEqual(kara.voicedSpans("0.00:n 0.10:a 0.20:n 0.25:a 0.40:n"), [[0.1, 0.4]]);
+  assert.equal(kara.karaokeOf("あい", {}), null);
+  assert.equal(kara.karaokeOf("あい", null), null);
+  assert.equal(kara.karaokeOf("。", { moras: "0.1" }), null, "nothing to say");
+});
+
+test("karaoke: a page or lyric lights within its own stretch of the clip", () => {
+  const moras = "0.1 0.2 0.3 1.1 1.2 1.3";
+  assert.deepEqual(kara.karaokeOf("かきく", { moras }, [1.0, 2.0])[0].base, [1.1, 1.2, 1.3]);
+  assert.deepEqual(kara.karaokeOf("あいう", { moras }, [0, 1.0])[0].base, [0.1, 0.2, 0.3]);
+  // no mora in the window: the mouth's stretch there, else nothing
+  assert.equal(kara.karaokeOf("あ", { moras }, [5, 6]), null);
+});
+
+test("karaoke: the page's text (words cut into spans, furigana after their words) maps onto the times", () => {
+  const segs = kara.karaokeOf("お{月|つき}さま、こんばんは。", { moras: "0.1 0.2 0.3 0.4 0.5 0.7 0.75 0.8 0.9 1.0" });
+  const chunks = [
+    { text: "お", kind: "base" },
+    { text: "月", kind: "base" },
+    { text: "つき", kind: "rt" },
+    { text: "さま、", kind: "base" },
+    { text: " ", kind: "base" }, // a space the phrases put between them: not in the caption, takes the time before
+    { text: "こんばんは。", kind: "base" },
+  ];
+  assert.deepEqual(kara.chunkTimes(chunks, segs), [[0.1], [0.2], [0.2, 0.3], [0.4, 0.5, 0.5], [0.5], [0.7, 0.75, 0.8, 0.9, 1.0, 1.0]]);
+  assert.equal(kara.sungPrefix([0.1, 0.2, 0.2, 0.3], 0.2), 3);
+  assert.equal(kara.sungPrefix([0.1, 0.2], 0.05), 0);
+  assert.equal(kara.sungPrefix([0.1, 0.2], Infinity), 2);
+  assert.deepEqual(kara.segmentStarts(segs), [0.1, 0.2, 0.4]);
+});
+
+test("the outline the timeline reads: a tap spot's and a drag card's own lines are the game's", async () => {
+  const { storyOutline } = await loadTsModule("src/engine/storyOutline.ts");
+  const line = (id) => ({ id, voice: "tanu", jaRuby: "ひとつ", vi: "" });
+  const out = storyOutline({ id: "x", scenes: [
+    { id: "count", lines: [line("l1")], interaction: { type: "tap", hint: "Đếm", spots: [{ id: "a", x: 1, y: 1, line: line("t1") }, { id: "b", x: 9, y: 1 }], doneLine: line("d1") } },
+    { id: "cards", lines: [], interaction: { type: "drag", items: [{ id: "c", from: [0, 0], to: [9, 9], line: line("k1") }], stepLines: [line("s1")] } },
+  ] });
+  assert.deepEqual(out.scenes.map((s) => s.gameLines), [["t1", "d1"], ["k1", "s1"]]);
+});
+
+test("a sung line rests the scene's music while its band plays and brings it back after (bgmAroundLine)", () => {
+  const song = { lyrics: [{ at: 0, jaRuby: "♪", vi: "" }] };
+  assert.deepEqual(rt.bgmAroundLine(song, "koto"), { during: "none", after: "koto" });
+  // the scene was silent already, the line names its own music, or it is a spoken line: nothing changes
+  for (const [line, playing] of [[song, "none"], [song, null], [{ ...song, bgm: "happy" }, "koto"], [{ jaRuby: "あ" }, "koto"], [null, "koto"]]) {
+    assert.deepEqual(rt.bgmAroundLine(line, playing), { during: null, after: null });
+  }
+});
+
+test("a code-drawn world with overlays is redrawn at 30 fps live, its overlays never twice (worldCacheable, overlayPass)", () => {
+  const live = { recordMode: false, procSet: true, motion: 0, bump: 0, slide: false };
+  // petals / light rays no longer keep a scene from reusing its world (youbi-uta: every scene has one; 2.7 ms a frame)
+  assert.equal(rt.worldCacheable(live), true);
+  for (const off of [{ recordMode: true }, { procSet: false }, { motion: 1 }, { bump: 2 }, { slide: true }]) {
+    assert.equal(rt.worldCacheable({ ...live, ...off }), false, JSON.stringify(off));
+  }
+  // an overlay under the cast is part of the world: drawn with it, not again over the cached picture that has it
+  assert.equal(rt.overlayPass(false, false), "under");
+  assert.equal(rt.overlayPass(false, true), "cached");
+  // fireflies / fireworks go over the graded cast every frame
+  assert.equal(rt.overlayPass(true, false), "lit");
+  assert.equal(rt.overlayPass(true, true), "lit");
+});
+
+test("karaoke: subtitles carry the times (captionOf.kara), a song's per lyric; a line without timing none", () => {
+  const cap = rt.captionOf({ jaRuby: "お{月|つき}さま", vi: "x", moras: "0.1 0.2 0.3 0.4 0.5" });
+  assert.deepEqual(cap.kara, [[0.1], [0.2], [0.4, 0.5]]);
+  assert.equal(rt.captionOf({ jaRuby: "あ", vi: "" }).kara, undefined);
+  const song = rt.captionOf({
+    jaRuby: "x", vi: "", moras: "0.5 0.6 2.1 2.2",
+    lyrics: [{ at: 2.0, jaRuby: "まる", vi: "" }, { at: 0.4, jaRuby: "つき", vi: "" }],
+  });
+  assert.deepEqual(song.lyrics.map((l) => [l.at, l.kara]), [[0.4, [[0.5, 0.6]]], [2.0, [[2.1, 2.2]]]]);
+});
+
+test("karaoke: every voiced line of every lesson lights in order, inside its clip", () => {
+  const root = path.join(webRoot, "public/stories");
+  let lines = 0;
+  for (const id of fs.readdirSync(root)) {
+    const file = path.join(root, id, "story.json");
+    if (!fs.existsSync(file)) continue;
+    const story = JSON.parse(fs.readFileSync(file, "utf8"));
+    const all = [];
+    const visit = (node) => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        if (typeof node.audioUrl === "string" && node.jaRuby && (node.mouth || node.moras) && !node.lyrics) all.push(node);
+        Object.values(node).forEach(visit);
+      }
+    };
+    visit(story.scenes);
+    visit(story.reading);
+    for (const ln of all) {
+      const segs = kara.karaokeOf(ln.jaRuby, ln);
+      const where = `${id}/${ln.id}`;
+      if (!segs) {
+        // a mouth that never opens (a sigh, "…") has no speech to light
+        assert.ok(kara.voicedSpans(ln.mouth).length === 0, `${where}: no karaoke`);
+        continue;
+      }
+      const times = segs.flatMap((s) => s.base);
+      for (let i = 1; i < times.length; i++) assert.ok(times[i] >= times[i - 1], `${where}: out of order at ${i}`);
+      assert.ok(times[0] >= 0 && times[times.length - 1] <= (ln.durationSec ?? Infinity) + 1e-6, `${where}: outside its clip`);
+      lines += 1;
+    }
+  }
+  assert.ok(lines > 100, `only ${lines} voiced lines found`);
 });
 
 console.log(`\nALL ${passed} ENGINE TESTS PASSED!`);

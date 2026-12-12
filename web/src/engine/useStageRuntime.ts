@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cameraSourceRect, IDENTITY_VIEW, type CameraView } from "./cinemaVibe";
 import { retroAudio } from "../audio/chiptune";
+import { playStageSound } from "../audio/stageSound";
 import type { DialogueLine, StoryData } from "../types/story";
 import { resolveAssetUrl } from "../utils/assetUrl";
 import { drawBayerDitherOverlay } from "./bayerDither";
@@ -10,6 +11,7 @@ import { loadRig, type Rig } from "./rigAnimator";
 import { loadSpriteSheet, type SpriteSheet } from "./spriteAnimator";
 import {
   backingScale,
+  captionOf,
   idleTransition,
   isRecordMode,
   logStoryEvent,
@@ -327,7 +329,7 @@ export function useStageRuntime({
         speakingRef.current = line.voice;
         voiceClockRef.current.start(performance.now(), playbackRateRef.current, !recordMode && pausedRef.current);
         logStoryEvent(
-          { type: "voice", audioUrl: line.audioUrl, durationSec: line.durationSec, lineId: line.id },
+          { type: "voice", audioUrl: line.audioUrl, durationSec: line.durationSec, lineId: line.id, caption: captionOf(line) },
           stageStartRef.current
         );
         const finish = () => {
@@ -406,7 +408,7 @@ export function useStageRuntime({
     (targetIdx: number, style: "fade" | "dissolve" | TransitionSpec = "fade") => {
       if (transitionRef.current.active || sceneFxRef.current.spec) return;
       stopVoice();
-      retroAudio.playTransition();
+      playStageSound("transition", stageStartRef.current, recordMode);
       if (style === "fade") {
         transitionRef.current = { active: true, phase: "out", amount: 0, nextIdx: targetIdx };
         return;
@@ -421,7 +423,7 @@ export function useStageRuntime({
       }
       setSceneIdx(targetIdx);
     },
-    [stopVoice]
+    [recordMode, stopVoice]
   );
 
   useEffect(() => {

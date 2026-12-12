@@ -101,7 +101,7 @@ Full example: `web/public/stories/hanami-first/story.json`.
 - `actors`: which sides are on stage (default: none in intro, both in dialogue/checklist, left only in outro).
 - Scene `cast`: `{ "right": { "voice": "kitamura", "portrait": "kitamura" } }` replaces the story cast for that side in
   this scene only (a new character in a new place). Line `bgm` switches the music when that line starts (the store's rain song).
-- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, ttsFor?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth }` — the last four are written by `voicevox_generate_story_audio`. `jaPlain` is always the text of `jaRuby` (dictation grades against it, also when a `ttsText` reads the line). `ttsFor` (written by the generator and タヌ Studio) is the words (kanji of `jaRuby`, no spaces) a `ttsText` and its clip were made for: when the subtitle changes, the validator reports `[Old Reading]` (`[Stale Audio]` while a clip is attached), the generator refuses to voice the old reading, and the Studio's save takes the clip off the line until the reading is confirmed and voiced again. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`).
+- `lines[]`: `{ id, voice, speakerLabel, jaPlain, ttsText?, ttsFor?, jaRuby, vi, audioUrl, durationSec, ttsHash, mouth, moras }` — the last five are written by `voicevox_generate_story_audio`. `jaPlain` is always the text of `jaRuby` (dictation grades against it, also when a `ttsText` reads the line). `ttsFor` (written by the generator and タヌ Studio) is the words (kanji of `jaRuby`, no spaces) a `ttsText` and its clip were made for: when the subtitle changes, the validator reports `[Old Reading]` (`[Stale Audio]` while a clip is attached), the generator refuses to voice the old reading, and the Studio's save takes the clip off the line until the reading is confirmed and voiced again. `mouth` (`"0.10:a 0.24:i 0.31:n …"`) is the lip-sync timeline from VOICEVOX's `audio_query`: talking busts (rig or sprite sheet) show frame 1 on あ/え/お, 3 on い/う and 0 on ん, っ, pauses and m/b/p (override with `meta.json` `mouths`). Re-running the tool on an older story adds `mouth` with one `audio_query` per line and keeps every clip, even ones named differently from the line id. A line whose audio is not from VOICEVOX (a recorded voice, another TTS) gets its `mouth` from `audio_mouth_timeline` (Rhubarb Lip Sync's phonetic recognizer when `$RHUBARB_BIN` is set, else the loudness of the voice; `story_dir=` fills every line with audio and no `mouth`). `moras` (`"0.10:コ 0.24:ン 0.31:ニ …"`, written with `mouth`; a song's from what it sang) is when each mora of the clip starts: the caption — and the Dictation answer while its clip plays — lights up mora by mora as it is said (karaoke, `web/src/engine/karaoke.ts`): the caption's morae (its kana and furigana) are counted, and as many as the voice said light at their own onsets, else each at the same share. A line voiced before `moras` existed has its morae spread over the time its `mouth` moves (pauses left out); re-running the tool adds `moras` with one `audio_query` per kept clip. `?karaoke=off` turns it off; the MP4's `.ja.vtt` carries the same times as WebVTT timestamps.
 - `reading`: `{ sectionTitle, subtitle, sentences, vocab, grammar, quiz }`. Daily Dictation is built automatically from all voiced lines.
 
 ### Cinematic player v2 (Classmate-style chrome, labels & mini-games)
@@ -143,7 +143,9 @@ All coordinates below are in the 320x200 virtual frame. Example: `hanami-first`.
 - `labels[]`: pixel tags `{ text, sub?, x, y, to?, afterLine?, style? }`; `to` draws a crisp 1px leader line, `sub` (Vietnamese)
   hides when VI is off, `afterLine` delays the tag until that line (0-based) starts.
 - `interaction` runs after the scene's lines; `hint` shows in uppercase at the top of the frame with progress (`1/3`).
-  `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot),
+  `drag` (items from `from` to `to`, dotted arc hint + target glow), `tap` (find `spots`, optional `line` per spot; a
+  press finds the NEAREST spot not found yet within its `r` — at least 8 px — and of two found spots' word tags that
+  would cover each other only the later shows, so spots side by side count ひとつ → ふたつ → みっつ in one place),
   `hold` (press-and-hold meter for `durationSec`, optional `item` sprite + pixel `streamTo`). `doneLine` plays on completion.
   A drag item may carry its own voiced `line` (`sXX_dNN`: ピヨ names each day card as it lands in ようびの うた): it is
   queued on the voice chain, so quick drops never talk over each other, and autoplay waits for it before the next drag.
@@ -209,6 +211,10 @@ Per line (scene lines, `doneLine`, choice `responseLine`):
 - `sfx`: `pop`, `ding`, `whoosh`, `boing`, `shock`, `sparkle`, `thud`, `gloom`, `heart`, `chomp` (`"none"` silences the
   emote sound — e.g. a line over an action that sounds itself, below).
   Files live in `web/public/audio/sfx/` (regenerate with `cd web && npm run render:audio`).
+- The stage's own sounds need nothing in the story: a card grabbed (`click`), a tap spot found / a card placed / a
+  slide or dial done (`scan`), the game won (`fanfare`), a scene change (`transition`), the outro (`chime`) are logged
+  as sfx `ui:<name>` and mixed into the MP4 (`/audio/sfx/ui_<name>.wav`, rendered from `UI_SOUNDS` in
+  `web/src/audio/themes.ts` — the tones the app plays live).
 - `castPortrait`: switch a cast member's expression from this line on (`{ "right": "otsu_plead" }`, keys of
   `assets.portraits`); `castExit`: sides that slide off the stage when the line starts (`["right"]`, a farewell).
 
@@ -253,8 +259,8 @@ The same pixel StackChan as the ことば畑 Anki add-on (dungmt2808/kotoba-anki
 
 ### Procedural mascot cast: タヌ / ピヨ / ダイフク (`people` kind `mascot:<key>`, cast `mascot: "<key>"`)
 
-The code-drawn cast of `labs/mascot-motion` runs in the lessons too (`web/src/engine/mascot/`, pixel-identical to the
-lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
+The code-drawn cast of `labs/mascot-motion` runs in the lessons too: one core, `web/src/engine/mascot/`, which タヌ Studio
+and the episodes load as its build `labs/mascot-motion/mm_core.js` (`web/tests/mascot_golden.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko`, `tsuru` (+ guests of
 `labs/mascot-motion/characters.json` or `story.mascotCast.guests`); costumes `ojiisan`, `ojiisan+kasa`, `obaasan`, `musume`.
 
 - Wide shot: `"people": { "tanu": { "kind": "mascot:tanu", "x": 120, "y": 186, "scale": 1.4, "pose": "stand" } }`;
@@ -290,7 +296,9 @@ lab: `web/tests/mascot_parity.test.mjs`). Keys: `tanu`, `piyo`, `daifuku`, `neko
   the others sing, so a mouth is shut during another's solo; `""` = the line's `mouth`); `singers` = the VOICEVOX style
   each of them sings with — their voices are in the clip, so the credits (player, package, MP4) name them like
   `speakerId`. The validator's `[Lyrics]` / `[Bad Chorus]` / `[Credit]` check them; dictation skips a sung line. Give it
-  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score.
+  a `ttsHash` from its spec so a TTS run keeps the clip. `lesson_song` (MCP) writes all of it from a score. The clip
+  carries its own band, so the scene's music rests while it plays and comes back after it (the player and the MP4:
+  `bgmAroundLine`, `web/src/engine/stageRuntime.ts`); a sung line with its own `bgm` keeps that music instead.
 - Caption pages: in a fixed caption box (the 9:16 player, and every recording / MP4) a line too long for it is shown in
   2-3 pages, cut at its sentences or clauses (never inside 「」), the Vietnamese cut at the matching sentence (or the
   clause nearest the same share), each page timed on the voice's own pauses (its `mouth`): `web/src/engine/captionPages.ts`,

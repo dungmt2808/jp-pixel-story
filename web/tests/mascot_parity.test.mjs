@@ -1,81 +1,46 @@
 /**
- * Pixel parity: the TypeScript mascot core (web/src/engine/mascot/, used by the lessons) must draw EXACTLY what the
- * owner-approved lab core draws (labs/mascot-motion/mascots.js + keyframes.js, used by タヌ Studio and the episodes).
+ * Pixel parity: the lessons' mascot core as the web app runs it (web/src/engine/mascot/index.ts: the default registries,
+ * タヌ Studio's motions.json / characters.json bundled by sharedPack.ts) must draw EXACTLY what タヌ Studio and the
+ * episodes draw (labs/mascot-motion/mm_core.js, the build of the same core, motions.json loaded by MM.loadMotions).
  * Every character x costume x action (code actions + every motion of motions.json) x size x time x facing, plus the
  * duets, is rasterized by both and every blit (position, size, RGBA bytes) is compared.
- * (The first run found TS `sit` and `talk` drifting from the lab: 2,100 of 15,600 frames differed.)
+ * (Before one core, this compared two: the first run found TS `sit` and `talk` drifting from the lab — 2,100 of 15,600
+ * frames differed. What the lab core drew is pinned in mascot_golden.test.mjs.)
  * And every costume fits every body: each was drawn for one cast member and kept its numbers on the others; and a hug
  * holds every partner by the body (a crane's stands high on its legs).
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { LABS, PixelCanvas, frameDiff, loadLabCore } from "./mascot_lab.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const LABS = path.resolve(here, "../../labs/mascot-motion");
 
-/** a canvas that records what is drawn: both cores rasterize into a scratch (putImageData) and blit it (drawImage),
- * so a frame is the list of blits: where, how big, and the exact RGBA bytes */
-class PixelCanvas {
-  constructor() { this.width = 1; this.height = 1; this.img = null; this.blits = []; }
-  getContext() {
-    const cv = this;
-    return {
-      canvas: cv, fillStyle: "", globalAlpha: 1,
-      save() {}, restore() {}, fillRect() {}, beginPath() {}, ellipse() {}, fill() {}, arc() {},
-      createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-      putImageData(img) { cv.img = img; },
-      drawImage(src, sx, sy, sw, sh, dx, dy) {
-        const s = src.img;
-        const rows = [];
-        for (let y = 0; y < sh; y++) rows.push(Buffer.from(s.data.buffer, s.data.byteOffset + ((sy + y) * s.width + sx) * 4, sw * 4));
-        cv.blits.push({ at: `${Math.round(dx)},${Math.round(dy)},${sw}x${sh}`, px: Buffer.concat(rows) });
-      },
-    };
-  }
-}
-/** number of differing blits (position, size or bytes) */
-const frameDiff = (a, b) => {
-  let n = Math.abs(a.blits.length - b.blits.length);
-  for (let i = 0; i < Math.min(a.blits.length, b.blits.length); i++) {
-    if (a.blits[i].at !== b.blits[i].at || !a.blits[i].px.equals(b.blits[i].px)) n++;
-  }
-  return n;
-};
-
-// the lab core, as the studio loads it
-const sandbox = {
-  window: { MM: {} }, document: { createElement: () => new PixelCanvas() }, console, Math, Object, Array, Number, String,
-  Set, Map, Uint8Array, Uint32Array, Int16Array, Uint8ClampedArray, JSON, Error, performance,
-};
-vm.createContext(sandbox);
-for (const f of ["mascots.js", "keyframes.js"]) vm.runInContext(fs.readFileSync(path.join(LABS, f), "utf8"), sandbox, { filename: f });
-const L = sandbox.window.MM;
+// the lab core, as the studio imports it
+const L = await loadLabCore();
 L.loadCharacters(JSON.parse(fs.readFileSync(path.join(LABS, "characters.json"), "utf8")));
 const motions = JSON.parse(fs.readFileSync(path.join(LABS, "motions.json"), "utf8"));
-for (const [k, v] of Object.entries(motions)) if (!k.startsWith("_")) (v.tracks ? L.defineDuet : L.defineMotion)(k, v);
+L.loadMotions(JSON.parse(JSON.stringify(motions)));
 
-// the TS core
-globalThis.document = { createElement: () => new PixelCanvas() };
+// the web app's core
 const res = await build({ entryPoints: [path.resolve(here, "../src/engine/mascot/index.ts")], bundle: true, format: "esm", platform: "node", write: false, logLevel: "silent" });
 const T = await import(`data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text).toString("base64")}`);
-const cast = new T.MascotCastRegistry();
-const reg = new T.MotionRegistry(T.BUILTIN_ACTIONS, T.applyReach);
-reg.loadPack(motions);
+const cast = T.defaultMascotCast;
+const reg = T.defaultMotionRegistry;
+assert.deepEqual(Object.keys(reg.motions).sort(), Object.keys(L.MOTIONS).sort(), "the web app's shared pack = the studio's motions.json");
 
 const costumeOpts = (cos) => { const [c, x] = cos.split("+"); return { costume: c || undefined, costumeOpts: x ? { kasa: true } : {} }; };
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log(`  ✓ ${name}`); }
-console.log("Running mascot parity (labs JS vs TS core)...");
+console.log("Running mascot parity (the web app's core vs the lab build mm_core.js)...");
 
 test("every character x costume x action x size x time x facing draws the same pixels in both cores", () => {
   const solo = [...Object.keys(T.BUILTIN_ACTIONS), ...Object.keys(motions).filter((k) => !k.startsWith("_") && !motions[k].tracks)];
   const bad = [];
   let n = 0;
-  // CI matrix (~1.3k frames, ~15 s): every action on every character at two sizes / times and mirrored, the costumes on
+  // CI matrix (~1.3k frames, ~8 s): every action on every character at two sizes / times and mirrored, the costumes on
   // a spread of actions. PARITY_FULL=1 runs the full product (15.6k frames, ~2.5 min) after a big change to a core.
   const FULL = process.env.PARITY_FULL === "1";
   const cases = [];
@@ -190,36 +155,43 @@ test("a hug holds a crane by its body, not its legs; a short mochi hugs the legs
   const bad = [];
   const hugs = Object.keys(motions).filter((k) => !k.startsWith("_") && motions[k].contact);
   assert.ok(hugs.length >= 1);
-  const reach = L.applyReach, targets = [];
-  L.applyReach = (m, T, hand, maxLen) => { targets.push({ who: m.key, T, w: (hand === "R" ? m.pose.reachR : m.pose.reachL) || 0 }); return reach(m, T, hand, maxLen); };
-  try {
-    for (const name of hugs) for (const [ka, kb] of [["tanu", "tsuru"], ["tsuru", "tanu"], ["daifuku", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"], ["piyo", "tsuru"]]) {
-      const s = 2.1, sep = (motions[name].sep || 37.4) * s;
-      const A = L.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = L.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
-      B.facing = -1;
-      A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
-      for (const [m, role] of [[A, "A"], [B, "B"]]) {
-        m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
-        L.updatePose(m, motions[name].dur * 0.5);
-        m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
-      }
-      targets.length = 0;
-      L.duetContact(name, A, B);
-      const crane = A.key === "tsuru" ? A : B, other = crane === A ? B : A;
-      // the crane's body is y -29.4..-16.6 above its feet; its legs below
-      for (const q of targets.filter((q) => q.who === other.key && q.w > 0.5)) {
-        const ly = (q.T[1] - crane.y) / crane.s;
-        if (ly > -16) bad.push(`${name} ${ka}&${kb}: ${other.key} reaches the crane at y ${ly.toFixed(1)} (its legs)`);
-      }
-      const wingY = other.pose.wingLY;
-      if (other.def.wingReach && wingY != null && wingY > -16) bad.push(`${name} ${ka}&${kb}: the far wing goes round the legs (y ${wingY.toFixed(1)})`);
-      // ダイフク's nubs stay below its upper body (they rose to the crane's body and floated over its head)
-      if (other.key === "daifuku") for (const [f, y0, k] of [["armR", -8, 3.4], ["armL", -7.5, 3.2]]) {
-        const hy = y0 - (other.pose[f] || 0) * k;
-        if (hy < -14.05) bad.push(`${name} ${ka}&${kb}: daifuku's ${f} nub at y ${hy.toFixed(1)} floats up`);
-      }
+  // the core's own registries with a reach hook that records where each paw goes (the lab core's are a module's own)
+  const targets = [];
+  const rec = new T.MotionRegistry(T.BUILTIN_ACTIONS, (m, at, hand, maxLen) => {
+    targets.push({ who: m.key, T: at, w: (hand === "R" ? m.pose.reachR : m.pose.reachL) || 0 });
+    return T.applyReach(m, at, hand, maxLen);
+  });
+  const rc = new T.MascotCastRegistry();
+  T.installMascotPacks(rec, rc);
+  let reached = 0;
+  for (const name of hugs) for (const [ka, kb] of [["tanu", "tsuru"], ["tsuru", "tanu"], ["daifuku", "tsuru"], ["tsuru", "daifuku"], ["neko", "tsuru"], ["piyo", "tsuru"]]) {
+    const s = 2.1, sep = (motions[name].sep || 37.4) * s;
+    const A = rc.makeMascot(ka, 160, 190, { s, facing: 1, seed: 0.3 }), B = rc.makeMascot(kb, 160, 190, { s, facing: 1, seed: 0.3 });
+    B.facing = -1;
+    A.baseX = 160 - sep / 2; A.dir = 1; B.baseX = 160 + sep / 2; B.dir = -1;
+    for (const [m, role] of [[A, "A"], [B, "B"]]) {
+      m.x = m.baseX; m.action = `${name}.${role}`; m.actionStart = 0; m.dist = 0;
+      rc.updatePose(m, motions[name].dur * 0.5, rec);
+      m.x = m.baseX + m.dir * (m.pose.x || 0) * m.s;
     }
-  } finally { L.applyReach = reach; }
+    targets.length = 0;
+    rec.duetContact(name, A, B);
+    reached += targets.length;
+    const crane = A.key === "tsuru" ? A : B, other = crane === A ? B : A;
+    // the crane's body is y -29.4..-16.6 above its feet; its legs below
+    for (const q of targets.filter((q) => q.who === other.key && q.w > 0.5)) {
+      const ly = (q.T[1] - crane.y) / crane.s;
+      if (ly > -16) bad.push(`${name} ${ka}&${kb}: ${other.key} reaches the crane at y ${ly.toFixed(1)} (its legs)`);
+    }
+    const wingY = other.pose.wingLY;
+    if (other.def.wingReach && wingY != null && wingY > -16) bad.push(`${name} ${ka}&${kb}: the far wing goes round the legs (y ${wingY.toFixed(1)})`);
+    // ダイフク's nubs stay below its upper body (they rose to the crane's body and floated over its head)
+    if (other.key === "daifuku") for (const [f, y0, k] of [["armR", -8, 3.4], ["armL", -7.5, 3.2]]) {
+      const hy = y0 - (other.pose[f] || 0) * k;
+      if (hy < -14.05) bad.push(`${name} ${ka}&${kb}: daifuku's ${f} nub at y ${hy.toFixed(1)} floats up`);
+    }
+  }
+  assert.ok(reached > 0, "the reach hook saw the paws");
   assert.deepEqual(bad, []);
 });
 

@@ -3,15 +3,14 @@
  * village: parallax sky, mountain, rice fields, kaki tree, time of day; the close-up), world3.js (お月見: the
  * engawa on the night of the full moon, the moon close-up with the rabbit, dango / sanbō / plate / susuki),
  * world2.js (the snowfield, the farmhouse inside, the theatre stage) and props.js (the fishing pond).
- * One source for the episodes, the studio and the lessons — no ported copy to drift. Both files are pure
- * functions of (time, state), so lessons and exported videos stay deterministic.
+ * One source for the episodes, the studio and the lessons — no ported copy to drift. They are ES modules, pure
+ * functions of (time, state), so lessons and exported videos stay deterministic; they import nothing of the lab's
+ * mascot core (props.js takes the cast's outline colour from mm_outline.js, the build of ../mascot/outline.ts).
  */
-import { LENT_WINDOW } from "./labsWindow";
-import "../../../../labs/mascot-motion/world.js";
-import "../../../../labs/mascot-motion/world3.js";
-import "../../../../labs/mascot-motion/world2.js";
-import "./labsOutline";
-import "../../../../labs/mascot-motion/props.js";
+import * as world from "../../../../labs/mascot-motion/world.js";
+import * as world2 from "../../../../labs/mascot-motion/world2.js";
+import * as world3 from "../../../../labs/mascot-motion/world3.js";
+import * as props from "../../../../labs/mascot-motion/props.js";
 import type { Ctx } from "./pixelKit";
 
 type XY = [number, number];
@@ -57,6 +56,4 @@ export interface LabsWorlds {
   rabbitHit(t0: number, t1: number): boolean;
 }
 
-const g = globalThis as { window?: { MM?: unknown } };
-export const LABS = g.window!.MM as LabsWorlds;
-if (LENT_WINDOW) delete g.window;
+export const LABS = { ...world, ...world2, ...world3, ...props } as unknown as LabsWorlds;

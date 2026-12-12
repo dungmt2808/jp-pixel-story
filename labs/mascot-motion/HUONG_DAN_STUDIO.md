@@ -34,13 +34,19 @@ Mục lục
 | 🎬 Xuất video, ♪ Bài hát | — | có (video cần `web/dist`: `cd web && npm run build:site`; hát cần VOICEVOX) |
 | AI (Gemini) | dán khoá Gemini của bạn trong thẻ AI | đặt `GEMINI_API_KEY` khi chạy server (hoặc dán khoá như trên web) |
 
-Ở máy, muốn xem thử bài trong app chính thì chạy thêm app:
+Ở máy, xem thử bài trong app chính: `studio_server.py` tự phát bản build của app ở `/app/` (ô "App" của tab Bài học
+để trống là dùng nó), chỉ cần build một lần:
 
 ```bash
-cd web && npm run dev          # http://127.0.0.1:5173/ — ô "App" của tab Bài học trỏ tới đây
+cd web && npm run build        # web/dist → http://127.0.0.1:8765/app/ (bài và giọng đọc lấy thẳng từ web/public)
 ```
 
-Cổng khác: `python3 labs/mascot-motion/studio_server.py --port 9000`. Server chỉ nghe ở máy mình (127.0.0.1).
+Đang sửa engine (`web/src`) thì chạy `cd web && npm run dev` và để ô App là `http://127.0.0.1:5173/`. App không chạy
+ở địa chỉ trong ô thì khung xem thử nói rõ và chỉ cách mở.
+
+Cổng khác: `python3 labs/mascot-motion/studio_server.py --port 9000`. Server chỉ nghe ở máy mình (127.0.0.1) và chỉ trả
+lời request gọi đúng tên máy (`Host` là 127.0.0.1 / localhost — chặn trang lạ trỏ tên miền về máy mình). Studio, MCP và
+script cùng ghi một bài thì lần lượt (khoá chung giữa các tiến trình), không ai ghi đè nửa chừng của ai.
 
 ## 2. Màn hình chung
 
@@ -123,7 +129,7 @@ có một key mang tư thế của lúc đó; các key sau điểm cắt bị b�
 Sửa `characters.json`. Ở giữa, 8 động tác chạy cùng lúc trên nhân vật đang chọn để thấy ngay nó trông thế nào khi cử
 động. Chọn *Đồ* và hướng ở thanh trên sân khấu.
 
-- **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (`mascots.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
+- **Dàn chính** (タヌ, ピヨ, …): hình khối nằm trong code (lõi mascot `web/src/engine/mascot/cast.ts`, trang Studio nạp bản dựng `mm_core.js`), ở đây chỉ đổi **bảng màu**. Muốn một biến thể:
   **Nhân bản thành khách mới để sửa**.
 - **Khách mời:** tai (`round`, `pointy`, `long` — thỏ, `eyes` — ếch, `none`), đuôi, ria, sọc, nơ, chiều cao, các màu.
   Nhân bản từ ネコ座長 / つる để có điểm khởi đầu.
@@ -175,6 +181,11 @@ vàng: thử sửa ở đây được, nhưng phải chép thay đổi vào scri
 - **Nhân vật:** *+ nhân vật…* thêm một mascot; mỗi người có động tác lúc cảnh mở, nút ←/→ quay mặt, toạ độ, ✕ bỏ
   (bỏ luôn các động tác của họ trong câu).
 - **+ cảnh** (cột trái): cảnh mới cùng bối cảnh và nhân vật với cảnh đang chọn. Hoặc dựng ở tab Cảnh rồi **→ Chèn vào bài**.
+- **📚 Thư viện** (cột trái, trên máy): cảnh làm sẵn cho các tình huống hay gặp — chào buổi sáng, tự giới thiệu, mua
+  hàng ở hội chợ (trò chạm), đếm đồ vật (trò chạm), hỏi đường, tạm biệt. Mỗi thẻ có ảnh, nội dung dạy gì, và ô chọn
+  **ai đóng vai** (tên trong câu thoại đổi theo). **Chèn**: cảnh vào ngay sau cảnh đang chọn, đủ bối cảnh, người, thoại
+  (furigana + tiếng Việt), động tác, trò chơi; rồi 🔊 tạo giọng và Lưu bài. Cùng thao tác `insert_block` của MCP
+  (`labs/mascot-motion/blocks.json`; ảnh thẻ: `node labs/mascot-motion/gen_blocks.mjs`, thêm `--grid` để có lưới 320×200).
 - Danh sách cảnh ở cột trái báo đỏ cảnh còn lỗi.
 
 ### 6.3. Câu thoại
@@ -235,7 +246,12 @@ Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/directi
 
 ### 6.7. Xem thử, giọng, kiểm tra
 - **▶ Xem thử cảnh này:** app chính mở trong khung bên phải và phát cảnh đang chọn **với bản đang sửa** (chưa cần lưu).
-  Ô **App**: trên web là `../../`; trên máy là `http://127.0.0.1:5173/` (`npm run dev`).
+  Ô **App**: trên web là `../../`; trên máy là `/app/` của `studio_server.py` (bản build `web/dist`), hoặc
+  `http://127.0.0.1:5173/` khi chạy `npm run dev`. Không mở được app thì khung báo lý do và cách sửa.
+- **⏱ Timeline** (trên máy, cần `web/dist`): mỗi cảnh một hàng, mỗi câu một vạch (lúc bắt đầu, dài bao lâu), trò chơi
+  gạch chéo, nhạc nền; đo bằng chính player trên đồng hồ của MP4 (không quay video), nên đúng với video tới 50 ms.
+  Báo câu không bao giờ được phát. Bấm một câu: xem thử bản đang sửa **từ câu đó**; bấm tên cảnh: từ đầu cảnh. Cùng số
+  liệu với tool MCP `lesson_timeline`.
 - **🔊 Giọng câu đã đổi:** tạo giọng VOICEVOX cho mọi câu chưa có hoặc đã đổi chữ (cần server + VOICEVOX). Câu có cách
   đọc của câu cũ thì Studio hỏi trước (OK = bỏ cách đọc cũ), không bao giờ gửi cách đọc cũ cho VOICEVOX.
 - **Kiểm tra:** kiểm tra nhanh trong trình duyệt (id trùng, kanji thiếu furigana, ruby trong ô chữ thường, động tác không
@@ -290,6 +306,17 @@ Cách làm và các quy tắc: `.claude/skills/jp-pixel-story/references/directi
   ```bash
   cd mcp-server && uv run python lesson_package.py verify <bài>.lesson.zip --validate
   ```
+- **Nhúng vào blog / LMS — `<jp-lesson>`:** một dòng script, không cần build. Player chính của site chạy trong khung:
+  ```html
+  <script src="https://<site>/jp-pixel-story/embed/jp-lesson.js"></script>
+  <jp-lesson src="bai-cua-toi.lesson.zip"></jp-lesson>
+  <jp-lesson story="yo-hisashiburi" aspect="9:16" autoplay></jp-lesson>
+  ```
+  `src` là gói `.lesson.zip` (đường dẫn tính từ trang), `story` là id một bài của site; thêm `aspect="9:16"`, `autoplay`,
+  `scene` (cảnh bắt đầu), `height`, `player` (địa chỉ player khác, mặc định là site của script). Gói nằm ở site khác
+  với player thì thẻ tự tải gói (trang tải từ chính site của nó, không cần CORS) rồi gửi cho player. Trang nghe được
+  `jp-lesson-loaded`, `jp-lesson-scene`, `jp-lesson-done` (ví dụ LMS đánh dấu xong bài), `jp-lesson-error`. Trong khung
+  không có nút ✕ đóng bài.
 
 ## 9. Dùng AI với Studio
 
@@ -345,8 +372,9 @@ Agent dùng MCP: `mascot_export_motion` / `mascot_import_motion`, `mascot_upsert
 - Trong Studio vẫn dán được `{"key": "<tên>", "spec": {…}}` vào *Dán JSON từ chatbot khác*: chung một cách đọc và kiểm
   tra với dòng lệnh.
 - Agent dùng MCP: `character_export_card` / `character_import_card` (hoặc `mascot_register_guest` khi đã có sẵn spec).
-- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (`mascots.js`, kèm bản TypeScript phải giống từng pixel), nên AI khác chỉ
-  đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio.
+- **Dàn chính** (タヌ, ピヨ, ダイフク) vẽ bằng code (một lõi TypeScript `web/src/engine/mascot/` cho cả bài học lẫn Studio;
+  Studio nạp bản dựng `mm_core.js`), nên AI khác chỉ đổi được **bảng màu**; đổi hình khối là sửa code, không qua Studio
+  (`cd web && npm run gen:labs-core`, rồi `npm test`: test golden báo ngay nếu nét vẽ đổi).
 
 ### 9.4. AI soạn bài học — MCP cho Studio
 Một agent (Claude Code…) làm bằng lệnh những gì người soạn bài làm bằng chuột trong tab Bài học. Các lệnh gọi **chính mã**
@@ -355,15 +383,17 @@ Bài làm xong mở trong Studio để xem và sửa tay như mọi bài khác.
 
 | Công cụ MCP | Làm gì | Giống nút nào |
 |---|---|---|
-| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, mọi thao tác | cột Bài học |
+| `lesson_list` | danh sách bài + những gì một bài dùng được: giọng, bối cảnh (cả `y` mặt đất và các núm chỉnh: tên, khoảng, nghĩa — như `tod` 0 ngày → 1 hoàng hôn → 2 đêm), nhân vật, trang phục, động tác, cảnh dựng sẵn, khối cảnh làm sẵn (`blocks`), mọi thao tác | cột Bài học |
 | `lesson_get` | một bài tóm tắt theo cảnh (người, câu, động tác, trò chơi) + `version` | mở bài |
 | `lesson_create` | bài mới từ mẫu (2 cảnh) + mục trong `index.json`, kèm ghi công. Tên có kanji viết kèm furigana: `{一日|いちにち}のあいさつ` (thẻ tựa hiện furigana, danh mục dùng chữ thường) | + Bài mới, Ghi công |
 | `lesson_edit` | một loạt thao tác, rồi lưu | thẻ Soạn cảnh, câu thoại, trò chơi, JSON của cảnh |
-| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng | Kiểm tra |
-| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana | 🔊 Giọng câu đã đổi |
-| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước; `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
+| `lesson_check` | kiểm tra nhanh + `content_validator` + các câu chưa có giọng. Mỗi lỗi có thêm một mục trong `checks`: `{code, severity, message, path, line, fix}`; `fix` là một thao tác `lesson_edit` gửi được ngay (dời thẻ kéo đang chồng nhau, bỏ furigana khỏi ô chữ thường), hoặc tool cần chạy (`{"tool": "lesson_voice", "lines": […]}`). Trường mà app không đọc (gõ sai tên) thành cảnh báo `[Schema]`, kèm tên đúng có lẽ định viết | Kiểm tra |
+| `lesson_voice` | giọng VOICEVOX cho câu chưa có / đã đổi chữ, rồi lưu. `readings`: câu mà VOICEVOX đọc khác furigana; client có elicitation thì được hỏi từng câu (xem "Cách đọc" dưới) | 🔊 Giọng câu đã đổi |
+| `lesson_preview` | ảnh PNG của một cảnh ở các giây chọn trước, hoặc của một câu (`line: "l07"`, `at`: `start` / `mid` / `end` của giọng câu đó, hay số giây sau khi câu bắt đầu); `grid: true` vẽ thêm lưới 320×200 và đánh dấu chân nhân vật, thẻ kéo (từ → tới), điểm chạm (ảnh `…-grid.png`). Chạy nền như MP4: chờ tối đa `wait_sec` (≤ 50 s) rồi trả ảnh, hoặc `running` + `job` (trình duyệt đầu tiên của máy mới mất ~1 phút, quá lâu cho một lần gọi MCP); `lesson_preview(lesson_id, job=…)` chờ tiếp, hỏi lại đúng ảnh đó thì nhập vào job đang chạy | ▶ Xem thử |
+| `lesson_timeline` | mỗi cảnh, mỗi câu, trò chơi, nhạc nền phát lúc nào và bao lâu — đo bằng player trên đồng hồ của MP4 từ gói bài (không quay video); câu không bao giờ phát. Chạy nền như `lesson_preview` | ⏱ Timeline |
+| `lesson_play` | client có MCP Apps: player của site phát bài (bản đang lưu, cả giọng và hình) ngay trong khung chat, kịch bản có furigana + tiếng Việt bên dưới, đánh dấu cảnh đang phát, nút ↗ mở trang đầy đủ. Client khác nhận kịch bản + link | 🔗 Chia sẻ / ▶ Xem thử |
 | `lesson_package` | gói `.lesson.zip` (ghi công, giấy phép, động tác + nhân vật khách đi theo) | 📦 Xuất gói |
-| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu. Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ; gọi `lesson_export_status` đến khi `done` | 🎬 Xuất video |
+| `lesson_export_mp4` / `lesson_export_status` | MP4 từ gói + ảnh từng cảnh, từng câu + thời điểm từng câu + phụ đề (`.ja.srt`, `.ja-kana.srt` có cách đọc trong ngoặc, `.ja.vtt` có ruby và mốc thời gian từng mora, `.vi.srt`, `.vi.vtt`). Chạy nền: mỗi lần gọi chờ tối đa `wait_sec` (≤ 50 s) rồi trả kết quả hoặc `running` + tiến độ (`frames_done` / `frames_total`; client gửi progress token thì nhận thông báo tiến độ); gọi `lesson_export_status` đến khi `done`. Job ghi ra đĩa (`exporter/out/jobs/`): server khởi động lại vẫn trả lời được job cũ. Video render nhiều đoạn cùng lúc (`JP_STUDIO_MP4_WORKERS`, mặc định `auto`), khung hình y như render một trang | 🎬 Xuất video |
 | `song_check` / `lesson_song` | bài hát của bài học: viết bản nhạc (nốt `よ:E4:2`, hợp âm `C \| F G`, lời có furigana + tiếng Việt; nhịp 3/4, giọng thứ, bè hai, ban nhạc ukulele / lullaby / piano / brass) → kiểm tra (đủ ô nhịp, mỗi nốt một âm tiết, nốt hát đúng chữ của phụ đề, は hát là わ) → VOICEVOX hát từng người + ban nhạc nhỏ thành một clip, thành một câu của cảnh (lời chạy theo clip, miệng từng mascot, ghi công giọng hát, đo cao độ đã hát; `sway: true` cho người hát nhún đúng nhịp bài). Cách viết: skill, mục "Songs" | ♪ Bài hát |
 | `character_export_card` / `character_import_card` | thẻ nhân vật khách (§9.3) | tab Nhân vật |
 
@@ -372,6 +402,8 @@ Các thao tác của `lesson_edit`:
   `direction_list` liệt kê preset, cỡ cảnh, cách máy chạy, kiểu chuyển cảnh và quy tắc).
 - **Máy quay / chuyển cảnh:** `set_shot {line, shot: "cu push_in"}` (cỡ cảnh + cách máy chạy của một câu),
   `set_transition {scene, transition: "fade"}` (cách chuyển vào một cảnh).
+- **Cảnh làm sẵn:** `insert_block {block, after?, cast?: {a: "neko", b: "piyo"}}` — một khối của 📚 Thư viện
+  (`aisatsu_asa`, `jikoshoukai`, `kaimono`, `kazoe`, `michi`, `sayonara`), vai đổi theo `cast`.
 - **Cảnh:** `add_scene`, `insert_staged_scene` (cảnh dựng ở tab Cảnh), `put_scene` (cả JSON một cảnh), `set_scene`,
   `remove_scene`, `move_scene`, `set_backdrop` (núm sai tên hay ngoài khoảng bị từ chối, kèm khoảng đúng và nghĩa:
   "tod 3: 0…2 — giờ (0 ngày → 1 hoàng hôn → 2 đêm)"). Tên núm và tên lưu trong bài có chỗ khác nhau (hiên nhà: núm
@@ -403,21 +435,50 @@ Quy tắc an toàn:
 - **Tất cả hoặc không:** một thao tác sai thì không thao tác nào được ghi. Lệnh báo thao tác nào sai và vì sao, ví dụ
   "action 'flyy': no such action (near: …)", "kanji chưa có furigana: 元気", "person 'neko' is not in scene talk".
 - **Không ghi đè:** chỉ lưu lên đúng `base_version` đã đọc. Nếu bài vừa được sửa ở Studio, bằng tay hay bằng script,
-  lệnh trả `conflict`: đọc lại rồi sửa lại.
+  lệnh trả `conflict`: đọc lại rồi sửa lại. Không đưa `base_version` thì vẫn lưu (lên bản đang có trên đĩa) nhưng kết
+  quả có `warning`: bản đó có thể chưa ai đọc. Studio, MCP và `voicevox_generate_story_audio` ghi cùng một bài lần lượt
+  (khoá chung giữa các tiến trình); tạo giọng mất vài phút mà bài được lưu giữa chừng thì giọng gắn vào bài mới, câu nào
+  đã đổi chữ thì để lại (`changed_meanwhile`).
 - **Lỗi chặn lưu:** bài còn lỗi `content_validator` thì không lưu, trừ `force`. Câu chưa có giọng không tính, vì
   `lesson_voice` sẽ tạo sau.
 - **Đổi chữ:** câu đổi chữ thì bỏ giọng cũ y như khi Studio lưu, và chỉ câu đó được tạo giọng lại.
 - **Cách đọc:** VOICEVOX đọc từ chữ thường, không từ furigana, nên có thể đọc khác: {日本|にほん} thành ニッポン,
   {十分|じゅっぷん} thành ジュウブン, {一日|ついたち} thành イチニチ. `lesson_voice` (và nút 🔊) so cách đọc của VOICEVOX
   với furigana, câu nào lệch thì nằm trong `readings`. Đúng thì bỏ qua; sai thì `set_line` `reading` (ô Cách đọc) rồi
-  tạo giọng lại.
+  tạo giọng lại. Client hỗ trợ *elicitation* (hỏi người dùng giữa chừng) thì `lesson_voice` tự hỏi từng câu lệch (tối
+  đa 6 câu một lần gọi): "l04「日本の朝です。」… Đọc theo furigana: 「にほんの あさです。」?" kèm ô kana điền sẵn từ furigana
+  (sửa được). Người dùng nghe clip trong app rồi chọn: **Có** thì lưu cách đọc và tạo giọng lại câu đó, **Không** thì
+  giữ nguyên. Kết quả có `asked` (`fixed` / `kept` / `decline` / `cancel`). Không muốn hỏi: `ask: false`.
 - **Bài sinh từ script:** bài có `art-src/<id>/build_story.py` (luật 14 của `AGENTS.md`) không sửa ở đây, trừ
   `allow_generated`. Muốn đổi thì sửa script.
 - **Chỗ ghi:** chỉ ghi vào `web/public/stories/<id>/`. Gói, ảnh và video ghi vào `exporter/out/`, thư mục mà git bỏ qua.
+- **Đường dẫn (mọi tool của server):** đường dẫn tương đối tính từ gốc repo (`web/public/stories/x/story.json`), dù
+  server chạy trong `mcp-server/`. Tool chỉ ghi trong repo, thư mục tạm của hệ thống, thư mục bài (`STUDIO_STORIES_DIR`)
+  và thư mục liệt kê trong `JP_STUDIO_ALLOWED_ROOTS`; đọc thì ở đâu cũng được.
+- **Lỗi:** tool thất bại trả kết quả lỗi MCP (`isError`) kèm lý do (thiếu file, ghi ra ngoài, `{"error": …}` của lệnh),
+  không phải một câu "Error executing tool" trống trơn.
+- **Hướng dẫn dài và quy trình:** mô tả mỗi tool ngắn (≤ 400 ký tự, vì mọi mô tả đều nằm trong ngữ cảnh của agent).
+  Phần đầy đủ là resource `jp://guide/lessons` (thao tác, lưu, giọng, ảnh, gói, video), `jp://guide/songs`,
+  `jp://guide/direction`…; client không đọc resource thì gọi `jp_guide("lessons")`. Bài đang lưu là `jp://lesson/<id>`.
+  Prompt `make_lesson` (chủ đề, trình độ) đưa agent đi hết các bước từ `lesson_create` tới MP4 kèm các luật của
+  `AGENTS.md`; `add_song` cho bài hát; `review_lesson` liệt kê lỗi kèm thao tác sửa, chưa sửa gì.
+- **Player trong khung chat (`lesson_play`):** client có MCP Apps (một khung HTML trong cuộc trò chuyện) hiện View
+  `ui://jp-pixel-studio/lesson-player.html`; View nhúng player của site (`JP_STUDIO_PLAYER_URL`, mặc định trang GitHub
+  Pages; CSP chỉ cho nhúng đúng site đó) và gửi gói bài qua postMessage — không tải lên đâu cả. Gói (≤ 6 MB) nằm trong
+  `_meta` của kết quả: host đưa cho View, không đưa cho mô hình; mô hình chỉ nhận tóm tắt kịch bản + link. Dùng player
+  ở máy: `JP_STUDIO_PLAYER_URL=http://localhost:4173/jp-pixel-story/` (sau `cd web && npm run build:site` + preview).
+- **Ít tool hơn:** `JP_STUDIO_TOOLSETS=studio` (trong `env` của `.mcp.json`) chỉ nạp các tool soạn bài (`lesson_*`,
+  `character_*`, `song_*`, `direction_*`); thêm `,voice` cho VOICEVOX. Mặc định nạp tất cả, trừ nhóm `paid`
+  (`pixellab_api_*`, API trả phí của PixelLab): nhóm này chỉ hiện khi server có `PIXELLAB_SECRET`.
+- **Karaoke:** phụ đề (và đáp án của 🎧 Nghe chép khi đang phát) sáng dần từng mora theo giọng đọc. `lesson_voice` ghi
+  `moras` (thời điểm bắt đầu từng mora) cùng với `mouth`; bài tạo giọng trước đó thì chạy lại `lesson_voice` /
+  `voicevox_generate_story_audio`: mỗi clip chỉ cần một `audio_query`, không đọc lại. Chưa có `moras` thì karaoke rải
+  đều theo lúc miệng mở (`mouth`). Tắt: `?karaoke=off`.
 
 Phải tự nhìn kết quả:
-- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG. Đặt người, thẻ, điểm chạm thì xem ảnh `grid: true`
-  trước: toạ độ đọc thẳng trên lưới.
+- `lesson_preview` và `lesson_export_mp4` trả về đường dẫn ảnh PNG, kèm một ảnh ghép (tối đa 6 khung, mỗi khung rộng
+  320 px) ngay trong kết quả để AI nhìn mà không phải mở file (`pictures: false` để bỏ). Đặt người, thẻ, điểm chạm thì
+  xem ảnh `grid: true` trước: toạ độ đọc thẳng trên lưới.
 - AI phải mở các ảnh đó trước khi báo xong. Kiểm tra: nhân vật đứng đúng chỗ, thẻ chữ không đè mặt, đúng trang phục,
   phụ đề có furigana.
 - Cần `web/dist` (`cd web && npm run build`) và ffmpeg. Chromium: của Playwright; máy chưa cài thì lệnh tự dùng một
@@ -426,7 +487,13 @@ Phải tự nhìn kết quả:
 Kiểm thử:
 - `cd exporter && npm run test:mcp` chạy `server.py` qua stdio và làm toàn bộ một bài chỉ bằng lệnh MCP: thẻ nhân vật,
   tạo bài, sửa, giọng, xem thử, gói, MP4.
-- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py` kiểm tra các tool.
+- `cd exporter && npm run test:mcpapp`: một client có elicitation + MCP Apps — `lesson_voice` hỏi hai câu đọc sai (một
+  "không", một "có" → giọng mới đọc theo furigana); `lesson_play` gắn với View, gói nằm trong `_meta`; một trang "host"
+  dựng View dưới CSP của nó, View bắt tay `ui/initialize`, player nhận gói và phát hết bài.
+- `cd exporter && npm run test:embed`: `<jp-lesson>` trên một trang ở origin khác (gói gửi qua postMessage, sự kiện
+  loaded / scene / done, bài của site ở 9:16, gói thiếu báo lỗi).
+- `cd mcp-server && PYTHONPATH=. uv run pytest tests/test_lesson_tools.py tests/test_mcp_contract.py tests/test_mcp_guides.py`
+  kiểm tra các tool, hợp đồng chung (đường dẫn, `isError`, ảnh ghép), mô tả ngắn, resource, prompt và toolset.
 
 Không dùng MCP thì vẫn có hai cách:
 - **Agent trong repo:** theo skill `jp-pixel-story` (`.claude/skills/jp-pixel-story/SKILL.md`), viết `story.json` hoặc
@@ -451,7 +518,8 @@ Không dùng MCP thì vẫn có hai cách:
 
 | Thấy | Nghĩa là / làm gì |
 | :-- | :-- |
-| "không tải được stories/index.json — kiểm tra ô App" | ô App sai: trên web để `../../`; trên máy chạy `cd web && npm run dev` |
+| "không tải được stories/index.json — kiểm tra ô App" | ô App sai: trên web để `../../`; trên máy để trống (dùng `/app/`, cần `cd web && npm run build`) hoặc chạy `cd web && npm run dev` |
+| Khung xem thử: "Không mở được app ở …" | không có gì trả lời ở địa chỉ đó: `cd web && npm run build` rồi tải lại Studio, hoặc `npm run dev` |
 | 🔊 / 📦 bị mờ | đang mở trên web hoặc server tĩnh: chạy `studio_server.py` (🔊 cần thêm VOICEVOX) |
 | "♪ cũ" ở một câu | chữ đã đổi sau khi tạo giọng: bấm 🔊 |
 | "⚠ cách đọc của câu cũ" | sửa ô *cách đọc* cho câu mới, hoặc xoá trống |

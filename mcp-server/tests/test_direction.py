@@ -114,6 +114,7 @@ def test_direction_list_tool() -> None:
     assert {"cut", "dissolve", "fade", "wipe", "iris", "slide", "pixelate"} == set(every["transitions"])
     one = json.loads(server.direction_list("quiet_drama"))
     assert one["presets"]["quiet_drama"]["visual"]["artPrompt"]
-    assert "error" in json.loads(server.direction_list("film_noir"))
+    bad = server.direction_list("film_noir")  # an MCP error result (isError), its JSON as the text
+    assert bad.is_error and "error" in json.loads(bad.content[0].text)
     with pytest.raises(ValueError):
         direction.describe("film_noir")

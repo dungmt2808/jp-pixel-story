@@ -1,20 +1,82 @@
+import { parseRuby } from "../utils/ruby";
+import { karaokeOf, type KaraokeSeg } from "./karaoke";
+import { notifyEmbed } from "../utils/embed";
+
 /**
  * Pure (DOM-free) helpers shared by every interactive stage.
  * Kept separate from the React hook so they can be unit-tested in Node.
  */
+
+/** What a line shows as its caption, for subtitles (the exporter's SRT / VTT): words with their furigana, the
+ *  translation, who speaks, and a song's lyric cues (seconds into the clip). */
+export interface LineCaption {
+  ja: { t: string; r?: string }[];
+  vi: string;
+  speaker?: string;
+  /** karaoke: per `ja` segment, when each character of its words starts being said (s into the clip) */
+  kara?: number[][];
+  lyrics?: { at: number; ja: { t: string; r?: string }[]; vi: string; speaker?: string; kara?: number[][] }[];
+}
+
+const karaOf = (segs: KaraokeSeg[] | null): { kara?: number[][] } =>
+  segs ? { kara: segs.map((s) => s.base.map((t) => Math.round(t * 1000) / 1000)) } : {};
 
 export interface StoryEvent {
   /** ms since the stage mounted (legacy field). */
   timeMs: number;
   /** Raw `performance.now()` when the event happened (the exporter aligns audio with this). */
   perfMs: number;
-  type: "voice" | "scene" | "done" | "sfx" | "bgm";
+  type: "voice" | "scene" | "done" | "sfx" | "bgm" | "phase";
+  /** "phase" events: the scene's mini-game starts ("interact") or is completed ("done"): the lesson timeline's games */
+  phase?: "interact" | "done";
   audioUrl?: string;
   /** "bgm" events: theme that plays from now on (exporter renders it into the MP4). */
   theme?: string;
   durationSec?: number;
   lineId?: string;
   sceneIdx?: number;
+  /** "voice" events: the line's caption (captionOf), so a video's subtitles are what the player showed */
+  caption?: LineCaption;
+}
+
+/**
+ * The music around a line. A sung line (`lyrics`: lesson_song, ♪ Bài hát) is one clip with its own band, so the scene's
+ * BGM rests while it plays and comes back after it — two musics at once clashed (koto under a ukulele song). A line that
+ * names its own `bgm` keeps that choice. `playing`: the theme playing as the line starts. Returns the theme to switch to
+ * as the line starts and after it ends (null: no change).
+ */
+export function bgmAroundLine(
+  line: { bgm?: string; lyrics?: unknown[] } | null | undefined,
+  playing: string | null
+): { during: string | null; after: string | null } {
+  if (!line || line.bgm || !Array.isArray(line.lyrics) || !line.lyrics.length || !playing || playing === "none") {
+    return { during: null, after: null };
+  }
+  return { during: "none", after: playing };
+}
+
+/** The caption of a line as subtitles need it (jaRuby in segments, a song's lyrics with their times). */
+export function captionOf(line: {
+  jaRuby?: string | { t: string; r?: string }[];
+  vi?: string;
+  speakerLabel?: string;
+  mouth?: string;
+  moras?: string;
+  lyrics?: { at: number; jaRuby: string | { t: string; r?: string }[]; vi: string; speakerLabel?: string }[];
+}): LineCaption {
+  const cap: LineCaption = { ja: parseRuby(line.jaRuby ?? ""), vi: line.vi ?? "" };
+  if (line.speakerLabel) cap.speaker = line.speakerLabel;
+  if (Array.isArray(line.lyrics) && line.lyrics.length) {
+    const lyrics = [...line.lyrics].sort((a, b) => a.at - b.at);
+    cap.lyrics = lyrics.map((l, k) => ({
+      at: l.at,
+      ja: parseRuby(l.jaRuby ?? ""),
+      vi: l.vi ?? "",
+      ...(l.speakerLabel ?? line.speakerLabel ? { speaker: l.speakerLabel ?? line.speakerLabel } : {}),
+      ...karaOf(karaokeOf(l.jaRuby, line, [l.at, lyrics[k + 1]?.at ?? Infinity])),
+    }));
+  } else Object.assign(cap, karaOf(karaokeOf(cap.ja, line)));
+  return cap;
 }
 
 declare global {
@@ -129,6 +191,9 @@ export function logStoryEvent(
   if (typeof window !== "undefined") {
     if (!window.__JP_STORY_EVENTS__) window.__JP_STORY_EVENTS__ = [];
     window.__JP_STORY_EVENTS__.push(full);
+    // the page round <jp-lesson> hears where the lesson is (utils/embed.ts)
+    if (ev.type === "scene" && typeof ev.sceneIdx === "number") notifyEmbed({ type: "scene", sceneIdx: ev.sceneIdx });
+    else if (ev.type === "done") notifyEmbed({ type: "done" });
   }
   return full;
 }
@@ -170,4 +235,24 @@ export function stepTransition(tr: TransitionState, dt: number, speed = 2.8): nu
 /** Largest integer upscale of a virtual canvas that covers `cssPx` device pixels (min 1). */
 export function backingScale(cssWidth: number, virtualWidth: number, devicePixelRatio = 1): number {
   return Math.max(1, Math.ceil((cssWidth * devicePixelRatio) / virtualWidth));
+}
+
+/**
+ * Live play of a code-drawn world (a `set:` with its layers): the world — the set, the overlays drawn under the cast
+ * (petals, light rays …), the people, the set's props and their light — is redrawn 30 times a second (20 when one
+ * redraw costs over 4 ms) and the frames between show that picture again. Recording draws every frame (videos are
+ * unchanged); a backdrop motion, a rumble or a sliding panel redraws every frame too.
+ */
+export function worldCacheable(o: { recordMode: boolean; procSet: boolean; motion: number; bump: number; slide: boolean }): boolean {
+  return !o.recordMode && o.procSet && !o.motion && !o.bump && !o.slide;
+}
+
+/**
+ * Where an overlay is drawn this frame: "lit" — over the graded cast, every frame (fireflies, fireworks); "under" — under
+ * the cast, as part of the world; "cached" — under the cast on a frame that shows the cached world, which already has it
+ * (drawn again, a translucent overlay would be doubled, its petals seen twice).
+ */
+export function overlayPass(overGrade: boolean, reuseWorld: boolean): "lit" | "under" | "cached" {
+  if (overGrade) return "lit";
+  return reuseWorld ? "cached" : "under";
 }

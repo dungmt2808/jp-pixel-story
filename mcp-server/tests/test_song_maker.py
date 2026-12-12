@@ -66,7 +66,8 @@ def test_a_good_score_and_what_it_gives() -> None:
     ln = sm.sung_line(norm, info, "tanu", "/stories/x/audio/l04-abc.mp3")
     assert ln["speakerId"] == 3003 and ln["chorus"] == {"piyo": "0.00:n 6.21:o"} and ln["singers"] == {"piyo": 3008}
     assert ln["speakerLabel"] == "みんな ♪" and ln["jaPlain"] == "おはようおはようこんにちはみんな今日もいっしょに"
-    assert ln["lyrics"] == ly and ln["mouth"] == "0.00:n 2.07:o"
+    assert ln["lyrics"] == ly and ln["mouth"] == "0.00:n 2.07:o" and "moras" not in ln
+    assert sm.sung_line(norm, {**info, "moras": "2.07 2.30"}, "tanu", "/x.mp3")["moras"] == "2.07 2.30"
     with pytest.raises(sm.ScoreError):
         sm.sung_line(norm, info, "daifuku", "/x.mp3")
 
@@ -112,6 +113,15 @@ def test_the_notes_sing_the_caption() -> None:
     # a long vowel is held, not sung again: ようび → よ-び, いっしゅうかん → い-っ-しゅ-か-ん, せんせい → せ-ん-せ
     r, _ = sm.reading_morae("{曜日|ようび}　{一週間|いっしゅうかん}　{先生|せんせい}")
     assert sm.compare_reading(list("よびいっ") + ["しゅ"] + list("かんせんせ"), r) == (True, [])
+    # the same vowel again inside a word is long too: とお held on と, おかあさん → お-か-さ-ん; sung as its own note too
+    r, _ = sm.reading_morae("ここのつ とお いただきます")
+    assert sm.compare_reading(list("ここのつといただきます"), r) == (True, [])
+    assert sm.compare_reading(list("ここのつとおいただきます"), r) == (True, [])
+    r, _ = sm.reading_morae("{お母|おかあ}さん {大|おお}きい")
+    assert sm.compare_reading(list("おかさんおきい"), r) == (True, [])
+    # ... but not across a space: a word that starts with the vowel is sung (はな あめ ≠ は-な-め)
+    r, _ = sm.reading_morae("はな あめ")
+    assert sm.compare_reading(list("はなめ"), r)[0] is False
     # the particle は is sung わ: written は in the note, a hint; わ is right
     r, _ = sm.reading_morae("{土曜日|どようび}は おまつり")
     ok, hints = sm.compare_reading(list("どよびはおまつり"), r)
@@ -145,6 +155,19 @@ def test_the_mouth_follows_the_vowels() -> None:
           {"phoneme": "a", "frame_length": round(0.4 * f)}, {"phoneme": "N", "frame_length": round(0.2 * f)},
           {"phoneme": "pau", "frame_length": round(0.5 * f)}]
     assert [m.split(":")[1] for m in sm.sung_mouth(ph).split()] == ["n", "a", "n"]
+
+
+def test_sung_moras_start_at_each_consonant_and_merge_across_singers() -> None:
+    f = sm.FPS
+    ph = [{"phoneme": "pau", "frame_length": round(0.5 * f)}, {"phoneme": "m", "frame_length": round(0.1 * f)},
+          {"phoneme": "a", "frame_length": round(0.4 * f)}, {"phoneme": "N", "frame_length": round(0.2 * f)},
+          {"phoneme": "pau", "frame_length": round(0.3 * f)}, {"phoneme": "o", "frame_length": round(0.2 * f)},
+          {"phoneme": "cl", "frame_length": round(0.1 * f)}, {"phoneme": "t", "frame_length": round(0.05 * f)},
+          {"phoneme": "e", "frame_length": round(0.3 * f)}]
+    got = sm.sung_moras(ph)
+    # ま at its m, ん, (rest), お, っ, て at its t
+    assert [round(t, 1) for t in got] == [0.5, 1.0, 1.5, 1.7, 1.8]
+    assert sm.merged_moras([[0.5, 1.0], [0.51, 2.0], [1.5]]) == "0.50 1.00 1.50 2.00"
 
 
 # ------------------------------------------------------------------ more than a 4/4 song in a major key with a ukulele

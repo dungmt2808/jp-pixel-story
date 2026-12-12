@@ -13,6 +13,7 @@ import {
   parseLoudness,
   videoEncodeArgs,
 } from "../lib/timeline.mjs";
+import { captionWords, compileTimeline, timelineText } from "../lib/lessonTimeline.mjs";
 
 let passed = 0;
 function test(name, fn) {
@@ -181,6 +182,8 @@ test("parseArgs validates fps/width and rejects unknown flags", () => {
   assert.equal(a.check, true);
   assert.equal(a.voiceOnly, false);
   assert.equal(parseArgs(["node", "x", "--voice-only"]).voiceOnly, true);
+  assert.equal(parseArgs(["node", "x", "--local-fonts"]).localFonts, true);
+  assert.equal(parseArgs(["node", "x", "--local-fonts", "--web-fonts"]).localFonts, false);
   assert.equal(a.lufs, -16);
   assert.equal(parseArgs(["node", "x", "--lufs", "-14"]).lufs, -14);
   assert.equal(parseArgs(["node", "x", "--lufs", "off"]).lufs, null);
@@ -193,6 +196,49 @@ test("parseArgs validates fps/width and rejects unknown flags", () => {
   assert.throws(() => parseArgs(["node", "x", "--fps", "0"]));
   assert.throws(() => parseArgs(["node", "x", "--width", "100"]));
   assert.throws(() => parseArgs(["node", "x", "--bogus"]));
+});
+
+test("compileTimeline: scenes, lines (line / game kinds, speaker, words), the game's span, music, lines never played", () => {
+  const T0 = 5000;
+  const ev = (ms, e) => ({ perfMs: T0 + ms, timeMs: ms, ...e });
+  const cap = (ja, speaker) => ({ ja: [{ t: ja.slice(0, 2), r: "x" }, { t: ja.slice(2) }], vi: "vi", ...(speaker ? { speaker } : {}) });
+  const outline = {
+    scenes: [
+      { id: "intro", title: "Chào", lines: ["l01", "l02"], game: null, gameLines: [] },
+      { id: "shop", title: "Mua", lines: ["l03", "l09"], game: { type: "drag", hint: "Kéo" }, gameLines: ["l04"] },
+    ],
+  };
+  const events = [
+    ev(0, { type: "scene", sceneIdx: 0 }),
+    ev(600, { type: "voice", lineId: "l01", durationSec: 1.25, caption: cap("こんにちは", "タヌ") }),
+    ev(2300, { type: "voice", lineId: "l02", durationSec: 0.8, caption: cap("はい") }),
+    ev(3000, { type: "sfx", lineId: "tip:0" }),
+    ev(4000, { type: "scene", sceneIdx: 1 }),
+    ev(4500, { type: "voice", lineId: "l03", durationSec: 2, caption: cap("りんごをください", "ミケ") }),
+    ev(7000, { type: "phase", phase: "interact", sceneIdx: 1 }),
+    ev(9500, { type: "phase", phase: "done" }),
+    ev(9600, { type: "voice", lineId: "l04", durationSec: 1, caption: cap("できた") }),
+    ev(11000, { type: "done" }),
+  ];
+  const tl = compileTimeline({ events, t0: T0, outline, lessonSec: 12, bgm: [{ theme: "calm", offsetMs: 0, durationMs: 12000 }] });
+  assert.equal(tl.durationSec, 12);
+  assert.deepEqual(tl.scenes.map((s) => [s.idx, s.id, s.title, s.start, s.end, s.sec]), [[0, "intro", "Chào", 0, 4, 4], [1, "shop", "Mua", 4, 12, 8]]);
+  assert.deepEqual(tl.scenes[0].lines[0], { id: "l01", kind: "line", start: 0.6, sec: 1.25, speaker: "タヌ", ja: "こんにちは", vi: "vi" });
+  assert.deepEqual(tl.scenes[1].lines.map((l) => [l.id, l.kind, l.start]), [["l03", "line", 4.5], ["l04", "game", 9.6]]);
+  assert.deepEqual(tl.scenes[1].game, { type: "drag", hint: "Kéo", start: 7, end: 9.5, sec: 2.5 });
+  assert.equal(tl.scenes[0].game, null);
+  assert.deepEqual(tl.bgm, [{ theme: "calm", start: 0, end: 12 }]);
+  assert.deepEqual(tl.unplayed, ["shop/l09"], "a line of the outline the player never said");
+  const text = timelineText(tl);
+  assert.match(text, /^0:12\.0 in 2 scene\(s\)/);
+  assert.match(text, /0:04\.0 ▸ scene 1 shop "Mua" — 8\.0 s/);
+  assert.match(text, /  0:07\.0 🎮 drag "Kéo" \(2\.5 s\)\n  0:09\.6 l04 \(game\) できた \(1\.0 s\)/, "the game in time order among the lines");
+  assert.match(text, /never played: shop\/l09/);
+  // a game the lesson ended in: it lasts to the scene's end; no outline: ids of the events, kind "other"
+  const open = compileTimeline({ events: events.slice(0, 7), t0: T0, outline: null, lessonSec: 8 });
+  assert.equal(open.scenes[1].id, "scene1");
+  assert.deepEqual([open.scenes[1].game.end, open.scenes[1].lines[0].kind], [8, "other"]);
+  assert.equal(captionWords({ ja: "ふつう" }), "ふつう");
 });
 
 console.log(`\nALL ${passed} EXPORTER TIMELINE TESTS PASSED!`);

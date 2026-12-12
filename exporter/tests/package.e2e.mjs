@@ -332,6 +332,20 @@ try {
   assert.equal(rp.durationSec, rs.durationSec);
   ok(`MP4 from the package = MP4 from the Studio's folder in time: ${rp.durationSec} s, scenes at ${rp.scenes.map((s) => s.atSec).join(" / ")} s, ${voiceClips(rp).length} lines at the same ms`);
 
+  // the stage's own sounds are in the MP4's clips (the app's /audio/sfx/ui_<name>.wav, a package carries none):
+  // a click when the card is grabbed, the scan beep when it lands, the fanfare, a sound at each scene change
+  const uiClips = (r) => r.clips.filter((c) => c.kind === "sfx" && String(c.lineId).startsWith("ui:"));
+  const ui = uiClips(rp);
+  assert.deepEqual(ui.map((c) => [c.lineId, c.offsetMs]), uiClips(rs).map((c) => [c.lineId, c.offsetMs]), "the same stage sounds at the same ms");
+  for (const c of ui) assert.equal(path.basename(c.file), `ui_${c.lineId.slice(3)}.wav`, `${c.lineId} → ${c.file}`);
+  const at = (id) => ui.filter((c) => c.lineId === id).map((c) => c.offsetMs / 1000);
+  const sceneAt = (i) => rp.scenes.find((s) => s.sceneIdx === i).atSec;
+  assert.equal(at("ui:transition").length, rp.scenes.length - 1, `a sound at each scene change: ${JSON.stringify(ui.map((c) => [c.lineId, c.offsetMs]))}`);
+  at("ui:transition").forEach((t, k) => assert.ok(t > sceneAt(k) && t <= sceneAt(k + 1) + 0.05, `scene change ${k}→${k + 1} sounds at ${t} s (scenes at ${sceneAt(k)} / ${sceneAt(k + 1)} s)`));
+  const [grab] = at("ui:click"), [landed] = at("ui:scan"), [won] = at("ui:fanfare");
+  assert.ok(grab > sceneAt(1) && grab <= landed && landed <= won && won < sceneAt(2), `the game's sounds in scene 1 in order: click ${grab}, scan ${landed}, fanfare ${won} s (scene 1 ${sceneAt(1)}–${sceneAt(2)} s)`);
+  ok(`stage sounds in the MP4: ${ui.length} (click ${grab.toFixed(2)} s, scan ${landed.toFixed(2)} s, fanfare ${won.toFixed(2)} s, ${at("ui:transition").length} scene changes)`);
+
   // frames at the key cues
   const [W, H] = videoSize(mp4Pkg);
   assert.deepEqual(videoSize(mp4Src), [W, H]);

@@ -18,8 +18,15 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Three jobs side by side (a failure names its part, and the slow browser suites no longer wait for each other):
+#   checks      unit tests, the catalog validated, lint — minutes, no browser
+#   e2e-player  the site as it ships: every story plays to the end, input, the site under /jp-pixel-story/, the
+#               release package, the media budget; makes the Pages artifact
+#   e2e-studio  タヌ Studio: editing, a lesson end to end, drafts, props, songs and videos, the MCP server over stdio
+# deploy needs all three. A failed E2E job uploads what it left (exporter/out JSON, logs, frames, the preview log)
+# as the artifact e2e-<job>-failure.
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -45,9 +52,10 @@ jobs:
           uv sync --extra dev
           PYTHONPATH=. uv run pytest -v
 
-      - name: Setup GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
+      # light on purpose: code that cannot run (syntax, undefined names), not style ([tool.ruff] in pyproject.toml)
+      - name: Ruff (Python)
+        working-directory: mcp-server
+        run: uv run ruff check --config pyproject.toml . ../labs ../art-src ../exporter
 
       - name: Install web dependencies
         working-directory: web
@@ -57,6 +65,54 @@ jobs:
         working-directory: web
         run: npm test
 
+      # oxlint's correctness rules (.oxlintrc.json) over the app, the labs (Studio, episodes) and the exporter
+      - name: oxlint (TypeScript / JavaScript)
+        working-directory: web
+        run: npm run lint
+
+      - name: Type-check the app
+        working-directory: web
+        run: npx tsc --noEmit
+
+      # encode.test.mjs writes an MP4 through ffmpeg (BT.709 tags, loudness) — no browser
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Run exporter unit tests (timeline / audio plan / encode)
+        working-directory: exporter
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+  e2e-player:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            web/package-lock.json
+            exporter/package-lock.json
+
+      # the Studio's server and the package tools run on the MCP server's Python
+      - name: Setup Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Python environment
+        working-directory: mcp-server
+        run: uv sync --extra dev
+
+      - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
       # ffmpeg: build:site turns the mascot episodes' WAVs into MP3s; the exporter muxes MP4s
       - name: Install FFmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -65,11 +121,9 @@ jobs:
       # interactive mascot episodes and タヌ Studio in dist/labs/mascot-motion (MP3s, without the repo-only files)
       - name: Build static site
         working-directory: web
-        run: npm run build:site
-
-      - name: Run exporter unit tests (timeline / audio plan)
-        working-directory: exporter
-        run: npm test
+        run: |
+          npm ci
+          npm run build:site
 
       - name: Install exporter Playwright (version locked in exporter/package-lock.json)
         working-directory: exporter
@@ -92,6 +146,96 @@ jobs:
         working-directory: exporter
         run: npm run test:site
 
+      # Bản phát hành hoàn chỉnh: a Studio draft -> 📦 lesson package (JSON + media + credits) -> opened in a clean
+      # browser that has only the site, played to the end with the mouse and by touch -> an MP4 from the package
+      # itself -> frames at the key cues and every voice onset compared with the MP4 of the saved lesson
+      - name: Release E2E - lesson package from the Studio to a clean browser and an MP4
+        working-directory: exporter
+        run: npm run test:package
+
+      # --workers: a lesson rendered in parts (pages fast-forwarded on the virtual clock, joined without re-encoding)
+      # gives every frame's picture of one page's render, the same voices and the same SRT / VTT subtitles
+      - name: Parallel render E2E - the parts are the same frames as one page
+        working-directory: exporter
+        run: npm run test:parallel
+
+      # captions light up mora by mora on the voice's clock (frame by frame on the virtual clock, drawn amber, never
+      # going back, all lit at the line's end; ?karaoke=off draws none) and the Dictation answer while its clip plays
+      - name: Karaoke E2E - captions and the Dictation answer light by mora
+        working-directory: exporter
+        run: npm run test:karaoke
+
+      # <jp-lesson> on someone else's page: a blog on another origin (no CORS) embeds a package, the element sends it to
+      # the player, autoplay plays it to the end and the page hears loaded / scene / done; a package of the site, a
+      # lesson by id in 9:16, a missing package (error shown), a message not from the frame ignored
+      - name: Embed E2E - <jp-lesson> on another site
+        working-directory: exporter
+        run: npm run test:embed
+
+      # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
+      # fail over the failMB budgets of media-budget.json
+      - name: Media size budget (site, lessons, files, repository)
+        run: python3 mcp-server/media_budget.py --site web/dist --repo
+
+      - name: Upload what the failed checks left
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-player-failure
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            exporter/out/**/*.json
+            exporter/out/**/*.log
+            exporter/out/**/*.txt
+            exporter/out/**/*.png
+            /tmp/preview.log
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  e2e-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            web/package-lock.json
+            exporter/package-lock.json
+
+      - name: Setup Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Python environment
+        working-directory: mcp-server
+        run: uv sync --extra dev
+
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Build static site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build:site
+
+      - name: Install exporter Playwright (version locked in exporter/package-lock.json)
+        working-directory: exporter
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
       - name: タヌ Studio E2E - edit / undo, motion cards for another AI, AI repair loop (mocked), sprite zip, lesson tab preview
         working-directory: exporter
         run: npm run test:studio
@@ -104,18 +248,18 @@ jobs:
           npm run test:drafts
           npm run test:props
 
-      # Bản phát hành hoàn chỉnh: a Studio draft -> 📦 lesson package (JSON + media + credits) -> opened in a clean
-      # browser that has only the site, played to the end with the mouse and by touch -> an MP4 from the package
-      # itself -> frames at the key cues and every voice onset compared with the MP4 of the saved lesson
-      - name: Release E2E - lesson package from the Studio to a clean browser and an MP4
-        working-directory: exporter
-        run: npm run test:package
-
       # タヌ Studio by MCP: mcp-server/server.py over stdio on a scratch lessons folder + a stand-in VOICEVOX; a guest
       # character card, a lesson made / voiced / checked / previewed / packaged / filmed by tool calls only
       - name: Studio MCP E2E - a lesson made by MCP tool calls only, to its package and its MP4
         working-directory: exporter
         run: npm run test:mcp
+
+      # MCP Apps + elicitation: lesson_play bound to its View (ui://…, a CSP that frames only the player), the lesson's
+      # package in the result's _meta; a test host renders the View, which plays the package in the player to the end;
+      # lesson_voice asks the client about each misread furigana (elicitation/create): a yes voices it again, a no keeps it
+      - name: MCP App E2E - lesson_play in a host, furigana asked by elicitation
+        working-directory: exporter
+        run: npm run test:mcpapp
 
       # タヌ Studio's ♪ Bài hát (a score checked, sung to listen to, sung into a line, sung again from its stored score;
       # the stand-in VOICEVOX sings on the score's pitch) and 🎬 Xuất video (a 9:16 MP4 of the unsaved draft + its
@@ -124,16 +268,18 @@ jobs:
         working-directory: exporter
         run: npm run test:media
 
-      # the assembled site under the Pages limit (1 GB) and no heavy file in git: report in the job summary,
-      # fail over the failMB budgets of media-budget.json
-      - name: Media size budget (site, lessons, files, repository)
-        run: python3 mcp-server/media_budget.py --site web/dist --repo
-
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload what the failed checks left
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          path: web/dist
+          name: e2e-studio-failure
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            exporter/out/**/*.json
+            exporter/out/**/*.log
+            exporter/out/**/*.txt
+            exporter/out/**/*.png
 
   deploy:
     if: github.event_name != 'pull_request'
@@ -141,7 +287,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [checks, e2e-player, e2e-studio]
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

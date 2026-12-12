@@ -6,25 +6,12 @@
  *   PAGE=theater.html node record.cjs ...   another page (タヌ劇場)
  */
 const { chromium } = require("playwright");
-const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { spawn, spawnSync } = require("child_process");
 
 const ROOT = __dirname;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".ttf": "font/ttf", ".png": "image/png" };
-
-function serve() {
-  return new Promise((resolve) => {
-    const srv = http.createServer((req, res) => {
-      const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
-      if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream" });
-      fs.createReadStream(p).pipe(res);
-    });
-    srv.listen(0, "127.0.0.1", () => resolve(srv));
-  });
-}
+const { serve } = require("./serve.cjs");
 
 (async () => {
   const args = process.argv.slice(2);

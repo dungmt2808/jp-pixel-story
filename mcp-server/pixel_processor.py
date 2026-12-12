@@ -757,6 +757,7 @@ def relock_palette(
     *,
     palette_name: str = "jp_story_master",
     record_provenance: bool = True,
+    source: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Re-lock an EXISTING pixel-art PNG to a palette without resizing (keeps alpha as-is)."""
     inp = Path(input_path).expanduser().resolve()
@@ -770,7 +771,8 @@ def relock_palette(
     out.parent.mkdir(parents=True, exist_ok=True)
     locked.save(out, format="PNG")
     if record_provenance:
-        provenance.record("relock_palette", {"palette_name": palette_name}, output=out, input_path=inp, in_place=out == inp)
+        provenance.record("relock_palette", {"palette_name": palette_name}, output=out, input_path=inp, in_place=out == inp,
+                          source=source)
     return {
         "ok": True,
         "input_path": str(inp),

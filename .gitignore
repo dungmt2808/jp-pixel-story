@@ -25,3 +25,4 @@ art-src/*/clips/derived/
 
 # Mascot Studio sprite exports (copy what you need into web/public)
 labs/mascot-motion/export/
+labs/mascot-motion/blocks/*-grid.png

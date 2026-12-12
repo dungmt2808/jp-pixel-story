@@ -31,6 +31,7 @@ import numpy as np
 from PIL import Image
 
 import provenance
+import safe_write
 from palettes import PALETTES, _custom_names, save_custom_palette
 
 PALETTE_OPS = {"process_pixel_background", "process_pixel_sprite", "process_sprite_sheet", "relock_palette",
@@ -194,12 +195,15 @@ def repalette_story(
             step["params"] = _params(step, palette, dither, sprite_max_colors, item_colors.get(real.resolve(), 0))
             step["at"] = now
         rec["output"] = {"sha": provenance.path_sha(real)}
-        pf.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        safe_write.atomic_write_text(pf, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
         by_file[pf] = doc
 
-    story = json.loads(data_json.read_text(encoding="utf-8"))
-    story["palette"] = palette
-    data_json.write_text(json.dumps(story, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with safe_write.locked(data_json):  # read, set the palette, write: one step against タヌ Studio's save
+        text = data_json.read_text(encoding="utf-8")
+        story = json.loads(text)
+        story["palette"] = palette
+        safe_write.atomic_write_text(
+            data_json, json.dumps(story, ensure_ascii=False, indent=safe_write.json_indent(text)) + "\n")
     return report
 
 
