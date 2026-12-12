@@ -981,6 +981,6 @@ function eventSfx(ev) {
   return SFX_FILES.includes(name) ? name : null;
 }
 
-export const Lesson = { LESSON_ID, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+export const Lesson = { LESSON_ID, plainOf, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
   setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, knobArgs, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
   PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };

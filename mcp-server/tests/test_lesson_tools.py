@@ -387,6 +387,20 @@ def test_title_with_furigana_set_knobs_and_game_edits(studio) -> None:
     assert {"label": "tanu", "x": 120, "y": 174} in marks and {"label": "つき", "x": 58, "y": 30, "r": 12} in marks
 
 
+def test_a_title_renamed_with_furigana(studio) -> None:
+    # set_story takes a title as lesson_create does: titleJa and the catalog get the plain words, the intro's card
+    # (which showed the old title) the furigana — a ruby title once went into the catalog with its {…|…}
+    lt.lesson_create("ichinichi", "{一日|いちにち}のあいさつ", "Chào hỏi")
+    ed = lt.lesson_edit("ichinichi", [{"op": "set_story", "fields": {"titleJa": "{朝|あさ}のあいさつ"}}])
+    st = _story(studio["stories"], "ichinichi")
+    assert (st["titleJa"], st["scenes"][0]["titleCard"]["title"]) == ("朝のあいさつ", "{朝|あさ}のあいさつ"), st["scenes"][0]["titleCard"]
+    assert ed["catalog"]["titleJa"] == ["一日のあいさつ", "朝のあいさつ"]
+    with pytest.raises(lt.LessonToolError, match="titleJa: kanji chưa có furigana: 夜"):
+        lt.lesson_edit("ichinichi", [{"op": "set_story", "fields": {"titleJa": "{朝|あさ}と夜"}}])
+    lt.lesson_edit("ichinichi", [{"op": "set_story", "fields": {"titleJa": "一日のあいさつ"}}])  # plain words: kept as they are
+    assert _story(studio["stories"], "ichinichi")["titleJa"] == "一日のあいさつ"
+
+
 def test_reading_check_warns_when_a_clip_does_not_say_its_furigana(studio) -> None:
     import reading_check as rc
     # spellings as VOICEVOX 0.26 answered them (audio_query moras)

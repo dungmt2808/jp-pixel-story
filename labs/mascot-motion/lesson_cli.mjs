@@ -274,8 +274,19 @@ function makeOps(MM, motions, staged, blocks = {}) {
   const self = {
     insert_block: (story, a) => insertBlock(self, story, a),
     set_story(story, a) {
-      setFields(story, a.fields, (k) => STORY_FIELDS.has(k), "set_story");
-      return { fields: Object.keys(a.fields) };
+      const fields = isObj(a.fields) ? { ...a.fields } : a.fields;
+      // a title with furigana, as lesson_create takes it: titleJa (catalog, reader) gets the plain words, and the
+      // intro's title card that showed the old title shows the new one with its furigana
+      if (isObj(fields) && typeof fields.titleJa === "string" && fields.titleJa.includes("{")) {
+        const ruby = fields.titleJa.trim();
+        const bad = ML.rubyProblems(ruby);
+        if (bad.length) fail(`titleJa: ${bad.join("; ")} — viết {漢字|かんじ}, ví dụ {一日|いちにち}のあいさつ`);
+        fields.titleJa = ML.plainOf(ruby);
+        const card = story.scenes?.[0]?.titleCard;
+        if (isObj(card) && ML.plainOf(String(card.title || "")) === story.titleJa) card.title = ruby;
+      }
+      setFields(story, fields, (k) => STORY_FIELDS.has(k), "set_story");
+      return { fields: Object.keys(fields) };
     },
     add_scene(story, a) {
       const like = a.like !== undefined ? sceneOf(story, a.like) : a.after !== undefined ? sceneOf(story, a.after) : story.scenes[story.scenes.length - 1];

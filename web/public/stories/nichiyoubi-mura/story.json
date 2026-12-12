@@ -1,0 +1,2901 @@
+{
+  "id": "nichiyoubi-mura",
+  "engine": "cinema",
+  "series": "タヌ Studio",
+  "titleJa": "ころころ村の日曜日",
+  "titleVi": "Chủ nhật ở làng Korokoro — chào hỏi, làm quen, hỏi đường, mua đồ, đếm, ngắm trăng",
+  "level": "JLPT N5",
+  "author": "jp-pixel-studio (soạn bằng MCP của タヌ Studio)",
+  "palette": "tsukimi",
+  "voices": {
+    "narr": {
+      "label": "ナレーター (青山龍星)",
+      "speakerId": 84,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.05,
+      "pauseLengthScale": 1.08
+    },
+    "tanu": {
+      "label": "タヌ (ずんだもん)",
+      "speakerId": 3,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.15,
+      "pauseLengthScale": 1.08
+    },
+    "piyo": {
+      "label": "ピヨ (春日部つむぎ)",
+      "speakerId": 8,
+      "speedScale": 1.05,
+      "pitchScale": 0.02,
+      "intonationScale": 1.2,
+      "pauseLengthScale": 1.08
+    },
+    "daifuku": {
+      "label": "ダイフク (もち子さん)",
+      "speakerId": 80,
+      "speedScale": 1.2,
+      "pitchScale": 0,
+      "intonationScale": 1.1,
+      "pauseLengthScale": 1.08
+    },
+    "neko": {
+      "label": "ネコ座長 (猫使アル)",
+      "speakerId": 56,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.15,
+      "pauseLengthScale": 1.08
+    },
+    "tsuru": {
+      "label": "つる (冥鳴ひまり)",
+      "speakerId": 14,
+      "speedScale": 0.95,
+      "pitchScale": 0,
+      "intonationScale": 1.1,
+      "pauseLengthScale": 1.1
+    }
+  },
+  "assets": {
+    "backgrounds": {},
+    "portraits": {},
+    "items": {}
+  },
+  "cast": {},
+  "characterCard": {
+    "nameJa": "タヌ・ピヨ",
+    "subtitle": "ころころ{村|むら}の なかよし",
+    "facts": []
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "cinema_intro",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 430,
+        "tod": 0.25
+      },
+      "titleCard": {
+        "title": "ころころ{村|むら}の{日曜日|にちようび}",
+        "subtitle": "Chủ nhật ở làng Korokoro — chào hỏi, làm quen, hỏi đường, mua đồ, đếm, ngắm trăng",
+        "credit": "タヌ劇場 · N5"
+      },
+      "actionLabel": "BẮT ĐẦU",
+      "lines": [
+        {
+          "id": "l01",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "日曜日の朝です。ころころ村に、今日新しいともだちが来ます。",
+          "jaRuby": "{日曜日|にちようび}の {朝|あさ}です。ころころ{村|むら}に、{今日|きょう} {新|あたら}しい ともだちが {来|き}ます。",
+          "vi": "Sáng Chủ nhật. Hôm nay có một người bạn mới đến làng Korokoro.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l01-e806da518fab.mp3",
+          "durationSec": 5.131,
+          "ttsHash": "e806da518fab",
+          "mouth": "0.00:n 0.14:i 0.42:o 0.58:n 0.64:i 0.73:o 0.81:a 1.06:e 1.28:n 1.95:o 2.31:n 2.37:u 2.44:a 2.56:i 2.69:n 3.27:o 3.41:a 3.85:i 4.03:o 4.08:n 4.12:o 4.21:a 4.38:i 4.44:a 4.60:i 4.61:n 4.65:a 4.88:n",
+          "moras": "0.10:ニ 0.21:チ 0.38:ヨ 0.50:オ 0.58:ビ 0.69:ノ 0.81:ア 0.90:サ 1.02:デ 1.12:ス 1.90:コ 2.01:ロ 2.09:コ 2.22:ロ 2.31:ム 2.42:ラ 2.52:ニ 3.17:キョ 3.34:オ 3.41:ア 3.49:タ 3.61:ラ 3.69:シ 3.90:イ 3.96:ト 4.08:モ 4.17:ダ 4.27:チ 4.40:ガ 4.50:キ 4.61:マ 4.73:ス"
+        }
+      ]
+    },
+    {
+      "id": "ohayou",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 120,
+        "tod": 0.1
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 118,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 196,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        }
+      },
+      "lines": [
+        {
+          "id": "l02",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "おはよう、ピヨ！",
+          "jaRuby": "おはよう、ピヨ！",
+          "vi": "Chào buổi sáng, Piyo!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l02-ec79096dc5a8.mp3",
+          "durationSec": 1.845,
+          "ttsHash": "ec79096dc5a8",
+          "mouth": "0.00:n 0.10:o 0.30:a 0.47:o 0.69:n 1.27:i 1.43:o 1.67:n",
+          "moras": "0.10:オ 0.22:ハ 0.40:ヨ 0.56:オ 1.16:ピ 1.37:ヨ"
+        },
+        {
+          "id": "l03",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "おはよう、タヌ。いい天気だね。",
+          "jaRuby": "おはよう、タヌ。いい{天気|てんき}だね。",
+          "vi": "Chào Tanu. Trời đẹp nhỉ.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l03-962abfcdc149.mp3",
+          "durationSec": 3.029,
+          "ttsHash": "962abfcdc149",
+          "mouth": "0.00:n 0.10:o 0.24:a 0.38:o 0.62:n 1.19:a 1.35:u 1.50:n 2.04:i 2.28:e 2.34:n 2.48:i 2.56:a 2.69:e 2.86:n",
+          "moras": "0.10:オ 0.17:ハ 0.32:ヨ 0.48:オ 1.13:タ 1.26:ヌ 2.04:イ 2.15:イ 2.25:テ 2.34:ン 2.43:キ 2.53:ダ 2.63:ネ"
+        },
+        {
+          "id": "l04",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "うん、きもちいいね！",
+          "jaRuby": "うん、きもちいいね！",
+          "vi": "Ừ, dễ chịu ghê!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l04-7a09df3c23d7.mp3",
+          "durationSec": 2.187,
+          "ttsHash": "7a09df3c23d7",
+          "mouth": "0.00:n 0.10:u 0.25:n 1.07:i 1.14:n 1.21:o 1.43:i 1.78:e 2.01:n",
+          "moras": "0.10:ウ 0.25:ン 0.95:キ 1.14:モ 1.32:チ 1.53:イ 1.63:イ 1.73:ネ"
+        },
+        {
+          "id": "l11",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "今日、新しいともだちが来るよ。",
+          "jaRuby": "{今日|きょう}、{新|あたら}しい ともだちが {来|く}るよ。",
+          "vi": "Hôm nay có bạn mới đến đấy.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l11-9b5569a31c6a.mp3",
+          "durationSec": 2.784,
+          "ttsHash": "9b5569a31c6a",
+          "mouth": "0.00:n 0.17:o 0.45:n 1.08:a 1.49:i 1.68:o 1.72:n 1.78:o 1.88:a 2.02:i 2.11:a 2.26:u 2.45:o 2.61:n",
+          "moras": "0.10:キョ 0.27:オ 1.08:ア 1.18:タ 1.29:ラ 1.39:シ 1.56:イ 1.64:ト 1.72:モ 1.83:ダ 1.96:チ 2.06:ガ 2.20:ク 2.29:ル 2.38:ヨ"
+        },
+        {
+          "id": "l12",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "ほんとう？どんなともだち？",
+          "jaRuby": "ほんとう？ どんな ともだち？",
+          "vi": "Thật á? Bạn thế nào?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l12-99c35100a493.mp3",
+          "durationSec": 2.56,
+          "ttsHash": "99c35100a493",
+          "mouth": "0.00:n 0.20:o 0.35:n 0.53:o 0.80:n 1.21:o 1.34:n 1.46:a 1.65:o 1.72:n 1.79:o 1.92:a 2.18:i 2.36:n",
+          "moras": "0.11:ホ 0.35:ン 0.44:ト 0.64:オ 1.12:ド 1.34:ン 1.42:ナ 1.58:ト 1.72:モ 1.87:ダ 2.07:チ"
+        },
+        {
+          "id": "l13",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "つるさんだよ。いっしょに会いに行こう！",
+          "jaRuby": "つるさんだよ。いっしょに {会|あ}いに {行|い}こう！",
+          "vi": "Là bạn Tsuru. Cùng đi gặp nhé!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l13-1c4c4cbbf8c3.mp3",
+          "durationSec": 2.613,
+          "ttsHash": "1c4c4cbbf8c3",
+          "mouth": "0.00:n 0.17:u 0.38:a 0.47:n 0.58:a 0.72:o 0.88:n 1.36:i 1.45:n 1.61:o 1.72:i 1.80:a 1.89:i 2.22:o 2.44:n",
+          "moras": "0.10:ツ 0.21:ル 0.31:サ 0.47:ン 0.54:ダ 0.65:ヨ 1.36:イ 1.45:ッ 1.50:ショ 1.65:ニ 1.80:ア 1.89:イ 1.95:ニ 2.08:イ 2.17:コ 2.30:オ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "wave"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "hop"
+            }
+          ]
+        },
+        {
+          "line": 5,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "point"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hajimemashite",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 300,
+        "tod": 0.2
+      },
+      "people": {
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 112,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 360,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 52,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "lines": [
+        {
+          "id": "l14",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "村の入り口に、つるさんが来ました。",
+          "jaRuby": "{村|むら}の {入|い}り{口|ぐち}に、つるさんが {来|き}ました。",
+          "vi": "Bạn Tsuru đã đến cổng làng.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l14-997395b18cba.mp3",
+          "durationSec": 2.688,
+          "ttsHash": "997395b18cba",
+          "mouth": "0.00:n 0.15:u 0.23:a 0.37:o 0.45:i 0.67:u 0.82:i 1.03:n 1.49:u 1.74:a 1.82:n 1.95:a 2.09:i 2.11:n 2.15:a 2.29:n 2.37:a 2.51:n",
+          "moras": "0.10:ム 0.21:ラ 0.32:ノ 0.45:イ 0.53:リ 0.62:グ 0.71:チ 0.85:ニ 1.40:ツ 1.53:ル 1.63:サ 1.82:ン 1.90:ガ 2.00:キ 2.11:マ 2.22:シ 2.34:タ"
+        },
+        {
+          "id": "l05",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "はじめまして。ピヨです。",
+          "jaRuby": "はじめまして。ピヨです。",
+          "vi": "Rất vui được gặp bạn. Mình là Piyo.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l05-c14bbea8ad38.mp3",
+          "durationSec": 1.995,
+          "ttsHash": "c14bbea8ad38",
+          "mouth": "0.00:n 0.15:a 0.28:i 0.33:n 0.38:e 0.43:n 0.48:a 0.61:n 0.69:e 0.89:n 1.36:i 1.47:o 1.55:e 1.75:n",
+          "moras": "0.10:ハ 0.21:ジ 0.33:メ 0.43:マ 0.54:シ 0.64:テ 1.30:ピ 1.44:ヨ 1.51:デ 1.66:ス"
+        },
+        {
+          "id": "l06",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "はじめまして、つるです。よろしくおねがいします。",
+          "jaRuby": "はじめまして、つるです。よろしくおねがいします。",
+          "vi": "Rất vui được gặp bạn, mình là Tsuru. Mong được giúp đỡ.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l06-51fe56eb20bd.mp3",
+          "durationSec": 4.235,
+          "ttsHash": "51fe56eb20bd",
+          "mouth": "0.00:n 0.20:a 0.35:i 0.40:n 0.47:e 0.52:n 0.61:a 0.76:n 0.86:e 1.02:n 1.50:u 1.69:e 1.97:n 2.70:o 2.98:n 3.08:u 3.12:o 3.30:e 3.46:a 3.52:i 3.74:n 3.82:a 4.01:n",
+          "moras": "0.11:ハ 0.25:ジ 0.40:メ 0.52:マ 0.66:シ 0.80:テ 1.38:ツ 1.53:ル 1.63:デ 1.77:ス 2.65:ヨ 2.74:ロ 2.87:シ 3.01:ク 3.12:オ 3.21:ネ 3.36:ガ 3.52:イ 3.60:シ 3.74:マ 3.87:ス"
+        },
+        {
+          "id": "l07",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "こちらこそ、よろしく！",
+          "jaRuby": "こちらこそ、よろしく！",
+          "vi": "Mình cũng vậy, mong được giúp đỡ!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l07-a74df2f077b1.mp3",
+          "durationSec": 1.963,
+          "ttsHash": "a74df2f077b1",
+          "mouth": "0.00:n 0.15:o 0.28:i 0.36:a 0.49:o 0.82:n 1.32:o 1.55:n 1.65:u 1.79:n",
+          "moras": "0.10:コ 0.20:チ 0.33:ラ 0.45:コ 0.53:ソ 1.28:ヨ 1.37:ロ 1.47:シ 1.59:ク"
+        },
+        {
+          "id": "l15",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "ぼくはタヌです。つるさんはどこから来ましたか。",
+          "jaRuby": "ぼくは タヌです。つるさんは どこから {来|き}ましたか。",
+          "vi": "Tớ là Tanu. Bạn Tsuru từ đâu đến vậy?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l15-449e6850ee4f.mp3",
+          "durationSec": 3.893,
+          "ttsHash": "449e6850ee4f",
+          "mouth": "0.00:n 0.17:o 0.36:u 0.48:a 0.76:u 0.88:e 1.06:n 1.73:u 2.01:a 2.16:n 2.28:a 2.42:o 2.71:a 3.00:i 3.05:n 3.11:a 3.23:n 3.34:a 3.71:n",
+          "moras": "0.10:ボ 0.29:ク 0.43:ワ 0.57:タ 0.71:ヌ 0.83:デ 0.99:ス 1.62:ツ 1.79:ル 1.92:サ 2.16:ン 2.24:ワ 2.35:ド 2.51:コ 2.65:カ 2.79:ラ 2.93:キ 3.05:マ 3.21:シ 3.29:タ 3.45:カ"
+        },
+        {
+          "id": "l16",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "北の山から来ました。",
+          "jaRuby": "{北|きた}の {山|やま}から {来|き}ました。",
+          "vi": "Mình đến từ ngọn núi phía bắc.",
+          "shot": "cu",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l16-2c90eb82a2f0.mp3",
+          "durationSec": 1.771,
+          "ttsHash": "2c90eb82a2f0",
+          "mouth": "0.00:n 0.29:a 0.43:o 0.56:a 0.60:n 0.69:a 1.09:i 1.12:n 1.20:a 1.35:n 1.46:a 1.58:n",
+          "moras": "0.10:キ 0.22:タ 0.34:ノ 0.47:ヤ 0.60:マ 0.75:カ 0.88:ラ 0.99:キ 1.12:マ 1.26:シ 1.39:タ"
+        },
+        {
+          "id": "l17",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "ようこそ、ころころ村へ！",
+          "jaRuby": "ようこそ、ころころ{村|むら}へ！",
+          "vi": "Chào mừng đến làng Korokoro!",
+          "shot": "cu push_in",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l17-a782a14b46ec.mp3",
+          "durationSec": 2.315,
+          "ttsHash": "a782a14b46ec",
+          "mouth": "0.00:n 0.19:o 0.76:n 1.14:o 1.62:n 1.69:u 1.80:a 1.94:e 2.14:n",
+          "moras": "0.10:ヨ 0.28:オ 0.39:コ 0.53:ソ 1.06:コ 1.22:ロ 1.36:コ 1.50:ロ 1.62:ム 1.76:ラ 1.94:エ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "bow"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "bow"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tsuru",
+              "walkTo": 204,
+              "speed": 50
+            }
+          ]
+        },
+        {
+          "line": 4,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "wave"
+            }
+          ]
+        },
+        {
+          "line": 6,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "happy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "michi",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 560,
+        "tod": 0.3
+      },
+      "people": {
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 120,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 200,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        }
+      },
+      "lines": [
+        {
+          "id": "l08",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "すみません、神社はどこですか。",
+          "jaRuby": "すみません、{神社|じんじゃ}は どこですか。",
+          "vi": "Xin lỗi, đền thần ở đâu ạ?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l08-146bd5fc32c9.mp3",
+          "durationSec": 2.667,
+          "ttsHash": "146bd5fc32c9",
+          "mouth": "0.00:n 0.21:u 0.26:n 0.34:i 0.39:n 0.47:a 0.63:e 0.70:n 1.31:i 1.38:n 1.52:a 1.79:o 2.04:e 2.21:n 2.34:a 2.48:n",
+          "moras": "0.11:ス 0.26:ミ 0.39:マ 0.53:セ 0.70:ン 1.23:ジ 1.38:ン 1.48:ジャ 1.58:ワ 1.71:ド 1.85:コ 1.98:デ 2.12:ス 2.24:カ"
+        },
+        {
+          "id": "l09",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "まっすぐ行って、右です。大きな鳥居がありますよ。",
+          "jaRuby": "まっすぐ {行|い}って、{右|みぎ}です。{大|おお}きな {鳥居|とりい}が ありますよ。",
+          "vi": "Đi thẳng rồi rẽ phải. Có một cổng torii lớn đấy.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l09-e350f514fd4f.mp3",
+          "durationSec": 6.048,
+          "ttsHash": "e350f514fd4f",
+          "mouth": "0.00:n 0.14:a 0.28:n 0.51:u 0.74:i 0.88:n 1.08:e 1.36:n 2.26:i 2.57:e 2.84:n 3.74:o 4.05:i 4.19:a 4.37:o 4.51:i 4.81:a 5.10:i 5.19:n 5.29:a 5.50:n 5.62:o 5.90:n",
+          "moras": "0.08:マ 0.28:ッ 0.38:ス 0.56:グ 0.74:イ 0.88:ッ 1.05:テ 2.20:ミ 2.37:ギ 2.52:デ 2.67:ス 3.74:オ 3.87:オ 3.94:キ 4.12:ナ 4.31:ト 4.44:リ 4.62:イ 4.74:ガ 4.95:ア 5.06:リ 5.19:マ 5.38:ス 5.51:ヨ"
+        },
+        {
+          "id": "l10",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "ありがとうございます！",
+          "jaRuby": "ありがとうございます！",
+          "vi": "Cảm ơn ạ!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l10-bde6e18f7315.mp3",
+          "durationSec": 1.568,
+          "ttsHash": "bde6e18f7315",
+          "mouth": "0.00:n 0.10:a 0.22:i 0.37:a 0.56:o 0.92:a 0.99:i 1.06:n 1.15:a 1.33:n",
+          "moras": "0.10:ア 0.18:リ 0.32:ガ 0.46:ト 0.63:オ 0.69:ゴ 0.82:ザ 0.99:イ 1.06:マ 1.20:ス"
+        },
+        {
+          "id": "l18",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "今夜、神社でお祭りがあります。いっしょに行きませんか。",
+          "jaRuby": "{今夜|こんや}、{神社|じんじゃ}で お{祭|まつ}りが あります。いっしょに {行|い}きませんか。",
+          "vi": "Tối nay ở đền có lễ hội. Đi cùng không?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l18-d82e02267829.mp3",
+          "durationSec": 6.859,
+          "ttsHash": "d82e02267829",
+          "mouth": "0.00:n 0.13:o 0.29:n 0.51:a 0.82:n 1.88:i 1.99:n 2.18:a 2.32:e 2.41:o 2.52:n 2.61:a 2.81:u 2.91:i 3.10:a 3.38:i 3.47:n 3.57:a 3.81:n 4.86:i 5.03:n 5.26:o 5.42:i 5.78:n 5.86:a 6.08:e 6.19:n 6.41:a 6.71:n",
+          "moras": "0.08:コ 0.29:ン 0.45:ヤ 1.78:ジ 1.99:ン 2.10:ジャ 2.26:デ 2.41:オ 2.52:マ 2.69:ツ 2.85:リ 3.04:ガ 3.23:ア 3.33:リ 3.47:マ 3.65:ス 4.86:イ 5.03:ッ 5.15:ショ 5.34:ニ 5.52:イ 5.63:キ 5.78:マ 5.96:セ 6.19:ン 6.33:カ"
+        },
+        {
+          "id": "l19",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "はい、ぜひ！",
+          "jaRuby": "はい、ぜひ！",
+          "vi": "Vâng, nhất định rồi!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l19-82bf2539e3b1.mp3",
+          "durationSec": 1.6,
+          "ttsHash": "82bf2539e3b1",
+          "mouth": "0.00:n 0.20:a 0.33:i 0.47:n 1.00:e 1.24:i 1.41:n",
+          "moras": "0.11:ハ 0.33:イ 0.94:ゼ 1.08:ヒ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "talk"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "point"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "bow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ie",
+      "type": "cinema_dialogue",
+      "backdrop": "set:house",
+      "actors": [],
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l32",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "夕方です。つるさんはタヌの家に来ました。",
+          "jaRuby": "{夕方|ゆうがた}です。つるさんは タヌの {家|いえ}に {来|き}ました。",
+          "vi": "Chiều tối. Tsuru đến nhà Tanu.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l32-f24d56b604ed.mp3",
+          "durationSec": 3.467,
+          "ttsHash": "f24d56b604ed",
+          "mouth": "0.00:n 0.16:u 0.43:a 0.69:e 0.91:n 1.60:u 1.85:a 1.93:n 2.06:a 2.31:u 2.41:o 2.49:i 2.60:e 2.72:i 2.90:n 2.94:a 3.07:n 3.15:a 3.29:n",
+          "moras": "0.10:ユ 0.28:ウ 0.38:ガ 0.52:タ 0.65:デ 0.76:ス 1.51:ツ 1.65:ル 1.74:サ 1.93:ン 2.01:ワ 2.12:タ 2.27:ヌ 2.36:ノ 2.49:イ 2.60:エ 2.67:ニ 2.78:キ 2.90:マ 3.00:シ 3.12:タ"
+        },
+        {
+          "id": "l33",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "どうぞ、入ってください。",
+          "jaRuby": "どうぞ、{入|はい}って ください。",
+          "vi": "Mời bạn vào.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l33-d548328fc747.mp3",
+          "durationSec": 2.315,
+          "ttsHash": "d548328fc747",
+          "mouth": "0.00:n 0.19:o 0.64:n 1.08:a 1.20:i 1.30:n 1.42:e 1.56:u 1.66:a 1.99:i 2.13:n",
+          "moras": "0.10:ド 0.29:オ 0.40:ゾ 0.99:ハ 1.20:イ 1.30:ッ 1.36:テ 1.51:ク 1.61:ダ 1.76:サ 1.99:イ"
+        },
+        {
+          "id": "l34",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "おじゃまします。",
+          "jaRuby": "おじゃまします。",
+          "vi": "Mình xin phép vào nhà.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l34-f22d5753db0a.mp3",
+          "durationSec": 1.099,
+          "ttsHash": "f22d5753db0a",
+          "mouth": "0.00:n 0.10:o 0.28:a 0.33:n 0.41:a 0.58:i 0.61:n 0.69:a 0.87:n",
+          "moras": "0.10:オ 0.18:ジャ 0.33:マ 0.46:シ 0.61:マ 0.74:ス"
+        },
+        {
+          "id": "l35",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "わあ、ひろい家ですね。",
+          "jaRuby": "わあ、ひろい {家|いえ}ですね。",
+          "vi": "Oa, nhà rộng quá.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l35-10430c231c25.mp3",
+          "durationSec": 2.037,
+          "ttsHash": "10430c231c25",
+          "mouth": "0.00:n 0.16:a 0.40:n 0.93:i 1.04:o 1.11:i 1.34:e 1.63:n 1.74:e 1.85:n",
+          "moras": "0.10:ワ 0.24:ア 0.83:ヒ 0.99:ロ 1.11:イ 1.24:イ 1.34:エ 1.42:デ 1.53:ス 1.67:ネ"
+        },
+        {
+          "id": "l36",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "これはまどです。あれはふすまです。",
+          "jaRuby": "これは まどです。あれは ふすまです。",
+          "vi": "Đây là cửa sổ. Kia là cửa kéo fusuma.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l36-5684dcb90472.mp3",
+          "durationSec": 2.891,
+          "ttsHash": "5684dcb90472",
+          "mouth": "0.00:n 0.18:o 0.30:e 0.47:a 0.54:n 0.61:a 0.75:o 0.88:e 1.06:n 1.53:a 1.71:e 1.88:a 2.04:n 2.17:u 2.23:n 2.29:a 2.43:e 2.62:n",
+          "moras": "0.10:コ 0.27:レ 0.41:ワ 0.54:マ 0.69:ド 0.83:デ 0.99:ス 1.53:ア 1.67:レ 1.82:ワ 1.98:フ 2.10:ス 2.23:マ 2.38:デ 2.54:ス"
+        }
+      ],
+      "set": {
+        "fusuma": 0.3,
+        "door": 1
+      },
+      "people": {
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 92,
+          "y": 190,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 236,
+          "y": 190,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 44,
+          "y": 190,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "bow"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 4,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "point"
+            }
+          ]
+        }
+      ],
+      "interaction": {
+        "type": "drag",
+        "hint": "Kéo chữ đến đúng đồ vật trong nhà",
+        "items": [
+          {
+            "id": "w1",
+            "from": [
+              70,
+              26
+            ],
+            "to": [
+              120,
+              76
+            ],
+            "label": "まど",
+            "labelVi": "cửa sổ"
+          },
+          {
+            "id": "w2",
+            "from": [
+              130,
+              26
+            ],
+            "to": [
+              45,
+              112
+            ],
+            "label": "ドア",
+            "labelVi": "cửa ra vào"
+          },
+          {
+            "id": "w3",
+            "from": [
+              190,
+              26
+            ],
+            "to": [
+              254,
+              112
+            ],
+            "label": "ふすま",
+            "labelVi": "cửa kéo"
+          },
+          {
+            "id": "w4",
+            "from": [
+              250,
+              26
+            ],
+            "to": [
+              160,
+              150
+            ],
+            "label": "なべ",
+            "labelVi": "cái nồi"
+          }
+        ],
+        "doneLine": {
+          "id": "l37",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "よくできました！",
+          "jaRuby": "よく できました！",
+          "vi": "Giỏi lắm!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l37-762b6827d582.mp3",
+          "durationSec": 1.344,
+          "ttsHash": "762b6827d582",
+          "mouth": "0.00:n 0.17:o 0.33:u 0.45:e 0.61:i 0.67:n 0.72:a 0.85:n 0.97:a 1.16:n",
+          "moras": "0.10:ヨ 0.27:ク 0.39:デ 0.55:キ 0.67:マ 0.82:シ 0.91:タ"
+        }
+      }
+    },
+    {
+      "id": "kaimono",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 300,
+        "tod": 1.6,
+        "matsuri": true
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 104,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "neko": {
+          "kind": "mascot:neko",
+          "x": 186,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 40,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "lines": [
+        {
+          "id": "l20",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "すみません、このわたあめはいくらですか。",
+          "jaRuby": "すみません、この わたあめは いくらですか。",
+          "vi": "Xin lỗi, kẹo bông này bao nhiêu tiền ạ?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l20-655ea83b6563.mp3",
+          "durationSec": 3.328,
+          "ttsHash": "655ea83b6563",
+          "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.49:a 0.67:e 0.78:n 1.33:o 1.60:a 1.97:n 2.04:e 2.17:a 2.27:i 2.43:u 2.52:a 2.67:e 2.80:n 2.95:a 3.15:n",
+          "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.78:ン 1.24:コ 1.41:ノ 1.55:ワ 1.70:タ 1.88:ア 1.97:メ 2.12:ワ 2.27:イ 2.36:ク 2.49:ラ 2.61:デ 2.76:ス 2.88:カ"
+        },
+        {
+          "id": "l21",
+          "voice": "neko",
+          "speakerLabel": "ネコ座長",
+          "jaPlain": "ひゃく円です。",
+          "jaRuby": "ひゃく{円|えん}です。",
+          "vi": "100 yên.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l21-3ec2cb8ce7e6.mp3",
+          "durationSec": 1.163,
+          "ttsHash": "3ec2cb8ce7e6",
+          "mouth": "0.00:n 0.20:a 0.36:u 0.41:e 0.53:n 0.63:e 0.80:n",
+          "moras": "0.10:ヒャ 0.27:ク 0.41:エ 0.53:ン 0.59:デ 0.72:ス"
+        },
+        {
+          "id": "l22",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "じゃあ、ひとつください。",
+          "jaRuby": "じゃあ、ひとつ ください。",
+          "vi": "Vậy cho tôi một cây.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l22-2129bc71eb24.mp3",
+          "durationSec": 2.336,
+          "ttsHash": "2129bc71eb24",
+          "mouth": "0.00:n 0.21:a 0.54:n 1.28:o 1.46:n 1.58:u 1.68:a 2.01:i 2.15:n",
+          "moras": "0.10:ジャ 0.35:ア 1.09:ヒ 1.22:ト 1.39:ツ 1.51:ク 1.63:ダ 1.78:サ 2.01:イ"
+        },
+        {
+          "id": "l38",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "わたしもひとつください。",
+          "jaRuby": "わたしも ひとつ ください。",
+          "vi": "Cho tôi một cây nữa.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l38-54cbbbbbaca9.mp3",
+          "durationSec": 1.707,
+          "ttsHash": "54cbbbbbaca9",
+          "mouth": "0.00:n 0.15:a 0.47:i 0.50:n 0.57:o 0.71:n 0.81:o 0.96:n 1.06:u 1.16:a 1.44:i 1.52:n",
+          "moras": "0.10:ワ 0.22:タ 0.34:シ 0.50:モ 0.62:ヒ 0.74:ト 0.87:ツ 1.00:ク 1.10:ダ 1.21:サ 1.44:イ"
+        },
+        {
+          "id": "l39",
+          "voice": "neko",
+          "speakerLabel": "ネコ座長",
+          "jaPlain": "はい、二つで二百円です。",
+          "jaRuby": "はい、{二|ふた}つで {二百円|にひゃくえん}です。",
+          "vi": "Vâng, hai cây là 200 yên.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l39-65a8736149ff.mp3",
+          "durationSec": 2.219,
+          "ttsHash": "65a8736149ff",
+          "mouth": "0.00:n 0.18:a 0.26:i 0.44:n 0.82:a 0.96:u 1.03:e 1.14:i 1.26:a 1.43:u 1.47:e 1.58:n 1.68:e 1.86:n",
+          "moras": "0.10:ハ 0.26:イ 0.68:フ 0.78:タ 0.88:ツ 0.99:デ 1.09:ニ 1.20:ヒャ 1.33:ク 1.47:エ 1.58:ン 1.65:デ 1.77:ス"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "point"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "neko",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 4,
+          "people": [
+            {
+              "who": "neko",
+              "do": "count_up"
+            }
+          ]
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào cây kẹo bông để mua",
+        "spots": [
+          {
+            "id": "s1",
+            "x": 241,
+            "y": 138,
+            "r": 10,
+            "label": "わたあめ",
+            "labelVi": "kẹo bông"
+          }
+        ],
+        "mode": "one",
+        "doneLine": {
+          "id": "l23",
+          "voice": "neko",
+          "speakerLabel": "ネコ座長",
+          "jaPlain": "ありがとうございます！",
+          "jaRuby": "ありがとうございます！",
+          "vi": "Cảm ơn quý khách!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l23-b803a547b2a9.mp3",
+          "durationSec": 1.493,
+          "ttsHash": "b803a547b2a9",
+          "mouth": "0.00:n 0.10:a 0.21:i 0.32:a 0.47:o 0.79:a 0.87:i 0.92:n 0.98:a 1.14:n",
+          "moras": "0.10:ア 0.18:リ 0.28:ガ 0.40:ト 0.53:オ 0.61:ゴ 0.73:ザ 0.87:イ 0.92:マ 1.06:ス"
+        }
+      }
+    },
+    {
+      "id": "kazoe",
+      "type": "cinema_dialogue",
+      "backdrop": "set:engawa",
+      "actors": [],
+      "set": {
+        "clear": 1,
+        "tray": 0,
+        "plate": 3
+      },
+      "people": {
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 82,
+          "y": 186,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 246,
+          "y": 186,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        }
+      },
+      "lines": [
+        {
+          "id": "l24",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "おだんごはいくつありますか。",
+          "jaRuby": "おだんごは いくつ ありますか。",
+          "vi": "Có mấy viên dango?",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l24-a08e7755be51.mp3",
+          "durationSec": 1.739,
+          "ttsHash": "a08e7755be51",
+          "mouth": "0.00:n 0.10:o 0.21:a 0.32:n 0.42:o 0.54:a 0.61:i 0.76:n 0.89:u 0.93:a 1.06:i 1.11:n 1.16:a 1.28:n 1.38:a 1.57:n",
+          "moras": "0.10:オ 0.16:ダ 0.32:ン 0.39:ゴ 0.49:ワ 0.61:イ 0.70:ク 0.81:ツ 0.93:ア 1.02:リ 1.11:マ 1.22:ス 1.31:カ"
+        },
+        {
+          "id": "l25",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "いっしょにかぞえよう！",
+          "jaRuby": "いっしょに かぞえよう！",
+          "vi": "Cùng đếm nào!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l25-b31a923e1e18.mp3",
+          "durationSec": 1.621,
+          "ttsHash": "b31a923e1e18",
+          "mouth": "0.00:n 0.10:i 0.25:n 0.41:o 0.57:i 0.72:a 0.91:o 1.02:e 1.19:o 1.44:n",
+          "moras": "0.10:イ 0.25:ッ 0.32:ショ 0.51:ニ 0.65:カ 0.83:ゾ 1.02:エ 1.12:ヨ 1.29:オ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "think"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "happy"
+            }
+          ]
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "hint": "Chạm vào từng viên dango để đếm",
+        "spots": [
+          {
+            "id": "s1",
+            "x": 121,
+            "y": 184,
+            "r": 4,
+            "label": "ひとつ",
+            "labelVi": "một",
+            "line": {
+              "id": "l26",
+              "voice": "tanu",
+              "speakerLabel": "タヌ",
+              "jaPlain": "ひとつ",
+              "jaRuby": "ひとつ",
+              "vi": "Một",
+              "audioUrl": "/stories/nichiyoubi-mura/audio/l26-89a5f1640684.mp3",
+              "durationSec": 0.853,
+              "ttsHash": "89a5f1640684",
+              "mouth": "0.00:n 0.28:o 0.51:u 0.67:n",
+              "moras": "0.10:ヒ 0.21:ト 0.40:ツ"
+            }
+          },
+          {
+            "id": "s2",
+            "x": 128,
+            "y": 184,
+            "r": 4,
+            "label": "ふたつ",
+            "labelVi": "hai",
+            "line": {
+              "id": "l27",
+              "voice": "tanu",
+              "speakerLabel": "タヌ",
+              "jaPlain": "ふたつ",
+              "jaRuby": "ふたつ",
+              "vi": "Hai",
+              "audioUrl": "/stories/nichiyoubi-mura/audio/l27-b6021ba590c3.mp3",
+              "durationSec": 0.853,
+              "ttsHash": "b6021ba590c3",
+              "mouth": "0.00:n 0.28:a 0.52:u 0.67:n",
+              "moras": "0.10:フ 0.22:タ 0.41:ツ"
+            }
+          },
+          {
+            "id": "s3",
+            "x": 135,
+            "y": 184,
+            "r": 4,
+            "label": "みっつ",
+            "labelVi": "ba",
+            "line": {
+              "id": "l28",
+              "voice": "tanu",
+              "speakerLabel": "タヌ",
+              "jaPlain": "みっつ",
+              "jaRuby": "みっつ",
+              "vi": "Ba",
+              "audioUrl": "/stories/nichiyoubi-mura/audio/l28-b9abf0f08a0f.mp3",
+              "durationSec": 0.864,
+              "ttsHash": "b9abf0f08a0f",
+              "mouth": "0.00:n 0.18:i 0.30:n 0.51:u 0.68:n",
+              "moras": "0.10:ミ 0.30:ッ 0.40:ツ"
+            }
+          }
+        ],
+        "doneLine": {
+          "id": "l29",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "みっつありますね！",
+          "jaRuby": "みっつ ありますね！",
+          "vi": "Có ba viên nhỉ!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l29-f973436f18bb.mp3",
+          "durationSec": 1.248,
+          "ttsHash": "f973436f18bb",
+          "mouth": "0.00:n 0.16:i 0.29:n 0.40:u 0.44:a 0.56:i 0.62:n 0.67:a 0.79:n 0.88:e 1.08:n",
+          "moras": "0.10:ミ 0.29:ッ 0.33:ツ 0.44:ア 0.53:リ 0.62:マ 0.73:ス 0.82:ネ"
+        }
+      }
+    },
+    {
+      "id": "uta",
+      "type": "cinema_dialogue",
+      "backdrop": "set:stage",
+      "actors": [],
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l40",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "みんなでだんごの歌を歌おう！",
+          "jaRuby": "みんなで だんごの {歌|うた}を {歌|うた}おう！",
+          "vi": "Cả nhà cùng hát bài hát dango nào!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l40-0f7f1013ac8e.mp3",
+          "durationSec": 2.368,
+          "ttsHash": "0f7f1013ac8e",
+          "mouth": "0.00:n 0.19:i 0.30:n 0.43:a 0.58:e 0.71:a 0.86:n 0.98:o 1.23:u 1.38:a 1.48:o 1.59:u 1.74:a 1.87:o 2.19:n",
+          "moras": "0.10:ミ 0.30:ン 0.39:ナ 0.52:デ 0.65:ダ 0.86:ン 0.93:ゴ 1.07:ノ 1.23:ウ 1.31:タ 1.48:オ 1.59:ウ 1.68:タ 1.87:オ 1.99:オ"
+        },
+        {
+          "id": "l49",
+          "voice": "tanu",
+          "speakerLabel": "みんな ♪",
+          "jaPlain": "ひとつふたつおだんごみっつよっつまあるいねいつつむっつならべようななつやっつたくさんだここのつとおいただきますみんなでたべようおいしいね",
+          "jaRuby": "ひとつ ふたつ おだんご　みっつ よっつ まあるいね　いつつ むっつ ならべよう　ななつ やっつ たくさんだ　ここのつ とお いただきます　みんなで たべよう おいしいね",
+          "vi": "♪ Một viên, hai viên, bánh dango / Ba viên, bốn viên, tròn tròn ghê … ♪",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l49-77429298c7a9.mp3",
+          "durationSec": 29.592,
+          "sfx": "none",
+          "speakerId": 3003,
+          "lyrics": [
+            {
+              "at": 0.0,
+              "jaRuby": "♪ だんごの かぞえうた ♪",
+              "vi": "♪ Bài hát đếm dango ♪"
+            },
+            {
+              "at": 1.72,
+              "jaRuby": "ひとつ ふたつ おだんご",
+              "vi": "Một viên, hai viên, bánh dango",
+              "speakerLabel": "タヌ"
+            },
+            {
+              "at": 5.86,
+              "jaRuby": "みっつ よっつ まあるいね",
+              "vi": "Ba viên, bốn viên, tròn tròn ghê",
+              "speakerLabel": "ピヨ"
+            },
+            {
+              "at": 9.99,
+              "jaRuby": "いつつ むっつ ならべよう",
+              "vi": "Năm viên, sáu viên, xếp hàng nào",
+              "speakerLabel": "つる"
+            },
+            {
+              "at": 14.13,
+              "jaRuby": "ななつ やっつ たくさんだ",
+              "vi": "Bảy viên, tám viên, nhiều ghê",
+              "speakerLabel": "ダイフク"
+            },
+            {
+              "at": 18.27,
+              "jaRuby": "ここのつ とお いただきます",
+              "vi": "Chín viên, mười viên, mời cả nhà ăn",
+              "speakerLabel": "タヌ・ピヨ"
+            },
+            {
+              "at": 22.41,
+              "jaRuby": "みんなで たべよう おいしいね",
+              "vi": "Cùng nhau ăn nhé, ngon ghê",
+              "speakerLabel": "みんな"
+            }
+          ],
+          "mouth": "0.00:n 2.07:i 2.33:o 2.58:u 3.36:a 3.62:u 4.14:o 4.39:a 4.65:n 4.92:o 6.21:n 18.62:o 19.39:u 19.66:o 20.69:i 20.95:a 21.46:i 21.68:n 21.73:a 21.98:u 22.70:n 22.76:i 23.02:n 23.27:a 23.53:e 23.80:a 24.01:n 24.05:e 24.31:o 25.09:i 25.87:e 26.90:n",
+          "moras": "2.04 2.24 2.44 3.04 3.27 3.49 4.14 4.33 4.65 4.86 6.18 6.46 6.58 7.17 7.50 7.63 8.23 8.53 8.77 9.06 9.26 10.35 10.50 10.72 11.30 11.64 11.78 12.37 12.64 12.88 13.11 14.44 14.69 14.86 15.44 15.78 15.90 16.46 16.73 16.97 17.32 17.52 18.53 18.78 19.09 19.26 19.58 20.69 20.86 21.14 21.36 21.68 21.86 22.70 23.02 23.22 23.49 23.72 24.01 24.22 24.83 25.09 25.24 25.60 25.81",
+          "songFingerprint": "77429298c7a9",
+          "chorus": {
+            "piyo": "0.00:n 6.21:i 6.46:n 6.72:u 7.24:o 7.50:n 7.75:u 8.23:n 8.28:a 8.79:u 9.06:i 9.31:e 10.35:n 18.62:o 19.39:u 19.66:o 20.69:i 20.95:a 21.46:i 21.68:n 21.73:a 21.98:u 22.71:n 22.76:i 23.02:n 23.27:a 23.53:e 23.80:a 24.01:n 24.05:e 24.31:o 25.09:i 25.87:e 26.90:n",
+            "tsuru": "0.00:n 10.35:i 10.60:u 11.30:n 11.38:u 11.64:n 11.89:u 12.42:a 12.88:n 12.93:e 13.20:o 14.48:n 22.76:i 23.02:n 23.27:a 23.53:e 23.80:a 24.01:n 24.05:e 24.31:o 25.09:i 25.87:e 26.90:n",
+            "daifuku": "0.00:n 14.48:a 15.00:u 15.52:a 15.78:n 16.03:u 16.55:a 16.81:u 17.07:a 17.32:n 17.59:a 18.62:n 22.76:i 23.02:n 23.27:a 23.53:e 23.80:a 24.01:n 24.05:e 24.31:o 25.09:i 25.87:e 26.90:n"
+          },
+          "singers": {
+            "piyo": 3008,
+            "tsuru": 3014,
+            "daifuku": 3080
+          },
+          "songScore": {
+            "id": "dango-kazoe",
+            "bpm": 116,
+            "key": "C",
+            "band": "ukulele",
+            "title": {
+              "jaRuby": "♪ だんごの かぞえうた ♪",
+              "vi": "♪ Bài hát đếm dango ♪"
+            },
+            "phrases": [
+              {
+                "who": "tanu",
+                "jaRuby": "ひとつ ふたつ おだんご",
+                "vi": "Một viên, hai viên, bánh dango",
+                "notes": "ひ:C4:.5 と:D4:.5 つ:E4 ふ:E4:.5 た:F4:.5 つ:G4 お:G4:.5 だ:A4:.5 ん:G4:.5 ご:E4:2.5",
+                "chords": "C | F C"
+              },
+              {
+                "who": "piyo",
+                "jaRuby": "みっつ よっつ まあるいね",
+                "vi": "Ba viên, bốn viên, tròn tròn ghê",
+                "notes": "み:E4:.5 っ:E4:.5 つ:G4 よ:G4:.5 っ:G4:.5 つ:A4 ま:A4:.5 あ:G4:.5 る:F4:.5 い:E4:.5 ね:D4:2",
+                "chords": "C | F G"
+              },
+              {
+                "who": "tsuru",
+                "jaRuby": "いつつ むっつ ならべよう",
+                "vi": "Năm viên, sáu viên, xếp hàng nào",
+                "notes": "い:C5:.5 つ:B4:.5 つ:A4 む:A4:.5 っ:G4:.5 つ:E4 な:F4:.5 ら:F4:.5 べ:E4:.5 よ:D4:2.5",
+                "chords": "Am | Dm G"
+              },
+              {
+                "who": "daifuku",
+                "jaRuby": "ななつ やっつ たくさんだ",
+                "vi": "Bảy viên, tám viên, nhiều ghê",
+                "notes": "な:E4:.5 な:G4:.5 つ:A4 や:A4:.5 っ:G4:.5 つ:E4 た:F4:.5 く:F4:.5 さ:E4:.5 ん:D4:.5 だ:D4:2",
+                "chords": "C | Dm G"
+              },
+              {
+                "who": "tanu",
+                "jaRuby": "ここのつ とお いただきます",
+                "vi": "Chín viên, mười viên, mời cả nhà ăn",
+                "harmony": {
+                  "who": "piyo",
+                  "third": "below"
+                },
+                "notes": "こ:C5:.5 こ:C5:.5 の:D5:.5 つ:C5:.5 と:A4:2 い:G4:.5 た:G4:.5 だ:A4:.5 き:G4:.5 ま:F4:.5 す:E4:1.5",
+                "chords": "F | G C"
+              },
+              {
+                "who": "all",
+                "jaRuby": "みんなで たべよう おいしいね",
+                "vi": "Cùng nhau ăn nhé, ngon ghê",
+                "notes": "み:E4:.5 ん:E4:.5 な:G4:.5 で:G4:.5 た:A4:.5 べ:A4:.5 よ:G4 お:E4:.5 い:F4:.5 し:E4:.5 い:D4:.5 ね:C4:2",
+                "chords": "C F | G7 C"
+              }
+            ]
+          },
+          "ttsHash": "3da0a3571fbf"
+        }
+      ],
+      "set": {
+        "curtain": 1
+      },
+      "people": {
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 82,
+          "y": 192,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 246,
+          "y": 192,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 140,
+          "y": 192,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        },
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 196,
+          "y": 192,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.31
+        }
+      },
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "wave"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "sing_sway_116"
+            },
+            {
+              "who": "tanu",
+              "do": "sing_sway_116"
+            },
+            {
+              "who": "tsuru",
+              "do": "sing_sway_116"
+            },
+            {
+              "who": "daifuku",
+              "do": "sing_sway_116"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tsukimi",
+      "type": "cinema_dialogue",
+      "backdrop": "set:engawa",
+      "actors": [],
+      "set": {
+        "plate": 1,
+        "tray": 6,
+        "clear": true
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 98,
+          "y": 186,
+          "scale": 1.7,
+          "face": "right",
+          "pose": "moon_gaze",
+          "seed": 0.2
+        },
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 216,
+          "y": 187,
+          "scale": 1.7,
+          "face": "left",
+          "pose": "sit",
+          "seed": 0.57
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 266,
+          "y": 185,
+          "scale": 1.7,
+          "face": "right",
+          "pose": "moon_gaze",
+          "seed": 0.94
+        }
+      },
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l41",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "夜になりました。まるい月がでています。",
+          "jaRuby": "{夜|よる}に なりました。まるい {月|つき}が でて います。",
+          "vi": "Trời đã tối. Trăng tròn đã lên.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l41-28f2919540c5.mp3",
+          "durationSec": 3.072,
+          "ttsHash": "28f2919540c5",
+          "mouth": "0.00:n 0.16:o 0.28:u 0.39:i 0.49:a 0.60:i 0.64:n 0.68:a 0.81:n 0.89:a 1.05:n 1.59:a 1.70:u 1.77:i 1.96:n 2.06:i 2.15:a 2.26:e 2.46:i 2.54:n 2.59:a 2.81:n",
+          "moras": "0.10:ヨ 0.26:ル 0.34:ニ 0.44:ナ 0.57:リ 0.64:マ 0.75:シ 0.86:タ 1.55:マ 1.68:ル 1.77:イ 1.85:ツ 2.02:キ 2.10:ガ 2.21:デ 2.31:テ 2.46:イ 2.54:マ 2.67:ス"
+        },
+        {
+          "id": "l42",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "月がきれいですね。",
+          "jaRuby": "{月|つき}が きれいですね。",
+          "vi": "Trăng đẹp quá nhỉ.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l42-ba61213c626c.mp3",
+          "durationSec": 1.344,
+          "ttsHash": "ba61213c626c",
+          "mouth": "0.00:n 0.25:i 0.36:a 0.51:i 0.58:e 0.63:i 0.75:e 0.89:n 0.98:e 1.17:n",
+          "moras": "0.10:ツ 0.19:キ 0.32:ガ 0.45:キ 0.56:レ 0.63:イ 0.72:デ 0.83:ス 0.92:ネ"
+        },
+        {
+          "id": "l43",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "おだんごをたべながら、お月見をしましょう。",
+          "jaRuby": "おだんごを たべながら、お{月見|つきみ}を しましょう。",
+          "vi": "Vừa ăn dango vừa ngắm trăng nào.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l43-733219092955.mp3",
+          "durationSec": 3.381,
+          "ttsHash": "733219092955",
+          "mouth": "0.00:n 0.10:o 0.29:a 0.45:n 0.59:o 0.84:a 0.93:n 0.98:e 1.10:a 1.54:n 1.85:o 2.06:u 2.21:i 2.28:n 2.36:i 2.44:o 2.62:i 2.69:n 2.74:a 2.94:o 3.20:n",
+          "moras": "0.10:オ 0.23:ダ 0.45:ン 0.54:ゴ 0.68:オ 0.78:タ 0.93:ベ 1.05:ナ 1.20:ガ 1.35:ラ 1.85:オ 1.98:ツ 2.13:キ 2.28:ミ 2.44:オ 2.56:シ 2.69:マ 2.84:ショ 3.04:オ"
+        },
+        {
+          "id": "l44",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "来月の一日も、いっしょにあそびましょう。",
+          "jaRuby": "{来月|らいげつ}の {一日|ついたち}も、いっしょに あそびましょう。",
+          "vi": "Mùng một tháng sau cũng cùng chơi nhé.",
+          "ttsText": "らいげつの ついたちも、いっしょに あそびましょう。",
+          "ttsFor": "来月の一日も、いっしょにあそびましょう。",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l44-fd19cb1208c0.mp3",
+          "durationSec": 7.051,
+          "ttsHash": "fd19cb1208c0",
+          "mouth": "0.00:n 0.11:a 0.29:i 0.44:e 0.69:u 0.85:o 1.16:n 2.22:u 2.27:i 2.47:a 2.70:i 2.76:n 2.85:o 3.16:n 4.17:i 4.32:n 4.55:o 4.72:i 4.94:n 5.76:a 5.99:o 6.06:n 6.12:i 6.20:n 6.27:a 6.51:o 6.90:n",
+          "moras": "0.08:ラ 0.29:イ 0.39:ゲ 0.56:ツ 0.75:ノ 2.10:ツ 2.27:イ 2.42:タ 2.58:チ 2.76:モ 4.17:イ 4.32:ッ 4.41:ショ 4.64:ニ 5.76:ア 5.87:ソ 6.06:ビ 6.20:マ 6.35:ショ 6.66:オ"
+        },
+        {
+          "id": "l45",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "うん、やくそくだよ！",
+          "jaRuby": "うん、やくそくだよ！",
+          "vi": "Ừ, hứa đấy!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l45-11262fbd2022.mp3",
+          "durationSec": 2.357,
+          "ttsHash": "11262fbd2022",
+          "mouth": "0.00:n 0.10:u 0.28:n 1.18:a 1.38:n 1.51:o 1.66:u 1.77:a 1.98:o 2.18:n",
+          "moras": "0.10:ウ 0.28:ン 1.09:ヤ 1.31:ク 1.44:ソ 1.60:ク 1.72:ダ 1.92:ヨ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "happy"
+            }
+          ]
+        }
+      ],
+      "transition": "fade"
+    },
+    {
+      "id": "sayonara",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "set": {
+        "cam": 200,
+        "tod": 1
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 130,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 196,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 262,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "lines": [
+        {
+          "id": "l46",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "今日はありがとう。たのしかったです。",
+          "jaRuby": "{今日|きょう}は ありがとう。たのしかったです。",
+          "vi": "Hôm nay cảm ơn các bạn. Vui lắm.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l46-5d27f4a0aa90.mp3",
+          "durationSec": 2.869,
+          "ttsHash": "5d27f4a0aa90",
+          "mouth": "0.00:n 0.20:o 0.44:a 0.66:i 0.79:a 0.98:o 1.20:n 1.68:a 1.80:o 1.97:i 2.08:a 2.18:n 2.31:a 2.41:e 2.64:n",
+          "moras": "0.10:キョ 0.29:オ 0.36:ワ 0.51:ア 0.61:リ 0.74:ガ 0.89:ト 1.08:オ 1.60:タ 1.73:ノ 1.85:シ 2.01:カ 2.18:ッ 2.25:タ 2.35:デ 2.49:ス"
+        },
+        {
+          "id": "l30",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "じゃあ、またね！",
+          "jaRuby": "じゃあ、またね！",
+          "vi": "Thôi, hẹn gặp lại nhé!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l30-9dab05f0159a.mp3",
+          "durationSec": 1.877,
+          "ttsHash": "9dab05f0159a",
+          "mouth": "0.00:n 0.21:a 0.54:n 1.16:a 1.49:e 1.70:n",
+          "moras": "0.10:ジャ 0.35:ア 1.08:マ 1.27:タ 1.43:ネ"
+        },
+        {
+          "id": "l31",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "うん、またあした！",
+          "jaRuby": "うん、また あした！",
+          "vi": "Ừ, mai gặp nhé!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l31-e1af2f5548f7.mp3",
+          "durationSec": 1.739,
+          "ttsHash": "e1af2f5548f7",
+          "mouth": "0.00:n 0.10:u 0.18:n 0.96:a 1.32:n 1.40:a 1.57:n",
+          "moras": "0.10:ウ 0.18:ン 0.92:マ 1.06:タ 1.19:ア 1.25:シ 1.36:タ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "wave_bye"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "wave"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "delay": 0.6,
+          "people": [
+            {
+              "who": "tanu",
+              "walkTo": -60,
+              "then": "exit"
+            }
+          ]
+        },
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "bow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owari",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "actors": [],
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l47",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "今日は「おはよう」「はじめまして」「〜はどこですか」「〜をください」を勉強しました。",
+          "jaRuby": "{今日|きょう}は「おはよう」「はじめまして」「〜は どこですか」「〜を ください」を {勉強|べんきょう}しました。",
+          "vi": "Hôm nay ta đã học 「おはよう」「はじめまして」「〜はどこですか」「〜をください」.",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l47-e4ef588aaadd.mp3",
+          "durationSec": 6.432,
+          "ttsHash": "e4ef588aaadd",
+          "mouth": "0.00:n 0.19:o 0.44:a 0.63:n 1.01:o 1.23:a 1.33:o 1.55:n 2.00:a 2.14:i 2.17:n 2.22:e 2.28:n 2.32:a 2.45:n 2.53:e 2.68:n 3.06:a 3.18:o 3.39:e 3.54:n 3.64:a 3.78:n 4.12:o 4.28:u 4.33:a 4.61:i 4.78:n 5.19:o 5.28:n 5.33:e 5.42:n 5.61:o 5.85:i 5.86:n 5.90:a 6.03:n 6.12:a 6.25:n",
+          "moras": "0.10:キョ 0.28:オ 0.36:ワ 1.01:オ 1.12:ハ 1.28:ヨ 1.42:オ 1.93:ハ 2.06:ジ 2.17:メ 2.28:マ 2.39:シ 2.50:テ 3.02:ワ 3.12:ド 3.24:コ 3.35:デ 3.46:ス 3.60:カ 4.12:オ 4.21:ク 4.29:ダ 4.40:サ 4.61:イ 5.19:オ 5.28:ベ 5.42:ン 5.50:キョ 5.67:オ 5.75:シ 5.86:マ 5.97:シ 6.08:タ"
+        },
+        {
+          "id": "l48",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "ころころ村で、また会いましょう！",
+          "jaRuby": "ころころ{村|むら}で、また {会|あ}いましょう！",
+          "vi": "Hẹn gặp lại ở làng Korokoro!",
+          "audioUrl": "/stories/nichiyoubi-mura/audio/l48-4d78a8566141.mp3",
+          "durationSec": 2.368,
+          "ttsHash": "4d78a8566141",
+          "mouth": "0.00:n 0.16:o 0.53:n 0.59:u 0.66:a 0.78:e 0.95:n 1.37:a 1.68:i 1.75:n 1.81:a 1.99:o 2.19:n",
+          "moras": "0.10:コ 0.23:ロ 0.31:コ 0.43:ロ 0.53:ム 0.64:ラ 0.73:デ 1.32:マ 1.43:タ 1.59:ア 1.68:イ 1.75:マ 1.89:ショ 2.09:オ"
+        }
+      ],
+      "set": {
+        "cam": 430,
+        "tod": 2
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 96,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 150,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 204,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.94
+        },
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 258,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.31
+        }
+      },
+      "cues": [
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "wave"
+            },
+            {
+              "who": "piyo",
+              "do": "wave"
+            },
+            {
+              "who": "tsuru",
+              "do": "wave"
+            },
+            {
+              "who": "daifuku",
+              "do": "wave"
+            }
+          ]
+        }
+      ],
+      "transition": "fade"
+    }
+  ],
+  "reading": {
+    "sectionTitle": "ころころ村の日曜日",
+    "subtitle": "Bài đọc · Chủ nhật ở làng Korokoro",
+    "sentences": [
+      {
+        "id": "r01",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "日曜日の朝です。ころころ村に、今日新しいともだちが来ます。",
+        "jaRuby": "{日曜日|にちようび}の {朝|あさ}です。ころころ{村|むら}に、{今日|きょう} {新|あたら}しい ともだちが {来|き}ます。",
+        "vi": "Sáng Chủ nhật. Hôm nay có một người bạn mới đến làng Korokoro.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l01-e806da518fab.mp3",
+        "durationSec": 5.131,
+        "ttsHash": "e806da518fab",
+        "mouth": "0.00:n 0.14:i 0.42:o 0.58:n 0.64:i 0.73:o 0.81:a 1.06:e 1.28:n 1.95:o 2.31:n 2.37:u 2.44:a 2.56:i 2.69:n 3.27:o 3.41:a 3.85:i 4.03:o 4.08:n 4.12:o 4.21:a 4.38:i 4.44:a 4.60:i 4.61:n 4.65:a 4.88:n",
+        "moras": "0.10:ニ 0.21:チ 0.38:ヨ 0.50:オ 0.58:ビ 0.69:ノ 0.81:ア 0.90:サ 1.02:デ 1.12:ス 1.90:コ 2.01:ロ 2.09:コ 2.22:ロ 2.31:ム 2.42:ラ 2.52:ニ 3.17:キョ 3.34:オ 3.41:ア 3.49:タ 3.61:ラ 3.69:シ 3.90:イ 3.96:ト 4.08:モ 4.17:ダ 4.27:チ 4.40:ガ 4.50:キ 4.61:マ 4.73:ス",
+        "highlightVocabIds": [
+          "nichiyoubi",
+          "atarashii"
+        ]
+      },
+      {
+        "id": "r02",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "おはよう、ピヨ！",
+        "jaRuby": "おはよう、ピヨ！",
+        "vi": "Chào buổi sáng, Piyo!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l02-ec79096dc5a8.mp3",
+        "durationSec": 1.845,
+        "ttsHash": "ec79096dc5a8",
+        "mouth": "0.00:n 0.10:o 0.30:a 0.47:o 0.69:n 1.27:i 1.43:o 1.67:n",
+        "moras": "0.10:オ 0.22:ハ 0.40:ヨ 0.56:オ 1.16:ピ 1.37:ヨ"
+      },
+      {
+        "id": "r03",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "おはよう、タヌ。いい天気だね。",
+        "jaRuby": "おはよう、タヌ。いい{天気|てんき}だね。",
+        "vi": "Chào Tanu. Trời đẹp nhỉ.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l03-962abfcdc149.mp3",
+        "durationSec": 3.029,
+        "ttsHash": "962abfcdc149",
+        "mouth": "0.00:n 0.10:o 0.24:a 0.38:o 0.62:n 1.19:a 1.35:u 1.50:n 2.04:i 2.28:e 2.34:n 2.48:i 2.56:a 2.69:e 2.86:n",
+        "moras": "0.10:オ 0.17:ハ 0.32:ヨ 0.48:オ 1.13:タ 1.26:ヌ 2.04:イ 2.15:イ 2.25:テ 2.34:ン 2.43:キ 2.53:ダ 2.63:ネ",
+        "highlightVocabIds": [
+          "tenki"
+        ]
+      },
+      {
+        "id": "r04",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "うん、きもちいいね！",
+        "jaRuby": "うん、きもちいいね！",
+        "vi": "Ừ, dễ chịu ghê!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l04-7a09df3c23d7.mp3",
+        "durationSec": 2.187,
+        "ttsHash": "7a09df3c23d7",
+        "mouth": "0.00:n 0.10:u 0.25:n 1.07:i 1.14:n 1.21:o 1.43:i 1.78:e 2.01:n",
+        "moras": "0.10:ウ 0.25:ン 0.95:キ 1.14:モ 1.32:チ 1.53:イ 1.63:イ 1.73:ネ"
+      },
+      {
+        "id": "r05",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "今日、新しいともだちが来るよ。",
+        "jaRuby": "{今日|きょう}、{新|あたら}しい ともだちが {来|く}るよ。",
+        "vi": "Hôm nay có bạn mới đến đấy.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l11-9b5569a31c6a.mp3",
+        "durationSec": 2.784,
+        "ttsHash": "9b5569a31c6a",
+        "mouth": "0.00:n 0.17:o 0.45:n 1.08:a 1.49:i 1.68:o 1.72:n 1.78:o 1.88:a 2.02:i 2.11:a 2.26:u 2.45:o 2.61:n",
+        "moras": "0.10:キョ 0.27:オ 1.08:ア 1.18:タ 1.29:ラ 1.39:シ 1.56:イ 1.64:ト 1.72:モ 1.83:ダ 1.96:チ 2.06:ガ 2.20:ク 2.29:ル 2.38:ヨ",
+        "highlightVocabIds": [
+          "atarashii"
+        ]
+      },
+      {
+        "id": "r06",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "ほんとう？どんなともだち？",
+        "jaRuby": "ほんとう？ どんな ともだち？",
+        "vi": "Thật á? Bạn thế nào?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l12-99c35100a493.mp3",
+        "durationSec": 2.56,
+        "ttsHash": "99c35100a493",
+        "mouth": "0.00:n 0.20:o 0.35:n 0.53:o 0.80:n 1.21:o 1.34:n 1.46:a 1.65:o 1.72:n 1.79:o 1.92:a 2.18:i 2.36:n",
+        "moras": "0.11:ホ 0.35:ン 0.44:ト 0.64:オ 1.12:ド 1.34:ン 1.42:ナ 1.58:ト 1.72:モ 1.87:ダ 2.07:チ"
+      },
+      {
+        "id": "r07",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "つるさんだよ。いっしょに会いに行こう！",
+        "jaRuby": "つるさんだよ。いっしょに {会|あ}いに {行|い}こう！",
+        "vi": "Là bạn Tsuru. Cùng đi gặp nhé!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l13-1c4c4cbbf8c3.mp3",
+        "durationSec": 2.613,
+        "ttsHash": "1c4c4cbbf8c3",
+        "mouth": "0.00:n 0.17:u 0.38:a 0.47:n 0.58:a 0.72:o 0.88:n 1.36:i 1.45:n 1.61:o 1.72:i 1.80:a 1.89:i 2.22:o 2.44:n",
+        "moras": "0.10:ツ 0.21:ル 0.31:サ 0.47:ン 0.54:ダ 0.65:ヨ 1.36:イ 1.45:ッ 1.50:ショ 1.65:ニ 1.80:ア 1.89:イ 1.95:ニ 2.08:イ 2.17:コ 2.30:オ",
+        "highlightGrammarIds": [
+          "g_mashou"
+        ]
+      },
+      {
+        "id": "r08",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "村の入り口に、つるさんが来ました。",
+        "jaRuby": "{村|むら}の {入|い}り{口|ぐち}に、つるさんが {来|き}ました。",
+        "vi": "Bạn Tsuru đã đến cổng làng.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l14-997395b18cba.mp3",
+        "durationSec": 2.688,
+        "ttsHash": "997395b18cba",
+        "mouth": "0.00:n 0.15:u 0.23:a 0.37:o 0.45:i 0.67:u 0.82:i 1.03:n 1.49:u 1.74:a 1.82:n 1.95:a 2.09:i 2.11:n 2.15:a 2.29:n 2.37:a 2.51:n",
+        "moras": "0.10:ム 0.21:ラ 0.32:ノ 0.45:イ 0.53:リ 0.62:グ 0.71:チ 0.85:ニ 1.40:ツ 1.53:ル 1.63:サ 1.82:ン 1.90:ガ 2.00:キ 2.11:マ 2.22:シ 2.34:タ",
+        "highlightVocabIds": [
+          "iriguchi"
+        ]
+      },
+      {
+        "id": "r09",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "はじめまして。ピヨです。",
+        "jaRuby": "はじめまして。ピヨです。",
+        "vi": "Rất vui được gặp bạn. Mình là Piyo.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l05-c14bbea8ad38.mp3",
+        "durationSec": 1.995,
+        "ttsHash": "c14bbea8ad38",
+        "mouth": "0.00:n 0.15:a 0.28:i 0.33:n 0.38:e 0.43:n 0.48:a 0.61:n 0.69:e 0.89:n 1.36:i 1.47:o 1.55:e 1.75:n",
+        "moras": "0.10:ハ 0.21:ジ 0.33:メ 0.43:マ 0.54:シ 0.64:テ 1.30:ピ 1.44:ヨ 1.51:デ 1.66:ス",
+        "highlightGrammarIds": [
+          "g_hajime"
+        ]
+      },
+      {
+        "id": "r10",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "はじめまして、つるです。よろしくおねがいします。",
+        "jaRuby": "はじめまして、つるです。よろしくおねがいします。",
+        "vi": "Rất vui được gặp bạn, mình là Tsuru. Mong được giúp đỡ.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l06-51fe56eb20bd.mp3",
+        "durationSec": 4.235,
+        "ttsHash": "51fe56eb20bd",
+        "mouth": "0.00:n 0.20:a 0.35:i 0.40:n 0.47:e 0.52:n 0.61:a 0.76:n 0.86:e 1.02:n 1.50:u 1.69:e 1.97:n 2.70:o 2.98:n 3.08:u 3.12:o 3.30:e 3.46:a 3.52:i 3.74:n 3.82:a 4.01:n",
+        "moras": "0.11:ハ 0.25:ジ 0.40:メ 0.52:マ 0.66:シ 0.80:テ 1.38:ツ 1.53:ル 1.63:デ 1.77:ス 2.65:ヨ 2.74:ロ 2.87:シ 3.01:ク 3.12:オ 3.21:ネ 3.36:ガ 3.52:イ 3.60:シ 3.74:マ 3.87:ス",
+        "highlightGrammarIds": [
+          "g_hajime"
+        ]
+      },
+      {
+        "id": "r11",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "こちらこそ、よろしく！",
+        "jaRuby": "こちらこそ、よろしく！",
+        "vi": "Mình cũng vậy, mong được giúp đỡ!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l07-a74df2f077b1.mp3",
+        "durationSec": 1.963,
+        "ttsHash": "a74df2f077b1",
+        "mouth": "0.00:n 0.15:o 0.28:i 0.36:a 0.49:o 0.82:n 1.32:o 1.55:n 1.65:u 1.79:n",
+        "moras": "0.10:コ 0.20:チ 0.33:ラ 0.45:コ 0.53:ソ 1.28:ヨ 1.37:ロ 1.47:シ 1.59:ク",
+        "highlightGrammarIds": [
+          "g_hajime"
+        ]
+      },
+      {
+        "id": "r12",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "ぼくはタヌです。つるさんはどこから来ましたか。",
+        "jaRuby": "ぼくは タヌです。つるさんは どこから {来|き}ましたか。",
+        "vi": "Tớ là Tanu. Bạn Tsuru từ đâu đến vậy?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l15-449e6850ee4f.mp3",
+        "durationSec": 3.893,
+        "ttsHash": "449e6850ee4f",
+        "mouth": "0.00:n 0.17:o 0.36:u 0.48:a 0.76:u 0.88:e 1.06:n 1.73:u 2.01:a 2.16:n 2.28:a 2.42:o 2.71:a 3.00:i 3.05:n 3.11:a 3.23:n 3.34:a 3.71:n",
+        "moras": "0.10:ボ 0.29:ク 0.43:ワ 0.57:タ 0.71:ヌ 0.83:デ 0.99:ス 1.62:ツ 1.79:ル 1.92:サ 2.16:ン 2.24:ワ 2.35:ド 2.51:コ 2.65:カ 2.79:ラ 2.93:キ 3.05:マ 3.21:シ 3.29:タ 3.45:カ",
+        "highlightGrammarIds": [
+          "g_hajime"
+        ]
+      },
+      {
+        "id": "r13",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "北の山から来ました。",
+        "jaRuby": "{北|きた}の {山|やま}から {来|き}ました。",
+        "vi": "Mình đến từ ngọn núi phía bắc.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l16-2c90eb82a2f0.mp3",
+        "durationSec": 1.771,
+        "ttsHash": "2c90eb82a2f0",
+        "mouth": "0.00:n 0.29:a 0.43:o 0.56:a 0.60:n 0.69:a 1.09:i 1.12:n 1.20:a 1.35:n 1.46:a 1.58:n",
+        "moras": "0.10:キ 0.22:タ 0.34:ノ 0.47:ヤ 0.60:マ 0.75:カ 0.88:ラ 0.99:キ 1.12:マ 1.26:シ 1.39:タ"
+      },
+      {
+        "id": "r14",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "ようこそ、ころころ村へ！",
+        "jaRuby": "ようこそ、ころころ{村|むら}へ！",
+        "vi": "Chào mừng đến làng Korokoro!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l17-a782a14b46ec.mp3",
+        "durationSec": 2.315,
+        "ttsHash": "a782a14b46ec",
+        "mouth": "0.00:n 0.19:o 0.76:n 1.14:o 1.62:n 1.69:u 1.80:a 1.94:e 2.14:n",
+        "moras": "0.10:ヨ 0.28:オ 0.39:コ 0.53:ソ 1.06:コ 1.22:ロ 1.36:コ 1.50:ロ 1.62:ム 1.76:ラ 1.94:エ"
+      },
+      {
+        "id": "r15",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "すみません、神社はどこですか。",
+        "jaRuby": "すみません、{神社|じんじゃ}は どこですか。",
+        "vi": "Xin lỗi, đền thần ở đâu ạ?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l08-146bd5fc32c9.mp3",
+        "durationSec": 2.667,
+        "ttsHash": "146bd5fc32c9",
+        "mouth": "0.00:n 0.21:u 0.26:n 0.34:i 0.39:n 0.47:a 0.63:e 0.70:n 1.31:i 1.38:n 1.52:a 1.79:o 2.04:e 2.21:n 2.34:a 2.48:n",
+        "moras": "0.11:ス 0.26:ミ 0.39:マ 0.53:セ 0.70:ン 1.23:ジ 1.38:ン 1.48:ジャ 1.58:ワ 1.71:ド 1.85:コ 1.98:デ 2.12:ス 2.24:カ",
+        "highlightVocabIds": [
+          "jinja"
+        ],
+        "highlightGrammarIds": [
+          "g_doko"
+        ]
+      },
+      {
+        "id": "r16",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "まっすぐ行って、右です。大きな鳥居がありますよ。",
+        "jaRuby": "まっすぐ {行|い}って、{右|みぎ}です。{大|おお}きな {鳥居|とりい}が ありますよ。",
+        "vi": "Đi thẳng rồi rẽ phải. Có một cổng torii lớn đấy.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l09-e350f514fd4f.mp3",
+        "durationSec": 6.048,
+        "ttsHash": "e350f514fd4f",
+        "mouth": "0.00:n 0.14:a 0.28:n 0.51:u 0.74:i 0.88:n 1.08:e 1.36:n 2.26:i 2.57:e 2.84:n 3.74:o 4.05:i 4.19:a 4.37:o 4.51:i 4.81:a 5.10:i 5.19:n 5.29:a 5.50:n 5.62:o 5.90:n",
+        "moras": "0.08:マ 0.28:ッ 0.38:ス 0.56:グ 0.74:イ 0.88:ッ 1.05:テ 2.20:ミ 2.37:ギ 2.52:デ 2.67:ス 3.74:オ 3.87:オ 3.94:キ 4.12:ナ 4.31:ト 4.44:リ 4.62:イ 4.74:ガ 4.95:ア 5.06:リ 5.19:マ 5.38:ス 5.51:ヨ",
+        "highlightVocabIds": [
+          "massugu",
+          "migi"
+        ],
+        "highlightGrammarIds": [
+          "g_te"
+        ]
+      },
+      {
+        "id": "r17",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "ありがとうございます！",
+        "jaRuby": "ありがとうございます！",
+        "vi": "Cảm ơn ạ!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l10-bde6e18f7315.mp3",
+        "durationSec": 1.568,
+        "ttsHash": "bde6e18f7315",
+        "mouth": "0.00:n 0.10:a 0.22:i 0.37:a 0.56:o 0.92:a 0.99:i 1.06:n 1.15:a 1.33:n",
+        "moras": "0.10:ア 0.18:リ 0.32:ガ 0.46:ト 0.63:オ 0.69:ゴ 0.82:ザ 0.99:イ 1.06:マ 1.20:ス"
+      },
+      {
+        "id": "r18",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "今夜、神社でお祭りがあります。いっしょに行きませんか。",
+        "jaRuby": "{今夜|こんや}、{神社|じんじゃ}で お{祭|まつ}りが あります。いっしょに {行|い}きませんか。",
+        "vi": "Tối nay ở đền có lễ hội. Đi cùng không?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l18-d82e02267829.mp3",
+        "durationSec": 6.859,
+        "ttsHash": "d82e02267829",
+        "mouth": "0.00:n 0.13:o 0.29:n 0.51:a 0.82:n 1.88:i 1.99:n 2.18:a 2.32:e 2.41:o 2.52:n 2.61:a 2.81:u 2.91:i 3.10:a 3.38:i 3.47:n 3.57:a 3.81:n 4.86:i 5.03:n 5.26:o 5.42:i 5.78:n 5.86:a 6.08:e 6.19:n 6.41:a 6.71:n",
+        "moras": "0.08:コ 0.29:ン 0.45:ヤ 1.78:ジ 1.99:ン 2.10:ジャ 2.26:デ 2.41:オ 2.52:マ 2.69:ツ 2.85:リ 3.04:ガ 3.23:ア 3.33:リ 3.47:マ 3.65:ス 4.86:イ 5.03:ッ 5.15:ショ 5.34:ニ 5.52:イ 5.63:キ 5.78:マ 5.96:セ 6.19:ン 6.33:カ",
+        "highlightVocabIds": [
+          "jinja",
+          "matsuri"
+        ],
+        "highlightGrammarIds": [
+          "g_masenka"
+        ]
+      },
+      {
+        "id": "r19",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "はい、ぜひ！",
+        "jaRuby": "はい、ぜひ！",
+        "vi": "Vâng, nhất định rồi!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l19-82bf2539e3b1.mp3",
+        "durationSec": 1.6,
+        "ttsHash": "82bf2539e3b1",
+        "mouth": "0.00:n 0.20:a 0.33:i 0.47:n 1.00:e 1.24:i 1.41:n",
+        "moras": "0.11:ハ 0.33:イ 0.94:ゼ 1.08:ヒ"
+      },
+      {
+        "id": "r20",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "夕方です。つるさんはタヌの家に来ました。",
+        "jaRuby": "{夕方|ゆうがた}です。つるさんは タヌの {家|いえ}に {来|き}ました。",
+        "vi": "Chiều tối. Tsuru đến nhà Tanu.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l32-f24d56b604ed.mp3",
+        "durationSec": 3.467,
+        "ttsHash": "f24d56b604ed",
+        "mouth": "0.00:n 0.16:u 0.43:a 0.69:e 0.91:n 1.60:u 1.85:a 1.93:n 2.06:a 2.31:u 2.41:o 2.49:i 2.60:e 2.72:i 2.90:n 2.94:a 3.07:n 3.15:a 3.29:n",
+        "moras": "0.10:ユ 0.28:ウ 0.38:ガ 0.52:タ 0.65:デ 0.76:ス 1.51:ツ 1.65:ル 1.74:サ 1.93:ン 2.01:ワ 2.12:タ 2.27:ヌ 2.36:ノ 2.49:イ 2.60:エ 2.67:ニ 2.78:キ 2.90:マ 3.00:シ 3.12:タ",
+        "highlightVocabIds": [
+          "ie"
+        ]
+      },
+      {
+        "id": "r21",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "どうぞ、入ってください。",
+        "jaRuby": "どうぞ、{入|はい}って ください。",
+        "vi": "Mời bạn vào.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l33-d548328fc747.mp3",
+        "durationSec": 2.315,
+        "ttsHash": "d548328fc747",
+        "mouth": "0.00:n 0.19:o 0.64:n 1.08:a 1.20:i 1.30:n 1.42:e 1.56:u 1.66:a 1.99:i 2.13:n",
+        "moras": "0.10:ド 0.29:オ 0.40:ゾ 0.99:ハ 1.20:イ 1.30:ッ 1.36:テ 1.51:ク 1.61:ダ 1.76:サ 1.99:イ",
+        "highlightGrammarIds": [
+          "g_kudasai"
+        ]
+      },
+      {
+        "id": "r22",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "おじゃまします。",
+        "jaRuby": "おじゃまします。",
+        "vi": "Mình xin phép vào nhà.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l34-f22d5753db0a.mp3",
+        "durationSec": 1.099,
+        "ttsHash": "f22d5753db0a",
+        "mouth": "0.00:n 0.10:o 0.28:a 0.33:n 0.41:a 0.58:i 0.61:n 0.69:a 0.87:n",
+        "moras": "0.10:オ 0.18:ジャ 0.33:マ 0.46:シ 0.61:マ 0.74:ス"
+      },
+      {
+        "id": "r23",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "わあ、ひろい家ですね。",
+        "jaRuby": "わあ、ひろい {家|いえ}ですね。",
+        "vi": "Oa, nhà rộng quá.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l35-10430c231c25.mp3",
+        "durationSec": 2.037,
+        "ttsHash": "10430c231c25",
+        "mouth": "0.00:n 0.16:a 0.40:n 0.93:i 1.04:o 1.11:i 1.34:e 1.63:n 1.74:e 1.85:n",
+        "moras": "0.10:ワ 0.24:ア 0.83:ヒ 0.99:ロ 1.11:イ 1.24:イ 1.34:エ 1.42:デ 1.53:ス 1.67:ネ",
+        "highlightVocabIds": [
+          "ie"
+        ]
+      },
+      {
+        "id": "r24",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "これはまどです。あれはふすまです。",
+        "jaRuby": "これは まどです。あれは ふすまです。",
+        "vi": "Đây là cửa sổ. Kia là cửa kéo fusuma.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l36-5684dcb90472.mp3",
+        "durationSec": 2.891,
+        "ttsHash": "5684dcb90472",
+        "mouth": "0.00:n 0.18:o 0.30:e 0.47:a 0.54:n 0.61:a 0.75:o 0.88:e 1.06:n 1.53:a 1.71:e 1.88:a 2.04:n 2.17:u 2.23:n 2.29:a 2.43:e 2.62:n",
+        "moras": "0.10:コ 0.27:レ 0.41:ワ 0.54:マ 0.69:ド 0.83:デ 0.99:ス 1.53:ア 1.67:レ 1.82:ワ 1.98:フ 2.10:ス 2.23:マ 2.38:デ 2.54:ス"
+      },
+      {
+        "id": "r25",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "すみません、このわたあめはいくらですか。",
+        "jaRuby": "すみません、この わたあめは いくらですか。",
+        "vi": "Xin lỗi, kẹo bông này bao nhiêu tiền ạ?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l20-655ea83b6563.mp3",
+        "durationSec": 3.328,
+        "ttsHash": "655ea83b6563",
+        "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.49:a 0.67:e 0.78:n 1.33:o 1.60:a 1.97:n 2.04:e 2.17:a 2.27:i 2.43:u 2.52:a 2.67:e 2.80:n 2.95:a 3.15:n",
+        "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.78:ン 1.24:コ 1.41:ノ 1.55:ワ 1.70:タ 1.88:ア 1.97:メ 2.12:ワ 2.27:イ 2.36:ク 2.49:ラ 2.61:デ 2.76:ス 2.88:カ",
+        "highlightVocabIds": [
+          "ikura"
+        ]
+      },
+      {
+        "id": "r26",
+        "voice": "neko",
+        "speakerLabel": "ネコ座長",
+        "jaPlain": "ひゃく円です。",
+        "jaRuby": "ひゃく{円|えん}です。",
+        "vi": "100 yên.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l21-3ec2cb8ce7e6.mp3",
+        "durationSec": 1.163,
+        "ttsHash": "3ec2cb8ce7e6",
+        "mouth": "0.00:n 0.20:a 0.36:u 0.41:e 0.53:n 0.63:e 0.80:n",
+        "moras": "0.10:ヒャ 0.27:ク 0.41:エ 0.53:ン 0.59:デ 0.72:ス",
+        "highlightVocabIds": [
+          "en"
+        ]
+      },
+      {
+        "id": "r27",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "じゃあ、ひとつください。",
+        "jaRuby": "じゃあ、ひとつ ください。",
+        "vi": "Vậy cho tôi một cây.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l22-2129bc71eb24.mp3",
+        "durationSec": 2.336,
+        "ttsHash": "2129bc71eb24",
+        "mouth": "0.00:n 0.21:a 0.54:n 1.28:o 1.46:n 1.58:u 1.68:a 2.01:i 2.15:n",
+        "moras": "0.10:ジャ 0.35:ア 1.09:ヒ 1.22:ト 1.39:ツ 1.51:ク 1.63:ダ 1.78:サ 2.01:イ",
+        "highlightGrammarIds": [
+          "g_kudasai"
+        ]
+      },
+      {
+        "id": "r28",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "わたしもひとつください。",
+        "jaRuby": "わたしも ひとつ ください。",
+        "vi": "Cho tôi một cây nữa.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l38-54cbbbbbaca9.mp3",
+        "durationSec": 1.707,
+        "ttsHash": "54cbbbbbaca9",
+        "mouth": "0.00:n 0.15:a 0.47:i 0.50:n 0.57:o 0.71:n 0.81:o 0.96:n 1.06:u 1.16:a 1.44:i 1.52:n",
+        "moras": "0.10:ワ 0.22:タ 0.34:シ 0.50:モ 0.62:ヒ 0.74:ト 0.87:ツ 1.00:ク 1.10:ダ 1.21:サ 1.44:イ",
+        "highlightGrammarIds": [
+          "g_kudasai"
+        ]
+      },
+      {
+        "id": "r29",
+        "voice": "neko",
+        "speakerLabel": "ネコ座長",
+        "jaPlain": "はい、二つで二百円です。",
+        "jaRuby": "はい、{二|ふた}つで {二百円|にひゃくえん}です。",
+        "vi": "Vâng, hai cây là 200 yên.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l39-65a8736149ff.mp3",
+        "durationSec": 2.219,
+        "ttsHash": "65a8736149ff",
+        "mouth": "0.00:n 0.18:a 0.26:i 0.44:n 0.82:a 0.96:u 1.03:e 1.14:i 1.26:a 1.43:u 1.47:e 1.58:n 1.68:e 1.86:n",
+        "moras": "0.10:ハ 0.26:イ 0.68:フ 0.78:タ 0.88:ツ 0.99:デ 1.09:ニ 1.20:ヒャ 1.33:ク 1.47:エ 1.58:ン 1.65:デ 1.77:ス",
+        "highlightVocabIds": [
+          "en"
+        ]
+      },
+      {
+        "id": "r30",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "おだんごはいくつありますか。",
+        "jaRuby": "おだんごは いくつ ありますか。",
+        "vi": "Có mấy viên dango?",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l24-a08e7755be51.mp3",
+        "durationSec": 1.739,
+        "ttsHash": "a08e7755be51",
+        "mouth": "0.00:n 0.10:o 0.21:a 0.32:n 0.42:o 0.54:a 0.61:i 0.76:n 0.89:u 0.93:a 1.06:i 1.11:n 1.16:a 1.28:n 1.38:a 1.57:n",
+        "moras": "0.10:オ 0.16:ダ 0.32:ン 0.39:ゴ 0.49:ワ 0.61:イ 0.70:ク 0.81:ツ 0.93:ア 1.02:リ 1.11:マ 1.22:ス 1.31:カ"
+      },
+      {
+        "id": "r31",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "いっしょにかぞえよう！",
+        "jaRuby": "いっしょに かぞえよう！",
+        "vi": "Cùng đếm nào!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l25-b31a923e1e18.mp3",
+        "durationSec": 1.621,
+        "ttsHash": "b31a923e1e18",
+        "mouth": "0.00:n 0.10:i 0.25:n 0.41:o 0.57:i 0.72:a 0.91:o 1.02:e 1.19:o 1.44:n",
+        "moras": "0.10:イ 0.25:ッ 0.32:ショ 0.51:ニ 0.65:カ 0.83:ゾ 1.02:エ 1.12:ヨ 1.29:オ",
+        "highlightGrammarIds": [
+          "g_mashou"
+        ]
+      },
+      {
+        "id": "r32",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "みんなでだんごの歌を歌おう！",
+        "jaRuby": "みんなで だんごの {歌|うた}を {歌|うた}おう！",
+        "vi": "Cả nhà cùng hát bài hát dango nào!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l40-0f7f1013ac8e.mp3",
+        "durationSec": 2.368,
+        "ttsHash": "0f7f1013ac8e",
+        "mouth": "0.00:n 0.19:i 0.30:n 0.43:a 0.58:e 0.71:a 0.86:n 0.98:o 1.23:u 1.38:a 1.48:o 1.59:u 1.74:a 1.87:o 2.19:n",
+        "moras": "0.10:ミ 0.30:ン 0.39:ナ 0.52:デ 0.65:ダ 0.86:ン 0.93:ゴ 1.07:ノ 1.23:ウ 1.31:タ 1.48:オ 1.59:ウ 1.68:タ 1.87:オ 1.99:オ",
+        "highlightGrammarIds": [
+          "g_mashou"
+        ]
+      },
+      {
+        "id": "r33",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "夜になりました。まるい月がでています。",
+        "jaRuby": "{夜|よる}に なりました。まるい {月|つき}が でて います。",
+        "vi": "Trời đã tối. Trăng tròn đã lên.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l41-28f2919540c5.mp3",
+        "durationSec": 3.072,
+        "ttsHash": "28f2919540c5",
+        "mouth": "0.00:n 0.16:o 0.28:u 0.39:i 0.49:a 0.60:i 0.64:n 0.68:a 0.81:n 0.89:a 1.05:n 1.59:a 1.70:u 1.77:i 1.96:n 2.06:i 2.15:a 2.26:e 2.46:i 2.54:n 2.59:a 2.81:n",
+        "moras": "0.10:ヨ 0.26:ル 0.34:ニ 0.44:ナ 0.57:リ 0.64:マ 0.75:シ 0.86:タ 1.55:マ 1.68:ル 1.77:イ 1.85:ツ 2.02:キ 2.10:ガ 2.21:デ 2.31:テ 2.46:イ 2.54:マ 2.67:ス"
+      },
+      {
+        "id": "r34",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "月がきれいですね。",
+        "jaRuby": "{月|つき}が きれいですね。",
+        "vi": "Trăng đẹp quá nhỉ.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l42-ba61213c626c.mp3",
+        "durationSec": 1.344,
+        "ttsHash": "ba61213c626c",
+        "mouth": "0.00:n 0.25:i 0.36:a 0.51:i 0.58:e 0.63:i 0.75:e 0.89:n 0.98:e 1.17:n",
+        "moras": "0.10:ツ 0.19:キ 0.32:ガ 0.45:キ 0.56:レ 0.63:イ 0.72:デ 0.83:ス 0.92:ネ"
+      },
+      {
+        "id": "r35",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "おだんごをたべながら、お月見をしましょう。",
+        "jaRuby": "おだんごを たべながら、お{月見|つきみ}を しましょう。",
+        "vi": "Vừa ăn dango vừa ngắm trăng nào.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l43-733219092955.mp3",
+        "durationSec": 3.381,
+        "ttsHash": "733219092955",
+        "mouth": "0.00:n 0.10:o 0.29:a 0.45:n 0.59:o 0.84:a 0.93:n 0.98:e 1.10:a 1.54:n 1.85:o 2.06:u 2.21:i 2.28:n 2.36:i 2.44:o 2.62:i 2.69:n 2.74:a 2.94:o 3.20:n",
+        "moras": "0.10:オ 0.23:ダ 0.45:ン 0.54:ゴ 0.68:オ 0.78:タ 0.93:ベ 1.05:ナ 1.20:ガ 1.35:ラ 1.85:オ 1.98:ツ 2.13:キ 2.28:ミ 2.44:オ 2.56:シ 2.69:マ 2.84:ショ 3.04:オ",
+        "highlightVocabIds": [
+          "tsukimi"
+        ],
+        "highlightGrammarIds": [
+          "g_nagara"
+        ]
+      },
+      {
+        "id": "r36",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "来月の一日も、いっしょにあそびましょう。",
+        "jaRuby": "{来月|らいげつ}の {一日|ついたち}も、いっしょに あそびましょう。",
+        "vi": "Mùng một tháng sau cũng cùng chơi nhé.",
+        "ttsText": "らいげつの ついたちも、いっしょに あそびましょう。",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l44-fd19cb1208c0.mp3",
+        "durationSec": 7.051,
+        "ttsHash": "fd19cb1208c0",
+        "mouth": "0.00:n 0.11:a 0.29:i 0.44:e 0.69:u 0.85:o 1.16:n 2.22:u 2.27:i 2.47:a 2.70:i 2.76:n 2.85:o 3.16:n 4.17:i 4.32:n 4.55:o 4.72:i 4.94:n 5.76:a 5.99:o 6.06:n 6.12:i 6.20:n 6.27:a 6.51:o 6.90:n",
+        "moras": "0.08:ラ 0.29:イ 0.39:ゲ 0.56:ツ 0.75:ノ 2.10:ツ 2.27:イ 2.42:タ 2.58:チ 2.76:モ 4.17:イ 4.32:ッ 4.41:ショ 4.64:ニ 5.76:ア 5.87:ソ 6.06:ビ 6.20:マ 6.35:ショ 6.66:オ",
+        "highlightGrammarIds": [
+          "g_mashou"
+        ]
+      },
+      {
+        "id": "r37",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "うん、やくそくだよ！",
+        "jaRuby": "うん、やくそくだよ！",
+        "vi": "Ừ, hứa đấy!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l45-11262fbd2022.mp3",
+        "durationSec": 2.357,
+        "ttsHash": "11262fbd2022",
+        "mouth": "0.00:n 0.10:u 0.28:n 1.18:a 1.38:n 1.51:o 1.66:u 1.77:a 1.98:o 2.18:n",
+        "moras": "0.10:ウ 0.28:ン 1.09:ヤ 1.31:ク 1.44:ソ 1.60:ク 1.72:ダ 1.92:ヨ",
+        "highlightVocabIds": [
+          "yakusoku"
+        ]
+      },
+      {
+        "id": "r38",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "今日はありがとう。たのしかったです。",
+        "jaRuby": "{今日|きょう}は ありがとう。たのしかったです。",
+        "vi": "Hôm nay cảm ơn các bạn. Vui lắm.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l46-5d27f4a0aa90.mp3",
+        "durationSec": 2.869,
+        "ttsHash": "5d27f4a0aa90",
+        "mouth": "0.00:n 0.20:o 0.44:a 0.66:i 0.79:a 0.98:o 1.20:n 1.68:a 1.80:o 1.97:i 2.08:a 2.18:n 2.31:a 2.41:e 2.64:n",
+        "moras": "0.10:キョ 0.29:オ 0.36:ワ 0.51:ア 0.61:リ 0.74:ガ 0.89:ト 1.08:オ 1.60:タ 1.73:ノ 1.85:シ 2.01:カ 2.18:ッ 2.25:タ 2.35:デ 2.49:ス"
+      },
+      {
+        "id": "r39",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "じゃあ、またね！",
+        "jaRuby": "じゃあ、またね！",
+        "vi": "Thôi, hẹn gặp lại nhé!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l30-9dab05f0159a.mp3",
+        "durationSec": 1.877,
+        "ttsHash": "9dab05f0159a",
+        "mouth": "0.00:n 0.21:a 0.54:n 1.16:a 1.49:e 1.70:n",
+        "moras": "0.10:ジャ 0.35:ア 1.08:マ 1.27:タ 1.43:ネ"
+      },
+      {
+        "id": "r40",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "うん、またあした！",
+        "jaRuby": "うん、また あした！",
+        "vi": "Ừ, mai gặp nhé!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l31-e1af2f5548f7.mp3",
+        "durationSec": 1.739,
+        "ttsHash": "e1af2f5548f7",
+        "mouth": "0.00:n 0.10:u 0.18:n 0.96:a 1.32:n 1.40:a 1.57:n",
+        "moras": "0.10:ウ 0.18:ン 0.92:マ 1.06:タ 1.19:ア 1.25:シ 1.36:タ"
+      },
+      {
+        "id": "r41",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "今日は「おはよう」「はじめまして」「〜はどこですか」「〜をください」を勉強しました。",
+        "jaRuby": "{今日|きょう}は「おはよう」「はじめまして」「〜は どこですか」「〜を ください」を {勉強|べんきょう}しました。",
+        "vi": "Hôm nay ta đã học 「おはよう」「はじめまして」「〜はどこですか」「〜をください」.",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l47-e4ef588aaadd.mp3",
+        "durationSec": 6.432,
+        "ttsHash": "e4ef588aaadd",
+        "mouth": "0.00:n 0.19:o 0.44:a 0.63:n 1.01:o 1.23:a 1.33:o 1.55:n 2.00:a 2.14:i 2.17:n 2.22:e 2.28:n 2.32:a 2.45:n 2.53:e 2.68:n 3.06:a 3.18:o 3.39:e 3.54:n 3.64:a 3.78:n 4.12:o 4.28:u 4.33:a 4.61:i 4.78:n 5.19:o 5.28:n 5.33:e 5.42:n 5.61:o 5.85:i 5.86:n 5.90:a 6.03:n 6.12:a 6.25:n",
+        "moras": "0.10:キョ 0.28:オ 0.36:ワ 1.01:オ 1.12:ハ 1.28:ヨ 1.42:オ 1.93:ハ 2.06:ジ 2.17:メ 2.28:マ 2.39:シ 2.50:テ 3.02:ワ 3.12:ド 3.24:コ 3.35:デ 3.46:ス 3.60:カ 4.12:オ 4.21:ク 4.29:ダ 4.40:サ 4.61:イ 5.19:オ 5.28:ベ 5.42:ン 5.50:キョ 5.67:オ 5.75:シ 5.86:マ 5.97:シ 6.08:タ"
+      },
+      {
+        "id": "r42",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "ころころ村で、また会いましょう！",
+        "jaRuby": "ころころ{村|むら}で、また {会|あ}いましょう！",
+        "vi": "Hẹn gặp lại ở làng Korokoro!",
+        "audioUrl": "/stories/nichiyoubi-mura/audio/l48-4d78a8566141.mp3",
+        "durationSec": 2.368,
+        "ttsHash": "4d78a8566141",
+        "mouth": "0.00:n 0.16:o 0.53:n 0.59:u 0.66:a 0.78:e 0.95:n 1.37:a 1.68:i 1.75:n 1.81:a 1.99:o 2.19:n",
+        "moras": "0.10:コ 0.23:ロ 0.31:コ 0.43:ロ 0.53:ム 0.64:ラ 0.73:デ 1.32:マ 1.43:タ 1.59:ア 1.68:イ 1.75:マ 1.89:ショ 2.09:オ"
+      }
+    ],
+    "chapters": [
+      {
+        "id": "ch1",
+        "title": "{朝|あさ}の ころころ{村|むら}",
+        "titleVi": "Buổi sáng ở làng Korokoro",
+        "sentenceIds": [
+          "r01",
+          "r02",
+          "r03",
+          "r04",
+          "r05",
+          "r06",
+          "r07"
+        ],
+        "scene": "ohayou"
+      },
+      {
+        "id": "ch2",
+        "title": "はじめまして",
+        "titleVi": "Rất vui được gặp bạn",
+        "sentenceIds": [
+          "r08",
+          "r09",
+          "r10",
+          "r11",
+          "r12",
+          "r13",
+          "r14"
+        ],
+        "scene": "hajimemashite"
+      },
+      {
+        "id": "ch3",
+        "title": "{神社|じんじゃ}は どこですか",
+        "titleVi": "Đền ở đâu?",
+        "sentenceIds": [
+          "r15",
+          "r16",
+          "r17",
+          "r18",
+          "r19"
+        ],
+        "scene": "michi"
+      },
+      {
+        "id": "ch4",
+        "title": "タヌの {家|いえ}",
+        "titleVi": "Nhà của Tanu",
+        "sentenceIds": [
+          "r20",
+          "r21",
+          "r22",
+          "r23",
+          "r24"
+        ],
+        "scene": "ie"
+      },
+      {
+        "id": "ch5",
+        "title": "お{祭|まつ}りで {買|か}い{物|もの}",
+        "titleVi": "Mua đồ ở lễ hội",
+        "sentenceIds": [
+          "r25",
+          "r26",
+          "r27",
+          "r28",
+          "r29"
+        ],
+        "scene": "kaimono"
+      },
+      {
+        "id": "ch6",
+        "title": "お{月見|つきみ}",
+        "titleVi": "Ngắm trăng",
+        "sentenceIds": [
+          "r30",
+          "r31",
+          "r32",
+          "r33",
+          "r34",
+          "r35",
+          "r36",
+          "r37"
+        ],
+        "scene": "tsukimi"
+      },
+      {
+        "id": "ch7",
+        "title": "またね",
+        "titleVi": "Hẹn gặp lại",
+        "sentenceIds": [
+          "r38",
+          "r39",
+          "r40",
+          "r41",
+          "r42"
+        ],
+        "scene": "sayonara"
+      }
+    ],
+    "vocab": [
+      {
+        "id": "nichiyoubi",
+        "word": "日曜日",
+        "reading": "にちようび",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Chủ nhật",
+        "hanViet": "NHẬT DIỆU NHẬT"
+      },
+      {
+        "id": "tenki",
+        "word": "天気",
+        "reading": "てんき",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Thời tiết",
+        "hanViet": "THIÊN KHÍ",
+        "note": "いい天気 = trời đẹp."
+      },
+      {
+        "id": "atarashii",
+        "word": "新しい",
+        "reading": "あたらしい",
+        "level": "N5",
+        "partOfSpeech": "Tính từ -i",
+        "meaningVi": "Mới",
+        "hanViet": "TÂN"
+      },
+      {
+        "id": "iriguchi",
+        "word": "入り口",
+        "reading": "いりぐち",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Lối vào, cổng",
+        "hanViet": "NHẬP KHẨU"
+      },
+      {
+        "id": "jinja",
+        "word": "神社",
+        "reading": "じんじゃ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Đền Thần đạo",
+        "hanViet": "THẦN XÃ",
+        "note": "Cổng đỏ trước đền là 鳥居 (とりい)."
+      },
+      {
+        "id": "massugu",
+        "word": "まっすぐ",
+        "reading": "まっすぐ",
+        "level": "N5",
+        "partOfSpeech": "Phó từ",
+        "meaningVi": "Thẳng",
+        "note": "まっすぐ行って = đi thẳng rồi…"
+      },
+      {
+        "id": "migi",
+        "word": "右",
+        "reading": "みぎ",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Bên phải",
+        "hanViet": "HỮU",
+        "note": "Bên trái là 左 (ひだり)."
+      },
+      {
+        "id": "matsuri",
+        "word": "お祭り",
+        "reading": "おまつり",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Lễ hội",
+        "hanViet": "TẾ",
+        "forms": [
+          "祭り"
+        ]
+      },
+      {
+        "id": "ie",
+        "word": "家",
+        "reading": "いえ",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Nhà",
+        "hanViet": "GIA"
+      },
+      {
+        "id": "ikura",
+        "word": "いくら",
+        "reading": "いくら",
+        "level": "N5",
+        "partOfSpeech": "Từ để hỏi",
+        "meaningVi": "Bao nhiêu (tiền)"
+      },
+      {
+        "id": "en",
+        "word": "円",
+        "reading": "えん",
+        "level": "N5",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Yên (tiền Nhật)",
+        "hanViet": "VIÊN",
+        "note": "百円 = 100 yên, 二百円 = 200 yên."
+      },
+      {
+        "id": "tsukimi",
+        "word": "お月見",
+        "reading": "おつきみ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Ngắm trăng",
+        "hanViet": "NGUYỆT KIẾN"
+      },
+      {
+        "id": "yakusoku",
+        "word": "約束",
+        "reading": "やくそく",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Lời hứa",
+        "hanViet": "ƯỚC THÚC",
+        "note": "やくそくだよ！ = hứa rồi nhé!",
+        "forms": [
+          "やくそく"
+        ]
+      }
+    ],
+    "grammar": [
+      {
+        "id": "g_hajime",
+        "pattern": "はじめまして。〜です。よろしくおねがいします。",
+        "level": "N5",
+        "meaningVi": "Chào khi gặp lần đầu",
+        "explanation": "はじめまして, rồi tên + です, cuối cùng よろしくおねがいします. Người kia đáp こちらこそ、よろしく.",
+        "exampleJa": "はじめまして、つるです。",
+        "exampleRuby": "はじめまして、つるです。",
+        "exampleVi": "Rất vui được gặp bạn, mình là Tsuru."
+      },
+      {
+        "id": "g_doko",
+        "pattern": "〜は どこですか",
+        "level": "N5",
+        "meaningVi": "… ở đâu?",
+        "explanation": "Hỏi chỗ của một nơi hay một vật; mở đầu lịch sự bằng すみません.",
+        "exampleJa": "すみません、神社はどこですか。",
+        "exampleRuby": "すみません、{神社|じんじゃ}は どこですか。",
+        "exampleVi": "Xin lỗi, đền ở đâu ạ?"
+      },
+      {
+        "id": "g_te",
+        "pattern": "〜て、〜",
+        "level": "N5",
+        "meaningVi": "Làm … rồi …",
+        "explanation": "Thể て nối hai việc theo thứ tự: まっすぐ行って、右です = đi thẳng, rồi (rẽ) phải.",
+        "exampleJa": "まっすぐ行って、右です。",
+        "exampleRuby": "まっすぐ {行|い}って、{右|みぎ}です。",
+        "exampleVi": "Đi thẳng rồi rẽ phải."
+      },
+      {
+        "id": "g_masenka",
+        "pattern": "〜ませんか",
+        "level": "N5",
+        "meaningVi": "… không? (lời mời)",
+        "explanation": "Rủ người khác một cách lịch sự. Nhận lời: はい、ぜひ！",
+        "exampleJa": "いっしょに行きませんか。",
+        "exampleRuby": "いっしょに {行|い}きませんか。",
+        "exampleVi": "Đi cùng không?"
+      },
+      {
+        "id": "g_kudasai",
+        "pattern": "〜を ください / 〜て ください",
+        "level": "N5",
+        "meaningVi": "Cho tôi … / Hãy …",
+        "explanation": "Danh từ + を ください: xin, mua một thứ. Thể て + ください: mời, nhờ ai làm gì (どうぞ、入ってください).",
+        "exampleJa": "ひとつください。",
+        "exampleRuby": "ひとつ ください。",
+        "exampleVi": "Cho tôi một cái."
+      },
+      {
+        "id": "g_mashou",
+        "pattern": "〜ましょう / 〜よう",
+        "level": "N5",
+        "meaningVi": "Cùng … nào",
+        "explanation": "Rủ làm cùng: lịch sự 〜ましょう, thân mật 〜よう (行こう, かぞえよう, 歌おう).",
+        "exampleJa": "いっしょにかぞえよう！",
+        "exampleRuby": "いっしょに かぞえよう！",
+        "exampleVi": "Cùng đếm nào!"
+      },
+      {
+        "id": "g_nagara",
+        "pattern": "〜ながら",
+        "level": "N4",
+        "meaningVi": "Vừa … vừa …",
+        "explanation": "Thân động từ thể ます + ながら: hai việc cùng lúc; việc chính đứng sau.",
+        "exampleJa": "おだんごをたべながら、お月見をしましょう。",
+        "exampleRuby": "おだんごを たべながら、お{月見|つきみ}を しましょう。",
+        "exampleVi": "Vừa ăn dango vừa ngắm trăng nào."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "questionJa": "つるさんは どこから {来|き}ましたか。",
+        "questionVi": "Tsuru từ đâu đến?",
+        "options": [
+          {
+            "ja": "{北|きた}の {山|やま}"
+          },
+          {
+            "ja": "{南|みなみ}の {海|うみ}"
+          },
+          {
+            "ja": "{東|ひがし}の {町|まち}"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "つる: 「北の山から来ました」 — từ ngọn núi phía bắc."
+      },
+      {
+        "id": "q2",
+        "questionJa": "{神社|じんじゃ}は どこですか。",
+        "questionVi": "Đền ở đâu?",
+        "options": [
+          {
+            "ja": "まっすぐ {行|い}って、{左|ひだり}です。"
+          },
+          {
+            "ja": "まっすぐ {行|い}って、{右|みぎ}です。"
+          },
+          {
+            "ja": "{村|むら}の {入|い}り{口|ぐち}です。"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "ダイフク: 「まっすぐ行って、右です」 — đi thẳng rồi rẽ phải, có cổng torii lớn."
+      },
+      {
+        "id": "q3",
+        "questionJa": "わたあめを ふたつ {買|か}いました。いくらですか。",
+        "questionVi": "Mua hai cây kẹo bông thì bao nhiêu tiền?",
+        "options": [
+          {
+            "ja": "{百円|ひゃくえん}"
+          },
+          {
+            "ja": "{二百円|にひゃくえん}"
+          },
+          {
+            "ja": "{三百円|さんびゃくえん}"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "Một cây 百円, hai cây: 「二つで二百円です」."
+      },
+      {
+        "id": "q4",
+        "questionJa": "{夜|よる}、みんなは なにを しましたか。",
+        "questionVi": "Buổi tối mọi người đã làm gì?",
+        "options": [
+          {
+            "ja": "おだんごを {食|た}べてから {寝|ね}ました。"
+          },
+          {
+            "ja": "おだんごを {食|た}べながら {月|つき}を {見|み}ました。"
+          },
+          {
+            "ja": "{神社|じんじゃ}で {歌|うた}を {習|なら}いました。"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "「おだんごをたべながら、お月見をしましょう」 — vừa ăn dango vừa ngắm trăng (〜ながら)."
+      }
+    ]
+  },
+  "license": "CC BY 4.0",
+  "direction": "storybook",
+  "mascotMotions": {
+    "sing_sway_116": {
+      "dur": 4.138,
+      "loop": true,
+      "interp": "channel",
+      "bpm": 116,
+      "beats": 8,
+      "keys": [
+        {
+          "t": 0,
+          "turn": 0.2,
+          "eyes": "happy",
+          "blush": 1.1,
+          "legL": 0,
+          "legR": 0,
+          "sq": 0.045,
+          "hop": 0,
+          "lean": 0.13,
+          "headTilt": -0.12,
+          "armR": 1,
+          "armL": 0.35,
+          "armRBend": 0,
+          "armFront": 0,
+          "tail": 0.4,
+          "leaf": -0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 0.259,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 0.517,
+          "sq": 0.045,
+          "hop": 0,
+          "tail": -0.4,
+          "leaf": 0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 0.776,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 1.034,
+          "sq": 0.045,
+          "hop": 0,
+          "lean": -0.13,
+          "headTilt": 0.12,
+          "armR": 0.35,
+          "armL": 1,
+          "tail": 0.4,
+          "leaf": -0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 1.293,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 1.552,
+          "sq": 0.045,
+          "hop": 0,
+          "tail": -0.4,
+          "leaf": 0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 1.81,
+          "sq": -0.03,
+          "hop": 1.2,
+          "armR": 1.2,
+          "armL": 1.2,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 2.069,
+          "sq": 0.045,
+          "hop": 0,
+          "lean": 0.13,
+          "headTilt": -0.12,
+          "armR": 2.7,
+          "armL": 2.7,
+          "tail": 0.4,
+          "leaf": -0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out",
+            "armR": "back",
+            "armL": "back"
+          }
+        },
+        {
+          "t": 2.328,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 2.586,
+          "sq": 0.045,
+          "hop": 0,
+          "armR": 2.45,
+          "armL": 2.95,
+          "tail": -0.4,
+          "leaf": 0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 2.845,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 3.103,
+          "sq": 0.045,
+          "hop": 0,
+          "lean": -0.13,
+          "headTilt": 0.12,
+          "armR": 2.95,
+          "armL": 2.45,
+          "tail": 0.4,
+          "leaf": -0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 3.362,
+          "sq": -0.03,
+          "hop": 1.2,
+          "ease": "out"
+        },
+        {
+          "t": 3.621,
+          "sq": 0.045,
+          "hop": 0,
+          "armR": 2.45,
+          "armL": 2.95,
+          "tail": -0.4,
+          "leaf": 0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 3.879,
+          "sq": -0.03,
+          "hop": 1.2,
+          "armR": 1.6,
+          "armL": 1.2,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        },
+        {
+          "t": 4.138,
+          "turn": 0.2,
+          "legL": 0,
+          "legR": 0,
+          "sq": 0.045,
+          "hop": 0,
+          "lean": 0.13,
+          "headTilt": -0.12,
+          "armR": 1,
+          "armL": 0.35,
+          "armRBend": 0,
+          "armFront": 0,
+          "tail": 0.4,
+          "leaf": -0.3,
+          "eases": {
+            "sq": "out",
+            "hop": "out"
+          }
+        }
+      ]
+    }
+  }
+}

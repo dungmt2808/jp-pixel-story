@@ -494,6 +494,15 @@ Hai mục còn để ngỏ sau lần chạy thử, nay đã sửa:
 | F14 | `lesson_play` đưa link tới site công khai, nơi bài chưa xuất bản thì chưa có | `site` cho biết site có gì (so `web/public/stories/<id>/story.json` của `origin/main` với bài đã lưu): `published` → link của site; `not published` / `older version` → link tới server タヌ Studio trên máy này (`/app/?story=<id>`, kèm `site_link`), `how` nói server đang chạy chưa và cách mở gói `.lesson.zip` trên site bằng 📦 Mở gói bài; `not checked` khi là player khác hoặc không có git | `test_lesson_tools.py` |
 | F15 | youbi-uta vẽ 2.5–2.7 ms/khung khi chơi trực tiếp, vượt ngân sách 2.5 ms của `check:all` | Thế giới vẽ bằng mã (`set:`) vốn được vẽ lại 20–30 lần/giây và dùng lại ở các khung giữa, nhưng cơ chế này tắt với mọi cảnh có overlay — mọi cảnh của youbi-uta có tia nắng hoặc cánh hoa. Giờ overlay dưới nhân vật là một phần của ảnh cache (`worldCacheable`, `overlayPass` trong `stageRuntime.ts`); ở khung dùng lại nó không được vẽ lần nữa; overlay phủ trên (đom đóm, pháo hoa) vẫn vẽ mỗi khung. Video không đổi (khi ghi hình vẫn vẽ mọi khung). Còn ~2.0 ms/khung | `engine.test.mjs`, `input.e2e.mjs` (độ sáng không nhấp nháy khung chẵn/lẻ: vẽ overlay hai lần cho 51 lần nhảy trong 90 khung) |
 
+Sau đó bài thử được commit vào site (giọng VOICEVOX thật, có phần đọc + từ vựng + ngữ pháp + quiz), cùng một bài N4
+mới soạn bằng các ops của タヌ Studio: `夏祭りで迷子` (9 cảnh, tình huống lạc nhau ở lễ hội, trò giữ micro phát loa và
+trò tìm ピヨ). Hai lỗi tìm thấy khi soạn bài này:
+
+| # | Lỗi | Sửa | Test |
+|---|---|---|---|
+| F16 | `set_story` với `titleJa` có furigana (`{朝|あさ}のあいさつ`, như `lesson_create` nhận) lưu cả ngoặc vào `titleJa` và vào catalog, thẻ tựa của cảnh đầu vẫn tựa cũ | `titleJa` nhận chữ thường, thẻ tựa đang hiện tựa cũ hiện tựa mới có furigana; kanji thiếu furigana bị từ chối | `test_lesson_tools.py` |
+| F17 | Bài chỉ có `people` (mọi bài của タヌ Studio): biểu cảm (`emote`) của câu không có `emoteWho` vẽ ở giữa trời phía trên sân khấu, cảnh cận thì bị cắt mất | `emotePerson`: không có bust trên sân khấu thì biểu cảm đặt trên đầu người nói (`voice` là một người của cảnh). Ba câu của kasa-jizo (ông lão nói) cũng đổi theo | `engine.test.mjs` |
+
 ---
 
 ## 11. Nguồn tham khảo

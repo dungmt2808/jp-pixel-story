@@ -35,7 +35,8 @@ Studio's Ghi công). Refused when the id exists. Returns the version to edit fro
 ## lesson_edit
 Edit a lesson with the Studio's own operations, applied in order — all or none. Scenes are named by id or index,
 lines by id (l01…), people by their id in the scene. Ops (each op's fields: `lesson_list`):
-- story: `set_story` (title, level, `author`, `license`…), `set_direction` (the direction kit: `direction_list`);
+- story: `set_story` (title, level, `author`, `license`…; a `titleJa` with furigana `{朝|あさ}の…` keeps the plain
+  words as the title and puts the furigana on the intro's title card), `set_direction` (the direction kit: `direction_list`);
 - camera / cuts: `set_shot {line, shot: "cu push_in"}`, `set_transition {scene, transition: "fade"}`;
 - ready-made scenes: `insert_block {block, after?, cast?: {a: "neko", b: "piyo"}}` — a block of
   `labs/mascot-motion/blocks.json` (`aisatsu_asa`, `jikoshoukai`, `kaimono` (a tap game), `kazoe` (counting, a tap
