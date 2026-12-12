@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { sfxUrl } from "../audio/themes";
-import { FrameClock, logStoryEvent } from "../engine/stageRuntime";
+import { FrameClock, logStoryEvent, overlayPass, worldCacheable as canCacheWorld } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -570,14 +570,19 @@ export function CinemaStage({
       if (bump) ctx.translate(0, bump);
       const setName = backdropRef.startsWith("set:") ? backdropRef.slice(4) : "";
       const setState = setName && PROC_SETS[setName] ? setStateAt(currentScene.set, currentScene.cues, anchors, elapsed) : null;
-      // Live play of a code-drawn world with a cast (タヌ Studio's sets, procedural mascots): the world (set, people,
-      // props, their light) is redrawn 30 times a second — 20 when one redraw costs over 4 ms (a slow phone) — and
-      // reused on the frames between; the UI, cursor and emotes still run every frame. Recording draws every frame
-      // (the exporter steps at 30 fps), so videos are unchanged.
+      // Live play of a code-drawn world with a cast (タヌ Studio's sets, procedural mascots): the world (set, the
+      // overlays under the cast, people, props, their light) is redrawn 30 times a second — 20 when one redraw costs
+      // over 4 ms (a slow phone) — and reused on the frames between; the UI, cursor, emotes and the overlays over the
+      // grade still run every frame. Recording draws every frame (the exporter steps at 30 fps), so videos are unchanged.
       const wc = worldCacheRef.current;
       const worldInterval = wc.costMs > 4 ? 1000 / 20 : 1000 / 30;
-      const worldCacheable =
-        !recordMode && !!setState && !!PROC_SET_LAYERS[setName] && !motion.length && !overlayNames.length && !bump && inter?.type !== "slide";
+      const worldCacheable = canCacheWorld({
+        recordMode,
+        procSet: !!setState && !!PROC_SET_LAYERS[setName],
+        motion: motion.length,
+        bump,
+        slide: inter?.type === "slide",
+      });
       const reuseWorld =
         worldCacheable && wc.canvas !== null && now - wc.at < worldInterval - 2 && now >= wc.at && wc.key === `${currentScene.id}|${backdropRef}`;
       const worldStart = worldCacheable && !reuseWorld ? performance.now() : 0;
@@ -642,8 +647,9 @@ export function CinemaStage({
         } else paint();
       }
       for (const name of overlayNames) {
-        if (OVERLAYS_OVER_GRADE.has(name)) litLayer.push(() => OVERLAYS[name]?.(ctx, t));
-        else OVERLAYS[name]?.(ctx, t);
+        const pass = overlayPass(OVERLAYS_OVER_GRADE.has(name), reuseWorld);
+        if (pass === "lit") litLayer.push(() => OVERLAYS[name]?.(ctx, t));
+        else if (pass === "under") OVERLAYS[name]?.(ctx, t);
       }
 
       // a set's props stand among the people by depth, and the set's light colours them (never the painted set)

@@ -236,3 +236,23 @@ export function stepTransition(tr: TransitionState, dt: number, speed = 2.8): nu
 export function backingScale(cssWidth: number, virtualWidth: number, devicePixelRatio = 1): number {
   return Math.max(1, Math.ceil((cssWidth * devicePixelRatio) / virtualWidth));
 }
+
+/**
+ * Live play of a code-drawn world (a `set:` with its layers): the world — the set, the overlays drawn under the cast
+ * (petals, light rays …), the people, the set's props and their light — is redrawn 30 times a second (20 when one
+ * redraw costs over 4 ms) and the frames between show that picture again. Recording draws every frame (videos are
+ * unchanged); a backdrop motion, a rumble or a sliding panel redraws every frame too.
+ */
+export function worldCacheable(o: { recordMode: boolean; procSet: boolean; motion: number; bump: number; slide: boolean }): boolean {
+  return !o.recordMode && o.procSet && !o.motion && !o.bump && !o.slide;
+}
+
+/**
+ * Where an overlay is drawn this frame: "lit" — over the graded cast, every frame (fireflies, fireworks); "under" — under
+ * the cast, as part of the world; "cached" — under the cast on a frame that shows the cached world, which already has it
+ * (drawn again, a translucent overlay would be doubled, its petals seen twice).
+ */
+export function overlayPass(overGrade: boolean, reuseWorld: boolean): "lit" | "under" | "cached" {
+  if (overGrade) return "lit";
+  return reuseWorld ? "cached" : "under";
+}

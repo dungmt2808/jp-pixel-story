@@ -1630,6 +1630,21 @@ test("a sung line rests the scene's music while its band plays and brings it bac
   }
 });
 
+test("a code-drawn world with overlays is redrawn at 30 fps live, its overlays never twice (worldCacheable, overlayPass)", () => {
+  const live = { recordMode: false, procSet: true, motion: 0, bump: 0, slide: false };
+  // petals / light rays no longer keep a scene from reusing its world (youbi-uta: every scene has one; 2.7 ms a frame)
+  assert.equal(rt.worldCacheable(live), true);
+  for (const off of [{ recordMode: true }, { procSet: false }, { motion: 1 }, { bump: 2 }, { slide: true }]) {
+    assert.equal(rt.worldCacheable({ ...live, ...off }), false, JSON.stringify(off));
+  }
+  // an overlay under the cast is part of the world: drawn with it, not again over the cached picture that has it
+  assert.equal(rt.overlayPass(false, false), "under");
+  assert.equal(rt.overlayPass(false, true), "cached");
+  // fireflies / fireworks go over the graded cast every frame
+  assert.equal(rt.overlayPass(true, false), "lit");
+  assert.equal(rt.overlayPass(true, true), "lit");
+});
+
 test("karaoke: subtitles carry the times (captionOf.kara), a song's per lyric; a line without timing none", () => {
   const cap = rt.captionOf({ jaRuby: "お{月|つき}さま", vi: "x", moras: "0.1 0.2 0.3 0.4 0.5" });
   assert.deepEqual(cap.kara, [[0.1], [0.2], [0.4, 0.5]]);

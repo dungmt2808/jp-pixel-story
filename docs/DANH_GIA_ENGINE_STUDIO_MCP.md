@@ -461,6 +461,12 @@ VOICEVOX: mora lấy từ front-end OpenJTalk (cùng kana VOICEVOX dùng), tiế
 dài clip, khẩu hình, karaoke, MP4), chỉ có giọng là không phải VOICEVOX. Bài này **không commit** (ghi công
 `VOICEVOX:<nhân vật>` sẽ sai). Giọng thật, cách đọc thật của VOICEVOX cần kiểm lại trên máy có engine.
 
+Sau đó (khi Docker Hub cho tải lại) tôi chạy VOICEVOX thật trong container: tải các layer của image
+`voicevox/voicevox_engine:cpu-latest` (engine 0.26.2) qua registry API, kiểm sha256, giải nén và chạy thẳng
+`/opt/voicevox_engine/run` trên cổng 50021, không cần Docker. Lồng tiếng lại cả 48 câu (`lesson_voice`) và hát lại bài
+hát (`lesson_song`, cao độ lệch tối đa 37 cent), `lesson_check` không báo câu nào đọc khác furigana, rồi xuất lại MP4
+(203.5 s, −16.3 LUFS, không chồng giọng). Giọng giờ giống các bài khác (cùng `speakerId`). Bài vẫn chưa commit.
+
 Lỗi tìm được và đã sửa (mỗi lỗi có test hỏng khi bỏ bản sửa):
 
 | # | Lỗi | Sửa | Test |
@@ -486,6 +492,7 @@ Hai mục còn để ngỏ sau lần chạy thử, nay đã sửa:
 |---|---|---|---|
 | F13 | MP4 không có tiếng của sân khấu (bíp khi chạm, click khi cầm thẻ, fanfare, chuyển cảnh, chuông kết) vì `retroAudio` phát thẳng, không ghi sự kiện `sfx` | Bảng nốt `UI_SOUNDS` (`themes.ts`) là nguồn duy nhất: `retroAudio.playUi` phát nó trực tiếp, `npm run render:audio` render ra `audio/sfx/ui_<tên>.wav`; sân khấu phát qua `playStageSound`, ghi `sfx` `ui:<tên>` nên exporter trộn vào MP4 | `audio.test.mjs` (WAV = bản render, sân khấu không gọi tiếng không ghi), `package.e2e.mjs` (click → scan → fanfare trong cảnh có trò chơi, một tiếng ở mỗi lần chuyển cảnh, cùng ms ở MP4 từ gói và từ thư mục) |
 | F14 | `lesson_play` đưa link tới site công khai, nơi bài chưa xuất bản thì chưa có | `site` cho biết site có gì (so `web/public/stories/<id>/story.json` của `origin/main` với bài đã lưu): `published` → link của site; `not published` / `older version` → link tới server タヌ Studio trên máy này (`/app/?story=<id>`, kèm `site_link`), `how` nói server đang chạy chưa và cách mở gói `.lesson.zip` trên site bằng 📦 Mở gói bài; `not checked` khi là player khác hoặc không có git | `test_lesson_tools.py` |
+| F15 | youbi-uta vẽ 2.5–2.7 ms/khung khi chơi trực tiếp, vượt ngân sách 2.5 ms của `check:all` | Thế giới vẽ bằng mã (`set:`) vốn được vẽ lại 20–30 lần/giây và dùng lại ở các khung giữa, nhưng cơ chế này tắt với mọi cảnh có overlay — mọi cảnh của youbi-uta có tia nắng hoặc cánh hoa. Giờ overlay dưới nhân vật là một phần của ảnh cache (`worldCacheable`, `overlayPass` trong `stageRuntime.ts`); ở khung dùng lại nó không được vẽ lần nữa; overlay phủ trên (đom đóm, pháo hoa) vẫn vẽ mỗi khung. Video không đổi (khi ghi hình vẫn vẽ mọi khung). Còn ~2.0 ms/khung | `engine.test.mjs`, `input.e2e.mjs` (độ sáng không nhấp nháy khung chẵn/lẻ: vẽ overlay hai lần cho 51 lần nhảy trong 90 khung) |
 
 ---
 

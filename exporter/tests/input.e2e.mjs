@@ -13,6 +13,7 @@
  *     (window.__JP_LIP_PROBE__ = the clip time the mouths are drawn at); the line's own clock (emotes, camera moves)
  *     does the same, and the backdrop / weather clock holds while paused.
  *   - a word card (a tapped vocabulary word) pauses the lesson and closing it plays on; a telop stays up while paused.
+ *   - youbi-uta live: the village is reused between its redraws with its light rays drawn once (no brightness flicker).
  *
  * Usage: node tests/input.e2e.mjs --url http://127.0.0.1:4173 [--shots out/input]
  */
@@ -266,6 +267,34 @@ try {
     if (!ok) failed.push("telop-pause");
     await page.close();
   }
+  // live play reuses a code-drawn world between its 20-30 fps redraws, overlays (light rays, petals) included: an
+  // overlay drawn again over the cached picture that has it shows as every other frame brighter
+  {
+    const page = await browser.newPage(VIEWPORTS[0][1]);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${base}/?story=youbi-uta&autoplay=true`, { waitUntil: "load" });
+    await page.waitForTimeout(4000);
+    const lum = await page.evaluate(async () => {
+      const c = document.querySelector(".cine-stage canvas");
+      const ctx = c.getContext("2d");
+      const out = [];
+      for (let i = 0; i < 90; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const d = ctx.getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; // the sky and the village
+        let sum = 0;
+        for (let j = 0; j < d.length; j += 4) sum += d[j] + d[j + 1] + d[j + 2];
+        out.push(sum / (d.length / 4) / 3);
+      }
+      return out;
+    });
+    const steps = lum.slice(1).map((v, i) => v - lum[i]);
+    const flips = steps.slice(1).filter((d, i) => Math.sign(d) !== Math.sign(steps[i]) && Math.abs(d) > 0.5).length;
+    const ok = flips <= 3 && !errors.length;
+    console.log(`${ok ? "✓" : "✗"} cached world: light rays drawn once a frame (${flips} brightness flips in 90 frames)${ok ? "" : ` ${errors.join(" | ")}`}`);
+    if (!ok) failed.push("world-cache-overlay");
+    await page.close();
+  }
 } finally {
   await browser.close();
 }
@@ -273,4 +302,4 @@ if (failed.length) {
   console.error(`INPUT E2E FAILED: ${failed.join(", ")}`);
   process.exit(1);
 }
-console.log(`\nINPUT E2E PASSED: ${(CASES.length + 1) * VIEWPORTS.length} interactions completed with real mouse input; the lip and line clocks follow pause and speed; a word card pauses; a telop waits.`);
+console.log(`\nINPUT E2E PASSED: ${(CASES.length + 1) * VIEWPORTS.length} interactions completed with real mouse input; the lip and line clocks follow pause and speed; a word card pauses; a telop waits; a cached world keeps its overlays.`);
