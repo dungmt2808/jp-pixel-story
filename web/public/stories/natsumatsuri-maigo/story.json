@@ -1,0 +1,2275 @@
+{
+  "id": "natsumatsuri-maigo",
+  "engine": "cinema",
+  "series": "タヌ Studio",
+  "titleJa": "夏祭りで迷子",
+  "titleVi": "Lạc nhau ở lễ hội mùa hè — hỏi người, nhờ phát loa, tìm bạn",
+  "level": "JLPT N4",
+  "author": "jp-pixel-studio (soạn bằng MCP của タヌ Studio)",
+  "palette": "tsukimi",
+  "voices": {
+    "narr": {
+      "label": "ナレーター (青山龍星)",
+      "speakerId": 84,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.05,
+      "pauseLengthScale": 1.08
+    },
+    "tanu": {
+      "label": "タヌ (ずんだもん)",
+      "speakerId": 3,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.15,
+      "pauseLengthScale": 1.08
+    },
+    "piyo": {
+      "label": "ピヨ (春日部つむぎ)",
+      "speakerId": 8,
+      "speedScale": 1.05,
+      "pitchScale": 0.02,
+      "intonationScale": 1.2,
+      "pauseLengthScale": 1.08
+    },
+    "daifuku": {
+      "label": "ダイフク (もち子さん)",
+      "speakerId": 80,
+      "speedScale": 1.2,
+      "pitchScale": 0,
+      "intonationScale": 1.1,
+      "pauseLengthScale": 0.4
+    },
+    "neko": {
+      "label": "ネコ座長 (猫使アル)",
+      "speakerId": 56,
+      "speedScale": 1,
+      "pitchScale": 0,
+      "intonationScale": 1.15,
+      "pauseLengthScale": 1.08
+    },
+    "tsuru": {
+      "label": "つる (冥鳴ひまり)",
+      "speakerId": 14,
+      "speedScale": 0.95,
+      "pitchScale": 0,
+      "intonationScale": 1.1,
+      "pauseLengthScale": 1.1
+    }
+  },
+  "assets": {
+    "backgrounds": {},
+    "portraits": {},
+    "items": {}
+  },
+  "cast": {},
+  "characterCard": {
+    "nameJa": "タヌ・ピヨ・ダイフク",
+    "subtitle": "ころころ{村|むら}の なかよし",
+    "facts": []
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "cinema_intro",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 300,
+        "tod": 1.05,
+        "matsuri": true
+      },
+      "titleCard": {
+        "title": "{夏祭|なつまつ}りで {迷子|まいご}",
+        "subtitle": "Lạc nhau ở lễ hội mùa hè — hỏi người, nhờ phát loa, tìm bạn",
+        "credit": "タヌ劇場 · N4"
+      },
+      "people": {},
+      "overlays": [
+        "light_rays"
+      ],
+      "bgm": "happy",
+      "holdSec": 2,
+      "lines": [
+        {
+          "id": "l01",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "今日はころころ村の夏祭りです。夜には花火も上がります。",
+          "jaRuby": "{今日|きょう}は ころころ{村|むら}の {夏祭|なつまつ}りです。{夜|よる}には {花火|はなび}も {上|あ}がります。",
+          "vi": "Hôm nay là lễ hội mùa hè của làng Korokoro. Tối nay còn có cả pháo hoa.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l01-64345ee84bd1.mp3",
+          "durationSec": 4.405,
+          "ttsHash": "64345ee84bd1",
+          "mouth": "0.00:n 0.19:o 0.39:a 0.56:o 0.92:n 0.99:u 1.06:a 1.17:o 1.26:a 1.44:u 1.47:n 1.50:a 1.68:u 1.75:i 1.85:e 2.07:n 2.71:o 2.81:u 2.92:i 3.03:a 3.38:n 3.43:i 3.48:n 3.53:o 3.62:a 3.84:i 3.89:n 3.94:a 4.15:n",
+          "moras": "0.10:キョ 0.28:オ 0.35:ワ 0.46:コ 0.61:ロ 0.70:コ 0.83:ロ 0.92:ム 1.04:ラ 1.13:ノ 1.22:ナ 1.32:ツ 1.47:マ 1.56:ツ 1.72:リ 1.80:デ 1.92:ス 2.68:ヨ 2.79:ル 2.87:ニ 2.98:ワ 3.10:ハ 3.26:ナ 3.38:ビ 3.48:モ 3.62:ア 3.70:ガ 3.82:リ 3.89:マ 4.01:ス"
+        }
+      ]
+    },
+    {
+      "id": "tsuku",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 120,
+        "tod": 1.2,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": -40,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": -15,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 10,
+          "y": 176,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "overlays": [
+        "light_rays"
+      ],
+      "actors": [],
+      "lines": [
+        {
+          "id": "l02",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "わあ、人がいっぱい！屋台もたくさんあるね！",
+          "jaRuby": "わあ、{人|ひと}が いっぱい！ {屋台|やたい}も たくさん あるね！",
+          "vi": "Oa, đông người quá! Có nhiều quầy hàng nữa!",
+          "waitSec": 2.2,
+          "emote": "sparkle",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l02-1d2ebeb57664.mp3",
+          "durationSec": 3.499,
+          "ttsHash": "1d2ebeb57664",
+          "mouth": "0.00:n 0.11:a 0.43:n 1.06:o 1.15:a 1.23:i 1.36:n 1.45:a 1.54:i 1.71:n 2.16:a 2.35:i 2.42:n 2.47:o 2.58:a 2.69:n 2.81:a 2.90:n 2.96:a 3.07:u 3.16:e 3.33:n",
+          "moras": "0.10:ワ 0.23:ア 0.91:ヒ 1.01:ト 1.12:ガ 1.23:イ 1.36:ッ 1.41:パ 1.54:イ 2.10:ヤ 2.23:タ 2.35:イ 2.42:モ 2.54:タ 2.65:ク 2.72:サ 2.90:ン 2.96:ア 3.04:ル 3.10:ネ"
+        },
+        {
+          "id": "l03",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "人が多いから、離れないでね。",
+          "jaRuby": "{人|ひと}が {多|おお}いから、{離|はな}れないでね。",
+          "vi": "Đông người lắm, đừng đi xa nhau nhé.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l03-2df5e036476b.mp3",
+          "durationSec": 2.805,
+          "ttsHash": "2df5e036476b",
+          "mouth": "0.00:n 0.29:o 0.44:a 0.55:o 0.79:i 0.94:a 1.22:n 1.60:a 1.86:e 2.00:a 2.11:i 2.23:e 2.62:n",
+          "moras": "0.10:ヒ 0.22:ト 0.38:ガ 0.55:オ 0.67:オ 0.79:イ 0.88:カ 1.04:ラ 1.52:ハ 1.67:ナ 1.83:レ 1.94:ナ 2.11:イ 2.19:デ 2.35:ネ"
+        },
+        {
+          "id": "l04",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "うん！あっ、わたあめだ！ちょっと見てくる！",
+          "jaRuby": "うん！ あっ、わたあめだ！ ちょっと {見|み}て くる！",
+          "vi": "Ừ! A, kẹo bông kìa! Mình đi xem chút!",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l04-9880c43e8f2d.mp3",
+          "durationSec": 3.691,
+          "ttsHash": "9880c43e8f2d",
+          "mouth": "0.00:n 0.10:u 0.17:n 1.03:a 1.17:n 1.71:a 1.99:n 2.04:e 2.15:a 2.33:n 2.77:o 2.89:n 2.97:o 3.01:n 3.07:i 3.16:e 3.30:u 3.52:n",
+          "moras": "0.10:ウ 0.17:ン 1.03:ア 1.17:ッ 1.68:ワ 1.82:タ 1.93:ア 1.99:メ 2.11:ダ 2.72:チョ 2.89:ッ 2.93:ト 3.01:ミ 3.13:テ 3.25:ク 3.34:ル"
+        },
+        {
+          "id": "l05",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "ピヨ、待って！",
+          "jaRuby": "ピヨ、{待|ま}って！",
+          "vi": "Piyo, đợi đã!",
+          "emote": "sweat",
+          "durationSec": 2.059,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l05-43089fc1e63b.mp3",
+          "ttsHash": "43089fc1e63b",
+          "mouth": "0.00:n 0.14:i 0.41:o 0.72:n 1.25:a 1.37:n 1.59:e 1.91:n",
+          "moras": "0.08:ピ 0.28:ヨ 1.16:マ 1.37:ッ 1.54:テ"
+        },
+        {
+          "id": "l06",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "でも、ピヨは人の中へ走って行ってしまいました。",
+          "jaRuby": "でも、ピヨは {人|ひと}の {中|なか}へ {走|はし}って {行|い}って しまいました。",
+          "vi": "Nhưng Piyo đã chạy mất vào giữa đám đông.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l06-306dadea562b.mp3",
+          "durationSec": 3.637,
+          "ttsHash": "306dadea562b",
+          "mouth": "0.00:n 0.15:e 0.27:n 0.32:o 0.54:n 1.09:i 1.17:o 1.27:a 1.45:n 1.53:o 1.71:a 1.95:e 2.11:a 2.25:i 2.29:n 2.43:e 2.47:i 2.53:n 2.70:e 2.86:i 2.88:n 2.93:a 3.00:i 3.06:n 3.11:a 3.24:n 3.33:a 3.46:n",
+          "moras": "0.10:デ 0.27:モ 1.04:ピ 1.13:ヨ 1.23:ワ 1.36:ヒ 1.50:ト 1.58:ノ 1.68:ナ 1.79:カ 1.95:エ 2.02:ハ 2.15:シ 2.29:ッ 2.42:テ 2.47:イ 2.53:ッ 2.68:テ 2.75:シ 2.88:マ 3.00:イ 3.06:マ 3.18:シ 3.29:タ"
+        }
+      ],
+      "cues": [
+        {
+          "at": 0,
+          "people": [
+            {
+              "who": "daifuku",
+              "walkTo": 70,
+              "speed": 44
+            },
+            {
+              "who": "tanu",
+              "walkTo": 115,
+              "speed": 52
+            },
+            {
+              "who": "piyo",
+              "walkTo": 165,
+              "speed": 60,
+              "then": "happy"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "talk"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "piyo",
+              "walkTo": 390,
+              "speed": 90,
+              "then": "exit"
+            }
+          ],
+          "delay": 1.2
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "surprise"
+            },
+            {
+              "who": "tanu",
+              "face": "right",
+              "do": "shock"
+            }
+          ]
+        }
+      ],
+      "bgm": "happy"
+    },
+    {
+      "id": "inai",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 450,
+        "tod": 1.45,
+        "matsuri": true
+      },
+      "people": {
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 135,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 195,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.57
+        }
+      },
+      "overlays": [
+        "fireflies"
+      ],
+      "bgm": "calm",
+      "actors": [],
+      "lines": [
+        {
+          "id": "l07",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "あれ？ピヨがいない…。",
+          "jaRuby": "あれ？ ピヨが いない…。",
+          "vi": "Ơ? Piyo đâu rồi…",
+          "emote": "question",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l07-dce94e6d1307.mp3",
+          "durationSec": 2.293,
+          "ttsHash": "dce94e6d1307",
+          "mouth": "0.00:n 0.11:a 0.40:e 0.57:n 1.20:i 1.35:o 1.52:a 1.64:i 1.80:a 1.94:i 2.10:n",
+          "moras": "0.11:ア 0.35:レ 1.08:ピ 1.28:ヨ 1.45:ガ 1.64:イ 1.72:ナ 1.94:イ"
+        },
+        {
+          "id": "l08",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "さっきまでここにいたのに…。",
+          "jaRuby": "さっきまで ここに いたのに…。",
+          "vi": "Vừa nãy còn ở đây mà…",
+          "durationSec": 2.293,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l08-f7cf98ad77b1.mp3",
+          "ttsHash": "f7cf98ad77b1",
+          "mouth": "0.00:n 0.16:a 0.33:n 0.47:i 0.54:n 0.62:a 0.73:e 0.93:o 1.24:i 1.53:a 1.68:o 1.88:i 2.14:n",
+          "moras": "0.08:サ 0.33:ッ 0.41:キ 0.54:マ 0.69:デ 0.85:コ 1.02:コ 1.15:ニ 1.34:イ 1.46:タ 1.60:ノ 1.76:ニ"
+        },
+        {
+          "id": "l09",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "人が多いから、迷子になったかもしれない。",
+          "jaRuby": "{人|ひと}が {多|おお}いから、{迷子|まいご}に なったかもしれない。",
+          "vi": "Đông người thế này, có khi bạn ấy bị lạc rồi.",
+          "emote": "sweat",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l09-c3472d8edd9d.mp3",
+          "durationSec": 3.531,
+          "ttsHash": "c3472d8edd9d",
+          "mouth": "0.00:n 0.29:o 0.44:a 0.55:o 0.79:i 0.94:a 1.22:n 1.59:a 1.72:i 1.85:o 1.99:i 2.12:a 2.25:n 2.35:a 2.57:n 2.63:o 2.78:i 2.88:e 3.04:a 3.19:i 3.35:n",
+          "moras": "0.10:ヒ 0.22:ト 0.38:ガ 0.55:オ 0.67:オ 0.79:イ 0.88:カ 1.03:ラ 1.51:マ 1.72:イ 1.79:ゴ 1.94:ニ 2.06:ナ 2.25:ッ 2.30:タ 2.44:カ 2.57:モ 2.71:シ 2.85:レ 2.98:ナ 3.19:イ"
+        },
+        {
+          "id": "l10",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "大丈夫。わたあめの屋台で聞いてみましょう。",
+          "jaRuby": "{大丈夫|だいじょうぶ}。わたあめの {屋台|やたい}で {聞|き}いて みましょう。",
+          "vi": "Không sao đâu. Mình thử hỏi ở quầy kẹo bông xem.",
+          "durationSec": 4.299,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l10-42b102158bd8.mp3",
+          "ttsHash": "42b102158bd8",
+          "mouth": "0.00:n 0.13:a 0.26:i 0.45:o 0.64:n 0.74:u 0.94:n 1.38:a 1.89:n 1.95:e 2.13:o 2.31:a 2.62:i 2.75:e 2.95:i 3.20:e 3.28:n 3.38:i 3.46:n 3.52:a 3.76:o 4.15:n",
+          "moras": "0.08:ダ 0.26:イ 0.36:ジョ 0.55:オ 0.64:ブ 1.32:ワ 1.54:タ 1.78:ア 1.89:メ 2.05:ノ 2.21:ヤ 2.41:タ 2.62:イ 2.72:デ 2.84:キ 3.06:イ 3.16:テ 3.28:ミ 3.46:マ 3.61:ショ 3.91:オ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "lookup"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "worried"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "worried"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "nod"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yatai",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 300,
+        "tod": 1.6,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 118,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 172,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "neko": {
+          "kind": "mascot:neko",
+          "x": 262,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.4
+        }
+      },
+      "overlays": [
+        "fireflies"
+      ],
+      "actors": [],
+      "lines": [
+        {
+          "id": "l11",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "すみません。黄色くて小さい鳥を見ませんでしたか。",
+          "jaRuby": "すみません。{黄色|きいろ}くて {小|ちい}さい {鳥|とり}を {見|み}ませんでしたか。",
+          "vi": "Xin lỗi, chú có thấy một bạn chim nhỏ màu vàng không ạ?",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l11-cea896bd91db.mp3",
+          "durationSec": 4.267,
+          "ttsHash": "cea896bd91db",
+          "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.48:a 0.67:e 0.77:n 1.37:i 1.61:o 1.77:n 1.89:e 2.08:i 2.32:a 2.42:i 2.55:o 2.70:i 2.78:o 2.89:n 2.96:i 3.02:n 3.08:a 3.26:e 3.38:n 3.49:e 3.60:n 3.71:a 4.09:n",
+          "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.77:ン 1.26:キ 1.48:イ 1.57:ロ 1.71:ク 1.81:テ 1.99:チ 2.15:イ 2.23:サ 2.42:イ 2.50:ト 2.64:リ 2.78:オ 2.89:ミ 3.02:マ 3.17:セ 3.38:ン 3.45:デ 3.57:シ 3.65:タ 3.82:カ"
+        },
+        {
+          "id": "l12",
+          "voice": "neko",
+          "speakerLabel": "ネコ座長",
+          "jaPlain": "ああ、さっきわたあめを買っていったよ。",
+          "jaRuby": "ああ、さっき わたあめを {買|か}って いったよ。",
+          "vi": "À, lúc nãy có bạn ấy mua kẹo bông rồi đi đấy.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l12-b57c0af50b05.mp3",
+          "durationSec": 2.677,
+          "ttsHash": "b57c0af50b05",
+          "mouth": "0.00:n 0.10:a 0.47:n 0.83:a 0.93:n 1.08:i 1.17:a 1.45:n 1.51:e 1.56:o 1.73:a 1.80:n 1.94:e 1.97:i 2.05:n 2.19:a 2.29:o 2.50:n",
+          "moras": "0.10:ア 0.22:ア 0.71:サ 0.93:ッ 1.01:キ 1.13:ワ 1.23:タ 1.37:ア 1.45:メ 1.56:オ 1.65:カ 1.80:ッ 1.87:テ 1.97:イ 2.05:ッ 2.13:タ 2.24:ヨ"
+        },
+        {
+          "id": "l13",
+          "voice": "neko",
+          "speakerLabel": "ネコ座長",
+          "jaPlain": "たしか、神社のほうへ行ったと思う。",
+          "jaRuby": "たしか、{神社|じんじゃ}の ほうへ {行|い}ったと {思|おも}う。",
+          "vi": "Hình như là đi về phía đền thì phải.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l13-e3eb93b4648a.mp3",
+          "durationSec": 2.635,
+          "ttsHash": "e3eb93b4648a",
+          "mouth": "0.00:n 0.16:a 0.29:n 0.41:a 0.63:n 0.98:i 1.06:n 1.17:a 1.27:o 1.59:e 1.67:i 1.77:n 1.90:a 2.00:o 2.13:n 2.20:o 2.30:u 2.46:n",
+          "moras": "0.10:タ 0.23:シ 0.34:カ 0.90:ジ 1.06:ン 1.12:ジャ 1.23:ノ 1.34:ホ 1.50:オ 1.59:エ 1.67:イ 1.77:ッ 1.85:タ 1.94:ト 2.06:オ 2.13:モ 2.30:ウ"
+        },
+        {
+          "id": "l14",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "ありがとうございます！",
+          "jaRuby": "ありがとうございます！",
+          "vi": "Cảm ơn chú ạ!",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l14-7c75ec979438.mp3",
+          "durationSec": 1.771,
+          "ttsHash": "7c75ec979438",
+          "mouth": "0.00:n 0.10:a 0.32:i 0.47:a 0.66:o 1.06:a 1.17:i 1.24:n 1.30:a 1.49:n",
+          "moras": "0.10:ア 0.29:リ 0.41:ガ 0.58:ト 0.75:オ 0.84:ゴ 0.99:ザ 1.17:イ 1.24:マ 1.42:ス"
+        },
+        {
+          "id": "l15",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "人が多くて、探すのは大変です。",
+          "jaRuby": "{人|ひと}が {多|おお}くて、{探|さが}すのは {大変|たいへん}です。",
+          "vi": "Đông người quá, tìm vất vả lắm.",
+          "durationSec": 3.808,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l15-3ef2f3eaea65.mp3",
+          "ttsHash": "3ef2f3eaea65",
+          "mouth": "0.00:n 0.24:o 0.39:a 0.48:o 0.83:n 0.97:e 1.28:n 1.70:a 2.04:u 2.16:o 2.31:a 2.80:i 2.98:e 3.10:n 3.25:e 3.54:n",
+          "moras": "0.08:ヒ 0.17:ト 0.32:ガ 0.48:オ 0.58:オ 0.68:ク 0.89:テ 1.62:サ 1.76:ガ 1.91:ス 2.06:ノ 2.26:ワ 2.44:タ 2.80:イ 2.90:ヘ 3.10:ン 3.19:デ 3.34:ス"
+        },
+        {
+          "id": "l16",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "案内所で放送してもらいましょう。",
+          "jaRuby": "{案内所|あんないじょ}で {放送|ほうそう}して もらいましょう。",
+          "vi": "Mình nhờ quầy hướng dẫn phát loa đi.",
+          "durationSec": 3.125,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l16-e769ed6f221f.mp3",
+          "ttsHash": "e769ed6f221f",
+          "mouth": "0.00:n 0.08:a 0.28:n 0.41:a 0.53:i 0.73:o 0.82:e 1.03:o 1.69:n 1.77:e 1.86:n 1.95:o 2.07:a 2.20:i 2.29:n 2.36:a 2.58:o 2.98:n",
+          "moras": "0.08:ア 0.28:ン 0.36:ナ 0.53:イ 0.65:ジョ 0.79:デ 0.91:ホ 1.10:オ 1.19:ソ 1.42:オ 1.55:シ 1.72:テ 1.86:モ 2.01:ラ 2.20:イ 2.29:マ 2.43:ショ 2.73:オ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "talk"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "neko",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "neko",
+              "do": "point"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "bow"
+            }
+          ]
+        },
+        {
+          "line": 5,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "point"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "annai",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 650,
+        "tod": 1.65,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 70,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 122,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tsuru": {
+          "kind": "mascot:tsuru",
+          "x": 250,
+          "y": 174,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.8
+        }
+      },
+      "overlays": [
+        "fireflies"
+      ],
+      "actors": [],
+      "lines": [
+        {
+          "id": "l17",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "すみません。ともだちが迷子になってしまったんです。",
+          "jaRuby": "すみません。ともだちが {迷子|まいご}に なって しまったんです。",
+          "vi": "Xin lỗi, bạn em bị lạc mất rồi ạ.",
+          "emote": "sweat",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l17-38724426f4a6.mp3",
+          "durationSec": 4.075,
+          "ttsHash": "38724426f4a6",
+          "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.49:a 0.68:e 0.78:n 1.36:o 1.43:n 1.49:o 1.62:a 1.79:i 1.91:a 2.00:n 2.08:a 2.19:i 2.32:o 2.45:i 2.58:a 2.72:n 2.83:e 2.97:i 3.03:n 3.10:a 3.22:n 3.35:a 3.48:n 3.59:e 3.80:n",
+          "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.78:ン 1.26:ト 1.43:モ 1.57:ダ 1.72:チ 1.85:ガ 2.00:マ 2.19:イ 2.26:ゴ 2.40:ニ 2.52:ナ 2.72:ッ 2.78:テ 2.90:シ 3.03:マ 3.22:ッ 3.28:タ 3.48:ン 3.55:デ 3.71:ス"
+        },
+        {
+          "id": "l18",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "それは心配ですね。どんな子ですか。",
+          "jaRuby": "それは {心配|しんぱい}ですね。どんな {子|こ}ですか。",
+          "vi": "Vậy chắc lo lắm. Bạn ấy trông thế nào?",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l18-58c1e72fa46a.mp3",
+          "durationSec": 3.019,
+          "ttsHash": "58c1e72fa46a",
+          "mouth": "0.00:n 0.21:o 0.31:e 0.44:a 0.66:i 0.73:n 0.89:a 0.96:i 1.09:e 1.26:n 1.36:e 1.48:n 1.92:o 1.99:n 2.13:a 2.29:o 2.40:e 2.56:n 2.69:a 2.83:n",
+          "moras": "0.10:ソ 0.24:レ 0.37:ワ 0.49:シ 0.73:ン 0.83:パ 0.96:イ 1.04:デ 1.16:ス 1.29:ネ 1.88:ド 1.99:ン 2.09:ナ 2.20:コ 2.33:デ 2.47:ス 2.60:カ"
+        },
+        {
+          "id": "l19",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "名前はピヨです。黄色くて、まるい鳥です。",
+          "jaRuby": "{名前|なまえ}は ピヨです。{黄色|きいろ}くて、まるい {鳥|とり}です。",
+          "vi": "Tên là Piyo. Là một bạn chim tròn tròn màu vàng.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l19-d37464728189.mp3",
+          "durationSec": 4.043,
+          "ttsHash": "d37464728189",
+          "mouth": "0.00:n 0.17:a 0.26:n 0.34:a 0.47:e 0.62:a 0.72:n 0.80:i 0.94:o 1.07:e 1.24:n 1.86:i 2.09:o 2.25:n 2.37:e 2.54:n 2.93:a 3.06:u 3.15:i 3.31:o 3.43:i 3.55:e 3.76:n",
+          "moras": "0.10:ナ 0.26:マ 0.47:エ 0.56:ワ 0.72:ピ 0.88:ヨ 1.02:デ 1.17:ス 1.75:キ 1.95:イ 2.05:ロ 2.19:ク 2.30:テ 2.85:マ 3.03:ル 3.15:イ 3.25:ト 3.38:リ 3.50:デ 3.68:ス"
+        },
+        {
+          "id": "l20",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "わかりました。すぐ放送しますね。",
+          "jaRuby": "わかりました。すぐ {放送|ほうそう}しますね。",
+          "vi": "Tôi hiểu rồi. Tôi phát loa ngay đây.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l20-0de5bbcd08e4.mp3",
+          "durationSec": 2.891,
+          "ttsHash": "0de5bbcd08e4",
+          "mouth": "0.00:n 0.16:a 0.42:i 0.48:n 0.56:a 0.71:n 0.81:a 0.97:n 1.46:u 1.73:o 2.23:i 2.26:n 2.33:a 2.48:n 2.59:e 2.70:n",
+          "moras": "0.11:ワ 0.24:カ 0.38:リ 0.48:マ 0.61:シ 0.74:タ 1.34:ス 1.50:グ 1.61:ホ 1.79:オ 1.84:ソ 2.04:オ 2.10:シ 2.26:マ 2.38:ス 2.52:ネ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "worried"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "talk"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "tsuru",
+              "do": "nod"
+            }
+          ]
+        }
+      ],
+      "interaction": {
+        "type": "hold",
+        "hint": "Giữ nút micro để phát loa tìm Piyo",
+        "hold": {
+          "label": "マイク",
+          "x": 186,
+          "y": 150,
+          "durationSec": 2
+        },
+        "doneLine": {
+          "id": "l21",
+          "voice": "tsuru",
+          "speakerLabel": "つる",
+          "jaPlain": "迷子のお知らせです。黄色い鳥のピヨちゃん、お友だちが案内所で待っています。すぐに来てください。",
+          "jaRuby": "{迷子|まいご}の お{知|し}らせです。{黄色|きいろ}い {鳥|とり}の ピヨちゃん、お{友|とも}だちが {案内所|あんないじょ}で {待|ま}って います。すぐに {来|き}て ください。",
+          "vi": "Thông báo tìm trẻ lạc. Bạn chim vàng Piyo ơi, bạn của em đang đợi ở quầy hướng dẫn. Hãy đến ngay nhé.",
+          "telop": {
+            "text": "{迷子|まいご}の お{知|し}らせ",
+            "sub": "Thông báo tìm trẻ lạc",
+            "color": "gold"
+          },
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l21-78b505b96a3d.mp3",
+          "durationSec": 7.968,
+          "ttsHash": "78b505b96a3d",
+          "mouth": "0.00:n 0.17:a 0.26:i 0.42:o 0.81:i 0.89:a 1.03:e 1.39:n 2.04:i 2.29:o 2.35:i 2.53:o 2.62:i 2.74:o 2.83:n 2.92:i 3.04:o 3.24:a 3.32:n 3.79:o 4.01:n 4.09:o 4.21:a 4.41:i 4.52:a 4.67:n 4.83:a 4.89:i 5.07:o 5.18:e 5.22:n 5.32:a 5.41:n 5.53:e 5.56:i 5.66:n 5.74:a 5.96:n 6.68:u 6.91:i 7.17:e 7.33:u 7.42:a 7.70:i 7.78:n",
+          "moras": "0.10:マ 0.26:イ 0.36:ゴ 0.46:ノ 0.60:オ 0.67:シ 0.84:ラ 0.95:セ 1.09:デ 1.22:ス 1.96:キ 2.13:イ 2.24:ロ 2.35:イ 2.45:ト 2.56:リ 2.68:ノ 2.83:ピ 2.98:ヨ 3.11:チャ 3.32:ン 3.79:オ 3.88:ト 4.01:モ 4.15:ダ 4.27:チ 4.46:ガ 4.59:ア 4.67:ン 4.78:ナ 4.89:イ 4.99:ジョ 5.12:デ 5.22:マ 5.41:ッ 5.49:テ 5.56:イ 5.66:マ 5.79:ス 6.57:ス 6.73:グ 6.83:ニ 6.98:キ 7.11:テ 7.25:ク 7.37:ダ 7.47:サ 7.70:イ"
+        }
+      }
+    },
+    {
+      "id": "sagasu",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 650,
+        "tod": 1.75,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 100,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 152,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 290,
+          "y": 163,
+          "scale": 0.9,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "overlays": [
+        "fireflies"
+      ],
+      "actors": [],
+      "lines": [
+        {
+          "id": "l22",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "放送のあと、タヌとダイフクは案内所で待ちました。",
+          "jaRuby": "{放送|ほうそう}の あと、タヌと ダイフクは {案内所|あんないじょ}で {待|ま}ちました。",
+          "vi": "Sau khi phát loa, Tanu và Daifuku đứng đợi ở quầy hướng dẫn.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l22-68688eb5f077.mp3",
+          "durationSec": 3.808,
+          "ttsHash": "68688eb5f077",
+          "mouth": "0.00:n 0.18:o 0.64:a 0.80:o 0.95:n 1.57:a 1.66:u 1.78:o 1.89:a 1.97:i 2.12:n 2.23:u 2.33:a 2.53:n 2.64:a 2.71:i 2.86:o 2.96:e 3.01:n 3.05:a 3.23:i 3.24:n 3.28:a 3.41:n 3.50:a 3.63:n",
+          "moras": "0.10:ホ 0.24:オ 0.32:ソ 0.47:オ 0.53:ノ 0.64:ア 0.71:ト 1.53:タ 1.63:ヌ 1.72:ト 1.85:ダ 1.97:イ 2.04:フ 2.18:ク 2.28:ワ 2.43:ア 2.53:ン 2.60:ナ 2.71:イ 2.78:ジョ 2.91:デ 3.01:マ 3.11:チ 3.24:マ 3.34:シ 3.46:タ"
+        },
+        {
+          "id": "l23",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "放送を聞いたら、ここに来るはずです。",
+          "jaRuby": "{放送|ほうそう}を {聞|き}いたら、ここに {来|く}る はずです。",
+          "vi": "Nghe thấy loa thì chắc chắn bạn ấy sẽ đến đây.",
+          "durationSec": 3.573,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l23-7f1d7ab1c8ed.mp3",
+          "ttsHash": "7f1d7ab1c8ed",
+          "mouth": "0.00:n 0.17:o 0.93:i 1.23:a 1.66:n 1.98:o 2.29:i 2.46:u 2.75:a 2.90:u 3.02:e 3.31:n",
+          "moras": "0.08:ホ 0.25:オ 0.36:ソ 0.59:オ 0.67:オ 0.81:キ 1.03:イ 1.14:タ 1.31:ラ 1.94:コ 2.09:コ 2.21:ニ 2.38:ク 2.53:ル 2.63:ハ 2.82:ズ 2.94:デ 3.12:ス"
+        },
+        {
+          "id": "l36",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "あっ、あそこに何か黄色いものが…！",
+          "jaRuby": "あっ、あそこに {何|なに}か {黄色|きいろ}い ものが…！",
+          "vi": "A, đằng kia có cái gì vàng vàng…!",
+          "emote": "question",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l36-b43f8c676036.mp3",
+          "durationSec": 3.36,
+          "ttsHash": "b43f8c676036",
+          "mouth": "0.00:n 0.10:a 0.34:n 1.09:a 1.33:o 1.63:i 1.76:a 1.90:i 2.04:a 2.23:i 2.45:o 2.57:i 2.64:n 2.70:o 2.99:a 3.18:n",
+          "moras": "0.10:ア 0.34:ッ 1.09:ア 1.24:ソ 1.43:コ 1.58:ニ 1.70:ナ 1.85:ニ 1.98:カ 2.14:キ 2.32:イ 2.41:ロ 2.57:イ 2.64:モ 2.79:ノ 2.93:ガ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "lookup"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "point"
+            }
+          ]
+        }
+      ],
+      "interaction": {
+        "type": "tap",
+        "mode": "one",
+        "hint": "Tìm Piyo và chạm vào bạn ấy",
+        "spots": [
+          {
+            "id": "piyo",
+            "x": 290,
+            "y": 162,
+            "r": 8,
+            "label": "ピヨ",
+            "labelVi": "Piyo",
+            "line": {
+              "id": "l24",
+              "voice": "tanu",
+              "speakerLabel": "タヌ",
+              "jaPlain": "いた！ピヨだ！",
+              "jaRuby": "いた！ ピヨだ！",
+              "vi": "Kia rồi! Piyo kìa!",
+              "emote": "sparkle",
+              "audioUrl": "/stories/natsumatsuri-maigo/audio/l24-ee7996f3defc.mp3",
+              "durationSec": 1.76,
+              "ttsHash": "ee7996f3defc",
+              "mouth": "0.00:n 0.10:i 0.28:a 0.47:n 1.09:i 1.22:o 1.36:a 1.58:n",
+              "moras": "0.10:イ 0.21:タ 0.98:ピ 1.16:ヨ 1.32:ダ"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mitsukatta",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 650,
+        "tod": 1.8,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 90,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 140,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 300,
+          "y": 176,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "overlays": [
+        "fireflies"
+      ],
+      "bgm": "tender",
+      "actors": [],
+      "transition": "cut",
+      "lines": [
+        {
+          "id": "l25",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "タヌ！ダイフク！",
+          "jaRuby": "タヌ！ ダイフク！",
+          "vi": "Tanu! Daifuku!",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l25-0148c00dbe3e.mp3",
+          "durationSec": 1.675,
+          "ttsHash": "0148c00dbe3e",
+          "mouth": "0.00:n 0.14:a 0.28:u 0.43:n 1.02:a 1.10:i 1.24:n 1.36:u 1.50:n",
+          "moras": "0.10:タ 0.21:ヌ 0.98:ダ 1.10:イ 1.19:フ 1.28:ク"
+        },
+        {
+          "id": "l26",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "ごめんね。わたあめを見ていたら、みんながいなくなって…。",
+          "jaRuby": "ごめんね。わたあめを {見|み}て いたら、みんなが いなく なって…。",
+          "vi": "Xin lỗi nha. Mải nhìn kẹo bông, ngẩng lên thì không thấy mọi người đâu…",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l26-29b7f3d7e02f.mp3",
+          "durationSec": 3.957,
+          "ttsHash": "29b7f3d7e02f",
+          "mouth": "0.00:n 0.13:o 0.19:n 0.25:e 0.33:n 0.47:e 0.64:n 1.16:a 1.43:n 1.48:e 1.53:o 1.62:n 1.70:i 1.81:e 1.85:i 1.99:a 2.24:n 2.71:i 2.80:n 2.90:a 3.09:i 3.20:a 3.33:u 3.40:a 3.51:n 3.63:e 3.79:n",
+          "moras": "0.10:ゴ 0.19:メ 0.33:ン 0.41:ネ 1.13:ワ 1.25:タ 1.36:ア 1.43:メ 1.53:オ 1.62:ミ 1.77:テ 1.85:イ 1.95:タ 2.05:ラ 2.66:ミ 2.80:ン 2.87:ナ 2.98:ガ 3.09:イ 3.16:ナ 3.28:ク 3.35:ナ 3.51:ッ 3.58:テ"
+        },
+        {
+          "id": "l27",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "心配したよ。でも、見つかってよかった！",
+          "jaRuby": "{心配|しんぱい}したよ。でも、{見|み}つかって よかった！",
+          "vi": "Lo lắm đó. Nhưng tìm được cậu là tốt rồi!",
+          "emote": "heart",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l27-5bd150df629a.mp3",
+          "durationSec": 3.936,
+          "ttsHash": "5bd150df629a",
+          "mouth": "0.00:n 0.24:i 0.35:n 0.52:a 0.63:i 0.75:n 0.87:a 1.04:o 1.19:n 1.66:e 1.74:n 1.82:o 2.00:n 2.47:i 2.62:n 2.76:a 2.90:n 3.01:e 3.15:o 3.31:a 3.44:n 3.58:a 3.76:n",
+          "moras": "0.10:シ 0.35:ン 0.46:パ 0.63:イ 0.71:シ 0.81:タ 0.99:ヨ 1.60:デ 1.74:モ 2.39:ミ 2.56:ツ 2.69:カ 2.90:ッ 2.95:テ 3.09:ヨ 3.24:カ 3.44:ッ 3.51:タ"
+        },
+        {
+          "id": "l28",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "これからは、みんなで手をつないで歩きましょう。",
+          "jaRuby": "これからは、みんなで {手|て}を つないで {歩|ある}きましょう。",
+          "vi": "Từ giờ cả nhóm nắm tay nhau mà đi nhé.",
+          "durationSec": 4.16,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l28-c7bf13c8d386.mp3",
+          "ttsHash": "c7bf13c8d386",
+          "mouth": "0.00:n 0.13:o 0.22:e 0.40:a 1.01:n 1.41:i 1.56:n 1.70:a 1.83:e 2.09:o 2.37:u 2.51:a 2.64:i 2.79:e 2.89:a 3.08:u 3.26:i 3.32:n 3.38:a 3.61:o 4.01:n",
+          "moras": "0.08:コ 0.18:レ 0.34:カ 0.48:ラ 0.66:ワ 1.35:ミ 1.56:ン 1.66:ナ 1.78:デ 1.95:テ 2.09:オ 2.24:ツ 2.40:ナ 2.64:イ 2.74:デ 2.89:ア 3.02:ル 3.16:キ 3.32:マ 3.46:ショ 3.77:オ"
+        },
+        {
+          "id": "l29",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "うん！ありがとう。",
+          "jaRuby": "うん！ ありがとう。",
+          "vi": "Ừ! Cảm ơn hai cậu.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l29-b0b3d90c5f1f.mp3",
+          "durationSec": 1.696,
+          "ttsHash": "b0b3d90c5f1f",
+          "mouth": "0.00:n 0.10:u 0.17:n 0.87:a 1.01:i 1.12:a 1.28:o 1.52:n",
+          "moras": "0.10:ウ 0.17:ン 0.87:ア 0.95:リ 1.09:ガ 1.23:ト 1.35:オ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "piyo",
+              "walkTo": 192,
+              "speed": 80,
+              "then": "idle"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "tearful_smile"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "nod"
+            }
+          ]
+        },
+        {
+          "line": 4,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "happy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanabi",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 450,
+        "tod": 2,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 110,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 160,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 205,
+          "y": 176,
+          "scale": 1.4,
+          "face": "left",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "overlays": [
+        "fireworks"
+      ],
+      "bgm": "night",
+      "actors": [],
+      "transition": "fade",
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l30",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "そのとき、空に大きな花火が上がりました。",
+          "jaRuby": "その とき、{空|そら}に {大|おお}きな {花火|はなび}が {上|あ}がりました。",
+          "vi": "Đúng lúc đó, một bông pháo hoa lớn bừng lên trên bầu trời.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l30-e23e53ae195d.mp3",
+          "durationSec": 3.339,
+          "ttsHash": "e23e53ae195d",
+          "mouth": "0.00:n 0.24:o 0.62:i 0.74:n 1.25:o 1.34:a 1.47:i 1.56:o 1.83:i 1.90:a 2.21:n 2.26:i 2.39:a 2.71:i 2.76:n 2.81:a 2.94:n 3.02:a 3.16:n",
+          "moras": "0.10:ソ 0.29:ノ 0.40:ト 0.53:キ 1.13:ソ 1.31:ラ 1.42:ニ 1.56:オ 1.65:オ 1.74:キ 1.86:ナ 1.96:ハ 2.10:ナ 2.21:ビ 2.33:ガ 2.47:ア 2.56:ガ 2.69:リ 2.76:マ 2.88:シ 2.99:タ"
+        },
+        {
+          "id": "l31",
+          "voice": "piyo",
+          "speakerLabel": "ピヨ",
+          "jaPlain": "わあ、きれい！",
+          "jaRuby": "わあ、きれい！",
+          "vi": "Oa, đẹp quá!",
+          "emote": "sparkle",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l31-f9d11b6648e9.mp3",
+          "durationSec": 1.675,
+          "ttsHash": "f9d11b6648e9",
+          "mouth": "0.00:n 0.12:a 0.44:n 1.12:i 1.22:e 1.27:i 1.50:n",
+          "moras": "0.10:ワ 0.24:ア 1.05:キ 1.21:レ 1.27:イ"
+        },
+        {
+          "id": "l32",
+          "voice": "tanu",
+          "speakerLabel": "タヌ",
+          "jaPlain": "花火が始まる前に会えて、よかったね。",
+          "jaRuby": "{花火|はなび}が {始|はじ}まる {前|まえ}に {会|あ}えて、よかったね。",
+          "vi": "May mà gặp lại nhau trước khi pháo hoa bắt đầu nhỉ.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l32-654cbe95d761.mp3",
+          "durationSec": 3.552,
+          "ttsHash": "654cbe95d761",
+          "mouth": "0.00:n 0.18:a 0.44:n 0.50:i 0.61:a 0.94:i 0.99:n 1.06:a 1.20:u 1.26:n 1.33:a 1.44:e 1.60:i 1.69:a 1.82:e 2.16:n 2.59:o 2.74:a 2.88:n 3.00:a 3.17:e 3.37:n",
+          "moras": "0.10:ハ 0.27:ナ 0.44:ビ 0.56:ガ 0.70:ハ 0.87:ジ 0.99:マ 1.16:ル 1.26:マ 1.44:エ 1.53:ニ 1.69:ア 1.82:エ 1.93:テ 2.51:ヨ 2.68:カ 2.88:ッ 2.94:タ 3.11:ネ"
+        },
+        {
+          "id": "l33",
+          "voice": "daifuku",
+          "speakerLabel": "ダイフク",
+          "jaPlain": "来年も、みんなで来ましょうね。",
+          "jaRuby": "{来年|らいねん}も、みんなで {来|き}ましょうね。",
+          "vi": "Năm sau cả nhóm lại cùng đến nhé.",
+          "durationSec": 3.136,
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l33-d8802ab0e00d.mp3",
+          "ttsHash": "d8802ab0e00d",
+          "mouth": "0.00:n 0.11:a 0.27:i 0.47:e 0.58:n 0.75:o 1.03:n 1.44:i 1.58:n 1.73:a 1.86:e 2.04:i 2.10:n 2.17:a 2.40:o 2.72:e 2.99:n",
+          "moras": "0.08:ラ 0.27:イ 0.40:ネ 0.58:ン 0.65:モ 1.39:ミ 1.58:ン 1.68:ナ 1.82:デ 1.96:キ 2.10:マ 2.25:ショ 2.51:オ 2.62:ネ"
+        }
+      ],
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "lookup"
+            },
+            {
+              "who": "piyo",
+              "do": "lookup"
+            },
+            {
+              "who": "daifuku",
+              "do": "lookup"
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "people": [
+            {
+              "who": "tanu",
+              "do": "happy"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "people": [
+            {
+              "who": "daifuku",
+              "do": "happy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owari",
+      "type": "cinema_dialogue",
+      "backdrop": "set:village",
+      "set": {
+        "cam": 600,
+        "tod": 2,
+        "matsuri": true
+      },
+      "people": {
+        "daifuku": {
+          "kind": "mascot:daifuku",
+          "x": 40,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.2
+        },
+        "tanu": {
+          "kind": "mascot:tanu",
+          "x": 86,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.57
+        },
+        "piyo": {
+          "kind": "mascot:piyo",
+          "x": 126,
+          "y": 174,
+          "scale": 1.4,
+          "face": "right",
+          "pose": "idle",
+          "seed": 0.94
+        }
+      },
+      "overlays": [
+        "fireworks"
+      ],
+      "actors": [],
+      "transition": "fade",
+      "holdSec": 3,
+      "lines": [
+        {
+          "id": "l34",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "今日は「〜てしまう」「〜かもしれない」「〜ませんでしたか」「〜てもらう」「〜てよかった」を勉強しました。",
+          "jaRuby": "{今日|きょう}は「〜て しまう」「〜かもしれない」「〜ませんでしたか」「〜て もらう」「〜て よかった」を {勉強|べんきょう}しました。",
+          "vi": "Hôm nay ta đã học 「〜てしまう」「〜かもしれない」「〜ませんでしたか」「〜てもらう」「〜てよかった」.",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l34-634a551afa8b.mp3",
+          "durationSec": 8.075,
+          "ttsHash": "634a551afa8b",
+          "mouth": "0.00:n 0.19:o 0.43:a 0.62:n 0.99:e 1.17:i 1.19:n 1.24:a 1.33:u 1.47:n 2.03:a 2.08:n 2.13:o 2.32:i 2.38:e 2.48:a 2.55:i 2.62:n 3.35:a 3.55:e 3.63:n 3.77:e 3.90:n 3.97:a 4.26:n 4.66:e 4.71:n 4.76:o 4.85:a 4.96:u 5.12:n 5.77:e 5.86:o 5.99:a 6.05:n 6.21:a 6.37:n 6.86:o 6.94:n 6.99:e 7.06:n 7.25:o 7.49:i 7.50:n 7.54:a 7.67:n 7.76:a 7.89:n",
+          "moras": "0.10:キョ 0.28:オ 0.36:ワ 0.96:テ 1.05:シ 1.19:マ 1.33:ウ 1.97:カ 2.08:モ 2.20:シ 2.35:レ 2.44:ナ 2.55:イ 3.32:マ 3.43:セ 3.63:ン 3.73:デ 3.84:シ 3.95:タ 4.02:カ 4.62:テ 4.71:モ 4.83:ラ 4.96:ウ 5.72:テ 5.81:ヨ 5.93:カ 6.05:ッ 6.19:タ 6.86:オ 6.94:ベ 7.06:ン 7.14:キョ 7.31:オ 7.39:シ 7.50:マ 7.61:シ 7.73:タ"
+        },
+        {
+          "id": "l35",
+          "voice": "narr",
+          "speakerLabel": "ナレーター",
+          "jaPlain": "お祭りでは、みんなで手をつないで歩きましょうね。",
+          "jaRuby": "お{祭|まつ}りでは、みんなで {手|て}を つないで {歩|ある}きましょうね。",
+          "vi": "Đi lễ hội thì nhớ nắm tay nhau mà đi nhé!",
+          "audioUrl": "/stories/natsumatsuri-maigo/audio/l35-6f3d3b084600.mp3",
+          "durationSec": 3.392,
+          "ttsHash": "6f3d3b084600",
+          "mouth": "0.00:n 0.10:o 0.20:n 0.23:a 0.40:u 0.46:i 0.57:e 0.68:a 0.88:n 1.26:i 1.35:n 1.49:a 1.60:e 1.80:o 2.02:u 2.08:a 2.16:i 2.27:e 2.35:a 2.48:u 2.61:i 2.63:n 2.67:a 2.84:o 3.04:e 3.21:n",
+          "moras": "0.10:オ 0.20:マ 0.29:ツ 0.43:リ 0.51:デ 0.63:ワ 1.22:ミ 1.35:ン 1.45:ナ 1.55:デ 1.66:テ 1.80:オ 1.89:ツ 2.05:ナ 2.16:イ 2.23:デ 2.35:ア 2.44:ル 2.52:キ 2.63:マ 2.74:ショ 2.91:オ 2.98:ネ"
+        }
+      ],
+      "bgm": "night",
+      "cues": [
+        {
+          "line": 0,
+          "people": [
+            {
+              "who": "daifuku",
+              "walkTo": 205,
+              "speed": 15
+            },
+            {
+              "who": "tanu",
+              "walkTo": 250,
+              "speed": 15
+            },
+            {
+              "who": "piyo",
+              "walkTo": 292,
+              "speed": 15
+            }
+          ]
+        },
+        {
+          "line": 1,
+          "people": [
+            {
+              "who": "piyo",
+              "do": "wave_bye"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "sectionTitle": "夏祭りで迷子",
+    "subtitle": "Bài đọc · Lạc nhau ở lễ hội mùa hè",
+    "sentences": [
+      {
+        "id": "r01",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "今日はころころ村の夏祭りです。夜には花火も上がります。",
+        "jaRuby": "{今日|きょう}は ころころ{村|むら}の {夏祭|なつまつ}りです。{夜|よる}には {花火|はなび}も {上|あ}がります。",
+        "vi": "Hôm nay là lễ hội mùa hè của làng Korokoro. Tối nay còn có cả pháo hoa.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l01-64345ee84bd1.mp3",
+        "durationSec": 4.405,
+        "ttsHash": "64345ee84bd1",
+        "mouth": "0.00:n 0.19:o 0.39:a 0.56:o 0.92:n 0.99:u 1.06:a 1.17:o 1.26:a 1.44:u 1.47:n 1.50:a 1.68:u 1.75:i 1.85:e 2.07:n 2.71:o 2.81:u 2.92:i 3.03:a 3.38:n 3.43:i 3.48:n 3.53:o 3.62:a 3.84:i 3.89:n 3.94:a 4.15:n",
+        "moras": "0.10:キョ 0.28:オ 0.35:ワ 0.46:コ 0.61:ロ 0.70:コ 0.83:ロ 0.92:ム 1.04:ラ 1.13:ノ 1.22:ナ 1.32:ツ 1.47:マ 1.56:ツ 1.72:リ 1.80:デ 1.92:ス 2.68:ヨ 2.79:ル 2.87:ニ 2.98:ワ 3.10:ハ 3.26:ナ 3.38:ビ 3.48:モ 3.62:ア 3.70:ガ 3.82:リ 3.89:マ 4.01:ス",
+        "highlightVocabIds": [
+          "natsumatsuri",
+          "hanabi"
+        ]
+      },
+      {
+        "id": "r02",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "わあ、人がいっぱい！屋台もたくさんあるね！",
+        "jaRuby": "わあ、{人|ひと}が いっぱい！ {屋台|やたい}も たくさん あるね！",
+        "vi": "Oa, đông người quá! Có nhiều quầy hàng nữa!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l02-1d2ebeb57664.mp3",
+        "durationSec": 3.499,
+        "ttsHash": "1d2ebeb57664",
+        "mouth": "0.00:n 0.11:a 0.43:n 1.06:o 1.15:a 1.23:i 1.36:n 1.45:a 1.54:i 1.71:n 2.16:a 2.35:i 2.42:n 2.47:o 2.58:a 2.69:n 2.81:a 2.90:n 2.96:a 3.07:u 3.16:e 3.33:n",
+        "moras": "0.10:ワ 0.23:ア 0.91:ヒ 1.01:ト 1.12:ガ 1.23:イ 1.36:ッ 1.41:パ 1.54:イ 2.10:ヤ 2.23:タ 2.35:イ 2.42:モ 2.54:タ 2.65:ク 2.72:サ 2.90:ン 2.96:ア 3.04:ル 3.10:ネ",
+        "highlightVocabIds": [
+          "yatai"
+        ]
+      },
+      {
+        "id": "r03",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "人が多いから、離れないでね。",
+        "jaRuby": "{人|ひと}が {多|おお}いから、{離|はな}れないでね。",
+        "vi": "Đông người lắm, đừng đi xa nhau nhé.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l03-2df5e036476b.mp3",
+        "durationSec": 2.805,
+        "ttsHash": "2df5e036476b",
+        "mouth": "0.00:n 0.29:o 0.44:a 0.55:o 0.79:i 0.94:a 1.22:n 1.60:a 1.86:e 2.00:a 2.11:i 2.23:e 2.62:n",
+        "moras": "0.10:ヒ 0.22:ト 0.38:ガ 0.55:オ 0.67:オ 0.79:イ 0.88:カ 1.04:ラ 1.52:ハ 1.67:ナ 1.83:レ 1.94:ナ 2.11:イ 2.19:デ 2.35:ネ",
+        "highlightVocabIds": [
+          "hanareru"
+        ]
+      },
+      {
+        "id": "r04",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "うん！あっ、わたあめだ！ちょっと見てくる！",
+        "jaRuby": "うん！ あっ、わたあめだ！ ちょっと {見|み}て くる！",
+        "vi": "Ừ! A, kẹo bông kìa! Mình đi xem chút!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l04-9880c43e8f2d.mp3",
+        "durationSec": 3.691,
+        "ttsHash": "9880c43e8f2d",
+        "mouth": "0.00:n 0.10:u 0.17:n 1.03:a 1.17:n 1.71:a 1.99:n 2.04:e 2.15:a 2.33:n 2.77:o 2.89:n 2.97:o 3.01:n 3.07:i 3.16:e 3.30:u 3.52:n",
+        "moras": "0.10:ウ 0.17:ン 1.03:ア 1.17:ッ 1.68:ワ 1.82:タ 1.93:ア 1.99:メ 2.11:ダ 2.72:チョ 2.89:ッ 2.93:ト 3.01:ミ 3.13:テ 3.25:ク 3.34:ル"
+      },
+      {
+        "id": "r05",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "ピヨ、待って！",
+        "jaRuby": "ピヨ、{待|ま}って！",
+        "vi": "Piyo, đợi đã!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l05-43089fc1e63b.mp3",
+        "durationSec": 2.059,
+        "ttsHash": "43089fc1e63b",
+        "mouth": "0.00:n 0.14:i 0.41:o 0.72:n 1.25:a 1.37:n 1.59:e 1.91:n",
+        "moras": "0.08:ピ 0.28:ヨ 1.16:マ 1.37:ッ 1.54:テ"
+      },
+      {
+        "id": "r06",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "でも、ピヨは人の中へ走って行ってしまいました。",
+        "jaRuby": "でも、ピヨは {人|ひと}の {中|なか}へ {走|はし}って {行|い}って しまいました。",
+        "vi": "Nhưng Piyo đã chạy mất vào giữa đám đông.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l06-306dadea562b.mp3",
+        "durationSec": 3.637,
+        "ttsHash": "306dadea562b",
+        "mouth": "0.00:n 0.15:e 0.27:n 0.32:o 0.54:n 1.09:i 1.17:o 1.27:a 1.45:n 1.53:o 1.71:a 1.95:e 2.11:a 2.25:i 2.29:n 2.43:e 2.47:i 2.53:n 2.70:e 2.86:i 2.88:n 2.93:a 3.00:i 3.06:n 3.11:a 3.24:n 3.33:a 3.46:n",
+        "moras": "0.10:デ 0.27:モ 1.04:ピ 1.13:ヨ 1.23:ワ 1.36:ヒ 1.50:ト 1.58:ノ 1.68:ナ 1.79:カ 1.95:エ 2.02:ハ 2.15:シ 2.29:ッ 2.42:テ 2.47:イ 2.53:ッ 2.68:テ 2.75:シ 2.88:マ 3.00:イ 3.06:マ 3.18:シ 3.29:タ",
+        "highlightGrammarIds": [
+          "g_shimau"
+        ]
+      },
+      {
+        "id": "r07",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "あれ？ピヨがいない…。",
+        "jaRuby": "あれ？ ピヨが いない…。",
+        "vi": "Ơ? Piyo đâu rồi…",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l07-dce94e6d1307.mp3",
+        "durationSec": 2.293,
+        "ttsHash": "dce94e6d1307",
+        "mouth": "0.00:n 0.11:a 0.40:e 0.57:n 1.20:i 1.35:o 1.52:a 1.64:i 1.80:a 1.94:i 2.10:n",
+        "moras": "0.11:ア 0.35:レ 1.08:ピ 1.28:ヨ 1.45:ガ 1.64:イ 1.72:ナ 1.94:イ"
+      },
+      {
+        "id": "r08",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "さっきまでここにいたのに…。",
+        "jaRuby": "さっきまで ここに いたのに…。",
+        "vi": "Vừa nãy còn ở đây mà…",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l08-f7cf98ad77b1.mp3",
+        "durationSec": 2.293,
+        "ttsHash": "f7cf98ad77b1",
+        "mouth": "0.00:n 0.16:a 0.33:n 0.47:i 0.54:n 0.62:a 0.73:e 0.93:o 1.24:i 1.53:a 1.68:o 1.88:i 2.14:n",
+        "moras": "0.08:サ 0.33:ッ 0.41:キ 0.54:マ 0.69:デ 0.85:コ 1.02:コ 1.15:ニ 1.34:イ 1.46:タ 1.60:ノ 1.76:ニ",
+        "highlightGrammarIds": [
+          "g_noni"
+        ]
+      },
+      {
+        "id": "r09",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "人が多いから、迷子になったかもしれない。",
+        "jaRuby": "{人|ひと}が {多|おお}いから、{迷子|まいご}に なったかもしれない。",
+        "vi": "Đông người thế này, có khi bạn ấy bị lạc rồi.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l09-c3472d8edd9d.mp3",
+        "durationSec": 3.531,
+        "ttsHash": "c3472d8edd9d",
+        "mouth": "0.00:n 0.29:o 0.44:a 0.55:o 0.79:i 0.94:a 1.22:n 1.59:a 1.72:i 1.85:o 1.99:i 2.12:a 2.25:n 2.35:a 2.57:n 2.63:o 2.78:i 2.88:e 3.04:a 3.19:i 3.35:n",
+        "moras": "0.10:ヒ 0.22:ト 0.38:ガ 0.55:オ 0.67:オ 0.79:イ 0.88:カ 1.03:ラ 1.51:マ 1.72:イ 1.79:ゴ 1.94:ニ 2.06:ナ 2.25:ッ 2.30:タ 2.44:カ 2.57:モ 2.71:シ 2.85:レ 2.98:ナ 3.19:イ",
+        "highlightVocabIds": [
+          "maigo"
+        ],
+        "highlightGrammarIds": [
+          "g_kamo"
+        ]
+      },
+      {
+        "id": "r10",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "大丈夫。わたあめの屋台で聞いてみましょう。",
+        "jaRuby": "{大丈夫|だいじょうぶ}。わたあめの {屋台|やたい}で {聞|き}いて みましょう。",
+        "vi": "Không sao đâu. Mình thử hỏi ở quầy kẹo bông xem.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l10-42b102158bd8.mp3",
+        "durationSec": 4.299,
+        "ttsHash": "42b102158bd8",
+        "mouth": "0.00:n 0.13:a 0.26:i 0.45:o 0.64:n 0.74:u 0.94:n 1.38:a 1.89:n 1.95:e 2.13:o 2.31:a 2.62:i 2.75:e 2.95:i 3.20:e 3.28:n 3.38:i 3.46:n 3.52:a 3.76:o 4.15:n",
+        "moras": "0.08:ダ 0.26:イ 0.36:ジョ 0.55:オ 0.64:ブ 1.32:ワ 1.54:タ 1.78:ア 1.89:メ 2.05:ノ 2.21:ヤ 2.41:タ 2.62:イ 2.72:デ 2.84:キ 3.06:イ 3.16:テ 3.28:ミ 3.46:マ 3.61:ショ 3.91:オ",
+        "highlightVocabIds": [
+          "yatai"
+        ],
+        "highlightGrammarIds": [
+          "g_te_miru"
+        ]
+      },
+      {
+        "id": "r11",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "すみません。黄色くて小さい鳥を見ませんでしたか。",
+        "jaRuby": "すみません。{黄色|きいろ}くて {小|ちい}さい {鳥|とり}を {見|み}ませんでしたか。",
+        "vi": "Xin lỗi, chú có thấy một bạn chim nhỏ màu vàng không ạ?",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l11-cea896bd91db.mp3",
+        "durationSec": 4.267,
+        "ttsHash": "cea896bd91db",
+        "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.48:a 0.67:e 0.77:n 1.37:i 1.61:o 1.77:n 1.89:e 2.08:i 2.32:a 2.42:i 2.55:o 2.70:i 2.78:o 2.89:n 2.96:i 3.02:n 3.08:a 3.26:e 3.38:n 3.49:e 3.60:n 3.71:a 4.09:n",
+        "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.77:ン 1.26:キ 1.48:イ 1.57:ロ 1.71:ク 1.81:テ 1.99:チ 2.15:イ 2.23:サ 2.42:イ 2.50:ト 2.64:リ 2.78:オ 2.89:ミ 3.02:マ 3.17:セ 3.38:ン 3.45:デ 3.57:シ 3.65:タ 3.82:カ",
+        "highlightVocabIds": [
+          "kiiroi"
+        ],
+        "highlightGrammarIds": [
+          "g_masendeshitaka"
+        ]
+      },
+      {
+        "id": "r12",
+        "voice": "neko",
+        "speakerLabel": "ネコ座長",
+        "jaPlain": "ああ、さっきわたあめを買っていったよ。",
+        "jaRuby": "ああ、さっき わたあめを {買|か}って いったよ。",
+        "vi": "À, lúc nãy có bạn ấy mua kẹo bông rồi đi đấy.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l12-b57c0af50b05.mp3",
+        "durationSec": 2.677,
+        "ttsHash": "b57c0af50b05",
+        "mouth": "0.00:n 0.10:a 0.47:n 0.83:a 0.93:n 1.08:i 1.17:a 1.45:n 1.51:e 1.56:o 1.73:a 1.80:n 1.94:e 1.97:i 2.05:n 2.19:a 2.29:o 2.50:n",
+        "moras": "0.10:ア 0.22:ア 0.71:サ 0.93:ッ 1.01:キ 1.13:ワ 1.23:タ 1.37:ア 1.45:メ 1.56:オ 1.65:カ 1.80:ッ 1.87:テ 1.97:イ 2.05:ッ 2.13:タ 2.24:ヨ"
+      },
+      {
+        "id": "r13",
+        "voice": "neko",
+        "speakerLabel": "ネコ座長",
+        "jaPlain": "たしか、神社のほうへ行ったと思う。",
+        "jaRuby": "たしか、{神社|じんじゃ}の ほうへ {行|い}ったと {思|おも}う。",
+        "vi": "Hình như là đi về phía đền thì phải.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l13-e3eb93b4648a.mp3",
+        "durationSec": 2.635,
+        "ttsHash": "e3eb93b4648a",
+        "mouth": "0.00:n 0.16:a 0.29:n 0.41:a 0.63:n 0.98:i 1.06:n 1.17:a 1.27:o 1.59:e 1.67:i 1.77:n 1.90:a 2.00:o 2.13:n 2.20:o 2.30:u 2.46:n",
+        "moras": "0.10:タ 0.23:シ 0.34:カ 0.90:ジ 1.06:ン 1.12:ジャ 1.23:ノ 1.34:ホ 1.50:オ 1.59:エ 1.67:イ 1.77:ッ 1.85:タ 1.94:ト 2.06:オ 2.13:モ 2.30:ウ",
+        "highlightVocabIds": [
+          "jinja"
+        ],
+        "highlightGrammarIds": [
+          "g_to_omou"
+        ]
+      },
+      {
+        "id": "r14",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "ありがとうございます！",
+        "jaRuby": "ありがとうございます！",
+        "vi": "Cảm ơn chú ạ!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l14-7c75ec979438.mp3",
+        "durationSec": 1.771,
+        "ttsHash": "7c75ec979438",
+        "mouth": "0.00:n 0.10:a 0.32:i 0.47:a 0.66:o 1.06:a 1.17:i 1.24:n 1.30:a 1.49:n",
+        "moras": "0.10:ア 0.29:リ 0.41:ガ 0.58:ト 0.75:オ 0.84:ゴ 0.99:ザ 1.17:イ 1.24:マ 1.42:ス"
+      },
+      {
+        "id": "r15",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "人が多くて、探すのは大変です。",
+        "jaRuby": "{人|ひと}が {多|おお}くて、{探|さが}すのは {大変|たいへん}です。",
+        "vi": "Đông người quá, tìm vất vả lắm.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l15-3ef2f3eaea65.mp3",
+        "durationSec": 3.808,
+        "ttsHash": "3ef2f3eaea65",
+        "mouth": "0.00:n 0.24:o 0.39:a 0.48:o 0.83:n 0.97:e 1.28:n 1.70:a 2.04:u 2.16:o 2.31:a 2.80:i 2.98:e 3.10:n 3.25:e 3.54:n",
+        "moras": "0.08:ヒ 0.17:ト 0.32:ガ 0.48:オ 0.58:オ 0.68:ク 0.89:テ 1.62:サ 1.76:ガ 1.91:ス 2.06:ノ 2.26:ワ 2.44:タ 2.80:イ 2.90:ヘ 3.10:ン 3.19:デ 3.34:ス",
+        "highlightVocabIds": [
+          "sagasu",
+          "taihen"
+        ]
+      },
+      {
+        "id": "r16",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "案内所で放送してもらいましょう。",
+        "jaRuby": "{案内所|あんないじょ}で {放送|ほうそう}して もらいましょう。",
+        "vi": "Mình nhờ quầy hướng dẫn phát loa đi.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l16-e769ed6f221f.mp3",
+        "durationSec": 3.125,
+        "ttsHash": "e769ed6f221f",
+        "mouth": "0.00:n 0.08:a 0.28:n 0.41:a 0.53:i 0.73:o 0.82:e 1.03:o 1.69:n 1.77:e 1.86:n 1.95:o 2.07:a 2.20:i 2.29:n 2.36:a 2.58:o 2.98:n",
+        "moras": "0.08:ア 0.28:ン 0.36:ナ 0.53:イ 0.65:ジョ 0.79:デ 0.91:ホ 1.10:オ 1.19:ソ 1.42:オ 1.55:シ 1.72:テ 1.86:モ 2.01:ラ 2.20:イ 2.29:マ 2.43:ショ 2.73:オ",
+        "highlightVocabIds": [
+          "annaijo",
+          "housou"
+        ],
+        "highlightGrammarIds": [
+          "g_te_morau"
+        ]
+      },
+      {
+        "id": "r17",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "すみません。ともだちが迷子になってしまったんです。",
+        "jaRuby": "すみません。ともだちが {迷子|まいご}に なって しまったんです。",
+        "vi": "Xin lỗi, bạn em bị lạc mất rồi ạ.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l17-38724426f4a6.mp3",
+        "durationSec": 4.075,
+        "ttsHash": "38724426f4a6",
+        "mouth": "0.00:n 0.22:u 0.28:n 0.35:i 0.43:n 0.49:a 0.68:e 0.78:n 1.36:o 1.43:n 1.49:o 1.62:a 1.79:i 1.91:a 2.00:n 2.08:a 2.19:i 2.32:o 2.45:i 2.58:a 2.72:n 2.83:e 2.97:i 3.03:n 3.10:a 3.22:n 3.35:a 3.48:n 3.59:e 3.80:n",
+        "moras": "0.10:ス 0.28:ミ 0.43:マ 0.58:セ 0.78:ン 1.26:ト 1.43:モ 1.57:ダ 1.72:チ 1.85:ガ 2.00:マ 2.19:イ 2.26:ゴ 2.40:ニ 2.52:ナ 2.72:ッ 2.78:テ 2.90:シ 3.03:マ 3.22:ッ 3.28:タ 3.48:ン 3.55:デ 3.71:ス",
+        "highlightVocabIds": [
+          "maigo"
+        ],
+        "highlightGrammarIds": [
+          "g_shimau"
+        ]
+      },
+      {
+        "id": "r18",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "それは心配ですね。どんな子ですか。",
+        "jaRuby": "それは {心配|しんぱい}ですね。どんな {子|こ}ですか。",
+        "vi": "Vậy chắc lo lắm. Bạn ấy trông thế nào?",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l18-58c1e72fa46a.mp3",
+        "durationSec": 3.019,
+        "ttsHash": "58c1e72fa46a",
+        "mouth": "0.00:n 0.21:o 0.31:e 0.44:a 0.66:i 0.73:n 0.89:a 0.96:i 1.09:e 1.26:n 1.36:e 1.48:n 1.92:o 1.99:n 2.13:a 2.29:o 2.40:e 2.56:n 2.69:a 2.83:n",
+        "moras": "0.10:ソ 0.24:レ 0.37:ワ 0.49:シ 0.73:ン 0.83:パ 0.96:イ 1.04:デ 1.16:ス 1.29:ネ 1.88:ド 1.99:ン 2.09:ナ 2.20:コ 2.33:デ 2.47:ス 2.60:カ",
+        "highlightVocabIds": [
+          "shinpai"
+        ]
+      },
+      {
+        "id": "r19",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "名前はピヨです。黄色くて、まるい鳥です。",
+        "jaRuby": "{名前|なまえ}は ピヨです。{黄色|きいろ}くて、まるい {鳥|とり}です。",
+        "vi": "Tên là Piyo. Là một bạn chim tròn tròn màu vàng.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l19-d37464728189.mp3",
+        "durationSec": 4.043,
+        "ttsHash": "d37464728189",
+        "mouth": "0.00:n 0.17:a 0.26:n 0.34:a 0.47:e 0.62:a 0.72:n 0.80:i 0.94:o 1.07:e 1.24:n 1.86:i 2.09:o 2.25:n 2.37:e 2.54:n 2.93:a 3.06:u 3.15:i 3.31:o 3.43:i 3.55:e 3.76:n",
+        "moras": "0.10:ナ 0.26:マ 0.47:エ 0.56:ワ 0.72:ピ 0.88:ヨ 1.02:デ 1.17:ス 1.75:キ 1.95:イ 2.05:ロ 2.19:ク 2.30:テ 2.85:マ 3.03:ル 3.15:イ 3.25:ト 3.38:リ 3.50:デ 3.68:ス",
+        "highlightVocabIds": [
+          "kiiroi"
+        ]
+      },
+      {
+        "id": "r20",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "わかりました。すぐ放送しますね。",
+        "jaRuby": "わかりました。すぐ {放送|ほうそう}しますね。",
+        "vi": "Tôi hiểu rồi. Tôi phát loa ngay đây.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l20-0de5bbcd08e4.mp3",
+        "durationSec": 2.891,
+        "ttsHash": "0de5bbcd08e4",
+        "mouth": "0.00:n 0.16:a 0.42:i 0.48:n 0.56:a 0.71:n 0.81:a 0.97:n 1.46:u 1.73:o 2.23:i 2.26:n 2.33:a 2.48:n 2.59:e 2.70:n",
+        "moras": "0.11:ワ 0.24:カ 0.38:リ 0.48:マ 0.61:シ 0.74:タ 1.34:ス 1.50:グ 1.61:ホ 1.79:オ 1.84:ソ 2.04:オ 2.10:シ 2.26:マ 2.38:ス 2.52:ネ",
+        "highlightVocabIds": [
+          "housou"
+        ]
+      },
+      {
+        "id": "r21",
+        "voice": "tsuru",
+        "speakerLabel": "つる",
+        "jaPlain": "迷子のお知らせです。黄色い鳥のピヨちゃん、お友だちが案内所で待っています。すぐに来てください。",
+        "jaRuby": "{迷子|まいご}の お{知|し}らせです。{黄色|きいろ}い {鳥|とり}の ピヨちゃん、お{友|とも}だちが {案内所|あんないじょ}で {待|ま}って います。すぐに {来|き}て ください。",
+        "vi": "Thông báo tìm trẻ lạc. Bạn chim vàng Piyo ơi, bạn của em đang đợi ở quầy hướng dẫn. Hãy đến ngay nhé.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l21-78b505b96a3d.mp3",
+        "durationSec": 7.968,
+        "ttsHash": "78b505b96a3d",
+        "mouth": "0.00:n 0.17:a 0.26:i 0.42:o 0.81:i 0.89:a 1.03:e 1.39:n 2.04:i 2.29:o 2.35:i 2.53:o 2.62:i 2.74:o 2.83:n 2.92:i 3.04:o 3.24:a 3.32:n 3.79:o 4.01:n 4.09:o 4.21:a 4.41:i 4.52:a 4.67:n 4.83:a 4.89:i 5.07:o 5.18:e 5.22:n 5.32:a 5.41:n 5.53:e 5.56:i 5.66:n 5.74:a 5.96:n 6.68:u 6.91:i 7.17:e 7.33:u 7.42:a 7.70:i 7.78:n",
+        "moras": "0.10:マ 0.26:イ 0.36:ゴ 0.46:ノ 0.60:オ 0.67:シ 0.84:ラ 0.95:セ 1.09:デ 1.22:ス 1.96:キ 2.13:イ 2.24:ロ 2.35:イ 2.45:ト 2.56:リ 2.68:ノ 2.83:ピ 2.98:ヨ 3.11:チャ 3.32:ン 3.79:オ 3.88:ト 4.01:モ 4.15:ダ 4.27:チ 4.46:ガ 4.59:ア 4.67:ン 4.78:ナ 4.89:イ 4.99:ジョ 5.12:デ 5.22:マ 5.41:ッ 5.49:テ 5.56:イ 5.66:マ 5.79:ス 6.57:ス 6.73:グ 6.83:ニ 6.98:キ 7.11:テ 7.25:ク 7.37:ダ 7.47:サ 7.70:イ",
+        "highlightVocabIds": [
+          "maigo",
+          "kiiroi",
+          "annaijo"
+        ]
+      },
+      {
+        "id": "r22",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "放送のあと、タヌとダイフクは案内所で待ちました。",
+        "jaRuby": "{放送|ほうそう}の あと、タヌと ダイフクは {案内所|あんないじょ}で {待|ま}ちました。",
+        "vi": "Sau khi phát loa, Tanu và Daifuku đứng đợi ở quầy hướng dẫn.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l22-68688eb5f077.mp3",
+        "durationSec": 3.808,
+        "ttsHash": "68688eb5f077",
+        "mouth": "0.00:n 0.18:o 0.64:a 0.80:o 0.95:n 1.57:a 1.66:u 1.78:o 1.89:a 1.97:i 2.12:n 2.23:u 2.33:a 2.53:n 2.64:a 2.71:i 2.86:o 2.96:e 3.01:n 3.05:a 3.23:i 3.24:n 3.28:a 3.41:n 3.50:a 3.63:n",
+        "moras": "0.10:ホ 0.24:オ 0.32:ソ 0.47:オ 0.53:ノ 0.64:ア 0.71:ト 1.53:タ 1.63:ヌ 1.72:ト 1.85:ダ 1.97:イ 2.04:フ 2.18:ク 2.28:ワ 2.43:ア 2.53:ン 2.60:ナ 2.71:イ 2.78:ジョ 2.91:デ 3.01:マ 3.11:チ 3.24:マ 3.34:シ 3.46:タ",
+        "highlightVocabIds": [
+          "annaijo",
+          "housou"
+        ]
+      },
+      {
+        "id": "r23",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "放送を聞いたら、ここに来るはずです。",
+        "jaRuby": "{放送|ほうそう}を {聞|き}いたら、ここに {来|く}る はずです。",
+        "vi": "Nghe thấy loa thì chắc chắn bạn ấy sẽ đến đây.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l23-7f1d7ab1c8ed.mp3",
+        "durationSec": 3.573,
+        "ttsHash": "7f1d7ab1c8ed",
+        "mouth": "0.00:n 0.17:o 0.93:i 1.23:a 1.66:n 1.98:o 2.29:i 2.46:u 2.75:a 2.90:u 3.02:e 3.31:n",
+        "moras": "0.08:ホ 0.25:オ 0.36:ソ 0.59:オ 0.67:オ 0.81:キ 1.03:イ 1.14:タ 1.31:ラ 1.94:コ 2.09:コ 2.21:ニ 2.38:ク 2.53:ル 2.63:ハ 2.82:ズ 2.94:デ 3.12:ス",
+        "highlightVocabIds": [
+          "housou"
+        ],
+        "highlightGrammarIds": [
+          "g_hazu"
+        ]
+      },
+      {
+        "id": "r24",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "あっ、あそこに何か黄色いものが…！",
+        "jaRuby": "あっ、あそこに {何|なに}か {黄色|きいろ}い ものが…！",
+        "vi": "A, đằng kia có cái gì vàng vàng…!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l36-b43f8c676036.mp3",
+        "durationSec": 3.36,
+        "ttsHash": "b43f8c676036",
+        "mouth": "0.00:n 0.10:a 0.34:n 1.09:a 1.33:o 1.63:i 1.76:a 1.90:i 2.04:a 2.23:i 2.45:o 2.57:i 2.64:n 2.70:o 2.99:a 3.18:n",
+        "moras": "0.10:ア 0.34:ッ 1.09:ア 1.24:ソ 1.43:コ 1.58:ニ 1.70:ナ 1.85:ニ 1.98:カ 2.14:キ 2.32:イ 2.41:ロ 2.57:イ 2.64:モ 2.79:ノ 2.93:ガ",
+        "highlightVocabIds": [
+          "kiiroi"
+        ]
+      },
+      {
+        "id": "r25",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "いた！ピヨだ！",
+        "jaRuby": "いた！ ピヨだ！",
+        "vi": "Kia rồi! Piyo kìa!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l24-ee7996f3defc.mp3",
+        "durationSec": 1.76,
+        "ttsHash": "ee7996f3defc",
+        "mouth": "0.00:n 0.10:i 0.28:a 0.47:n 1.09:i 1.22:o 1.36:a 1.58:n",
+        "moras": "0.10:イ 0.21:タ 0.98:ピ 1.16:ヨ 1.32:ダ"
+      },
+      {
+        "id": "r26",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "タヌ！ダイフク！",
+        "jaRuby": "タヌ！ ダイフク！",
+        "vi": "Tanu! Daifuku!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l25-0148c00dbe3e.mp3",
+        "durationSec": 1.675,
+        "ttsHash": "0148c00dbe3e",
+        "mouth": "0.00:n 0.14:a 0.28:u 0.43:n 1.02:a 1.10:i 1.24:n 1.36:u 1.50:n",
+        "moras": "0.10:タ 0.21:ヌ 0.98:ダ 1.10:イ 1.19:フ 1.28:ク"
+      },
+      {
+        "id": "r27",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "ごめんね。わたあめを見ていたら、みんながいなくなって…。",
+        "jaRuby": "ごめんね。わたあめを {見|み}て いたら、みんなが いなく なって…。",
+        "vi": "Xin lỗi nha. Mải nhìn kẹo bông, ngẩng lên thì không thấy mọi người đâu…",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l26-29b7f3d7e02f.mp3",
+        "durationSec": 3.957,
+        "ttsHash": "29b7f3d7e02f",
+        "mouth": "0.00:n 0.13:o 0.19:n 0.25:e 0.33:n 0.47:e 0.64:n 1.16:a 1.43:n 1.48:e 1.53:o 1.62:n 1.70:i 1.81:e 1.85:i 1.99:a 2.24:n 2.71:i 2.80:n 2.90:a 3.09:i 3.20:a 3.33:u 3.40:a 3.51:n 3.63:e 3.79:n",
+        "moras": "0.10:ゴ 0.19:メ 0.33:ン 0.41:ネ 1.13:ワ 1.25:タ 1.36:ア 1.43:メ 1.53:オ 1.62:ミ 1.77:テ 1.85:イ 1.95:タ 2.05:ラ 2.66:ミ 2.80:ン 2.87:ナ 2.98:ガ 3.09:イ 3.16:ナ 3.28:ク 3.35:ナ 3.51:ッ 3.58:テ"
+      },
+      {
+        "id": "r28",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "心配したよ。でも、見つかってよかった！",
+        "jaRuby": "{心配|しんぱい}したよ。でも、{見|み}つかって よかった！",
+        "vi": "Lo lắm đó. Nhưng tìm được cậu là tốt rồi!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l27-5bd150df629a.mp3",
+        "durationSec": 3.936,
+        "ttsHash": "5bd150df629a",
+        "mouth": "0.00:n 0.24:i 0.35:n 0.52:a 0.63:i 0.75:n 0.87:a 1.04:o 1.19:n 1.66:e 1.74:n 1.82:o 2.00:n 2.47:i 2.62:n 2.76:a 2.90:n 3.01:e 3.15:o 3.31:a 3.44:n 3.58:a 3.76:n",
+        "moras": "0.10:シ 0.35:ン 0.46:パ 0.63:イ 0.71:シ 0.81:タ 0.99:ヨ 1.60:デ 1.74:モ 2.39:ミ 2.56:ツ 2.69:カ 2.90:ッ 2.95:テ 3.09:ヨ 3.24:カ 3.44:ッ 3.51:タ",
+        "highlightVocabIds": [
+          "shinpai",
+          "mitsukaru"
+        ],
+        "highlightGrammarIds": [
+          "g_te_yokatta"
+        ]
+      },
+      {
+        "id": "r29",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "これからは、みんなで手をつないで歩きましょう。",
+        "jaRuby": "これからは、みんなで {手|て}を つないで {歩|ある}きましょう。",
+        "vi": "Từ giờ cả nhóm nắm tay nhau mà đi nhé.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l28-c7bf13c8d386.mp3",
+        "durationSec": 4.16,
+        "ttsHash": "c7bf13c8d386",
+        "mouth": "0.00:n 0.13:o 0.22:e 0.40:a 1.01:n 1.41:i 1.56:n 1.70:a 1.83:e 2.09:o 2.37:u 2.51:a 2.64:i 2.79:e 2.89:a 3.08:u 3.26:i 3.32:n 3.38:a 3.61:o 4.01:n",
+        "moras": "0.08:コ 0.18:レ 0.34:カ 0.48:ラ 0.66:ワ 1.35:ミ 1.56:ン 1.66:ナ 1.78:デ 1.95:テ 2.09:オ 2.24:ツ 2.40:ナ 2.64:イ 2.74:デ 2.89:ア 3.02:ル 3.16:キ 3.32:マ 3.46:ショ 3.77:オ",
+        "highlightVocabIds": [
+          "tewotsunagu"
+        ]
+      },
+      {
+        "id": "r30",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "うん！ありがとう。",
+        "jaRuby": "うん！ ありがとう。",
+        "vi": "Ừ! Cảm ơn hai cậu.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l29-b0b3d90c5f1f.mp3",
+        "durationSec": 1.696,
+        "ttsHash": "b0b3d90c5f1f",
+        "mouth": "0.00:n 0.10:u 0.17:n 0.87:a 1.01:i 1.12:a 1.28:o 1.52:n",
+        "moras": "0.10:ウ 0.17:ン 0.87:ア 0.95:リ 1.09:ガ 1.23:ト 1.35:オ"
+      },
+      {
+        "id": "r31",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "そのとき、空に大きな花火が上がりました。",
+        "jaRuby": "その とき、{空|そら}に {大|おお}きな {花火|はなび}が {上|あ}がりました。",
+        "vi": "Đúng lúc đó, một bông pháo hoa lớn bừng lên trên bầu trời.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l30-e23e53ae195d.mp3",
+        "durationSec": 3.339,
+        "ttsHash": "e23e53ae195d",
+        "mouth": "0.00:n 0.24:o 0.62:i 0.74:n 1.25:o 1.34:a 1.47:i 1.56:o 1.83:i 1.90:a 2.21:n 2.26:i 2.39:a 2.71:i 2.76:n 2.81:a 2.94:n 3.02:a 3.16:n",
+        "moras": "0.10:ソ 0.29:ノ 0.40:ト 0.53:キ 1.13:ソ 1.31:ラ 1.42:ニ 1.56:オ 1.65:オ 1.74:キ 1.86:ナ 1.96:ハ 2.10:ナ 2.21:ビ 2.33:ガ 2.47:ア 2.56:ガ 2.69:リ 2.76:マ 2.88:シ 2.99:タ",
+        "highlightVocabIds": [
+          "hanabi"
+        ]
+      },
+      {
+        "id": "r32",
+        "voice": "piyo",
+        "speakerLabel": "ピヨ",
+        "jaPlain": "わあ、きれい！",
+        "jaRuby": "わあ、きれい！",
+        "vi": "Oa, đẹp quá!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l31-f9d11b6648e9.mp3",
+        "durationSec": 1.675,
+        "ttsHash": "f9d11b6648e9",
+        "mouth": "0.00:n 0.12:a 0.44:n 1.12:i 1.22:e 1.27:i 1.50:n",
+        "moras": "0.10:ワ 0.24:ア 1.05:キ 1.21:レ 1.27:イ"
+      },
+      {
+        "id": "r33",
+        "voice": "tanu",
+        "speakerLabel": "タヌ",
+        "jaPlain": "花火が始まる前に会えて、よかったね。",
+        "jaRuby": "{花火|はなび}が {始|はじ}まる {前|まえ}に {会|あ}えて、よかったね。",
+        "vi": "May mà gặp lại nhau trước khi pháo hoa bắt đầu nhỉ.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l32-654cbe95d761.mp3",
+        "durationSec": 3.552,
+        "ttsHash": "654cbe95d761",
+        "mouth": "0.00:n 0.18:a 0.44:n 0.50:i 0.61:a 0.94:i 0.99:n 1.06:a 1.20:u 1.26:n 1.33:a 1.44:e 1.60:i 1.69:a 1.82:e 2.16:n 2.59:o 2.74:a 2.88:n 3.00:a 3.17:e 3.37:n",
+        "moras": "0.10:ハ 0.27:ナ 0.44:ビ 0.56:ガ 0.70:ハ 0.87:ジ 0.99:マ 1.16:ル 1.26:マ 1.44:エ 1.53:ニ 1.69:ア 1.82:エ 1.93:テ 2.51:ヨ 2.68:カ 2.88:ッ 2.94:タ 3.11:ネ",
+        "highlightVocabIds": [
+          "hanabi"
+        ],
+        "highlightGrammarIds": [
+          "g_te_yokatta"
+        ]
+      },
+      {
+        "id": "r34",
+        "voice": "daifuku",
+        "speakerLabel": "ダイフク",
+        "jaPlain": "来年も、みんなで来ましょうね。",
+        "jaRuby": "{来年|らいねん}も、みんなで {来|き}ましょうね。",
+        "vi": "Năm sau cả nhóm lại cùng đến nhé.",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l33-d8802ab0e00d.mp3",
+        "durationSec": 3.136,
+        "ttsHash": "d8802ab0e00d",
+        "mouth": "0.00:n 0.11:a 0.27:i 0.47:e 0.58:n 0.75:o 1.03:n 1.44:i 1.58:n 1.73:a 1.86:e 2.04:i 2.10:n 2.17:a 2.40:o 2.72:e 2.99:n",
+        "moras": "0.08:ラ 0.27:イ 0.40:ネ 0.58:ン 0.65:モ 1.39:ミ 1.58:ン 1.68:ナ 1.82:デ 1.96:キ 2.10:マ 2.25:ショ 2.51:オ 2.62:ネ"
+      },
+      {
+        "id": "r35",
+        "voice": "narr",
+        "speakerLabel": "ナレーター",
+        "jaPlain": "お祭りでは、みんなで手をつないで歩きましょうね。",
+        "jaRuby": "お{祭|まつ}りでは、みんなで {手|て}を つないで {歩|ある}きましょうね。",
+        "vi": "Đi lễ hội thì nhớ nắm tay nhau mà đi nhé!",
+        "audioUrl": "/stories/natsumatsuri-maigo/audio/l35-6f3d3b084600.mp3",
+        "durationSec": 3.392,
+        "ttsHash": "6f3d3b084600",
+        "mouth": "0.00:n 0.10:o 0.20:n 0.23:a 0.40:u 0.46:i 0.57:e 0.68:a 0.88:n 1.26:i 1.35:n 1.49:a 1.60:e 1.80:o 2.02:u 2.08:a 2.16:i 2.27:e 2.35:a 2.48:u 2.61:i 2.63:n 2.67:a 2.84:o 3.04:e 3.21:n",
+        "moras": "0.10:オ 0.20:マ 0.29:ツ 0.43:リ 0.51:デ 0.63:ワ 1.22:ミ 1.35:ン 1.45:ナ 1.55:デ 1.66:テ 1.80:オ 1.89:ツ 2.05:ナ 2.16:イ 2.23:デ 2.35:ア 2.44:ル 2.52:キ 2.63:マ 2.74:ショ 2.91:オ 2.98:ネ",
+        "highlightVocabIds": [
+          "tewotsunagu"
+        ]
+      }
+    ],
+    "chapters": [
+      {
+        "id": "ch1",
+        "title": "{夏祭|なつまつ}りへ",
+        "titleVi": "Đến lễ hội",
+        "sentenceIds": [
+          "r01",
+          "r02",
+          "r03",
+          "r04",
+          "r05",
+          "r06"
+        ],
+        "scene": "tsuku"
+      },
+      {
+        "id": "ch2",
+        "title": "ピヨが いない",
+        "titleVi": "Piyo đâu rồi?",
+        "sentenceIds": [
+          "r07",
+          "r08",
+          "r09",
+          "r10"
+        ],
+        "scene": "inai"
+      },
+      {
+        "id": "ch3",
+        "title": "わたあめの {屋台|やたい}で",
+        "titleVi": "Ở quầy kẹo bông",
+        "sentenceIds": [
+          "r11",
+          "r12",
+          "r13",
+          "r14",
+          "r15",
+          "r16"
+        ],
+        "scene": "yatai"
+      },
+      {
+        "id": "ch4",
+        "title": "{案内所|あんないじょ}で",
+        "titleVi": "Ở quầy hướng dẫn",
+        "sentenceIds": [
+          "r17",
+          "r18",
+          "r19",
+          "r20",
+          "r21"
+        ],
+        "scene": "annai"
+      },
+      {
+        "id": "ch5",
+        "title": "{見|み}つかった！",
+        "titleVi": "Tìm thấy rồi!",
+        "sentenceIds": [
+          "r22",
+          "r23",
+          "r24",
+          "r25",
+          "r26",
+          "r27",
+          "r28",
+          "r29",
+          "r30"
+        ],
+        "scene": "mitsukatta"
+      },
+      {
+        "id": "ch6",
+        "title": "{花火|はなび}",
+        "titleVi": "Pháo hoa",
+        "sentenceIds": [
+          "r31",
+          "r32",
+          "r33",
+          "r34",
+          "r35"
+        ],
+        "scene": "hanabi"
+      }
+    ],
+    "vocab": [
+      {
+        "id": "natsumatsuri",
+        "word": "夏祭り",
+        "reading": "なつまつり",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Lễ hội mùa hè",
+        "hanViet": "HẠ TẾ",
+        "note": "Quầy hàng, đèn lồng 提灯, pháo hoa 花火 buổi tối."
+      },
+      {
+        "id": "yatai",
+        "word": "屋台",
+        "reading": "やたい",
+        "level": "N3",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Quầy hàng (ở lễ hội)",
+        "hanViet": "ỐC ĐÀI",
+        "note": "わたあめ (kẹo bông), りんごあめ (táo bọc đường), たこ焼き…"
+      },
+      {
+        "id": "hanareru",
+        "word": "離れる",
+        "reading": "はなれる",
+        "level": "N4",
+        "partOfSpeech": "Động từ nhóm 2",
+        "meaningVi": "Rời xa, tách khỏi",
+        "hanViet": "LY",
+        "note": "離れないで = đừng rời xa.",
+        "forms": [
+          "離れ"
+        ]
+      },
+      {
+        "id": "maigo",
+        "word": "迷子",
+        "reading": "まいご",
+        "level": "N3",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Trẻ lạc; bị lạc",
+        "hanViet": "MÊ TỬ",
+        "note": "迷子に なる = bị lạc."
+      },
+      {
+        "id": "sagasu",
+        "word": "探す",
+        "reading": "さがす",
+        "level": "N4",
+        "partOfSpeech": "Động từ nhóm 1",
+        "meaningVi": "Tìm (cái đang mất)",
+        "hanViet": "THÁM",
+        "forms": [
+          "探し",
+          "探す"
+        ]
+      },
+      {
+        "id": "kiiroi",
+        "word": "黄色い",
+        "reading": "きいろい",
+        "level": "N5",
+        "partOfSpeech": "Tính từ -i",
+        "meaningVi": "Màu vàng",
+        "hanViet": "HOÀNG SẮC",
+        "note": "黄色くて = vàng, và… (thể て của tính từ -i).",
+        "forms": [
+          "黄色"
+        ]
+      },
+      {
+        "id": "jinja",
+        "word": "神社",
+        "reading": "じんじゃ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Đền Thần đạo",
+        "hanViet": "THẦN XÃ"
+      },
+      {
+        "id": "annaijo",
+        "word": "案内所",
+        "reading": "あんないじょ",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Quầy hướng dẫn, phòng thông tin",
+        "hanViet": "ÁN NỘI SỞ",
+        "note": "案内 = hướng dẫn; 〜所 = nơi."
+      },
+      {
+        "id": "housou",
+        "word": "放送",
+        "reading": "ほうそう",
+        "level": "N4",
+        "partOfSpeech": "Danh từ / する",
+        "meaningVi": "Phát thanh, phát loa",
+        "hanViet": "PHÓNG TỐNG",
+        "note": "放送する = phát loa."
+      },
+      {
+        "id": "taihen",
+        "word": "大変",
+        "reading": "たいへん",
+        "level": "N4",
+        "partOfSpeech": "Tính từ -na",
+        "meaningVi": "Vất vả, khó khăn",
+        "hanViet": "ĐẠI BIẾN"
+      },
+      {
+        "id": "shinpai",
+        "word": "心配",
+        "reading": "しんぱい",
+        "level": "N4",
+        "partOfSpeech": "Danh từ / する",
+        "meaningVi": "Lo lắng",
+        "hanViet": "TÂM PHỐI"
+      },
+      {
+        "id": "mitsukaru",
+        "word": "見つかる",
+        "reading": "みつかる",
+        "level": "N4",
+        "partOfSpeech": "Động từ nhóm 1",
+        "meaningVi": "Được tìm thấy",
+        "hanViet": "KIẾN",
+        "note": "見つける = tìm thấy (ai đó tìm); 見つかる = (cái gì) được tìm thấy.",
+        "forms": [
+          "見つかっ"
+        ]
+      },
+      {
+        "id": "tewotsunagu",
+        "word": "手をつなぐ",
+        "reading": "てを つなぐ",
+        "level": "N4",
+        "partOfSpeech": "Cụm động từ",
+        "meaningVi": "Nắm tay nhau",
+        "hanViet": "THỦ",
+        "note": "手を つないで 歩く = nắm tay nhau mà đi.",
+        "forms": [
+          "つないで"
+        ]
+      },
+      {
+        "id": "hanabi",
+        "word": "花火",
+        "reading": "はなび",
+        "level": "N4",
+        "partOfSpeech": "Danh từ",
+        "meaningVi": "Pháo hoa",
+        "hanViet": "HOA HỎA",
+        "note": "花火が 上がる = pháo hoa bắn lên."
+      }
+    ],
+    "grammar": [
+      {
+        "id": "g_shimau",
+        "pattern": "〜て しまう / 〜て しまいました",
+        "level": "N4",
+        "meaningVi": "Lỡ … mất rồi; … mất rồi",
+        "explanation": "Thể て + しまう: việc đã xảy ra hết, thường kèm tiếc nuối hay không mong muốn. Nói thân mật: 〜ちゃった.",
+        "exampleJa": "ピヨは人の中へ走って行ってしまいました。",
+        "exampleRuby": "ピヨは {人|ひと}の {中|なか}へ {走|はし}って {行|い}って しまいました。",
+        "exampleVi": "Piyo đã chạy mất vào giữa đám đông."
+      },
+      {
+        "id": "g_noni",
+        "pattern": "〜のに",
+        "level": "N4",
+        "meaningVi": "Vậy mà, thế mà",
+        "explanation": "Thể thường + のに: kết quả trái với điều mình nghĩ, mang ý ngạc nhiên hay tiếc.",
+        "exampleJa": "さっきまでここにいたのに…。",
+        "exampleRuby": "さっきまで ここに いたのに…。",
+        "exampleVi": "Vừa nãy còn ở đây mà…"
+      },
+      {
+        "id": "g_kamo",
+        "pattern": "〜かもしれない",
+        "level": "N4",
+        "meaningVi": "Có lẽ, có khi",
+        "explanation": "Thể thường + かもしれない (lịch sự: かもしれません): đoán, khả năng khoảng 50%.",
+        "exampleJa": "迷子になったかもしれない。",
+        "exampleRuby": "{迷子|まいご}に なったかもしれない。",
+        "exampleVi": "Có khi bạn ấy bị lạc rồi."
+      },
+      {
+        "id": "g_te_miru",
+        "pattern": "〜て みる",
+        "level": "N4",
+        "meaningVi": "Thử làm …",
+        "explanation": "Thể て + みる: làm thử để biết kết quả. 聞いてみましょう = mình thử hỏi xem.",
+        "exampleJa": "わたあめの屋台で聞いてみましょう。",
+        "exampleRuby": "わたあめの {屋台|やたい}で {聞|き}いて みましょう。",
+        "exampleVi": "Mình thử hỏi ở quầy kẹo bông xem."
+      },
+      {
+        "id": "g_masendeshitaka",
+        "pattern": "〜ませんでしたか",
+        "level": "N4",
+        "meaningVi": "Có … không? (hỏi lịch sự về quá khứ)",
+        "explanation": "Hỏi người lạ một cách nhẹ nhàng: 見ませんでしたか = (anh/chị) có thấy … không ạ?",
+        "exampleJa": "黄色くて小さい鳥を見ませんでしたか。",
+        "exampleRuby": "{黄色|きいろ}くて {小|ちい}さい {鳥|とり}を {見|み}ませんでしたか。",
+        "exampleVi": "Có thấy một bạn chim nhỏ màu vàng không ạ?"
+      },
+      {
+        "id": "g_to_omou",
+        "pattern": "〜と 思う",
+        "level": "N4",
+        "meaningVi": "Tôi nghĩ là …",
+        "explanation": "Thể thường + と思う: nói ý kiến, đoán điều mình không chắc lắm. たしか (hình như) hay đi cùng.",
+        "exampleJa": "たしか、神社のほうへ行ったと思う。",
+        "exampleRuby": "たしか、{神社|じんじゃ}の ほうへ {行|い}ったと {思|おも}う。",
+        "exampleVi": "Hình như là đi về phía đền thì phải."
+      },
+      {
+        "id": "g_te_morau",
+        "pattern": "〜て もらう",
+        "level": "N4",
+        "meaningVi": "Nhờ (ai) làm … cho mình",
+        "explanation": "Thể て + もらう: mình nhận việc người khác làm giúp. 放送してもらいましょう = nhờ (họ) phát loa giúp.",
+        "exampleJa": "案内所で放送してもらいましょう。",
+        "exampleRuby": "{案内所|あんないじょ}で {放送|ほうそう}して もらいましょう。",
+        "exampleVi": "Mình nhờ quầy hướng dẫn phát loa đi."
+      },
+      {
+        "id": "g_hazu",
+        "pattern": "〜はずです",
+        "level": "N4",
+        "meaningVi": "Chắc chắn là … (theo lý mà nói)",
+        "explanation": "Thể thường + はずです: tin chắc dựa trên lý do. 〜たら: khi/nếu … thì.",
+        "exampleJa": "放送を聞いたら、ここに来るはずです。",
+        "exampleRuby": "{放送|ほうそう}を {聞|き}いたら、ここに {来|く}る はずです。",
+        "exampleVi": "Nghe thấy loa thì chắc chắn bạn ấy sẽ đến đây."
+      },
+      {
+        "id": "g_te_yokatta",
+        "pattern": "〜て よかった",
+        "level": "N4",
+        "meaningVi": "May mà …, thật tốt vì …",
+        "explanation": "Thể て + よかった: nhẹ nhõm, vui vì điều đã xảy ra.",
+        "exampleJa": "見つかってよかった！",
+        "exampleRuby": "{見|み}つかって よかった！",
+        "exampleVi": "Tìm được cậu là tốt rồi!"
+      }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "questionJa": "ピヨは どうして いなく なりましたか。",
+        "questionVi": "Vì sao Piyo biến mất?",
+        "options": [
+          {
+            "ja": "{家|いえ}に {帰|かえ}ったから"
+          },
+          {
+            "ja": "わたあめを {見|み}に {行|い}ったから"
+          },
+          {
+            "ja": "{花火|はなび}を {見|み}に {行|い}ったから"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "ピヨ: 「あっ、わたあめだ！ちょっと見てくる！」 rồi chạy vào giữa đám đông."
+      },
+      {
+        "id": "q2",
+        "questionJa": "ネコ{座長|ざちょう}は、ピヨが どこへ {行|い}ったと {言|い}いましたか。",
+        "questionVi": "Neko nói Piyo đã đi đâu?",
+        "options": [
+          {
+            "ja": "{案内所|あんないじょ}"
+          },
+          {
+            "ja": "{村|むら}の {入|い}り{口|ぐち}"
+          },
+          {
+            "ja": "{神社|じんじゃ}の ほう"
+          }
+        ],
+        "correctIndex": 2,
+        "explanationVi": "「たしか、神社のほうへ行ったと思う」 — 〜と思う: nói điều mình đoán."
+      },
+      {
+        "id": "q3",
+        "questionJa": "タヌと ダイフクは {案内所|あんないじょ}で {何|なに}を して もらいましたか。",
+        "questionVi": "Ở quầy hướng dẫn, Tanu và Daifuku được giúp việc gì?",
+        "options": [
+          {
+            "ja": "{放送|ほうそう}して もらいました。"
+          },
+          {
+            "ja": "わたあめを {買|か}って もらいました。"
+          },
+          {
+            "ja": "{道|みち}を {教|おし}えて もらいました。"
+          }
+        ],
+        "correctIndex": 0,
+        "explanationVi": "つる phát loa tìm trẻ lạc: 「迷子のお知らせです…」 (〜てもらう: nhờ người khác làm giúp)."
+      },
+      {
+        "id": "q4",
+        "questionJa": "「{見|み}つかって よかった！」と {言|い}った とき、タヌは どんな {気持|きも}ちでしたか。",
+        "questionVi": "Khi nói 「見つかってよかった！」, Tanu cảm thấy thế nào?",
+        "options": [
+          {
+            "ja": "おこって いた"
+          },
+          {
+            "ja": "ほっと した"
+          },
+          {
+            "ja": "さびしかった"
+          }
+        ],
+        "correctIndex": 1,
+        "explanationVi": "〜てよかった: nhẹ nhõm vì đã tìm được Piyo (ほっとした = thở phào)."
+      }
+    ]
+  },
+  "license": "CC BY 4.0",
+  "direction": "storybook"
+}

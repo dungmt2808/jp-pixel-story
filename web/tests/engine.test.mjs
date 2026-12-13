@@ -1630,6 +1630,20 @@ test("a sung line rests the scene's music while its band plays and brings it bac
   }
 });
 
+test("an emote sits over the person who speaks when no bust is on stage (emotePerson)", () => {
+  const people = { tanu: {}, piyo: {} };
+  // a タヌ Studio scene: people only — the speaker's emote goes over the speaker, not into the sky
+  assert.equal(rt.emotePerson({ voice: "tanu" }, people, 0), "tanu");
+  // emoteWho wins; a bust on stage carries the emote as before; a narrator (no person) keeps the old place
+  assert.equal(rt.emotePerson({ voice: "tanu", emoteWho: "piyo" }, people, 0), "piyo");
+  assert.equal(rt.emotePerson({ voice: "tanu", emoteWho: "piyo" }, people, 2), "piyo");
+  assert.equal(rt.emotePerson({ voice: "tanu" }, people, 1), null);
+  assert.equal(rt.emotePerson({ voice: "narr" }, people, 0), null);
+  assert.equal(rt.emotePerson({ voice: "toString" }, people, 0), null);
+  assert.equal(rt.emotePerson({ voice: "tanu" }, undefined, 0), null);
+  assert.equal(rt.emotePerson(null, people, 0), null);
+});
+
 test("a code-drawn world with overlays is redrawn at 30 fps live, its overlays never twice (worldCacheable, overlayPass)", () => {
   const live = { recordMode: false, procSet: true, motion: 0, bump: 0, slide: false };
   // petals / light rays no longer keep a scene from reusing its world (youbi-uta: every scene has one; 2.7 ms a frame)

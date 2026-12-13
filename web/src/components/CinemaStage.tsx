@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { retroAudio } from "../audio/chiptune";
 import { sfxUrl } from "../audio/themes";
-import { FrameClock, logStoryEvent, overlayPass, worldCacheable as canCacheWorld } from "../engine/stageRuntime";
+import { FrameClock, emotePerson, logStoryEvent, overlayPass, worldCacheable as canCacheWorld } from "../engine/stageRuntime";
 import { LEGACY_BADGE_OVERLAY, OVERLAYS, OVERLAYS_OVER_GRADE, drawBackdrop } from "../engine/cinemaBackdrops";
 import {
   drawArcHint,
@@ -1007,9 +1007,13 @@ export function CinemaStage({
         }
       }
 
-      if (vLine?.emote && who && whoDef) {
-        const box = personBox(whoDef.kind, spritesRef.current, whoDef.scale);
-        drawEmote(ctx, vLine.emote, who.x + (who.face === "right" ? 4 : -4), who.y - box.h - 2, vAge, 1);
+      // over its person (emoteWho, or the speaker of a scene with no bust on stage), else over a bust
+      const emoteKey = vLine?.emote ? emotePerson(vLine, currentScene.people, onStage.length) : null;
+      const emoteWho = emoteKey ? peopleStateRef.current[emoteKey] : undefined;
+      const emoteDef = emoteKey ? currentScene.people?.[emoteKey] : undefined;
+      if (vLine?.emote && emoteWho && emoteDef && (vLine.emoteWho || emoteWho.visible)) {
+        const box = personBox(emoteDef.kind, spritesRef.current, emoteDef.scale);
+        drawEmote(ctx, vLine.emote, emoteWho.x + (emoteWho.face === "right" ? 4 : -4), emoteWho.y - box.h - 2, vAge, 1);
       } else if (vLine?.emote) {
         const emoteSide = vLine.emoteSide ?? speakerSide ?? onStage[0];
         const b = emoteSide ? actorBox(emoteSide) : null;

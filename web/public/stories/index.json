@@ -863,6 +863,40 @@
       "description": "Bài soạn trong タヌ Studio: Đêm lễ hội mùa hè — mua đồ ở quầy: 〜をください・いくらですか.",
       "sceneCount": 7,
       "vocabCount": 0
+    },
+    {
+      "id": "nichiyoubi-mura",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/nichiyoubi-mura/thumb.png",
+      "artBadge": "🐾 TẠO TRONG STUDIO · 11 CẢNH",
+      "titleJa": "ころころ村の日曜日",
+      "titleVi": "Chủ nhật ở làng Korokoro — chào hỏi, làm quen, hỏi đường, mua đồ, đếm, ngắm trăng",
+      "level": "JLPT N5",
+      "description": "Bài dài soạn hoàn toàn bằng công cụ MCP của タヌ Studio: つる mới đến làng Korokoro — タヌ, ピヨ, ダイフク, ネコ座長 chào hỏi, giới thiệu, chỉ đường đến đền, mời vào nhà (kéo chữ đến đồ vật), mua kẹo bông ở lễ hội, đếm dango, cùng hát bài 「だんご かぞえうた」 (VOICEVOX hát) và ngắm trăng. 49 giọng VOICEVOX, bài đọc 7 chương, quiz và Daily Dictation.",
+      "sceneCount": 11,
+      "vocabCount": 13,
+      "grammarCount": 7,
+      "quizCount": 4,
+      "theme": "tsukimi"
+    },
+    {
+      "id": "natsumatsuri-maigo",
+      "category": "situation",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/natsumatsuri-maigo/thumb.png",
+      "artBadge": "🏮 TÌNH HUỐNG · TẠO TRONG STUDIO",
+      "titleJa": "夏祭りで迷子",
+      "titleVi": "Lạc nhau ở lễ hội mùa hè — hỏi người, nhờ phát loa, tìm bạn",
+      "level": "JLPT N4",
+      "description": "Tình huống đời thật ở lễ hội mùa hè, dàn nhân vật タヌ Studio: ピヨ chạy theo kẹo bông rồi lạc mất. タヌ và ダイフク hỏi quầy hàng (〜ませんでしたか・〜と思う), nhờ quầy hướng dẫn phát loa (〜てもらう — giữ nút micro), tìm ピヨ trong đêm hội (chạm để tìm) và cùng ngắm pháo hoa (〜てよかった). 9 mẫu ngữ pháp N4, 36 giọng VOICEVOX, bài đọc 6 chương, quiz và Daily Dictation.",
+      "sceneCount": 9,
+      "vocabCount": 14,
+      "grammarCount": 9,
+      "quizCount": 4,
+      "theme": "tsukimi"
     }
   ]
 }

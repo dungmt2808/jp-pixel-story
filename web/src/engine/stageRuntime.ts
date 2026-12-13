@@ -256,3 +256,20 @@ export function overlayPass(overGrade: boolean, reuseWorld: boolean): "lit" | "u
   if (overGrade) return "lit";
   return reuseWorld ? "cached" : "under";
 }
+
+/**
+ * The person of the scene an emote (sweat, sparkle …) sits over: the line's `emoteWho`, else — when no bust is on
+ * stage to carry it (a lesson of `people` only, as every タヌ Studio lesson is) — the person whose key is the line's
+ * voice, the one speaking. Null: the emote goes on a bust, or (nobody to sit on) in the middle of the sky as before;
+ * a speaker's emote once floated there, far above their head, and a close shot cut it off.
+ */
+export function emotePerson(
+  line: { voice?: string; emoteWho?: string } | null | undefined,
+  people: Record<string, unknown> | undefined,
+  bustsOnStage: number,
+): string | null {
+  if (!line) return null;
+  if (line.emoteWho) return line.emoteWho;
+  if (bustsOnStage > 0 || !people || !line.voice) return null;
+  return Object.prototype.hasOwnProperty.call(people, line.voice) ? line.voice : null;
+}
