@@ -1,7 +1,7 @@
 {
   "id": "jlpt-n4-2026-07-choukai",
   "titleJa": "JLPT N4 聴解 (07/2026) · Daily Dictation",
-  "titleVi": "Nghe chép chính tả JLPT N4 (07/2026 · 問題3 & 問題4)",
+  "titleVi": "Nghe chép chính tả giọng JLPT (07/2026 · 問題3 & 問題4)",
   "level": "JLPT N4",
   "items": [
     {
@@ -62,7 +62,7 @@
       ],
       "vi": "Bạn muốn đi đến ga Kitayama. Bạn hỏi nhân viên nhà ga xem có thể đi bằng chuyến tàu tốc hành này không. Bạn sẽ nói gì?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q1_p.mp3",
-      "durationSec": 7.01
+      "durationSec": 9.35
     },
     {
       "id": "m3_q1_a",
@@ -157,7 +157,7 @@
       ],
       "vi": "Bạn đến nhà thầy/cô giáo và chuẩn bị bước vào bên trong. Bạn sẽ nói gì?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q2_p.mp3",
-      "durationSec": 4.87
+      "durationSec": 7.16
     },
     {
       "id": "m3_q2_a",
@@ -178,7 +178,7 @@
       ],
       "vi": "Xin phép làm phiền ạ (câu chào khi bước vào nhà người khác).",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q2_a.mp3",
-      "durationSec": 1.1
+      "durationSec": 1.15
     },
     {
       "id": "m3_q3_p",
@@ -224,7 +224,7 @@
       ],
       "vi": "Bạn muốn mua tem nhưng không biết cửa hàng này có bán hay không. Bạn sẽ hỏi nhân viên thế nào?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q3_p.mp3",
-      "durationSec": 5.86
+      "durationSec": 7.58
     },
     {
       "id": "m3_q3_a",
@@ -249,7 +249,7 @@
       ],
       "vi": "Ở đây có bán tem không ạ?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q3_a.mp3",
-      "durationSec": 1.63
+      "durationSec": 1.7
     },
     {
       "id": "m3_q4_p",
@@ -295,7 +295,7 @@
       ],
       "vi": "Có xe đạp đang lao tới từ phía sau nhưng người bạn đi cùng không để ý. Bạn sẽ nói gì?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q4_p.mp3",
-      "durationSec": 5.28
+      "durationSec": 6.95
     },
     {
       "id": "m3_q4_a",
@@ -320,7 +320,7 @@
       ],
       "vi": "Cẩn thận phía sau kìa!",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q4_a.mp3",
-      "durationSec": 1.3
+      "durationSec": 1.44
     },
     {
       "id": "m3_q5_p",
@@ -380,7 +380,7 @@
       ],
       "vi": "Bạn đang xem TV ở nhà bạn. Tiếng nhỏ quá nên nghe không rõ (tay đặt gần điều khiển). Bạn sẽ nói gì?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q5_p.mp3",
-      "durationSec": 6.41
+      "durationSec": 9.2
     },
     {
       "id": "m3_q5_a",
@@ -408,7 +408,7 @@
       ],
       "vi": "Mình vặn to thêm chút được không?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m3_q5_a.mp3",
-      "durationSec": 2.02
+      "durationSec": 2.01
     },
     {
       "id": "m4_q1_p",
@@ -454,7 +454,7 @@
       ],
       "vi": "Công việc tôi nhờ cậu làm, liệu trong hôm nay có xong được không?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q1_p.mp3",
-      "durationSec": 4.2
+      "durationSec": 4.1
     },
     {
       "id": "m4_q1_a",
@@ -468,7 +468,7 @@
       ],
       "vi": "À! Sắp xong ngay bây giờ rồi ạ.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q1_a.mp3",
-      "durationSec": 2.23
+      "durationSec": 2.69
     },
     {
       "id": "m4_q2_p",
@@ -511,7 +511,7 @@
       ],
       "vi": "Công việc cũng đại khái xong rồi, sắp đến lúc đi ăn trưa không anh/chị?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q2_p.mp3",
-      "durationSec": 5.21
+      "durationSec": 5.33
     },
     {
       "id": "m4_q2_a",
@@ -539,7 +539,7 @@
       ],
       "vi": "Đúng đấy nhỉ. Tôi cũng thấy đói bụng rồi.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q2_a.mp3",
-      "durationSec": 2.74
+      "durationSec": 3.19
     },
     {
       "id": "m4_q3_p",
@@ -567,7 +567,7 @@
       ],
       "vi": "Này, cậu có biết Yamanaka đang làm thêm ở đâu không?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q3_p.mp3",
-      "durationSec": 5.23
+      "durationSec": 4.81
     },
     {
       "id": "m4_q3_a",
@@ -606,7 +606,7 @@
       ],
       "vi": "Nếu mình nhớ không nhầm thì ở hiệu sách gần trường đại học đấy.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q3_a.mp3",
-      "durationSec": 2.28
+      "durationSec": 2.59
     },
     {
       "id": "m4_q4_p",
@@ -641,7 +641,7 @@
       ],
       "vi": "Linh ơi, lúc nào gặp khó khăn thì cứ nói với mình bất cứ chuyện gì nhé.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q4_p.mp3",
-      "durationSec": 3.89
+      "durationSec": 3.6
     },
     {
       "id": "m4_q4_a",
@@ -662,7 +662,7 @@
       ],
       "vi": "Ừ, có gì mình sẽ hỏi ý kiến cậu nhé.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q4_a.mp3",
-      "durationSec": 2.06
+      "durationSec": 1.96
     },
     {
       "id": "m4_q5_p",
@@ -722,7 +722,7 @@
       ],
       "vi": "Xin lỗi, tôi đã quên tắt mất ạ.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q5_a.mp3",
-      "durationSec": 2.86
+      "durationSec": 3.13
     },
     {
       "id": "m4_q6_p",
@@ -761,7 +761,7 @@
       ],
       "vi": "Mình muốn chơi một môn thể thao mùa đông nào đó, cậu nghĩ môn gì hay?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q6_p.mp3",
-      "durationSec": 4.99
+      "durationSec": 4.94
     },
     {
       "id": "m4_q6_a",
@@ -775,7 +775,7 @@
       ],
       "vi": "Ừm, trượt tuyết thì sao?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q6_a.mp3",
-      "durationSec": 2.16
+      "durationSec": 2.01
     },
     {
       "id": "m4_q7_p",
@@ -803,7 +803,7 @@
       ],
       "vi": "Á, cuối cùng trời cũng tạnh mưa rồi nhỉ.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q7_p.mp3",
-      "durationSec": 3.02
+      "durationSec": 2.9
     },
     {
       "id": "m4_q7_a",
@@ -828,7 +828,7 @@
       ],
       "vi": "Mưa lâu thật đấy nhỉ.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q7_a.mp3",
-      "durationSec": 1.39
+      "durationSec": 1.54
     },
     {
       "id": "m4_q8_p",
@@ -878,7 +878,7 @@
       ],
       "vi": "Tiền bối ơi, hôm nay em có việc bận nên xin phép cho em về giữa chừng buổi tập câu lạc bộ ạ.",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q8_p.mp3",
-      "durationSec": 6.77
+      "durationSec": 6.84
     },
     {
       "id": "m4_q8_a",
@@ -900,7 +900,7 @@
       ],
       "vi": "Khoảng mấy giờ thì em về?",
       "audioUrl": "/stories/jlpt-n4-2026-07-choukai/audio/dict/m4_q8_a.mp3",
-      "durationSec": 1.61
+      "durationSec": 1.88
     }
   ]
 }
