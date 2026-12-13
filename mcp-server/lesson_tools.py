@@ -978,7 +978,9 @@ def _export_mp4_run(lesson_id: str, zip_bytes: bytes, out: Path, fps: int, width
               for c in tl.get("clips", []) if (c.get("kind") or "voice") == "voice"]
     problems = list(tl.get("errors", [])) + [f"missing audio: {u}" for u in tl.get("missingAudio", [])] + \
         [f"voices overlap: {o.get('a')} / {o.get('b')} by {o.get('overlapMs')} ms" for o in tl.get("overlaps", [])] + \
-        [f"{tl.get('aspect', aspect)}: {c} — shorten the line (or split it) so its caption fits" for c in (tl.get("layout") or {}).get("cut", [])]
+        [f"{tl.get('aspect', aspect)}: {c} — shorten the line (or split it) so its caption fits" for c in (tl.get("layout") or {}).get("cut", [])] + \
+        [f"web font not loaded: {f} — its text shows in the fallback font (the network? --local-fonts)"
+         for f in (tl.get("renderer") or {}).get("fontsMissing", [])]
     shrunk = (tl.get("layout") or {}).get("shrunk", [])
     return {"exported": r.returncode == 0 and out.is_file(), "mp4": str(out), "aspect": tl.get("aspect", aspect), "timeline": str(tl_path),
             "durationSec": tl.get("durationSec"), "lessonSec": tl.get("lessonSec"), "endCreditsSec": tl.get("endCreditsSec"),

@@ -54,6 +54,7 @@ import { mp4Boxes, muxAtLoudness, saveFrames, videoStream } from "./lib/media.mj
 import { buildCues, subtitleFiles } from "./lib/subtitles.mjs";
 import { compileTimeline, timelineText } from "./lib/lessonTimeline.mjs";
 import { startVitePreview, stopServer } from "./lib/preview.mjs";
+import { lessonText, loadWebFonts } from "./lib/webFonts.mjs";
 import {
   buildAudioPlan,
   buildBgmPlan,
@@ -206,7 +207,9 @@ async function openPlayer(browser, layout, target, pkg, errors, localFonts = fal
     await realSleep(100);
   }
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  return { context, page };
+  // every web font slice the lesson's text needs, before frame 0: never fetched mid-recording (lib/webFonts.mjs)
+  const fontsMissing = await loadWebFonts(page, await lessonText(page));
+  return { context, page, fontsMissing };
 }
 
 /** "ffmpeg version 6.1.1-3ubuntu5 …" → "6.1.1-3ubuntu5" */
@@ -290,7 +293,8 @@ async function main() {
     if (pkg) target += `&package=${encodeURIComponent(`__jp_package__/${pkg.name}`)}`;
     const parallel = !opts.check && opts.workers > 1;
     console.log(`Rendering ${target} (${opts.check ? "check mode" : `${opts.fps} fps${parallel ? `, up to ${opts.workers} parts at once` : ""}`})`);
-    const { context, page } = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
+    const { context, page, fontsMissing } = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
+    const missingFonts = new Set(fontsMissing);
     const shown = await page.evaluate(() => window.__JP_CREDITS__ ?? null);
     if (pkg) {
       const opened = await page.evaluate(() => window.__JP_PACKAGE__ ?? null);
@@ -363,6 +367,7 @@ async function main() {
     const creditFrames = !opts.check && opts.creditsSec > 0 ? Math.round(opts.creditsSec * opts.fps) : 0;
     const endCard = async (pg, elk, ff) => {
       await showEndCredits(pg, spec, layout.aspect);
+      for (const f of await loadWebFonts(pg, await pg.evaluate(() => document.body.innerText))) missingFonts.add(f);
       for (let k = 0; k < creditFrames; k++) {
         await setEndCreditsOpacity(pg, endCreditsOpacity(k, opts.fps));
         await picture(elk, ff, lessonFrames + k);
@@ -386,6 +391,7 @@ async function main() {
       const files = parts.map((_, k) => `${outPath}.part${k}.mp4`);
       await Promise.all(parts.map(async ([from, to], k) => {
         const w = await openPlayer(browser, layout, target, pkg, errors, opts.localFonts);
+        for (const f of w.fontsMissing) missingFonts.add(f);
         try {
           await pinPlayer(w.page, layout);
           const t0k = await w.page.evaluate(() => performance.now());
@@ -506,7 +512,8 @@ async function main() {
       // how it was rendered: parts of a parallel render ([from, to) frames), each picture's md5 (--frame-hashes)
       parts,
       // what it was rendered with: the same Chromium, ffmpeg and fonts make the same frames (the render image)
-      renderer: { chromium: browser.version(), ffmpeg: ffmpegVersion(), fonts: opts.localFonts ? "local" : "web" },
+      // fontsMissing: web font faces that did not load for the lesson's text (a frame shows the fallback font there)
+      renderer: { chromium: browser.version(), ffmpeg: ffmpegVersion(), fonts: opts.localFonts ? "local" : "web", fontsMissing: [...missingFonts].sort() },
       ...(hashes ? { frameHashes: hashes } : {}),
       errors,
       output: opts.check ? null : outPath,

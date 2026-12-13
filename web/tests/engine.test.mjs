@@ -1621,6 +1621,18 @@ test("the outline the timeline reads: a tap spot's and a drag card's own lines a
   assert.deepEqual(out.scenes.map((s) => s.gameLines), [["t1", "d1"], ["k1", "s1"]]);
 });
 
+test("the outline lists every character the lesson can show, once (glyphs: the exporter loads their font slices)", async () => {
+  const { storyOutline } = await loadTsModule("src/engine/storyOutline.ts");
+  const out = storyOutline({ id: "x", titleJa: "月見", titleVi: "Ngắm trăng", scenes: [
+    { id: "a", titleCard: { title: "{夜|よる}" }, labels: [{ text: "うさぎ", sub: "con thỏ" }],
+      lines: [{ id: "l1", voice: "tanu", jaRuby: "{餅|もち}だ", vi: "Bánh" }],
+      interaction: { type: "tap", hint: "Chạm", spots: [{ id: "s", x: 1, y: 1, label: "団子" }] } },
+  ] });
+  // a caption, its furigana, a label, a card, a game's words and the titles: drawn later, loaded before frame 0
+  for (const ch of "月見ắ夜よる餅もちだうさぎỏ団子Chạm") assert.ok(out.glyphs.includes(ch), `glyph ${ch}`);
+  assert.equal(new Set(out.glyphs).size, [...out.glyphs].length, "each character once");
+});
+
 test("a sung line rests the scene's music while its band plays and brings it back after (bgmAroundLine)", () => {
   const song = { lyrics: [{ at: 0, jaRuby: "♪", vi: "" }] };
   assert.deepEqual(rt.bgmAroundLine(song, "koto"), { during: "none", after: "koto" });

@@ -116,26 +116,33 @@ export function DictationView({
     audio.playbackRate = speed;
     audioRef.current = audio;
     setIsPlaying(true);
+    // only the clip being played says it stopped: a replay pauses the clip before it, whose play() then fails
+    // (AbortError) after the new one began — that late failure turned the new clip's isPlaying off, the button said
+    // "Nghe câu" and the answer's karaoke went dark while the voice played on
+    const current = () => audioRef.current === audio;
+    const stopped = () => {
+      if (current()) setIsPlaying(false);
+    };
 
     audio.addEventListener(
       "ended",
       () => {
-        setIsPlaying(false);
-        if (loop) {
+        stopped();
+        if (loop && current()) {
           loopTimerRef.current = window.setTimeout(() => {
-            if (audioRef.current === audio) {
+            if (current()) {
               audio.currentTime = 0;
               audio.playbackRate = speed;
               setIsPlaying(true);
-              void audio.play().catch(() => setIsPlaying(false));
+              void audio.play().catch(stopped);
             }
           }, 1300);
         }
       },
       { once: false }
     );
-    audio.addEventListener("error", () => setIsPlaying(false), { once: true });
-    void audio.play().catch(() => setIsPlaying(false));
+    audio.addEventListener("error", stopped, { once: true });
+    void audio.play().catch(stopped);
   }, [item, loop, speed, stopAudio]);
 
   useEffect(() => {

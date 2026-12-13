@@ -37,6 +37,21 @@ def test_every_tool_description_is_short_and_its_guide_exists() -> None:
             assert name in {p.name for p in _run(server.mcp.list_prompts())}, f"{t.name} names prompt {name}"
 
 
+def test_a_description_is_the_same_text_on_every_python(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Python 3.11 / 3.12 keep a docstring's indentation, 3.13 strips it: the text a client reads (and the length the
+    test above measures) must not depend on the Python that runs the server — CI on 3.11 found three tools over 400."""
+    probe = server.FastMCP("probe")
+    monkeypatch.setattr(server, "mcp", probe)
+
+    def lesson_list() -> str:
+        return "{}"
+
+    lesson_list.__doc__ = "First line of the tool.\n    The next line, indented as Python 3.11 keeps it.\n    The last."
+    server.tool(server.READS)(lesson_list)
+    (t,) = _run(probe.list_tools())
+    assert t.description == "First line of the tool.\nThe next line, indented as Python 3.11 keeps it.\nThe last."
+
+
 def test_every_guide_reads_and_the_guides_name_only_tools_that_exist() -> None:
     names = {t.name for t in _run(server.mcp.list_tools())} | set(_tool_names("paid")[0])  # the paid ones too
     for topic in guides.TOPICS:

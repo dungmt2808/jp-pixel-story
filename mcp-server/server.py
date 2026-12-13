@@ -272,7 +272,10 @@ def tool(hints: Any, paths: dict[str, str | Callable[[dict[str, Any]], bool]] | 
         assert ts or name in ALWAYS_ON, f"{name}: in no toolset (TOOLSETS)"
         if ts and ts not in ENABLED_TOOLSETS:
             return fn  # not registered: JP_STUDIO_TOOLSETS leaves its toolset out
-        return mcp.tool(annotations=hints, structured_output=False)(wrapped)
+        # the docstring without its indentation, as Python 3.13 compiles it: 3.11 and 3.12 keep 4 spaces on every
+        # line after the first, so a client saw another text (CI: three tools over 400 characters on 3.11 only)
+        return mcp.tool(annotations=hints, structured_output=False,
+                        description=inspect.cleandoc(fn.__doc__ or ""))(wrapped)
 
     return decorate
 

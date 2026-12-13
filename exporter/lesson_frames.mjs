@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 import { launchChromium } from "./lib/browser.mjs";
 import { readPackage } from "./lib/lessonPackage.mjs";
 import { captureLayout, pinPlayer } from "./lib/stage.mjs";
+import { lessonText, loadWebFonts } from "./lib/webFonts.mjs";
 
 const require = createRequire(import.meta.url);
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -155,6 +156,7 @@ async function main() {
       await realSleep(100);
     }
     await page.evaluate(() => document.fonts.ready.then(() => true));
+    await loadWebFonts(page, await lessonText(page)); // a caption's font slice is there when its frame is shot
     await pinPlayer(page, layout);
     if (opts.grid) {
       await page.evaluate((svg) => {
