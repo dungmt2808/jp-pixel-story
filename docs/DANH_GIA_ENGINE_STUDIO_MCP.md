@@ -503,6 +503,14 @@ trò tìm ピヨ). Hai lỗi tìm thấy khi soạn bài này:
 | F16 | `set_story` với `titleJa` có furigana (`{朝|あさ}のあいさつ`, như `lesson_create` nhận) lưu cả ngoặc vào `titleJa` và vào catalog, thẻ tựa của cảnh đầu vẫn tựa cũ | `titleJa` nhận chữ thường, thẻ tựa đang hiện tựa cũ hiện tựa mới có furigana; kanji thiếu furigana bị từ chối | `test_lesson_tools.py` |
 | F17 | Bài chỉ có `people` (mọi bài của タヌ Studio): biểu cảm (`emote`) của câu không có `emoteWho` vẽ ở giữa trời phía trên sân khấu, cảnh cận thì bị cắt mất | `emotePerson`: không có bust trên sân khấu thì biểu cảm đặt trên đầu người nói (`voice` là một người của cảnh). Ba câu của kasa-jizo (ông lão nói) cũng đổi theo | `engine.test.mjs` |
 
+Ba lỗi CI tìm thấy sau khi merge (cả ba không lộ ra ở máy soạn):
+
+| # | Lỗi | Sửa | Test |
+|---|---|---|---|
+| F18 | CI (Python 3.11) báo 3 tool có mô tả dài hơn 400 ký tự, máy soạn (3.13) thì không: Python < 3.13 giữ thụt đầu dòng của docstring, nên client nhận một chuỗi khác (thêm 4 dấu cách mỗi dòng) | `tool()` đăng ký mô tả bằng `inspect.cleandoc(fn.__doc__)`: cùng một chuỗi ở mọi bản Python | `test_mcp_guides.py` (docstring thụt dòng kiểu 3.11 → mô tả không thụt); pytest chạy lại trên 3.11 |
+| F19 | Nghe chép: phát lại (Ctrl+Space) khi clip trước chưa kịp phát → `play()` của clip cũ bị huỷ (AbortError) **sau khi** clip mới bắt đầu, và lỗi muộn đó tắt `isPlaying` của clip mới: nút báo "Nghe câu", đáp án tắt karaoke trong khi giọng vẫn đọc (CI: "the answer lit while it played (0)", trang tự phát sau 180 ms đua với Ctrl+Space). Đọc hiểu (`JlptDokkaiView`) cùng lỗi khi bấm câu này rồi câu khác | Chỉ clip đang phát được báo "đã dừng" (`audioRef.current === audio`) | `karaoke.e2e.mjs`: hai lần phát lại liền nhau → đáp án vẫn sáng, nút "Đang phát..." |
+| F20 | Render song song đôi khi khác render một trang (CI: 27 khung của tsukimi): Google Fonts chia font Nhật thành ~120 mảnh theo unicode-range, trình duyệt tải một mảnh lần đầu nó vẽ một chữ của mảnh đó — theo thời gian thật, trong khi đồng hồ ảo đứng chờ. Phần render tua qua các cảnh đầu không chụp ảnh nên tải mảnh ở khung khác, và chữ hiện bằng font thay thế vài khung | Outline của bài có `glyphs` (mọi ký tự bài có thể hiện); mỗi trang render (cả preview) tải mọi mảnh font cho các ký tự đó trước khung 0 (`lib/webFonts.mjs`), thẻ ghi công cũng vậy; báo cáo có `renderer.fontsMissing`, MCP liệt kê font không tải được vào `problems` | `parallel.e2e.mjs` (15 mặt font bài cần chưa tải khi mở trang → đủ trước khung 0; `fontsMissing` rỗng ở cả hai bản render), `engine.test.mjs` (`glyphs`) |
+
 ---
 
 ## 11. Nguồn tham khảo

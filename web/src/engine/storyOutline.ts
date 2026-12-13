@@ -18,11 +18,32 @@ export interface OutlineScene {
 export interface StoryOutline {
   id: string;
   scenes: OutlineScene[];
+  /**
+   * Every character the lesson can show (its titles and its scenes: lines, furigana, labels, games, cards), once
+   * each: the exporter loads the web fonts' slices for them before the first frame (export_video.mjs loadWebFonts) —
+   * a slice fetched the first time a glyph is drawn arrives in real time, not on the recording's clock.
+   */
+  glyphs: string;
 }
 
-export function storyOutline(story: Pick<StoryData, "id" | "scenes">): StoryOutline {
+/** the characters of every string in `value`, once each, in the order first met */
+export function glyphsOf(value: unknown): string {
+  const seen = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (typeof v === "string") for (const ch of v) seen.add(ch);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk(value);
+  return [...seen].join("");
+}
+
+export function storyOutline(
+  story: Pick<StoryData, "id" | "scenes"> & Partial<Pick<StoryData, "titleJa" | "titleVi">>
+): StoryOutline {
   return {
     id: story.id,
+    glyphs: glyphsOf([story.titleJa, story.titleVi, story.scenes]),
     scenes: story.scenes.map((s, i) => {
       const inter = s.interaction;
       const gameLines = inter

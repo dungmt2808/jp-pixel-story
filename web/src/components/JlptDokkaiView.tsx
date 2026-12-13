@@ -139,7 +139,10 @@ export function JlptDokkaiView({
           setActiveSentenceId(null);
         }
       });
-      void audio.play().catch(() => setActiveSentenceId(null));
+      // the sentence before, paused by stopAudio, fails its play() (AbortError) after this one began: not ours to clear
+      void audio.play().catch(() => {
+        if (audioRef.current === audio) setActiveSentenceId(null);
+      });
     },
     [stopAudio]
   );

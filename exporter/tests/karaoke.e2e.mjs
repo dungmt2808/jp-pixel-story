@@ -160,6 +160,24 @@ try {
     assert.ok(stopped, "unlit again once the clip ended");
     assert.deepEqual(errors, []);
     ok(`🎧 the answer lights while its clip plays (${new Set(lits).size} steps) and clears after`);
+
+    // two replays in a row, the second before the first clip has started (or the page's own first play 180 ms after
+    // it opens, then Ctrl+Space): the first clip's play() is cut off — an AbortError that arrives after the second
+    // clip began. It must not stop the second (CI: the answer lit once at 0 and went dark while the clip played on)
+    await page.evaluate(() => {
+      for (let n = 0; n < 2; n++) window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", ctrlKey: true, bubbles: true }));
+    });
+    const again = [];
+    const until = Date.now() + 15000;
+    while (Date.now() < until && !again.some((n) => n > 0)) {
+      const k = await answer.evaluate((el) => el.dataset.karaoke ?? null);
+      if (k) again.push(Number(k.split("/")[0]));
+      await realSleep(30);
+    }
+    assert.ok(again.some((n) => n > 0), `a replay cut short by another: the second one still lights the answer (${again})`);
+    assert.ok(await page.getByText("Đang phát...").isVisible(), "and the button says it is playing");
+    assert.deepEqual(errors, []);
+    ok(`🎧 two replays in a row: the first one's cut-off play() leaves the second playing and lit (${again.length} samples)`);
     await context.close();
   }
   console.log(`\nALL ${passed} KARAOKE CHECKS PASSED!`);

@@ -12,6 +12,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { lessonText, loadWebFonts } from "../lib/webFonts.mjs";
 import { DIST, listen, needDist, serveFiles } from "./studio_harness.mjs";
 
 needDist();
@@ -49,8 +51,51 @@ function render(name, workers) {
   });
 }
 
+/**
+ * The fonts first: a web font slice is fetched the first time one of its glyphs is drawn, in real time — a part of a
+ * parallel render fetched it at another frame than one page (CI: 27 frames of tsukimi differed, a caption in the
+ * fallback font). The lesson's characters (its outline's glyphs) have slices not loaded when the player opens; after
+ * loadWebFonts (what every render page does before frame 0) none is left to fetch, the last scene's words included.
+ */
+async function fontsBeforeFrameZero() {
+  const story = JSON.parse(fs.readFileSync(path.join(DIST, "stories", STORY, "story.json"), "utf8"));
+  const plain = (r) => String(r ?? "").replace(/\{([^|}]*)\|([^}]*)\}/g, "$1$2");
+  const last = story.scenes[story.scenes.length - 1];
+  const words = [...(last.lines ?? []), ...(last.labels ?? [])].map((l) => `${plain(l.jaRuby ?? l.text)} ${l.vi ?? l.sub ?? ""}`).join(" ");
+  const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.clock.pauseAt(1000);
+    await page.goto(`${APP}/?story=${STORY}&autoplay=true&record=1`, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__JP_STAGE_READY__ === true, null, { timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const unloaded = (text) => page.evaluate((t) => {
+      const out = new Set();
+      document.fonts.forEach((f) => {
+        const k = `${f.style} ${String(f.weight).split(" ")[0]} 16px "${f.family.replace(/^["']|["']$/g, "")}"`;
+        if (!document.fonts.check(k, t)) out.add(k);
+      });
+      return [...out];
+    }, text);
+    const webFaces = await page.evaluate(() => document.fonts.size);
+    if (!webFaces) return ok("fonts: the machine's own (no web font to load)");
+    const glyphs = await page.evaluate(() => window.__JP_OUTLINE__?.glyphs ?? "");
+    assert.ok(glyphs.length > 50 && [...plain(words)].every((ch) => ch === " " || glyphs.includes(ch)), "the outline lists the lesson's characters");
+    const before = await unloaded(glyphs);
+    assert.ok(before.length > 0, "the lesson's text needs slices the opening page has not fetched (else this check proves nothing)");
+    const missing = await loadWebFonts(page, await lessonText(page));
+    assert.deepEqual(missing, [], "every face loaded for the lesson's text");
+    assert.deepEqual(await unloaded(glyphs), [], "nothing of the lesson left to fetch before frame 0");
+    assert.deepEqual(await unloaded(words), [], "the last scene's words included");
+    ok(`fonts: ${before.length} face(s) the lesson's ${[...glyphs].length} characters need were not loaded when the page opened; all are before frame 0`);
+  } finally {
+    await browser.close();
+  }
+}
+
 console.log(`Rendering ${STORY} on one page, then in ${WORKERS} parts...`);
 try {
+  await fontsBeforeFrameZero();
   const one = await render("one", 1);
   const many = await render("many", WORKERS);
   const a = one.report;
@@ -58,6 +103,7 @@ try {
   assert.ok(a.frameHashes?.length === a.frames && b.frameHashes?.length === b.frames, "every frame hashed");
   assert.ok(b.parts.length >= 2, `rendered in parts (${JSON.stringify(b.parts)})`);
   ok(`${b.parts.length} parts ${JSON.stringify(b.parts)} + the end card in the last; ${a.frames} frames each`);
+  assert.deepEqual([a.renderer.fontsMissing, b.renderer.fontsMissing], [[], []], "every page loaded the lesson's fonts");
 
   assert.equal(b.frames, a.frames, "the same number of frames");
   const differ = a.frameHashes.map((h, i) => (h === b.frameHashes[i] ? -1 : i)).filter((i) => i >= 0);
