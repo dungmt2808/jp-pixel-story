@@ -53,6 +53,7 @@ const fail = (msg) => { throw new OpError(msg); };
 
 // ------------------------------------------------------------------ what the ops are (also the `info` answer)
 export const OPS = {
+  build_reading: "{skip?: [line ids], titles?: {<scene id>: '{漢字|かんじ}…' | {title, titleVi}}, vocab?: [{id, word, reading, meaningVi, level?, partOfSpeech?, hanViet?, note?, forms?}], grammar?: [{id, pattern, meaningVi, explanation?, exampleRuby?, exampleVi?, level?}], quiz?: [{id, questionJa, questionVi?, options: [{ja}], correctIndex, explanationVi?}]} — the reader (Bài đọc) from the lesson's spoken lines with their clips: a sentence per line (songs and skip left out), a chapter per scene; each sentence lights the vocab it says. Voice the lines first; vocab / grammar / quiz not given are kept",
   set_story: "{fields: {titleJa, titleVi, level, author, license, series, characterCard, reading}} — the lesson's own fields (null deletes); author + license are the Studio's Ghi công",
   add_scene: "{after?, like?, id?} — a new dialogue scene after `after` (default: the last) with the set and people of `like` (default: `after`), no lines yet (+ Cảnh)",
   insert_staged_scene: "{name | staged: {set, params, actors}, after?, id?} — a scene staged in the Scene tab (scenes.json) with its set and mascots where they stand",
@@ -70,7 +71,7 @@ export const OPS = {
   add_ruby: "{line, word, reading, nth?} — furigana for the nth (0) `word` of the line not already in {…|…}",
   remove_line: "{line} — with its cues; tips and labels anchored after it move up",
   move_line: "{line, by} — up (-1) or down (1), what is anchored on it moves along",
-  add_cue: "{line, who, action?, walkTo?, speed?, then?, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s); walkTo: walks to that x (-60…380: off the stage to come in or leave) at `speed` px/s (default 24), then `then` (a pose / action, or exit)",
+  add_cue: "{line, who, action?, walkTo?, speed?, then?, delay?} — `who` (a person of the line's scene) plays `action` when the line starts (+ delay s); walkTo: walks to that x (-60…380: off the stage to come in or leave) at `speed` px/s (default 24), then `then` (a pose / action, or exit). In place of line, {scene, done: true | spot: '<tap spot id>' | step: n}: when the player finishes the game (before its doneLine), finds that spot, makes the n-th step",
   remove_cue: "{line, who} — the plain moves of `who` on that line (actions and walks)",
   add_drag_game: "{scene, hint?, items: [{label, labelVi?, from: [x, y], to: [x, y], id?}], doneLine?: {ja, vi?, voice?}, replace?} — word cards dragged to their places (> 18 px apart; a placed card keeps its word)",
   add_tap_game: "{scene, hint?, spots: [{label, labelVi?, x, y, r?, id?, line?: {ja, vi?, voice?}}], mode?: one, doneLine?, replace?} — tap the right places",
@@ -131,7 +132,10 @@ function makeOps(MM, motions, staged, blocks = {}) {
     if (!isObj(spec)) fail(`${what}: {ja, vi?, voice?}`);
     const voice = checkVoice(story, sc, spec.voice);
     ML.ensureVoice(story, voice);
-    return ML.makeLine(ML.nextLineId(story), voice, checkJa(spec.ja, what), String(spec.vi || ""));
+    const line = ML.makeLine(ML.nextLineId(story), voice, checkJa(spec.ja, what), String(spec.vi || ""));
+    // a guest's voice (add_voice name: ケロ) captions with its name, as add_line's lines do — not the voice id
+    line.speakerLabel = ML.speakerName(story, voice);
+    return line;
   };
   const insertAt = (story, sc, after) => {
     const at = after === undefined ? story.scenes.length : sceneIndex(story, after, "after") + 1;
@@ -271,22 +275,72 @@ function makeOps(MM, motions, staged, blocks = {}) {
     return { block: a.block, scenes: made, cast: roles };
   };
 
+  const GAME_ANCHORS = ["done", "spot", "step"];
+  const gameCue = (story, a) => {
+    const sc = sceneOf(story, a.scene);
+    const inter = isObj(sc.interaction) ? sc.interaction : fail(`scene ${sc.id} has no game: done / spot / step are moments of its game (add_drag_game / add_tap_game)`);
+    const given = GAME_ANCHORS.filter((k) => a[k] !== undefined);
+    if (given.length > 1) fail(`one anchor: ${given.join(" or ")}`);
+    let anchor;
+    if (a.done !== undefined) {
+      if (a.done !== true) fail("done: true — when the player finishes the game (before its doneLine)");
+      anchor = { done: true };
+    } else if (a.spot !== undefined) {
+      const spots = Array.isArray(inter.spots) ? inter.spots.filter(isObj).map((sp) => sp.id) : [];
+      if (!spots.includes(a.spot)) fail(`spot '${a.spot}': not a tap spot of ${sc.id} (${spots.join(", ") || "none"})`);
+      anchor = { spot: a.spot };
+    } else {
+      const n = (Array.isArray(inter.items) ? inter.items : Array.isArray(inter.spots) ? inter.spots : []).length;
+      if (!Number.isInteger(a.step) || a.step < 1 || (n && a.step > n)) fail(`step: 1…${n || "n"} — the n-th card placed / spot found`);
+      anchor = { step: a.step };
+    }
+    person(sc, a.who);
+    const acts = actions(story);
+    if (a.action === undefined && a.walkTo === undefined) fail("action or walkTo: what `who` does then");
+    if (a.action !== undefined && !acts.has(a.action)) fail(`action '${a.action}': no such action${near(acts, a.action).length ? ` (near: ${near(acts, a.action).join(", ")})` : ""}`);
+    if (a.delay !== undefined && (typeof a.delay !== "number" || !(a.delay >= 0 && a.delay <= 60))) fail("delay: 0…60 s after it");
+    if (a.walkTo !== undefined && (typeof a.walkTo !== "number" || !(a.walkTo >= -60 && a.walkTo <= 380))) fail("walkTo: an x on the 320-px stage (-60…380)");
+    if (a.speed !== undefined && (typeof a.speed !== "number" || !(a.speed >= 4 && a.speed <= 160))) fail("speed: 4…160 px a second");
+    if (a.then !== undefined && a.then !== "exit" && !acts.has(a.then)) fail(`then '${a.then}': a pose or action once there, or exit`);
+    const d = Math.max(0, Math.round((Number(a.delay) || 0) * 10) / 10);
+    const key = Object.keys(anchor)[0];
+    if (!Array.isArray(sc.cues)) sc.cues = [];
+    let cue = sc.cues.find((c) => isObj(c) && c[key] === anchor[key] && (Number(c.delay) || 0) === d && Array.isArray(c.people) && Object.keys(c).every((k) => [key, "delay", "people"].includes(k)));
+    if (!cue) sc.cues.push((cue = { ...anchor, ...(d ? { delay: d } : {}), people: [] }));
+    // one move of a kind for `who` here: a new action replaces the old, a new walk the old walk
+    cue.people = cue.people.filter((mv) => !(isObj(mv) && mv.who === a.who && (a.walkTo !== undefined ? mv.walkTo !== undefined : mv.do !== undefined && mv.walkTo === undefined)));
+    cue.people.push(a.walkTo !== undefined
+      ? { who: a.who, walkTo: Math.round(a.walkTo), ...(a.speed !== undefined ? { speed: a.speed } : {}), ...(a.then !== undefined ? { then: a.then } : {}) }
+      : { who: a.who, do: a.action });
+    const on = key === "done" ? "done" : `${key} ${anchor[key]}`;
+    return { scene: sc.id, on, cues: sc.cues.filter((c) => isObj(c) && c[key] === anchor[key]).flatMap((c) => (c.people || []).map((mv) => `${mv.who} · ${mv.do || `→ ${mv.walkTo}${mv.then ? ` · ${mv.then}` : ""}`}${c.delay ? ` +${c.delay}s` : ""}`)) };
+  };
   const self = {
     insert_block: (story, a) => insertBlock(self, story, a),
+    build_reading(story, a) {
+      for (const k of ["vocab", "grammar", "quiz", "skip"]) if (a[k] !== undefined && !Array.isArray(a[k])) fail(`${k}: a list [ … ]`);
+      ["vocab", "grammar", "quiz"].forEach((k) => (a[k] || []).forEach((x, i) => { if (!isObj(x) || !x.id) fail(`${k}[${i}]: an object with its id`); }));
+      (a.vocab || []).forEach((v, i) => { if (!v.word || !v.meaningVi) fail(`vocab[${i}]: word and meaningVi`); });
+      (a.quiz || []).forEach((q, i) => {
+        if (!q.questionJa || !Array.isArray(q.options) || q.options.length < 2) fail(`quiz[${i}]: questionJa and 2+ options [{ja}]`);
+        if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) fail(`quiz[${i}].correctIndex: 0…${q.options.length - 1}`);
+      });
+      try { return ML.readingFromLines(story, a); } catch (err) { fail(err.message); }
+    },
     set_story(story, a) {
       const fields = isObj(a.fields) ? { ...a.fields } : a.fields;
-      // a title with furigana, as lesson_create takes it: titleJa (catalog, reader) gets the plain words, and the
-      // intro's title card that showed the old title shows the new one with its furigana
-      if (isObj(fields) && typeof fields.titleJa === "string" && fields.titleJa.includes("{")) {
-        const ruby = fields.titleJa.trim();
-        const bad = ML.rubyProblems(ruby);
-        if (bad.length) fail(`titleJa: ${bad.join("; ")} — viết {漢字|かんじ}, ví dụ {一日|いちにち}のあいさつ`);
-        fields.titleJa = ML.plainOf(ruby);
-        const card = story.scenes?.[0]?.titleCard;
-        if (isObj(card) && ML.plainOf(String(card.title || "")) === story.titleJa) card.title = ruby;
-      }
+      // the name and level as タヌ Studio's Thông tin bài sets them (ML.setStoryInfo): titleJa with furigana gives
+      // the catalog the plain words, and the intro's title card / the reader's heading / the `タヌ劇場 · N5` credit
+      // that showed the old values show the new ones
+      if (!isObj(fields)) fail("set_story: fields {…}");
+      for (const k of Object.keys(fields)) if (!STORY_FIELDS.has(k)) fail(`set_story: '${k}' cannot be set here`);
+      const info = {};
+      for (const k of ["titleJa", "titleVi", "level"]) if (typeof fields[k] === "string") { info[k] = fields[k]; delete fields[k]; }
+      let done = [];
+      // the field's own name in the message, as setFields says it (the Studio's form says tên bài)
+      try { done = ML.setStoryInfo(story, info); } catch (err) { fail(err.message.replace(/^tên bài \(日本語\)|^tên bài(?=:)/, "titleJa").replace(/^tên bài \(Việt\)/, "titleVi").replace(/^trình độ/, "level")); }
       setFields(story, fields, (k) => STORY_FIELDS.has(k), "set_story");
-      return { fields: Object.keys(fields) };
+      return { fields: [...done, ...Object.keys(fields)] };
     },
     add_scene(story, a) {
       const like = a.like !== undefined ? sceneOf(story, a.like) : a.after !== undefined ? sceneOf(story, a.after) : story.scenes[story.scenes.length - 1];
@@ -376,28 +430,8 @@ function makeOps(MM, motions, staged, blocks = {}) {
       return { scene: sc.id, removed: a.person };
     },
     add_voice(story, a) {
-      const v = typeof a.voice === "string" ? a.voice.trim() : "";
-      if (!/^[A-Za-z][\w-]{0,39}$/.test(v)) fail("voice: a short id (a-z 0-9 _ -) — the person id of the guest who speaks, or e.g. narr2");
-      if (!Number.isInteger(a.speakerId) || a.speakerId < 0 || a.speakerId >= 3000) fail("speakerId: a VOICEVOX talk style id (voicevox_list_speakers): ずんだもん 3, 猫使アル 55, 冥鳴ひまり 14 …");
-      story.voices = isObj(story.voices) ? story.voices : {};
-      const base = isObj(story.voices[v]) ? story.voices[v] : isObj(ML.VOICES[v]) ? ML.VOICES[v] : { speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 };
-      const spec = { ...clone(base), speakerId: a.speakerId };
-      const range = { speedScale: [0.5, 2], pitchScale: [-0.15, 0.15], intonationScale: [0, 2], pauseLengthScale: [0, 2] };
-      for (const [k, [lo, hi]] of Object.entries(range)) {
-        if (a[k] === undefined) continue;
-        if (typeof a[k] !== "number" || !(a[k] >= lo && a[k] <= hi)) fail(`${k}: ${lo}…${hi}`);
-        spec[k] = a[k];
-      }
-      if (a.name !== undefined) spec.name = String(a.name).trim() || undefined;
-      spec.label = a.label !== undefined ? String(a.label) : spec.name ? `${spec.name} (VOICEVOX ${a.speakerId})` : base.label || v;
-      if (spec.name === undefined) delete spec.name;
-      story.voices[v] = spec;
-      const lines = [];
-      for (const sc of story.scenes) if (isObj(sc)) for (const { line } of ML.spokenLines(sc)) if (isObj(line) && line.voice === v) {
-        if (spec.name && !ML.SPEAKER[v]) line.speakerLabel = spec.name;
-        lines.push(line.id);
-      }
-      return { voice: v, speakerId: spec.speakerId, label: spec.label, ...(spec.name ? { name: spec.name } : {}), lines };
+      // the same as the Studio's "giọng…" on a guest (lesson.js addVoice)
+      return ML.addVoice(story, a.voice, a.speakerId, a);
     },
     add_line(story, a) {
       const sc = sceneOf(story, a.scene);
@@ -455,6 +489,9 @@ function makeOps(MM, motions, staged, blocks = {}) {
       return { scene: sc.id, line: line.id, index: to };
     },
     add_cue(story, a) {
+      // a move when the player plays: the game done, a tap spot found, the n-th step made (cues.ts anchors) — before
+      // these, a fish shown when it is caught took a put_scene of the whole scene, its clips' mouths copied by hand
+      if (a.line === undefined && (a.done !== undefined || a.spot !== undefined || a.step !== undefined)) return gameCue(story, a);
       const { sc, line, index } = findLine(story, a.line);
       if (index < 0) fail(`line '${line.id}' is not in the scene's lines: cues follow scene.lines`);
       person(sc, a.who);

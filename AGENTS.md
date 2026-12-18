@@ -8,7 +8,7 @@ This repository is an interactive **2D Pixel Art Japanese Learning Platform & Fu
 
 ## Key Commands
 - Run backend unit tests & validate ALL lessons in `stories/index.json`:
-  `cd mcp-server && PYTHONPATH=. uv run pytest -v`
+  `cd mcp-server && PYTHONPATH=. uv run --extra dev pytest -v` (`--extra dev`: pytest in the project's venv; without it `uv run` may find a system pytest that lacks the deps)
 - Run frontend unit tests (`ruby.ts`, `dictation.ts`, stage engine, the sound WAVs = the synth — the stage's own sounds (`UI_SOUNDS`: click, scan, fanfare, transition, chime) are logged as sfx `ui:<name>` through `playStageSound`, so the MP4 has them):
   `cd web && npm test`
 - Lint (light, CI: code that cannot run, not style) — Python with Ruff (`[tool.ruff]` in `mcp-server/pyproject.toml`) / JS + TS with oxlint's correctness rules (`.oxlintrc.json`):

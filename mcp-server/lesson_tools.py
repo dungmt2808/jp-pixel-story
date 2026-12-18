@@ -161,7 +161,16 @@ def lesson_list() -> dict:
     """The cinema lessons (what the Studio's lesson tab opens) + what a lesson can use (voices, sets, characters,
     costumes, actions, staged scenes) + every lesson_edit op."""
     info = cli({"cmd": "info"})
-    return {"stories_dir": _shown(stories_dir()), "lessons": studio().list_lessons(), "studio": info}
+    return {"stories_dir": _shown(stories_dir()), "lessons": studio().list_lessons(), "studio": info, "vibe": vibe_names()}
+
+
+def vibe_names() -> dict[str, list[str]]:
+    """the names a scene's / a line's vibe fields take (set_scene light / bgm / overlays, a line's emote / sfx): the
+    validator's own lists, so an agent picks one instead of guessing ('village' is no bgm)"""
+    import content_validator as cv
+
+    return {"bgm": sorted(cv.VIBE_BGM), "light": sorted(cv.VIBE_LIGHTS), "overlays": sorted(cv.OVERLAY_NAMES),
+            "emote": sorted(cv.VIBE_EMOTES), "sfx": sorted(cv.VIBE_SFX)}
 
 
 def _game_summary(inter: dict) -> dict:

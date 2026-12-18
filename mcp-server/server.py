@@ -953,8 +953,8 @@ def _studio_call(fn, *args: Any, **kw: Any) -> str:
 def lesson_list() -> str:
     """タヌ Studio: the cinema lessons (id, titles, scene count, the build_story.py that writes it, if any) and what a
     lesson can use — voices (narr, tanu, piyo, daifuku), sets with their ground y and knobs, characters (cast +
-    guests), costumes, every mascot action, the Scene tab's staged scenes — and every lesson_edit op with its fields.
-    Start here."""
+    guests), costumes, every mascot action, the Scene tab's staged scenes, the vibe names (bgm, light, overlays,
+    emote, sfx) — and every lesson_edit op with its fields. Start here."""
     return _studio_call(lesson_tools.lesson_list)
 
 

@@ -1,0 +1,1898 @@
+{
+ "id": "ike-tsuri-taikai",
+ "engine": "cinema",
+ "series": "タヌ Studio",
+ "titleJa": "池の釣り大会",
+ "titleVi": "Hội thi câu cá ở ao — ～てもいい・～てはいけない・～なければならない",
+ "level": "JLPT N4",
+ "author": "タヌ Studio · MCP thử nghiệm N4",
+ "palette": "tsukimi",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  },
+  "neko": {
+   "label": "ネコ座長 (猫使アル)",
+   "speakerId": 56,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "tsuru": {
+   "label": "つる (冥鳴ひまり)",
+   "speakerId": 14,
+   "speedScale": 0.95,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.1
+  },
+  "kero": {
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08,
+   "speakerId": 42,
+   "name": "ケロ",
+   "label": "ケロ (VOICEVOX 42)"
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {}
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": []
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "type": "cinema_intro",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 430,
+    "tod": 0.25
+   },
+   "titleCard": {
+    "title": "{池|いけ}の{釣|つ}り{大会|たいかい}",
+    "subtitle": "Hội thi câu cá ở ao — ～てもいい・～てはいけない・～なければならない",
+    "credit": "タヌ劇場 · N4"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "lines": [
+    {
+     "id": "l01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "今日は、ころころ村の池で釣り大会があります。",
+     "jaRuby": "{今日|きょう}は、ころころ{村|むら}の{池|いけ}で{釣|つ}り{大会|たいかい}があります。",
+     "vi": "Hôm nay ở ao làng Korokoro có hội thi câu cá.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l01-313692e83e1e.mp3",
+     "durationSec": 3.413,
+     "ttsHash": "313692e83e1e",
+     "mouth": "0.00:n 0.19:o 0.42:a 0.60:n 0.98:o 1.34:n 1.41:u 1.48:a 1.60:o 1.67:i 1.81:e 2.06:u 2.12:i 2.25:a 2.31:i 2.46:a 2.53:i 2.66:a 2.85:i 2.90:n 2.95:a 3.16:n",
+     "moras": "0.10:キョ 0.28:オ 0.35:ワ 0.93:コ 1.04:ロ 1.12:コ 1.25:ロ 1.34:ム 1.46:ラ 1.55:ノ 1.67:イ 1.73:ケ 1.84:デ 1.93:ツ 2.10:リ 2.17:タ 2.31:イ 2.37:カ 2.53:イ 2.60:ガ 2.73:ア 2.82:リ 2.90:マ 3.02:ス"
+    },
+    {
+     "id": "l04",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "タヌとピヨも出ることにしました。",
+     "jaRuby": "タヌとピヨも{出|で}ることにしました。",
+     "vi": "Tanu và Piyo cũng quyết định tham gia.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l04-b57397f5b246.mp3",
+     "durationSec": 1.941,
+     "ttsHash": "b57397f5b246",
+     "mouth": "0.00:n 0.13:a 0.23:u 0.34:o 0.41:n 0.50:i 0.58:o 0.64:n 0.68:o 0.80:e 0.87:u 0.98:o 1.17:i 1.37:n 1.41:a 1.54:n 1.62:a 1.76:n",
+     "moras": "0.10:タ 0.20:ヌ 0.28:ト 0.41:ピ 0.53:ヨ 0.64:モ 0.75:デ 0.85:ル 0.92:コ 1.02:ト 1.13:ニ 1.24:シ 1.37:マ 1.48:シ 1.59:タ"
+    }
+   ]
+  },
+  {
+   "id": "michi",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 600,
+    "tod": 0.15
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": -20,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": -55,
+     "y": 176,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 1.1
+    }
+   },
+   "lines": [
+    {
+     "id": "l02",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ピヨ、早く！大会が始まってしまうよ！",
+     "jaRuby": "ピヨ、{早|はや}く！{大会|たいかい}が{始|はじ}まってしまうよ！",
+     "vi": "Piyo, nhanh lên! Hội thi bắt đầu mất bây giờ!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l02-37fd598a604d.mp3",
+     "durationSec": 4.032,
+     "ttsHash": "37fd598a604d",
+     "mouth": "0.00:n 0.21:i 0.35:o 0.53:n 0.99:a 1.31:u 1.43:n 1.91:a 2.03:i 2.19:a 2.31:i 2.43:a 2.74:i 2.80:n 2.87:a 3.00:n 3.11:e 3.25:i 3.32:n 3.39:a 3.52:u 3.66:o 3.85:n",
+     "moras": "0.10:ピ 0.29:ヨ 0.89:ハ 1.07:ヤ 1.25:ク 1.82:タ 2.03:イ 2.13:カ 2.31:イ 2.38:ガ 2.52:ハ 2.68:ジ 2.80:マ 3.00:ッ 3.05:テ 3.18:シ 3.32:マ 3.52:ウ 3.61:ヨ"
+    },
+    {
+     "id": "l03",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "待って！釣りざおを忘れたかもしれない…",
+     "jaRuby": "{待|ま}って！{釣|つ}りざおを{忘|わす}れたかもしれない…",
+     "vi": "Đợi đã! Hình như tớ quên cần câu rồi...",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l03-5486ebec3c60.mp3",
+     "durationSec": 2.848,
+     "ttsHash": "5486ebec3c60",
+     "mouth": "0.00:n 0.15:a 0.27:n 0.39:e 0.57:n 1.08:u 1.15:i 1.28:a 1.36:o 1.56:a 1.72:u 1.79:e 1.91:a 2.06:n 2.12:o 2.25:i 2.33:e 2.44:a 2.53:i 2.68:n",
+     "moras": "0.10:マ 0.27:ッ 0.34:テ 1.01:ツ 1.12:リ 1.24:ザ 1.36:オ 1.45:オ 1.52:ワ 1.63:ス 1.76:レ 1.88:タ 1.97:カ 2.06:モ 2.16:シ 2.30:レ 2.40:ナ 2.53:イ"
+    },
+    {
+     "id": "l05",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "あ、あった。きのう、かばんに入れておいたんだ。",
+     "jaRuby": "あ、あった。きのう、かばんに{入|い}れておいたんだ。",
+     "vi": "A, đây rồi. Hôm qua tớ đã cho sẵn vào cặp.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l05-95e9299f3d16.mp3",
+     "durationSec": 4.309,
+     "ttsHash": "95e9299f3d16",
+     "mouth": "0.00:n 0.10:a 0.30:n 0.92:a 1.11:n 1.30:a 1.49:n 1.99:i 2.07:o 2.34:n 2.89:a 2.96:n 3.00:a 3.08:n 3.21:i 3.38:e 3.55:o 3.67:i 3.81:a 3.88:n 3.99:a 4.14:n",
+     "moras": "0.10:ア 0.92:ア 1.11:ッ 1.23:タ 1.92:キ 2.04:ノ 2.15:オ 2.83:カ 2.96:バ 3.08:ン 3.16:ニ 3.29:イ 3.35:レ 3.47:テ 3.55:オ 3.67:イ 3.77:タ 3.88:ン 3.96:ダ"
+    }
+   ],
+   "stamp": "ĐƯỜNG RA AO · 8 GIỜ SÁNG",
+   "overlays": [
+    "leaves"
+   ],
+   "light": "morning",
+   "bgm": "happy",
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "walkTo": 170,
+       "speed": 50,
+       "then": "idle"
+      },
+      {
+       "who": "piyo",
+       "walkTo": 110,
+       "speed": 40,
+       "then": "idle"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "worried"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 0.6,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "surprise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "type": "cinema_dialogue",
+   "backdrop": "set:pond",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l06",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "いらっしゃい。釣りをする前に、ここに名前を書かなければなりません。",
+     "jaRuby": "いらっしゃい。{釣|つ}りをする{前|まえ}に、ここに{名前|なまえ}を{書|か}かなければなりません。",
+     "vi": "Chào mừng. Trước khi câu, các cậu phải viết tên vào đây.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l06-96bc2b5ce91c.mp3",
+     "durationSec": 6.517,
+     "ttsHash": "96bc2b5ce91c",
+     "mouth": "0.00:n 0.10:i 0.23:a 0.35:n 0.63:a 0.73:i 0.83:n 1.51:u 1.64:i 1.75:o 2.02:u 2.22:n 2.33:a 2.46:e 2.65:i 2.80:n 3.33:o 3.65:i 3.81:a 3.91:n 4.01:a 4.13:e 4.25:o 4.48:a 5.02:e 5.22:n 5.31:a 5.65:i 5.73:n 5.82:a 6.09:e 6.20:n",
+     "moras": "0.10:イ 0.18:ラ 0.35:ッ 0.48:シャ 0.73:イ 1.38:ツ 1.59:リ 1.75:オ 1.87:ス 2.09:ル 2.22:マ 2.46:エ 2.56:ニ 3.25:コ 3.39:コ 3.58:ニ 3.73:ナ 3.91:マ 4.13:エ 4.25:オ 4.35:カ 4.55:カ 4.73:ナ 4.88:ケ 5.09:レ 5.22:バ 5.41:ナ 5.60:リ 5.73:マ 5.91:セ 6.20:ン"
+    },
+    {
+     "id": "l07",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "はい。あの、池に入ってもいいですか。",
+     "jaRuby": "はい。あの、{池|いけ}に{入|はい}ってもいいですか。",
+     "vi": "Vâng. À mà, chúng cháu xuống ao được không ạ?",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l07-4546e59b8f9c.mp3",
+     "durationSec": 4.011,
+     "ttsHash": "4546e59b8f9c",
+     "mouth": "0.00:n 0.21:a 0.36:i 0.51:n 1.17:a 1.39:o 1.58:n 2.05:i 2.23:e 2.37:i 2.55:a 2.65:i 2.74:n 2.87:e 2.94:n 3.00:o 3.12:i 3.35:e 3.49:n 3.64:a 3.83:n",
+     "moras": "0.10:ハ 0.36:イ 1.17:ア 1.32:ノ 2.05:イ 2.17:ケ 2.33:ニ 2.46:ハ 2.65:イ 2.74:ッ 2.79:テ 2.94:モ 3.12:イ 3.21:イ 3.29:デ 3.45:ス 3.56:カ"
+    },
+    {
+     "id": "l08",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "いいえ、池に入ってはいけません。深いですから。",
+     "jaRuby": "いいえ、{池|いけ}に{入|はい}ってはいけません。{深|ふか}いですから。",
+     "vi": "Không, không được xuống ao. Vì ao sâu lắm.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l08-720e8e246862.mp3",
+     "durationSec": 4.939,
+     "ttsHash": "720e8e246862",
+     "mouth": "0.00:n 0.10:i 0.38:e 0.57:n 0.98:i 1.19:e 1.35:i 1.59:a 1.67:i 1.78:n 1.99:e 2.14:a 2.25:i 2.47:e 2.53:n 2.62:a 2.88:e 2.99:n 3.85:a 3.96:i 4.12:e 4.28:n 4.45:a 4.76:n",
+     "moras": "0.10:イ 0.21:イ 0.38:エ 0.98:イ 1.07:ケ 1.28:ニ 1.45:ハ 1.67:イ 1.78:ッ 1.92:テ 2.06:ワ 2.25:イ 2.33:ケ 2.53:マ 2.71:セ 2.99:ン 3.59:フ 3.71:カ 3.96:イ 4.04:デ 4.21:ス 4.34:カ 4.55:ラ"
+    },
+    {
+     "id": "l09",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "写真を撮ってもいいですか。",
+     "jaRuby": "{写真|しゃしん}を{撮|と}ってもいいですか。",
+     "vi": "Cháu chụp ảnh được không ạ?",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l09-ff8d26bc0091.mp3",
+     "durationSec": 1.856,
+     "ttsHash": "ff8d26bc0091",
+     "mouth": "0.00:n 0.20:a 0.38:i 0.47:n 0.52:o 0.79:n 0.89:e 0.94:n 1.00:o 1.05:i 1.26:e 1.40:n 1.50:a 1.68:n",
+     "moras": "0.10:シャ 0.26:シ 0.47:ン 0.52:オ 0.65:ト 0.79:ッ 0.85:テ 0.94:モ 1.05:イ 1.15:イ 1.22:デ 1.34:ス 1.43:カ"
+    },
+    {
+     "id": "l10",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "ええ、いいですよ。でも、大きい声を出さないでください。魚が逃げますから。",
+     "jaRuby": "ええ、いいですよ。でも、{大|おお}きい{声|こえ}を{出|だ}さないでください。{魚|さかな}が{逃|に}げますから。",
+     "vi": "Ừ, được chứ. Nhưng đừng nói to nhé. Cá sẽ chạy mất.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l10-38925d68bb85.mp3",
+     "durationSec": 8.277,
+     "ttsHash": "38925d68bb85",
+     "mouth": "0.00:n 0.10:e 0.38:n 0.88:i 1.15:e 1.34:n 1.50:o 1.67:n 2.46:e 2.55:n 2.66:o 2.81:n 3.34:o 3.70:i 4.01:o 4.13:e 4.25:o 4.42:a 4.91:i 5.08:e 5.28:u 5.40:a 5.75:i 5.86:n 6.39:a 7.09:i 7.26:e 7.36:n 7.45:a 7.62:n 7.79:a 8.10:n",
+     "moras": "0.10:エ 0.19:エ 0.88:イ 0.98:イ 1.07:デ 1.25:ス 1.40:ヨ 2.40:デ 2.55:モ 3.34:オ 3.44:オ 3.54:キ 3.77:イ 3.86:コ 4.13:エ 4.25:オ 4.34:ダ 4.51:サ 4.71:ナ 4.91:イ 4.99:デ 5.16:ク 5.34:ダ 5.49:サ 5.75:イ 6.30:サ 6.45:カ 6.64:ナ 6.83:ガ 7.01:ニ 7.18:ゲ 7.36:マ 7.55:ス 7.68:カ 7.89:ラ"
+    }
+   ],
+   "set": {},
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 110,
+     "y": 151,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 62,
+     "y": 153,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "kero": {
+     "kind": "mascot:kero",
+     "x": 236,
+     "y": 151,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "stamp": "AO LÀNG · BÀN ĐĂNG KÝ",
+   "overlays": [
+    "light_rays"
+   ],
+   "light": "day",
+   "bgm": "ukulele",
+   "interaction": {
+    "type": "drag",
+    "hint": "Kéo thẻ: được làm (○) hay không được (×)?",
+    "items": [
+     {
+      "id": "shashin",
+      "from": [
+       44,
+       186
+      ],
+      "to": [
+       40,
+       66
+      ],
+      "label": "{写真|しゃしん}を{撮|と}る",
+      "labelVi": "chụp ảnh",
+      "pool": "ok"
+     },
+     {
+      "id": "hairu",
+      "from": [
+       120,
+       186
+      ],
+      "to": [
+       280,
+       66
+      ],
+      "label": "{池|いけ}に{入|はい}る",
+      "labelVi": "xuống ao",
+      "pool": "ng"
+     },
+     {
+      "id": "namae",
+      "from": [
+       196,
+       186
+      ],
+      "to": [
+       40,
+       94
+      ],
+      "label": "{名前|なまえ}を{書|か}く",
+      "labelVi": "viết tên",
+      "pool": "ok"
+     },
+     {
+      "id": "koe",
+      "from": [
+       272,
+       186
+      ],
+      "to": [
+       280,
+       94
+      ],
+      "label": "{大|おお}きい{声|こえ}を{出|だ}す",
+      "labelVi": "nói to",
+      "pool": "ng"
+     }
+    ],
+    "doneLine": {
+     "id": "l11",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "よくできました。ルールを守れば、だれでも参加できますよ。",
+     "jaRuby": "よくできました。ルールを{守|まも}れば、だれでも{参加|さんか}できますよ。",
+     "vi": "Giỏi lắm. Nếu giữ đúng luật thì ai cũng tham gia được.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l11-dc2f103014ea.mp3",
+     "durationSec": 5.931,
+     "ttsHash": "dc2f103014ea",
+     "mouth": "0.00:n 0.16:o 0.33:u 0.47:e 0.68:i 0.73:n 0.82:a 0.98:n 1.19:a 1.34:n 1.93:u 2.28:o 2.39:n 2.49:a 2.58:n 2.68:o 2.83:e 2.93:n 3.03:a 3.18:n 3.67:a 3.81:e 4.08:n 4.18:o 4.42:a 4.53:n 4.72:a 4.88:e 5.08:i 5.13:n 5.22:a 5.42:n 5.58:o 5.75:n",
+     "moras": "0.10:ヨ 0.23:ク 0.39:デ 0.55:キ 0.73:マ 0.93:シ 1.04:タ 1.88:ル 2.02:ウ 2.14:ル 2.28:オ 2.39:マ 2.58:モ 2.77:レ 2.93:バ 3.61:ダ 3.77:レ 3.91:デ 4.08:モ 4.28:サ 4.53:ン 4.61:カ 4.80:デ 4.95:キ 5.13:マ 5.32:ス 5.48:ヨ"
+    }
+   },
+   "labels": [
+    {
+     "text": "○ してもいい",
+     "sub": "được làm",
+     "x": 40,
+     "y": 24,
+     "afterLine": 4
+    },
+    {
+     "text": "× してはいけない",
+     "sub": "không được",
+     "x": 270,
+     "y": 24,
+     "afterLine": 4
+    }
+   ],
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "kero",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "kero",
+       "do": "shock"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "hop"
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "people": [
+      {
+       "who": "kero",
+       "do": "nod"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsuri",
+   "type": "cinema_dialogue",
+   "backdrop": "set:pond",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l12",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "いよいよ大会が始まりました。",
+     "jaRuby": "いよいよ{大会|たいかい}が{始|はじ}まりました。",
+     "vi": "Cuối cùng hội thi cũng bắt đầu.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l12-30816bdb9dc4.mp3",
+     "durationSec": 2.059,
+     "ttsHash": "30816bdb9dc4",
+     "mouth": "0.00:n 0.10:i 0.27:o 0.37:i 0.47:o 0.60:a 0.67:i 0.81:a 0.87:i 0.98:a 1.26:i 1.30:n 1.34:a 1.45:i 1.49:n 1.53:a 1.66:n 1.75:a 1.88:n",
+     "moras": "0.10:イ 0.20:ヨ 0.37:イ 0.42:ヨ 0.53:タ 0.67:イ 0.72:カ 0.87:イ 0.93:ガ 1.04:ハ 1.18:ジ 1.30:マ 1.42:リ 1.49:マ 1.60:シ 1.71:タ"
+    },
+    {
+     "id": "l13",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "よし、投げるよ。えいっ！",
+     "jaRuby": "よし、{投|な}げるよ。えいっ！",
+     "vi": "Được rồi, quăng câu đây. Hây!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l13-600a866abad1.mp3",
+     "durationSec": 2.976,
+     "ttsHash": "600a866abad1",
+     "mouth": "0.00:n 0.18:o 0.37:i 0.51:n 1.08:a 1.24:e 1.38:u 1.53:o 1.74:n 2.33:e 2.58:i 2.71:n",
+     "moras": "0.10:ヨ 0.27:シ 1.00:ナ 1.17:ゲ 1.34:ル 1.48:ヨ 2.33:エ 2.58:イ 2.71:ッ"
+    },
+    {
+     "id": "l14",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "なかなか釣れないね。",
+     "jaRuby": "なかなか{釣|つ}れないね。",
+     "vi": "Mãi mà chưa câu được nhỉ.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l14-d2fa1616ff23.mp3",
+     "durationSec": 1.312,
+     "ttsHash": "d2fa1616ff23",
+     "mouth": "0.00:n 0.14:a 0.62:u 0.69:e 0.80:a 0.87:i 0.98:e 1.14:n",
+     "moras": "0.09:ナ 0.22:カ 0.32:ナ 0.44:カ 0.56:ツ 0.66:レ 0.75:ナ 0.87:イ 0.93:ネ"
+    },
+    {
+     "id": "l15",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "あっ、引いている！大きそうだ！",
+     "jaRuby": "あっ、{引|ひ}いている！{大|おお}きそうだ！",
+     "vi": "A, cá cắn rồi! Trông có vẻ to lắm!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l15-582889167036.mp3",
+     "durationSec": 3.189,
+     "ttsHash": "582889167036",
+     "mouth": "0.00:n 0.10:a 0.31:n 1.06:i 1.35:e 1.47:i 1.59:u 1.73:n 2.09:o 2.42:i 2.59:o 2.81:a 3.01:n",
+     "moras": "0.10:ア 0.31:ッ 0.95:ヒ 1.18:イ 1.28:テ 1.47:イ 1.55:ル 2.09:オ 2.23:オ 2.34:キ 2.50:ソ 2.67:オ 2.76:ダ",
+     "shot": "cu push_in"
+    }
+   ],
+   "set": {},
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 96,
+     "y": 151,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 40,
+     "y": 153,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "kero": {
+     "kind": "mascot:kero",
+     "x": 294,
+     "y": 151,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "stamp": "HỘI THI BẮT ĐẦU · 9 GIỜ",
+   "overlays": [
+    "light_rays"
+   ],
+   "light": "day",
+   "bgm": "calm",
+   "transition": "dissolve",
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "kero",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 0.8,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "cast"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wait_fish"
+      },
+      {
+       "who": "piyo",
+       "do": "think"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "reel"
+      },
+      {
+       "who": "piyo",
+       "do": "surprise"
+      }
+     ]
+    },
+    {
+     "done": true,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "show_fish"
+      }
+     ]
+    },
+    {
+     "done": true,
+     "delay": 0.4,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "spot": "uki",
+     "people": [
+      {
+       "who": "kero",
+       "do": "surprise"
+      }
+     ]
+    },
+    {
+     "done": true,
+     "delay": 1.2,
+     "people": [
+      {
+       "who": "kero",
+       "do": "happy"
+      }
+     ]
+    }
+   ],
+   "interaction": {
+    "type": "tap",
+    "hint": "Chạm vào phao để kéo cá lên!",
+    "spots": [
+     {
+      "id": "uki",
+      "x": 250,
+      "y": 168,
+      "r": 12,
+      "label": "うき",
+      "labelVi": "cái phao"
+     }
+    ],
+    "doneLine": {
+     "id": "l16",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "釣れた！こんなに大きい魚は初めて見ました！",
+     "jaRuby": "{釣|つ}れた！こんなに{大|おお}きい{魚|さかな}は{初|はじ}めて{見|み}ました！",
+     "vi": "Câu được rồi! Lần đầu tớ thấy con cá to thế này!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l16-6d8618baf559.mp3",
+     "durationSec": 4.032,
+     "ttsHash": "6d8618baf559",
+     "mouth": "0.00:n 0.22:u 0.32:e 0.51:a 0.68:n 1.11:o 1.24:n 1.34:a 1.51:i 1.60:o 1.93:i 2.16:a 2.90:i 2.96:n 3.02:e 3.24:n 3.30:i 3.36:n 3.42:a 3.54:n 3.66:a 3.85:n",
+     "moras": "0.10:ツ 0.29:レ 0.45:タ 1.02:コ 1.24:ン 1.30:ナ 1.45:ニ 1.60:オ 1.71:オ 1.83:キ 2.00:イ 2.09:サ 2.25:カ 2.38:ナ 2.52:ワ 2.65:ハ 2.83:ジ 2.96:メ 3.11:テ 3.24:ミ 3.36:マ 3.51:シ 3.60:タ"
+    }
+   }
+  },
+  {
+   "id": "hyoushou",
+   "type": "cinema_dialogue",
+   "backdrop": "set:pond",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l19",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "発表します。優勝はタヌさんです！",
+     "jaRuby": "{発表|はっぴょう}します。{優勝|ゆうしょう}はタヌさんです！",
+     "vi": "Xin công bố. Người thắng cuộc là Tanu!",
+     "shot": {
+      "size": "ms",
+      "move": "static",
+      "on": "kero"
+     },
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l19-64b49e48767e.mp3",
+     "durationSec": 3.755,
+     "ttsHash": "64b49e48767e",
+     "mouth": "0.00:n 0.15:a 0.24:n 0.45:o 0.77:i 0.83:n 0.92:a 1.14:n 1.85:u 2.17:o 2.41:a 2.77:u 3.00:a 3.11:n 3.28:e 3.49:n",
+     "moras": "0.10:ハ 0.24:ッ 0.38:ピョ 0.54:オ 0.63:シ 0.83:マ 1.03:ス 1.78:ユ 1.92:ウ 2.00:ショ 2.26:オ 2.33:ワ 2.49:タ 2.70:ヌ 2.85:サ 3.11:ン 3.20:デ 3.37:ス"
+    },
+    {
+     "id": "l20",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "やった！毎日練習しておいてよかった！",
+     "jaRuby": "やった！{毎日|まいにち}{練習|れんしゅう}しておいてよかった！",
+     "vi": "Yê! May mà ngày nào tớ cũng luyện tập!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l20-1b1fea774779.mp3",
+     "durationSec": 3.52,
+     "ttsHash": "1b1fea774779",
+     "mouth": "0.00:n 0.17:a 0.32:n 0.47:a 0.64:n 1.10:a 1.22:i 1.63:e 1.76:n 1.92:u 2.11:n 2.24:e 2.33:o 2.46:i 2.60:e 2.74:o 2.90:a 3.03:n 3.16:a 3.34:n",
+     "moras": "0.10:ヤ 0.32:ッ 0.39:タ 1.01:マ 1.22:イ 1.29:ニ 1.44:チ 1.59:レ 1.76:ン 1.82:シュ 1.99:ウ 2.07:シ 2.17:テ 2.33:オ 2.46:イ 2.54:テ 2.69:ヨ 2.83:カ 3.03:ッ 3.10:タ"
+    },
+    {
+     "id": "l21",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "おめでとう！来年はわたしも頑張らなければならないね。",
+     "jaRuby": "おめでとう！{来年|らいねん}はわたしも{頑張|がんば}らなければならないね。",
+     "vi": "Chúc mừng! Năm sau tớ cũng phải cố gắng mới được.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l21-fb8b8653fc2a.mp3",
+     "durationSec": 3.733,
+     "ttsHash": "fb8b8653fc2a",
+     "mouth": "0.00:n 0.10:o 0.14:n 0.21:e 0.47:o 0.74:n 1.23:a 1.32:i 1.44:e 1.50:n 1.64:a 1.98:i 2.02:n 2.08:o 2.20:a 2.29:n 2.39:a 2.71:e 2.85:n 2.89:a 3.28:i 3.40:e 3.56:n",
+     "moras": "0.10:オ 0.14:メ 0.28:デ 0.43:ト 0.55:オ 1.18:ラ 1.32:イ 1.39:ネ 1.50:ン 1.60:ワ 1.72:ワ 1.83:タ 1.91:シ 2.02:モ 2.15:ガ 2.29:ン 2.35:バ 2.45:ラ 2.53:ナ 2.65:ケ 2.76:レ 2.85:バ 2.95:ナ 3.06:ラ 3.15:ナ 3.28:イ 3.35:ネ"
+    },
+    {
+     "id": "l22",
+     "voice": "kero",
+     "speakerLabel": "ケロ",
+     "jaPlain": "来年もぜひ来てくださいね。",
+     "jaRuby": "{来年|らいねん}もぜひ{来|き}てくださいね。",
+     "vi": "Năm sau nhớ đến nữa nhé.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l22-1866d786067a.mp3",
+     "durationSec": 2.592,
+     "ttsHash": "1866d786067a",
+     "mouth": "0.00:n 0.15:a 0.28:i 0.46:e 0.59:n 0.77:o 0.95:e 1.10:n 1.26:i 1.42:e 1.60:u 1.72:a 2.07:i 2.25:e 2.41:n",
+     "moras": "0.10:ラ 0.28:イ 0.37:ネ 0.59:ン 0.67:モ 0.86:ゼ 1.03:ヒ 1.15:キ 1.31:テ 1.49:ク 1.66:ダ 1.81:サ 2.07:イ 2.15:ネ"
+    }
+   ],
+   "set": {},
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 100,
+     "y": 151,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 50,
+     "y": 153,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 1.1
+    },
+    "kero": {
+     "kind": "mascot:kero",
+     "x": 200,
+     "y": 151,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "stamp": "TRAO GIẢI · 11 GIỜ",
+   "overlays": [
+    "petals"
+   ],
+   "light": "day",
+   "bgm": "happy",
+   "transition": "cut",
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "kero",
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "hop"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 0.5,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "kero",
+       "do": "bow"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uta",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l17",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "帰り道、ふたりは歌を歌いました。",
+     "jaRuby": "{帰|かえ}り{道|みち}、ふたりは{歌|うた}を{歌|うた}いました。",
+     "vi": "Trên đường về, hai bạn cùng hát.",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l17-6a9d87eb58ea.mp3",
+     "durationSec": 2.837,
+     "ttsHash": "6a9d87eb58ea",
+     "mouth": "0.00:n 0.18:a 0.29:e 0.41:i 0.47:n 0.52:i 0.79:n 1.40:a 1.50:i 1.62:a 1.69:u 1.84:a 1.90:o 1.98:u 2.13:a 2.19:i 2.25:n 2.31:a 2.44:n 2.52:a 2.66:n",
+     "moras": "0.10:カ 0.29:エ 0.38:リ 0.47:ミ 0.57:チ 1.25:フ 1.37:タ 1.49:リ 1.56:ワ 1.69:ウ 1.76:タ 1.90:オ 1.98:ウ 2.06:タ 2.19:イ 2.25:マ 2.38:シ 2.49:タ"
+    },
+    {
+     "id": "l18",
+     "voice": "tanu",
+     "speakerLabel": "みんな ♪",
+     "jaPlain": "釣りをしてもいいですかはいしてもいいですよ池に入ってはいけませんルールを守って釣りをしよう",
+     "jaRuby": "{釣|つ}りを しても いいですか　はい しても いいですよ　{池|いけ}に {入|はい}っては いけません　ルールを {守|まも}って {釣|つ}りを しよう",
+     "vi": "♪ Câu cá có được không ạ? / Vâng, được chứ! … ♪",
+     "speakerId": 3003,
+     "lyrics": [
+      {
+       "at": 0,
+       "jaRuby": "♪ つりの うた ♪",
+       "vi": "♪ Bài hát câu cá ♪"
+      },
+      {
+       "at": 1.72,
+       "jaRuby": "{釣|つ}りを しても いいですか",
+       "vi": "Câu cá có được không ạ?",
+       "speakerLabel": "タヌ"
+      },
+      {
+       "at": 5.86,
+       "jaRuby": "はい しても いいですよ",
+       "vi": "Vâng, được chứ!",
+       "speakerLabel": "ピヨ"
+      },
+      {
+       "at": 9.99,
+       "jaRuby": "{池|いけ}に {入|はい}っては いけません",
+       "vi": "Không được xuống ao đâu nhé",
+       "speakerLabel": "タヌ・ピヨ"
+      },
+      {
+       "at": 14.13,
+       "jaRuby": "ルールを {守|まも}って {釣|つ}りを しよう",
+       "vi": "Giữ đúng luật, cùng đi câu nào!",
+       "speakerLabel": "タヌ・ピヨ"
+      }
+     ],
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l18-a219ecb778c6.mp3",
+     "durationSec": 23.4,
+     "mouth": "0.00:n 2.07:u 2.33:i 2.58:o 3.10:i 3.36:e 3.57:n 3.62:o 4.14:i 4.65:e 4.92:u 5.17:a 5.95:n 10.35:i 10.60:e 10.86:i 11.38:a 11.64:i 11.89:n 12.16:e 12.42:a 12.93:i 13.20:e 13.41:n 13.45:a 13.71:e 13.96:n 14.48:u 15.25:o 15.46:n 15.52:a 15.72:n 15.78:o 16.03:n 16.29:e 16.55:u 16.81:i 17.07:o 17.59:i 18.62:o 19.66:n",
+     "moras": "2.02 2.30 2.58 2.96 3.27 3.57 4.14 4.39 4.60 4.81 5.08 6.18 6.72 7.12 7.41 7.70 8.28 8.53 8.74 8.94 9.22 10.35 10.51 10.82 11.30 11.64 11.89 12.07 12.36 12.93 13.11 13.41 13.61 13.96 14.45 14.96 15.25 15.46 15.72 16.03 16.20 16.44 16.78 17.07 17.45 18.54",
+     "sfx": "none",
+     "songFingerprint": "a219ecb778c6",
+     "chorus": {
+      "piyo": "0.00:n 6.21:a 6.72:i 7.50:e 7.70:n 7.75:o 8.28:i 8.79:e 9.06:u 9.31:o 10.09:n 10.35:i 10.60:e 10.86:i 11.38:a 11.64:i 11.89:n 12.16:e 12.42:a 12.93:i 13.20:e 13.41:n 13.45:a 13.71:e 13.96:n 14.48:u 15.25:o 15.46:n 15.52:a 15.73:n 15.78:o 16.03:n 16.29:e 16.55:u 16.81:i 17.07:o 17.59:i 18.62:o 19.66:n"
+     },
+     "singers": {
+      "piyo": 3008
+     },
+     "songScore": {
+      "id": "tsuri_uta",
+      "bpm": 116,
+      "key": "C",
+      "band": "ukulele",
+      "title": {
+       "jaRuby": "♪ つりの うた ♪",
+       "vi": "♪ Bài hát câu cá ♪"
+      },
+      "phrases": [
+       {
+        "who": "tanu",
+        "jaRuby": "{釣|つ}りを しても いいですか",
+        "vi": "Câu cá có được không ạ?",
+        "notes": "つ:C4:.5 り:D4:.5 お:E4 し:E4:.5 て:F4:.5 も:G4 い:G4:.5 い:A4:.5 で:G4:.5 す:F4:.5 か:E4:1.5 _:.5",
+        "chords": "C | G C"
+       },
+       {
+        "who": "piyo",
+        "jaRuby": "はい しても いいですよ",
+        "vi": "Vâng, được chứ!",
+        "notes": "は:G4 い:E4 し:E4:.5 て:F4:.5 も:G4 い:A4:.5 い:G4:.5 で:F4:.5 す:E4:.5 よ:D4:1.5 _:.5",
+        "chords": "C | Dm G"
+       },
+       {
+        "who": "tanu",
+        "jaRuby": "{池|いけ}に {入|はい}っては いけません",
+        "vi": "Không được xuống ao đâu nhé",
+        "harmony": {
+         "who": "piyo",
+         "third": "below"
+        },
+        "notes": "い:E4:.5 け:E4:.5 に:F4 は:G4:.5 い:G4:.5 っ:G4:.5 て:A4:.5 わ:G4 い:E4:.5 け:F4:.5 ま:E4:.5 せ:D4:.5 ん:D4:.5 _:.5",
+        "chords": "Am | F G"
+       },
+       {
+        "who": "all",
+        "jaRuby": "ルールを {守|まも}って {釣|つ}りを しよう",
+        "vi": "Giữ đúng luật, cùng đi câu nào!",
+        "notes": "る:G4 る:E4:.5 お:G4:.5 ま:A4:.5 も:G4:.5 っ:G4:.5 て:E4:.5 つ:F4:.5 り:E4:.5 お:E4 し:D4:2 よ:C4:2 _:2",
+        "chords": "F | G | C"
+       }
+      ]
+     },
+     "ttsHash": "48b328e277e0"
+    }
+   ],
+   "set": {
+    "cam": 300,
+    "tod": 0.85
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 130,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 190,
+     "y": 176,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 1.1
+    }
+   },
+   "stamp": "ĐƯỜNG VỀ · HOÀNG HÔN",
+   "overlays": [
+    "leaves"
+   ],
+   "light": "golden",
+   "bgm": "none",
+   "transition": "fade",
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sing_sway_116"
+      },
+      {
+       "who": "piyo",
+       "do": "sing_sway_116"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sayonara",
+   "type": "cinema_dialogue",
+   "backdrop": "set:village",
+   "actors": [],
+   "set": {
+    "cam": 200,
+    "tod": 1
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 130,
+     "y": 174,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 196,
+     "y": 174,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    }
+   },
+   "lines": [
+    {
+     "id": "l23",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "じゃあ、またね！",
+     "jaRuby": "じゃあ、またね！",
+     "vi": "Thôi, hẹn gặp lại nhé!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l23-9dab05f0159a.mp3",
+     "durationSec": 1.877,
+     "ttsHash": "9dab05f0159a",
+     "mouth": "0.00:n 0.21:a 0.54:n 1.16:a 1.49:e 1.70:n",
+     "moras": "0.10:ジャ 0.35:ア 1.08:マ 1.27:タ 1.43:ネ"
+    },
+    {
+     "id": "l24",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "うん、またあした！",
+     "jaRuby": "うん、また あした！",
+     "vi": "Ừ, mai gặp nhé!",
+     "audioUrl": "/stories/ike-tsuri-taikai/audio/l24-e1af2f5548f7.mp3",
+     "durationSec": 1.739,
+     "ttsHash": "e1af2f5548f7",
+     "mouth": "0.00:n 0.10:u 0.18:n 0.96:a 1.32:n 1.40:a 1.57:n",
+     "moras": "0.10:ウ 0.18:ン 0.92:マ 1.06:タ 1.19:ア 1.25:シ 1.36:タ"
+    }
+   ],
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wave_bye"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "delay": 0.6,
+     "people": [
+      {
+       "who": "tanu",
+       "walkTo": -60,
+       "then": "exit"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reading": {
+  "sectionTitle": "池の釣り大会",
+  "subtitle": "Bài đọc · Hội thi câu cá ở ao — ～てもいい・～てはいけない・～なければならない",
+  "sentences": [
+   {
+    "id": "r01",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "今日は、ころころ村の池で釣り大会があります。",
+    "jaRuby": "{今日|きょう}は、ころころ{村|むら}の{池|いけ}で{釣|つ}り{大会|たいかい}があります。",
+    "vi": "Hôm nay ở ao làng Korokoro có hội thi câu cá.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l01-313692e83e1e.mp3",
+    "durationSec": 3.413,
+    "ttsHash": "313692e83e1e",
+    "mouth": "0.00:n 0.19:o 0.42:a 0.60:n 0.98:o 1.34:n 1.41:u 1.48:a 1.60:o 1.67:i 1.81:e 2.06:u 2.12:i 2.25:a 2.31:i 2.46:a 2.53:i 2.66:a 2.85:i 2.90:n 2.95:a 3.16:n",
+    "moras": "0.10:キョ 0.28:オ 0.35:ワ 0.93:コ 1.04:ロ 1.12:コ 1.25:ロ 1.34:ム 1.46:ラ 1.55:ノ 1.67:イ 1.73:ケ 1.84:デ 1.93:ツ 2.10:リ 2.17:タ 2.31:イ 2.37:カ 2.53:イ 2.60:ガ 2.73:ア 2.82:リ 2.90:マ 3.02:ス",
+    "highlightVocabIds": [
+     "tsuri",
+     "taikai",
+     "ike"
+    ]
+   },
+   {
+    "id": "r02",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "タヌとピヨも出ることにしました。",
+    "jaRuby": "タヌとピヨも{出|で}ることにしました。",
+    "vi": "Tanu và Piyo cũng quyết định tham gia.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l04-b57397f5b246.mp3",
+    "durationSec": 1.941,
+    "ttsHash": "b57397f5b246",
+    "mouth": "0.00:n 0.13:a 0.23:u 0.34:o 0.41:n 0.50:i 0.58:o 0.64:n 0.68:o 0.80:e 0.87:u 0.98:o 1.17:i 1.37:n 1.41:a 1.54:n 1.62:a 1.76:n",
+    "moras": "0.10:タ 0.20:ヌ 0.28:ト 0.41:ピ 0.53:ヨ 0.64:モ 0.75:デ 0.85:ル 0.92:コ 1.02:ト 1.13:ニ 1.24:シ 1.37:マ 1.48:シ 1.59:タ"
+   },
+   {
+    "id": "r03",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "ピヨ、早く！大会が始まってしまうよ！",
+    "jaRuby": "ピヨ、{早|はや}く！{大会|たいかい}が{始|はじ}まってしまうよ！",
+    "vi": "Piyo, nhanh lên! Hội thi bắt đầu mất bây giờ!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l02-37fd598a604d.mp3",
+    "durationSec": 4.032,
+    "ttsHash": "37fd598a604d",
+    "mouth": "0.00:n 0.21:i 0.35:o 0.53:n 0.99:a 1.31:u 1.43:n 1.91:a 2.03:i 2.19:a 2.31:i 2.43:a 2.74:i 2.80:n 2.87:a 3.00:n 3.11:e 3.25:i 3.32:n 3.39:a 3.52:u 3.66:o 3.85:n",
+    "moras": "0.10:ピ 0.29:ヨ 0.89:ハ 1.07:ヤ 1.25:ク 1.82:タ 2.03:イ 2.13:カ 2.31:イ 2.38:ガ 2.52:ハ 2.68:ジ 2.80:マ 3.00:ッ 3.05:テ 3.18:シ 3.32:マ 3.52:ウ 3.61:ヨ",
+    "highlightVocabIds": [
+     "taikai"
+    ]
+   },
+   {
+    "id": "r04",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "待って！釣りざおを忘れたかもしれない…",
+    "jaRuby": "{待|ま}って！{釣|つ}りざおを{忘|わす}れたかもしれない…",
+    "vi": "Đợi đã! Hình như tớ quên cần câu rồi...",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l03-5486ebec3c60.mp3",
+    "durationSec": 2.848,
+    "ttsHash": "5486ebec3c60",
+    "mouth": "0.00:n 0.15:a 0.27:n 0.39:e 0.57:n 1.08:u 1.15:i 1.28:a 1.36:o 1.56:a 1.72:u 1.79:e 1.91:a 2.06:n 2.12:o 2.25:i 2.33:e 2.44:a 2.53:i 2.68:n",
+    "moras": "0.10:マ 0.27:ッ 0.34:テ 1.01:ツ 1.12:リ 1.24:ザ 1.36:オ 1.45:オ 1.52:ワ 1.63:ス 1.76:レ 1.88:タ 1.97:カ 2.06:モ 2.16:シ 2.30:レ 2.40:ナ 2.53:イ",
+    "highlightVocabIds": [
+     "tsuri"
+    ]
+   },
+   {
+    "id": "r05",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "あ、あった。きのう、かばんに入れておいたんだ。",
+    "jaRuby": "あ、あった。きのう、かばんに{入|い}れておいたんだ。",
+    "vi": "A, đây rồi. Hôm qua tớ đã cho sẵn vào cặp.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l05-95e9299f3d16.mp3",
+    "durationSec": 4.309,
+    "ttsHash": "95e9299f3d16",
+    "mouth": "0.00:n 0.10:a 0.30:n 0.92:a 1.11:n 1.30:a 1.49:n 1.99:i 2.07:o 2.34:n 2.89:a 2.96:n 3.00:a 3.08:n 3.21:i 3.38:e 3.55:o 3.67:i 3.81:a 3.88:n 3.99:a 4.14:n",
+    "moras": "0.10:ア 0.92:ア 1.11:ッ 1.23:タ 1.92:キ 2.04:ノ 2.15:オ 2.83:カ 2.96:バ 3.08:ン 3.16:ニ 3.29:イ 3.35:レ 3.47:テ 3.55:オ 3.67:イ 3.77:タ 3.88:ン 3.96:ダ"
+   },
+   {
+    "id": "r06",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "いらっしゃい。釣りをする前に、ここに名前を書かなければなりません。",
+    "jaRuby": "いらっしゃい。{釣|つ}りをする{前|まえ}に、ここに{名前|なまえ}を{書|か}かなければなりません。",
+    "vi": "Chào mừng. Trước khi câu, các cậu phải viết tên vào đây.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l06-96bc2b5ce91c.mp3",
+    "durationSec": 6.517,
+    "ttsHash": "96bc2b5ce91c",
+    "mouth": "0.00:n 0.10:i 0.23:a 0.35:n 0.63:a 0.73:i 0.83:n 1.51:u 1.64:i 1.75:o 2.02:u 2.22:n 2.33:a 2.46:e 2.65:i 2.80:n 3.33:o 3.65:i 3.81:a 3.91:n 4.01:a 4.13:e 4.25:o 4.48:a 5.02:e 5.22:n 5.31:a 5.65:i 5.73:n 5.82:a 6.09:e 6.20:n",
+    "moras": "0.10:イ 0.18:ラ 0.35:ッ 0.48:シャ 0.73:イ 1.38:ツ 1.59:リ 1.75:オ 1.87:ス 2.09:ル 2.22:マ 2.46:エ 2.56:ニ 3.25:コ 3.39:コ 3.58:ニ 3.73:ナ 3.91:マ 4.13:エ 4.25:オ 4.35:カ 4.55:カ 4.73:ナ 4.88:ケ 5.09:レ 5.22:バ 5.41:ナ 5.60:リ 5.73:マ 5.91:セ 6.20:ン",
+    "highlightVocabIds": [
+     "tsuri"
+    ]
+   },
+   {
+    "id": "r07",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "はい。あの、池に入ってもいいですか。",
+    "jaRuby": "はい。あの、{池|いけ}に{入|はい}ってもいいですか。",
+    "vi": "Vâng. À mà, chúng cháu xuống ao được không ạ?",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l07-4546e59b8f9c.mp3",
+    "durationSec": 4.011,
+    "ttsHash": "4546e59b8f9c",
+    "mouth": "0.00:n 0.21:a 0.36:i 0.51:n 1.17:a 1.39:o 1.58:n 2.05:i 2.23:e 2.37:i 2.55:a 2.65:i 2.74:n 2.87:e 2.94:n 3.00:o 3.12:i 3.35:e 3.49:n 3.64:a 3.83:n",
+    "moras": "0.10:ハ 0.36:イ 1.17:ア 1.32:ノ 2.05:イ 2.17:ケ 2.33:ニ 2.46:ハ 2.65:イ 2.74:ッ 2.79:テ 2.94:モ 3.12:イ 3.21:イ 3.29:デ 3.45:ス 3.56:カ",
+    "highlightVocabIds": [
+     "ike"
+    ]
+   },
+   {
+    "id": "r08",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "いいえ、池に入ってはいけません。深いですから。",
+    "jaRuby": "いいえ、{池|いけ}に{入|はい}ってはいけません。{深|ふか}いですから。",
+    "vi": "Không, không được xuống ao. Vì ao sâu lắm.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l08-720e8e246862.mp3",
+    "durationSec": 4.939,
+    "ttsHash": "720e8e246862",
+    "mouth": "0.00:n 0.10:i 0.38:e 0.57:n 0.98:i 1.19:e 1.35:i 1.59:a 1.67:i 1.78:n 1.99:e 2.14:a 2.25:i 2.47:e 2.53:n 2.62:a 2.88:e 2.99:n 3.85:a 3.96:i 4.12:e 4.28:n 4.45:a 4.76:n",
+    "moras": "0.10:イ 0.21:イ 0.38:エ 0.98:イ 1.07:ケ 1.28:ニ 1.45:ハ 1.67:イ 1.78:ッ 1.92:テ 2.06:ワ 2.25:イ 2.33:ケ 2.53:マ 2.71:セ 2.99:ン 3.59:フ 3.71:カ 3.96:イ 4.04:デ 4.21:ス 4.34:カ 4.55:ラ",
+    "highlightVocabIds": [
+     "ike"
+    ]
+   },
+   {
+    "id": "r09",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "写真を撮ってもいいですか。",
+    "jaRuby": "{写真|しゃしん}を{撮|と}ってもいいですか。",
+    "vi": "Cháu chụp ảnh được không ạ?",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l09-ff8d26bc0091.mp3",
+    "durationSec": 1.856,
+    "ttsHash": "ff8d26bc0091",
+    "mouth": "0.00:n 0.20:a 0.38:i 0.47:n 0.52:o 0.79:n 0.89:e 0.94:n 1.00:o 1.05:i 1.26:e 1.40:n 1.50:a 1.68:n",
+    "moras": "0.10:シャ 0.26:シ 0.47:ン 0.52:オ 0.65:ト 0.79:ッ 0.85:テ 0.94:モ 1.05:イ 1.15:イ 1.22:デ 1.34:ス 1.43:カ"
+   },
+   {
+    "id": "r10",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "ええ、いいですよ。でも、大きい声を出さないでください。魚が逃げますから。",
+    "jaRuby": "ええ、いいですよ。でも、{大|おお}きい{声|こえ}を{出|だ}さないでください。{魚|さかな}が{逃|に}げますから。",
+    "vi": "Ừ, được chứ. Nhưng đừng nói to nhé. Cá sẽ chạy mất.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l10-38925d68bb85.mp3",
+    "durationSec": 8.277,
+    "ttsHash": "38925d68bb85",
+    "mouth": "0.00:n 0.10:e 0.38:n 0.88:i 1.15:e 1.34:n 1.50:o 1.67:n 2.46:e 2.55:n 2.66:o 2.81:n 3.34:o 3.70:i 4.01:o 4.13:e 4.25:o 4.42:a 4.91:i 5.08:e 5.28:u 5.40:a 5.75:i 5.86:n 6.39:a 7.09:i 7.26:e 7.36:n 7.45:a 7.62:n 7.79:a 8.10:n",
+    "moras": "0.10:エ 0.19:エ 0.88:イ 0.98:イ 1.07:デ 1.25:ス 1.40:ヨ 2.40:デ 2.55:モ 3.34:オ 3.44:オ 3.54:キ 3.77:イ 3.86:コ 4.13:エ 4.25:オ 4.34:ダ 4.51:サ 4.71:ナ 4.91:イ 4.99:デ 5.16:ク 5.34:ダ 5.49:サ 5.75:イ 6.30:サ 6.45:カ 6.64:ナ 6.83:ガ 7.01:ニ 7.18:ゲ 7.36:マ 7.55:ス 7.68:カ 7.89:ラ",
+    "highlightVocabIds": [
+     "nigeru"
+    ]
+   },
+   {
+    "id": "r11",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "よくできました。ルールを守れば、だれでも参加できますよ。",
+    "jaRuby": "よくできました。ルールを{守|まも}れば、だれでも{参加|さんか}できますよ。",
+    "vi": "Giỏi lắm. Nếu giữ đúng luật thì ai cũng tham gia được.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l11-dc2f103014ea.mp3",
+    "durationSec": 5.931,
+    "ttsHash": "dc2f103014ea",
+    "mouth": "0.00:n 0.16:o 0.33:u 0.47:e 0.68:i 0.73:n 0.82:a 0.98:n 1.19:a 1.34:n 1.93:u 2.28:o 2.39:n 2.49:a 2.58:n 2.68:o 2.83:e 2.93:n 3.03:a 3.18:n 3.67:a 3.81:e 4.08:n 4.18:o 4.42:a 4.53:n 4.72:a 4.88:e 5.08:i 5.13:n 5.22:a 5.42:n 5.58:o 5.75:n",
+    "moras": "0.10:ヨ 0.23:ク 0.39:デ 0.55:キ 0.73:マ 0.93:シ 1.04:タ 1.88:ル 2.02:ウ 2.14:ル 2.28:オ 2.39:マ 2.58:モ 2.77:レ 2.93:バ 3.61:ダ 3.77:レ 3.91:デ 4.08:モ 4.28:サ 4.53:ン 4.61:カ 4.80:デ 4.95:キ 5.13:マ 5.32:ス 5.48:ヨ",
+    "highlightVocabIds": [
+     "mamoru",
+     "sanka"
+    ]
+   },
+   {
+    "id": "r12",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "いよいよ大会が始まりました。",
+    "jaRuby": "いよいよ{大会|たいかい}が{始|はじ}まりました。",
+    "vi": "Cuối cùng hội thi cũng bắt đầu.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l12-30816bdb9dc4.mp3",
+    "durationSec": 2.059,
+    "ttsHash": "30816bdb9dc4",
+    "mouth": "0.00:n 0.10:i 0.27:o 0.37:i 0.47:o 0.60:a 0.67:i 0.81:a 0.87:i 0.98:a 1.26:i 1.30:n 1.34:a 1.45:i 1.49:n 1.53:a 1.66:n 1.75:a 1.88:n",
+    "moras": "0.10:イ 0.20:ヨ 0.37:イ 0.42:ヨ 0.53:タ 0.67:イ 0.72:カ 0.87:イ 0.93:ガ 1.04:ハ 1.18:ジ 1.30:マ 1.42:リ 1.49:マ 1.60:シ 1.71:タ",
+    "highlightVocabIds": [
+     "taikai"
+    ]
+   },
+   {
+    "id": "r13",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "よし、投げるよ。えいっ！",
+    "jaRuby": "よし、{投|な}げるよ。えいっ！",
+    "vi": "Được rồi, quăng câu đây. Hây!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l13-600a866abad1.mp3",
+    "durationSec": 2.976,
+    "ttsHash": "600a866abad1",
+    "mouth": "0.00:n 0.18:o 0.37:i 0.51:n 1.08:a 1.24:e 1.38:u 1.53:o 1.74:n 2.33:e 2.58:i 2.71:n",
+    "moras": "0.10:ヨ 0.27:シ 1.00:ナ 1.17:ゲ 1.34:ル 1.48:ヨ 2.33:エ 2.58:イ 2.71:ッ"
+   },
+   {
+    "id": "r14",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "なかなか釣れないね。",
+    "jaRuby": "なかなか{釣|つ}れないね。",
+    "vi": "Mãi mà chưa câu được nhỉ.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l14-d2fa1616ff23.mp3",
+    "durationSec": 1.312,
+    "ttsHash": "d2fa1616ff23",
+    "mouth": "0.00:n 0.14:a 0.62:u 0.69:e 0.80:a 0.87:i 0.98:e 1.14:n",
+    "moras": "0.09:ナ 0.22:カ 0.32:ナ 0.44:カ 0.56:ツ 0.66:レ 0.75:ナ 0.87:イ 0.93:ネ",
+    "highlightVocabIds": [
+     "tsuri"
+    ]
+   },
+   {
+    "id": "r15",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "あっ、引いている！大きそうだ！",
+    "jaRuby": "あっ、{引|ひ}いている！{大|おお}きそうだ！",
+    "vi": "A, cá cắn rồi! Trông có vẻ to lắm!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l15-582889167036.mp3",
+    "durationSec": 3.189,
+    "ttsHash": "582889167036",
+    "mouth": "0.00:n 0.10:a 0.31:n 1.06:i 1.35:e 1.47:i 1.59:u 1.73:n 2.09:o 2.42:i 2.59:o 2.81:a 3.01:n",
+    "moras": "0.10:ア 0.31:ッ 0.95:ヒ 1.18:イ 1.28:テ 1.47:イ 1.55:ル 2.09:オ 2.23:オ 2.34:キ 2.50:ソ 2.67:オ 2.76:ダ"
+   },
+   {
+    "id": "r16",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "釣れた！こんなに大きい魚は初めて見ました！",
+    "jaRuby": "{釣|つ}れた！こんなに{大|おお}きい{魚|さかな}は{初|はじ}めて{見|み}ました！",
+    "vi": "Câu được rồi! Lần đầu tớ thấy con cá to thế này!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l16-6d8618baf559.mp3",
+    "durationSec": 4.032,
+    "ttsHash": "6d8618baf559",
+    "mouth": "0.00:n 0.22:u 0.32:e 0.51:a 0.68:n 1.11:o 1.24:n 1.34:a 1.51:i 1.60:o 1.93:i 2.16:a 2.90:i 2.96:n 3.02:e 3.24:n 3.30:i 3.36:n 3.42:a 3.54:n 3.66:a 3.85:n",
+    "moras": "0.10:ツ 0.29:レ 0.45:タ 1.02:コ 1.24:ン 1.30:ナ 1.45:ニ 1.60:オ 1.71:オ 1.83:キ 2.00:イ 2.09:サ 2.25:カ 2.38:ナ 2.52:ワ 2.65:ハ 2.83:ジ 2.96:メ 3.11:テ 3.24:ミ 3.36:マ 3.51:シ 3.60:タ",
+    "highlightVocabIds": [
+     "tsuri"
+    ]
+   },
+   {
+    "id": "r17",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "発表します。優勝はタヌさんです！",
+    "jaRuby": "{発表|はっぴょう}します。{優勝|ゆうしょう}はタヌさんです！",
+    "vi": "Xin công bố. Người thắng cuộc là Tanu!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l19-64b49e48767e.mp3",
+    "durationSec": 3.755,
+    "ttsHash": "64b49e48767e",
+    "mouth": "0.00:n 0.15:a 0.24:n 0.45:o 0.77:i 0.83:n 0.92:a 1.14:n 1.85:u 2.17:o 2.41:a 2.77:u 3.00:a 3.11:n 3.28:e 3.49:n",
+    "moras": "0.10:ハ 0.24:ッ 0.38:ピョ 0.54:オ 0.63:シ 0.83:マ 1.03:ス 1.78:ユ 1.92:ウ 2.00:ショ 2.26:オ 2.33:ワ 2.49:タ 2.70:ヌ 2.85:サ 3.11:ン 3.20:デ 3.37:ス",
+    "highlightVocabIds": [
+     "yuushou"
+    ]
+   },
+   {
+    "id": "r18",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "やった！毎日練習しておいてよかった！",
+    "jaRuby": "やった！{毎日|まいにち}{練習|れんしゅう}しておいてよかった！",
+    "vi": "Yê! May mà ngày nào tớ cũng luyện tập!",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l20-1b1fea774779.mp3",
+    "durationSec": 3.52,
+    "ttsHash": "1b1fea774779",
+    "mouth": "0.00:n 0.17:a 0.32:n 0.47:a 0.64:n 1.10:a 1.22:i 1.63:e 1.76:n 1.92:u 2.11:n 2.24:e 2.33:o 2.46:i 2.60:e 2.74:o 2.90:a 3.03:n 3.16:a 3.34:n",
+    "moras": "0.10:ヤ 0.32:ッ 0.39:タ 1.01:マ 1.22:イ 1.29:ニ 1.44:チ 1.59:レ 1.76:ン 1.82:シュ 1.99:ウ 2.07:シ 2.17:テ 2.33:オ 2.46:イ 2.54:テ 2.69:ヨ 2.83:カ 3.03:ッ 3.10:タ",
+    "highlightVocabIds": [
+     "renshuu"
+    ]
+   },
+   {
+    "id": "r19",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "おめでとう！来年はわたしも頑張らなければならないね。",
+    "jaRuby": "おめでとう！{来年|らいねん}はわたしも{頑張|がんば}らなければならないね。",
+    "vi": "Chúc mừng! Năm sau tớ cũng phải cố gắng mới được.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l21-fb8b8653fc2a.mp3",
+    "durationSec": 3.733,
+    "ttsHash": "fb8b8653fc2a",
+    "mouth": "0.00:n 0.10:o 0.14:n 0.21:e 0.47:o 0.74:n 1.23:a 1.32:i 1.44:e 1.50:n 1.64:a 1.98:i 2.02:n 2.08:o 2.20:a 2.29:n 2.39:a 2.71:e 2.85:n 2.89:a 3.28:i 3.40:e 3.56:n",
+    "moras": "0.10:オ 0.14:メ 0.28:デ 0.43:ト 0.55:オ 1.18:ラ 1.32:イ 1.39:ネ 1.50:ン 1.60:ワ 1.72:ワ 1.83:タ 1.91:シ 2.02:モ 2.15:ガ 2.29:ン 2.35:バ 2.45:ラ 2.53:ナ 2.65:ケ 2.76:レ 2.85:バ 2.95:ナ 3.06:ラ 3.15:ナ 3.28:イ 3.35:ネ"
+   },
+   {
+    "id": "r20",
+    "voice": "kero",
+    "speakerLabel": "ケロ",
+    "jaPlain": "来年もぜひ来てくださいね。",
+    "jaRuby": "{来年|らいねん}もぜひ{来|き}てくださいね。",
+    "vi": "Năm sau nhớ đến nữa nhé.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l22-1866d786067a.mp3",
+    "durationSec": 2.592,
+    "ttsHash": "1866d786067a",
+    "mouth": "0.00:n 0.15:a 0.28:i 0.46:e 0.59:n 0.77:o 0.95:e 1.10:n 1.26:i 1.42:e 1.60:u 1.72:a 2.07:i 2.25:e 2.41:n",
+    "moras": "0.10:ラ 0.28:イ 0.37:ネ 0.59:ン 0.67:モ 0.86:ゼ 1.03:ヒ 1.15:キ 1.31:テ 1.49:ク 1.66:ダ 1.81:サ 2.07:イ 2.15:ネ"
+   },
+   {
+    "id": "r21",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "帰り道、ふたりは歌を歌いました。",
+    "jaRuby": "{帰|かえ}り{道|みち}、ふたりは{歌|うた}を{歌|うた}いました。",
+    "vi": "Trên đường về, hai bạn cùng hát.",
+    "audioUrl": "/stories/ike-tsuri-taikai/audio/l17-6a9d87eb58ea.mp3",
+    "durationSec": 2.837,
+    "ttsHash": "6a9d87eb58ea",
+    "mouth": "0.00:n 0.18:a 0.29:e 0.41:i 0.47:n 0.52:i 0.79:n 1.40:a 1.50:i 1.62:a 1.69:u 1.84:a 1.90:o 1.98:u 2.13:a 2.19:i 2.25:n 2.31:a 2.44:n 2.52:a 2.66:n",
+    "moras": "0.10:カ 0.29:エ 0.38:リ 0.47:ミ 0.57:チ 1.25:フ 1.37:タ 1.49:リ 1.56:ワ 1.69:ウ 1.76:タ 1.90:オ 1.98:ウ 2.06:タ 2.19:イ 2.25:マ 2.38:シ 2.49:タ"
+   }
+  ],
+  "chapters": [
+   {
+    "id": "ch1",
+    "title": "{釣|つ}り{大会|たいかい}の{日|ひ}",
+    "titleVi": "Ngày hội thi",
+    "sentenceIds": [
+     "r01",
+     "r02"
+    ],
+    "scene": "intro"
+   },
+   {
+    "id": "ch2",
+    "title": "{池|いけ}へ",
+    "titleVi": "Ra ao",
+    "sentenceIds": [
+     "r03",
+     "r04",
+     "r05"
+    ],
+    "scene": "michi"
+   },
+   {
+    "id": "ch3",
+    "title": "{池|いけ}のルール",
+    "titleVi": "Luật của ao",
+    "sentenceIds": [
+     "r06",
+     "r07",
+     "r08",
+     "r09",
+     "r10",
+     "r11"
+    ],
+    "scene": "rules"
+   },
+   {
+    "id": "ch4",
+    "title": "{大|おお}きい{魚|さかな}",
+    "titleVi": "Con cá to",
+    "sentenceIds": [
+     "r12",
+     "r13",
+     "r14",
+     "r15",
+     "r16"
+    ],
+    "scene": "tsuri"
+   },
+   {
+    "id": "ch5",
+    "title": "{優勝|ゆうしょう}",
+    "titleVi": "Vô địch",
+    "sentenceIds": [
+     "r17",
+     "r18",
+     "r19",
+     "r20"
+    ],
+    "scene": "hyoushou"
+   },
+   {
+    "id": "ch6",
+    "title": "{帰|かえ}り{道|みち}",
+    "titleVi": "Đường về",
+    "sentenceIds": [
+     "r21"
+    ],
+    "scene": "uta"
+   }
+  ],
+  "vocab": [
+   {
+    "id": "tsuri",
+    "word": "釣り",
+    "reading": "つり",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Câu cá",
+    "hanViet": "ĐIẾU",
+    "forms": [
+     "釣り",
+     "釣れ"
+    ]
+   },
+   {
+    "id": "taikai",
+    "word": "大会",
+    "reading": "たいかい",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Hội thi, đại hội",
+    "hanViet": "ĐẠI HỘI"
+   },
+   {
+    "id": "ike",
+    "word": "池",
+    "reading": "いけ",
+    "level": "N4",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Ao",
+    "hanViet": "TRÌ"
+   },
+   {
+    "id": "mamoru",
+    "word": "守る",
+    "reading": "まもる",
+    "level": "N4",
+    "partOfSpeech": "Động từ nhóm 1",
+    "meaningVi": "Giữ (luật, lời hứa)",
+    "hanViet": "THỦ",
+    "forms": [
+     "守れ",
+     "守っ"
+    ]
+   },
+   {
+    "id": "sanka",
+    "word": "参加",
+    "reading": "さんか",
+    "level": "N4",
+    "partOfSpeech": "Danh từ / する",
+    "meaningVi": "Tham gia",
+    "hanViet": "THAM GIA"
+   },
+   {
+    "id": "nigeru",
+    "word": "逃げる",
+    "reading": "にげる",
+    "level": "N4",
+    "partOfSpeech": "Động từ nhóm 2",
+    "meaningVi": "Chạy trốn",
+    "hanViet": "ĐÀO",
+    "forms": [
+     "逃げ"
+    ]
+   },
+   {
+    "id": "yuushou",
+    "word": "優勝",
+    "reading": "ゆうしょう",
+    "level": "N3",
+    "partOfSpeech": "Danh từ",
+    "meaningVi": "Vô địch, giải nhất",
+    "hanViet": "ƯU THẮNG"
+   },
+   {
+    "id": "renshuu",
+    "word": "練習",
+    "reading": "れんしゅう",
+    "level": "N4",
+    "partOfSpeech": "Danh từ / する",
+    "meaningVi": "Luyện tập",
+    "hanViet": "LUYỆN TẬP"
+   }
+  ],
+  "grammar": [
+   {
+    "id": "g_temoii",
+    "pattern": "〜てもいいですか",
+    "level": "N4",
+    "meaningVi": "… được không? (xin phép)",
+    "explanation": "Thể て + もいいですか: hỏi xem mình có được làm gì không. Trả lời: いいですよ / 〜てはいけません.",
+    "exampleRuby": "{写真|しゃしん}を{撮|と}ってもいいですか。",
+    "exampleVi": "Cháu chụp ảnh được không ạ?",
+    "exampleJa": "写真を撮ってもいいですか。"
+   },
+   {
+    "id": "g_tewaikenai",
+    "pattern": "〜てはいけません",
+    "level": "N4",
+    "meaningVi": "Không được … (cấm)",
+    "explanation": "Thể て + はいけません: luật lệ, điều cấm. Nói thân mật: 〜ちゃだめ.",
+    "exampleRuby": "{池|いけ}に{入|はい}ってはいけません。",
+    "exampleVi": "Không được xuống ao.",
+    "exampleJa": "池に入ってはいけません。"
+   },
+   {
+    "id": "g_nakereba",
+    "pattern": "〜なければなりません",
+    "level": "N4",
+    "meaningVi": "Phải …",
+    "explanation": "Thể ない bỏ い + ければなりません: việc bắt buộc phải làm.",
+    "exampleRuby": "ここに{名前|なまえ}を{書|か}かなければなりません。",
+    "exampleVi": "Phải viết tên vào đây.",
+    "exampleJa": "ここに名前を書かなければなりません。"
+   },
+   {
+    "id": "g_teoku",
+    "pattern": "〜ておく",
+    "level": "N4",
+    "meaningVi": "Làm sẵn, làm trước",
+    "explanation": "Thể て + おく: làm trước để chuẩn bị cho sau.",
+    "exampleRuby": "かばんに{入|い}れておいたんだ。",
+    "exampleVi": "Tớ đã cho sẵn vào cặp.",
+    "exampleJa": "かばんに入れておいたんだ。"
+   },
+   {
+    "id": "g_sou",
+    "pattern": "〜そうだ (trông có vẻ)",
+    "level": "N4",
+    "meaningVi": "Trông có vẻ …",
+    "explanation": "Tính từ い bỏ い + そうだ: đoán từ những gì mình thấy.",
+    "exampleRuby": "{大|おお}きそうだ！",
+    "exampleVi": "Trông có vẻ to!",
+    "exampleJa": "大きそうだ！"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "q1",
+    "questionJa": "{池|いけ}で してはいけないことは どれですか。",
+    "questionVi": "Điều nào không được làm ở ao?",
+    "options": [
+     {
+      "ja": "{写真|しゃしん}を {撮|と}る"
+     },
+     {
+      "ja": "{池|いけ}に {入|はい}る"
+     },
+     {
+      "ja": "{名前|なまえ}を {書|か}く"
+     }
+    ],
+    "correctIndex": 1,
+    "explanationVi": "ケロ: 「池に入ってはいけません。深いですから。」"
+   },
+   {
+    "id": "q2",
+    "questionJa": "どうして {大|おお}きい{声|こえ}を {出|だ}しては いけませんか。",
+    "questionVi": "Vì sao không được nói to?",
+    "options": [
+     {
+      "ja": "{魚|さかな}が {逃|に}げるから"
+     },
+     {
+      "ja": "ケロが {寝|ね}ているから"
+     },
+     {
+      "ja": "{池|いけ}が {深|ふか}いから"
+     }
+    ],
+    "correctIndex": 0,
+    "explanationVi": "「魚が逃げますから」 — から: vì."
+   },
+   {
+    "id": "q3",
+    "questionJa": "タヌは どうして {優勝|ゆうしょう}できましたか。",
+    "questionVi": "Vì sao Tanu vô địch?",
+    "options": [
+     {
+      "ja": "{毎日|まいにち} {練習|れんしゅう}しておいたから"
+     },
+     {
+      "ja": "ピヨが {手伝|てつだ}ったから"
+     },
+     {
+      "ja": "{池|いけ}に {入|はい}ったから"
+     }
+    ],
+    "correctIndex": 0,
+    "explanationVi": "「毎日練習しておいてよかった」 — 〜ておく: làm sẵn."
+   }
+  ]
+ },
+ "license": "CC BY 4.0",
+ "mascotMotions": {
+  "sing_sway_116": {
+   "dur": 4.138,
+   "loop": true,
+   "interp": "channel",
+   "bpm": 116,
+   "beats": 8,
+   "keys": [
+    {
+     "t": 0,
+     "turn": 0.2,
+     "eyes": "happy",
+     "blush": 1.1,
+     "legL": 0,
+     "legR": 0,
+     "sq": 0.045,
+     "hop": 0,
+     "lean": 0.13,
+     "headTilt": -0.12,
+     "armR": 1,
+     "armL": 0.35,
+     "armRBend": 0,
+     "armFront": 0,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 0.259,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 0.517,
+     "sq": 0.045,
+     "hop": 0,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 0.776,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 1.034,
+     "sq": 0.045,
+     "hop": 0,
+     "lean": -0.13,
+     "headTilt": 0.12,
+     "armR": 0.35,
+     "armL": 1,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 1.293,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 1.552,
+     "sq": 0.045,
+     "hop": 0,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 1.81,
+     "sq": -0.03,
+     "hop": 1.2,
+     "armR": 1.2,
+     "armL": 1.2,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 2.069,
+     "sq": 0.045,
+     "hop": 0,
+     "lean": 0.13,
+     "headTilt": -0.12,
+     "armR": 2.7,
+     "armL": 2.7,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out",
+      "armR": "back",
+      "armL": "back"
+     }
+    },
+    {
+     "t": 2.328,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 2.586,
+     "sq": 0.045,
+     "hop": 0,
+     "armR": 2.45,
+     "armL": 2.95,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 2.845,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 3.103,
+     "sq": 0.045,
+     "hop": 0,
+     "lean": -0.13,
+     "headTilt": 0.12,
+     "armR": 2.95,
+     "armL": 2.45,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 3.362,
+     "sq": -0.03,
+     "hop": 1.2,
+     "ease": "out"
+    },
+    {
+     "t": 3.621,
+     "sq": 0.045,
+     "hop": 0,
+     "armR": 2.45,
+     "armL": 2.95,
+     "tail": -0.4,
+     "leaf": 0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 3.879,
+     "sq": -0.03,
+     "hop": 1.2,
+     "armR": 1.6,
+     "armL": 1.2,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    },
+    {
+     "t": 4.138,
+     "turn": 0.2,
+     "legL": 0,
+     "legR": 0,
+     "sq": 0.045,
+     "hop": 0,
+     "lean": 0.13,
+     "headTilt": -0.12,
+     "armR": 1,
+     "armL": 0.35,
+     "armRBend": 0,
+     "armFront": 0,
+     "tail": 0.4,
+     "leaf": -0.3,
+     "eases": {
+      "sq": "out",
+      "hop": "out"
+     }
+    }
+   ]
+  }
+ },
+ "direction": "storybook"
+}

@@ -141,6 +141,8 @@ function dropStaleClips(story, baseline) {
 /**
  * A JSON edit of a scene: a line whose ttsText the author changed (or a new line with one) has a reading written for
  * the words it has now (its ttsFor follows), unless the edit set ttsFor itself. `before`: the scene before the edit.
+ * A line written with its jaRuby only (a tap spot's line, a doneLine typed in the JSON) gets the jaPlain the form's
+ * lines have, and a cast voice its speakerLabel: they were voiced, but saved with a [Schema] warning each.
  */
 function confirmEditedReadings(before, after) {
   const old = Object.create(null); // line ids are the author's words ("constructor" is one an object already has)
@@ -148,6 +150,8 @@ function confirmEditedReadings(before, after) {
   if (!isObj(after)) return after;
   for (const { line } of spokenLines(after)) {
     if (!isObj(line)) continue;
+    if (typeof line.jaRuby === "string" && line.jaPlain == null && !rubyProblems(line.jaRuby).some((p) => p.startsWith("dấu"))) line.jaPlain = noSpace(plainOf(line.jaRuby));
+    if (line.speakerLabel == null && typeof line.voice === "string" && SPEAKER[line.voice]) line.speakerLabel = SPEAKER[line.voice];
     if (!line.ttsText) { delete line.ttsFor; continue; }
     const b = line.id ? old[line.id] : null;
     if (!b ? line.ttsFor == null : b.ttsText !== line.ttsText && b.ttsFor === line.ttsFor) line.ttsFor = shownWords(line);
@@ -473,6 +477,7 @@ function makeLine(id, voice, jaRuby, vi) {
 
 function newStory({ id, titleJa, titleVi, level = "JLPT N5" }) {
   if (!LESSON_ID.test(id || "")) throw new Error("id: 2-41 ký tự a-z 0-9 -, bắt đầu bằng chữ hoặc số");
+  level = levelOf(level);
   // the title card shows furigana ({一日|いちにち}のあいさつ); the catalog and the reader take the plain words. Bare
   // kanji made a lesson the validator refused at its first save ([Missing Furigana] intro/titleCard)
   const titleRuby = String(titleJa || "").trim() || "はじめまして";
@@ -501,6 +506,112 @@ function newStory({ id, titleJa, titleVi, level = "JLPT N5" }) {
   };
 }
 
+const LEVELS = ["JLPT N5", "JLPT N4", "JLPT N3", "JLPT N2", "JLPT N1"];
+/** 'JLPT N4' (also 'N4', 'jlpt n4'), or an error naming the five */
+function levelOf(v) {
+  const lv = String(v || "").trim().toUpperCase().replace(/^N([1-5])$/, "JLPT N$1").replace(/^JLPT\s*N/, "JLPT N");
+  if (!LEVELS.includes(lv)) throw new Error(`trình độ: một trong ${LEVELS.join(", ")}`);
+  return lv;
+}
+/**
+ * The lesson's name and level, and what shows them: the intro's title card (title with furigana, subtitle, the
+ * `タヌ劇場 · N5` credit newStory wrote) and the reader's heading follow when they still showed the old values.
+ * A lesson made as N5 kept `タヌ劇場 · N5` on its title card after its level changed (Studio had no field for it).
+ * {titleJa?: '{雪|ゆき}の…' | plain, titleVi?, level?: 'JLPT N4'} → the fields changed
+ */
+function setStoryInfo(story, info = {}) {
+  const changed = [];
+  const card = isObj(story.scenes && story.scenes[0]) && isObj(story.scenes[0].titleCard) ? story.scenes[0].titleCard : null;
+  const reading = isObj(story.reading) ? story.reading : null;
+  if (typeof info.titleJa === "string") {
+    const ruby = info.titleJa.trim();
+    if (!ruby) throw new Error("tên bài (日本語) trống");
+    // with furigana: checked, the card shows it; plain words (the catalog's own) leave the card as it is
+    const withRuby = ruby.includes("{");
+    const bad = withRuby ? rubyProblems(ruby) : [];
+    if (bad.length) throw new Error(`tên bài: ${bad.join("; ")} — viết {漢字|かんじ}, ví dụ {一日|いちにち}のあいさつ`);
+    const old = story.titleJa;
+    story.titleJa = plainOf(ruby);
+    if (withRuby && card && plainOf(String(card.title || "")) === old) card.title = ruby;
+    if (reading && reading.sectionTitle === old) reading.sectionTitle = story.titleJa;
+    changed.push("titleJa");
+  }
+  if (typeof info.titleVi === "string") {
+    const vi = info.titleVi.trim();
+    if (!vi) throw new Error("tên bài (Việt) trống");
+    const old = story.titleVi;
+    story.titleVi = vi;
+    if (card && card.subtitle === old) card.subtitle = vi;
+    if (reading && reading.subtitle === `Bài đọc · ${old}`) reading.subtitle = `Bài đọc · ${vi}`;
+    changed.push("titleVi");
+  }
+  if (typeof info.level === "string") {
+    const lv = levelOf(info.level);
+    const old = String(story.level || "");
+    story.level = lv;
+    const short = (l) => l.replace(/^JLPT /, "");
+    if (card && typeof card.credit === "string" && old && card.credit.endsWith(` · ${short(old)}`))
+      card.credit = card.credit.slice(0, -short(old).length) + short(lv);
+    changed.push("level");
+  }
+  return changed;
+}
+
+/** a vocab item's spellings the reader looks for (web/src/utils/readingText.ts vocabNeedles) */
+function vocabNeedles(v) {
+  const base = String((isObj(v) && v.word) || "").replace(/\s*[(（][^)）]*[)）]\s*/g, "").split(/[〜~]/)[0].trim();
+  return [...new Set([...listOf(isObj(v) && v.forms).filter((f) => typeof f === "string" && f), base].filter(Boolean))];
+}
+const READING_CLIP = ["ttsText", "audioUrl", "durationSec", "ttsHash", "mouth", "moras"];
+/**
+ * The reader (Bài đọc) made from the lesson's own spoken lines, with their clips: a sentence per line (games' lines
+ * too; songs and `skip` left out), a chapter per scene. vocab / grammar / quiz are given (or kept from the reader
+ * before); each sentence lights the vocab it says. Before this a Studio lesson had an empty reader and an agent copied
+ * every line's audio, mouth and moras into story.reading by hand.
+ * opts: {skip?: [line ids], titles?: {<scene id>: '{漢字|かんじ}…' | {title, titleVi}}, vocab?, grammar?, quiz?}
+ */
+function readingFromLines(story, opts = {}) {
+  const skip = new Set(listOf(opts.skip));
+  const titles = isObj(opts.titles) ? opts.titles : {};
+  const old = isObj(story.reading) ? story.reading : {};
+  const vocab = Array.isArray(opts.vocab) ? opts.vocab : listOf(old.vocab);
+  const sentences = [], chapters = [], unvoiced = [];
+  for (const sc of listOf(story.scenes)) {
+    if (!isObj(sc)) continue;
+    const ids = [];
+    for (const { line } of spokenLines(sc)) {
+      if (!isObj(line) || skip.has(line.id) || line.lyrics || line.songScore) continue;
+      const ruby = typeof line.jaRuby === "string" ? line.jaRuby.trim() : "";
+      if (!ruby) continue;
+      const sent = { id: `r${String(sentences.length + 1).padStart(2, "0")}`, voice: line.voice || "narr",
+        ...(line.speakerLabel ? { speakerLabel: line.speakerLabel } : {}),
+        jaPlain: typeof line.jaPlain === "string" ? line.jaPlain : noSpace(plainOf(ruby)), jaRuby: ruby, vi: line.vi || "" };
+      for (const k of READING_CLIP) if (line[k] !== undefined) sent[k] = line[k];
+      const hits = vocab.filter((v) => isObj(v) && v.id && vocabNeedles(v).some((n) => sent.jaPlain.includes(n))).map((v) => v.id);
+      if (hits.length) sent.highlightVocabIds = hits;
+      sentences.push(sent); ids.push(sent.id);
+      if (!sent.audioUrl) unvoiced.push(line.id); // the LINE to voice (lesson_voice / 🔊), then build again
+    }
+    if (!ids.length) continue;
+    const t = titles[sc.id];
+    const before = listOf(old.chapters).find((c) => isObj(c) && c.scene === sc.id) || {};
+    const k = chapters.length + 1;
+    const title = (isObj(t) ? t.title : typeof t === "string" ? t : before.title) || `{第|だい}${k}{章|しょう}`;
+    const bad = rubyProblems(title);
+    if (bad.length) throw new Error(`chapter title of ${sc.id}: ${bad.join("; ")} — {漢字|かんじ}`);
+    const titleVi = (isObj(t) && t.titleVi) || before.titleVi || (typeof sc.stamp === "string" ? sc.stamp : "");
+    chapters.push({ id: `ch${k}`, title, ...(titleVi ? { titleVi } : {}), sentenceIds: ids, scene: sc.id });
+  }
+  story.reading = {
+    sectionTitle: old.sectionTitle || story.titleJa, subtitle: old.subtitle || `Bài đọc · ${story.titleVi}`,
+    sentences, chapters, vocab,
+    // exampleJa (the plain words the reader and the schema want) follows exampleRuby when it is not written
+    grammar: (Array.isArray(opts.grammar) ? opts.grammar : listOf(old.grammar)).map((g) => (isObj(g) && typeof g.exampleRuby === "string" && g.exampleJa == null ? { ...g, exampleJa: noSpace(plainOf(g.exampleRuby)) } : g)),
+    quiz: Array.isArray(opts.quiz) ? opts.quiz : listOf(old.quiz),
+  };
+  return { sentences: sentences.length, chapters: chapters.length, unvoiced };
+}
+
 /** the stories/index.json entry of a lesson */
 function catalogEntry(story) {
   const scenes = (story && Array.isArray(story.scenes) ? story.scenes : []);
@@ -510,6 +621,8 @@ function catalogEntry(story) {
     description: `Bài soạn trong タヌ Studio: ${story.titleVi}.`,
     sceneCount: scenes.length,
     vocabCount: ((story.reading && story.reading.vocab) || []).length,
+    grammarCount: ((story.reading && story.reading.grammar) || []).length,
+    quizCount: ((story.reading && story.reading.quiz) || []).length,
   };
 }
 
@@ -656,6 +769,50 @@ function speakersOf(story, sc) {
   return out;
 }
 
+/** the people of a scene who cannot speak yet: a guest mascot (`mascot:<key>` with no Studio voice) whose id is not a
+ * lesson voice — its lines could not be written (the speaker list had no entry for it) until it gets one (addVoice) */
+function voicelessPeople(story, sc) {
+  const voices = (isObj(story) && isObj(story.voices) && story.voices) || {};
+  const out = [];
+  for (const [pid, p] of Object.entries((isObj(sc) && sc.people) || {})) {
+    const who = isObj(p) && String(p.kind || "").startsWith("mascot:") ? p.kind.slice(7) : null;
+    if (!who || VOICES[pid] || VOICES[who] || voices[pid]) continue;
+    out.push(pid);
+  }
+  return out;
+}
+
+/**
+ * A lesson voice (story.voices[voice]): a guest's (voice = its person id) or another narrator, any VOICEVOX talk style
+ * (speakerId < 3000; credited VOICEVOX:<character>). `name` is the caption's speaker. On a cast voice (tanu, neko …) it
+ * changes how that voice speaks in this lesson. The MCP op add_voice and the Studio's "giọng…" of a guest.
+ * Returns {voice, speakerId, label, name?, lines: ids of the lines this voice speaks}.
+ */
+const VOICE_RANGE = { speedScale: [0.5, 2], pitchScale: [-0.15, 0.15], intonationScale: [0, 2], pauseLengthScale: [0, 2] };
+function addVoice(story, voice, speakerId, opts = {}) {
+  const v = typeof voice === "string" ? voice.trim() : "";
+  if (!/^[A-Za-z][\w-]{0,39}$/.test(v)) throw new Error("voice: a short id (a-z 0-9 _ -) — the person id of the guest who speaks, or e.g. narr2");
+  if (!Number.isInteger(speakerId) || speakerId < 0 || speakerId >= 3000) throw new Error("speakerId: a VOICEVOX talk style id (voicevox_list_speakers): ずんだもん 3, 猫使アル 55, 冥鳴ひまり 14 …");
+  story.voices = isObj(story.voices) ? story.voices : {};
+  const base = isObj(story.voices[v]) ? story.voices[v] : isObj(VOICES[v]) ? VOICES[v] : { speedScale: 1.0, pitchScale: 0.0, intonationScale: 1.1, pauseLengthScale: 1.08 };
+  const spec = { ...JSON.parse(JSON.stringify(base)), speakerId };
+  for (const [k, [lo, hi]] of Object.entries(VOICE_RANGE)) {
+    if (opts[k] === undefined) continue;
+    if (typeof opts[k] !== "number" || !(opts[k] >= lo && opts[k] <= hi)) throw new Error(`${k}: ${lo}…${hi}`);
+    spec[k] = opts[k];
+  }
+  if (opts.name !== undefined) spec.name = String(opts.name).trim() || undefined;
+  spec.label = opts.label !== undefined ? String(opts.label) : spec.name ? `${spec.name} (VOICEVOX ${speakerId})` : base.label || v;
+  if (spec.name === undefined) delete spec.name;
+  story.voices[v] = spec;
+  const lines = [];
+  for (const sc of story.scenes || []) if (isObj(sc)) for (const { line } of spokenLines(sc)) if (isObj(line) && line.voice === v) {
+    if (spec.name && !SPEAKER[v]) line.speakerLabel = spec.name;
+    lines.push(line.id);
+  }
+  return { voice: v, speakerId: spec.speakerId, label: spec.label, ...(spec.name ? { name: spec.name } : {}), lines };
+}
+
 /**
  * A scene staged in the Scene tab (scenes.json: {set, params, actors: [{who, action, x, y, s, facing, costume}]})
  * as a lesson scene: the same set, each actor a `people` mascot where it stood, facing and doing what it did.
@@ -689,8 +846,46 @@ function stagedToScene(story, name, staged, motions) {
 function sceneLike(story, sc) {
   const out = { id: uniqueId("scene", sceneIds(story)), type: "cinema_dialogue", backdrop: (isObj(sc) && sc.backdrop) || "set:plain", actors: [], holdSec: 3, lines: [] };
   if (isObj(sc) && isObj(sc.set)) out.set = JSON.parse(JSON.stringify(sc.set));
-  if (isObj(sc) && isObj(sc.people)) out.people = JSON.parse(JSON.stringify(sc.people));
+  if (isObj(sc) && isObj(sc.people)) out.people = peopleAtEnd(sc);
   return out;
+}
+
+/**
+ * The people of a scene as they stand when it ends (the next scene of "+ cảnh" / add_scene starts there): its cues in
+ * order (a cue on line n plays when line n starts, + delay; `at` cues by their seconds, before the lines) — a walk
+ * ends at walkTo facing the way it went, in its `then` pose; `face`, `pose`, `x`, `y`, `costume` stay; one who
+ * left (`then: "exit"`, `show: false`, `fadeOut`, or off the stage) is not in the next scene. Before, the new scene
+ * copied where people STARTED: visitors who had walked in stood off stage again, and one who had left came back.
+ */
+function peopleAtEnd(sc) {
+  const people = JSON.parse(JSON.stringify((isObj(sc) && isObj(sc.people) && sc.people) || {}));
+  const cues = (isObj(sc) && Array.isArray(sc.cues) ? sc.cues : []).filter(isObj)
+    .map((c, k) => ({ c, k, line: typeof c.line === "number" ? c.line : -1, t: (typeof c.at === "number" ? c.at : 0) + (Number(c.delay) || 0) }))
+    .sort((a, b) => a.line - b.line || a.t - b.t || a.k - b.k);
+  const gone = new Set();
+  for (const { c } of cues) for (const mv of Array.isArray(c.people) ? c.people : []) {
+    if (!isObj(mv) || !isObj(people[mv.who])) continue;
+    const p = people[mv.who];
+    if (mv.show === false || mv.fadeOut) gone.add(mv.who);
+    if (mv.show === true || mv.fadeIn) gone.delete(mv.who);
+    if (typeof mv.x === "number") p.x = mv.x;
+    if (typeof mv.y === "number") p.y = mv.y;
+    if (mv.face === "left" || mv.face === "right") p.face = mv.face;
+    if (typeof mv.pose === "string" && mv.pose) p.pose = mv.pose;
+    if (mv.costume !== undefined) { if (mv.costume) p.costume = mv.costume; else delete p.costume; }
+    if (typeof mv.walkTo === "number" || typeof mv.walkToY === "number") {
+      gone.delete(mv.who);
+      const toX = typeof mv.walkTo === "number" ? mv.walkTo : p.x;
+      if (toX !== p.x) p.face = toX > p.x ? "right" : "left";
+      p.x = toX;
+      if (typeof mv.walkToY === "number") p.y = mv.walkToY;
+      if (mv.then === "exit") gone.add(mv.who);
+      else if (typeof mv.then === "string" && mv.then && mv.then !== "stand") p.pose = mv.then;
+      else if (mv.then === "stand" || String(p.kind || "").startsWith("mascot:")) p.pose = String(p.kind || "").startsWith("mascot:") ? "idle" : "stand";
+    }
+  }
+  for (const [pid, p] of Object.entries(people)) if (gone.has(pid) || (typeof p.x === "number" && (p.x < -20 || p.x > 340))) delete people[pid];
+  return people;
 }
 /** a line's clip: "none" (not made yet), "stale" (made for other words or another voice), "ok" */
 function lineAudioState(line, story, baseline) {
@@ -981,6 +1176,6 @@ function eventSfx(ev) {
   return SFX_FILES.includes(name) ? name : null;
 }
 
-export const Lesson = { LESSON_ID, plainOf, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, stagedToScene, stagedActionSec,
+export const Lesson = { LESSON_ID, plainOf, SFX_FILES, EVENT_SFX, eventSfx, VOICES, SPEAKER, speakerName, makeLine, newStory, LEVELS, setStoryInfo, readingFromLines, vocabNeedles, catalogEntry, setOfBackdrop, backdropOfScene, SET_FEET, SET_KNOBS, knobProblems, feetOf, setBackdrop, addPerson, sceneLike, peopleAtEnd, lineAudioState, linesById, nextLineId, ensureVoice, speakersOf, voicelessPeople, addVoice, stagedToScene, stagedActionSec,
   setLineText, setLineReading, oldReading, setLineVoice, addLine, lineActions, addLineAction, removeLineAction, moveLine, removeLine, removePerson, moveLabel, addRuby, rubySegments, addDragGame, addDragItem, addTapGame, addTapSpot, dragClashes, pruneSongDances, songDanceName, clearSongSway, knobArgs, packLesson, shareUrl, PERSON_POSES, packActions, rubyProblems, spokenLines, spokenText, shownWords, voiceSig, audioBaseline, previewStory, dropStaleClips, confirmEditedReadings, structureIssues, quickCheck, sceneInfo, sceneOf, parseScene, previewUrl, hashText, diffPaths,
   PREVIEW_READY: "jp-preview-ready", PREVIEW_STORY: "jp-story-preview" };

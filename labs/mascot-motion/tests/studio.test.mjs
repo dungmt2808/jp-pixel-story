@@ -358,9 +358,11 @@ test("lesson tab: the quick check passes the real lessons and catches a renamed 
   const storiesDir = path.resolve(rootDir, "../../web/public/stories");
   const catalog = JSON.parse(fs.readFileSync(path.join(storiesDir, "index.json"), "utf8")).stories.filter((x) => x.kind === "engine");
   assert.ok(catalog.length >= 5);
+  // the guests of the Nhân vật tab (characters.json) are the app's too (bundled: web/src/engine/mascot/sharedPack.ts)
+  const guests = Object.keys(JSON.parse(fs.readFileSync(path.join(rootDir, "characters.json"), "utf8")).guests || {});
   for (const entry of catalog) {
     const story = JSON.parse(fs.readFileSync(path.join(storiesDir, entry.id, "story.json"), "utf8"));
-    const res = MM.Lesson.quickCheck(story, { codeActions, motions, mascots: Object.keys(MM.DEFS) });
+    const res = MM.Lesson.quickCheck(story, { codeActions, motions, mascots: [...Object.keys(MM.DEFS), ...guests] });
     assert.deepEqual([...res.issues], [], `${entry.id}: ${res.issues.join(" | ")}`);
   }
   {
@@ -885,6 +887,65 @@ test("lesson tools: a title with furigana — the card shows it, the catalog the
   assert.deepEqual(plain(ruby), []);
   assert.throws(() => L.newStory({ id: "ichinichi", titleJa: "一日のあいさつ" }), /tên bài: .*一日.* — viết \{漢字\|かんじ\}/);
   assert.throws(() => lessonCli({ cmd: "new", id: "asa", titleJa: "朝" }), /^Error: tên bài: kanji chưa có furigana: 朝/);
+});
+
+test("lesson tools: level and title follow on the card and the reader (setStoryInfo); a new lesson takes its level", () => {
+  const L = MM.Lesson;
+  const st = L.newStory({ id: "yuki", titleJa: "{雪|ゆき}の{日|ひ}", titleVi: "Ngày tuyết", level: "N4" });
+  assert.equal(st.level, "JLPT N4");
+  assert.equal(st.scenes[0].titleCard.credit, "タヌ劇場 · N4");
+  assert.throws(() => L.newStory({ id: "yuki", titleJa: "ゆき", level: "N6" }), /trình độ: một trong JLPT N5/);
+  // a lesson made as N5 showed 'タヌ劇場 · N5' after its level changed: the card, the reader follow what they showed
+  const old = L.newStory({ id: "omimai", titleJa: "おみまい", titleVi: "Thăm ốm" });
+  assert.deepEqual(L.setStoryInfo(old, { titleJa: "{雪|ゆき}の{日|ひ}の おみまい", titleVi: "Thăm bạn ngày tuyết", level: "jlpt n4" }), ["titleJa", "titleVi", "level"]);
+  const card = old.scenes[0].titleCard;
+  assert.deepEqual([old.titleJa, card.title, old.reading.sectionTitle], ["雪の日の おみまい", "{雪|ゆき}の{日|ひ}の おみまい", "雪の日の おみまい"]);
+  assert.deepEqual([card.subtitle, old.reading.subtitle, card.credit, old.level], ["Thăm bạn ngày tuyết", "Bài đọc · Thăm bạn ngày tuyết", "タヌ劇場 · N4", "JLPT N4"]);
+  // a card the author wrote themselves is left alone; plain words change only the catalog's title
+  card.subtitle = "Tự viết";
+  L.setStoryInfo(old, { titleVi: "Khác", titleJa: "雪の日" });
+  assert.deepEqual([card.subtitle, card.title, old.titleJa], ["Tự viết", "{雪|ゆき}の{日|ひ}の おみまい", "雪の日"]);
+  assert.throws(() => L.setStoryInfo(old, { titleJa: "{雪|ゆき}と夜" }), /tên bài: kanji chưa có furigana: 夜/);
+});
+
+test("lesson tools: the reader made from the voiced lines (readingFromLines) — a sentence a line, a chapter a scene", () => {
+  const L = MM.Lesson;
+  const st = L.newStory({ id: "yomu", titleJa: "{本|ほん}", titleVi: "Sách" });
+  const talk = st.scenes[1];
+  talk.lines.push({ ...L.makeLine("l04", "tanu", "{本|ほん}を {読|よ}みます。", "Tớ đọc sách."), audioUrl: "audio/l04.mp3", durationSec: 1.5, mouth: "0:a", ttsHash: "x" });
+  talk.lines.push({ id: "l05", voice: "tanu", jaRuby: "ラララ", vi: "la", lyrics: [] });
+  const res = L.readingFromLines(st, { skip: ["l03"], titles: { talk: "{本|ほん}の{話|はなし}" },
+    vocab: [{ id: "v1", word: "本（ほん）", reading: "ほん", meaningVi: "sách", forms: ["読み"] }],
+    grammar: [{ id: "g1", pattern: "〜ます", meaningVi: "lịch sự", exampleRuby: "{本|ほん}を {読|よ}みます。" }] });
+  const rd = st.reading;
+  assert.deepEqual(rd.sentences.map((x) => x.jaRuby), ["{今日|きょう}は いい {天気|てんき}です。", "こんにちは、ピヨ！", "{本|ほん}を {読|よ}みます。"]);
+  const s = rd.sentences[2];
+  assert.deepEqual([s.audioUrl, s.durationSec, s.mouth, s.highlightVocabIds], ["audio/l04.mp3", 1.5, "0:a", ["v1"]]);
+  assert.deepEqual(rd.chapters.map((c) => [c.title, c.sentenceIds.length, c.scene]), [["{第|だい}1{章|しょう}", 1, "intro"], ["{本|ほん}の{話|はなし}", 2, "talk"]]);
+  assert.equal(rd.grammar[0].exampleJa, "本を読みます。");
+  assert.deepEqual(L.vocabNeedles({ word: "本（ほん）", forms: ["読み"] }), ["読み", "本"]);
+  assert.deepEqual(res.unvoiced.sort(), ["l01", "l02"]);
+});
+
+test("lesson tools: who can speak (voicelessPeople / addVoice), the next scene starts where people end (peopleAtEnd)", () => {
+  const L = MM.Lesson;
+  const st = L.newStory({ id: "kero", titleJa: "ケロ", titleVi: "Kero" });
+  const talk = st.scenes[1];
+  talk.people.kero = { kind: "mascot:kero", x: 360, y: 176, scale: 1.4, face: "left", pose: "idle" };
+  assert.deepEqual(L.voicelessPeople(st, talk), ["kero"]);
+  const v = L.addVoice(st, "kero", 42, { name: "ケロ", speedScale: 1.1 });
+  assert.deepEqual([v.label, st.voices.kero.speakerId, L.voicelessPeople(st, talk)], ["ケロ (VOICEVOX 42)", 42, []]);
+  assert.throws(() => L.addVoice(st, "kero", 3042), /speakerId: a VOICEVOX talk style/);
+  // kero walks in on line 1 and waves; piyo leaves: "+ cảnh" starts the next scene from there
+  talk.cues.push({ line: 1, people: [{ who: "kero", walkTo: 250, then: "wave" }, { who: "piyo", walkTo: 380, then: "exit" }] });
+  const end = L.peopleAtEnd(talk);
+  assert.deepEqual([end.kero.x, end.kero.face, end.kero.pose, "piyo" in end], [250, "left", "wave", false]);
+  assert.deepEqual(Object.keys(L.sceneLike(st, talk).people).sort(), ["kero", "tanu"]);
+  // a tap spot's line typed in the JSON gets the jaPlain and speaker label the form's lines have
+  const after = JSON.parse(JSON.stringify(talk));
+  after.interaction = { type: "tap", spots: [{ id: "s1", label: "ここ", x: 100, y: 100, line: { id: "l09", voice: "piyo", jaRuby: "{雪|ゆき}だ！", vi: "Tuyết!" } }] };
+  const line = L.confirmEditedReadings(talk, after).interaction.spots[0].line;
+  assert.deepEqual([line.jaPlain, line.speakerLabel], ["雪だ！", L.SPEAKER.piyo]);
 });
 
 test("lesson_cli: a game is changed in place — set_game, set_game_item, add_game_item; add_* again only with replace", () => {

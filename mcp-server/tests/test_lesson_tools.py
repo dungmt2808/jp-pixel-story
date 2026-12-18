@@ -148,6 +148,10 @@ def test_list_says_what_a_lesson_can_use(studio) -> None:
     assert {"wave", "nod", "hug_one.A", "hug_one.B"} <= set(info["actions"])
     assert "engawa_tsukimi" in info["stagedScenes"]
     assert {"add_line", "add_cue", "add_drag_game", "insert_staged_scene", "put_scene", "set_person"} <= set(info["ops"])
+    # the vibe names the validator takes: an agent picks one instead of guessing ('village' is a set, not a bgm)
+    assert {"ukulele", "calm", "none"} <= set(res["vibe"]["bgm"]) and "village" not in res["vibe"]["bgm"]
+    assert {"moonlit", "golden"} <= set(res["vibe"]["light"]) and "snow" in res["vibe"]["overlays"]
+    assert "sparkle" in res["vibe"]["emote"] and "ding" in res["vibe"]["sfx"]
 
 
 def test_a_lesson_made_by_commands_voiced_checked_and_packaged(studio) -> None:
@@ -399,6 +403,75 @@ def test_a_title_renamed_with_furigana(studio) -> None:
         lt.lesson_edit("ichinichi", [{"op": "set_story", "fields": {"titleJa": "{朝|あさ}と夜"}}])
     lt.lesson_edit("ichinichi", [{"op": "set_story", "fields": {"titleJa": "一日のあいさつ"}}])  # plain words: kept as they are
     assert _story(studio["stories"], "ichinichi")["titleJa"] == "一日のあいさつ"
+
+
+def test_level_and_title_follow_on_the_card_and_the_reader(studio) -> None:
+    # a lesson made as N5 kept 'タヌ劇場 · N5' on its title card after set_story level N4 (no op knew the card), and
+    # lesson_create / the Studio's form had no level
+    made = lt.lesson_create("yuki", "{雪|ゆき}の{日|ひ}", "Ngày tuyết")
+    ed = lt.lesson_edit("yuki", [{"op": "set_story", "fields": {"level": "N4", "titleVi": "Ngày tuyết rơi", "author": "A"}}],
+                        base_version=made["version"])
+    st = _story(studio["stories"], "yuki")
+    card = st["scenes"][0]["titleCard"]
+    assert st["level"] == "JLPT N4" and card["credit"] == "タヌ劇場 · N4" and st["author"] == "A"
+    assert st["titleVi"] == card["subtitle"] == "Ngày tuyết rơi" and st["reading"]["subtitle"] == "Bài đọc · Ngày tuyết rơi"
+    assert set(ed["results"][0]["fields"]) >= {"level", "titleVi", "author"}
+    with pytest.raises(lt.LessonToolError, match="level: một trong JLPT N5"):
+        lt.lesson_edit("yuki", [{"op": "set_story", "fields": {"level": "N7"}}])
+    with pytest.raises(lt.LessonToolError, match="'mood' cannot be set here"):
+        lt.lesson_edit("yuki", [{"op": "set_story", "fields": {"mood": "x"}}])
+
+
+def test_cues_on_the_game_and_a_guest_done_line(studio) -> None:
+    # add_cue only took a line: a fish shown when the game was done / a spot found needed put_scene by hand; and a
+    # guest's doneLine went out with speakerLabel 'kero' (its voice id) instead of its name
+    made = lt.lesson_create("tsuri", "つり", "Câu cá")
+    ops = [
+        {"op": "add_voice", "voice": "kero", "speakerId": 42, "name": "ケロ"},
+        {"op": "add_tap_game", "scene": "talk", "spots": [{"id": "uki", "label": "うき", "x": 250, "y": 160}],
+         "doneLine": {"ja": "つれた！", "vi": "Câu được rồi!", "voice": "kero"}},
+        {"op": "add_cue", "scene": "talk", "done": True, "who": "tanu", "action": "hop"},
+        {"op": "add_cue", "scene": "talk", "spot": "uki", "who": "piyo", "action": "wave", "delay": 0.5},
+        {"op": "add_cue", "scene": "talk", "done": True, "who": "piyo", "walkTo": 300},
+    ]
+    ed = lt.lesson_edit("tsuri", ops, base_version=made["version"])
+    talk = _story(studio["stories"], "tsuri")["scenes"][1]
+    assert talk["interaction"]["doneLine"]["speakerLabel"] == "ケロ"
+    assert {"done": True, "people": [{"who": "tanu", "do": "hop"}, {"who": "piyo", "walkTo": 300}]} in talk["cues"]
+    assert {"spot": "uki", "delay": 0.5, "people": [{"who": "piyo", "do": "wave"}]} in talk["cues"]
+    assert ed["results"][2]["on"] == "done" and ed["results"][3]["on"] == "spot uki"
+    with pytest.raises(lt.LessonToolError, match="spot 'nope'"):
+        lt.lesson_edit("tsuri", [{"op": "add_cue", "scene": "talk", "spot": "nope", "who": "tanu", "action": "hop"}])
+    with pytest.raises(lt.LessonToolError, match="one anchor: done or spot"):
+        lt.lesson_edit("tsuri", [{"op": "add_cue", "scene": "talk", "done": True, "spot": "uki", "who": "tanu", "action": "hop"}])
+    with pytest.raises(lt.LessonToolError, match="no game"):
+        lt.lesson_edit("tsuri", [{"op": "add_cue", "scene": "intro", "done": True, "who": "tanu", "action": "hop"}])
+
+
+def test_build_reading_from_the_voiced_lines(studio) -> None:
+    # no op wrote the reader (Bài đọc): sentences, chapters, vocab, grammar, quiz were hand-written JSON
+    made = lt.lesson_create("yomu", "{本|ほん}を{読|よ}む", "Đọc sách")
+    ed = lt.lesson_edit("yomu", [{"op": "add_line", "scene": "talk", "voice": "tanu", "ja": "{本|ほん}を {読|よ}みます。", "vi": "Tớ đọc sách."}],
+                        base_version=made["version"])
+    vo = lt.lesson_voice("yomu", base_version=ed["version"])
+    ops = [{"op": "build_reading", "skip": ["l03"], "titles": {"talk": {"title": "{本|ほん}の{話|はなし}", "titleVi": "Chuyện sách"}},
+            "vocab": [{"id": "v1", "word": "本", "reading": "ほん", "meaningVi": "sách"}],
+            "grammar": [{"id": "g1", "pattern": "〜ます", "meaningVi": "thể lịch sự", "exampleRuby": "{本|ほん}を {読|よ}みます。"}],
+            "quiz": [{"id": "q1", "questionJa": "タヌは なにを よみますか。", "options": [{"ja": "ほん"}, {"ja": "まんが"}], "correctIndex": 0}]}]
+    lt.lesson_edit("yomu", ops, base_version=vo["version"])
+    rd = _story(studio["stories"], "yomu")["reading"]
+    ids = [s["id"] for s in rd["sentences"]]
+    assert len(ids) == 3 and all(s.get("audioUrl") for s in rd["sentences"])  # l01, l02, l04: l03 skipped
+    said = next(s for s in rd["sentences"] if "読" in s["jaRuby"])
+    assert said["highlightVocabIds"] == ["v1"]
+    assert [c["title"] for c in rd["chapters"]] == ["{第|だい}1{章|しょう}", "{本|ほん}の{話|はなし}"] and rd["chapters"][1]["titleVi"] == "Chuyện sách"
+    assert rd["grammar"][0]["exampleJa"] == "本を読みます。" and rd["quiz"][0]["correctIndex"] == 0
+    # the library card counts the reader's parts (a Studio entry had only vocabCount)
+    entry = next(e for e in json.loads((studio["stories"] / "index.json").read_text(encoding="utf-8"))["stories"] if e["id"] == "yomu")
+    assert (entry["vocabCount"], entry["grammarCount"], entry["quizCount"]) == (1, 1, 1)
+    assert not [c for c in lt.lesson_check("yomu")["checks"] if c["severity"] == "error"]
+    with pytest.raises(lt.LessonToolError, match="correctIndex"):
+        lt.lesson_edit("yomu", [{"op": "build_reading", "quiz": [{"id": "q", "questionJa": "x", "options": [{"ja": "a"}, {"ja": "b"}], "correctIndex": 3}]}])
 
 
 def test_reading_check_warns_when_a_clip_does_not_say_its_furigana(studio) -> None:

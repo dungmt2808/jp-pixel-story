@@ -134,6 +134,17 @@ def load_palettes() -> dict:
     }
 
 
+def talk_styles() -> dict:
+    """VOICEVOX talk styles a lesson voice can take ({id: [character, style]}, ids < 3000): the credited table
+    (web/src/data/voicevox_characters.json) — a voice outside it would fail the validator's [Credit]"""
+    try:
+        table = json.loads((REPO_ROOT / "web/src/data/voicevox_characters.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    styles = table.get("styles") if isinstance(table, dict) else None
+    return {k: v for k, v in (styles or {}).items() if str(k).isdigit() and int(k) < 3000}
+
+
 def strip_ruby(text: str) -> str:
     return re.sub(r"\{([^|{}]+)\|[^|{}]+\}", r"\1", text or "").strip()
 
@@ -258,7 +269,23 @@ def is_local_request(headers, server_port: int) -> bool:
 
 
 def write_json(path: Path, obj) -> None:
-    safe_write.atomic_write_text(path, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
+    text = leaf_compact_json(obj) if path.name == "scenes.json" else json.dumps(obj, ensure_ascii=False, indent=1)
+    safe_write.atomic_write_text(path, text + "\n")
+
+
+def leaf_compact_json(obj, depth: int = 0) -> str:
+    """JSON at indent 1 with each object / list that holds no object or list on one line — scenes.json as it is kept:
+    a scene's params and each actor one line. Written at indent 1, a scene added in the Studio rewrote the file (every
+    actor over 7 lines, a 130-line diff for one new scene)."""
+    leaf = lambda v: not any(isinstance(x, (dict, list)) for x in (v.values() if isinstance(v, dict) else v))  # noqa: E731
+    if not isinstance(obj, (dict, list)) or not obj or leaf(obj):
+        return json.dumps(obj, ensure_ascii=False, separators=(", ", ": "))
+    pad, inner = " " * depth, " " * (depth + 1)
+    if isinstance(obj, dict):
+        body = ",\n".join(f"{inner}{json.dumps(k, ensure_ascii=False)}: {leaf_compact_json(v, depth + 1)}" for k, v in obj.items())
+        return "{\n" + body + "\n" + pad + "}"
+    body = ",\n".join(inner + leaf_compact_json(v, depth + 1) for v in obj)
+    return "[\n" + body + "\n" + pad + "]"
 
 
 def data_url_bytes(url: str) -> bytes:
@@ -626,10 +653,14 @@ def _sync_catalog_entry(index_path: Path, story_id: str, story: dict, previous: 
         for k in ("titleJa", "titleVi", "level"):
             if isinstance(story.get(k), str) and story[k]:
                 want[k] = story[k]
-        want["vocabCount"] = len(((story.get("reading") or {}).get("vocab")) or [])
+        reading = story.get("reading") if isinstance(story.get("reading"), dict) else {}
+        # the reader's counts the library card shows (a Studio entry had only vocabCount: grammar / quiz read 0)
+        for k, part in (("vocabCount", "vocab"), ("grammarCount", "grammar"), ("quizCount", "quiz")):
+            want[k] = len(reading.get(part) or [])
         if old_vi is not None and entry.get("description") == f"Bài soạn trong タヌ Studio: {old_vi}." and story.get("titleVi"):
             want["description"] = f"Bài soạn trong タヌ Studio: {story['titleVi']}."
-    changed = {k: [entry.get(k), v] for k, v in want.items() if entry.get(k) != v and (k in entry or k == "sceneCount")}
+    changed = {k: [entry.get(k), v] for k, v in want.items()
+               if entry.get(k) != v and (k in entry or k == "sceneCount" or (k in ("grammarCount", "quizCount") and v))}
     if not changed:
         return {}
     for k, (_, v) in changed.items():
@@ -831,6 +862,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(200, {"ok": True, "ai": has_ai_credentials(), "models": MODELS, "app": app_url()})
         if route == "/api/palettes":
             return self.reply(200, {"palettes": load_palettes()})
+        if route == "/api/voices":
+            return self.reply(200, {"styles": talk_styles()})
         if route == "/api/stories":
             return self.reply(200, {"stories": list_lessons()})
         if route == "/api/story":
