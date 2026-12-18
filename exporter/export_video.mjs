@@ -47,7 +47,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchChromium } from "./lib/browser.mjs";
+import { launchChromium, RENDER_ARGS } from "./lib/browser.mjs";
 import { extractPackage, readPackage } from "./lib/lessonPackage.mjs";
 import { creditsSpec, descriptionText, endCreditsOpacity, setEndCreditsOpacity, showEndCredits } from "./lib/endCredits.mjs";
 import { PORTRAIT_SAFE, captureLayout, pinPlayer, probeFrame } from "./lib/stage.mjs";
@@ -283,7 +283,7 @@ async function main() {
   const errors = [];
   // PW_CHANNEL=chrome: an installed Chrome; PW_EXECUTABLE=/path/to/chromium: a browser of another Playwright version;
   // neither and Playwright's own browser missing: a Chromium already on this machine (lib/browser.mjs)
-  const browser = await launchChromium(chromium, { channel: process.env.PW_CHANNEL || undefined, args: ["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await launchChromium(chromium, { channel: process.env.PW_CHANNEL || undefined, args: RENDER_ARGS });
   let report;
   let audio = null;
   let verified = [];

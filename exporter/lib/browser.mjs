@@ -11,6 +11,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+/**
+ * The flags of a browser that renders a lesson's frames (export_video.mjs, lesson_frames.mjs). --disable-gpu: every
+ * page rasterizes on the CPU. With the (emulated) GPU, pages rendering at once in one browser share its GPU process,
+ * and text came out anti-aliased differently between them: the parts of a parallel render differed from one page's
+ * render in a few frames on CI (Chrome Headless Shell: 2 frames of tsukimi, then 11 in the re-run) and in every frame
+ * here — never with --disable-gpu, and no slower. The voices play with no click on the page.
+ */
+export const RENDER_ARGS = ["--autoplay-policy=no-user-gesture-required", "--disable-gpu"];
+
 /** browsers already on this machine, most Playwright-like first */
 export function machineBrowsers(env = process.env) {
   const out = [];

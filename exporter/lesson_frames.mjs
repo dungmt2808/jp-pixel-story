@@ -25,7 +25,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchChromium } from "./lib/browser.mjs";
+import { launchChromium, RENDER_ARGS } from "./lib/browser.mjs";
 import { readPackage } from "./lib/lessonPackage.mjs";
 import { captureLayout, pinPlayer } from "./lib/stage.mjs";
 import { lessonText, loadWebFonts } from "./lib/webFonts.mjs";
@@ -128,7 +128,7 @@ async function main() {
   const out = path.resolve(opts.out || path.join(path.dirname(fileURLToPath(import.meta.url)), "out", "frames"));
   fs.mkdirSync(out, { recursive: true });
   const { chromium } = require("playwright");
-  const browser = await launchChromium(chromium, { args: ["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await launchChromium(chromium, { args: RENDER_ARGS });
   const errors = [];
   const frames = [];
   let done = false;
