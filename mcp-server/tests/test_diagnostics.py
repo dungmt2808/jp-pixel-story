@@ -18,6 +18,7 @@ def test_a_diag_is_still_the_message_and_knows_more() -> None:
     d = dg.Diag("[Drag Clash] s: 'a' under 'b'", path="s/interaction/items/b", fix={"op": "set_game_item"})
     assert d == "[Drag Clash] s: 'a' under 'b'" and json.dumps([d]) == '["[Drag Clash] s: \'a\' under \'b\'"]'
     assert d.code == "drag-clash" and dg.code_of("[Missing audioUrl] x") == "missing-audiourl" and dg.code_of("plain") == "check"
+    assert dg.code_of("[No Hán Việt] v03: x") == "no-han-viet" and dg.code_of("[Đọc sai] l01") == "doc-sai"
     moved = dg.retext(d, "[Drag Clash] elsewhere")
     assert moved.fix == d.fix and moved.path == d.path and dg.retext("text", "other") == "other"
     rows = dg.as_dicts([d], ["[Furigana] w"])

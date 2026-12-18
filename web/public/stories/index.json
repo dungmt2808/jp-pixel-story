@@ -897,6 +897,40 @@
       "grammarCount": 9,
       "quizCount": 4,
       "theme": "tsukimi"
+    },
+    {
+      "id": "yuki-omimai",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/yuki-omimai/thumb.png",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "雪の日のおみまい",
+      "titleVi": "Đi thăm bạn ốm ngày tuyết",
+      "level": "JLPT N4",
+      "description": "Bài soạn bằng giao diện タヌ Studio: một sáng tuyết, タヌ bị cảm. ピヨ và ダイフク mời bác sĩ うさぎ先生 đến thăm (〜たほうがいい・〜てもいいですか・〜かもしれません・〜そうです), kéo cháo, thuốc, nước cho bạn ốm, hát ru 「おだいじにの うた」 (VOICEVOX hát) và chạm tìm đồ giữ ấm (〜ように). 37 giọng VOICEVOX, bài đọc 7 chương, quiz và Daily Dictation.",
+      "sceneCount": 7,
+      "vocabCount": 10,
+      "grammarCount": 5,
+      "quizCount": 3,
+      "theme": "tsukimi"
+    },
+    {
+      "id": "ike-tsuri-taikai",
+      "category": "story",
+      "kind": "engine",
+      "thumbStyle": "image",
+      "thumbImage": "stories/ike-tsuri-taikai/thumb.png",
+      "artBadge": "🐾 TẠO TRONG STUDIO",
+      "titleJa": "池の釣り大会",
+      "titleVi": "Hội thi câu cá ở ao — ～てもいい・～てはいけない・～なければならない",
+      "level": "JLPT N4",
+      "description": "Bài soạn hoàn toàn bằng công cụ MCP của タヌ Studio: タヌ và ピヨ dự hội thi câu cá ở ao làng. Ếch ケロ (nhân vật khách) giải thích luật — kéo thẻ vào ○ / × (〜てもいい・〜てはいけない・〜なければならない), chạm vào phao khi cá cắn câu, nhận giải và hát 「つりの うた」 (VOICEVOX hát). 24 giọng VOICEVOX, bài đọc 6 chương, quiz và Daily Dictation.",
+      "sceneCount": 7,
+      "vocabCount": 8,
+      "grammarCount": 5,
+      "quizCount": 3,
+      "theme": "tsukimi"
     }
   ]
 }

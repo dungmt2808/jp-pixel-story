@@ -1,0 +1,2121 @@
+{
+ "id": "yuki-omimai",
+ "engine": "cinema",
+ "series": "タヌ Studio",
+ "titleJa": "雪の日のおみまい",
+ "titleVi": "Đi thăm bạn ốm ngày tuyết",
+ "level": "JLPT N4",
+ "author": "タヌ Studio · thử nghiệm N4",
+ "palette": "tsukimi",
+ "voices": {
+  "narr": {
+   "label": "ナレーター (青山龍星)",
+   "speakerId": 84,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.05,
+   "pauseLengthScale": 1.08
+  },
+  "tanu": {
+   "label": "タヌ (ずんだもん)",
+   "speakerId": 3,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "piyo": {
+   "label": "ピヨ (春日部つむぎ)",
+   "speakerId": 8,
+   "speedScale": 1.05,
+   "pitchScale": 0.02,
+   "intonationScale": 1.2,
+   "pauseLengthScale": 1.08
+  },
+  "daifuku": {
+   "label": "ダイフク (もち子さん)",
+   "speakerId": 80,
+   "speedScale": 1.2,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08
+  },
+  "neko": {
+   "label": "ネコ座長 (猫使アル)",
+   "speakerId": 56,
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.15,
+   "pauseLengthScale": 1.08
+  },
+  "tsuru": {
+   "label": "つる (冥鳴ひまり)",
+   "speakerId": 14,
+   "speedScale": 0.95,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.1
+  },
+  "usagi_doctor": {
+   "speedScale": 1,
+   "pitchScale": 0,
+   "intonationScale": 1.1,
+   "pauseLengthScale": 1.08,
+   "speakerId": 61,
+   "name": "うさぎ先生",
+   "label": "うさぎ先生 (VOICEVOX 61)"
+  }
+ },
+ "assets": {
+  "backgrounds": {},
+  "portraits": {},
+  "items": {}
+ },
+ "cast": {},
+ "characterCard": {
+  "nameJa": "タヌ・ピヨ",
+  "subtitle": "ころころ{村|むら}の なかよし",
+  "facts": []
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "type": "cinema_intro",
+   "backdrop": "set:snow",
+   "actors": [],
+   "set": {
+    "cam": 200,
+    "night": 0
+   },
+   "titleCard": {
+    "title": "{雪|ゆき}の{日|ひ}のおみまい",
+    "subtitle": "Đi thăm bạn ốm ngày tuyết",
+    "credit": "タヌ劇場 · N4"
+   },
+   "actionLabel": "BẮT ĐẦU",
+   "lines": [
+    {
+     "id": "l01",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "冬の朝です。夜の間に、雪がたくさん降りました。",
+     "jaRuby": "{冬|ふゆ}の{朝|あさ}です。{夜|よる}の{間|あいだ}に、{雪|ゆき}がたくさん{降|ふ}りました。",
+     "vi": "Một buổi sáng mùa đông. Trong đêm, tuyết đã rơi rất nhiều.",
+     "audioUrl": "/stories/yuki-omimai/audio/l01-aae4abb801ae.mp3",
+     "durationSec": 4.533,
+     "ttsHash": "aae4abb801ae",
+     "mouth": "0.00:n 0.21:u 0.44:o 0.53:a 0.78:e 1.01:n 1.66:o 1.77:u 1.87:o 1.97:a 2.07:i 2.22:a 2.34:i 2.52:n 2.97:u 3.13:i 3.21:a 3.48:n 3.58:a 3.67:n 3.76:o 3.91:i 3.95:n 4.00:a 4.13:n 4.22:a 4.35:n",
+     "moras": "0.10:フ 0.27:ユ 0.40:ノ 0.53:ア 0.62:サ 0.74:デ 0.85:ス 1.63:ヨ 1.74:ル 1.83:ノ 1.97:ア 2.07:イ 2.16:ダ 2.30:ニ 2.90:ユ 3.03:キ 3.17:ガ 3.28:タ 3.41:ク 3.52:サ 3.67:ン 3.76:オ 3.87:リ 3.95:マ 4.07:シ 4.18:タ"
+    },
+    {
+     "id": "l04",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "わあ、真っ白！タヌと雪だるまを作る約束をしたんです。",
+     "jaRuby": "わあ、{真|ま}っ{白|しろ}！タヌと{雪|ゆき}だるまを{作|つく}る{約束|やくそく}をしたんです。",
+     "vi": "Oa, trắng xoá! Tớ đã hẹn với Tanu là cùng làm người tuyết đấy.",
+     "audioUrl": "/stories/yuki-omimai/audio/l04-33275b2fada2.mp3",
+     "durationSec": 4.48,
+     "ttsHash": "33275b2fada2",
+     "mouth": "0.00:n 0.11:a 0.43:n 1.05:a 1.14:n 1.26:i 1.38:o 1.53:n 1.98:a 2.09:u 2.21:o 2.33:u 2.42:i 2.52:a 2.62:u 2.66:n 2.71:a 2.77:o 2.95:n 3.05:u 3.24:a 3.35:n 3.46:o 3.59:u 3.62:o 3.79:n 3.87:a 3.94:n 4.05:e 4.23:n",
+     "moras": "0.10:ワ 0.24:ア 1.00:マ 1.14:ッ 1.19:シ 1.34:ロ 1.94:タ 2.03:ヌ 2.16:ト 2.25:ユ 2.37:キ 2.48:ダ 2.58:ル 2.66:マ 2.77:オ 2.88:ツ 2.99:ク 3.09:ル 3.18:ヤ 3.31:ク 3.38:ソ 3.52:ク 3.62:オ 3.73:シ 3.83:タ 3.94:ン 4.02:デ 4.14:ス"
+    },
+    {
+     "id": "l05",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "でも、タヌはまだ来ませんね。もう十時ですよ。",
+     "jaRuby": "でも、タヌはまだ{来|こ}ませんね。もう{十時|じゅうじ}ですよ。",
+     "vi": "Nhưng Tanu vẫn chưa đến nhỉ. Đã mười giờ rồi đấy.",
+     "audioUrl": "/stories/yuki-omimai/audio/l05-639989d619ef.mp3",
+     "durationSec": 5.952,
+     "ttsHash": "639989d619ef",
+     "mouth": "0.00:n 0.14:e 0.25:n 0.34:o 0.62:n 1.58:a 1.78:u 1.91:a 2.07:n 2.27:a 2.57:o 2.63:n 2.71:a 2.90:e 3.03:n 3.23:e 3.50:n 4.38:o 4.75:u 5.00:i 5.10:e 5.38:n 5.51:o 5.80:n",
+     "moras": "0.08:デ 0.25:モ 1.54:タ 1.66:ヌ 1.82:ワ 2.07:マ 2.32:ダ 2.49:コ 2.63:マ 2.79:セ 3.03:ン 3.16:ネ 4.31:モ 4.49:オ 4.62:ジュ 4.81:ウ 4.88:ジ 5.07:デ 5.22:ス 5.40:ヨ",
+     "ttsText": "でも、タヌはまだこませんね。もう十時ですよ。",
+     "ttsFor": "でも、タヌはまだ来ませんね。もう十時ですよ。"
+    },
+    {
+     "id": "l06",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "どうしたんでしょう。寝坊したのかもしれません。",
+     "jaRuby": "どうしたんでしょう。{寝坊|ねぼう}したのかもしれません。",
+     "vi": "Có chuyện gì vậy nhỉ. Có lẽ cậu ấy ngủ quên rồi.",
+     "audioUrl": "/stories/yuki-omimai/audio/l06-000091f940f4.mp3",
+     "durationSec": 3.115,
+     "ttsHash": "000091f940f4",
+     "mouth": "0.00:n 0.14:o 0.34:n 0.42:a 0.50:n 0.61:e 0.75:o 1.00:n 1.51:e 1.57:n 1.63:o 1.84:n 1.92:a 2.02:o 2.15:a 2.19:n 2.24:o 2.37:i 2.45:e 2.51:n 2.56:a 2.70:e 2.77:n",
+     "moras": "0.10:ド 0.20:オ 0.28:シ 0.38:タ 0.50:ン 0.58:デ 0.66:ショ 0.85:オ 1.46:ネ 1.57:ボ 1.70:オ 1.78:シ 1.88:タ 1.97:ノ 2.09:カ 2.19:モ 2.29:シ 2.42:レ 2.51:マ 2.63:セ 2.77:ン"
+    }
+   ],
+   "people": {
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 120,
+     "y": 168,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "happy",
+     "seed": 0.06
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 205,
+     "y": 168,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.07
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "hop"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "worried"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "think"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tanu_bed",
+   "type": "cinema_dialogue",
+   "backdrop": "set:house",
+   "actors": [],
+   "set": {
+    "fusuma": 0,
+    "door": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 80,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "sleep",
+     "seed": 0.2
+    }
+   },
+   "lines": [
+    {
+     "id": "l02",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "そのころ、タヌは家で寝ていました。",
+     "jaRuby": "そのころ、タヌは{家|いえ}で{寝|ね}ていました。",
+     "vi": "Lúc ấy, Tanu đang nằm ở nhà.",
+     "audioUrl": "/stories/yuki-omimai/audio/l02-1cf09c617769.mp3",
+     "durationSec": 2.891,
+     "ttsHash": "1cf09c617769",
+     "mouth": "0.00:n 0.23:o 0.72:n 1.38:a 1.50:u 1.61:a 1.71:i 1.82:e 2.25:i 2.31:n 2.36:a 2.49:n 2.58:a 2.71:n",
+     "moras": "0.10:ソ 0.29:ノ 0.40:コ 0.53:ロ 1.34:タ 1.45:ヌ 1.56:ワ 1.71:イ 1.82:エ 1.89:デ 2.00:ネ 2.10:テ 2.25:イ 2.31:マ 2.43:シ 2.54:タ"
+    },
+    {
+     "id": "l07",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ゴホン、ゴホン……。頭が痛いし、寒いです。",
+     "jaRuby": "ゴホン、ゴホン……。{頭|あたま}が{痛|いた}いし、{寒|さむ}いです。",
+     "vi": "Khụ khụ... Đầu thì đau, người thì lạnh.",
+     "audioUrl": "/stories/yuki-omimai/audio/l07-0532fa04707c.mp3",
+     "durationSec": 4.512,
+     "ttsHash": "0532fa04707c",
+     "mouth": "0.00:n 0.18:o 0.50:n 1.11:o 1.42:n 1.92:a 2.19:n 2.25:a 2.51:i 2.65:a 2.77:i 3.08:n 3.64:a 3.73:n 3.80:u 3.90:i 4.03:e 4.24:n",
+     "moras": "0.10:ゴ 0.28:ホ 0.50:ン 1.02:ゴ 1.20:ホ 1.42:ン 1.92:ア 2.05:タ 2.19:マ 2.35:ガ 2.51:イ 2.59:タ 2.77:イ 2.84:シ 3.52:サ 3.73:ム 3.90:イ 3.98:デ 4.15:ス"
+    },
+    {
+     "id": "l08",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "昨日、雪の中で遊びすぎて、かぜをひいてしまいました。",
+     "jaRuby": "{昨日|きのう}、{雪|ゆき}の{中|なか}で{遊|あそ}びすぎて、かぜをひいてしまいました。",
+     "vi": "Hôm qua chơi trong tuyết nhiều quá nên tớ bị cảm mất rồi.",
+     "audioUrl": "/stories/yuki-omimai/audio/l08-54a89f07bdeb.mp3",
+     "durationSec": 5.024,
+     "ttsHash": "54a89f07bdeb",
+     "mouth": "0.00:n 0.20:i 0.33:o 0.59:n 1.08:u 1.22:i 1.35:o 1.49:a 1.79:e 1.87:a 2.06:o 2.13:n 2.19:i 2.34:u 2.46:i 2.62:e 2.79:n 3.21:a 3.37:e 3.47:o 3.69:i 3.90:e 4.04:i 4.11:n 4.17:a 4.28:i 4.34:n 4.41:a 4.53:n 4.65:a 4.84:n",
+     "moras": "0.10:キ 0.27:ノ 0.44:オ 0.99:ユ 1.15:キ 1.30:ノ 1.44:ナ 1.58:カ 1.73:デ 1.87:ア 1.97:ソ 2.13:ビ 2.27:ス 2.40:ギ 2.55:テ 3.12:カ 3.30:ゼ 3.47:オ 3.58:ヒ 3.76:イ 3.84:テ 3.98:シ 4.11:マ 4.28:イ 4.34:マ 4.50:シ 4.59:タ"
+    },
+    {
+     "id": "l09",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "熱があるので、今日は遊びに行けません……。",
+     "jaRuby": "{熱|ねつ}があるので、{今日|きょう}は{遊|あそ}びに{行|い}けません……。",
+     "vi": "Vì bị sốt nên hôm nay tớ không đi chơi được...",
+     "audioUrl": "/stories/yuki-omimai/audio/l09-fccda4dfeaba.mp3",
+     "durationSec": 3.349,
+     "ttsHash": "fccda4dfeaba",
+     "mouth": "0.00:n 0.17:e 0.36:u 0.49:a 0.74:u 0.87:o 1.01:e 1.17:n 1.58:o 1.82:a 2.10:o 2.17:n 2.24:i 2.62:e 2.69:n 2.74:a 2.93:e 3.06:n",
+     "moras": "0.10:ネ 0.27:ツ 0.43:ガ 0.60:ア 0.71:ル 0.81:ノ 0.95:デ 1.45:キョ 1.67:オ 1.76:ワ 1.91:ア 2.01:ソ 2.17:ビ 2.31:ニ 2.47:イ 2.56:ケ 2.69:マ 2.83:セ 3.06:ン"
+    }
+   ],
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "shiver"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "sad_sit"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "hold_tears_sit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "cinema_dialogue",
+   "backdrop": "set:snow",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l10",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "あ、タヌからメールが来ました。かぜをひいたそうです。",
+     "jaRuby": "あ、タヌからメールが{来|き}ました。かぜをひいたそうです。",
+     "vi": "A, có tin nhắn từ Tanu. Nghe nói cậu ấy bị cảm.",
+     "audioUrl": "/stories/yuki-omimai/audio/l10-250b56440a9a.mp3",
+     "durationSec": 6.069,
+     "ttsHash": "250b56440a9a",
+     "mouth": "0.00:n 0.08:a 0.44:n 1.42:a 1.57:u 1.74:a 1.97:n 2.07:e 2.30:u 2.43:a 2.60:i 2.66:n 2.75:a 2.96:n 3.07:a 3.35:n 4.19:a 4.38:e 4.47:o 4.74:i 5.00:a 5.27:o 5.51:e 5.81:n",
+     "moras": "0.08:ア 1.38:タ 1.48:ヌ 1.64:カ 1.82:ラ 1.97:メ 2.17:エ 2.26:ル 2.37:ガ 2.52:キ 2.66:マ 2.85:シ 3.00:タ 4.15:カ 4.29:ゼ 4.47:オ 4.59:ヒ 4.84:イ 4.95:タ 5.11:ソ 5.36:オ 5.44:デ 5.61:ス"
+    },
+    {
+     "id": "l11",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "えっ、大丈夫かな。お見舞いに行きましょう！",
+     "jaRuby": "えっ、{大丈夫|だいじょうぶ}かな。お{見舞|みま}いに{行|い}きましょう！",
+     "vi": "Hả, không biết có sao không. Mình đi thăm cậu ấy đi!",
+     "audioUrl": "/stories/yuki-omimai/audio/l11-05f435812de6.mp3",
+     "durationSec": 3.371,
+     "ttsHash": "05f435812de6",
+     "mouth": "0.00:n 0.10:e 0.24:n 0.73:a 0.83:i 0.98:o 1.10:n 1.16:u 1.26:a 1.54:n 2.06:o 2.12:n 2.19:i 2.25:n 2.31:a 2.39:i 2.76:n 2.81:a 2.98:o 3.20:n",
+     "moras": "0.10:エ 0.24:ッ 0.68:ダ 0.83:イ 0.93:ジョ 1.04:オ 1.10:ブ 1.21:カ 1.31:ナ 2.06:オ 2.12:ミ 2.25:マ 2.39:イ 2.46:ニ 2.59:イ 2.66:キ 2.76:マ 2.86:ショ 3.06:オ"
+    },
+    {
+     "id": "l12",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "そうですね。うさぎ先生にも来てもらいましょう。",
+     "jaRuby": "そうですね。うさぎ{先生|せんせい}にも{来|き}てもらいましょう。",
+     "vi": "Đúng rồi. Mình nhờ cả bác sĩ Thỏ đến nữa.",
+     "audioUrl": "/stories/yuki-omimai/audio/l12-068ad94c9654.mp3",
+     "durationSec": 5.184,
+     "ttsHash": "068ad94c9654",
+     "mouth": "0.00:n 0.19:o 0.44:e 0.70:n 0.79:e 1.10:n 2.27:u 2.40:a 2.53:i 2.73:e 2.86:n 3.09:e 3.38:i 3.47:n 3.56:o 3.71:i 3.83:e 3.92:n 4.00:o 4.12:a 4.26:i 4.35:n 4.42:a 4.64:o 5.03:n",
+     "moras": "0.08:ソ 0.29:オ 0.39:デ 0.54:ス 0.72:ネ 2.27:ウ 2.33:サ 2.48:ギ 2.62:セ 2.86:ン 2.98:セ 3.19:エ 3.31:ニ 3.47:モ 3.64:キ 3.80:テ 3.92:モ 4.07:ラ 4.26:イ 4.35:マ 4.49:ショ 4.79:オ"
+    },
+    {
+     "id": "l13",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "はい！急いで行きましょう。",
+     "jaRuby": "はい！{急|いそ}いで{行|い}きましょう。",
+     "vi": "Vâng! Mình đi nhanh thôi.",
+     "audioUrl": "/stories/yuki-omimai/audio/l13-15f06d0537d7.mp3",
+     "durationSec": 2.144,
+     "ttsHash": "15f06d0537d7",
+     "mouth": "0.00:n 0.17:a 0.28:i 0.45:n 0.95:i 1.11:o 1.18:i 1.28:e 1.33:i 1.53:n 1.58:a 1.75:o 1.97:n",
+     "moras": "0.10:ハ 0.28:イ 0.95:イ 1.01:ソ 1.18:イ 1.25:デ 1.33:イ 1.43:キ 1.53:マ 1.63:ショ 1.83:オ"
+    }
+   ],
+   "set": {
+    "cam": 520,
+    "night": 0
+   },
+   "people": {
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 120,
+     "y": 168,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.06
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 205,
+     "y": 168,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.07
+    }
+   },
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "read_letter"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "surprise"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "nod"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "delay": 0.8,
+     "people": [
+      {
+       "who": "piyo",
+       "walkTo": 380,
+       "speed": 60,
+       "then": "exit"
+      },
+      {
+       "who": "daifuku",
+       "walkTo": 400,
+       "speed": 55,
+       "then": "exit"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    "snow"
+   ],
+   "stamp": "LÀNG TUYẾT · 10 GIỜ SÁNG"
+  },
+  {
+   "id": "omimai_visit",
+   "type": "cinema_dialogue",
+   "backdrop": "set:house",
+   "actors": [],
+   "set": {
+    "fusuma": 0,
+    "door": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 80,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": -30,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.57
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": -60,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.94
+    },
+    "usagi_doctor": {
+     "kind": "mascot:usagi_doctor",
+     "x": -95,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.31
+    }
+   },
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l14",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "ピヨたちは、うさぎ先生と一緒にタヌの家に来ました。",
+     "jaRuby": "ピヨたちは、うさぎ{先生|せんせい}と{一緒|いっしょ}にタヌの{家|いえ}に{来|き}ました。",
+     "vi": "Piyo và mọi người cùng bác sĩ Thỏ đã đến nhà Tanu.",
+     "audioUrl": "/stories/yuki-omimai/audio/l14-84fb0f8b8516.mp3",
+     "durationSec": 3.851,
+     "ttsHash": "84fb0f8b8516",
+     "mouth": "0.00:n 0.17:i 0.21:o 0.33:a 0.48:i 0.56:a 0.75:n 1.19:u 1.35:a 1.47:i 1.63:e 1.70:n 1.87:e 2.08:o 2.14:i 2.22:n 2.39:o 2.48:i 2.60:a 2.70:u 2.80:o 2.88:i 2.99:e 3.11:i 3.29:n 3.32:a 3.45:n 3.54:a 3.67:n",
+     "moras": "0.10:ピ 0.18:ヨ 0.27:タ 0.37:チ 0.51:ワ 1.19:ウ 1.27:サ 1.41:ギ 1.53:セ 1.70:ン 1.77:セ 1.94:エ 2.00:ト 2.14:イ 2.22:ッ 2.31:ショ 2.44:ニ 2.54:タ 2.66:ヌ 2.75:ノ 2.88:イ 2.99:エ 3.06:ニ 3.17:キ 3.29:マ 3.39:シ 3.51:タ"
+    },
+    {
+     "id": "l15",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "タヌ、大丈夫？お見舞いに来ましたよ。",
+     "jaRuby": "タヌ、{大丈夫|だいじょうぶ}？お{見舞|みま}いに{来|き}ましたよ。",
+     "vi": "Tanu ơi, cậu có sao không? Tớ đến thăm cậu đây.",
+     "audioUrl": "/stories/yuki-omimai/audio/l15-935bce71765f.mp3",
+     "durationSec": 3.541,
+     "ttsHash": "935bce71765f",
+     "mouth": "0.00:n 0.14:a 0.29:u 0.45:n 1.06:a 1.15:i 1.31:o 1.46:n 1.52:u 1.67:n 2.17:o 2.23:n 2.30:i 2.37:n 2.43:a 2.50:i 2.81:n 2.86:a 2.99:n 3.06:a 3.19:o 3.36:n",
+     "moras": "0.10:タ 0.21:ヌ 1.02:ダ 1.15:イ 1.26:ジョ 1.39:オ 1.46:ブ 2.17:オ 2.23:ミ 2.37:マ 2.50:イ 2.56:ニ 2.71:キ 2.81:マ 2.92:シ 3.02:タ 3.14:ヨ"
+    },
+    {
+     "id": "l16",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "ありがとう……。ゴホン、ゴホン。",
+     "jaRuby": "ありがとう……。ゴホン、ゴホン。",
+     "vi": "Cảm ơn cậu... Khụ khụ.",
+     "audioUrl": "/stories/yuki-omimai/audio/l16-e6daed4e8559.mp3",
+     "durationSec": 2.816,
+     "ttsHash": "e6daed4e8559",
+     "mouth": "0.00:n 0.10:a 0.32:i 0.46:a 0.65:o 0.89:n 1.29:o 1.59:n 2.20:o 2.52:n",
+     "moras": "0.10:ア 0.28:リ 0.41:ガ 0.58:ト 0.74:オ 1.21:ゴ 1.38:ホ 1.59:ン 2.11:ゴ 2.29:ホ 2.52:ン"
+    },
+    {
+     "id": "l17",
+     "voice": "usagi_doctor",
+     "speakerLabel": "うさぎ先生",
+     "jaPlain": "熱を測りましょう。……三十八度ありますね。",
+     "jaRuby": "{熱|ねつ}を{測|はか}りましょう。……{三十八度|さんじゅうはちど}ありますね。",
+     "vi": "Ta đo nhiệt độ nhé... 38 độ rồi.",
+     "audioUrl": "/stories/yuki-omimai/audio/l17-03aa632b13fa.mp3",
+     "durationSec": 4.149,
+     "ttsHash": "03aa632b13fa",
+     "mouth": "0.00:n 0.14:e 0.36:u 0.43:o 0.63:a 0.93:i 1.01:n 1.09:a 1.31:o 1.55:n 2.16:a 2.26:n 2.45:u 2.71:a 2.90:i 3.03:o 3.14:a 3.29:i 3.37:n 3.45:a 3.68:n 3.78:e 3.97:n",
+     "moras": "0.10:ネ 0.22:ツ 0.43:オ 0.55:ハ 0.69:カ 0.90:リ 1.01:マ 1.17:ショ 1.41:オ 2.03:サ 2.26:ン 2.37:ジュ 2.51:ウ 2.61:ハ 2.77:チ 2.98:ド 3.14:ア 3.26:リ 3.37:マ 3.53:ス 3.71:ネ"
+    },
+    {
+     "id": "l18",
+     "voice": "usagi_doctor",
+     "speakerLabel": "うさぎ先生",
+     "jaPlain": "この薬を飲んで、ゆっくり寝たほうがいいですよ。",
+     "jaRuby": "この{薬|くすり}を{飲|の}んで、ゆっくり{寝|ね}たほうがいいですよ。",
+     "vi": "Cháu nên uống thuốc này rồi ngủ thật nhiều nhé.",
+     "audioUrl": "/stories/yuki-omimai/audio/l18-5e48bf4512da.mp3",
+     "durationSec": 4.352,
+     "ttsHash": "5e48bf4512da",
+     "mouth": "0.00:n 0.18:o 0.51:n 0.69:u 0.78:i 0.88:o 1.19:n 1.33:e 1.47:n 2.17:u 2.22:n 2.43:u 2.53:i 2.68:e 2.85:a 3.03:o 3.28:a 3.40:i 3.66:e 3.89:n 3.99:o 4.17:n",
+     "moras": "0.10:コ 0.25:ノ 0.39:ク 0.55:ス 0.75:リ 0.88:オ 0.99:ノ 1.19:ン 1.28:デ 2.09:ユ 2.22:ッ 2.35:ク 2.50:リ 2.62:ネ 2.75:タ 2.94:ホ 3.11:オ 3.20:ガ 3.40:イ 3.50:イ 3.60:デ 3.75:ス 3.93:ヨ"
+    },
+    {
+     "id": "l19",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "先生、窓を開けてもいいですか。",
+     "jaRuby": "{先生|せんせい}、{窓|まど}を{開|あ}けてもいいですか。",
+     "vi": "Bác sĩ ơi, cháu mở cửa sổ được không ạ?",
+     "audioUrl": "/stories/yuki-omimai/audio/l19-791946e0b801.mp3",
+     "durationSec": 2.709,
+     "ttsHash": "791946e0b801",
+     "mouth": "0.00:n 0.19:e 0.28:n 0.43:e 0.67:n 1.22:a 1.34:o 1.51:a 1.64:e 1.78:n 1.85:o 1.91:i 2.12:e 2.26:n 2.36:a 2.54:n",
+     "moras": "0.10:セ 0.28:ン 0.38:セ 0.52:エ 1.15:マ 1.29:ド 1.42:オ 1.51:ア 1.59:ケ 1.71:テ 1.78:モ 1.91:イ 2.01:イ 2.08:デ 2.20:ス 2.29:カ"
+    },
+    {
+     "id": "l20",
+     "voice": "usagi_doctor",
+     "speakerLabel": "うさぎ先生",
+     "jaPlain": "いいえ、寒いですから、開けないほうがいいです。",
+     "jaRuby": "いいえ、{寒|さむ}いですから、{開|あ}けないほうがいいです。",
+     "vi": "Không, trời lạnh nên đừng mở thì hơn.",
+     "audioUrl": "/stories/yuki-omimai/audio/l20-1dc80506c43a.mp3",
+     "durationSec": 5.024,
+     "ttsHash": "1dc80506c43a",
+     "mouth": "0.00:n 0.10:i 0.48:e 0.68:n 1.47:a 1.55:n 1.64:u 1.73:i 1.89:e 2.07:n 2.23:a 2.49:n 3.22:a 3.44:e 3.58:a 3.69:i 3.89:o 4.15:a 4.28:i 4.56:e 4.82:n",
+     "moras": "0.10:イ 0.26:イ 0.48:エ 1.34:サ 1.55:ム 1.73:イ 1.83:デ 2.00:ス 2.12:カ 2.31:ラ 3.22:ア 3.29:ケ 3.52:ナ 3.69:イ 3.77:ホ 3.98:オ 4.08:ガ 4.28:イ 4.38:イ 4.48:デ 4.68:ス"
+    },
+    {
+     "id": "l21",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "はい、わかりました。今日はゆっくり寝ます。",
+     "jaRuby": "はい、わかりました。{今日|きょう}はゆっくり{寝|ね}ます。",
+     "vi": "Vâng, cháu hiểu rồi. Hôm nay cháu sẽ ngủ thật nhiều.",
+     "audioUrl": "/stories/yuki-omimai/audio/l21-830d970e5009.mp3",
+     "durationSec": 4.043,
+     "ttsHash": "830d970e5009",
+     "mouth": "0.00:n 0.23:a 0.37:i 0.54:n 1.29:a 1.61:i 1.68:n 1.74:a 1.86:n 1.97:a 2.13:n 2.56:o 2.79:a 2.97:u 3.06:n 3.19:u 3.29:i 3.43:e 3.50:n 3.57:a 3.76:n",
+     "moras": "0.10:ハ 0.37:イ 1.23:ワ 1.40:カ 1.58:リ 1.68:マ 1.83:シ 1.92:タ 2.44:キョ 2.64:オ 2.73:ワ 2.89:ユ 3.06:ッ 3.13:ク 3.25:リ 3.37:ネ 3.50:マ 3.69:ス"
+    }
+   ],
+   "cues": [
+    {
+     "line": 0,
+     "people": [
+      {
+       "who": "usagi_doctor",
+       "walkTo": 124,
+       "speed": 46,
+       "then": "idle"
+      },
+      {
+       "who": "piyo",
+       "walkTo": 215,
+       "speed": 70,
+       "then": "idle"
+      },
+      {
+       "who": "daifuku",
+       "walkTo": 255,
+       "speed": 70,
+       "then": "idle"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "delay": 0.4,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "cough"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "usagi_doctor",
+       "do": "think"
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "people": [
+      {
+       "who": "usagi_doctor",
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "face": "left",
+       "do": "wave"
+      },
+      {
+       "who": "daifuku",
+       "face": "left"
+      },
+      {
+       "who": "usagi_doctor",
+       "face": "left"
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "line": 7,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "nod"
+      }
+     ]
+    }
+   ],
+   "stamp": "NHÀ TANU · 11 GIỜ",
+   "overlays": []
+  },
+  {
+   "id": "care",
+   "type": "cinema_dialogue",
+   "backdrop": "set:house",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l22",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "うさぎ先生が帰ったあとで、ピヨとダイフクはタヌのそばにいました。",
+     "jaRuby": "うさぎ{先生|せんせい}が{帰|かえ}ったあとで、ピヨとダイフクはタヌのそばにいました。",
+     "vi": "Sau khi bác sĩ Thỏ về, Piyo và Daifuku ở lại bên Tanu.",
+     "audioUrl": "/stories/yuki-omimai/audio/l22-d8dde6390a1f.mp3",
+     "durationSec": 4.459,
+     "ttsHash": "d8dde6390a1f",
+     "mouth": "0.00:n 0.10:u 0.27:a 0.38:i 0.55:e 0.62:n 0.79:e 0.97:a 1.20:e 1.27:n 1.46:a 1.67:o 1.78:e 1.95:n 2.31:i 2.35:o 2.58:a 2.66:i 2.81:n 2.91:u 3.00:a 3.25:u 3.34:o 3.57:n 3.61:a 3.74:i 3.88:n 3.93:a 4.06:n 4.15:a 4.28:n",
+     "moras": "0.10:ウ 0.18:サ 0.33:ギ 0.44:セ 0.62:ン 0.69:セ 0.85:エ 0.92:ガ 1.03:カ 1.20:エ 1.27:ッ 1.45:タ 1.52:ア 1.59:ト 1.72:デ 2.26:ピ 2.33:ヨ 2.42:ト 2.53:ダ 2.66:イ 2.73:フ 2.87:ク 2.95:ワ 3.07:タ 3.21:ヌ 3.30:ノ 3.41:ソ 3.57:バ 3.68:ニ 3.81:イ 3.88:マ 4.00:シ 4.11:タ"
+    },
+    {
+     "id": "l23",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "タヌ、おかゆを作りましたよ。食べられますか。",
+     "jaRuby": "タヌ、おかゆを{作|つく}りましたよ。{食|た}べられますか。",
+     "vi": "Tanu ơi, tớ nấu cháo rồi đây. Cậu ăn được không?",
+     "audioUrl": "/stories/yuki-omimai/audio/l23-986a8f0091d1.mp3",
+     "durationSec": 5.995,
+     "ttsHash": "986a8f0091d1",
+     "mouth": "0.00:n 0.14:a 0.35:u 0.55:n 1.40:o 1.60:a 1.82:u 1.83:o 2.15:n 2.29:u 2.40:i 2.49:n 2.56:a 2.77:n 2.91:a 3.11:o 3.37:n 4.57:a 4.67:n 4.75:e 4.90:a 5.05:e 5.13:n 5.22:a 5.42:n 5.53:a 5.84:n",
+     "moras": "0.08:タ 0.24:ヌ 1.40:オ 1.54:カ 1.71:ユ 1.83:オ 2.00:ツ 2.18:ク 2.36:リ 2.49:マ 2.67:シ 2.82:タ 3.01:ヨ 4.50:タ 4.67:ベ 4.86:ラ 5.02:レ 5.13:マ 5.30:ス 5.44:カ"
+    },
+    {
+     "id": "l24",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "うん、少しなら食べられそうです。",
+     "jaRuby": "うん、{少|すこ}しなら{食|た}べられそうです。",
+     "vi": "Ừ, chắc là ăn được một chút.",
+     "audioUrl": "/stories/yuki-omimai/audio/l24-02765e80ad89.mp3",
+     "durationSec": 3.008,
+     "ttsHash": "02765e80ad89",
+     "mouth": "0.00:n 0.10:u 0.28:n 1.26:o 1.41:i 1.53:a 1.87:n 1.93:e 2.03:a 2.16:e 2.34:o 2.54:e 2.73:n",
+     "moras": "0.10:ウ 0.28:ン 0.99:ス 1.18:コ 1.35:シ 1.47:ナ 1.62:ラ 1.74:タ 1.87:ベ 2.00:ラ 2.13:レ 2.24:ソ 2.41:オ 2.49:デ 2.66:ス"
+    },
+    {
+     "id": "l25",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "じゃあ、薬と水も持ってきますね。",
+     "jaRuby": "じゃあ、{薬|くすり}と{水|みず}も{持|も}ってきますね。",
+     "vi": "Vậy tớ mang cả thuốc và nước nữa nhé.",
+     "audioUrl": "/stories/yuki-omimai/audio/l25-b82d911ed14a.mp3",
+     "durationSec": 2.795,
+     "ttsHash": "b82d911ed14a",
+     "mouth": "0.00:n 0.17:a 0.46:n 1.19:u 1.26:i 1.40:o 1.44:n 1.50:i 1.64:u 1.67:n 1.73:o 1.77:n 1.84:o 1.93:n 2.01:e 2.13:i 2.17:n 2.22:a 2.35:n 2.43:e 2.62:n",
+     "moras": "0.09:ジャ 0.28:ア 1.03:ク 1.11:ス 1.23:リ 1.36:ト 1.44:ミ 1.58:ズ 1.67:モ 1.77:モ 1.93:ッ 1.98:テ 2.08:キ 2.17:マ 2.28:ス 2.38:ネ"
+    }
+   ],
+   "set": {
+    "fusuma": 0,
+    "door": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 80,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "sit",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 215,
+     "y": 190,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 255,
+     "y": 190,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "hop"
+      }
+     ]
+    }
+   ],
+   "interaction": {
+    "type": "drag",
+    "hint": "Đặt cháo, thuốc và nước bên cạnh Tanu",
+    "items": [
+     {
+      "id": "w1",
+      "from": [
+       168,
+       96
+      ],
+      "to": [
+       112,
+       184
+      ],
+      "label": "おかゆ",
+      "labelVi": "cháo"
+     },
+     {
+      "id": "w2",
+      "from": [
+       200,
+       96
+      ],
+      "to": [
+       136,
+       184
+      ],
+      "label": "{薬|くすり}",
+      "labelVi": "thuốc"
+     },
+     {
+      "id": "w3",
+      "from": [
+       232,
+       96
+      ],
+      "to": [
+       160,
+       184
+      ],
+      "label": "{水|みず}",
+      "labelVi": "nước"
+     }
+    ],
+    "doneLine": {
+     "id": "l26",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaRuby": "ありがとう。みんながいるので、{少|すこ}し{元気|げんき}になりました。",
+     "jaPlain": "ありがとう。みんながいるので、少し元気になりました。",
+     "vi": "Cảm ơn mọi người. Vì có các cậu nên tớ thấy khỏe hơn một chút rồi.",
+     "audioUrl": "/stories/yuki-omimai/audio/l26-82fdb697b011.mp3",
+     "durationSec": 4.651,
+     "ttsHash": "82fdb697b011",
+     "mouth": "0.00:n 0.10:a 0.32:i 0.47:a 0.67:o 0.91:n 1.34:i 1.45:n 1.56:a 1.85:i 1.95:u 2.08:o 2.24:e 2.41:n 2.95:o 3.11:i 3.24:e 3.37:n 3.52:i 3.77:a 3.90:i 3.97:n 4.03:a 4.15:n 4.28:a 4.47:n",
+     "moras": "0.10:ア 0.29:リ 0.41:ガ 0.59:ト 0.76:オ 1.25:ミ 1.45:ン 1.52:ナ 1.67:ガ 1.85:イ 1.92:ル 2.03:ノ 2.18:デ 2.74:ス 2.88:コ 3.05:シ 3.18:ゲ 3.37:ン 3.46:キ 3.58:ニ 3.71:ナ 3.87:リ 3.97:マ 4.12:シ 4.22:タ"
+    }
+   },
+   "stamp": "NHÀ TANU · TRƯA"
+  },
+  {
+   "id": "lullaby",
+   "type": "cinema_dialogue",
+   "backdrop": "set:house",
+   "actors": [],
+   "holdSec": 3,
+   "lines": [
+    {
+     "id": "l27",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "その夜、タヌが早く元気になるように、二人は歌を歌いました。",
+     "jaRuby": "その{夜|よる}、タヌが{早|はや}く{元気|げんき}になるように、{二人|ふたり}は{歌|うた}を{歌|うた}いました。",
+     "vi": "Tối hôm đó, để Tanu mau khỏe, hai bạn đã hát một bài.",
+     "audioUrl": "/stories/yuki-omimai/audio/l27-30d93d0dde71.mp3",
+     "durationSec": 5.141,
+     "ttsHash": "30d93d0dde71",
+     "mouth": "0.00:n 0.23:o 0.58:u 0.71:n 1.46:a 1.57:u 1.69:a 2.11:u 2.21:e 2.29:n 2.44:i 2.62:a 2.73:u 2.84:o 3.06:i 3.20:n 3.69:a 3.79:i 3.91:a 3.98:u 4.13:a 4.19:o 4.28:u 4.42:a 4.49:i 4.55:n 4.61:a 4.74:n 4.82:a 4.96:n",
+     "moras": "0.10:ソ 0.30:ノ 0.41:ヨ 0.55:ル 1.42:タ 1.53:ヌ 1.64:ガ 1.75:ハ 1.91:ヤ 2.03:ク 2.16:ゲ 2.29:ン 2.35:キ 2.48:ニ 2.57:ナ 2.70:ル 2.78:ヨ 2.92:オ 3.00:ニ 3.54:フ 3.66:タ 3.77:リ 3.85:ワ 3.98:ウ 4.05:タ 4.19:オ 4.28:ウ 4.35:タ 4.49:イ 4.55:マ 4.68:シ 4.79:タ"
+    },
+    {
+     "id": "l28",
+     "voice": "piyo",
+     "speakerLabel": "みんな ♪",
+     "jaPlain": "おだいじにおだいじに薬を飲んで寝てね明日はきっと元気になるよ雪だるま作ろうね",
+     "jaRuby": "おだいじに おだいじに　{薬|くすり}を{飲|の}んで {寝|ね}てね　{明日|あした}は きっと {元気|げんき}に なるよ　{雪|ゆき}だるま {作|つく}ろうね",
+     "vi": "♪ Giữ gìn sức khỏe nhé, giữ gìn nhé / Uống thuốc rồi ngủ đi nhé … ♪",
+     "speakerId": 3008,
+     "lyrics": [
+      {
+       "at": 0,
+       "jaRuby": "♪ おだいじにの うた ♪",
+       "vi": "♪ Bài hát mau khỏe nhé ♪"
+      },
+      {
+       "at": 2.65,
+       "jaRuby": "おだいじに おだいじに",
+       "vi": "Giữ gìn sức khỏe nhé, giữ gìn nhé",
+       "speakerLabel": "ピヨ"
+      },
+      {
+       "at": 8.65,
+       "jaRuby": "{薬|くすり}を{飲|の}んで {寝|ね}てね",
+       "vi": "Uống thuốc rồi ngủ đi nhé",
+       "speakerLabel": "ダイフク"
+      },
+      {
+       "at": 14.65,
+       "jaRuby": "{明日|あした}は きっと {元気|げんき}に なるよ",
+       "vi": "Ngày mai chắc chắn sẽ khỏe lại thôi",
+       "speakerLabel": "ダイフク・ピヨ"
+      },
+      {
+       "at": 20.65,
+       "jaRuby": "{雪|ゆき}だるま {作|つく}ろうね",
+       "vi": "Mình cùng làm người tuyết nhé",
+       "speakerLabel": "ピヨ・ダイフク"
+      }
+     ],
+     "audioUrl": "/stories/yuki-omimai/audio/l28-8e2f4dd6ec85.mp3",
+     "durationSec": 29.136,
+     "mouth": "0.00:n 3.00:o 3.50:a 4.00:i 6.00:o 6.50:a 7.00:i 9.00:n 15.00:a 15.50:i 16.00:a 17.00:i 17.25:n 17.50:o 18.00:e 18.50:n 19.00:i 19.50:a 20.00:u 20.50:o 21.00:u 21.50:i 22.00:a 22.50:u 22.92:n 23.00:a 24.00:u 24.50:o 25.50:e 27.00:n",
+     "moras": "3.00 3.44 4.00 4.41 5.45 6.00 6.43 7.00 7.42 7.95 8.97 9.38 9.96 10.50 11.42 12.00 12.40 12.91 13.40 13.93 15.00 15.34 15.89 16.43 16.89 17.25 17.43 17.93 18.50 18.90 19.21 19.45 19.96 20.41 20.91 21.40 21.93 22.45 22.92 23.86 24.14 24.47 25.45",
+     "sfx": "none",
+     "songFingerprint": "8e2f4dd6ec85",
+     "chorus": {
+      "daifuku": "0.00:n 9.00:u 10.01:i 10.50:o 12.00:n 12.50:e 15.00:a 15.50:i 16.00:a 17.00:i 17.25:n 17.50:o 18.00:e 18.50:n 19.00:i 19.50:a 20.00:u 20.50:o 21.00:u 21.50:i 22.00:a 22.50:u 22.92:n 23.00:a 24.00:u 24.50:o 25.50:e 27.00:n"
+     },
+     "singers": {
+      "daifuku": 3080
+     },
+     "songScore": {
+      "id": "odaijini",
+      "bpm": 120,
+      "time": "3/4",
+      "key": "C",
+      "band": "lullaby",
+      "title": {
+       "jaRuby": "♪ おだいじにの うた ♪",
+       "vi": "♪ Bài hát mau khỏe nhé ♪"
+      },
+      "phrases": [
+       {
+        "who": "piyo",
+        "jaRuby": "おだいじに おだいじに",
+        "vi": "Giữ gìn sức khỏe nhé, giữ gìn nhé",
+        "notes": "お:E4 だ:G4 い:G4 じ:A4:2 に:G4 お:E4 だ:G4 い:G4 じ:F4 に:E4:2",
+        "chords": "C | F | Am | C"
+       },
+       {
+        "who": "daifuku",
+        "jaRuby": "{薬|くすり}を{飲|の}んで {寝|ね}てね",
+        "vi": "Uống thuốc rồi ngủ đi nhé",
+        "notes": "く:G4 す:G4 り:A4 お:G4:2 の:E4 ん:F4 で:E4 ね:D4 て:E4 ね:D4:2",
+        "chords": "C | C | Dm | G"
+       },
+       {
+        "who": "daifuku",
+        "jaRuby": "{明日|あした}は きっと {元気|げんき}に なるよ",
+        "vi": "Ngày mai chắc chắn sẽ khỏe lại thôi",
+        "harmony": {
+         "who": "piyo",
+         "third": "below"
+        },
+        "notes": "あ:C5 し:C5 た:B4 わ:A4 き:G4:.5 っ:G4:.5 と:A4 げ:B4 ん:B4 き:A4:.5 に:G4:.5 な:A4 る:B4 よ:C5",
+        "chords": "F | F | G | Am"
+       },
+       {
+        "who": "piyo",
+        "jaRuby": "{雪|ゆき}だるま {作|つく}ろうね",
+        "vi": "Mình cùng làm người tuyết nhé",
+        "harmony": {
+         "who": "daifuku",
+         "third": "below"
+        },
+        "notes": "ゆ:G4 き:A4 だ:G4 る:E4 ま:G4:2 つ:F4:.5 く:E4:.5 ろ:D4:2 ね:C4:3",
+        "chords": "C | C | G7 | C"
+       }
+      ]
+     },
+     "ttsHash": "3db55a4f2744"
+    }
+   ],
+   "set": {
+    "fusuma": 0,
+    "door": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 80,
+     "y": 190,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "sleep",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 215,
+     "y": 190,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 255,
+     "y": 190,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.94
+    }
+   },
+   "light": "night",
+   "bgm": "night",
+   "stamp": "NHÀ TANU · BUỔI TỐI",
+   "transition": "fade",
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "sing_sway_waltz"
+      },
+      {
+       "who": "daifuku",
+       "do": "sing_sway_waltz"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "next_morning",
+   "type": "cinema_dialogue",
+   "backdrop": "set:snow",
+   "actors": [],
+   "set": {
+    "cam": 330,
+    "night": 0
+   },
+   "people": {
+    "tanu": {
+     "kind": "mascot:tanu",
+     "x": 118,
+     "y": 168,
+     "scale": 1.4,
+     "face": "right",
+     "pose": "idle",
+     "seed": 0.2
+    },
+    "piyo": {
+     "kind": "mascot:piyo",
+     "x": 196,
+     "y": 168,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    },
+    "daifuku": {
+     "kind": "mascot:daifuku",
+     "x": 250,
+     "y": 168,
+     "scale": 1.4,
+     "face": "left",
+     "pose": "idle",
+     "seed": 0.57
+    }
+   },
+   "lines": [
+    {
+     "id": "l32",
+     "voice": "narr",
+     "speakerLabel": "ナレーター",
+     "jaPlain": "次の日の朝、タヌの熱は下がりました。",
+     "jaRuby": "{次|つぎ}の{日|ひ}の{朝|あさ}、タヌの{熱|ねつ}は{下|さ}がりました。",
+     "vi": "Sáng hôm sau, Tanu đã hạ sốt.",
+     "audioUrl": "/stories/yuki-omimai/audio/l32-6d573560b3ca.mp3",
+     "durationSec": 3.253,
+     "ttsHash": "6d573560b3ca",
+     "mouth": "0.00:n 0.21:u 0.32:i 0.42:o 0.61:i 0.68:o 0.75:a 1.07:n 1.69:a 1.79:u 1.88:o 1.99:e 2.16:u 2.22:a 2.63:i 2.68:n 2.72:a 2.85:n 2.94:a 3.07:n",
+     "moras": "0.10:ツ 0.26:ギ 0.38:ノ 0.50:ヒ 0.64:ノ 0.75:ア 0.82:サ 1.66:タ 1.75:ヌ 1.84:ノ 1.95:ネ 2.05:ツ 2.19:ワ 2.29:サ 2.48:ガ 2.61:リ 2.68:マ 2.79:シ 2.90:タ"
+    },
+    {
+     "id": "l29",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "おはよう、ピヨ！",
+     "jaRuby": "おはよう、ピヨ！",
+     "vi": "Chào buổi sáng, Piyo!",
+     "audioUrl": "/stories/yuki-omimai/audio/l29-ec79096dc5a8.mp3",
+     "durationSec": 1.845,
+     "ttsHash": "ec79096dc5a8",
+     "mouth": "0.00:n 0.10:o 0.30:a 0.47:o 0.69:n 1.27:i 1.43:o 1.67:n",
+     "moras": "0.10:オ 0.22:ハ 0.40:ヨ 0.56:オ 1.16:ピ 1.37:ヨ"
+    },
+    {
+     "id": "l30",
+     "voice": "piyo",
+     "speakerLabel": "ピヨ",
+     "jaPlain": "おはよう、タヌ。いい天気だね。",
+     "jaRuby": "おはよう、タヌ。いい{天気|てんき}だね。",
+     "vi": "Chào Tanu. Trời đẹp nhỉ.",
+     "audioUrl": "/stories/yuki-omimai/audio/l30-962abfcdc149.mp3",
+     "durationSec": 3.029,
+     "ttsHash": "962abfcdc149",
+     "mouth": "0.00:n 0.10:o 0.24:a 0.38:o 0.62:n 1.19:a 1.35:u 1.50:n 2.04:i 2.28:e 2.34:n 2.48:i 2.56:a 2.69:e 2.86:n",
+     "moras": "0.10:オ 0.17:ハ 0.32:ヨ 0.48:オ 1.13:タ 1.26:ヌ 2.04:イ 2.15:イ 2.25:テ 2.34:ン 2.43:キ 2.53:ダ 2.63:ネ"
+    },
+    {
+     "id": "l31",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "うん、きもちいいね！",
+     "jaRuby": "うん、きもちいいね！",
+     "vi": "Ừ, dễ chịu ghê!",
+     "audioUrl": "/stories/yuki-omimai/audio/l31-7a09df3c23d7.mp3",
+     "durationSec": 2.187,
+     "ttsHash": "7a09df3c23d7",
+     "mouth": "0.00:n 0.10:u 0.25:n 1.07:i 1.14:n 1.21:o 1.43:i 1.78:e 2.01:n",
+     "moras": "0.10:ウ 0.25:ン 0.95:キ 1.14:モ 1.32:チ 1.53:イ 1.63:イ 1.73:ネ"
+    },
+    {
+     "id": "l33",
+     "voice": "tanu",
+     "speakerLabel": "タヌ",
+     "jaPlain": "みんなのおかげで、元気になりました！",
+     "jaRuby": "みんなのおかげで、{元気|げんき}になりました！",
+     "vi": "Nhờ mọi người mà tớ khỏe lại rồi!",
+     "audioUrl": "/stories/yuki-omimai/audio/l33-891c14bdbc0e.mp3",
+     "durationSec": 3.147,
+     "ttsHash": "891c14bdbc0e",
+     "mouth": "0.00:n 0.19:i 0.31:n 0.43:a 0.59:o 0.84:a 0.97:e 1.29:n 1.72:e 1.86:n 2.03:i 2.27:a 2.40:i 2.47:n 2.53:a 2.65:n 2.78:a 2.97:n",
+     "moras": "0.10:ミ 0.31:ン 0.39:ナ 0.53:ノ 0.67:オ 0.78:カ 0.91:ゲ 1.06:デ 1.64:ゲ 1.86:ン 1.95:キ 2.09:ニ 2.21:ナ 2.37:リ 2.47:マ 2.62:シ 2.72:タ"
+    },
+    {
+     "id": "l34",
+     "voice": "daifuku",
+     "speakerLabel": "ダイフク",
+     "jaPlain": "よかったですね。でも、まだ寒いですから、暖かくしたほうがいいですよ。",
+     "jaRuby": "よかったですね。でも、まだ{寒|さむ}いですから、{暖|あたた}かくしたほうがいいですよ。",
+     "vi": "May quá. Nhưng trời vẫn còn lạnh, cậu nên giữ ấm đấy.",
+     "audioUrl": "/stories/yuki-omimai/audio/l34-e531db78faa5.mp3",
+     "durationSec": 8.661,
+     "ttsHash": "e531db78faa5",
+     "mouth": "0.00:n 0.14:o 0.30:a 0.43:n 0.53:a 0.66:e 0.89:n 0.99:e 1.30:n 2.37:e 2.48:n 2.59:o 2.88:n 3.85:a 4.28:n 4.37:u 4.44:i 4.58:e 4.78:n 4.90:a 5.32:n 6.04:a 6.70:u 6.86:n 6.96:a 7.17:o 7.40:a 7.54:i 7.83:e 8.09:n 8.23:o 8.51:n",
+     "moras": "0.08:ヨ 0.20:カ 0.43:ッ 0.49:タ 0.60:デ 0.75:ス 0.92:ネ 2.32:デ 2.48:モ 3.78:マ 3.94:ダ 4.08:サ 4.28:ム 4.44:イ 4.54:デ 4.68:ス 4.81:カ 4.99:ラ 6.04:ア 6.15:タ 6.32:タ 6.47:カ 6.62:ク 6.75:シ 6.89:タ 7.04:ホ 7.23:オ 7.32:ガ 7.54:イ 7.70:イ 7.78:デ 7.94:ス 8.11:ヨ"
+    }
+   ],
+   "cues": [
+    {
+     "line": 1,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "wave"
+      }
+     ]
+    },
+    {
+     "line": 2,
+     "people": [
+      {
+       "who": "piyo",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "hop"
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "people": [
+      {
+       "who": "tanu",
+       "do": "happy"
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "people": [
+      {
+       "who": "daifuku",
+       "do": "nod"
+      }
+     ]
+    }
+   ],
+   "overlays": [
+    "light_rays"
+   ],
+   "light": "morning",
+   "bgm": "snow",
+   "stamp": "SÁNG HÔM SAU",
+   "transition": "fade",
+   "interaction": {
+    "type": "tap",
+    "hint": "Chạm vào đồ giữ ấm trên tuyết",
+    "spots": [
+     {
+      "id": "s1",
+      "x": 80,
+      "y": 172,
+      "r": 10,
+      "label": "{帽子|ぼうし}",
+      "labelVi": "mũ",
+      "line": {
+       "id": "l35",
+       "voice": "tanu",
+       "jaRuby": "{帽子|ぼうし}をかぶっておきます。",
+       "vi": "Tớ đội sẵn mũ vào.",
+       "audioUrl": "/stories/yuki-omimai/audio/l35-0d8d5c3ece42.mp3",
+       "durationSec": 2.027,
+       "ttsHash": "0d8d5c3ece42",
+       "mouth": "0.00:n 0.18:o 0.48:i 0.55:o 0.75:a 0.84:n 0.90:u 1.00:n 1.13:e 1.21:o 1.43:i 1.48:n 1.54:a 1.74:n",
+       "moras": "0.10:ボ 0.28:オ 0.38:シ 0.55:オ 0.68:カ 0.84:ブ 1.00:ッ 1.06:テ 1.21:オ 1.34:キ 1.48:マ 1.67:ス",
+       "jaPlain": "帽子をかぶっておきます。",
+       "speakerLabel": "タヌ"
+      }
+     },
+     {
+      "id": "s2",
+      "x": 158,
+      "y": 176,
+      "r": 10,
+      "label": "マフラー",
+      "labelVi": "khăn quàng",
+      "line": {
+       "id": "l36",
+       "voice": "piyo",
+       "jaRuby": "マフラーをすれば、{首|くび}が{寒|さむ}くないよ。",
+       "vi": "Quàng khăn vào thì cổ không lạnh đâu.",
+       "audioUrl": "/stories/yuki-omimai/audio/l36-f5ab6c9a4aae.mp3",
+       "durationSec": 2.731,
+       "ttsHash": "f5ab6c9a4aae",
+       "mouth": "0.00:n 0.15:a 0.29:u 0.36:a 0.49:o 0.67:u 0.74:e 0.83:n 0.86:a 1.03:n 1.54:u 1.58:n 1.62:i 1.74:a 1.92:n 1.98:u 2.18:a 2.26:i 2.40:o 2.56:n",
+       "moras": "0.10:マ 0.21:フ 0.32:ラ 0.44:ア 0.49:オ 0.58:ス 0.70:レ 0.83:バ 1.48:ク 1.58:ビ 1.70:ガ 1.80:サ 1.92:ム 2.05:ク 2.13:ナ 2.26:イ 2.35:ヨ",
+       "jaPlain": "マフラーをすれば、首が寒くないよ。",
+       "speakerLabel": "ピヨ"
+      }
+     },
+     {
+      "id": "s3",
+      "x": 228,
+      "y": 182,
+      "r": 10,
+      "label": "{手袋|てぶくろ}",
+      "labelVi": "găng tay",
+      "line": {
+       "id": "l37",
+       "voice": "daifuku",
+       "jaRuby": "{手袋|てぶくろ}も{忘|わす}れないようにしましょう。",
+       "vi": "Cũng đừng quên găng tay nhé.",
+       "audioUrl": "/stories/yuki-omimai/audio/l37-9f696cb7cd8f.mp3",
+       "durationSec": 2.997,
+       "ttsHash": "9f696cb7cd8f",
+       "mouth": "0.00:n 0.13:e 0.21:n 0.26:u 0.52:o 0.61:n 0.69:o 0.83:a 1.10:u 1.18:e 1.36:a 1.48:i 1.65:o 1.89:i 2.16:n 2.22:a 2.46:o 2.85:n",
+       "moras": "0.08:テ 0.21:ブ 0.34:ク 0.48:ロ 0.61:モ 0.77:ワ 0.92:ス 1.13:レ 1.28:ナ 1.48:イ 1.57:ヨ 1.71:オ 1.80:ニ 1.95:シ 2.16:マ 2.31:ショ 2.61:オ",
+       "jaPlain": "手袋も忘れないようにしましょう。",
+       "speakerLabel": "ダイフク"
+      }
+     }
+    ],
+    "doneLine": {
+     "id": "l38",
+     "voice": "tanu",
+     "jaRuby": "じゃあ、みんなで{雪|ゆき}だるまを{作|つく}りに{行|い}きましょう！",
+     "vi": "Vậy cả nhà mình cùng đi làm người tuyết nào!",
+     "audioUrl": "/stories/yuki-omimai/audio/l38-0e228b402539.mp3",
+     "durationSec": 3.883,
+     "ttsHash": "0e228b402539",
+     "mouth": "0.00:n 0.21:a 0.52:n 1.16:i 1.28:n 1.40:a 1.55:e 1.69:u 1.82:i 1.94:a 2.07:u 2.14:n 2.20:a 2.29:o 2.48:n 2.62:u 2.73:i 3.20:n 3.25:a 3.45:o 3.71:n",
+     "moras": "0.10:ジャ 0.34:ア 1.07:ミ 1.28:ン 1.36:ナ 1.49:デ 1.64:ユ 1.76:キ 1.89:ダ 2.04:ル 2.14:マ 2.29:オ 2.41:ツ 2.54:ク 2.69:リ 2.81:ニ 2.97:イ 3.07:キ 3.20:マ 3.35:ショ 3.55:オ",
+     "jaPlain": "じゃあ、みんなで雪だるまを作りに行きましょう！",
+     "speakerLabel": "タヌ"
+    }
+   }
+  }
+ ],
+ "reading": {
+  "sectionTitle": "雪の日のおみまい",
+  "subtitle": "Bài đọc · Đi thăm bạn ốm ngày tuyết",
+  "sentences": [
+   {
+    "id": "r01",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "冬の朝です。夜の間に、雪がたくさん降りました。",
+    "jaRuby": "{冬|ふゆ}の{朝|あさ}です。{夜|よる}の{間|あいだ}に、{雪|ゆき}がたくさん{降|ふ}りました。",
+    "vi": "Một buổi sáng mùa đông. Trong đêm, tuyết đã rơi rất nhiều.",
+    "audioUrl": "/stories/yuki-omimai/audio/l01-aae4abb801ae.mp3",
+    "durationSec": 4.533,
+    "ttsHash": "aae4abb801ae",
+    "mouth": "0.00:n 0.21:u 0.44:o 0.53:a 0.78:e 1.01:n 1.66:o 1.77:u 1.87:o 1.97:a 2.07:i 2.22:a 2.34:i 2.52:n 2.97:u 3.13:i 3.21:a 3.48:n 3.58:a 3.67:n 3.76:o 3.91:i 3.95:n 4.00:a 4.13:n 4.22:a 4.35:n",
+    "moras": "0.10:フ 0.27:ユ 0.40:ノ 0.53:ア 0.62:サ 0.74:デ 0.85:ス 1.63:ヨ 1.74:ル 1.83:ノ 1.97:ア 2.07:イ 2.16:ダ 2.30:ニ 2.90:ユ 3.03:キ 3.17:ガ 3.28:タ 3.41:ク 3.52:サ 3.67:ン 3.76:オ 3.87:リ 3.95:マ 4.07:シ 4.18:タ"
+   },
+   {
+    "id": "r02",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "わあ、真っ白！タヌと雪だるまを作る約束をしたんです。",
+    "jaRuby": "わあ、{真|ま}っ{白|しろ}！タヌと{雪|ゆき}だるまを{作|つく}る{約束|やくそく}をしたんです。",
+    "vi": "Oa, trắng xoá! Tớ đã hẹn với Tanu là cùng làm người tuyết đấy.",
+    "audioUrl": "/stories/yuki-omimai/audio/l04-33275b2fada2.mp3",
+    "durationSec": 4.48,
+    "ttsHash": "33275b2fada2",
+    "mouth": "0.00:n 0.11:a 0.43:n 1.05:a 1.14:n 1.26:i 1.38:o 1.53:n 1.98:a 2.09:u 2.21:o 2.33:u 2.42:i 2.52:a 2.62:u 2.66:n 2.71:a 2.77:o 2.95:n 3.05:u 3.24:a 3.35:n 3.46:o 3.59:u 3.62:o 3.79:n 3.87:a 3.94:n 4.05:e 4.23:n",
+    "moras": "0.10:ワ 0.24:ア 1.00:マ 1.14:ッ 1.19:シ 1.34:ロ 1.94:タ 2.03:ヌ 2.16:ト 2.25:ユ 2.37:キ 2.48:ダ 2.58:ル 2.66:マ 2.77:オ 2.88:ツ 2.99:ク 3.09:ル 3.18:ヤ 3.31:ク 3.38:ソ 3.52:ク 3.62:オ 3.73:シ 3.83:タ 3.94:ン 4.02:デ 4.14:ス",
+    "highlightVocabIds": [
+     "v07"
+    ]
+   },
+   {
+    "id": "r03",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "でも、タヌはまだ来ませんね。もう十時ですよ。",
+    "jaRuby": "でも、タヌはまだ{来|こ}ませんね。もう{十時|じゅうじ}ですよ。",
+    "vi": "Nhưng Tanu vẫn chưa đến nhỉ. Đã mười giờ rồi đấy.",
+    "ttsText": "でも、タヌはまだこませんね。もう十時ですよ。",
+    "audioUrl": "/stories/yuki-omimai/audio/l05-639989d619ef.mp3",
+    "durationSec": 5.952,
+    "ttsHash": "639989d619ef",
+    "mouth": "0.00:n 0.14:e 0.25:n 0.34:o 0.62:n 1.58:a 1.78:u 1.91:a 2.07:n 2.27:a 2.57:o 2.63:n 2.71:a 2.90:e 3.03:n 3.23:e 3.50:n 4.38:o 4.75:u 5.00:i 5.10:e 5.38:n 5.51:o 5.80:n",
+    "moras": "0.08:デ 0.25:モ 1.54:タ 1.66:ヌ 1.82:ワ 2.07:マ 2.32:ダ 2.49:コ 2.63:マ 2.79:セ 3.03:ン 3.16:ネ 4.31:モ 4.49:オ 4.62:ジュ 4.81:ウ 4.88:ジ 5.07:デ 5.22:ス 5.40:ヨ"
+   },
+   {
+    "id": "r04",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "どうしたんでしょう。寝坊したのかもしれません。",
+    "jaRuby": "どうしたんでしょう。{寝坊|ねぼう}したのかもしれません。",
+    "vi": "Có chuyện gì vậy nhỉ. Có lẽ cậu ấy ngủ quên rồi.",
+    "audioUrl": "/stories/yuki-omimai/audio/l06-000091f940f4.mp3",
+    "durationSec": 3.115,
+    "ttsHash": "000091f940f4",
+    "mouth": "0.00:n 0.14:o 0.34:n 0.42:a 0.50:n 0.61:e 0.75:o 1.00:n 1.51:e 1.57:n 1.63:o 1.84:n 1.92:a 2.02:o 2.15:a 2.19:n 2.24:o 2.37:i 2.45:e 2.51:n 2.56:a 2.70:e 2.77:n",
+    "moras": "0.10:ド 0.20:オ 0.28:シ 0.38:タ 0.50:ン 0.58:デ 0.66:ショ 0.85:オ 1.46:ネ 1.57:ボ 1.70:オ 1.78:シ 1.88:タ 1.97:ノ 2.09:カ 2.19:モ 2.29:シ 2.42:レ 2.51:マ 2.63:セ 2.77:ン",
+    "highlightVocabIds": [
+     "v06"
+    ]
+   },
+   {
+    "id": "r05",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "そのころ、タヌは家で寝ていました。",
+    "jaRuby": "そのころ、タヌは{家|いえ}で{寝|ね}ていました。",
+    "vi": "Lúc ấy, Tanu đang nằm ở nhà.",
+    "audioUrl": "/stories/yuki-omimai/audio/l02-1cf09c617769.mp3",
+    "durationSec": 2.891,
+    "ttsHash": "1cf09c617769",
+    "mouth": "0.00:n 0.23:o 0.72:n 1.38:a 1.50:u 1.61:a 1.71:i 1.82:e 2.25:i 2.31:n 2.36:a 2.49:n 2.58:a 2.71:n",
+    "moras": "0.10:ソ 0.29:ノ 0.40:コ 0.53:ロ 1.34:タ 1.45:ヌ 1.56:ワ 1.71:イ 1.82:エ 1.89:デ 2.00:ネ 2.10:テ 2.25:イ 2.31:マ 2.43:シ 2.54:タ"
+   },
+   {
+    "id": "r06",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "ゴホン、ゴホン……。頭が痛いし、寒いです。",
+    "jaRuby": "ゴホン、ゴホン……。{頭|あたま}が{痛|いた}いし、{寒|さむ}いです。",
+    "vi": "Khụ khụ... Đầu thì đau, người thì lạnh.",
+    "audioUrl": "/stories/yuki-omimai/audio/l07-0532fa04707c.mp3",
+    "durationSec": 4.512,
+    "ttsHash": "0532fa04707c",
+    "mouth": "0.00:n 0.18:o 0.50:n 1.11:o 1.42:n 1.92:a 2.19:n 2.25:a 2.51:i 2.65:a 2.77:i 3.08:n 3.64:a 3.73:n 3.80:u 3.90:i 4.03:e 4.24:n",
+    "moras": "0.10:ゴ 0.28:ホ 0.50:ン 1.02:ゴ 1.20:ホ 1.42:ン 1.92:ア 2.05:タ 2.19:マ 2.35:ガ 2.51:イ 2.59:タ 2.77:イ 2.84:シ 3.52:サ 3.73:ム 3.90:イ 3.98:デ 4.15:ス"
+   },
+   {
+    "id": "r07",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "昨日、雪の中で遊びすぎて、かぜをひいてしまいました。",
+    "jaRuby": "{昨日|きのう}、{雪|ゆき}の{中|なか}で{遊|あそ}びすぎて、かぜをひいてしまいました。",
+    "vi": "Hôm qua chơi trong tuyết nhiều quá nên tớ bị cảm mất rồi.",
+    "audioUrl": "/stories/yuki-omimai/audio/l08-54a89f07bdeb.mp3",
+    "durationSec": 5.024,
+    "ttsHash": "54a89f07bdeb",
+    "mouth": "0.00:n 0.20:i 0.33:o 0.59:n 1.08:u 1.22:i 1.35:o 1.49:a 1.79:e 1.87:a 2.06:o 2.13:n 2.19:i 2.34:u 2.46:i 2.62:e 2.79:n 3.21:a 3.37:e 3.47:o 3.69:i 3.90:e 4.04:i 4.11:n 4.17:a 4.28:i 4.34:n 4.41:a 4.53:n 4.65:a 4.84:n",
+    "moras": "0.10:キ 0.27:ノ 0.44:オ 0.99:ユ 1.15:キ 1.30:ノ 1.44:ナ 1.58:カ 1.73:デ 1.87:ア 1.97:ソ 2.13:ビ 2.27:ス 2.40:ギ 2.55:テ 3.12:カ 3.30:ゼ 3.47:オ 3.58:ヒ 3.76:イ 3.84:テ 3.98:シ 4.11:マ 4.28:イ 4.34:マ 4.50:シ 4.59:タ",
+    "highlightVocabIds": [
+     "v01"
+    ]
+   },
+   {
+    "id": "r08",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "熱があるので、今日は遊びに行けません……。",
+    "jaRuby": "{熱|ねつ}があるので、{今日|きょう}は{遊|あそ}びに{行|い}けません……。",
+    "vi": "Vì bị sốt nên hôm nay tớ không đi chơi được...",
+    "audioUrl": "/stories/yuki-omimai/audio/l09-fccda4dfeaba.mp3",
+    "durationSec": 3.349,
+    "ttsHash": "fccda4dfeaba",
+    "mouth": "0.00:n 0.17:e 0.36:u 0.49:a 0.74:u 0.87:o 1.01:e 1.17:n 1.58:o 1.82:a 2.10:o 2.17:n 2.24:i 2.62:e 2.69:n 2.74:a 2.93:e 3.06:n",
+    "moras": "0.10:ネ 0.27:ツ 0.43:ガ 0.60:ア 0.71:ル 0.81:ノ 0.95:デ 1.45:キョ 1.67:オ 1.76:ワ 1.91:ア 2.01:ソ 2.17:ビ 2.31:ニ 2.47:イ 2.56:ケ 2.69:マ 2.83:セ 3.06:ン",
+    "highlightVocabIds": [
+     "v02"
+    ]
+   },
+   {
+    "id": "r09",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "あ、タヌからメールが来ました。かぜをひいたそうです。",
+    "jaRuby": "あ、タヌからメールが{来|き}ました。かぜをひいたそうです。",
+    "vi": "A, có tin nhắn từ Tanu. Nghe nói cậu ấy bị cảm.",
+    "audioUrl": "/stories/yuki-omimai/audio/l10-250b56440a9a.mp3",
+    "durationSec": 6.069,
+    "ttsHash": "250b56440a9a",
+    "mouth": "0.00:n 0.08:a 0.44:n 1.42:a 1.57:u 1.74:a 1.97:n 2.07:e 2.30:u 2.43:a 2.60:i 2.66:n 2.75:a 2.96:n 3.07:a 3.35:n 4.19:a 4.38:e 4.47:o 4.74:i 5.00:a 5.27:o 5.51:e 5.81:n",
+    "moras": "0.08:ア 1.38:タ 1.48:ヌ 1.64:カ 1.82:ラ 1.97:メ 2.17:エ 2.26:ル 2.37:ガ 2.52:キ 2.66:マ 2.85:シ 3.00:タ 4.15:カ 4.29:ゼ 4.47:オ 4.59:ヒ 4.84:イ 4.95:タ 5.11:ソ 5.36:オ 5.44:デ 5.61:ス",
+    "highlightVocabIds": [
+     "v01"
+    ]
+   },
+   {
+    "id": "r10",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "えっ、大丈夫かな。お見舞いに行きましょう！",
+    "jaRuby": "えっ、{大丈夫|だいじょうぶ}かな。お{見舞|みま}いに{行|い}きましょう！",
+    "vi": "Hả, không biết có sao không. Mình đi thăm cậu ấy đi!",
+    "audioUrl": "/stories/yuki-omimai/audio/l11-05f435812de6.mp3",
+    "durationSec": 3.371,
+    "ttsHash": "05f435812de6",
+    "mouth": "0.00:n 0.10:e 0.24:n 0.73:a 0.83:i 0.98:o 1.10:n 1.16:u 1.26:a 1.54:n 2.06:o 2.12:n 2.19:i 2.25:n 2.31:a 2.39:i 2.76:n 2.81:a 2.98:o 3.20:n",
+    "moras": "0.10:エ 0.24:ッ 0.68:ダ 0.83:イ 0.93:ジョ 1.04:オ 1.10:ブ 1.21:カ 1.31:ナ 2.06:オ 2.12:ミ 2.25:マ 2.39:イ 2.46:ニ 2.59:イ 2.66:キ 2.76:マ 2.86:ショ 3.06:オ",
+    "highlightVocabIds": [
+     "v03"
+    ]
+   },
+   {
+    "id": "r11",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "そうですね。うさぎ先生にも来てもらいましょう。",
+    "jaRuby": "そうですね。うさぎ{先生|せんせい}にも{来|き}てもらいましょう。",
+    "vi": "Đúng rồi. Mình nhờ cả bác sĩ Thỏ đến nữa.",
+    "audioUrl": "/stories/yuki-omimai/audio/l12-068ad94c9654.mp3",
+    "durationSec": 5.184,
+    "ttsHash": "068ad94c9654",
+    "mouth": "0.00:n 0.19:o 0.44:e 0.70:n 0.79:e 1.10:n 2.27:u 2.40:a 2.53:i 2.73:e 2.86:n 3.09:e 3.38:i 3.47:n 3.56:o 3.71:i 3.83:e 3.92:n 4.00:o 4.12:a 4.26:i 4.35:n 4.42:a 4.64:o 5.03:n",
+    "moras": "0.08:ソ 0.29:オ 0.39:デ 0.54:ス 0.72:ネ 2.27:ウ 2.33:サ 2.48:ギ 2.62:セ 2.86:ン 2.98:セ 3.19:エ 3.31:ニ 3.47:モ 3.64:キ 3.80:テ 3.92:モ 4.07:ラ 4.26:イ 4.35:マ 4.49:ショ 4.79:オ"
+   },
+   {
+    "id": "r12",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "はい！急いで行きましょう。",
+    "jaRuby": "はい！{急|いそ}いで{行|い}きましょう。",
+    "vi": "Vâng! Mình đi nhanh thôi.",
+    "audioUrl": "/stories/yuki-omimai/audio/l13-15f06d0537d7.mp3",
+    "durationSec": 2.144,
+    "ttsHash": "15f06d0537d7",
+    "mouth": "0.00:n 0.17:a 0.28:i 0.45:n 0.95:i 1.11:o 1.18:i 1.28:e 1.33:i 1.53:n 1.58:a 1.75:o 1.97:n",
+    "moras": "0.10:ハ 0.28:イ 0.95:イ 1.01:ソ 1.18:イ 1.25:デ 1.33:イ 1.43:キ 1.53:マ 1.63:ショ 1.83:オ",
+    "highlightVocabIds": [
+     "v08"
+    ]
+   },
+   {
+    "id": "r13",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "ピヨたちは、うさぎ先生と一緒にタヌの家に来ました。",
+    "jaRuby": "ピヨたちは、うさぎ{先生|せんせい}と{一緒|いっしょ}にタヌの{家|いえ}に{来|き}ました。",
+    "vi": "Piyo và mọi người cùng bác sĩ Thỏ đã đến nhà Tanu.",
+    "audioUrl": "/stories/yuki-omimai/audio/l14-84fb0f8b8516.mp3",
+    "durationSec": 3.851,
+    "ttsHash": "84fb0f8b8516",
+    "mouth": "0.00:n 0.17:i 0.21:o 0.33:a 0.48:i 0.56:a 0.75:n 1.19:u 1.35:a 1.47:i 1.63:e 1.70:n 1.87:e 2.08:o 2.14:i 2.22:n 2.39:o 2.48:i 2.60:a 2.70:u 2.80:o 2.88:i 2.99:e 3.11:i 3.29:n 3.32:a 3.45:n 3.54:a 3.67:n",
+    "moras": "0.10:ピ 0.18:ヨ 0.27:タ 0.37:チ 0.51:ワ 1.19:ウ 1.27:サ 1.41:ギ 1.53:セ 1.70:ン 1.77:セ 1.94:エ 2.00:ト 2.14:イ 2.22:ッ 2.31:ショ 2.44:ニ 2.54:タ 2.66:ヌ 2.75:ノ 2.88:イ 2.99:エ 3.06:ニ 3.17:キ 3.29:マ 3.39:シ 3.51:タ"
+   },
+   {
+    "id": "r14",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "タヌ、大丈夫？お見舞いに来ましたよ。",
+    "jaRuby": "タヌ、{大丈夫|だいじょうぶ}？お{見舞|みま}いに{来|き}ましたよ。",
+    "vi": "Tanu ơi, cậu có sao không? Tớ đến thăm cậu đây.",
+    "audioUrl": "/stories/yuki-omimai/audio/l15-935bce71765f.mp3",
+    "durationSec": 3.541,
+    "ttsHash": "935bce71765f",
+    "mouth": "0.00:n 0.14:a 0.29:u 0.45:n 1.06:a 1.15:i 1.31:o 1.46:n 1.52:u 1.67:n 2.17:o 2.23:n 2.30:i 2.37:n 2.43:a 2.50:i 2.81:n 2.86:a 2.99:n 3.06:a 3.19:o 3.36:n",
+    "moras": "0.10:タ 0.21:ヌ 1.02:ダ 1.15:イ 1.26:ジョ 1.39:オ 1.46:ブ 2.17:オ 2.23:ミ 2.37:マ 2.50:イ 2.56:ニ 2.71:キ 2.81:マ 2.92:シ 3.02:タ 3.14:ヨ",
+    "highlightVocabIds": [
+     "v03"
+    ]
+   },
+   {
+    "id": "r15",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "ありがとう……。ゴホン、ゴホン。",
+    "jaRuby": "ありがとう……。ゴホン、ゴホン。",
+    "vi": "Cảm ơn cậu... Khụ khụ.",
+    "audioUrl": "/stories/yuki-omimai/audio/l16-e6daed4e8559.mp3",
+    "durationSec": 2.816,
+    "ttsHash": "e6daed4e8559",
+    "mouth": "0.00:n 0.10:a 0.32:i 0.46:a 0.65:o 0.89:n 1.29:o 1.59:n 2.20:o 2.52:n",
+    "moras": "0.10:ア 0.28:リ 0.41:ガ 0.58:ト 0.74:オ 1.21:ゴ 1.38:ホ 1.59:ン 2.11:ゴ 2.29:ホ 2.52:ン"
+   },
+   {
+    "id": "r16",
+    "voice": "usagi_doctor",
+    "speakerLabel": "うさぎ先生",
+    "jaPlain": "熱を測りましょう。……三十八度ありますね。",
+    "jaRuby": "{熱|ねつ}を{測|はか}りましょう。……{三十八度|さんじゅうはちど}ありますね。",
+    "vi": "Ta đo nhiệt độ nhé... 38 độ rồi.",
+    "audioUrl": "/stories/yuki-omimai/audio/l17-03aa632b13fa.mp3",
+    "durationSec": 4.149,
+    "ttsHash": "03aa632b13fa",
+    "mouth": "0.00:n 0.14:e 0.36:u 0.43:o 0.63:a 0.93:i 1.01:n 1.09:a 1.31:o 1.55:n 2.16:a 2.26:n 2.45:u 2.71:a 2.90:i 3.03:o 3.14:a 3.29:i 3.37:n 3.45:a 3.68:n 3.78:e 3.97:n",
+    "moras": "0.10:ネ 0.22:ツ 0.43:オ 0.55:ハ 0.69:カ 0.90:リ 1.01:マ 1.17:ショ 1.41:オ 2.03:サ 2.26:ン 2.37:ジュ 2.51:ウ 2.61:ハ 2.77:チ 2.98:ド 3.14:ア 3.26:リ 3.37:マ 3.53:ス 3.71:ネ",
+    "highlightVocabIds": [
+     "v02",
+     "v05"
+    ]
+   },
+   {
+    "id": "r17",
+    "voice": "usagi_doctor",
+    "speakerLabel": "うさぎ先生",
+    "jaPlain": "この薬を飲んで、ゆっくり寝たほうがいいですよ。",
+    "jaRuby": "この{薬|くすり}を{飲|の}んで、ゆっくり{寝|ね}たほうがいいですよ。",
+    "vi": "Cháu nên uống thuốc này rồi ngủ thật nhiều nhé.",
+    "audioUrl": "/stories/yuki-omimai/audio/l18-5e48bf4512da.mp3",
+    "durationSec": 4.352,
+    "ttsHash": "5e48bf4512da",
+    "mouth": "0.00:n 0.18:o 0.51:n 0.69:u 0.78:i 0.88:o 1.19:n 1.33:e 1.47:n 2.17:u 2.22:n 2.43:u 2.53:i 2.68:e 2.85:a 3.03:o 3.28:a 3.40:i 3.66:e 3.89:n 3.99:o 4.17:n",
+    "moras": "0.10:コ 0.25:ノ 0.39:ク 0.55:ス 0.75:リ 0.88:オ 0.99:ノ 1.19:ン 1.28:デ 2.09:ユ 2.22:ッ 2.35:ク 2.50:リ 2.62:ネ 2.75:タ 2.94:ホ 3.11:オ 3.20:ガ 3.40:イ 3.50:イ 3.60:デ 3.75:ス 3.93:ヨ",
+    "highlightVocabIds": [
+     "v04"
+    ]
+   },
+   {
+    "id": "r18",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "先生、窓を開けてもいいですか。",
+    "jaRuby": "{先生|せんせい}、{窓|まど}を{開|あ}けてもいいですか。",
+    "vi": "Bác sĩ ơi, cháu mở cửa sổ được không ạ?",
+    "audioUrl": "/stories/yuki-omimai/audio/l19-791946e0b801.mp3",
+    "durationSec": 2.709,
+    "ttsHash": "791946e0b801",
+    "mouth": "0.00:n 0.19:e 0.28:n 0.43:e 0.67:n 1.22:a 1.34:o 1.51:a 1.64:e 1.78:n 1.85:o 1.91:i 2.12:e 2.26:n 2.36:a 2.54:n",
+    "moras": "0.10:セ 0.28:ン 0.38:セ 0.52:エ 1.15:マ 1.29:ド 1.42:オ 1.51:ア 1.59:ケ 1.71:テ 1.78:モ 1.91:イ 2.01:イ 2.08:デ 2.20:ス 2.29:カ"
+   },
+   {
+    "id": "r19",
+    "voice": "usagi_doctor",
+    "speakerLabel": "うさぎ先生",
+    "jaPlain": "いいえ、寒いですから、開けないほうがいいです。",
+    "jaRuby": "いいえ、{寒|さむ}いですから、{開|あ}けないほうがいいです。",
+    "vi": "Không, trời lạnh nên đừng mở thì hơn.",
+    "audioUrl": "/stories/yuki-omimai/audio/l20-1dc80506c43a.mp3",
+    "durationSec": 5.024,
+    "ttsHash": "1dc80506c43a",
+    "mouth": "0.00:n 0.10:i 0.48:e 0.68:n 1.47:a 1.55:n 1.64:u 1.73:i 1.89:e 2.07:n 2.23:a 2.49:n 3.22:a 3.44:e 3.58:a 3.69:i 3.89:o 4.15:a 4.28:i 4.56:e 4.82:n",
+    "moras": "0.10:イ 0.26:イ 0.48:エ 1.34:サ 1.55:ム 1.73:イ 1.83:デ 2.00:ス 2.12:カ 2.31:ラ 3.22:ア 3.29:ケ 3.52:ナ 3.69:イ 3.77:ホ 3.98:オ 4.08:ガ 4.28:イ 4.38:イ 4.48:デ 4.68:ス"
+   },
+   {
+    "id": "r20",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "はい、わかりました。今日はゆっくり寝ます。",
+    "jaRuby": "はい、わかりました。{今日|きょう}はゆっくり{寝|ね}ます。",
+    "vi": "Vâng, cháu hiểu rồi. Hôm nay cháu sẽ ngủ thật nhiều.",
+    "audioUrl": "/stories/yuki-omimai/audio/l21-830d970e5009.mp3",
+    "durationSec": 4.043,
+    "ttsHash": "830d970e5009",
+    "mouth": "0.00:n 0.23:a 0.37:i 0.54:n 1.29:a 1.61:i 1.68:n 1.74:a 1.86:n 1.97:a 2.13:n 2.56:o 2.79:a 2.97:u 3.06:n 3.19:u 3.29:i 3.43:e 3.50:n 3.57:a 3.76:n",
+    "moras": "0.10:ハ 0.37:イ 1.23:ワ 1.40:カ 1.58:リ 1.68:マ 1.83:シ 1.92:タ 2.44:キョ 2.64:オ 2.73:ワ 2.89:ユ 3.06:ッ 3.13:ク 3.25:リ 3.37:ネ 3.50:マ 3.69:ス"
+   },
+   {
+    "id": "r21",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "うさぎ先生が帰ったあとで、ピヨとダイフクはタヌのそばにいました。",
+    "jaRuby": "うさぎ{先生|せんせい}が{帰|かえ}ったあとで、ピヨとダイフクはタヌのそばにいました。",
+    "vi": "Sau khi bác sĩ Thỏ về, Piyo và Daifuku ở lại bên Tanu.",
+    "audioUrl": "/stories/yuki-omimai/audio/l22-d8dde6390a1f.mp3",
+    "durationSec": 4.459,
+    "ttsHash": "d8dde6390a1f",
+    "mouth": "0.00:n 0.10:u 0.27:a 0.38:i 0.55:e 0.62:n 0.79:e 0.97:a 1.20:e 1.27:n 1.46:a 1.67:o 1.78:e 1.95:n 2.31:i 2.35:o 2.58:a 2.66:i 2.81:n 2.91:u 3.00:a 3.25:u 3.34:o 3.57:n 3.61:a 3.74:i 3.88:n 3.93:a 4.06:n 4.15:a 4.28:n",
+    "moras": "0.10:ウ 0.18:サ 0.33:ギ 0.44:セ 0.62:ン 0.69:セ 0.85:エ 0.92:ガ 1.03:カ 1.20:エ 1.27:ッ 1.45:タ 1.52:ア 1.59:ト 1.72:デ 2.26:ピ 2.33:ヨ 2.42:ト 2.53:ダ 2.66:イ 2.73:フ 2.87:ク 2.95:ワ 3.07:タ 3.21:ヌ 3.30:ノ 3.41:ソ 3.57:バ 3.68:ニ 3.81:イ 3.88:マ 4.00:シ 4.11:タ"
+   },
+   {
+    "id": "r22",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "タヌ、おかゆを作りましたよ。食べられますか。",
+    "jaRuby": "タヌ、おかゆを{作|つく}りましたよ。{食|た}べられますか。",
+    "vi": "Tanu ơi, tớ nấu cháo rồi đây. Cậu ăn được không?",
+    "audioUrl": "/stories/yuki-omimai/audio/l23-986a8f0091d1.mp3",
+    "durationSec": 5.995,
+    "ttsHash": "986a8f0091d1",
+    "mouth": "0.00:n 0.14:a 0.35:u 0.55:n 1.40:o 1.60:a 1.82:u 1.83:o 2.15:n 2.29:u 2.40:i 2.49:n 2.56:a 2.77:n 2.91:a 3.11:o 3.37:n 4.57:a 4.67:n 4.75:e 4.90:a 5.05:e 5.13:n 5.22:a 5.42:n 5.53:a 5.84:n",
+    "moras": "0.08:タ 0.24:ヌ 1.40:オ 1.54:カ 1.71:ユ 1.83:オ 2.00:ツ 2.18:ク 2.36:リ 2.49:マ 2.67:シ 2.82:タ 3.01:ヨ 4.50:タ 4.67:ベ 4.86:ラ 5.02:レ 5.13:マ 5.30:ス 5.44:カ"
+   },
+   {
+    "id": "r23",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "うん、少しなら食べられそうです。",
+    "jaRuby": "うん、{少|すこ}しなら{食|た}べられそうです。",
+    "vi": "Ừ, chắc là ăn được một chút.",
+    "audioUrl": "/stories/yuki-omimai/audio/l24-02765e80ad89.mp3",
+    "durationSec": 3.008,
+    "ttsHash": "02765e80ad89",
+    "mouth": "0.00:n 0.10:u 0.28:n 1.26:o 1.41:i 1.53:a 1.87:n 1.93:e 2.03:a 2.16:e 2.34:o 2.54:e 2.73:n",
+    "moras": "0.10:ウ 0.28:ン 0.99:ス 1.18:コ 1.35:シ 1.47:ナ 1.62:ラ 1.74:タ 1.87:ベ 2.00:ラ 2.13:レ 2.24:ソ 2.41:オ 2.49:デ 2.66:ス"
+   },
+   {
+    "id": "r24",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "じゃあ、薬と水も持ってきますね。",
+    "jaRuby": "じゃあ、{薬|くすり}と{水|みず}も{持|も}ってきますね。",
+    "vi": "Vậy tớ mang cả thuốc và nước nữa nhé.",
+    "audioUrl": "/stories/yuki-omimai/audio/l25-b82d911ed14a.mp3",
+    "durationSec": 2.795,
+    "ttsHash": "b82d911ed14a",
+    "mouth": "0.00:n 0.17:a 0.46:n 1.19:u 1.26:i 1.40:o 1.44:n 1.50:i 1.64:u 1.67:n 1.73:o 1.77:n 1.84:o 1.93:n 2.01:e 2.13:i 2.17:n 2.22:a 2.35:n 2.43:e 2.62:n",
+    "moras": "0.09:ジャ 0.28:ア 1.03:ク 1.11:ス 1.23:リ 1.36:ト 1.44:ミ 1.58:ズ 1.67:モ 1.77:モ 1.93:ッ 1.98:テ 2.08:キ 2.17:マ 2.28:ス 2.38:ネ",
+    "highlightVocabIds": [
+     "v04"
+    ]
+   },
+   {
+    "id": "r25",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "ありがとう。みんながいるので、少し元気になりました。",
+    "jaRuby": "ありがとう。みんながいるので、{少|すこ}し{元気|げんき}になりました。",
+    "vi": "Cảm ơn mọi người. Vì có các cậu nên tớ thấy khỏe hơn một chút rồi.",
+    "audioUrl": "/stories/yuki-omimai/audio/l26-82fdb697b011.mp3",
+    "durationSec": 4.651,
+    "ttsHash": "82fdb697b011",
+    "mouth": "0.00:n 0.10:a 0.32:i 0.47:a 0.67:o 0.91:n 1.34:i 1.45:n 1.56:a 1.85:i 1.95:u 2.08:o 2.24:e 2.41:n 2.95:o 3.11:i 3.24:e 3.37:n 3.52:i 3.77:a 3.90:i 3.97:n 4.03:a 4.15:n 4.28:a 4.47:n",
+    "moras": "0.10:ア 0.29:リ 0.41:ガ 0.59:ト 0.76:オ 1.25:ミ 1.45:ン 1.52:ナ 1.67:ガ 1.85:イ 1.92:ル 2.03:ノ 2.18:デ 2.74:ス 2.88:コ 3.05:シ 3.18:ゲ 3.37:ン 3.46:キ 3.58:ニ 3.71:ナ 3.87:リ 3.97:マ 4.12:シ 4.22:タ"
+   },
+   {
+    "id": "r26",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "その夜、タヌが早く元気になるように、二人は歌を歌いました。",
+    "jaRuby": "その{夜|よる}、タヌが{早|はや}く{元気|げんき}になるように、{二人|ふたり}は{歌|うた}を{歌|うた}いました。",
+    "vi": "Tối hôm đó, để Tanu mau khỏe, hai bạn đã hát một bài.",
+    "audioUrl": "/stories/yuki-omimai/audio/l27-30d93d0dde71.mp3",
+    "durationSec": 5.141,
+    "ttsHash": "30d93d0dde71",
+    "mouth": "0.00:n 0.23:o 0.58:u 0.71:n 1.46:a 1.57:u 1.69:a 2.11:u 2.21:e 2.29:n 2.44:i 2.62:a 2.73:u 2.84:o 3.06:i 3.20:n 3.69:a 3.79:i 3.91:a 3.98:u 4.13:a 4.19:o 4.28:u 4.42:a 4.49:i 4.55:n 4.61:a 4.74:n 4.82:a 4.96:n",
+    "moras": "0.10:ソ 0.30:ノ 0.41:ヨ 0.55:ル 1.42:タ 1.53:ヌ 1.64:ガ 1.75:ハ 1.91:ヤ 2.03:ク 2.16:ゲ 2.29:ン 2.35:キ 2.48:ニ 2.57:ナ 2.70:ル 2.78:ヨ 2.92:オ 3.00:ニ 3.54:フ 3.66:タ 3.77:リ 3.85:ワ 3.98:ウ 4.05:タ 4.19:オ 4.28:ウ 4.35:タ 4.49:イ 4.55:マ 4.68:シ 4.79:タ"
+   },
+   {
+    "id": "r27",
+    "voice": "narr",
+    "speakerLabel": "ナレーター",
+    "jaPlain": "次の日の朝、タヌの熱は下がりました。",
+    "jaRuby": "{次|つぎ}の{日|ひ}の{朝|あさ}、タヌの{熱|ねつ}は{下|さ}がりました。",
+    "vi": "Sáng hôm sau, Tanu đã hạ sốt.",
+    "audioUrl": "/stories/yuki-omimai/audio/l32-6d573560b3ca.mp3",
+    "durationSec": 3.253,
+    "ttsHash": "6d573560b3ca",
+    "mouth": "0.00:n 0.21:u 0.32:i 0.42:o 0.61:i 0.68:o 0.75:a 1.07:n 1.69:a 1.79:u 1.88:o 1.99:e 2.16:u 2.22:a 2.63:i 2.68:n 2.72:a 2.85:n 2.94:a 3.07:n",
+    "moras": "0.10:ツ 0.26:ギ 0.38:ノ 0.50:ヒ 0.64:ノ 0.75:ア 0.82:サ 1.66:タ 1.75:ヌ 1.84:ノ 1.95:ネ 2.05:ツ 2.19:ワ 2.29:サ 2.48:ガ 2.61:リ 2.68:マ 2.79:シ 2.90:タ",
+    "highlightVocabIds": [
+     "v02"
+    ]
+   },
+   {
+    "id": "r28",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "おはよう、ピヨ！",
+    "jaRuby": "おはよう、ピヨ！",
+    "vi": "Chào buổi sáng, Piyo!",
+    "audioUrl": "/stories/yuki-omimai/audio/l29-ec79096dc5a8.mp3",
+    "durationSec": 1.845,
+    "ttsHash": "ec79096dc5a8",
+    "mouth": "0.00:n 0.10:o 0.30:a 0.47:o 0.69:n 1.27:i 1.43:o 1.67:n",
+    "moras": "0.10:オ 0.22:ハ 0.40:ヨ 0.56:オ 1.16:ピ 1.37:ヨ"
+   },
+   {
+    "id": "r29",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "おはよう、タヌ。いい天気だね。",
+    "jaRuby": "おはよう、タヌ。いい{天気|てんき}だね。",
+    "vi": "Chào Tanu. Trời đẹp nhỉ.",
+    "audioUrl": "/stories/yuki-omimai/audio/l30-962abfcdc149.mp3",
+    "durationSec": 3.029,
+    "ttsHash": "962abfcdc149",
+    "mouth": "0.00:n 0.10:o 0.24:a 0.38:o 0.62:n 1.19:a 1.35:u 1.50:n 2.04:i 2.28:e 2.34:n 2.48:i 2.56:a 2.69:e 2.86:n",
+    "moras": "0.10:オ 0.17:ハ 0.32:ヨ 0.48:オ 1.13:タ 1.26:ヌ 2.04:イ 2.15:イ 2.25:テ 2.34:ン 2.43:キ 2.53:ダ 2.63:ネ"
+   },
+   {
+    "id": "r30",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "うん、きもちいいね！",
+    "jaRuby": "うん、きもちいいね！",
+    "vi": "Ừ, dễ chịu ghê!",
+    "audioUrl": "/stories/yuki-omimai/audio/l31-7a09df3c23d7.mp3",
+    "durationSec": 2.187,
+    "ttsHash": "7a09df3c23d7",
+    "mouth": "0.00:n 0.10:u 0.25:n 1.07:i 1.14:n 1.21:o 1.43:i 1.78:e 2.01:n",
+    "moras": "0.10:ウ 0.25:ン 0.95:キ 1.14:モ 1.32:チ 1.53:イ 1.63:イ 1.73:ネ"
+   },
+   {
+    "id": "r31",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "みんなのおかげで、元気になりました！",
+    "jaRuby": "みんなのおかげで、{元気|げんき}になりました！",
+    "vi": "Nhờ mọi người mà tớ khỏe lại rồi!",
+    "audioUrl": "/stories/yuki-omimai/audio/l33-891c14bdbc0e.mp3",
+    "durationSec": 3.147,
+    "ttsHash": "891c14bdbc0e",
+    "mouth": "0.00:n 0.19:i 0.31:n 0.43:a 0.59:o 0.84:a 0.97:e 1.29:n 1.72:e 1.86:n 2.03:i 2.27:a 2.40:i 2.47:n 2.53:a 2.65:n 2.78:a 2.97:n",
+    "moras": "0.10:ミ 0.31:ン 0.39:ナ 0.53:ノ 0.67:オ 0.78:カ 0.91:ゲ 1.06:デ 1.64:ゲ 1.86:ン 1.95:キ 2.09:ニ 2.21:ナ 2.37:リ 2.47:マ 2.62:シ 2.72:タ"
+   },
+   {
+    "id": "r32",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "よかったですね。でも、まだ寒いですから、暖かくしたほうがいいですよ。",
+    "jaRuby": "よかったですね。でも、まだ{寒|さむ}いですから、{暖|あたた}かくしたほうがいいですよ。",
+    "vi": "May quá. Nhưng trời vẫn còn lạnh, cậu nên giữ ấm đấy.",
+    "audioUrl": "/stories/yuki-omimai/audio/l34-e531db78faa5.mp3",
+    "durationSec": 8.661,
+    "ttsHash": "e531db78faa5",
+    "mouth": "0.00:n 0.14:o 0.30:a 0.43:n 0.53:a 0.66:e 0.89:n 0.99:e 1.30:n 2.37:e 2.48:n 2.59:o 2.88:n 3.85:a 4.28:n 4.37:u 4.44:i 4.58:e 4.78:n 4.90:a 5.32:n 6.04:a 6.70:u 6.86:n 6.96:a 7.17:o 7.40:a 7.54:i 7.83:e 8.09:n 8.23:o 8.51:n",
+    "moras": "0.08:ヨ 0.20:カ 0.43:ッ 0.49:タ 0.60:デ 0.75:ス 0.92:ネ 2.32:デ 2.48:モ 3.78:マ 3.94:ダ 4.08:サ 4.28:ム 4.44:イ 4.54:デ 4.68:ス 4.81:カ 4.99:ラ 6.04:ア 6.15:タ 6.32:タ 6.47:カ 6.62:ク 6.75:シ 6.89:タ 7.04:ホ 7.23:オ 7.32:ガ 7.54:イ 7.70:イ 7.78:デ 7.94:ス 8.11:ヨ",
+    "highlightVocabIds": [
+     "v10"
+    ]
+   },
+   {
+    "id": "r33",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "じゃあ、みんなで雪だるまを作りに行きましょう！",
+    "jaRuby": "じゃあ、みんなで{雪|ゆき}だるまを{作|つく}りに{行|い}きましょう！",
+    "vi": "Vậy cả nhà mình cùng đi làm người tuyết nào!",
+    "audioUrl": "/stories/yuki-omimai/audio/l38-0e228b402539.mp3",
+    "durationSec": 3.883,
+    "ttsHash": "0e228b402539",
+    "mouth": "0.00:n 0.21:a 0.52:n 1.16:i 1.28:n 1.40:a 1.55:e 1.69:u 1.82:i 1.94:a 2.07:u 2.14:n 2.20:a 2.29:o 2.48:n 2.62:u 2.73:i 3.20:n 3.25:a 3.45:o 3.71:n",
+    "moras": "0.10:ジャ 0.34:ア 1.07:ミ 1.28:ン 1.36:ナ 1.49:デ 1.64:ユ 1.76:キ 1.89:ダ 2.04:ル 2.14:マ 2.29:オ 2.41:ツ 2.54:ク 2.69:リ 2.81:ニ 2.97:イ 3.07:キ 3.20:マ 3.35:ショ 3.55:オ"
+   },
+   {
+    "id": "r34",
+    "voice": "tanu",
+    "speakerLabel": "タヌ",
+    "jaPlain": "帽子をかぶっておきます。",
+    "jaRuby": "{帽子|ぼうし}をかぶっておきます。",
+    "vi": "Tớ đội sẵn mũ vào.",
+    "audioUrl": "/stories/yuki-omimai/audio/l35-0d8d5c3ece42.mp3",
+    "durationSec": 2.027,
+    "ttsHash": "0d8d5c3ece42",
+    "mouth": "0.00:n 0.18:o 0.48:i 0.55:o 0.75:a 0.84:n 0.90:u 1.00:n 1.13:e 1.21:o 1.43:i 1.48:n 1.54:a 1.74:n",
+    "moras": "0.10:ボ 0.28:オ 0.38:シ 0.55:オ 0.68:カ 0.84:ブ 1.00:ッ 1.06:テ 1.21:オ 1.34:キ 1.48:マ 1.67:ス"
+   },
+   {
+    "id": "r35",
+    "voice": "piyo",
+    "speakerLabel": "ピヨ",
+    "jaPlain": "マフラーをすれば、首が寒くないよ。",
+    "jaRuby": "マフラーをすれば、{首|くび}が{寒|さむ}くないよ。",
+    "vi": "Quàng khăn vào thì cổ không lạnh đâu.",
+    "audioUrl": "/stories/yuki-omimai/audio/l36-f5ab6c9a4aae.mp3",
+    "durationSec": 2.731,
+    "ttsHash": "f5ab6c9a4aae",
+    "mouth": "0.00:n 0.15:a 0.29:u 0.36:a 0.49:o 0.67:u 0.74:e 0.83:n 0.86:a 1.03:n 1.54:u 1.58:n 1.62:i 1.74:a 1.92:n 1.98:u 2.18:a 2.26:i 2.40:o 2.56:n",
+    "moras": "0.10:マ 0.21:フ 0.32:ラ 0.44:ア 0.49:オ 0.58:ス 0.70:レ 0.83:バ 1.48:ク 1.58:ビ 1.70:ガ 1.80:サ 1.92:ム 2.05:ク 2.13:ナ 2.26:イ 2.35:ヨ"
+   },
+   {
+    "id": "r36",
+    "voice": "daifuku",
+    "speakerLabel": "ダイフク",
+    "jaPlain": "手袋も忘れないようにしましょう。",
+    "jaRuby": "{手袋|てぶくろ}も{忘|わす}れないようにしましょう。",
+    "vi": "Cũng đừng quên găng tay nhé.",
+    "audioUrl": "/stories/yuki-omimai/audio/l37-9f696cb7cd8f.mp3",
+    "durationSec": 2.997,
+    "ttsHash": "9f696cb7cd8f",
+    "mouth": "0.00:n 0.13:e 0.21:n 0.26:u 0.52:o 0.61:n 0.69:o 0.83:a 1.10:u 1.18:e 1.36:a 1.48:i 1.65:o 1.89:i 2.16:n 2.22:a 2.46:o 2.85:n",
+    "moras": "0.08:テ 0.21:ブ 0.34:ク 0.48:ロ 0.61:モ 0.77:ワ 0.92:ス 1.13:レ 1.28:ナ 1.48:イ 1.57:ヨ 1.71:オ 1.80:ニ 1.95:シ 2.16:マ 2.31:ショ 2.61:オ",
+    "highlightVocabIds": [
+     "v09"
+    ]
+   }
+  ],
+  "chapters": [
+   {
+    "id": "ch1",
+    "title": "{雪|ゆき}の{朝|あさ}",
+    "titleVi": "Buổi sáng tuyết rơi",
+    "sentenceIds": [
+     "r01",
+     "r02",
+     "r03",
+     "r04"
+    ],
+    "scene": "intro"
+   },
+   {
+    "id": "ch2",
+    "title": "かぜをひいたタヌ",
+    "titleVi": "Tanu bị cảm",
+    "sentenceIds": [
+     "r05",
+     "r06",
+     "r07",
+     "r08"
+    ],
+    "scene": "tanu_bed"
+   },
+   {
+    "id": "ch3",
+    "title": "お{見舞|みま}いに{行|い}こう",
+    "titleVi": "Đi thăm bạn ốm thôi",
+    "sentenceIds": [
+     "r09",
+     "r10",
+     "r11",
+     "r12"
+    ],
+    "scene": "plan"
+   },
+   {
+    "id": "ch4",
+    "title": "うさぎ{先生|せんせい}",
+    "titleVi": "Bác sĩ Thỏ",
+    "sentenceIds": [
+     "r13",
+     "r14",
+     "r15",
+     "r16",
+     "r17",
+     "r18",
+     "r19",
+     "r20"
+    ],
+    "scene": "omimai_visit"
+   },
+   {
+    "id": "ch5",
+    "title": "おかゆと{薬|くすり}",
+    "titleVi": "Cháo và thuốc",
+    "sentenceIds": [
+     "r21",
+     "r22",
+     "r23",
+     "r24",
+     "r25"
+    ],
+    "scene": "care"
+   },
+   {
+    "id": "ch6",
+    "title": "{夜|よる}の{歌|うた}",
+    "titleVi": "Bài hát buổi tối",
+    "sentenceIds": [
+     "r26"
+    ],
+    "scene": "lullaby"
+   },
+   {
+    "id": "ch7",
+    "title": "{元気|げんき}になった{朝|あさ}",
+    "titleVi": "Buổi sáng khỏe lại",
+    "sentenceIds": [
+     "r27",
+     "r28",
+     "r29",
+     "r30",
+     "r31",
+     "r32",
+     "r33",
+     "r34",
+     "r35",
+     "r36"
+    ],
+    "scene": "next_morning"
+   }
+  ],
+  "vocab": [
+   {
+    "id": "v01",
+    "word": "かぜをひく",
+    "reading": "かぜをひく",
+    "meaningVi": "bị cảm",
+    "level": "N4",
+    "partOfSpeech": "cụm động từ",
+    "forms": [
+     "かぜをひい"
+    ]
+   },
+   {
+    "id": "v02",
+    "word": "熱",
+    "reading": "ねつ",
+    "meaningVi": "sốt, nhiệt độ cơ thể",
+    "level": "N4",
+    "partOfSpeech": "danh từ",
+    "hanViet": "NHIỆT"
+   },
+   {
+    "id": "v03",
+    "word": "お見舞い",
+    "reading": "おみまい",
+    "meaningVi": "đi thăm người ốm",
+    "level": "N4",
+    "partOfSpeech": "danh từ",
+    "hanViet": "KIẾN VŨ",
+    "forms": [
+     "見舞い"
+    ]
+   },
+   {
+    "id": "v04",
+    "word": "薬",
+    "reading": "くすり",
+    "meaningVi": "thuốc",
+    "level": "N5",
+    "partOfSpeech": "danh từ",
+    "hanViet": "DƯỢC"
+   },
+   {
+    "id": "v05",
+    "word": "測る",
+    "reading": "はかる",
+    "meaningVi": "đo",
+    "level": "N4",
+    "partOfSpeech": "động từ",
+    "hanViet": "TRẮC",
+    "forms": [
+     "測り"
+    ]
+   },
+   {
+    "id": "v06",
+    "word": "寝坊",
+    "reading": "ねぼう",
+    "meaningVi": "ngủ quên, dậy muộn",
+    "level": "N4",
+    "partOfSpeech": "danh từ / động từ する",
+    "hanViet": "TẨM PHƯỜNG"
+   },
+   {
+    "id": "v07",
+    "word": "約束",
+    "reading": "やくそく",
+    "meaningVi": "lời hứa, cuộc hẹn",
+    "level": "N4",
+    "partOfSpeech": "danh từ / động từ する",
+    "hanViet": "ƯỚC THÚC"
+   },
+   {
+    "id": "v08",
+    "word": "急ぐ",
+    "reading": "いそぐ",
+    "meaningVi": "vội, nhanh lên",
+    "level": "N4",
+    "partOfSpeech": "động từ",
+    "hanViet": "CẤP",
+    "forms": [
+     "急い"
+    ]
+   },
+   {
+    "id": "v09",
+    "word": "手袋",
+    "reading": "てぶくろ",
+    "meaningVi": "găng tay",
+    "level": "N4",
+    "partOfSpeech": "danh từ",
+    "hanViet": "THỦ ĐẠI"
+   },
+   {
+    "id": "v10",
+    "word": "暖かい",
+    "reading": "あたたかい",
+    "meaningVi": "ấm áp",
+    "level": "N4",
+    "partOfSpeech": "tính từ い",
+    "hanViet": "NOÃN",
+    "forms": [
+     "暖か"
+    ]
+   }
+  ],
+  "grammar": [
+   {
+    "id": "g01",
+    "pattern": "〜たほうがいい",
+    "meaningVi": "nên ~ (lời khuyên)",
+    "explanation": "Động từ thể た + ほうがいい: khuyên ai đó nên làm gì. Phủ định: thể ない + ほうがいい (không nên).",
+    "exampleRuby": "この{薬|くすり}を{飲|の}んで、ゆっくり{寝|ね}たほうがいいですよ。",
+    "exampleVi": "Cháu nên uống thuốc này rồi ngủ thật nhiều nhé.",
+    "level": "N4",
+    "exampleJa": "この薬を飲んで、ゆっくり寝たほうがいいですよ。"
+   },
+   {
+    "id": "g02",
+    "pattern": "〜てもいいですか",
+    "meaningVi": "~ có được không? (xin phép)",
+    "explanation": "Động từ thể て + もいいですか: xin phép làm gì.",
+    "exampleRuby": "{先生|せんせい}、{窓|まど}を{開|あ}けてもいいですか。",
+    "exampleVi": "Bác sĩ ơi, cháu mở cửa sổ được không ạ?",
+    "level": "N4",
+    "exampleJa": "先生、窓を開けてもいいですか。"
+   },
+   {
+    "id": "g03",
+    "pattern": "〜かもしれません",
+    "meaningVi": "có lẽ ~, không chừng ~",
+    "explanation": "Thể thường + かもしれません: phỏng đoán, khả năng khoảng 50%.",
+    "exampleRuby": "{寝坊|ねぼう}したのかもしれません。",
+    "exampleVi": "Có lẽ cậu ấy ngủ quên rồi.",
+    "level": "N4",
+    "exampleJa": "寝坊したのかもしれません。"
+   },
+   {
+    "id": "g04",
+    "pattern": "〜そうです (nghe nói)",
+    "meaningVi": "nghe nói ~",
+    "explanation": "Thể thường + そうです: truyền đạt thông tin nghe được (khác với そう 'trông có vẻ').",
+    "exampleRuby": "かぜをひいたそうです。",
+    "exampleVi": "Nghe nói cậu ấy bị cảm.",
+    "level": "N4",
+    "exampleJa": "かぜをひいたそうです。"
+   },
+   {
+    "id": "g05",
+    "pattern": "〜ように",
+    "meaningVi": "để ~ (mục đích, mong muốn)",
+    "explanation": "Động từ thể từ điển / ない + ように: làm gì để đạt trạng thái mong muốn.",
+    "exampleRuby": "{手袋|てぶくろ}も{忘|わす}れないようにしましょう。",
+    "exampleVi": "Cũng đừng quên găng tay nhé.",
+    "level": "N4",
+    "exampleJa": "手袋も忘れないようにしましょう。"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "q1",
+    "questionJa": "タヌは どうして {遊|あそ}びに {行|い}けませんでしたか。",
+    "questionVi": "Vì sao Tanu không đi chơi được?",
+    "options": [
+     {
+      "ja": "{熱|ねつ}が あったから"
+     },
+     {
+      "ja": "{寝坊|ねぼう}したから"
+     },
+     {
+      "ja": "{雪|ゆき}が なかったから"
+     }
+    ],
+    "correctIndex": 0,
+    "explanationVi": "Tanu bị sốt nên hôm đó không đi chơi được."
+   },
+   {
+    "id": "q2",
+    "questionJa": "うさぎ{先生|せんせい}は {窓|まど}に ついて {何|なん}と {言|い}いましたか。",
+    "questionVi": "Bác sĩ Thỏ nói gì về cửa sổ?",
+    "options": [
+     {
+      "ja": "{開|あ}けたほうが いい"
+     },
+     {
+      "ja": "{開|あ}けないほうが いい"
+     },
+     {
+      "ja": "{開|あ}けても いい"
+     }
+    ],
+    "correctIndex": 1,
+    "explanationVi": "Trời lạnh nên bác sĩ khuyên đừng mở cửa sổ (〜ないほうがいい)."
+   },
+   {
+    "id": "q3",
+    "questionJa": "{次|つぎ}の {日|ひ}、みんなは {何|なに}を しに {行|い}きますか。",
+    "questionVi": "Hôm sau mọi người đi làm gì?",
+    "options": [
+     {
+      "ja": "お{見舞|みま}いに {行|い}く"
+     },
+     {
+      "ja": "{薬|くすり}を {買|か}いに {行|い}く"
+     },
+     {
+      "ja": "{雪|ゆき}だるまを {作|つく}りに {行|い}く"
+     }
+    ],
+    "correctIndex": 2,
+    "explanationVi": "Tanu đã khỏe lại, cả nhà cùng đi làm người tuyết."
+   }
+  ]
+ },
+ "license": "CC BY 4.0",
+ "direction": "storybook"
+}

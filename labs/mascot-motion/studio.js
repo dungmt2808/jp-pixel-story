@@ -82,6 +82,8 @@ import * as MM from "./mm.js";
   }
   async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { /* missing */ } return fallback; }
 
+  // a guest's voice on the website (no studio_server.py): some talk styles of the credited table (voicevox_characters.json)
+  const FALLBACK_TALK_STYLES = { 2: ["四国めたん", "ノーマル"], 3: ["ずんだもん", "ノーマル"], 8: ["春日部つむぎ", "ノーマル"], 9: ["波音リツ", "ノーマル"], 10: ["雨晴はう", "ノーマル"], 11: ["玄野武宏", "ノーマル"], 13: ["青山龍星", "ノーマル"], 14: ["冥鳴ひまり", "ノーマル"], 16: ["九州そら", "ノーマル"], 20: ["もち子さん", "ノーマル"], 23: ["WhiteCUL", "ノーマル"], 29: ["No.7", "ノーマル"], 42: ["ちび式じい", "ノーマル"], 46: ["小夜/SAYO", "ノーマル"], 47: ["ナースロボ＿タイプＴ", "ノーマル"], 52: ["雀松朱司", "ノーマル"], 55: ["猫使アル", "ノーマル"], 61: ["中国うさぎ", "ノーマル"], 68: ["あいえるたん", "ノーマル"], 74: ["琴詠ニア", "ノーマル"] };
   const FALLBACK_PALETTES = {
     jp_story_master: {
       description: "Master 40-color palette",
@@ -193,6 +195,9 @@ import * as MM from "./mm.js";
     // palettes: the server reads mcp-server/palettes.py; on the website palettes.json is its generated copy
     const palRes = (await getJSON("api/palettes", null)) || (await getJSON("palettes.json", null));
     ST.palettes = (palRes && palRes.palettes) || FALLBACK_PALETTES;
+    // VOICEVOX talk styles a guest's voice can take (the credited table, web/src/data/voicevox_characters.json)
+    const vRes = await getJSON("api/voices", null);
+    ST.talkStyles = vRes && vRes.styles && Object.keys(vRes.styles).length ? vRes.styles : FALLBACK_TALK_STYLES;
     ST.data = await getJSON("motions.json", { _doc: "" });
     ST.chars = await getJSON("characters.json", { palette: {}, guests: {} });
     ST.scenes = await getJSON("scenes.json", { scenes: {} });
@@ -2448,6 +2453,36 @@ import * as MM from "./mm.js";
       if (document.activeElement !== el) el.value = typeof LS.story[key] === "string" ? LS.story[key] : "";
     }
   }
+  /** Thông tin bài: the name (with furigana, as the intro's title card shows it) and the level (ML.setStoryInfo) */
+  function renderLessonInfo() {
+    $("#lessonInfoBox").hidden = !LS.story;
+    if (!LS.story) return;
+    const card = LS.story.scenes[0] && LS.story.scenes[0].titleCard;
+    const ja = card && typeof card.title === "string" && ML.plainOf(card.title) === LS.story.titleJa ? card.title : LS.story.titleJa || "";
+    const fill = (sel, v) => { const el = $(sel); if (document.activeElement !== el) el.value = v; };
+    fill("#lessonInfoJa", ja); fill("#lessonInfoVi", LS.story.titleVi || "");
+    const lv = $("#lessonInfoLevel");
+    if (![...lv.options].some((o) => o.value === LS.story.level)) lv.append(h("option", { value: LS.story.level || "" }, LS.story.level || "—"));
+    lv.value = LS.story.level || "";
+    const rd = LS.story.reading && typeof LS.story.reading === "object" ? LS.story.reading : {};
+    const n = (k) => (Array.isArray(rd[k]) ? rd[k].length : 0);
+    const note = $("#lessonReadingNote");
+    note.className = "hint";
+    note.textContent = n("sentences")
+      ? `${n("sentences")} câu · ${n("chapters")} chương · ${n("vocab")} từ · ${n("grammar")} ngữ pháp · ${n("quiz")} quiz`
+      : "trống — người học không có phần Bài đọc";
+  }
+  /** 📖 Bài đọc from the lesson's voiced lines (ML.readingFromLines, the MCP op build_reading): a Studio lesson had an
+   * empty reader and no way to fill it but hand-written JSON */
+  function buildLessonReading() {
+    if (!LS.story) return;
+    let res = null;
+    lessonEdit((story) => { res = ML.readingFromLines(story, {}); });
+    if (!res) return;
+    const later = res.unvoiced.length ? ` — ${res.unvoiced.length} câu chưa có giọng (${res.unvoiced.slice(0, 4).join(", ")}${res.unvoiced.length > 4 ? "…" : ""}): 🔊 rồi tạo lại` : "";
+    if (later) { const note = $("#lessonReadingNote"); note.textContent += later; note.className = "hint bad-text"; }
+    setStatus(`bài đọc: ${res.sentences} câu · ${res.chapters} chương${later} — Lưu bài để giữ`, "dirty");
+  }
   /** Đạo diễn: story.direction (its preset) and the chosen scene's transition (the direction kit) */
   function renderLessonDirection() {
     $("#lessonDirectionBox").hidden = !LS.story;
@@ -2459,7 +2494,7 @@ import * as MM from "./mm.js";
     $("#lessonTransition").value = typeof tr === "string" ? tr : tr && typeof tr === "object" ? tr.type || "" : "";
   }
   function renderLesson(fillEditor, opts = {}) {
-    renderLessonList(); renderLessonScenes(); renderLessonCredits(); renderLessonDirection();
+    renderLessonList(); renderLessonScenes(); renderLessonInfo(); renderLessonCredits(); renderLessonDirection();
     if (opts.form !== false) renderLessonForm();
     updateLessonView();
     const sc = LS.story && LS.story.scenes[LS.scene];
@@ -2835,6 +2870,18 @@ import * as MM from "./mm.js";
     // people
     const acts = sceneActions();
     const people = h("div", { class: "actors" });
+    // a guest mascot cannot speak until it has a lesson voice (story.voices[<person id>]): before, its lines could not
+    // be written in the Studio at all (the speaker list only had the cast) — MCP's add_voice was the only way
+    const voiceless = ML.voicelessPeople(story, sc);
+    const voicePick = (pid, p) => {
+      const key = String(p.kind || "").slice(7);
+      const name = (MM.DEFS[key] && MM.DEFS[key].name) || pid;
+      return h("select", { class: "voice-pick", title: `${name} chưa có giọng: chọn một giọng VOICEVOX để viết câu của ${name} (ghi công VOICEVOX:<nhân vật>)`, onchange: (e) => {
+        const id = Number(e.target.value); if (!e.target.value || !Number.isInteger(id)) return;
+        lessonEdit((st2) => ML.addVoice(st2, pid, id, { name }));
+        setStatus(`${name} nói bằng giọng ${(ST.talkStyles[id] || []).join(" · ") || id} — chọn ${name} ở ô người nói của câu`, "dirty");
+      } }, opt("", "🔊 giọng…", true), ...Object.entries(ST.talkStyles || {}).map(([id, cs]) => opt(id, `${(cs || []).join(" · ")} (${id})`)));
+    };
     for (const [pid, p] of Object.entries(sc.people || {})) {
       if (!p || typeof p !== "object") continue;
       const isM = String(p.kind || "").startsWith("mascot:");
@@ -2843,6 +2890,7 @@ import * as MM from "./mm.js";
       people.append(h("div", { class: "actor" + (LS.pick && LS.pick.what === "person" && LS.pick.key === pid ? " on" : "") },
         h("div", { class: "row", style: "margin:0" }, h("b", {}, pid), pose,
           h("button", { class: "mini", title: "quay mặt", onclick: () => lessonEdit((st2, s2) => { s2.people[pid].face = p.face === "left" ? "right" : "left"; }) }, p.face === "left" ? "←" : "→"),
+          voiceless.includes(pid) ? voicePick(pid, p) : null,
           h("small", { class: "hint mono" }, `(${Math.round(p.x)}, ${Math.round(p.y ?? 150)})`), h("span", { class: "grow" }),
           h("button", { class: "x", title: "bỏ nhân vật (cùng các động tác của họ trong các câu)", onclick: () => lessonEdit((st2, s2) => { ML.removePerson(s2, pid); if (LS.pick && LS.pick.key === pid) LS.pick = null; }) }, "✕"))));
     }
@@ -2886,6 +2934,14 @@ import * as MM from "./mm.js";
       // the form is not redrawn while typing: keep the live preview node in sync
       const vi = h("input", { type: "text", value: ln.vi || "", placeholder: "nghĩa tiếng Việt", oninput: (e) => lessonEdit(() => { ln.vi = e.target.value; }, { form: false }) });
       // ttsText: how VOICEVOX reads the line (a name in kana…); shown when the line has one
+      // a line the last 🔊 heard said otherwise than its furigana (LS.misread) shows the box at once, and any line can
+      // open it with "+ cách đọc": before, the box existed only on a line that already had a ttsText, so the status
+      // "viết cách đọc (ô Cách đọc …)" pointed at a box that was not there (l05 来ません heard きません)
+      const misread = LS.misread && LS.misread[ln.id];
+      const addReading = typeof ln.ttsText === "string" || !isText ? null : h("button", { class: "mini" + (misread ? " warn" : ""), type: "button",
+        title: misread ? `VOICEVOX: ${misread}\nViết cách đọc (ttsText): chép câu, chỉ đổi chữ bị đọc sai sang kana, rồi 🔊 lại` : "Cách đọc riêng cho VOICEVOX (ttsText): khi giọng đọc sai một chữ / tên riêng",
+        onclick: () => { lessonEdit(() => ML.setLineReading(ln, ln.jaPlain || ML.plainOf(ln.jaRuby || ""))); setTimeout(() => { const el = document.querySelector(`#lessonForm input.tts[data-line="${ln.id}"]`); if (el) el.focus(); }, 0); } },
+        misread ? "⚠ + cách đọc" : "+ cách đọc");
       const reading = typeof ln.ttsText === "string" ? h("label", { class: "row reading", style: "margin:2px 0 0", title: "ttsText: VOICEVOX đọc câu theo chữ này (vd. tên riêng viết bằng kana). Để trống = đọc theo chữ của câu." },
         h("span", { class: "hint" }, "cách đọc:"),
         h("input", { type: "text", class: "tts", "data-line": ln.id, value: ln.ttsText, placeholder: "để trống = đọc theo chữ", oninput: (e) => { lessonEdit(() => ML.setLineReading(ln, e.target.value), { form: false }); showState(); }, onchange: () => renderLesson(false) })) : null;
@@ -2895,6 +2951,7 @@ import * as MM from "./mm.js";
         h("div", { class: "row", style: "margin:0 0 4px" }, h("span", { class: "mono hint" }, `${i}`, h("span", { class: "lid" }, ` · ${ln.id || "?"}`)), spk, stateTag, h("span", { class: "grow" }),
           h("button", { class: "mini", title: "Nghe thử trong app từ câu này", onclick: () => previewLesson(i) }, "▶"),
           h("button", { class: "mini", disabled: !ST.server, title: ST.server ? "Tạo giọng VOICEVOX cho câu này" : "Cần studio_server.py + VOICEVOX trên máy", onclick: () => voiceLines([ln.id]) }, "🔊"),
+          addReading,
           i > 0 ? h("button", { class: "x", title: "lên", onclick: () => mv(-1) }, "↑") : null,
           i < sc.lines.length - 1 ? h("button", { class: "x", title: "xuống", onclick: () => mv(1) }, "↓") : null,
           h("button", { class: "x", title: "xoá câu (cùng các động tác của câu)", onclick: () => lessonEdit((st2, s2) => ML.removeLine(s2, i)) }, "✕")),
@@ -3095,6 +3152,9 @@ import * as MM from "./mm.js";
       const errs = Object.entries(j.errors || {});
       // furigana the clip does not say ({日本|にほん} heard ニッポン): the reading box fixes it
       const reads = Object.entries(j.readings || {});
+      LS.misread = { ...(LS.misread || {}) };
+      for (const id of Object.keys(j.voiced || {})) delete LS.misread[id];
+      for (const [k, m] of reads) LS.misread[k] = m;
       LS.quick = lessonQuick(); renderLesson(true); saveLessonDraft();
       window.__lastLessonVoice = { voiced: Object.keys(j.voiced || {}), errors: j.errors || {}, readings: j.readings || {} };
       setStatus(`đã tạo giọng ${n} câu${moved ? ` · ${moved} câu đổi chữ trong lúc tạo: bấm 🔊 lại` : ""}${errs.length ? ` · lỗi: ${errs.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""}${reads.length ? ` · cách đọc: ${reads.map(([k, m]) => `${k}: ${m}`).join("; ")}` : ""} — nhớ Lưu bài`, errs.length || moved || reads.length ? "dirty" : "");
@@ -3516,7 +3576,7 @@ import * as MM from "./mm.js";
     if (!ML.LESSON_ID.test(id)) { note.textContent = "id: 2–41 ký tự a-z, 0-9, dấu -; bắt đầu bằng chữ hoặc số"; return; }
     if ((LS.list || []).some((x) => x.id === id) || (ST.server ? false : localLessons().some((x) => x.id === id))) { note.textContent = `đã có bài "${id}" — chọn id khác`; return; }
     let story;
-    try { story = ML.newStory({ id, titleJa: $("#lessonNewJa").value, titleVi: $("#lessonNewVi").value }); } catch (err) { note.textContent = err.message; return; }
+    try { story = ML.newStory({ id, titleJa: $("#lessonNewJa").value, titleVi: $("#lessonNewVi").value, level: $("#lessonNewLevel").value }); } catch (err) { note.textContent = err.message; return; }
     if (ST.server) {
       try {
         const r = await fetch("api/story/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ story, entry: ML.catalogEntry(story) }) });
@@ -3562,6 +3622,17 @@ import * as MM from "./mm.js";
     $("#lessonVideo").onclick = videoLesson;
     $("#lessonTimeline").onclick = timelineLesson;
     $("#lessonSong").onclick = songDialog;
+    $("#lessonReadingBuild").onclick = buildLessonReading;
+    // a name is taken when it is whole (change, not input: half-typed furigana is not an error); a refused one stays
+    // in its field with the reason under it
+    for (const [sel, key] of [["#lessonInfoJa", "titleJa"], ["#lessonInfoVi", "titleVi"], ["#lessonInfoLevel", "level"]]) {
+      $(sel).addEventListener("change", (e) => {
+        const note = $("#lessonInfoNote");
+        note.textContent = ""; note.className = "hint";
+        try { ML.setStoryInfo(JSON.parse(JSON.stringify(LS.story)), { [key]: e.target.value }); } catch (err) { note.textContent = err.message; note.className = "hint bad-text"; return; }
+        lessonEdit((story) => { ML.setStoryInfo(story, { [key]: e.target.value }); });
+      });
+    }
     for (const [sel, key] of CREDIT_FIELDS) {
       $(sel).addEventListener("input", (e) => lessonEdit((story) => {
         const v = e.target.value.trim();

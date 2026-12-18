@@ -230,3 +230,4 @@ dialog.studio-dialog.wide { width: min(1100px, 96vw); }
 .block-card figcaption p { margin: 0; }
 .block-card .roles { flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
 .block-card select { max-width: 7.5em; }
+button.mini.warn { border-color: var(--key); color: var(--key); }

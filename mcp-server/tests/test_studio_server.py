@@ -870,3 +870,18 @@ def test_a_save_waits_for_another_process_holding_the_lesson(tmp_path: Path, mon
         assert child.wait(timeout=30) == 0
     assert res.get("saved") is not True and res.get("conflict"), res
     assert json.loads(path.read_text(encoding="utf-8")) == {"id": "demo", "by": "other"}, "the other process's save stays"
+
+
+def test_scenes_json_keeps_its_one_line_actors(tmp_path: Path) -> None:
+    # a scene added in the Studio rewrote scenes.json at indent 1 (every actor over 7 lines): it is written as it is
+    # kept, a scene's params and each actor on one line, so the diff is the new scene
+    real = Path(__file__).resolve().parents[2] / "labs" / "mascot-motion" / "scenes.json"
+    text = real.read_text(encoding="utf-8")
+    assert studio_server.leaf_compact_json(json.loads(text)) + "\n" == text
+    data = json.loads(text)
+    data["scenes"]["new_one"] = {"set": "plain", "params": {}, "actors": [{"who": "tanu", "action": "idle", "x": 1, "y": 2, "s": 1.4, "facing": 1}]}
+    studio_server.write_json(tmp_path / "scenes.json", data)
+    out = (tmp_path / "scenes.json").read_text(encoding="utf-8")
+    assert '    {"who": "tanu", "action": "idle", "x": 1, "y": 2, "s": 1.4, "facing": 1}\n' in out and json.loads(out) == data
+    studio_server.write_json(tmp_path / "motions.json", {"a": {"keys": [{"t": 0}]}})  # other files: indent 1 as before
+    assert (tmp_path / "motions.json").read_text(encoding="utf-8") == '{\n "a": {\n  "keys": [\n   {\n    "t": 0\n   }\n  ]\n }\n}\n'

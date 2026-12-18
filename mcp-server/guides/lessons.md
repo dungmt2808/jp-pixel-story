@@ -36,7 +36,14 @@ Studio's Ghi công). Refused when the id exists. Returns the version to edit fro
 Edit a lesson with the Studio's own operations, applied in order — all or none. Scenes are named by id or index,
 lines by id (l01…), people by their id in the scene. Ops (each op's fields: `lesson_list`):
 - story: `set_story` (title, level, `author`, `license`…; a `titleJa` with furigana `{朝|あさ}の…` keeps the plain
-  words as the title and puts the furigana on the intro's title card), `set_direction` (the direction kit: `direction_list`);
+  words as the title and puts the furigana on the intro's title card; `titleVi` and `level` (`"N4"` or `"JLPT N4"`)
+  follow on the card — its `タヌ劇場 · N4` — and the reader's heading when they showed the old ones; the Studio's
+  Thông tin bài does the same), `set_direction` (the direction kit: `direction_list`);
+- the reader (Bài đọc, what a learner reads after the video): `build_reading {titles?, vocab?, grammar?, quiz?, skip?}`
+  makes a sentence of every voiced line (its clip, mouth and moras: the reader's karaoke) and a chapter of every scene
+  (songs and `skip` left out), lights each sentence's vocab, fills a grammar point's `exampleJa` from its
+  `exampleRuby`; what is not given is kept. Voice the lines first (`unvoiced` lists the lines to voice), and build it
+  again after the lines change. タヌ Studio's 📖 Tạo (Thông tin bài) builds the sentences and chapters;
 - camera / cuts: `set_shot {line, shot: "cu push_in"}`, `set_transition {scene, transition: "fade"}`;
 - ready-made scenes: `insert_block {block, after?, cast?: {a: "neko", b: "piyo"}}` — a block of
   `labs/mascot-motion/blocks.json` (`aisatsu_asa`, `jikoshoukai`, `kaimono` (a tap game), `kazoe` (counting, a tap
@@ -48,10 +55,15 @@ lines by id (l01…), people by their id in the scene. Ops (each op's fields: `l
 - people: `add_person`, `set_person` (`move_person`), `remove_person`. A new scene keeps the people of the one before:
   `set_person` moves them; `add_person` of someone already there is refused (a second ダイフク needs its own `id`).
   Off stage (x -60…0 or 320…380) then `add_cue {line, who, walkTo: 250}` (`speed` px/s, `then: "wave"` or `"exit"`);
+  the next scene (`add_scene`, the Studio's + cảnh) starts where the people END: a walk's `walkTo`, who left;
 - voices: every character in `lesson_list`'s voices speaks; another VOICEVOX voice is
   `add_voice {voice, speakerId, name}` then `add_line {voice}`;
 - lines: `add_line`, `set_line` (`set_text`, `set_reading`, `set_voice`), `add_ruby`, `remove_line`, `move_line`,
-  `add_cue` / `remove_cue` (an action, or a walk `walkTo`, when the line starts);
+  `add_cue` / `remove_cue` (an action, or a walk `walkTo`, when the line starts); a cue on the game in place of a
+  line: `add_cue {scene, done: true | spot: "<spot id>" | step: n, who, action | walkTo}` — when the player finishes
+  the game (before its `doneLine`), finds that spot, places the n-th card (a fish shown when the float is tapped);
+- the vibe names (scene `light`, `bgm`, `overlays`, a line's `emote` / `sfx`) are `lesson_list`'s `vibe`: a name not
+  there is an error (`bgm: "village"` is a set, not a tune);
 - games: `add_drag_game`, `add_tap_game` (with a voiced `doneLine`; the words on cards / spots in furigana too:
   `{鳥居|とりい}`), `remove_game`; change one in place without losing its voices: `set_game` (hint, `mode: "one"`,
   add / drop `doneLine`), `set_game_item` (move a card's `from` / `to`, a spot's `x` / `y` / `r`, change its words,

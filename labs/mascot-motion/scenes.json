@@ -26,6 +26,16 @@
     {"who": "daifuku", "action": "sit", "x": 216, "y": 187, "s": 1.7, "facing": -1},
     {"who": "piyo", "action": "moon_gaze", "x": 266, "y": 185, "s": 1.7, "facing": 1}
    ]
+  },
+  "omimai_visit": {
+   "set": "house",
+   "params": {"door": 0},
+   "actors": [
+    {"who": "tanu", "action": "sit", "x": 80, "y": 190, "s": 1.4, "facing": 1},
+    {"who": "piyo", "action": "idle", "x": 215, "y": 190, "s": 1.4, "facing": -1},
+    {"who": "daifuku", "action": "idle", "x": 255, "y": 190, "s": 1.4, "facing": -1},
+    {"who": "usagi_doctor", "action": "idle", "x": 124, "y": 190, "s": 1.4, "facing": -1}
+   ]
   }
  }
 }

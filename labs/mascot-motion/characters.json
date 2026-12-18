@@ -1,5 +1,50 @@
 {
- "_doc": "Cast data written by studio.html (MM.loadCharacters): palette = overrides of MM.COLORS for タヌ / ピヨ / ダイフク (keys in MM.PALETTE_GROUPS); guests = new characters from a spec (kind biped | bird, see MM.GUEST_SCHEMA), checked by MM.checkCharacter.",
- "palette": {},
- "guests": {}
+  "_doc": "Cast data written by studio.html (MM.loadCharacters): palette = overrides of MM.COLORS for タヌ / ピヨ / ダイフク (keys in MM.PALETTE_GROUPS); guests = new characters from a spec (kind biped | bird, see MM.GUEST_SCHEMA), checked by MM.checkCharacter.",
+  "palette": {},
+  "guests": {
+    "usagi_doctor": {
+      "kind": "biped",
+      "name": "うさぎ先生",
+      "ears": "long",
+      "tail": "none",
+      "whiskers": true,
+      "stripes": false,
+      "bowtie": "#e2483d",
+      "height": 34,
+      "colors": {
+        "fur": "#fdfbf0",
+        "furD": "#e8e4c8",
+        "furL": "#ffffff",
+        "belly": "#ffffff",
+        "bellyD": "#d1d9e0",
+        "dark": "#8b5e3c",
+        "darkD": "#634229",
+        "ear": "#f8cad3",
+        "nose": "#f092a5",
+        "paw": "#fdfbf0"
+      }
+    },
+    "kero": {
+      "kind": "biped",
+      "name": "ケロ",
+      "ears": "eyes",
+      "tail": "none",
+      "whiskers": false,
+      "stripes": false,
+      "bowtie": "#f2b632",
+      "height": 30,
+      "colors": {
+        "fur": "#8fd16a",
+        "furD": "#5fa147",
+        "furL": "#c4ef9e",
+        "belly": "#f4f0c8",
+        "bellyD": "#d8d09a",
+        "dark": "#3f7a35",
+        "darkD": "#2b5626",
+        "ear": "#ffffff",
+        "nose": "#3f7a35",
+        "paw": "#8fd16a"
+      }
+    }
+  }
 }

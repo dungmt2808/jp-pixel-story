@@ -2889,5 +2889,108 @@
     }
    }
   ]
+ },
+ "cough": {
+  "dur": 1.6,
+  "loop": false,
+  "main": "R",
+  "keys": [
+   {
+    "t": 0,
+    "armR": 0.2,
+    "armL": 0.2,
+    "armFront": 1,
+    "eyes": "dot",
+    "mouth": "smile",
+    "lean": 0,
+    "sq": 0,
+    "headY": 0,
+    "armRY": 0
+   },
+   {
+    "t": 0.3,
+    "armR": 2.6,
+    "armL": 2.6,
+    "eyes": "squeeze",
+    "mouth": "o",
+    "lean": 0.15,
+    "sq": 0.05,
+    "ease": "in"
+   },
+   {
+    "t": 0.5,
+    "sq": 0.18,
+    "lean": 0.35,
+    "headY": 1.2,
+    "emit": "cough",
+    "ease": "out"
+   },
+   {
+    "t": 0.7,
+    "sq": 0.05,
+    "lean": 0.2,
+    "headY": 0.4,
+    "ease": "inOut"
+   },
+   {
+    "t": 0.9,
+    "sq": 0.2,
+    "lean": 0.4,
+    "headY": 1.5,
+    "emit": "cough",
+    "ease": "out"
+   },
+   {
+    "t": 1.1,
+    "sq": 0.05,
+    "lean": 0.25,
+    "headY": 0.5,
+    "armRY": 1.5,
+    "armRX": 0.5,
+    "ease": "inOut"
+   },
+   {
+    "t": 1.3,
+    "armRY": 0,
+    "armRX": 0,
+    "eyes": "teary",
+    "mouth": "small",
+    "lean": 0.1,
+    "ease": "inOut"
+   },
+   {
+    "t": 1.6,
+    "armR": 0.2,
+    "armL": 0.2,
+    "eyes": "dot",
+    "mouth": "smile",
+    "lean": 0,
+    "sq": 0,
+    "headY": 0,
+    "ease": "out"
+   }
+  ],
+  "checks": [
+   {
+    "at": 0.5,
+    "expect": "handR.y >= mouth.y - 2",
+    "why": "the hand is covering the mouth during the first cough"
+   },
+   {
+    "at": 0.9,
+    "expect": "lean > 0.3",
+    "why": "the character leans forward deeply during the second cough"
+   },
+   {
+    "at": 1.1,
+    "expect": "armRY > 1",
+    "why": "the shoulders are raised/shivering after coughing"
+   },
+   {
+    "at": 1.3,
+    "expect": "eyes == teary",
+    "why": "the character has watery eyes after a hard cough"
+   }
+  ]
  }
 }

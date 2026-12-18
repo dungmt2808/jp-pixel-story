@@ -513,7 +513,91 @@ Ba lỗi CI tìm thấy sau khi merge (cả ba không lộ ra ở máy soạn):
 
 ---
 
-## 11. Nguồn tham khảo
+## 11. Hai bài N4 mới — một bằng タヌ Studio, một chỉ bằng MCP (12/2026)
+
+Mục tiêu: soạn hai bài N4 thật, dùng càng nhiều công cụ càng tốt, để tìm chỗ thiếu và chỗ sai. VOICEVOX thật
+(engine 0.26.2, giải nén từ các layer của image, chạy trên cổng 50021 như mục 10).
+
+| | Bài A — `yuki-omimai` | Bài B — `ike-tsuri-taikai` |
+|---|---|---|
+| Tên | 雪の日のおみまい — Đi thăm bạn ốm ngày tuyết | 池の釣り大会 — Hội thi câu cá ở ao |
+| Cách soạn | タヌ Studio (giao diện, Playwright bấm như người) | chỉ tool MCP `jp-pixel-studio` |
+| Nội dung | 7 cảnh, 37 câu, 3:23; ngữ pháp 〜たほうがいい, 〜てもいい, 〜かもしれない, 〜そうだ, 〜ように | 7 cảnh, 24 câu + 21 câu đọc, 2:12; 〜てもいい・〜てはいけない・〜なければならない |
+| Trò chơi | kéo đồ chăm bạn ốm, chạm tìm đồ giữ ấm | kéo luật ○/×, chạm vào phao câu (cue cá khi chạm) |
+| Nhân vật khách | うさぎ先生 (tạo bằng AI của Studio), động tác `cough` (AI của Studio) | ケロ (`mascot_register_guest`), giọng ちび式じい |
+| Bài hát | ru ngủ (♪ Bài hát của Studio) | bài hát luật lệ (`song_check` → `lesson_song`, nhún theo nhịp) |
+| Bài đọc | 36 câu, 7 chương, 10 từ, 5 ngữ pháp, 3 quiz | 21 câu, 6 chương, 8 từ, 5 ngữ pháp, 3 quiz |
+| Kiểm tra | quick check + validator sạch; ⏱ Timeline; 📦 Xuất gói (39 tệp) + `verify --validate`; 🎬 MP4 3:27 | `lesson_check`, `lesson_timeline`, `lesson_preview` (cảnh, câu, lưới, 9:16), `lesson_package`, `lesson_play`, `lesson_export_mp4` 2:16 |
+
+Công cụ MCP đã dùng thêm: `voicevox_health` / `list_speakers` / `synthesize_line` / `generate_story_audio` (bỏ qua 45
+câu đã có, đúng), `audio_mouth_timeline`, `mascot_validate_data` / `upsert_motion` / `export_motion` /
+`import_motion` (bắt được thẻ động tác bị sửa sai `lean > 0.3`), `character_export_card` / `import_card`,
+`pixellab_detect_grid` / `clean_background` / `clean_sprite` / `slice_spritesheet` / `build_rig` /
+`sprite_quality` / `list_palettes`, `direction_list`, `story_validate_content`, `story_validate_catalog` (59 bài, 0
+lỗi, 0 cảnh báo). Hai MP4 không có vấn đề (`problems: []`), thẻ ghi công đủ `VOICEVOX:<nhân vật>`.
+
+### 11.1 Lỗi và chỗ thiếu đã sửa (có test)
+
+| # | Vấn đề | Sửa | Test |
+|---|---|---|---|
+| F21 | Studio không có ô sửa **tên bài và trình độ**: bài tạo ra luôn là N5, thẻ tựa ghi `タヌ劇場 · N5`. `set_story level` của MCP đổi `level` nhưng thẻ tựa vẫn N5 | Hộp **Thông tin bài** (tên Nhật có furigana, tên Việt, trình độ) + chọn trình độ khi tạo bài; một hàm chung `setStoryInfo` cho Studio và `set_story`: thẻ tựa, phụ đề thẻ, tiêu đề phần đọc đi theo nếu đang hiện giá trị cũ; nhận `"N4"` hay `"JLPT N4"` | `studio.test.mjs`, `test_lesson_tools.py` |
+| F22 | Nhân vật khách trong Studio **không nói được** (danh sách giọng chỉ có dàn chính) | Khách chưa có giọng được đánh dấu, nút "giọng…" chọn một giọng VOICEVOX (`/api/voices` liệt kê các kiểu nói), dùng `addVoice` chung với op `add_voice` | `studio.test.mjs` |
+| F23 | "+ cảnh" / `add_scene` chép vị trí **lúc đầu** cảnh trước: khách vừa đi vào lại đứng ngoài sân khấu, người đã đi khỏi lại xuất hiện | `peopleAtEnd`: cảnh mới bắt đầu ở chỗ mọi người **kết thúc** (`walkTo`, `then`, ai đã `exit`) | `studio.test.mjs` |
+| F24 | Ô **cách đọc** (`ttsText`) bị ẩn, câu VOICEVOX đọc sai không biết sửa ở đâu | Nút "+ cách đọc", câu đọc khác furigana được tô đỏ | — (giao diện) |
+| F25 | Câu gõ bằng JSON (lời của điểm chạm, `doneLine`) thiếu `jaPlain` / `speakerLabel` → mỗi câu một cảnh báo `[Schema]` | `confirmEditedReadings` điền `jaPlain` và tên người nói như câu tạo bằng form | `studio.test.mjs` |
+| F26 | `add_cue` chỉ gắn được vào **câu thoại**: không thể cho cá hiện ra khi chạm phao, hay ai đó nhảy khi xong trò chơi (phải `put_scene` cả cảnh) | `add_cue {scene, done: true \| spot: id \| step: n, who, action \| walkTo}`; kiểm tra cảnh có trò chơi, spot tồn tại, step trong khoảng | `test_lesson_tools.py` |
+| F27 | **Không có cách nào tạo phần Bài đọc** (câu, chương, từ vựng, ngữ pháp, quiz): bài của Studio có phần đọc rỗng, agent phải chép tay audio / khẩu hình / mora của từng câu | Op `build_reading` (MCP) và nút **📖 Tạo** trong Thông tin bài (Studio): mỗi câu có giọng thành một câu đọc kèm clip, mỗi cảnh một chương, tự tô từ vựng, điền `exampleJa` của ngữ pháp; phần không đưa vào được giữ; `unvoiced` liệt kê **id câu thoại** cần lồng tiếng | `studio.test.mjs`, `test_lesson_tools.py` |
+| F28 | `doneLine` của nhân vật khách có `speakerLabel: "kero"` (id giọng) thay vì ケロ | `newLine` lấy tên người nói qua `speakerName` | `test_lesson_tools.py` |
+| F29 | Agent phải **đoán tên** nhạc nền / ánh sáng / overlay (đoán `bgm: "village"` → `[Unknown BGM]`; `village` là tên bối cảnh) | `lesson_list` trả thêm `vibe`: `bgm`, `light`, `overlays`, `emote`, `sfx` lấy từ chính danh sách của validator | `test_lesson_tools.py` |
+| F30 | Mã chẩn đoán của thẻ tiếng Việt bị hỏng: `[No Hán Việt]` → `no-h-n-vi-t` | `code_of` bỏ dấu (NFKD, đ→d): `no-han-viet` | `test_diagnostics.py` |
+| F31 | Test "quick check passes the real lessons" không nạp khách của `characters.json` (app thì có, qua `sharedPack.ts`), nên mọi bài có khách bị báo `[Unknown Mascot]` | Test nạp khách như app | `studio.test.mjs` |
+| F32 | Lưu một cảnh ở tab Cảnh ghi lại **cả** `scenes.json` theo indent 1 (mỗi diễn viên thành 7 dòng): diff 130 dòng cho một cảnh mới | `write_json` ghi `scenes.json` như tệp vẫn được giữ: `params` và mỗi diễn viên một dòng (`leaf_compact_json`, tệp hiện có ra giống hệt) | `test_studio_server.py` |
+| F33 | Mục catalog của bài Studio chỉ có `vocabCount`: thẻ bài trong thư viện hiện 0 ngữ pháp, 0 quiz | `catalogEntry` và lần lưu (`sync_catalog_entry`) ghi cả `grammarCount`, `quizCount` | `test_lesson_tools.py` |
+
+### 11.2 Còn để ngỏ (chưa sửa)
+
+**タヌ Studio**
+- Form cảnh không có núm của bối cảnh: cảnh `house` buổi trưa vẫn thấy trăng ngoài cửa sổ, không có `tod` cho nhà.
+- Form không tạo được **đi vào / đi ra** (`walkTo`, `then: exit`) — chỉ gõ JSON; MCP thì có.
+- Form trò chơi không có ô `doneLine` và câu nói của từng điểm chạm / thẻ — chỉ gõ JSON.
+- Từ vựng / ngữ pháp / quiz của Bài đọc chưa có chỗ nhập (nút 📖 Tạo mới làm phần câu và chương); bài A dùng
+  `build_reading` của MCP cho phần này.
+- AI của Studio tạo động tác `cough` không kèm âm thanh (sự kiện không có `sfx`).
+- Thư viện cảnh có sẵn (📚) toàn N5; nên có vài khối N4 (xin phép, khuyên bảo, hẹn).
+- Vòng của điểm chạm được kiểm không đè mặt, nhưng **nhãn** của điểm chạm thì chưa.
+- Link chia sẻ dài ~16 KB (bài 37 câu): một số ứng dụng chat cắt URL.
+- Xuất video: thanh tiến độ vài phút không có số khung.
+- Không có cách tạo **ảnh đại diện** (`thumb.png`) cho bài: bài Studio hiện hình konbini chung chung trong thư viện.
+  Hai bài mới lấy ảnh 320×200 từ canvas sân khấu bằng tay (Playwright); nên có nút / op chụp một khung làm thumbnail.
+- Lồng tiếng lại một câu nhiều lần trước khi lưu để lại clip mồ côi (bản sửa chỉ xoá clip của bản đã lưu, cố ý), và
+  validator không cảnh báo tệp audio không câu nào dùng (bài A còn một tệp, đã xoá tay).
+
+**MCP**
+- `lesson_preview(line=…)` bắt đầu cảnh **tại câu đó**: các cue trước (quăng cần, đi vào) chưa chạy nên khung hình sai
+  trạng thái; dùng `scene` + `at` giây thì đúng.
+- Bối cảnh `pond`: mặt đất (`feet` 151) chỉ là cầu gỗ (x ≤ 128); người đặt bên phải đứng trên mặt nước mà không có cảnh
+  báo (ケロ trong bài B).
+- Câu cá trong bài: `show_fish` không cầm cá (cá chỉ vẽ trong tập lab `crafts.js`); vị trí phao sau `reel` (~x 250)
+  không đoán trước được, đặt điểm chạm phải thử.
+- Khách chỉ có `bowtie` làm phụ kiện: không làm được kappa (mai, mỏ, đĩa trên đầu).
+- `mascot_upsert_motion` không chạy `checks` của động tác (`mascot_import_motion` thì chạy).
+- `lesson_edit(save=False)` chỉ chạy quick check: cảnh báo của validator (`[No Hán Việt]`) chỉ hiện khi lưu thật.
+- `lesson_get(scene=…)` trả cả tóm tắt bài lẫn JSON cảnh (dài); `story_validate_catalog` trả kết quả của cả 59 bài kể
+  cả bài sạch; `pixellab_list_palettes` in mọi màu của mọi bảng (~1000 dòng) — nên có bản gọn (tên + số màu).
+- `pixellab_clean_sprite` với ảnh gốc nhỏ (bình tưới 28×20 → 32×32): tỉ lệ pixel lẻ tăng 5.2% → 9.1%
+  (`pixellab_sprite_quality`); nên cảnh báo khi ảnh vào nhỏ hơn đích.
+- `audio_mouth_timeline` không có Rhubarb thì đoán nguyên âm theo âm lượng, bỏ qua `text`; có thể lấy nguyên âm từ
+  `audio_query` của VOICEVOX cho chính câu đó.
+- 9:16: sân khấu chỉ chiếm ~40% chiều cao trên, nửa dưới trống dưới phụ đề (cảnh câu cá của bài B). Cảnh có trò
+  chơi luôn hiện cả sân khấu, nên thẻ / nhãn ở x < 36 hay x > 263 (hoặc sát mép trên) nằm ngoài vùng an toàn của
+  app — chỉ là cảnh báo của `--check` (bài B 7 nhãn: cột ○ / × của trò kéo thẻ; tsukimi cũng 3). Bài A đã dời thẻ vào
+  giữa. Công cụ soạn (lưới của `lesson_preview`, form trò chơi) chưa vẽ dải an toàn 9:16 này.
+- Môi trường: `uv run pytest` (lệnh trong AGENTS.md) dùng pytest toàn cục khi nhóm `dev` chưa cài → các test
+  import `server` lỗi `No module named 'httpx'`; cần `uv sync --extra dev` (hoặc `uv run --extra dev pytest`).
+
+---
+
+## 12. Nguồn tham khảo
 
 - HyperFrames: [github.com/heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) ·
   [tổng quan](https://www.heygen.com/docs/hyperframes-overview) ·

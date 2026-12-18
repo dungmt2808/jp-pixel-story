@@ -14,6 +14,7 @@ answer it as `checks`, so a program never parses the message text again.
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any
 
 _TAG = re.compile(r"^\[([^\]]+)\]")
@@ -24,7 +25,10 @@ def code_of(text: str) -> str:
     m = _TAG.match(text)
     if not m:
         return "check"
-    return re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-") or "check"
+    # Vietnamese tags keep their letters: "[No Hán Việt]" → "no-han-viet" (it was "no-h-n-vi-t")
+    ascii_tag = unicodedata.normalize("NFKD", m.group(1).replace("đ", "d").replace("Đ", "D"))
+    ascii_tag = "".join(c for c in ascii_tag if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", ascii_tag.lower()).strip("-") or "check"
 
 
 class Diag(str):

@@ -267,7 +267,7 @@ Read schema references before creating files:
      It also fails on `[Off-Palette Asset]`, `[Missing Asset]`, broken sprite `meta.json` / `rig.json`, and `[Stale Audio]` (text edited after synthesis).
      Sprite craft (`[Outline]`, `[Noise]`, `[Colors]`) and `[No Provenance]` are warnings, but become errors for stories that declare `"artQuality"` (do this for every NEW story).
      Old art without a raw source is kept as a `legacy_master` (`provenance.adopt_legacy`); a sprite whose leftover noise is real texture gets a reasoned `artExceptions` entry (see `art-src/README.md`).
-   - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run pytest -v`
+   - Run backend tests: `cd mcp-server && PYTHONPATH=. uv run --extra dev pytest -v`
    - Run frontend tests & build the site as it ships: `cd web && npm test && npm run build:site`
    - Play every animated story end-to-end on a virtual clock: `cd exporter && npm run check:all -- --url <preview url>`
    - Optional MP4: `cd exporter && node export_video.mjs --story <id>` (deterministic, frame-exact A/V sync; voices are muxed from the clip files; `--workers auto` in parts at once; subtitles beside it), or the MCP tool `lesson_export_mp4` (from the lesson's package, with frames of every scene and line to look at), or the render image (`docker build -t jp-pixel-story-render .`) for the same frames on any machine.

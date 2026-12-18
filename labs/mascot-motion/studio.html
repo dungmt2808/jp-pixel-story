@@ -58,6 +58,7 @@
         <span>id</span><input id="lessonNewId" type="text" placeholder="vd. tanu-chao-ban" autocomplete="off" spellcheck="false">
         <span>Tên (日本語)</span><input id="lessonNewJa" type="text" placeholder="{一日|いちにち}のあいさつ" title="kanji viết kèm furigana: {漢字|かんじ}">
         <span>Tên (Việt)</span><input id="lessonNewVi" type="text" placeholder="Lần đầu gặp mặt">
+        <span>Trình độ</span><select id="lessonNewLevel" title="story.level: hiện trong danh mục và trên thẻ tựa (タヌ劇場 · N5)"><option>JLPT N5</option><option>JLPT N4</option><option>JLPT N3</option><option>JLPT N2</option><option>JLPT N1</option></select>
         <span></span><div class="row" style="margin:0"><button id="lessonNewMake" class="primary" type="submit">Tạo bài</button><button id="lessonNewCancel" class="mini" type="button">Huỷ</button></div>
         <span></span><small id="lessonNewNote" class="hint"></small>
       </form>
@@ -67,6 +68,16 @@
         <button id="lessonBlocks" class="mini" title="Thư viện cảnh làm sẵn (chào hỏi, tự giới thiệu, mua hàng, đếm, hỏi đường, tạm biệt): chọn ai đóng vai, chèn sau cảnh đang chọn — bối cảnh, thoại, động tác, trò chơi (cần studio_server.py)">📚 Thư viện</button>
       </div>
       <ul id="lessonScenes" class="list"></ul>
+      <div id="lessonInfoBox" hidden>
+        <div class="group-h">Thông tin bài <small>danh mục · thẻ tựa</small></div>
+        <form id="lessonInfo" class="form new-lesson" onsubmit="return false">
+          <span>Tên (日本語)</span><input id="lessonInfoJa" type="text" placeholder="{雪|ゆき}の{日|ひ}" title="story.titleJa (danh mục, bài đọc: chữ thường) và thẻ tựa của cảnh mở đầu (có furigana): viết {漢字|かんじ}">
+          <span>Tên (Việt)</span><input id="lessonInfoVi" type="text" title="story.titleVi: danh mục và phụ đề thẻ tựa">
+          <span>Trình độ</span><select id="lessonInfoLevel" title="story.level: danh mục, và thẻ tựa (タヌ劇場 · N4)"><option>JLPT N5</option><option>JLPT N4</option><option>JLPT N3</option><option>JLPT N2</option><option>JLPT N1</option></select>
+          <span></span><small id="lessonInfoNote" class="hint"></small>
+          <span>Bài đọc</span><span><button id="lessonReadingBuild" class="mini" type="button" title="Bài đọc (story.reading) từ lời thoại của bài: mỗi câu có giọng là một câu đọc (kèm clip, khẩu hình, karaoke), mỗi cảnh một chương; bài hát bỏ qua. Từ vựng / ngữ pháp / quiz đang có được giữ. Lồng tiếng (🔊) trước, rồi tạo lại sau mỗi lần sửa thoại">📖 Tạo</button><br><small id="lessonReadingNote" class="hint"></small></span>
+        </form>
+      </div>
       <div id="lessonCreditsBox" hidden>
         <div class="group-h">Ghi công <small>gói bài · MP4</small></div>
         <form id="lessonCredits" class="form new-lesson" onsubmit="return false">
