@@ -264,6 +264,8 @@ export function parseArgs(argv) {
     workers: 1,
     // the md5 of every frame's picture in the report (frameHashes): a parallel render is the same frames as one page's
     frameHashes: false,
+    // every frame's picture saved as <dir>/<frame>.png (the parallel E2E keeps the frames that differ, to look at)
+    framesDir: "",
     // the fonts installed on the machine instead of the ones the page asks Google Fonts for: the same letters offline
     // and in every run (the render image, Dockerfile, sets JP_LOCAL_FONTS=1)
     localFonts: process.env.JP_LOCAL_FONTS === "1",
@@ -297,6 +299,7 @@ export function parseArgs(argv) {
     } else if (a === "--verify-frames") args.verifyFrames = Number(next());
     else if (a === "--direction") args.direction = next();
     else if (a === "--frame-hashes") args.frameHashes = true;
+    else if (a === "--frames-dir") args.framesDir = next();
     else if (a === "--local-fonts") args.localFonts = true;
     else if (a === "--timeline") args.timeline = true;
     else if (a === "--web-fonts") args.localFonts = false;

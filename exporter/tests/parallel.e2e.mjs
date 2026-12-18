@@ -33,11 +33,37 @@ const ok = (name) => {
   console.log(`  ✓ ${name}`);
 };
 
+const framesOf = (name) => path.join(tmp, `${name}-frames`);
+/** where CI's failure artifact picks up the frames that differ (every PNG under exporter/out) */
+const DIFF_DIR = path.join(__dirname, "..", "out", "parallel-diff");
+
+/**
+ * The frames that differ, as pictures to look at: one page's and the parts' side by side, with the frame before
+ * each (what changed into it), in exporter/out/parallel-diff/ — CI uploads it when the check fails.
+ */
+function keepDiffering(differ) {
+  fs.rmSync(DIFF_DIR, { recursive: true, force: true });
+  fs.mkdirSync(DIFF_DIR, { recursive: true });
+  const name = (i) => `${String(i).padStart(5, "0")}.png`;
+  const kept = new Set();
+  for (const i of differ.slice(0, 12)) {
+    for (const k of [i - 1, i]) {
+      if (k < 0 || kept.has(k)) continue;
+      kept.add(k);
+      for (const who of ["one", "many"]) {
+        const src = path.join(framesOf(who), name(k));
+        if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIFF_DIR, `${name(k).replace(".png", "")}-${who}.png`));
+      }
+    }
+  }
+  return DIFF_DIR;
+}
+
 /** export_video.mjs (async: the app is served from this process, a blocking spawn would starve it) */
 function render(name, workers) {
   const out = path.join(tmp, `${name}.mp4`);
   const args = [path.join(__dirname, "..", "export_video.mjs"), "--story", STORY, "--url", APP, "--fps", "10", "--width", "480",
-    "--out", out, "--workers", String(workers), "--frame-hashes", "--credits-sec", "1.5"];
+    "--out", out, "--workers", String(workers), "--frame-hashes", "--frames-dir", framesOf(name), "--credits-sec", "1.5"];
   const t = Date.now();
   return new Promise((resolve, reject) => {
     const proc = spawn(process.execPath, args, { env: process.env });
@@ -107,6 +133,7 @@ try {
 
   assert.equal(b.frames, a.frames, "the same number of frames");
   const differ = a.frameHashes.map((h, i) => (h === b.frameHashes[i] ? -1 : i)).filter((i) => i >= 0);
+  if (differ.length) console.log(`  ✗ the frames that differ (one page's and the parts', and the frame before each): ${keepDiffering(differ)}`);
   assert.deepEqual(differ.slice(0, 10), [], `${differ.length} frame(s) differ, the first at ${differ.slice(0, 10).join(", ")} (parts start at ${b.parts.map((p) => p[0]).join(", ")})`);
   ok(`every picture the same (${a.frames} md5s), across the joins at frames ${b.parts.slice(1).map((p) => p[0]).join(", ")}`);
 

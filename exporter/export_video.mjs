@@ -26,6 +26,7 @@
  *   Every MP4 is H.264 High in BT.709 (tagged), sound at 48 kHz brought to -16 LUFS (--lufs N | off) under a
  *   look-ahead limiter, moov first (+faststart); it is read back (frames, tags, loudness) and a mismatch fails.
  *   --verify-frames N saves N frames of the finished MP4 to <out>.frames/ to look at.
+ *   --frame-hashes puts every frame's md5 in the report; --frames-dir <dir> keeps every frame as <dir>/<frame>.png.
  *   --timeline prints the lesson as it played (scenes, lines with their clips' lengths, games, from --check too) and
  *   writes it to <id>.timeline.txt (--check) / <out>.timeline.txt; the report's `timeline` holds it in every mode.
  *   --direction <preset> plays the lesson under a direction preset of web/src/engine/direction (shots, transitions,
@@ -315,9 +316,13 @@ async function main() {
     const stepFps = opts.check ? 20 : opts.fps; // check mode only needs coarse steps
     // --frame-hashes: each picture's md5, by frame (the parallel E2E compares one page's render with the parts')
     const hashes = opts.frameHashes && !opts.check ? [] : null;
+    // --frames-dir: every picture as <dir>/<frame>.png
+    const framesDir = opts.framesDir && !opts.check ? opts.framesDir : null;
+    if (framesDir) fs.mkdirSync(framesDir, { recursive: true });
     const picture = async (elk, ff, idx) => {
       const png = await shoot(elk);
       if (hashes) hashes[idx] = createHash("md5").update(png).digest("hex");
+      if (framesDir) fs.writeFileSync(path.join(framesDir, `${String(idx).padStart(5, "0")}.png`), png);
       await writeFrame(ff, png);
     };
     const maxFrames = Math.ceil(opts.maxSec * stepFps);
