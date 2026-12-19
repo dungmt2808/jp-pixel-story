@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findLine, gridSvg, lineTimes, parseFrameArgs } from "../lesson_frames.mjs";
-import { launchChromium, machineBrowsers } from "../lib/browser.mjs";
+import { RENDER_ARGS, launchChromium, machineBrowsers } from "../lib/browser.mjs";
 import { PORTRAIT_SAFE, captureLayout } from "../lib/stage.mjs";
 import { parseArgs } from "../lib/timeline.mjs";
 
@@ -72,6 +72,17 @@ await test("browsers on the machine: Playwright's newest chromium-N first, then 
   const found = machineBrowsers({ PLAYWRIGHT_BROWSERS_PATH: root }).filter((p) => p.startsWith(root));
   assert.deepEqual(found, [path.join(root, "chromium-1255", "chrome-linux", "chrome"), path.join(root, "chromium-1100", "chrome-linux", "chrome")]);
   fs.rmSync(root, { recursive: true, force: true });
+});
+
+await test("the pages that render frames rasterize on the CPU: pages at once in one browser draw the same text", () => {
+  // with the (emulated) GPU shared by a parallel render's pages, their text was anti-aliased differently (CI)
+  assert.ok(RENDER_ARGS.includes("--disable-gpu") && RENDER_ARGS.includes("--autoplay-policy=no-user-gesture-required"));
+  const here = path.dirname(new URL(import.meta.url).pathname);
+  for (const f of ["export_video.mjs", "lesson_frames.mjs"]) {
+    const src = fs.readFileSync(path.join(here, "..", f), "utf8");
+    const launches = src.match(/launchChromium\(chromium, \{[^}]*\}/g) ?? [];
+    assert.ok(launches.length > 0 && launches.every((l) => l.includes("args: RENDER_ARGS")), `${f} launches with RENDER_ARGS`);
+  }
 });
 
 await test("launchChromium: PW_EXECUTABLE outright; Playwright's own browser; on 'Executable doesn't exist' the next one that starts", async () => {
